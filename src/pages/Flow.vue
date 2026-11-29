@@ -39,6 +39,7 @@ import KpiTile from '../components/ui/KpiTile.vue'
 import RatioBar, { type RatioPart } from '../components/ui/RatioBar.vue'
 import { ink, mark, phaseColors, soft, type Tone } from '../components/ui/tone'
 import { vTip } from '../lib/tooltip'
+import { pctOf } from '../lib/budget-page'
 import { fmtMoney } from '../lib/display'
 import { manLegend, moneyShort, shareText } from '../lib/format'
 import { saveItem, saveSettings, sessionScope, store } from '../lib/store'
@@ -674,7 +675,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
           <thead><tr><th scope="col">{{ t('payroll.item') }}</th><th scope="col">{{ t('payroll.code') }}</th><th scope="col" class="n">{{ t('payroll.ratio') }}</th><th scope="col" class="n">{{ t('payroll.colAmount') }}</th></tr></thead>
           <tbody>
             <tr v-for="s in store.remainderSplit" :key="s.id" class="click" tabindex="0" @click="openSplit(s)" @keydown.enter="openSplit(s)">
-              <td><b>{{ s.name }}</b></td><td class="mono hint">{{ s.code }}</td><td class="n">{{ shareText(s.ratio, 1) }}</td>
+              <td><b>{{ s.name }}</b></td><td class="mono hint">{{ s.code }}</td><td class="n">{{ pctOf(s.ratio) }}%</td>
               <td class="n amt">{{ remainderTarget ? fmtMoney(split.find((x) => x.id === s.id)?.amount ?? 0) : '—' }}</td>
             </tr>
           </tbody>

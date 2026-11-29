@@ -74,3 +74,12 @@ test('(rc2-6c) a legend amount under 5,000 won is written in won, never "0만"',
   assert.equal(manLegend(400, 'en'), '₩400')
   for (const n of [1, 499, 500, 4_999, 5_000, 10_000]) assert.notEqual(manLegend(n, 'ko'), '0만', String(n))
 })
+
+test('(rc2-6g) a split ratio the user set reads as set (pctOf, as the budget pages), not as a rounded share', async () => {
+  const { pctOf } = await import('../../src/lib/budget-page')
+  assert.equal(`${pctOf(0.004)}%`, '0.4%')
+  assert.equal(`${pctOf(0.3)}%`, '30%')
+  assert.equal(`${pctOf(0.3333)}%`, '33.33%')
+  const { readFileSync } = await import('node:fs')
+  for (const f of ['../../src/pages/Flow.vue', '../../src/components/FlowBox.vue']) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), 'utf8'), /shareText\(s\.ratio/)
+})
