@@ -184,3 +184,13 @@ a.drow:hover{background:var(--surface-2)}
 .foot .sp,.grow{flex:1;min-width:0}
 .foot .hint{margin:0}
 </style>
+
+<style>
+/* in the phone's bottom sheet (Sheet.vue styles every link of its body as a menu row): the box's links stay links and buttons */
+.shd .sh-b .hdet a.slink{display:inline;width:auto;min-height:0;padding:0;font-size:12px;color:var(--primary-text)}
+.shd .sh-b .hdet a.drow{min-height:48px;padding:0;gap:10px;font-size:14px}
+.shd .sh-b .hdet a.btn{display:inline-flex;width:auto;min-height:0;height:30px;padding:0 10px;gap:6px;font-size:12px;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface);color:var(--muted)}
+.shd .sh-b .hdet a.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.shd .sh-b .hdet a.btn.pri:hover{background:var(--primary-hover)}
+.shd .sh-b .hdet .sec .sh{align-items:center}
+</style>
