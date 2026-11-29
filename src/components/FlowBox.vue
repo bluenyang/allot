@@ -268,11 +268,11 @@ const phaseView = computed(() => {
 
       <!-- a paying account's bills -->
       <template v-else-if="node.kind === 'payout' && payout">
-        <InfoSection :title="t('payroll.payouts.title')">
-          <div data-testid="payouts"><div data-testid="payout" :data-account="accName(payout.accountId)">
-            <div v-for="k in (['subscriptions', 'card', 'refill'] as const).filter((x) => payout![x] !== 0)" :key="k" class="kv" :data-part="k"><span>{{ t(`payroll.payouts.${k}`) }}</span><b class="num">{{ fmtMoney(payout[k]) }}</b></div>
-            <div class="kv tot" data-part="total"><span>{{ t('payroll.payouts.total') }}</span><b class="num">{{ fmtMoney(payout.total) }}</b></div>
-          </div></div>
+        <InfoSection :title="t('payroll.payouts.title')" data-testid="payouts">
+          <ul class="po"><li data-testid="payout" :data-account="accName(payout.accountId)"><dl>
+            <div v-for="k in (['subscriptions', 'card', 'refill'] as const).filter((x) => payout![x] !== 0)" :key="k" class="kv" :data-part="k"><dt>{{ t(`payroll.payouts.${k}`) }}</dt><dd class="num">{{ fmtMoney(payout[k]) }}</dd></div>
+            <div class="kv tot" data-part="total"><dt>{{ t('payroll.payouts.total') }}</dt><dd class="num">{{ fmtMoney(payout.total) }}</dd></div>
+          </dl></li></ul>
           <small class="hint">{{ t('payroll.payouts.hint') }}</small>
         </InfoSection>
       </template>
@@ -338,6 +338,10 @@ const phaseView = computed(() => {
 .kv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px}
 .kv > span:first-child{color:var(--muted);overflow-wrap:anywhere;min-width:0}
 .kv.tot{padding-top:8px;border-top:1px solid var(--divider);font-weight:600}
+.po{list-style:none;margin:0;padding:0}
+.po dl{margin:0;display:flex;flex-direction:column;gap:6px}
+.po dt{color:var(--muted)}
+.po dd{margin:0;font-weight:700;white-space:nowrap}
 .was{margin-right:8px;color:var(--subtle);font-weight:400;font-size:13px}
 .big{font-size:17px;font-weight:800}
 .huge{font-size:22px;font-weight:800;letter-spacing:-.02em}

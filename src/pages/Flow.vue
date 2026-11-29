@@ -428,6 +428,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
 <template>
   <section class="page-gap flow-page">
     <div class="fl-grid">
+      <div class="fcol">
       <section class="card fmain" :aria-label="t('flow.title')">
         <!-- head: title, month, phase chip, + 통장, + 보내기 -->
         <header class="fh">
@@ -467,7 +468,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
               <path v-for="p in layout.paths" :key="`${p.from}>${p.to}`" v-tip="ribbonTip(p.from, p.to, p.amount)" :d="p.d" :fill="mark(toneOfLink(p.to) as Tone)"
                 :class="{ hi: chain?.has(`${p.from}>${p.to}`), dim: chain && !chain.has(`${p.from}>${p.to}`), hair: p.width === 0 }" />
             </svg>
-            <button v-for="r in layout.rects" :key="r.id" class="node" type="button" :data-node="r.id" :data-testid="`node-${nodeOf(r.id).kind}`"
+            <button v-for="r in layout.rects" :key="r.id" class="node" type="button" :data-node="r.id" :data-kind="nodeOf(r.id).targetKind ?? nodeOf(r.id).kind"
               :class="[`k-${nodeOf(r.id).kind}`, { on: pick && 'node' in pick && pick.node === r.id, dashed: nodeOf(r.id).unlinked }]"
               :style="{ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }" :aria-pressed="pick && 'node' in pick && pick.node === r.id ? 'true' : 'false'"
               @click="select({ node: r.id })">
@@ -494,7 +495,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
             </button>
           </template>
           <template v-for="row in phoneRows" :key="row.n.id">
-            <button class="prow1" :class="{ dashed: row.n.unlinked }" type="button" role="listitem" :data-node="row.n.id" @click="select({ node: row.n.id })">
+            <button class="prow1" :class="{ dashed: row.n.unlinked }" type="button" role="listitem" :data-node="row.n.id" :data-kind="row.n.targetKind" @click="select({ node: row.n.id })">
               <span class="ntile" :style="{ background: soft(look(row.n).tone), color: ink(look(row.n).tone) }" aria-hidden="true"><Icon :name="look(row.n).icon" :size="18" /></span>
               <span class="pl"><b>{{ look(row.n).title }}</b><small>{{ badge(row.n) }}</small></span>
               <b class="num pa" :class="{ bad: row.n.amount < 0 }">{{ fmtMoney(row.n.amount) }}</b>
@@ -507,14 +508,6 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
           <button class="lnk add padd" type="button" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTargetLabel') }}</button>
         </div>
       </section>
-
-      <!-- the info box: shows only -->
-      <div class="fside">
-        <FlowBox :flow="flow" :pick="phone ? null : pick" :pay="pay" :pay-tried="payTry !== null" @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="addTransfer" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
-          @pay-dialog="openPay" @split-dialog="splitList = true" />
-      </div>
-    </div>
 
     <!-- what the canvas has no place for (S-12): accounts and cards, living costs, the split settings -->
     <SubTabs v-model="tab" :tabs="tabs" :label="t('flow.tabs.label')" />
@@ -608,6 +601,15 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
           <button class="btn sm pri" type="submit">{{ t('payroll.saveSettings') }}</button>
         </div>
       </form>
+    </div>
+
+      </div>
+      <!-- the info box: shows only -->
+      <div class="fside">
+        <FlowBox :flow="flow" :pick="phone ? null : pick" :pay="pay" :pay-tried="payTry !== null" @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
+          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="addTransfer" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+          @pay-dialog="openPay" @split-dialog="splitList = true" />
+      </div>
     </div>
 
     <!-- phone: the chosen card's box as a bottom sheet -->
@@ -714,7 +716,8 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
 
 <style scoped>
 .fl-grid{display:flex;gap:20px;align-items:flex-start}
-.fmain{flex:1 1 0;min-width:0;padding:16px;display:flex;flex-direction:column;gap:16px}
+.fcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:20px}
+.fmain{min-width:0;padding:16px;display:flex;flex-direction:column;gap:16px}
 .fside{flex:0 0 360px;min-width:0;position:sticky;top:16px}
 .fh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
 .fh h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
@@ -797,7 +800,8 @@ tr.click{cursor:pointer}
 .choice b{font-size:15px}
 .choice small{font-size:12px;color:var(--subtle)}
 .choice[aria-checked="true"]{border:2px solid var(--primary-text);padding:13px 15px;background:var(--primary-tint,var(--surface))}
-@media (max-width:1100px){.fl-grid{flex-direction:column;align-items:stretch}.fside{flex:none;position:static}}
+/* narrower: the map, then the box, then the tabs under them */
+@media (max-width:1100px){.fl-grid{flex-direction:column;align-items:stretch}.fcol{display:contents}.fside{flex:none;position:static;order:1}.fcol > :not(.fmain){order:2}}
 @media (max-width:760px){
   .fmain{padding:14px 16px}
   .fh .sp{display:none}
