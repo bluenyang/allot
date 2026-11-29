@@ -547,16 +547,21 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .ph-a .btn{height:32px;padding:0 10px;font-size:13px}
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
 .phase{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:112px;padding:0 10px;border-radius:15px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:700;white-space:nowrap}
-/* A long phase name (A-74, A-84): on a desktop the chip takes the room between the month field and the buttons, one line
-   high; a name wider than that room ends in … (the whole name in the drawn tooltip), so neither the buttons nor anything
-   under the head move with the month's phase. The head's items sit at the top in fixed slots. */
+/* A-87 (supersedes A-74's wrapping and A-84's one-row slot): on a desktop the head has two fixed rows whenever the card
+   holds the first — row 1 the title, the month field and CSV / 기록 추가 at the right edge; row 2, 30px high, the phase
+   chip alone (one line, at least 140px, … with the whole name and the dates in its drawn tooltip; the month's dates are
+   on the line under the head, as before). Nothing in row 2 can move row 1 or what is under the head. */
+.hcard{container-type:inline-size}
 @media (min-width:761px){
-  .hph{align-items:flex-start}
-  .hph h1{line-height:40px}
-  /* basis 0: the chip never pushes the buttons to a new row; it grows into the free room up to its name's width */
-  .hph .phase{flex:1000 1 0;max-width:max-content;min-width:min(112px,100%);display:block;height:30px;margin-top:5px;padding:0 10px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-  .hph .ph-a{margin-top:4px}
-  .hph .sp{flex:1 1 0}
+  .hph .phase{display:block;height:30px;min-width:140px;max-width:100%;padding:0 10px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  @container (min-width:560px){
+    .hph{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:40px 30px;align-items:center;column-gap:10px;row-gap:8px}
+    .hph h1{grid-area:1 / 1}
+    .hph .hmonth.mp.fix{grid-area:1 / 2}
+    .hph .sp{display:none}
+    .hph .ph-a{grid-area:1 / 4}
+    .hph .phase{grid-area:2 / 1 / 3 / 5;justify-self:start}
+  }
 }
 .hsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;font-size:12px}
 .basis{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap}

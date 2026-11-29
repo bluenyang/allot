@@ -908,7 +908,7 @@ test.describe('V-8 canvas parity', () => {
   // rc2-6g (A-86, A-87): the desktop heads have two fixed rows. Every width × basis × state: the head's controls never
   // overlap, the chip is at least 140px and its name whole or … with the whole name in the drawn tooltip, and the
   // buttons, KPIs, bar and the map / tabs keep their place.
-  for (const pageName of ['flow'] as const) {
+  for (const pageName of ['flow', 'home'] as const) {
     test(`(rc2-6g) ${pageName === 'flow' ? '돈의 흐름' : '현황'}'s desktop head: two fixed rows at 1440, 1519 and 1440 with a 360px sidebar, calendar and pay basis, a 30-character name, a month change${pageName === 'flow' ? ' and the 임시 pill' : ''}`, async ({ page, request }) => {
       test.setTimeout(240_000)
       const origin = new URL(test.info().project.use.baseURL!).origin
