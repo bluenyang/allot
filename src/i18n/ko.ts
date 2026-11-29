@@ -415,6 +415,7 @@ export const ko = {
       billing: '카드 결제',
       sub: '구독',
       spend: '지출',
+      move: '정기 이체',
       change: '전환',
       holiday: '휴일',
     },

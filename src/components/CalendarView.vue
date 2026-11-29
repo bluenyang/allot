@@ -82,7 +82,7 @@ const options = computed<CalendarOptions>(() => ({
   <div class="cal" :class="{ own }" :aria-label="label ?? t('calendar.region')" role="region">
     <FullCalendar ref="cal" :key="(list ? 'list' : 'grid') + lang + JSON.stringify(sets ?? '')" :options="options">
       <template #eventContent="arg">
-        <span class="evc"><b v-if="list || arg.event.extendedProps.kind === 'holiday' || arg.event.extendedProps.kind === 'sub' || arg.event.extendedProps.kind === 'spend' || arg.event.extendedProps.kind === 'change' || arg.event.extendedProps.kind === 'in' || arg.event.extendedProps.kind === 'out'" class="evk" :class="list ? 'ev-' + arg.event.extendedProps.kind : ''">{{ kindLabel(arg.event.extendedProps.kind) }}</b><span class="evt">{{ arg.event.title }}</span></span>
+        <span class="evc"><b v-if="list || arg.event.extendedProps.kind === 'holiday' || arg.event.extendedProps.kind === 'sub' || arg.event.extendedProps.kind === 'spend' || arg.event.extendedProps.kind === 'change' || arg.event.extendedProps.kind === 'move' || arg.event.extendedProps.kind === 'in' || arg.event.extendedProps.kind === 'out'" class="evk" :class="list ? 'ev-' + arg.event.extendedProps.kind : ''">{{ kindLabel(arg.event.extendedProps.kind) }}</b><span class="evt">{{ arg.event.title }}</span></span>
       </template>
     </FullCalendar>
   </div>
@@ -135,6 +135,7 @@ const options = computed<CalendarOptions>(() => ({
 .cal .ev-billing{background:var(--accent-soft) !important;color:var(--accent-text) !important}
 .cal .ev-in{background:var(--surface) !important;color:var(--primary-text) !important;box-shadow:inset 0 0 0 1px var(--primary-line)}
 .cal .ev-out{background:var(--surface) !important;color:var(--neg-text) !important;box-shadow:inset 0 0 0 1px var(--neg-line)}
+.cal .ev-move{background:var(--surface) !important;color:var(--info-text) !important;box-shadow:inset 0 0 0 1px var(--info-line, var(--border))}
 .cal .ev-change{background:var(--surface) !important;color:var(--accent-text) !important;box-shadow:inset 0 0 0 1px var(--accent-line)}
 .cal .ev-sub{background:var(--fill) !important;color:var(--text-2) !important;font-weight:500}
 .cal .ev-spend{background:var(--accent-soft) !important;color:var(--accent-text) !important;font-weight:500}

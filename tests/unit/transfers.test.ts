@@ -162,3 +162,20 @@ test('MCP: list_accounts shows each account\'s transfers and moves them in the p
   const { transfers: _t, ...old } = d
   assert.deepEqual(accountList(old as Data, new Date(2026, 11, 1), 1).accounts[0]!.transfers, [])
 })
+
+// ── the calendar (S-8): each transfer once, on its date, with both accounts and its amount ──
+import { calendarEvents } from '../../src/lib/calendar-events'
+
+test('calendar: a regular transfer is on its date once a month, from its first month, whatever range is asked', () => {
+  const saved = { accounts: store.accounts, transfers: store.transfers }
+  try {
+    store.accounts = [acc('a', { name: 'Pay' }), acc('b', { name: 'Box' })]
+    store.transfers = [tr({ day: 31, fromYm: '2027-01', stopYm: '2027-03' })]
+    const moves = (from: string, to: string) => calendarEvents(from, to).filter((e) => e.kind === 'move')
+    assert.deepEqual(moves('2026-12-01', '2027-05-01').map((e) => [e.date, e.name, e.krw]), [['2027-01-31', 'Move (Pay → Box)', 100_000], ['2027-02-28', 'Move (Pay → Box)', 100_000]])
+    assert.deepEqual(moves('2027-02-01', '2027-03-01').map((e) => e.date), ['2027-02-28'])
+  } finally {
+    store.accounts = saved.accounts
+    store.transfers = saved.transfers
+  }
+})

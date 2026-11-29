@@ -415,6 +415,7 @@ export const en = {
       billing: 'Card billing',
       sub: 'Subscription',
       spend: 'Spending',
+      move: 'Regular transfer',
       change: 'Plan change',
       holiday: 'Holiday',
     },
