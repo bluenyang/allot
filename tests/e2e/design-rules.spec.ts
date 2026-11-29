@@ -512,7 +512,7 @@ test.describe('V-8 canvas parity', () => {
       await items.first().waitFor()
       for (const it of await items.all()) {
         await expect(it.locator('b')).toHaveText(amount)
-        await expect(it.locator('.pct')).toHaveText(/^\d+%$/)
+        await expect(it.locator('.pct')).toHaveText(/^(\d+%|1% 미만)$/)
         expect(await cssOf(it.locator('b'), 'color'), path).toBe(await tok(page, 'text'))
         expect(await cssOf(it.locator('.pct'), 'color'), path).toBe(await tok(page, 'subtle'))
       }
@@ -633,6 +633,25 @@ test.describe('V-8 canvas parity', () => {
       }
     } finally {
       expect((await request.put('/api/settings', { data: s0, headers: { origin } })).status()).toBe(200)
+    }
+  })
+
+  test('(rc2-6b) a share above 0 and under 0.5% reads \'1% 미만\' in the legend and the tooltip, never 0%', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const tip = page.getByRole('tooltip')
+    for (const [path, bar] of [['/', '.hcard'], ['/flow', '[data-testid="flow-bar"]']] as const) {
+      await page.goto(path)
+      await page.locator(`${bar} .klegend`).waitFor()
+      for (const pct of await page.locator(`${bar} .klegend .pct`).allTextContents()) expect(pct, path).not.toBe('0%')
+      const segs = page.locator(`${bar} .kseg`)
+      for (let i = 0; i < (await segs.count()); i++) {
+        const label = (await segs.nth(i).getAttribute('aria-label'))!
+        expect(label, path).not.toMatch(/ · 0%/)
+        expect(label, path).toMatch(/ · (\d+%|1% 미만)/)
+      }
+      await segs.first().hover()
+      await expect(tip).toContainText(/ · (\d+%|1% 미만)/)
+      await page.mouse.move(0, 0)
     }
   })
 })

@@ -362,6 +362,7 @@ export const en = {
     thousand: '₩{n}K',
     man: '₩{n}×10K',
     manShort: '{n}×10K',
+    underOnePct: 'under 1%',
   },
   label: {
     category: {

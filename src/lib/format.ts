@@ -70,6 +70,15 @@ export const manText = (n: number, l: Lang = lang.value) => {
 export const manLegend = (n: number, l: Lang = lang.value) =>
   tl(l, 'format.manShort', { n: (Math.round(n / 1000) / 10).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { maximumFractionDigits: 1 }) })
 
+/**
+ * A part's share of a whole as the bars and legends write it (kit: a whole percent): a part above 0 that would round to
+ * 0% reads '1% 미만' / 'under 1%' (any share under 0.5%), never 0%.
+ */
+export function shareText(value: number, total: number, l: Lang = lang.value): string {
+  const pct = total > 0 ? (value / total) * 100 : 0
+  return value > 0 && total > 0 && pct < 0.5 ? tl(l, 'format.underOnePct') : `${Math.round(pct)}%`
+}
+
 /** Short month ("11월", "Nov") and weekday ("토", "Sat") names in the screen language. */
 export const monthShort = (n: number, l: Lang = lang.value) => new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'short' })
 export const monthLong = (n: number, l: Lang = lang.value) => new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'long' })

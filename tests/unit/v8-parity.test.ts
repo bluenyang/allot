@@ -45,3 +45,13 @@ test('(rc2-6b) with a pay basis the month field\'s this month is the app\'s mont
   assert.doesNotMatch(src, /ymOf\(localToday\(\)\)/)
   store.settings = { ...DEFAULT_SETTINGS }
 })
+
+test('(rc2-6b) a share above 0 and under 0.5% reads "1% 미만", as the canvas legends', async () => {
+  const { shareText } = await import('../../src/lib/format')
+  assert.equal(shareText(10_000, 3_000_000, 'ko'), '1% 미만')
+  assert.equal(shareText(10_000, 3_000_000, 'en'), 'under 1%')
+  assert.equal(shareText(15_000, 3_000_000, 'ko'), '1%', '0.5% rounds to 1%')
+  assert.equal(shareText(0, 3_000_000, 'ko'), '0%', 'nothing is 0%')
+  assert.equal(shareText(560_000, 3_000_000, 'ko'), '19%')
+  assert.equal(shareText(5, 0, 'ko'), '0%', 'no whole')
+})

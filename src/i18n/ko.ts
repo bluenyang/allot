@@ -362,6 +362,7 @@ export const ko = {
     thousand: '{n}천원',
     man: '{n}만원',
     manShort: '{n}만',
+    underOnePct: '1% 미만',
   },
   label: {
     category: {

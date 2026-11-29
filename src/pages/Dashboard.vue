@@ -85,12 +85,11 @@ const TONE_NAME: Partial<Record<Tone, MessageKey>> = {
 }
 const barParts = computed<RatioPart[]>(() => {
   const parts = homeBar(h.money.value, store.targets, store.accounts)
-  const total = parts.reduce((a, p) => a + p.value, 0) || 1
   return parts.map((p) => {
     const name = t(TONE_NAME[p.tone]!)
-    const pct = `${Math.round((p.value / total) * 100)}%`
-    const extra = p.tone === 'spend' && fig.value.out > 0 ? `\n${t('dashboard.home.barSpendTip', { amount: fmtMoney(fig.value.out) })}` : ''
-    return { label: name, amount: fmtMoney(p.value), value: p.value, tone: p.tone, tip: `${name} ${fmtMoney(p.value)} · ${pct}${extra}` }
+    const more = p.tone === 'spend' && fig.value.out > 0 ? t('dashboard.home.barSpendTip', { amount: fmtMoney(fig.value.out) }) : undefined
+    // RatioBar adds the share (shareText) after the tip: '생활 ₩560,000 · 19%'
+    return { label: name, amount: fmtMoney(p.value), value: p.value, tone: p.tone, tip: `${name} ${fmtMoney(p.value)}`, more }
   })
 })
 const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: barParts.value.map((p) => `${p.label} ${p.amount}`).join(', ') || '—' }))
