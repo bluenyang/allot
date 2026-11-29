@@ -260,6 +260,15 @@ try {
   const tgOld = await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', accountId: a2, note: '' })
   ok(tgOld.status === 200 && tgOld.json.amountMode === 'outgo' && tgOld.json.icon === 'k-home', `a body without them keeps both → ${JSON.stringify(tgOld.json)}`)
   ok((await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', amountMode: 'nope' })).status === 400, 'an amountMode outside the two refused')
+  // rc2-7b (S-16): a fixed target's months — saved, kept when left out, null clears; a stop on or before the start is taken
+  const rg = await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', accountId: a2, fromYm: NOW, stopYm: LATER })
+  ok(rg.status === 200 && rg.json.fromYm === NOW && rg.json.stopYm === LATER, `fromYm and stopYm saved → ${JSON.stringify(rg.json)}`)
+  const rgOld = await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', accountId: a2 })
+  ok(rgOld.json?.fromYm === NOW && rgOld.json?.stopYm === LATER, 'a body without them keeps both')
+  ok((await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', accountId: a2, fromYm: LATER, stopYm: NOW })).status === 200, 'a stop before the start is not refused')
+  const rgNull = await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', accountId: a2, fromYm: null, stopYm: null })
+  ok(rgNull.json?.fromYm === null && rgNull.json?.stopYm === null, 'null clears both')
+  ok((await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', fromYm: '2026-13' })).status === 400, 'a month that is not YYYY-MM refused')
 
   // a phase covering this month, to carry a new target's amount
   const ph = await U('POST', '/api/phases', { label: '', name: 'RC2 phase', from: NOW, to: null, amounts: {} })

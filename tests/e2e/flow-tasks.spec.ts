@@ -5,8 +5,8 @@
 // the hub. At 1519×798 (the user's PC):
 //   (1) the hub → housing transfer is made from the map (the hub's card → 이어서 보내기)
 //   (6) the hub's 나가는 만큼 target then gets what leaves the hub (100,000) and the hub keeps nothing
-//   (2) a target's sending account changes to the hub (it becomes a regular transfer, one change set), and one revert in
-//       the history brings it back with its phase amount
+//   (2) a target's sending account changes to the hub: last month exactly as it was, one regular transfer per phase with
+//       that phase's amount from this month, one change set; one revert in the history brings it all back
 //   (3) the saving target with nothing this month is on neither the map nor 현황, and is under '이번 달에 없음'
 //   (4) the money kept in the salary account is merged into the left over: the left over grows by that much
 //   (5) an account's icon changes, and the map and 현황 draw it
@@ -23,8 +23,8 @@ if (!THROWAWAY.includes(process.env.BASE ?? '')) throw new Error(`flow-tasks.spe
 
 const MARK = `${RUN}-ft`
 type State = {
-  targets: { id: string; name: string; kind: string; accountId?: string | null; amountMode?: string }[]
-  transfers: { id: string; name: string; fromAccountId: string; toAccountId: string; amount: number; day: number; fromYm: string }[]
+  targets: { id: string; name: string; kind: string; accountId?: string | null; amountMode?: string; fromYm?: string | null; stopYm?: string | null }[]
+  transfers: { id: string; name: string; fromAccountId: string; toAccountId: string; amount: number; day: number; fromYm: string; stopYm: string | null }[]
   phases: { id: string; amounts: Record<string, number> }[]
   accounts: { id: string; name: string; icon?: string | null }[]
 }
@@ -75,26 +75,46 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     await expect(box(page).locator('.kv.tot').filter({ hasText: '남는 돈' })).toContainText(won(0))
   })
 
-  test('(2) a target\'s sending account changes to another account, and one revert brings it back', async ({ page, request }) => {
-    await openFlow(page)
+  test('(2) a target\'s sending account changes to another account — past months as they were, every phase\'s amount kept — and one revert brings it back', async ({ page, request }) => {
+    const restOf = async () => Number((await page.getByTestId('kpi-rest').locator('.num').first().innerText()).replace(/[^\d−-]/g, '').replace('−', '-'))
+    const look = async (ym: string) => {
+      await page.goto(`/flow?ym=${ym}`)
+      await page.locator('[data-node="pay"]').first().waitFor()
+      return { rest: await restOf(), trip: (await card(page, `t:${d.tg.trip}`).count()) ? await card(page, `t:${d.tg.trip}`).locator('.namt').innerText() : null }
+    }
+    const prevBefore = await look(d.prevYm)
+    expect(prevBefore.trip).toBe(won(150_000))
     const before = await state(request)
+    await openFlow(page)
     const trip = card(page, `t:${d.tg.trip}`)
     await expect(trip).toContainText(won(150_000))
     await trip.click()
     await box(page).getByTestId('change-from').click()
     const ed = sheet(page, `${d.names.tg.trip} · 보내는 통장 바꾸기`)
     await choose(ed.locator('#ch-from'), d.acc.hub)
-    await expect(ed.getByTestId('change-plan')).toContainText(`${d.names.acc.hub} → ${d.names.acc.trip} ${won(150_000)}`)
+    // the dialog says what happens: from this month, one transfer per phase with that phase's amount, the target kept
+    const plan = ed.getByTestId('change-plan')
+    await expect(plan).toContainText('그 전의 달은 지금 그대로예요')
+    await expect(plan.locator('[data-run]')).toHaveText([new RegExp(`${won(150_000)}$`), new RegExp(`${won(100_000)}$`)])
+    await expect(plan).toContainText('지우지 않고')
     await ed.getByRole('button', { name: '바꾸기', exact: true }).click()
     await expect(ed).toHaveCount(0)
     const mid = await state(request)
-    expect(mid.targets.some((t) => t.id === d.tg.trip)).toBe(false)
-    const x = mid.transfers.find((t) => t.name === d.names.tg.trip)
-    expect(x).toMatchObject({ fromAccountId: d.acc.hub, toAccountId: d.acc.trip, amount: 150_000, fromYm: d.ym })
+    expect(mid.targets.find((t) => t.id === d.tg.trip)).toMatchObject({ name: d.names.tg.trip, accountId: d.acc.trip, stopYm: d.ym })
+    const xs = mid.transfers.filter((t) => t.name === d.names.tg.trip).sort((a, b) => (a.fromYm < b.fromYm ? -1 : 1))
+    expect(xs.map((x) => ({ from: x.fromAccountId, to: x.toAccountId, amount: x.amount, fromYm: x.fromYm, stopYm: x.stopYm }))).toEqual([
+      { from: d.acc.hub, to: d.acc.trip, amount: 150_000, fromYm: d.ym, stopYm: d.nextYm },
+      { from: d.acc.hub, to: d.acc.trip, amount: 100_000, fromYm: d.nextYm, stopYm: null },
+    ])
+    // this month: no target card, the transfer from the hub with this phase's amount; the hub's 나가는 만큼 grows with it
     await expect(trip).toHaveCount(0)
-    await expect(card(page, `tr:${x!.id}`)).toContainText(d.names.acc.trip)
-    // the hub's 나가는 만큼 grows with it
+    await expect(card(page, `tr:${xs[0]!.id}`)).toContainText(won(150_000))
     await expect(card(page, `t:${d.tg.hub}`)).toContainText(won(250_000))
+    // last month exactly as it was; next month the next phase's amount
+    expect(await look(d.prevYm)).toEqual(prevBefore)
+    await page.goto(`/flow?ym=${d.nextYm}`)
+    await expect(card(page, `tr:${xs[1]!.id}`)).toContainText(won(100_000))
+    await expect(card(page, `t:${d.tg.trip}`)).toHaveCount(0)
     // one revert in the history
     await page.goto('/history')
     const first = page.getByRole('list', { name: '변경 목록' }).getByRole('listitem').first()
@@ -102,11 +122,49 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     await sheet(page, '이 변경을 되돌릴까요?').getByRole('button', { name: '되돌리기', exact: true }).click()
     await expect(page.getByRole('status').filter({ hasText: /되돌렸어요/ })).toBeVisible()
     const after = await state(request)
-    expect(after.targets.find((t) => t.id === d.tg.trip)).toMatchObject({ name: d.names.tg.trip, accountId: d.acc.trip })
+    expect(after.targets.find((t) => t.id === d.tg.trip)).toMatchObject({ name: d.names.tg.trip, accountId: d.acc.trip, stopYm: null })
     expect(after.transfers.some((t) => t.name === d.names.tg.trip)).toBe(false)
-    expect(after.phases.find((p) => p.id === d.phase.now)!.amounts[d.tg.trip]).toBe(before.phases.find((p) => p.id === d.phase.now)!.amounts[d.tg.trip])
+    for (const p of before.phases) expect(after.phases.find((x) => x.id === p.id)!.amounts).toEqual(p.amounts)
     await openFlow(page)
     await expect(card(page, `t:${d.tg.trip}`)).toContainText(won(150_000))
+  })
+
+  test('(2b) a regular transfer moves back to the pay account: last month as it was, a fixed target with its amount in every phase from this month; one revert', async ({ page, request }) => {
+    const restOf = async () => Number((await page.getByTestId('kpi-rest').locator('.num').first().innerText()).replace(/[^\d−-]/g, '').replace('−', '-'))
+    await page.goto(`/flow?ym=${d.prevYm}`)
+    await page.locator('[data-node="pay"]').first().waitFor()
+    const prevRest = await restOf()
+    const before = await state(request)
+    const x = before.transfers.find((t) => t.name === `${MARK} 청약 넣기`)!
+    await openFlow(page)
+    await card(page, `tr:${x.id}`).click()
+    await box(page).getByTestId('change-from').click()
+    const ed = sheet(page, `${x.name} · 보내는 통장 바꾸기`)
+    await choose(ed.locator('#ch-from'), 'pay')
+    await expect(ed.getByTestId('change-plan')).toContainText(`매달 ${won(100_000)}`)
+    await ed.getByRole('button', { name: '바꾸기', exact: true }).click()
+    await expect(ed).toHaveCount(0)
+    const mid = await state(request)
+    const tg = mid.targets.find((t) => t.name === x.name)!
+    expect(tg).toMatchObject({ kind: 'fixed', accountId: d.acc.house, fromYm: d.ym, stopYm: null })
+    expect(mid.transfers.some((t) => t.id === x.id)).toBe(false) // it started this month: nothing of it is left before
+    expect(mid.phases.find((p) => p.id === d.phase.now)!.amounts[tg.id]).toBe(100_000)
+    expect(mid.phases.find((p) => p.id === d.phase.next)!.amounts[tg.id]).toBe(100_000)
+    await openFlow(page)
+    await expect(card(page, `t:${tg.id}`)).toContainText(won(100_000))
+    await page.goto(`/flow?ym=${d.prevYm}`)
+    await page.locator('[data-node="pay"]').first().waitFor()
+    expect(await restOf(), 'last month\'s left over as it was').toBe(prevRest)
+    await expect(card(page, `t:${tg.id}`)).toHaveCount(0)
+    await page.goto('/history')
+    const first = page.getByRole('list', { name: '변경 목록' }).getByRole('listitem').first()
+    await first.getByRole('button', { name: '되돌리기', exact: true }).click()
+    await sheet(page, '이 변경을 되돌릴까요?').getByRole('button', { name: '되돌리기', exact: true }).click()
+    await expect(page.getByRole('status').filter({ hasText: /되돌렸어요/ })).toBeVisible()
+    const after = await state(request)
+    expect(after.transfers.find((t) => t.id === x.id)).toMatchObject({ amount: 100_000, fromAccountId: d.acc.hub, toAccountId: d.acc.house })
+    expect(after.targets.some((t) => t.name === x.name)).toBe(false)
+    for (const p of before.phases) expect(after.phases.find((y) => y.id === p.id)!.amounts).toEqual(p.amounts)
   })
 
   test('(3) the saving target with nothing this month is on neither the map nor 현황, and is under 이번 달에 없음', async ({ page }) => {

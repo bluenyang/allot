@@ -47,11 +47,12 @@ import { fmtMoney } from '../lib/display'
 import { manLegend, moneyShort, shareText } from '../lib/format'
 import { deleteItem, saveBatch, saveItem, saveSettings, sessionScope, store } from '../lib/store'
 import { accountIcon, targetDefault } from '../lib/icon-pick'
+import { targetToTransfers, transferToTarget } from '../lib/send-change'
 import { accountMonthIn, bankLine, unlinkedTargets } from '../lib/accounts'
 import { useEditor } from '../lib/useEditor'
 import { allocColor } from '../lib/colors'
 import { usageLabel } from '../lib/labels'
-import { drawnOf, flowAt, groupAt, livingAt, monthMoney, phaseAt, phaseNumbers, splitOf, splitRemainder, ymLabel, type FlowNode } from '../lib/calc'
+import { addYm, drawnOf, flowAt, groupAt, livingAt, monthMoney, phaseAt, phaseNumbers, splitOf, splitRemainder, ymLabel, type FlowNode } from '../lib/calc'
 import { layoutSankey } from '../lib/sankey'
 import { accName, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 import { monthKey, thisMonthKey, thisYm } from '../lib/month'
@@ -301,6 +302,9 @@ const targetIconModel = computed({
   get: () => targetEd.item.value?.icon ?? null,
   set: (v: string | null) => { if (targetEd.item.value) targetEd.item.value.icon = v },
 })
+// rc2-7b (S-16): the months a fixed target sends in; '' in the month field is no bound (null)
+const targetFrom = computed({ get: () => targetEd.item.value?.fromYm ?? '', set: (v: string) => { if (targetEd.item.value) targetEd.item.value.fromYm = v || null } })
+const targetStop = computed({ get: () => targetEd.item.value?.stopYm ?? '', set: (v: string) => { if (targetEd.item.value) targetEd.item.value.stopYm = v || null } })
 const targetFallback = computed(() => { const x = targetEd.item.value; return x ? targetDefault(x, store.accounts.find((a) => a.id === x.accountId)?.group) : 'tag' as const })
 
 // the take-home tried on this screen (S-12 '실수령 시뮬레이션')
@@ -467,42 +471,51 @@ const changeOpts = computed(() => {
   if (!x) return [pick]
   return [pick, { value: 'pay', label: payName.value }, ...store.accounts.filter((a) => a.id !== x.toAccountId && a.id !== payAcc.value).map((a) => ({ value: a.id, label: a.name }))]
 })
-/** The phases a regular transfer's months touch: a fixed target made from it keeps its amount there. */
-const phasesOf = (x: AccountTransfer) => store.phases.filter((p) => (x.stopYm === null || p.from < x.stopYm) && (p.to === null || p.to >= x.fromYm))
-/** What the change does, said before it is made, and the changes themselves (one change set); `why` when it cannot. */
-const changePlan = computed((): { text: string[]; why?: string; run?: () => Promise<unknown> } => {
+/** A line of the plan: plain text, or one regular transfer made (a run of months with one amount). */
+interface PlanLine { text: string; run?: true }
+/**
+ * What the change does, said before it is made, and the changes themselves (one change set; `src/lib/send-change.ts`):
+ * nothing before the month looked at moves, and every amount from it on is kept (rc2-7b). `why` when it cannot.
+ */
+const changePlan = computed((): { lines: PlanLine[]; why?: string; run?: () => Promise<unknown> } => {
   const to = changeTo.value
   const tg = changeTarget.value
+  const m = ymLabel(ym.value)
+  const why = (k: string) => (k === 'notFixed' ? t('flow.change.notFixed', { kind: tg ? t(`payroll.kind.${tg.kind}`) : '' })
+    : k === 'noAccount' ? t('flow.unlinkedText') : t(`flow.change.${k}` as 'flow.change.same', { ym: m }))
   if (tg) {
-    const n = flow.value.nodes.find((x) => x.targetId === tg.id)
-    const amount = n?.amount ?? 0
-    if (tg.kind !== 'fixed') return { text: [], why: t('flow.change.notFixed', { kind: t(`payroll.kind.${tg.kind}`) }) }
-    if (!tg.accountId || !store.accounts.some((a) => a.id === tg.accountId)) return { text: [], why: t('flow.unlinkedText') }
-    if (amount <= 0) return { text: [], why: t('flow.change.noAmount') }
-    if (!to) return { text: [] }
-    const varied = new Set(store.phases.map((p) => p.amounts[tg.id] ?? 0)).size > 1 || tg.amountMode === 'outgo'
-    const day = store.settings.transferDay
+    // the reasons that do not depend on the account picked are said at once
+    const probe = targetToTransfers(store, tg, to || '-', ym.value)
+    if (probe.why) return { lines: [], why: why(probe.why) }
+    if (!to) return { lines: [] }
+    const runs = probe.runs!
     return {
-      text: [t('flow.change.toTransfer', { name: tg.name, from: accName(to), to: accName(tg.accountId), amount: fmtMoney(amount), day, ym: ymLabel(ym.value) }), ...(varied ? [t('flow.change.phasesNote', { amount: fmtMoney(amount) })] : []), t('flow.change.undoNote')],
-      run: () => saveBatch([
-        { key: 'transfers', action: 'create', data: { name: tg.name.slice(0, 60), fromAccountId: to, toAccountId: tg.accountId, amount, day, fromYm: ym.value, stopYm: null, shift: store.settings.transferShift ?? 'none', note: (tg.note ?? '').slice(0, 500) } },
-        { key: 'targets', action: 'delete', id: tg.id },
-      ]),
+      lines: [
+        { text: t('flow.change.fromMonth', { ym: m }) },
+        { text: t('flow.change.toTransfer', { n: runs.length, from: accName(to), to: accName(tg.accountId), day: store.settings.transferDay }) },
+        ...runs.map((r): PlanLine => ({ run: true, text: r.stopYm ? t('flow.change.run', { from: ymLabel(r.fromYm), to: ymLabel(addYm(r.stopYm, -1)), amount: fmtMoney(r.amount) }) : t('flow.change.runOpen', { from: ymLabel(r.fromYm), amount: fmtMoney(r.amount) }) })),
+        { text: t(probe.old === 'goes' ? 'flow.change.targetGoes' : 'flow.change.targetStops', { name: tg.name, ym: m }) },
+        { text: t('flow.change.restUp', { from: accName(to) }) },
+        { text: t('flow.change.undoNote') },
+      ],
+      run: () => saveBatch(probe.ops),
     }
   }
   const x = changeTransfer.value
-  if (!x || !to) return { text: [] }
-  if (to === x.fromAccountId) return { text: [], why: t('flow.change.same') }
-  if (to !== 'pay') return { text: [t('flow.change.moveTransfer', { name: x.name, from: accName(to) })], run: () => saveItem('transfers', { ...x, fromAccountId: to }) }
-  const ps = phasesOf(x)
-  if (!ps.length) return { text: [], why: t('flow.change.noPhase') }
+  if (!x || !to) return { lines: [] }
+  if (to === x.fromAccountId) return { lines: [], why: why('same') }
+  if (to !== 'pay') return { lines: [{ text: t('flow.change.moveTransfer', { name: x.name, from: accName(to) }) }, { text: t('flow.change.undoNote') }], run: () => saveItem('transfers', { ...x, fromAccountId: to }) }
+  const plan = transferToTarget(store, x, ym.value)
+  if (plan.why) return { lines: [], why: why(plan.why) }
   return {
-    text: [t('flow.change.toTarget', { name: x.name, from: payName.value, to: accName(x.toAccountId), amount: fmtMoney(x.amount), day: store.settings.transferDay, phases: ps.map((p) => `${numbers.value[p.id] ?? 0}`).join(', ') }), t('flow.change.undoNote')],
-    run: () => saveBatch([
-      { key: 'targets', action: 'create', data: { name: x.name, kind: 'fixed', accountId: x.toAccountId, amountMode: 'amount', note: x.note ?? '' } },
-      ...ps.map((p) => { const { id: _id, ...body } = p; return { key: 'phases' as const, action: 'update' as const, id: p.id, data: { ...body, amounts: { ...p.amounts, '$new:0': x.amount } } } }),
-      { key: 'transfers', action: 'delete', id: x.id },
-    ]),
+    lines: [
+      { text: t('flow.change.fromMonth', { ym: ymLabel(plan.fromYm!) }) },
+      { text: t('flow.change.toTarget', { pay: payName.value, name: x.name, amount: fmtMoney(x.amount), day: store.settings.transferDay, phases: plan.phases!.map((p) => `${numbers.value[p.id] ?? 0}`).join(', '), until: plan.stopYm ? t('flow.change.until', { ym: ymLabel(plan.stopYm) }) : '' }) },
+      { text: t(plan.old === 'goes' ? 'flow.change.transferGoes' : 'flow.change.transferStops', { ym: ymLabel(plan.fromYm!) }) },
+      { text: t('flow.change.restDown', { amount: fmtMoney(x.amount) }) },
+      { text: t('flow.change.undoNote') },
+    ],
+    run: () => saveBatch(plan.ops),
   }
 })
 async function saveChange() {
@@ -792,6 +805,13 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <div class="field"><label for="tg-note">{{ t('payroll.note') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="tg-note" v-model="targetEd.item.value.note" class="in" autocomplete="off"></div>
       </div>
       <span v-if="targetEd.item.value.kind === 'fixed'" class="hint">{{ t(`flow.modeHint.${targetMode}`) }}</span>
+      <template v-if="targetEd.item.value.kind === 'fixed'">
+        <div class="g2">
+          <div class="field"><label for="tg-from">{{ t('flow.range.from') }} <span class="opt">{{ t('common.optional') }}</span></label><MonthField id="tg-from" v-model="targetFrom" clearable /></div>
+          <div class="field"><label for="tg-stop">{{ t('flow.range.stop') }} <span class="opt">{{ t('common.optional') }}</span></label><MonthField id="tg-stop" v-model="targetStop" clearable /></div>
+        </div>
+        <span class="hint">{{ t('flow.range.hint') }}</span>
+      </template>
     </EditSheet>
 
     <EditSheet v-if="phaseEd.item.value" :key="phaseEd.item.value.id || 'new'" :title="phaseEd.item.value.id ? t('payroll.editPhase') : t('payroll.addPhase')" :error="phaseEd.error.value" :busy="phaseEd.busy.value" :width="560"
@@ -857,9 +877,8 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     <SendEditor v-if="sendFrom !== undefined" :key="`send-${sendFrom}`" :from-id="sendFrom" :ym="ym" :pay-name="payName" @close="sendFrom = undefined" />
 
     <EditSheet v-if="changing" :title="t('flow.change.title', { name: changeName })" :error="changeErr" :busy="changeBusy" :save-label="t('flow.change.save')" @save="saveChange" @cancel="changing = null">
-      <p v-if="changePlan.why && !changeOpts.slice(1).length" class="hint">{{ changePlan.why }}</p>
       <div class="field"><label for="ch-from">{{ t('flow.change.newFrom') }}</label><Select id="ch-from" v-model="changeTo" :options="changeOpts" /></div>
-      <div v-if="changePlan.text.length" class="plan" data-testid="change-plan"><p v-for="(l, i) in changePlan.text" :key="i">{{ l }}</p></div>
+      <div v-if="changePlan.lines.length" class="plan" data-testid="change-plan"><p v-for="(l, i) in changePlan.lines" :key="i" :class="{ run: l.run }" :data-run="l.run ? '' : undefined">{{ l.text }}</p></div>
       <p v-else-if="changePlan.why" class="warnt" data-testid="change-why">{{ changePlan.why }}</p>
     </EditSheet>
 
@@ -973,6 +992,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .plan{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:14px}
 .plan p{margin:0}
+.plan p.run{padding-left:12px;font-weight:600;font-variant-numeric:tabular-nums}
 /* the phase's amounts: a short row each (name, then the field), two to a row on a PC */
 .amts{gap:8px 16px}
 .amts > .field{display:flex;flex-direction:row;align-items:center;gap:10px}

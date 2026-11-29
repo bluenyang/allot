@@ -436,7 +436,7 @@ export function allocation(d: Data, now?: Date) {
     /** the account the salary comes into (spec 019 S-10); null = the unnamed pay account */
     payAccount: payAccountView(d),
     living: d.living,
-    targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null, amountMode: t.amountMode ?? 'amount', icon: t.icon ?? null })),
+    targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null, amountMode: t.amountMode ?? 'amount', icon: t.icon ?? null, fromYm: t.fromYm ?? null, stopYm: t.stopYm ?? null })),
     phases: d.phases.map((p) => ({
       id: p.id, label: p.label, name: p.name, from: p.from, to: p.to, ...(p.note ? { note: p.note } : {}),
       amounts: Object.entries(p.amounts).map(([targetId, amount]) => ({ targetId, amountKrw: krw(amount) })),

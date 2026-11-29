@@ -189,6 +189,10 @@ export interface AllocationTarget {
   amountMode?: TargetAmountMode
   /** A kit icon name (spec 019 S-19); null or left out = the default of its kind. */
   icon?: string | null
+  /** A fixed target sends from this month (null or left out = from the start; spec 019 S-16, rc2-7b) */
+  fromYm?: string | null
+  /** … until the month before this one (null or left out = no end) */
+  stopYm?: string | null
 }
 export type TargetAmountMode = 'amount' | 'outgo'
 

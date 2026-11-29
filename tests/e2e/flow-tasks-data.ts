@@ -20,6 +20,7 @@ export interface TaskData {
   sub: string
   ym: string
   nextYm: string
+  prevYm: string
   /** puts everything back; `request` = a request context of the caller's (Playwright gives each hook its own) */
   drop: (request?: APIRequestContext) => Promise<void>
 }
@@ -41,6 +42,7 @@ export async function makeTaskData(request: APIRequestContext, base: string, mar
   const now = new Date()
   const ym = ymOf(now)
   const nextYm = ymOf(new Date(now.getFullYear(), now.getMonth() + 1, 1))
+  const prevYm = ymOf(new Date(now.getFullYear(), now.getMonth() - 1, 1))
   const seedPhase: Phase | undefined = (st.phases as Phase[]).find((p) => p.from <= ym && (p.to === null || p.to >= ym))
   if (!seedPhase) throw new Error('no phase covers this month (run scripts/test-server/seed.mjs)')
   const later: Phase[] = (st.phases as Phase[]).filter((p) => p.id !== seedPhase.id && p.from > ym)
@@ -108,5 +110,5 @@ export async function makeTaskData(request: APIRequestContext, base: string, mar
     await drop().catch(() => undefined)
     throw e
   }
-  return { mark, acc, tg, names, phase: { now: seedId, next: nextPhase }, sub, ym, nextYm, drop }
+  return { mark, acc, tg, names, phase: { now: seedId, next: nextPhase }, sub, ym, nextYm, prevYm, drop }
 }

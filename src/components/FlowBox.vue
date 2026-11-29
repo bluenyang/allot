@@ -288,6 +288,7 @@ const phaseView = computed(() => {
             <button v-else-if="node.targetKind === 'fixed'" class="btn sm" type="button" data-testid="change-from" @click="emit('changeFrom', 'target', node.targetId!)"><Icon name="swap" :size="16" />{{ t('flow.change.btn') }}</button>
           </div>
           <small v-if="node.kept" class="hint">{{ t('flow.kept.hint') }}</small>
+          <small v-if="target?.kind === 'fixed' && (target.fromYm || target.stopYm)" class="hint num" data-testid="target-range">{{ target.fromYm && target.stopYm ? t('flow.range.between', { from: ymLabel(target.fromYm), to: ymLabel(target.stopYm) }) : target.fromYm ? t('flow.range.since', { ym: ymLabel(target.fromYm) }) : t('flow.range.until', { ym: ymLabel(target.stopYm!) }) }}</small>
           <small v-if="target?.kind === 'fixed' && target.amountMode === 'outgo'" class="hint" data-testid="mode-outgo">{{ t('flow.mode.outgo') }} · {{ t('flow.modeHint.outgo') }}</small>
           <!-- what '조정' does (the old monthly table's foot, S-12 row 3) -->
           <small v-if="node.targetKind && adjustable(node.targetKind)" class="hint" data-testid="adjust-note">{{ t('payroll.simFoot') }}</small>

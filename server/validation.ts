@@ -385,6 +385,10 @@ export const target = z.object({
   amountMode: z.enum(['amount', 'outgo']).optional(),
   // spec 019 S-19, S-22: left out = the saved icon, null = none
   icon: icon.nullable().optional(),
+  // spec 019 S-16 (rc2-7b): the months a fixed target sends in; left out = the saved ones, null = no bound. A stop month
+  // on or before the start month is not refused: the target then sends nothing.
+  fromYm: ym.nullable().optional(),
+  stopYm: ym.nullable().optional(),
 })
 
 // ── One-off spending (spec 011 S-2, S-4, S-6) ──

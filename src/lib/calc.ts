@@ -546,7 +546,7 @@ export function distributionAt(
   const amountOf = (t: AllocationTarget) =>
     t.kind === 'living' ? livingSum
     : t.kind === 'subscriptions' ? subsTransfer
-    : t.kind === 'fixed' ? (stopped(t) ? 0 : (adjustOf(t)?.amount ?? (t.amountMode === 'outgo' ? outgo[t.id] ?? 0 : phase?.amounts[t.id] ?? 0)))
+    : t.kind === 'fixed' ? (stopped(t) || !targetSends(t, ym) ? 0 : (adjustOf(t)?.amount ?? (t.amountMode === 'outgo' ? outgo[t.id] ?? 0 : phase?.amounts[t.id] ?? 0)))
     : t.kind === 'saving' || t.kind === 'invest' ? groupValue(groupAt(t.kind, accounts, phases, targets, s, ym, adjusts), adjustOf(t))
     : 0
   const remainderTarget = targets.find((t) => t.kind === 'remainder') ?? null
@@ -684,6 +684,53 @@ export function itemSent(acc: Account, st: Pick<MonthState, 'phases' | 'targets'
  * go to their items.
  */
 export const needsAccount = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions'
+
+/**
+ * Does a fixed target send in month `ym` (spec 019 S-16, rc2-7b): from its `fromYm` (none = from the start) until the
+ * month before its `stopYm` (none = no end). Outside them it gets nothing; other kinds do not read them.
+ */
+export const targetSends = (t: Pick<AllocationTarget, 'fromYm' | 'stopYm'>, ym: string) => (!t.fromYm || ym >= t.fromYm) && (!t.stopYm || ym < t.stopYm)
+
+/** A run of months in which a fixed target gets one amount: from `fromYm` until the month before `stopYm` (null = no end). */
+export interface TargetRun { fromYm: string; stopYm: string | null; amount: number }
+
+/**
+ * What a fixed target gets from month `from` on (spec 019 S-16, rc2-7b: a target whose sending account changes keeps
+ * every amount as regular transfers), as runs of months with one amount, the months of 0 left out, in order. The amount
+ * is the distribution's (`distributionAt`: a month adjustment, else the phase's amount; nothing while its account is
+ * stopped or outside the target's own months), so it can only change where a phase starts or ends, an adjustment is, the
+ * account stops or the target's months start or stop: those months are looked at, and the last run lasts as long as the
+ * last phase does (no end when that phase has none). A target in the 나가는 만큼 mode follows what leaves its account
+ * month by month: it has no runs.
+ */
+export function targetRuns(state: Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts'>, targetId: string, from: string): TargetRun[] {
+  const t = state.targets.find((x) => x.id === targetId)
+  if (!t || t.kind !== 'fixed' || t.amountMode === 'outgo') return []
+  const accounts = state.accounts ?? []
+  const adjusts = (state.monthAdjusts ?? []).filter((a) => a.targetId === t.id)
+  const acc = t.accountId ? accounts.find((a) => a.id === t.accountId) : undefined
+  const amountAt = (ym: string) => {
+    if (!targetSends(t, ym) || (acc?.stopFrom && ym >= acc.stopFrom)) return 0
+    const adj = adjusts.find((a) => a.ym === ym)
+    if (adj) return adj.amount
+    return phaseAt(state.phases, ym)?.amounts[t.id] ?? 0
+  }
+  const marks = new Set<string>([from])
+  const mark = (ym: string | null | undefined) => { if (ym && ym > from) marks.add(ym) }
+  for (const p of state.phases) { mark(p.from); if (p.to) mark(addYm(p.to, 1)) }
+  for (const a of adjusts) { mark(a.ym); mark(addYm(a.ym, 1)) }
+  mark(acc?.stopFrom); mark(t.fromYm); mark(t.stopYm)
+  const points = [...marks].sort()
+  const runs: TargetRun[] = []
+  for (const [i, ym] of points.entries()) {
+    const amount = amountAt(ym)
+    const stop = points[i + 1] ?? null
+    const last = runs.at(-1)
+    if (last && last.stopYm === ym && last.amount === amount) last.stopYm = stop
+    else runs.push({ fromYm: ym, stopYm: stop, amount })
+  }
+  return runs.filter((r) => r.amount > 0)
+}
 
 /** Targets whose money a linked account receives as a transfer: not the Savings / Investment totals, whose money goes to their items (review 1 F-9). */
 export const sendsToLinked = (t: AllocationTarget) => t.kind !== 'saving' && t.kind !== 'invest'

@@ -561,9 +561,18 @@ export const allocationTarget = pgTable('allocation_target', {
   amountMode: text('amount_mode').$type<'amount' | 'outgo'>().notNull().default('amount'),
   /** The icon the screens draw for it (spec 019 S-19): a kit icon name; null = the default of its kind. */
   icon: text('icon'),
+  /**
+   * The months a fixed target sends in (spec 019 S-16, rc2-7b): from `fromYm` (null = from the start) until the month
+   * before `stopYm` (null = no end). Changing its sending account keeps its past months: the target stops at the change
+   * month and regular transfers carry its amounts from there; the way back starts a target at the change month.
+   */
+  fromYm: ym('from_ym'),
+  stopYm: ym('stop_ym'),
 }, (t) => [
   userScoped(t.userId),
   unique('allocation_target_user_id_id').on(t.userId, t.id),
+  check('allocation_target_from_ym', sql`${t.fromYm} is null or ${t.fromYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
+  check('allocation_target_stop_ym', sql`${t.stopYm} is null or ${t.stopYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
   check('allocation_target_amount_mode', sql`${t.amountMode} in ('amount', 'outgo')`),
   check('allocation_target_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   foreignKey({ name: 'allocation_target_account_fk', columns: [t.userId, t.accountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),

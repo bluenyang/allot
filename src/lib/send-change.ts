@@ -1,0 +1,92 @@
+// 보내는 통장 바꾸기 (spec 019 S-16; rc2-7b, PM: "must not lose data"): the changes that move a fixed target's money to
+// another sending account, and a regular transfer's back to the pay account, as one list of operations (one change set,
+// one revert, `saveBatch`). Pure: it reads a store-shaped state and returns the operations and what to tell the user;
+// the screen sends them. Nothing before the change month moves, and every amount from it on is kept:
+// - a target → regular transfers from account X: the target stops at the change month (`stopYm`, its past months as
+//   they were) and one regular transfer per run of months with one amount (`targetRuns`: each phase's amount, a month
+//   adjustment's own month) carries its money from X to its account, on the transfer day with the transfer day's rule;
+// - a regular transfer → the pay account: the transfer stops at the change month (or goes, when it starts there or
+//   later) and a fixed target with the same name, account and memo sends from the change month to the transfer's stop
+//   month, with the transfer's amount in every phase of those months (each phase must cover them: a month with no phase
+//   has nowhere to keep a fixed target's amount);
+// - a regular transfer → another account: only its sending account changes.
+import type { AccountTransfer, AllocationTarget, Phase, Settings } from '../data/types'
+import { addYm, targetRuns, type MonthState, type TargetRun } from './calc'
+import type { BatchOp } from './store'
+
+export interface ChangePlan {
+  /** why the change cannot be made (nothing is sent) */
+  why?: 'notFixed' | 'outgo' | 'noAccount' | 'noAmount' | 'noPhase' | 'same' | 'nothingLeft'
+  ops: BatchOp[]
+  /** a target → transfers: the transfers it makes */
+  runs?: TargetRun[]
+  /** a transfer → a target: the phases that get the amount, and the target's months */
+  phases?: Phase[]
+  fromYm?: string
+  stopYm?: string | null
+  /** what happens to the old row: a target stops at the change month or goes; a transfer stops or goes */
+  old?: 'stops' | 'goes'
+}
+
+type State = Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts'> & { settings: Pick<Settings, 'transferDay' | 'transferShift'> }
+
+/** The body a target is saved with (the API's shape: no id). */
+const targetBody = (t: AllocationTarget) => {
+  const { id: _id, ...rest } = t
+  return rest
+}
+
+/** A fixed target's money from month `ym` on, sent from account `fromId` as regular transfers instead. */
+export function targetToTransfers(state: State, target: AllocationTarget, fromId: string, ym: string): ChangePlan {
+  if (target.kind !== 'fixed') return { why: 'notFixed', ops: [] }
+  if (target.amountMode === 'outgo') return { why: 'outgo', ops: [] }
+  if (!target.accountId || !(state.accounts ?? []).some((a) => a.id === target.accountId)) return { why: 'noAccount', ops: [] }
+  const runs = targetRuns(state, target.id, ym)
+  if (!runs.length) return { why: 'noAmount', ops: [] }
+  const goes = !!target.fromYm && target.fromYm >= ym
+  const ops: BatchOp[] = [
+    ...runs.map((r): BatchOp => ({
+      key: 'transfers', action: 'create',
+      data: {
+        name: target.name.slice(0, 60), fromAccountId: fromId, toAccountId: target.accountId, amount: r.amount, day: state.settings.transferDay,
+        fromYm: r.fromYm, stopYm: r.stopYm, shift: state.settings.transferShift ?? 'none', note: (target.note ?? '').slice(0, 500),
+      },
+    })),
+    goes ? { key: 'targets', action: 'delete', id: target.id } : { key: 'targets', action: 'update', id: target.id, data: { ...targetBody(target), stopYm: ym } },
+  ]
+  return { ops, runs, old: goes ? 'goes' : 'stops' }
+}
+
+/**
+ * The phases that cover months `from` .. the month before `stop` (null = no end), in order, or null when a month there
+ * has no phase.
+ */
+export function phasesCovering(phases: readonly Phase[], from: string, stop: string | null): Phase[] | null {
+  const sorted = [...phases].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
+  const out: Phase[] = []
+  let cur = from
+  for (;;) {
+    if (stop && cur >= stop) return out
+    const p = sorted.find((x) => x.from <= cur && (x.to === null || x.to >= cur))
+    if (!p) return null
+    out.push(p)
+    if (p.to === null) return out
+    cur = addYm(p.to, 1)
+  }
+}
+
+/** A regular transfer's money from month `ym` on, sent by the pay account as a fixed target instead. */
+export function transferToTarget(state: State, x: AccountTransfer, ym: string): ChangePlan {
+  const from = x.fromYm > ym ? x.fromYm : ym
+  if (x.stopYm && x.stopYm <= from) return { why: 'nothingLeft', ops: [] }
+  const covering = phasesCovering(state.phases, from, x.stopYm)
+  if (!covering) return { why: 'noPhase', ops: [] }
+  const goes = x.fromYm >= from
+  const { id: _id, ...xBody } = x
+  const ops: BatchOp[] = [
+    { key: 'targets', action: 'create', data: { name: x.name, kind: 'fixed', accountId: x.toAccountId, amountMode: 'amount', note: x.note ?? '', fromYm: from, stopYm: x.stopYm } },
+    ...covering.map((p): BatchOp => { const { id: _pid, ...body } = p; return { key: 'phases', action: 'update', id: p.id, data: { ...body, amounts: { ...p.amounts, '$new:0': x.amount } } } }),
+    goes ? { key: 'transfers', action: 'delete', id: x.id } : { key: 'transfers', action: 'update', id: x.id, data: { ...xBody, stopYm: from } },
+  ]
+  return { ops, phases: covering, fromYm: from, stopYm: x.stopYm, old: goes ? 'goes' : 'stops' }
+}
