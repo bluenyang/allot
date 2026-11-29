@@ -904,4 +904,88 @@ test.describe('V-8 canvas parity', () => {
       await page.evaluate(() => { try { localStorage.removeItem('allot.side.width') } catch { /* blocked */ } })
     }
   })
+
+  // rc2-6g (A-86, A-87): the desktop heads have two fixed rows. Every width × basis × state: the head's controls never
+  // overlap, the chip is at least 140px and its name whole or … with the whole name in the drawn tooltip, and the
+  // buttons, KPIs, bar and the map / tabs keep their place.
+  for (const pageName of ['flow'] as const) {
+    test(`(rc2-6g) ${pageName === 'flow' ? '돈의 흐름' : '현황'}'s desktop head: two fixed rows at 1440, 1519 and 1440 with a 360px sidebar, calendar and pay basis, a 30-character name, a month change${pageName === 'flow' ? ' and the 임시 pill' : ''}`, async ({ page, request }) => {
+      test.setTimeout(240_000)
+      const origin = new URL(test.info().project.use.baseURL!).origin
+      type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
+      const st = await (await request.get('/api/state')).json()
+      const s0 = st.settings as Record<string, unknown>
+      const phases = st.phases as Ph[]
+      const LONG = 'E2E 아주 긴 구간 이름 가나다라마바사 ABCDEFG'
+      const put = (p: Ph, name: string) => request.put(`/api/phases/${p.id}`, { data: { label: p.label, name, from: p.from, to: p.to, amounts: p.amounts, note: p.note ?? '' }, headers: { origin } })
+      const F = pageName === 'flow'
+      const path = F ? '/flow' : '/'
+      const chipSel = F ? '.fh .pchip' : '.hcard .phase'
+      const headSels = F ? ['.fh h1', '.fh .mpbox', '.fh .fh-b button', '.fh .pchip', '[data-testid="pay-temp"]', '.fh [data-testid="month-period"]'] : ['.hph h1', '.hph .mpbox', '.hph .ph-a button', '.hcard .phase']
+      const fixedSel = F ? '.fh .fh-b button, [data-testid^="kpi-"], [data-testid="flow-bar"], .dcanvas' : '.hph .ph-a button, [data-kpi], .hcard .kbar, .home [role="tab"]'
+      const ready = async () => { await page.locator(F ? '.dcanvas [data-node="pay"]' : '[data-kpi="inc"]').waitFor(); await page.evaluate(() => document.fonts.ready) }
+      // the tabs' counts change with the month (a tab's width follows its count), so the tabs are compared by their row's top
+      const fixed = () => page.locator(fixedSel).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return e.getAttribute('role') === 'tab' ? `tab@${Math.round(r.y + scrollY)}` : `${Math.round(r.x)},${Math.round(r.y + scrollY)},${Math.round(r.width)}` }))
+      const check = async (what: string) => {
+        // (a) no two head controls overlap
+        const boxes = await page.evaluate((sels) => sels.flatMap((sel) => [...document.querySelectorAll<HTMLElement>(sel)].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return { sel, l: r.left, t: r.top, r: r.right, b: r.bottom } })), headSels)
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i]!, b = boxes[j]!
+          const ix = Math.min(a.r, b.r) - Math.max(a.l, b.l), iy = Math.min(a.b, b.b) - Math.max(a.t, b.t)
+          expect(ix > 0.5 && iy > 0.5, `${what}: ${a.sel} overlaps ${b.sel}`).toBe(false)
+        }
+        // (b) the chip: at least 140px, its text whole or … with the whole name in the tooltip
+        const chip = page.locator(chipSel)
+        expect(Math.round((await chip.boundingBox())!.width), `${what}: chip width`).toBeGreaterThanOrEqual(140)
+        if (await chip.evaluate((e) => e.scrollWidth > e.clientWidth)) {
+          expect(await chip.evaluate((e) => getComputedStyle(e).textOverflow), `${what}: a cut name ends in …`).toBe('ellipsis')
+          await chip.hover()
+          await expect(page.getByRole('tooltip'), `${what}: the whole name in the tooltip`).toContainText(((await chip.textContent()) ?? '').trim())
+          await page.mouse.move(0, 0)
+        }
+      }
+      try {
+        for (const [w, wide] of [[1440, false], [1519, false], [1440, true]] as const) {
+          for (const basis of ['calendar', 'pay'] as const) {
+            const what = `${w}${wide ? '+360' : ''} ${basis}`
+            for (const p of phases) await put(p, p.name)
+            expect((await request.put('/api/settings', { data: basis === 'pay' ? { ...s0, monthBasis: 'pay', payDay: 25, payShift: 'none' } : s0, headers: { origin } })).status()).toBe(200)
+            await page.setViewportSize({ width: w, height: 900 })
+            await page.goto(path)
+            await page.evaluate((v) => { try { if (v) localStorage.setItem('allot.side.width', '360'); else localStorage.removeItem('allot.side.width') } catch { /* blocked */ } }, wide)
+            await page.reload()
+            await ready()
+            await check(`${what} short name`)
+            const at0 = await fixed()
+            for (const p of phases) expect((await put(p, LONG)).status()).toBe(200)
+            await page.reload()
+            await ready()
+            await check(`${what} long name`)
+            expect(await fixed(), `${what}: a long name`).toEqual(at0)
+            await page.locator(F ? '.fh .mpbox' : '.hph .mpbox').getByRole('button', { name: '다음 달' }).click()
+            await page.evaluate(() => document.fonts.ready)
+            await check(`${what} next month`)
+            expect(await fixed(), `${what}: a month change`).toEqual(at0)
+            if (F) {
+              await page.reload()
+              await ready()
+              const pb = await payBox(page)
+              await pb.getByRole('button', { name: '실수령 수정' }).click()
+              await sheet(page, '실수령 시뮬레이션').getByLabel('시뮬레이션 실수령').fill('9999000')
+              await sheet(page, '실수령 시뮬레이션').getByRole('button', { name: '적용' }).click()
+              await expect(page.getByTestId('pay-temp')).toBeVisible()
+              await page.locator('aside').getByRole('button', { name: '닫기' }).first().click().catch(() => {})
+              await page.mouse.move(0, 0)
+              await check(`${what} 임시 pill`)
+              expect(await fixed(), `${what}: the 임시 pill`).toEqual(at0)
+            }
+          }
+        }
+      } finally {
+        for (const p of phases) await put(p, p.name)
+        await request.put('/api/settings', { data: s0, headers: { origin } })
+        await page.evaluate(() => { try { localStorage.removeItem('allot.side.width') } catch { /* blocked */ } })
+      }
+    })
+  }
 })

@@ -451,14 +451,15 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
           <h1>{{ t('flow.title') }}</h1>
           <div class="fh-m">
             <MonthField v-model="ymModel" size="sm" :aria-label="t('flow.month')" :marks="phaseMarks" />
-            <MonthPeriod :ym="ym" />
+            <MonthPeriod v-if="phone" :ym="ym" />
           </div>
-          <!-- the chip's slot (A-77, A-83): the room between the month and the buttons; the chip (and the '임시' pill) live
-               inside it, so neither a phase name nor the pill moves '+ 통장' / '+ 보내기'; a cut name is whole in the tooltip -->
+          <!-- the chip's slot (A-77, A-86): on a desktop the head's second row of a fixed height (the chip, the '임시' pill and
+               the month's dates); on the phone the room left of the buttons. A cut name is whole in the tooltip. -->
           <span class="pslot">
             <button v-if="phase" v-tip="chipText" class="pchip" type="button" data-testid="phase-chip" :style="phaseColors(numbers[phase.id] ?? 0)" @click="select({ phase: phase.id })">{{ chipText }}</button>
             <span v-else v-tip="t('flow.noPhase')" class="pchip off">{{ t('flow.noPhase') }}</span>
             <span v-if="payTry !== null" class="pill warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</span>
+            <MonthPeriod v-if="!phone" :ym="ym" />
           </span>
           <span class="fh-b">
             <button class="btn" type="button" :aria-label="t('flow.addAccountLabel')" data-testid="add-account" @click="accEdit = null"><Icon name="k-plus" :size="16" />{{ t('flow.addAccount') }}</button>
@@ -746,11 +747,21 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
    slot and ends in … (the whole name in its tooltip); the '임시' pill keeps its width and takes room from the chip */
 .pslot{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px}
 .pslot .pill{flex:none}
-/* one row whenever the card is wide enough for the title, the month field and the buttons: the period under the month */
+/* A-86 (supersedes A-83's one-row slot): on a desktop the head has two fixed rows whenever the card holds the first —
+   row 1 the title, the month field and the buttons at the right edge; row 2, 30px high, the phase chip (at least 140px,
+   … with the whole name in its tooltip), the '임시' pill and the month's dates (which wrap inside the row). Nothing in
+   row 2 can move row 1 or what is under the head. */
 .fmain{container-type:inline-size}
-@container (min-width:600px){
-  .fh{flex-wrap:nowrap}
-  .fh-m{min-width:min-content}
+@media (min-width:761px){
+  @container (min-width:560px){
+    .fh{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto 30px;align-items:center;column-gap:10px;row-gap:8px}
+    .fh h1{grid-area:1 / 1}
+    .fh-m{grid-area:1 / 2}
+    .fh-b{grid-area:1 / 4;margin-left:0}
+    .pslot{grid-area:2 / 1 / 3 / 5;height:30px;overflow:hidden}
+    .pslot .pchip{flex:0 1 auto;min-width:140px}
+    .pslot .mperiod{flex:0 1 auto;min-width:0;white-space:normal;font-size:12px;line-height:15px;overflow:hidden}
+  }
 }
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
 .pchip{display:block;flex:0 1 auto;min-width:min(112px,100%);overflow:hidden;text-overflow:ellipsis;line-height:30px;text-align:center;height:30px;padding:0 10px;border:0;border-radius:15px;background:var(--fill);color:var(--text-2);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
