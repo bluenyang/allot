@@ -941,7 +941,9 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
 /**
  * The salary's movements of the account it comes into (spec 019 S-10), in month `ym`:
  * - in on the pay day: the salary the month counts (what was received for it, else the net pay; `incomeAt`'s salary
- *   line — the other incomes are not put into any account yet, rc.3);
+ *   line); every other income the month counts (regular ones on their day — a yearly one on its date — and the money
+ *   that came in once on its date, each what was received, else expected) comes in here on its date, so what comes in
+ *   is the `income.total` the distribution splits (review rc2-r2 F-1; an income's `accountId` is still shown only);
  * - out on the transfer day: what the distribution sends to the other accounts — the positive amounts of the targets
  *   linked to another account, what the Savings and Investment items that are other accounts get (`itemSent`), and the
  *   money for the card bills of other paying accounts that the month counts; the shares of targets linked to this
@@ -955,6 +957,13 @@ function payMoves(acc: Account, st: AccountState, ym: string, ctx: MonthCtx, tra
   const { dist, income } = monthMoney(st, ym, { ctx })
   const salary = income.rows.find((r) => r.key === 'salary')?.used ?? 0
   if (salary) moves.push({ date: dayIn(ym, st.settings.payDay, 'pay', ctx).date, amount: salary })
+  // every other income the distribution splits comes in here too, on its own date (review rc2-r2 F-1): what goes out is
+  // the distribution of `income.total`, so what comes in is that total — else the account pays out money it never got
+  for (const r of income.rows) {
+    if (r.key === 'salary' || !r.used) continue
+    moves.push({ date: r.date ?? dayOn(ym, r.day, 'none', ctx).date, amount: r.used })
+  }
+  for (const x of income.extras) if (x.amount) moves.push({ date: x.date, amount: x.amount })
   const elsewhere = (id: string | null | undefined) => !!id && id !== acc.id && st.accounts.some((a) => a.id === id)
   let out = 0
   for (const r of dist.rows) {

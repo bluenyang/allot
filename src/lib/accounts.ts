@@ -25,7 +25,8 @@ export function unlinkedTargets(targets: AllocationTarget[], accounts: Pick<Acco
  * projection counts them). Both also get what the month sends through the cards the account pays: the month's buffer
  * refills (S-8) and the card rounds the month counts (spec 018 S-6) — the card and refill parts of the allocation
  * table's paying-account block, for the account that takes the left over too (review 3 F-1) — and the regular transfers
- * that come into it (spec 019 S-8). The account the salary comes into gets the salary instead (spec 019 S-10).
+ * that come into it (spec 019 S-8). The account the salary comes into gets what the month's incomes bring instead — the
+ * salary and every other income the distribution splits (spec 019 S-10, review rc2-r2 F-1).
  * `dist` may be passed when the caller has the month's distribution already.
  * `ym` is a month of the state's basis (spec 018 S-3): a refill counts in the month whose period holds its date, a
  * card bill in the month of the last pay date before it (S-5).
@@ -33,10 +34,10 @@ export function unlinkedTargets(targets: AllocationTarget[], accounts: Pick<Acco
 export function accountMonthIn(acc: Account, st: AccountState, ym: string, dist?: Distribution): number {
   const ctx = ctxOf(st)
   let sum = 0
-  // the account the salary comes into (spec 019 S-10): the salary is what comes in; the distribution's money is that salary
+  // the account the salary comes into (spec 019 S-10): the month's incomes come in; the distribution's money is that total
   const isPay = !!st.settings.payAccountId && st.settings.payAccountId === acc.id
   if (isPay) {
-    sum += monthMoney(st, ym, { ctx }).income.rows.find((r) => r.key === 'salary')?.used ?? 0
+    sum += monthMoney(st, ym, { ctx }).income.total
   } else if (acc.group) {
     sum += itemSent(acc, st, ym)
   } else {

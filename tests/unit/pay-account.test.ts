@@ -111,3 +111,34 @@ test('the pay account: no salary in a month whose net pay is 0; an account that 
   const gone = st({ ...S, payAccountId: 'gone' })
   for (const a of ACCS) assert.deepEqual(proj(gone, a.id), proj(st(S), a.id), a.id)
 })
+
+test('the pay account: other incomes come in on their dates, so with no transfers it does not drift (review rc2-r2 F-1)', () => {
+  // the reviewer's probe: pay 3,000,000, a fixed 800,000 to 'rent', the remainder to 'spare', one monthly income of
+  // 1,000,000 on day 10 with no account. Before the fix the pay account fell by 1,000,000 a month.
+  const T2: AllocationTarget[] = [{ id: 'tf', name: 'Rent', kind: 'fixed', accountId: 'rent' }, { id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'spare' }]
+  const A2 = [acc('pay'), acc('rent'), acc('spare')]
+  const base = (over: Partial<AccountState> = {}): AccountState => ({
+    ...st(PAY), targets: T2, livingItems: [], accounts: A2, balances: A2.map((a) => bal(a.id)),
+    phases: [{ id: 'p', label: '', name: 'p', from: '2026-01', to: null, amounts: { tf: 800_000 } }], ...over,
+  })
+  const ends = (s: AccountState, id: string) => proj(s, id, '2026-12', 3).map((m) => m.end)
+  assert.deepEqual(ends(base(), 'pay'), [1_000_000, 1_000_000, 1_000_000])
+  const inc = base({ incomes: [{ id: 'i1', name: 'Side', cycle: 'monthly', day: 10, amount: 1_000_000, accountId: null }] })
+  assert.deepEqual(ends(inc, 'pay'), [1_000_000, 1_000_000, 1_000_000]) // flat, not falling
+  assert.deepEqual(proj(inc, 'pay')[0], { ym: '2026-12', inflow: 4_000_000, outflow: 4_000_000, end: 1_000_000 })
+  assert.deepEqual(ends(inc, 'spare'), [4_200_000, 7_400_000, 10_600_000])
+  assert.equal(accountMonthIn(A2[0]!, inc, '2026-12'), 4_000_000) // the 이번 달 column: what the incomes bring
+  // a receipt counts instead of the expected amount; money that came in once comes in on its date
+  const got = base({
+    incomes: [{ id: 'i1', name: 'Side', cycle: 'monthly', day: 10, amount: 1_000_000, accountId: null }],
+    incomeReceipts: [{ id: 'r', itemId: 'i1', ym: '2026-12', amount: 900_000 }],
+    incomeExtras: [{ id: 'x', date: '2026-12-15', name: 'Once', amount: 50_000 }],
+  })
+  assert.deepEqual(proj(got, 'pay')[0], { ym: '2026-12', inflow: 3_950_000, outflow: 3_950_000, end: 1_000_000 })
+  // a yearly income on its date in its month
+  const yearly = base({ incomes: [{ id: 'y', name: 'Bonus', cycle: 'yearly', month: 12, day: 5, amount: 2_000_000, accountId: null }] })
+  assert.deepEqual(ends(yearly, 'pay'), [1_000_000, 1_000_000, 1_000_000])
+  assert.deepEqual(proj(yearly, 'pay')[0], { ym: '2026-12', inflow: 5_000_000, outflow: 5_000_000, end: 1_000_000 })
+  // no pay account: nothing changes for the others (the incomes come into no account, as before)
+  assert.deepEqual(ends(base({ settings: S, incomes: inc.incomes }), 'pay'), [1_000_000, 1_000_000, 1_000_000])
+})
