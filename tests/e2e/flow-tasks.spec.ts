@@ -4,7 +4,8 @@
 // salary account, a hub account whose target sends 나가는 만큼, a housing-subscription account, a subscription paid from
 // the hub. At 1519×798 (the user's PC):
 //   (1) the hub → housing transfer is made from the map (the hub's card → 이어서 보내기)
-//   (6) the hub's 나가는 만큼 target then gets what leaves the hub (100,000) and the hub keeps nothing
+//   (6) the hub's 나가는 만큼 target then gets what leaves the hub (the transfer 100,000 and the subscription paid from it
+//       13,000) and the hub keeps nothing
 //   (2) a target's sending account changes to the hub: last month exactly as it was, one regular transfer per phase with
 //       that phase's amount from this month, one change set; one revert in the history brings it all back
 //   (3) the saving target with nothing this month is on neither the map nor 현황, and is under '이번 달에 없음'
@@ -53,8 +54,9 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
   test('(1) another account → the housing account, made from the map; (6) 나가는 만큼 = what leaves that account', async ({ page, request }) => {
     await openFlow(page)
     const hub = card(page, `t:${d.tg.hub}`)
-    // nothing leaves the hub yet: its 나가는 만큼 target has nothing this month and waits under 이번 달에 없음 (S-17)
-    await expect(hub).toHaveCount(0)
+    // only the subscription paid from the hub leaves it yet (13,000; the subscription transfer goes to no account, so
+    // 나가는 만큼 brings it — rc2-7c, review rc2-r4 F-5)
+    await expect(hub).toContainText(won(13_000))
     await page.getByTestId('add-send').click()
     const ed = sheet(page, '새로 보내기')
     await choose(ed.locator('#tr-from'), d.acc.hub)
@@ -69,7 +71,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     expect(x).toMatchObject({ fromAccountId: d.acc.hub, toAccountId: d.acc.house, amount: 100_000, day: 27, fromYm: d.ym })
     // on the map: the transfer after the hub's card, and the hub's card gets what leaves it (6)
     await expect(card(page, `tr:${x!.id}`)).toContainText(d.names.acc.house)
-    await expect(hub).toContainText(won(100_000))
+    await expect(hub).toContainText(won(113_000))
     await hub.click()
     await expect(box(page)).toContainText('나가는 만큼')
     await expect(box(page).locator('.kv.tot').filter({ hasText: '남는 돈' })).toContainText(won(0))
@@ -109,7 +111,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     // this month: no target card, the transfer from the hub with this phase's amount; the hub's 나가는 만큼 grows with it
     await expect(trip).toHaveCount(0)
     await expect(card(page, `tr:${xs[0]!.id}`)).toContainText(won(150_000))
-    await expect(card(page, `t:${d.tg.hub}`)).toContainText(won(250_000))
+    await expect(card(page, `t:${d.tg.hub}`)).toContainText(won(263_000))
     // last month exactly as it was; next month the next phase's amount
     expect(await look(d.prevYm)).toEqual(prevBefore)
     await page.goto(`/flow?ym=${d.nextYm}`)
