@@ -769,9 +769,10 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
 .bad{color:var(--warn-text)!important}
 .plist{display:flex;flex-direction:column;margin:0 -16px;border-top:1px solid var(--divider)}
 .prow0,.prow1{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;border-bottom:1px solid var(--divider);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
-.prow1{padding-left:32px}
-.prow1.sub{padding-left:56px}
-.prow1.dashed{background:var(--warn-soft)}
+/* kit `.l1` / `.l2`: a row one step in has a 2px guide line at 23px, two steps in a second one at 47px */
+.prow1{padding-left:40px;background-image:linear-gradient(var(--border-strong),var(--border-strong));background-size:2px 100%;background-position:23px 0;background-repeat:no-repeat}
+.prow1.sub{padding-left:64px;background-image:linear-gradient(var(--border-strong),var(--border-strong)),linear-gradient(var(--border-strong),var(--border-strong));background-size:2px 100%,2px 100%;background-position:23px 0,47px 0}
+.prow1.dashed{background-color:var(--warn-soft)}
 .pl{flex:1;min-width:0;display:flex;flex-direction:column}
 .pl b{font-size:14px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
 .pl small{font-size:12px;color:var(--subtle)}

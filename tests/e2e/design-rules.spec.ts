@@ -453,4 +453,23 @@ test.describe('V-8 canvas parity', () => {
       }
     })
   }
+
+  for (const theme of themes) {
+    test(`(c3) the phone list: guide lines on the rows one and two steps in (${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto('/flow')
+      await page.locator('.plist [data-node="pay"]').waitFor()
+      await setTheme(page, theme)
+      const line = await tok(page, 'border-strong')
+      const one = page.locator('.plist .prow1:not(.sub)').first()
+      expect(await cssOf(one, 'background-image')).toBe(`linear-gradient(${line}, ${line})`)
+      expect(await cssOf(one, 'background-position')).toBe('23px 0px')
+      expect(await cssOf(one, 'padding-left')).toBe('40px')
+      const two = page.locator('.plist .prow1.sub')
+      if (await two.count()) {
+        expect(await cssOf(two.first(), 'background-position')).toBe('23px 0px, 47px 0px')
+        expect(await cssOf(two.first(), 'padding-left')).toBe('64px')
+      }
+    })
+  }
 })
