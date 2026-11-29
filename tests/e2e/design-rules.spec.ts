@@ -791,4 +791,48 @@ test.describe('V-8 canvas parity', () => {
       await put(shown!.name)
     }
   })
+
+  test('(rc2-6e) 수입\'s month heads: the shell bar\'s month steps (calendar and pay basis, every month of a year) and the phone bar\'s steps with a 30-character phase name never move', async ({ page, request }) => {
+    const origin = new URL(test.info().project.use.baseURL!).origin
+    type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
+    const st = await (await request.get('/api/state')).json()
+    const s0 = st.settings as Record<string, unknown>
+    const phases = st.phases as Ph[]
+    const xy = (sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
+    const LONG = 'E2E 아주 긴 구간 이름 가나다라마바사 ABCDEFG'
+    const put = (p: Ph, name: string) => request.put(`/api/phases/${p.id}`, { data: { label: p.label, name, from: p.from, to: p.to, amounts: p.amounts, note: p.note ?? '' }, headers: { origin } })
+    try {
+      for (const basis of ['calendar', 'pay'] as const) {
+        if (basis === 'pay') expect((await request.put('/api/settings', { data: { ...s0, monthBasis: 'pay', payDay: 25, payShift: 'none' }, headers: { origin } })).status()).toBe(200)
+        // desktop: the shell bar's ‹ › around the month (and its period with a pay basis)
+        await page.setViewportSize({ width: 1440, height: 900 })
+        await page.goto('/income')
+        await page.locator('.topbar .monthnav').waitFor()
+        await page.evaluate(() => document.fonts.ready)
+        const at0 = await xy('.topbar .monthnav .btn')
+        for (let i = 0; i < 13; i++) {
+          await page.locator('.topbar .monthnav .btn').last().click()
+          expect(await xy('.topbar .monthnav .btn'), `${basis}: step ${i + 1}`).toEqual(at0)
+        }
+      }
+      // phone: the page's own month bar, a long phase name on every phase
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto('/income')
+      await page.locator('.mnav').waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      const p0 = await xy('.mnav .btn')
+      for (const p of phases) expect((await put(p, LONG)).status()).toBe(200)
+      await page.reload()
+      await page.locator('.mnav').waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      expect(await xy('.mnav .btn'), 'phone: a long phase name').toEqual(p0)
+      for (let i = 0; i < 3; i++) {
+        await page.locator('.mnav .btn').last().click()
+        expect(await xy('.mnav .btn'), `phone: step ${i + 1}`).toEqual(p0)
+      }
+    } finally {
+      for (const p of phases) await put(p, p.name)
+      await request.put('/api/settings', { data: s0, headers: { origin } })
+    }
+  })
 })
