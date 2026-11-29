@@ -16,7 +16,7 @@ import RatioBar, { type RatioPart } from './ui/RatioBar.vue'
 import { ink, mark, phaseColors, soft, type Tone } from './ui/tone'
 import { store } from '../lib/store'
 import { fmtDate, fmtMoney } from '../lib/display'
-import { moneyShort } from '../lib/format'
+import { manLegend, moneyShort } from '../lib/format'
 import { bankLine, unlinkedTargets } from '../lib/accounts'
 import { adjustable, adjustOf, adjustPreview } from '../lib/budget-page'
 import { addYm, flowAt, groupAt, lastBalance, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
@@ -131,7 +131,7 @@ const phaseView = computed(() => {
   const amounts = store.targets.filter((x) => Object.hasOwn(p.amounts, x.id)).map((x) => ({ id: x.id, name: x.name, now: p.amounts[x.id] ?? 0, was: before && before.id !== p.id ? before.amounts[x.id] ?? null : null }))
   const f = flowAt(store, start)
   const d = monthMoney(store, start).dist
-  const parts: RatioPart[] = (['living', 'spend', 'saving', 'invest', 'rest'] as const).map((k) => ({ label: t(`flow.cat.${k}`), value: f.parts[k], tone: k as Tone, tip: t('flow.barTip', { name: t(`flow.cat.${k}`), amount: fmtMoney(f.parts[k]) }) }))
+  const parts: RatioPart[] = (['living', 'spend', 'saving', 'invest', 'rest'] as const).map((k) => ({ label: t(`flow.cat.${k}`), amount: manLegend(f.parts[k]), value: f.parts[k], tone: k as Tone, tip: t('flow.barTip', { name: t(`flow.cat.${k}`), amount: fmtMoney(f.parts[k]) }) }))
   return { p, no: numbers.value[p.id] ?? 0, start, amounts, parts, rest: d.remainder, totals: f.totals }
 })
 </script>

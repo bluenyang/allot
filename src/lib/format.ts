@@ -63,6 +63,13 @@ export const manText = (n: number, l: Lang = lang.value) => {
   return tl(l, 'format.manShort', { n: Number.isInteger(v) ? v.toString() : v.toFixed(1) })
 }
 
+/**
+ * A legend amount in 만 to one decimal (kit README "legends `89만`, `48.8만`"; kit.js `man`): rounded to 1,000 won,
+ * then grouped (1,234.5만). English uses ×10K as the other short labels.
+ */
+export const manLegend = (n: number, l: Lang = lang.value) =>
+  tl(l, 'format.manShort', { n: (Math.round(n / 1000) / 10).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { maximumFractionDigits: 1 }) })
+
 /** Short month ("11월", "Nov") and weekday ("토", "Sat") names in the screen language. */
 export const monthShort = (n: number, l: Lang = lang.value) => new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'short' })
 export const monthLong = (n: number, l: Lang = lang.value) => new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'long' })

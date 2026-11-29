@@ -88,10 +88,10 @@ const barParts = computed<RatioPart[]>(() => {
     const name = t(TONE_NAME[p.tone]!)
     const pct = `${Math.round((p.value / total) * 100)}%`
     const extra = p.tone === 'spend' && fig.value.out > 0 ? `\n${t('dashboard.home.barSpendTip', { amount: fmtMoney(fig.value.out) })}` : ''
-    return { label: `${name} ${fmtMoney(p.value)}`, value: p.value, tone: p.tone, tip: `${name} ${fmtMoney(p.value)} · ${pct}${extra}` }
+    return { label: name, amount: fmtMoney(p.value), value: p.value, tone: p.tone, tip: `${name} ${fmtMoney(p.value)} · ${pct}${extra}` }
   })
 })
-const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: barParts.value.map((p) => p.label).join(', ') || '—' }))
+const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: barParts.value.map((p) => `${p.label} ${p.amount}`).join(', ') || '—' }))
 
 // ---------- phone: the chosen number opens in a bottom sheet ----------
 const phoneMq = window.matchMedia('(max-width: 760px)')

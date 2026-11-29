@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { manLegend } from '../lib/format'
 import { t } from '../i18n'
 import PageHeader from '../components/PageHeader.vue'
 import { computed, ref } from 'vue'
@@ -25,7 +26,7 @@ const parts = computed(() => [
   { label: t('dev.parts.saving'), value: 700_000, tone: 'saving' as const },
   { label: t('dev.parts.invest'), value: 500_000, tone: 'invest' as const },
   { label: t('dev.parts.rest'), value: 100_000, tone: 'rest' as const },
-])
+].map((p) => ({ ...p, amount: manLegend(p.value) })))
 const picked = ref(false)
 
 const json = computed(() => exportJson())

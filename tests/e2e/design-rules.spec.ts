@@ -495,4 +495,19 @@ test.describe('V-8 canvas parity', () => {
       }
     })
   }
+
+  test('(c6) the legends show each part\'s amount (bold, ink) and its share (pale): 현황 in won, 돈의 흐름 in 만', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    for (const [path, sel, amount] of [['/', '.hcard .klegend', /^₩[\d,]+$/], ['/flow', '[data-testid="flow-bar"] .klegend', /^[\d,.]+만$/]] as const) {
+      await page.goto(path)
+      const items = page.locator(`${sel} > span`)
+      await items.first().waitFor()
+      for (const it of await items.all()) {
+        await expect(it.locator('b')).toHaveText(amount)
+        await expect(it.locator('.pct')).toHaveText(/^\d+%$/)
+        expect(await cssOf(it.locator('b'), 'color'), path).toBe(await tok(page, 'text'))
+        expect(await cssOf(it.locator('.pct'), 'color'), path).toBe(await tok(page, 'subtle'))
+      }
+    }
+  })
 })
