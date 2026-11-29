@@ -9,13 +9,12 @@
 // year, Home/End to the year's first or last month, Enter/Space pick.
 // The clear button keeps its place when there is nothing to clear (hidden, not removed: nothing moves).
 // Names: a <label for="id"> (or, without one, `aria-label`) names the box (role group) and, with the month shown,
-// the trigger. This month reads '{month} · 지금' on the trigger and '지금' under it in the card (kit `_mpick`), the
+// the trigger. This month (the app's month under the month basis, `thisYm`) reads '{month} · 지금' on the trigger and '지금' under it in the card (kit `_mpick`), the
 // card's word for this month taking the place of a `marks` word (that one stays in the month's name).
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger, PopoverAnchor } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { lang, t } from '../../i18n'
-import { ymOf } from '../../lib/calc'
-import { localToday } from '../../lib/now'
+import { thisYm } from '../../lib/month'
 import Icon from '../Icon.vue'
 import IconButton from './IconButton.vue'
 import { vTip } from '../../lib/tooltip'
@@ -28,7 +27,9 @@ const props = defineProps<{ modelValue?: string | null; id?: string; min?: strin
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const model = computed(() => (parseYm(props.modelValue) ? props.modelValue! : ''))
-const now = computed(() => ymOf(localToday()))
+/** This month as the app names it (the month basis of the settings, `thisYm`): the month '지금' marks and '이번 달로' goes to,
+ * the same month the pages open on — with a card or pay basis it can be the calendar month's neighbour. */
+const now = computed(() => thisYm())
 /** The month the steps and the card start from when the field is empty. */
 const base = computed(() => model.value || (parseYm(props.placeholder) ? props.placeholder! : now.value))
 const shown = computed(() => (model.value

@@ -608,4 +608,31 @@ test.describe('V-8 canvas parity', () => {
     await page.goto('/')
     await expect(page.locator('.hcard .phase')).toHaveText(text)
   })
+
+  test('(rc2-6b) with a pay basis \'지금\' and \'이번 달로\' are the month the page opens on, not the calendar month', async ({ page, request }) => {
+    const origin = new URL(test.info().project.use.baseURL!).origin
+    const s0 = (await (await request.get('/api/state')).json()).settings as Record<string, unknown>
+    const day = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', day: 'numeric' }).format(new Date()))
+    const ymNow = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7)
+    try {
+      // the pay day on or before today: today is in the period named for the next month
+      expect((await request.put('/api/settings', { data: { ...s0, monthBasis: 'pay', payDay: Math.min(day, 28), payShift: 'none' }, headers: { origin } })).status()).toBe(200)
+      await page.setViewportSize({ width: 1440, height: 900 })
+      for (const path of ['/flow', '/']) {
+        await page.goto(path)
+        const trig = page.locator('main .mptrig').first()
+        await trig.waitFor()
+        const opened = (await trig.getAttribute('data-value'))!
+        test.skip(opened === ymNow, 'on this day the pay basis names the month as the calendar does')
+        await expect(trig, path).toContainText('· 지금')
+        const box = page.locator('main .mpbox').first()
+        await box.getByRole('button', { name: '다음 달' }).click()
+        await expect(trig).not.toContainText('지금')
+        await box.getByRole('button', { name: '이번 달로' }).click()
+        await expect(trig).toHaveAttribute('data-value', opened)
+      }
+    } finally {
+      expect((await request.put('/api/settings', { data: s0, headers: { origin } })).status()).toBe(200)
+    }
+  })
 })

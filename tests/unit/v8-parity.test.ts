@@ -20,3 +20,28 @@ test('(c6) a legend amount is in 만 to one decimal, as the kit writes it (89만
   assert.equal(manLegend(12_345_678, 'ko'), '1,234.6만')
   assert.equal(manLegend(488_000, 'en'), '48.8×10K')
 })
+
+test('(rc2-6b) with a pay basis the month field\'s this month is the app\'s month, not the calendar month', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { DEFAULT_SETTINGS } = await import('../../src/data/defaults')
+  const { monthCtx, todayIn, ymd, ymOf, ymOfDate } = await import('../../src/lib/calc')
+  const { thisYm } = await import('../../src/lib/month')
+  const { store } = await import('../../src/lib/store')
+  store.preferences.timezone = 'Asia/Seoul'
+  store.cards = []
+  const today = ymd(todayIn('Asia/Seoul'))
+  const calendar = ymOf(todayIn('Asia/Seoul'))
+  // a pay day that puts today in another month's period than the calendar's (one exists for every day of the month)
+  const settingsOf = (payDay: number) => ({ ...DEFAULT_SETTINGS, payDay, transferDay: payDay, billingDay: 14, monthBasis: 'pay' as const })
+  const payDay = Array.from({ length: 28 }, (_, i) => i + 1).find((d) => ymOfDate(today, monthCtx(settingsOf(d), [], new Set())) !== calendar)
+  assert.ok(payDay, 'some pay day makes the app month differ from the calendar month')
+  store.settings = settingsOf(payDay!)
+  const app = ymOfDate(today, monthCtx(store.settings, [], new Set()))
+  assert.notEqual(app, calendar)
+  assert.equal(thisYm(), app, 'this month of the basis')
+  // MonthField's '지금' and '이번 달로' read this month of the basis (thisYm), never the calendar month (ymOf(localToday()))
+  const src = readFileSync(new URL('../../src/components/ui/MonthField.vue', import.meta.url), 'utf8')
+  assert.match(src, /const now = computed\(\(\) => thisYm\(\)\)/)
+  assert.doesNotMatch(src, /ymOf\(localToday\(\)\)/)
+  store.settings = { ...DEFAULT_SETTINGS }
+})
