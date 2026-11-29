@@ -253,6 +253,8 @@ const phaseView = computed(() => {
             <button v-if="node.targetKind !== 'fixed'" class="btn sm" type="button" :aria-label="t('payroll.viewOf', { name: node.name ?? '' })" @click="emit('view', node.id)">{{ t('flow.calc') }}</button>
             <button v-if="node.unlinked" class="btn sm pri" type="button" @click="emit('link', node.targetId!)">{{ t('flow.pickAccount') }}</button>
           </div>
+          <!-- what '조정' does (the old monthly table's foot, S-12 row 3) -->
+          <small v-if="node.targetKind && adjustable(node.targetKind)" class="hint" data-testid="adjust-note">{{ t('payroll.simFoot') }}</small>
         </InfoSection>
         <InfoSection v-if="groupRows.length" :title="t('flow.items')">
           <div v-for="r in groupRows" :key="r.account.id" class="lrow"><span class="ln">{{ r.account.name }}<small>{{ bankLine(r.account) }}</small></span><b class="num">{{ fmtMoney(r.amount) }}</b></div>
