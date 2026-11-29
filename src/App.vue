@@ -267,7 +267,7 @@ const onGripKey = (e: KeyboardEvent) => {
 .topbar{display:none}
 .topbar .sp,.mbar .sp{flex:1}
 @media (min-width:761px){
-  .topbar{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding:12px var(--col-pad);min-height:61px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
+  .topbar{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding:12px var(--col-pad);min-height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
 }
 .crumbs{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--subtle)}
 .crumbs b{color:var(--text);font-weight:700}

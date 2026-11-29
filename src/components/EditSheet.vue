@@ -132,7 +132,7 @@ function submit() {
 /* kit big dialog (spec 019 S-5): 600–720px, title 19/700, sections 18×24, footer 16×24; a bottom sheet on a phone */
 .modal{position:fixed;inset:0;z-index:1;margin:48px auto auto;height:fit-content;width:min(var(--mw,640px),calc(100vw - 32px));max-height:calc(100dvh - 64px);padding:0;border:1px solid var(--border-strong);border-radius:var(--r-pop);background:var(--surface);color:var(--text);box-shadow:var(--shadow-pop);overflow:hidden}
 .modal .sheet-f{display:flex;flex-direction:column;max-height:calc(100dvh - 66px)}
-.modal .mh{display:flex;flex-direction:column;gap:12px;padding:20px 20px 16px 24px;border-bottom:1px solid var(--border)}
+.modal .mh{display:flex;flex-direction:column;gap:10px;padding:12px 16px 12px 24px;border-bottom:1px solid var(--border)}
 .modal .mh-row{display:flex;align-items:flex-start;gap:14px;min-height:40px}
 .modal .mh-t{flex:1;min-width:0;align-self:center}
 .modal .mh h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -147,7 +147,10 @@ function submit() {
 .modal .stp .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .modal .stp .cn{flex:0 1 88px;height:2px;background:var(--border)}
 .modal .stp .cn.pass{background:var(--primary-text)}
-.modal .body{padding:18px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.modal .body{padding:16px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+/* S-20: short fields two to a row on a PC (start and stop month, day and weekend rule, amount and day, …); one a row on a phone */
+.modal .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.modal .g2 > .field{min-width:0}
 .modal .err{color:var(--neg-text);margin:0}
 .modal .mf{display:flex;gap:8px;align-items:center;padding:16px 24px;border-top:1px solid var(--border);background:var(--surface-2)}
 .modal .ft-hint{min-width:0;font-size:13px}
@@ -159,6 +162,7 @@ function submit() {
   .modal .stp .nm{display:none}
   .modal .stp li.on .nm{display:inline}
   .modal .body{padding:16px 18px}
+  .modal .g2{grid-template-columns:minmax(0,1fr)}
   .modal .mf{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
   .modal .ft-hint{order:-1;flex-basis:100%}
 }

@@ -65,35 +65,42 @@ const note = computed({
       <label for="tr-name">{{ t('transfers.name') }} <span class="star" aria-hidden="true">*</span></label>
       <input id="tr-name" v-model="edit.name" class="in" autocomplete="off" maxlength="60" :placeholder="t('transfers.namePh')">
     </div>
-    <div class="field">
-      <label for="tr-from">{{ t('transfers.from') }} <span class="star" aria-hidden="true">*</span></label>
-      <Select id="tr-from" v-model="edit.fromAccountId" :options="accountOpts" />
+    <!-- S-20: short fields two to a row on a PC -->
+    <div class="g2">
+      <div class="field">
+        <label for="tr-from">{{ t('transfers.from') }} <span class="star" aria-hidden="true">*</span></label>
+        <Select id="tr-from" v-model="edit.fromAccountId" :options="accountOpts" />
+      </div>
+      <div class="field">
+        <label for="tr-to">{{ t('transfers.to') }} <span class="star" aria-hidden="true">*</span></label>
+        <Select id="tr-to" v-model="edit.toAccountId" :options="accountOpts" />
+      </div>
     </div>
-    <div class="field">
-      <label for="tr-to">{{ t('transfers.to') }} <span class="star" aria-hidden="true">*</span></label>
-      <Select id="tr-to" v-model="edit.toAccountId" :options="accountOpts" />
-    </div>
-    <div class="field">
-      <label for="tr-amount">{{ t('transfers.amount') }} <span class="star" aria-hidden="true">*</span></label>
-      <MoneyInput id="tr-amount" v-model="amount" />
-    </div>
-    <div class="field">
-      <label for="tr-day">{{ t('transfers.day') }}</label>
-      <Select id="tr-day" v-model="edit.day" :options="dayOpts" />
-      <span class="hint">{{ t('transfers.dayHint') }}</span>
+    <div class="g2">
+      <div class="field">
+        <label for="tr-amount">{{ t('transfers.amount') }} <span class="star" aria-hidden="true">*</span></label>
+        <MoneyInput id="tr-amount" v-model="amount" />
+      </div>
+      <div class="field">
+        <label for="tr-day">{{ t('transfers.day') }}</label>
+        <Select id="tr-day" v-model="edit.day" :options="dayOpts" />
+        <span class="hint">{{ t('transfers.dayHint') }}</span>
+      </div>
     </div>
     <div class="field">
       <span id="tr-shift" class="lbl">{{ t('settings.general.shiftLabel') }}</span>
       <Seg :options="SHIFTS" :model-value="edit.shift ?? 'none'" labelledby="tr-shift" @update:model-value="edit.shift = $event" />
     </div>
-    <div class="field">
-      <label for="tr-fromym">{{ t('transfers.fromYm') }} <span class="star" aria-hidden="true">*</span></label>
-      <MonthField id="tr-fromym" v-model="edit.fromYm" :aria-label="t('transfers.fromYm')" />
-    </div>
-    <div class="field">
-      <label for="tr-stopym">{{ t('transfers.stopYm') }} <span class="opt">{{ t('common.optional') }}</span></label>
-      <MonthField id="tr-stopym" v-model="stop" clearable :min="edit.fromYm || undefined" :aria-label="t('transfers.stopYm')" />
-      <span class="hint">{{ t('transfers.stopHint') }}</span>
+    <div class="g2">
+      <div class="field">
+        <label for="tr-fromym">{{ t('transfers.fromYm') }} <span class="star" aria-hidden="true">*</span></label>
+        <MonthField id="tr-fromym" v-model="edit.fromYm" :aria-label="t('transfers.fromYm')" />
+      </div>
+      <div class="field">
+        <label for="tr-stopym">{{ t('transfers.stopYm') }} <span class="opt">{{ t('common.optional') }}</span></label>
+        <MonthField id="tr-stopym" v-model="stop" clearable :min="edit.fromYm || undefined" :aria-label="t('transfers.stopYm')" />
+        <span class="hint">{{ t('transfers.stopHint') }}</span>
+      </div>
     </div>
     <div class="field">
       <label for="tr-note">{{ t('transfers.note') }} <span class="opt">{{ t('common.optional') }}</span></label>

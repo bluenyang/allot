@@ -2,6 +2,8 @@
    accent orange for signals only, small corners, tables and lines. Token names follow the canvas.
    The two dark blocks must stay identical (tests/contrast.mjs reads all three blocks). */
 :root{
+  /* the desktop head bar's height (App.vue `.topbar`): a sticky info box stops under it (spec 019 S-21) */
+  --topbar-h: 61px;
   --bg:#F5F6F5; --surface:#FFFFFF; --surface-2:#F9FAF9; --fill:#EEF0EF; --divider:#EEF0EF; --input:#FFFFFF; --ava:#E9ECEA;
   --border:#E2E5E3; --border-strong:#CBD0CD;
   --text:#16201B; --text-2:#2F3A35; --muted:#47534D; --subtle:#5F6B65;

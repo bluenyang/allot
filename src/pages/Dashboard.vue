@@ -538,6 +538,8 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .home{display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px}
 .hmain{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .hbox{flex:0 1 360px;position:sticky;top:16px}
+/* S-21: below the desktop head bar, never under it; it scrolls inside when taller than the window */
+@media (min-width:761px){.hbox{top:calc(var(--topbar-h) + 16px);max-height:calc(100dvh - var(--topbar-h) - 32px);overflow-y:auto;scrollbar-width:thin}}
 .hcard{display:flex;flex-direction:column;gap:12px;padding:16px;box-shadow:var(--shadow-hero)}
 .hph{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}
 .hph h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
