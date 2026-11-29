@@ -541,4 +541,26 @@ test.describe('V-8 canvas parity', () => {
       expect(await cssOf(todo.first(), 'border-top-color')).toBe(await tok(page, 'warn-line'))
     })
   }
+
+  for (const theme of themes) {
+    test(`(c9) 현황's fixed-cost trend is the kit's small columns: 74px high, bars 70% wide up to 56px, the month muted but the shown one (${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto('/')
+      const tr = page.locator('.trend')
+      await tr.waitFor()
+      await setTheme(page, theme)
+      expect((await tr.boundingBox())!.height).toBe(74)
+      const bars = tr.locator('.tb')
+      let tallest = 0
+      for (const b of await bars.all()) {
+        const col = (await b.boundingBox())!
+        const bar = (await b.locator('i').boundingBox())!
+        expect(Math.abs(bar.width - col.width * 0.7)).toBeLessThan(1)
+        tallest = Math.max(tallest, bar.height)
+        const now = (await b.getAttribute('class'))!.includes('now')
+        expect(await cssOf(b.locator('i'), 'background-color')).toBe(await tok(page, now ? 'spend-text' : 'spend-mute'))
+      }
+      expect(Math.round(tallest)).toBe(56)
+    })
+  }
 })

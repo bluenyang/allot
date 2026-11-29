@@ -18,7 +18,7 @@
   /* 0.1.10 kit (spec 019 S-1): one colour per meaning — mark (bar, ribbon, dot) · -text (text, icon) · -soft (pale bg). Not themed. */
   --in:#1E9E6A; --in-text:#0B6B47; --in-soft:#E3F4EC;
   --out:#2A78D6; --out-text:#1D5AA6; --out-soft:#E5EEFA;
-  --spend:#E8642E; --spend-text:#A8441A; --spend-soft:#FCEBE3;
+  --spend:#E8642E; --spend-text:#A8441A; --spend-soft:#FCEBE3; --spend-mute:#F2A27E;
   --rest:#6A55DB; --rest-text:#4C3BB8; --rest-soft:#EEEBFC;
   --warn:#D93A3A; --warn-text:#B42318; --warn-soft:#FDECEA; --warn-line:#F4C7C3;
   --living:#0A8FA3; --living-text:#076B7A; --living-soft:#E0F2F5;
@@ -49,7 +49,7 @@
   --c1:#5CCBA3; --c2:#F0A066; --c3:#6CB0EA; --c4:#E2C461; --c5:#58C3BB; --c6:#B39AF2; --c7:#5A5E64;
   --in:#2AAA74; --in-text:#5FD3A2; --in-soft:#15291F;
   --out:#4A8BE3; --out-text:#86B6F2; --out-soft:#172234;
-  --spend:#E06A32; --spend-text:#F7A07A; --spend-soft:#2E1D16;
+  --spend:#E06A32; --spend-text:#F7A07A; --spend-soft:#2E1D16; --spend-mute:#9E5D40;
   --rest:#9479EE; --rest-text:#B2A6F7; --rest-soft:#221E38;
   --warn:#DE4048; --warn-text:#F08C82; --warn-soft:#361E1C; --warn-line:#5A2D2A;
   --living:#18A5B9; --living-text:#5CCBDB; --living-soft:#12282C;
@@ -77,7 +77,7 @@
   --c1:#5CCBA3; --c2:#F0A066; --c3:#6CB0EA; --c4:#E2C461; --c5:#58C3BB; --c6:#B39AF2; --c7:#5A5E64;
   --in:#2AAA74; --in-text:#5FD3A2; --in-soft:#15291F;
   --out:#4A8BE3; --out-text:#86B6F2; --out-soft:#172234;
-  --spend:#E06A32; --spend-text:#F7A07A; --spend-soft:#2E1D16;
+  --spend:#E06A32; --spend-text:#F7A07A; --spend-soft:#2E1D16; --spend-mute:#9E5D40;
   --rest:#9479EE; --rest-text:#B2A6F7; --rest-soft:#221E38;
   --warn:#DE4048; --warn-text:#F08C82; --warn-soft:#361E1C; --warn-line:#5A2D2A;
   --living:#18A5B9; --living-text:#5CCBDB; --living-soft:#12282C;

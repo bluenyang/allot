@@ -579,12 +579,14 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .cn{display:flex;flex-direction:column}
 .cn b{font-weight:600;overflow-wrap:anywhere}
 .chip{flex:none;padding:2px 6px;border-radius:4px;background:var(--fill);font-size:12px;font-weight:600;color:var(--text-2)}
-.trend{display:flex;align-items:flex-end;gap:10px;height:110px;padding-top:6px}
-.tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;min-width:0;outline:none}
+.trend{display:flex;align-items:flex-end;gap:3px;height:74px}
+/* kit `.kcol` (NextHome 고정 지출 추이): 74px high, bars 70% wide and at most 56px, the shown month in the spend ink, the others muted */
+.tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;min-width:0;outline:none;border-radius:4px}
 .tb .bw{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.tb i{display:block;width:100%;max-width:44px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--spend) 55%,var(--surface))}
+.tb i{display:block;width:70%;border-radius:4px 4px 0 0;background:var(--spend-mute)}
+.tb:hover i{filter:brightness(1.1)}
 .tb.now i{background:var(--spend-text)}
-.tb small{font-size:12px;color:var(--subtle)}
+.tb small{font-size:11px;line-height:14px;font-weight:500;color:var(--subtle)}
 .tb.now small{color:var(--spend-text);font-weight:700}
 .tb:focus-visible i{outline:2px solid var(--text);outline-offset:2px}
 .tnote{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:13px}
