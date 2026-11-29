@@ -46,7 +46,7 @@ import { pctOf } from '../lib/budget-page'
 import { fmtMoney } from '../lib/display'
 import { manLegend, moneyShort, shareText } from '../lib/format'
 import { deleteItem, saveBatch, saveItem, saveSettings, sessionScope, store } from '../lib/store'
-import { targetDefault } from '../lib/icon-pick'
+import { accountIcon, targetDefault } from '../lib/icon-pick'
 import { accountMonthIn, bankLine, unlinkedTargets } from '../lib/accounts'
 import { useEditor } from '../lib/useEditor'
 import { allocColor } from '../lib/colors'
@@ -675,7 +675,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
             </tr></thead>
             <tbody>
               <tr v-for="x in accRows" :key="x.a.id" class="click" tabindex="0" @click="accView = x.a.id" @keydown.enter.self="accView = x.a.id">
-                <td :data-label="t('payroll.account')"><b>{{ x.a.name }}</b><span v-if="x.a.stopFrom" class="pill mute stp-p">{{ t('accounts.stopped') }}</span><small v-if="x.bank" class="bank num">{{ x.bank }}</small></td>
+                <td :data-label="t('payroll.account')"><span class="atile" :data-icon="accountIcon(x.a)" aria-hidden="true"><Icon :name="accountIcon(x.a)" :size="16" /></span><b>{{ x.a.name }}</b><span v-if="x.a.stopFrom" class="pill mute stp-p">{{ t('accounts.stopped') }}</span><small v-if="x.bank" class="bank num">{{ x.bank }}</small></td>
                 <td :data-label="t('payroll.role')"><span v-if="x.a.role" class="pill" :class="roleCls(x.a.role)">{{ x.a.role }}</span></td>
                 <td :data-label="t('payroll.inflow')">{{ x.a.inflow }}</td>
                 <td :data-label="t('payroll.outflow')">{{ x.a.outflow }}</td>
@@ -1006,6 +1006,8 @@ tr.click{cursor:pointer}
 .empty{margin:0;padding:24px 18px;text-align:center}
 .bank,.cuse{display:block;font-size:12px;color:var(--subtle)}
 .stp-p{margin-left:8px}
+/* S-19: the account's icon before its name */
+.atile{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:8px;border-radius:8px;background:var(--fill);color:var(--text-2);vertical-align:middle}
 .lnkbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 18px 18px;padding:12px 14px;border:1px dashed var(--border-strong);border-radius:var(--r-card);font-size:13px;color:var(--text-2)}
 .lnkbox span{flex:1 1 260px}
 .lv-hd{display:flex;align-items:center;gap:12px}

@@ -312,7 +312,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
           <RouterLink class="slink" :to="flowTo(ym)">{{ t('dashboard.home.flowLink') }}</RouterLink>
         </div>
         <RouterLink v-for="o in h.sends.value" :key="o.key" class="srow" :to="o.to" :data-kind="o.kind">
-          <span class="tile" :style="{ background: soft(o.tone), color: ink(o.tone) }" aria-hidden="true"><Icon :name="o.icon" :size="20" /></span>
+          <span class="tile" :data-icon="o.icon" :style="{ background: soft(o.tone), color: ink(o.tone) }" aria-hidden="true"><Icon :name="o.icon" :size="20" /></span>
           <span class="sn"><b class="nn">{{ o.name }}</b><small>{{ o.sub }}</small></span>
           <span class="sbar" aria-hidden="true"><i><b :style="{ width: share(o.amount), background: mark(o.tone) }"></b></i><small class="num">{{ pct(o.amount) }} · {{ t(TONE_NAME[o.tone] ?? 'dashboard.home.tone.saving') }}</small></span>
           <span class="sa"><b class="num">{{ fmtMoney(o.amount) }}</b><small>{{ t('dashboard.home.monthly') }}</small></span>
