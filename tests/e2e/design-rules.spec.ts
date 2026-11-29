@@ -108,8 +108,8 @@ test('(V-6 b, d; S-3, S-6) the shared parts: drawn tooltips on hover and focus, 
     expect((await segs.allTextContents()).join('')).toBe('')
     await segs.first().focus()
     await page.keyboard.press('Tab') // keyboard focus (focus-visible) on the second segment
-    // the tooltip: name, amount and share (A-67: '{이름} {금액} · {몫}', as the canvas)
-    await expect(tip).toHaveText(/^빠짐 [\d.,]+만 · (\d+%|1% 미만)$/)
+    // the tooltip: name, amount and share (A-67: '{이름} {금액} · {몫}', as the canvas); /dev's made-up 빠짐 is 300,000 of 2,500,000
+    await expect(tip).toHaveText('빠짐 30만 · 12%')
     await page.keyboard.press('Escape')
     await expect(tip).toBeHidden()
     await expect(page.locator('.klegend')).toContainText('생활')
