@@ -581,4 +581,15 @@ test.describe('V-8 canvas parity', () => {
     }
     expect(Math.min(...xs), 'every sign keeps its 10px slot').toBeGreaterThanOrEqual(10)
   })
+
+  test('(c11) 현황\'s phase chip reads as 돈의 흐름\'s: \'N단계 이름\'', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/flow')
+    const chip = page.getByTestId('phase-chip')
+    await chip.waitFor()
+    const text = (await chip.textContent())!.trim()
+    expect(text).toMatch(/^\d+단계 \S/)
+    await page.goto('/')
+    await expect(page.locator('.hcard .phase')).toHaveText(text)
+  })
 })

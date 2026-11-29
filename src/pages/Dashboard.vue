@@ -21,7 +21,7 @@ import { useEditor } from '../lib/useEditor'
 import { notReady, view } from '../lib/view'
 import { periodLabel, periodOfYm, ymOfDay } from '../lib/month'
 import { homeBar } from '../lib/home'
-import { kindDetail, phaseTag, roundSuffix } from '../lib/labels'
+import { kindDetail, roundSuffix } from '../lib/labels'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { monthLong, monthShort, weekdayShort } from '../lib/format'
 import { t, lang, type MessageKey } from '../i18n'
@@ -59,6 +59,8 @@ const monthTitle = computed(() => t('dashboard.monthText', { year: year.value, m
 // the dates the month stands for, shown next to its name when the basis is not the calendar (spec 018 S-3)
 const period = computed(() => periodLabel(ym.value))
 const isNow = computed(() => ym.value === ymOfDay(ymd(now)))
+// the phase chip reads as 돈의 흐름's ('1단계 이름', kit `curPh`) and takes its colour by the number
+const phaseNo = computed(() => (dist.value.phase ? phaseNumbers(store.phases)[dist.value.phase.id] ?? 0 : 0))
 
 // ---------- the four numbers and the bar (S-13, S-14) ----------
 const sel = ref<HomeSel | ''>('')
@@ -270,7 +272,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
         <header class="ph hph">
           <h1>{{ t('shell.pages.home') }}</h1>
           <MonthField v-model="ym" class="hmonth" :aria-label="t('dashboard.monthNav')" />
-          <span v-tip="period || undefined" class="phase" :style="dist.phase ? phaseColors(phaseNumbers(store.phases)[dist.phase.id] ?? 0) : undefined" :tabindex="period ? 0 : undefined">{{ dist.phase ? phaseTag(store.phases, dist.phase) : t('shell.outOfPhase') }}</span>
+          <span v-tip="period || undefined" class="phase" :style="dist.phase ? phaseColors(phaseNo) : undefined" :tabindex="period ? 0 : undefined">{{ dist.phase ? t('flow.phaseChip', { n: phaseNo, name: dist.phase.name }) : t('shell.outOfPhase') }}</span>
           <span class="sp"></span>
           <div class="ph-a">
             <button v-tip="t('dashboard.exportLabel', { month: monthTitle })" class="btn" type="button" :aria-label="t('dashboard.exportLabel', { month: monthTitle })" @click="exportCsv"><Icon name="k-download" :size="16" />CSV</button>
