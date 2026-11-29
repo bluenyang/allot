@@ -753,4 +753,42 @@ test.describe('V-8 canvas parity', () => {
       await put(shown!.name)
     }
   })
+
+  test('(rc2-6e) 현황\'s phone head: a 30-character phase name and a month change move neither CSV nor 기록 추가; a cut name is whole in the tooltip', async ({ page, request }) => {
+    const origin = new URL(test.info().project.use.baseURL!).origin
+    type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    const chip = page.locator('.hcard .phase')
+    await chip.waitFor()
+    const chipText = ((await chip.textContent()) ?? '').trim()
+    const phases = (await (await request.get('/api/state')).json()).phases as Ph[]
+    const shown = phases.find((p) => chipText.endsWith(p.name))
+    test.skip(!shown, 'no phase this month on this seed')
+    const LONG = 'E2E 아주 긴 구간 이름 가나다라마바사 ABCDEFG'
+    const put = (name: string) => request.put(`/api/phases/${shown!.id}`, { data: { label: shown!.label, name, from: shown!.from, to: shown!.to, amounts: shown!.amounts, note: shown!.note ?? '' }, headers: { origin } })
+    const where = () => page.locator('.hph .ph-a button, .hph .mpbox').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
+    const chipAt = async () => { const b = (await chip.boundingBox())!; return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)] }
+    try {
+      await page.evaluate(() => document.fonts.ready)
+      const before = await where()
+      const chip0 = await chipAt()
+      expect((await put(LONG)).status()).toBe(200)
+      await page.reload()
+      await expect(chip).toHaveText(new RegExp(`${LONG}$`))
+      await page.evaluate(() => document.fonts.ready)
+      expect(await where(), 'a long name moves no button').toEqual(before)
+      expect(await chipAt(), 'the chip keeps its slot').toEqual(chip0)
+      if (await chip.evaluate((e) => e.scrollWidth > e.clientWidth)) {
+        await chip.hover()
+        await expect(page.getByRole('tooltip')).toContainText(LONG)
+      }
+      // a month change (to a month before every phase: '구간 밖') moves nothing either
+      await page.locator('.hph .mpbox').getByRole('button', { name: '이전 달' }).click()
+      expect(await where(), 'a month change moves no button').toEqual(before)
+      expect(await chipAt(), 'the chip keeps its slot').toEqual(chip0)
+    } finally {
+      await put(shown!.name)
+    }
+  })
 })

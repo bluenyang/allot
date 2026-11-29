@@ -61,6 +61,9 @@ const period = computed(() => periodLabel(ym.value))
 const isNow = computed(() => ym.value === ymOfDay(ymd(now)))
 // the phase chip reads as 돈의 흐름's ('1단계 이름', kit `curPh`) and takes its colour by the number
 const phaseNo = computed(() => (dist.value.phase ? phaseNumbers(store.phases)[dist.value.phase.id] ?? 0 : 0))
+const phaseText = computed(() => (dist.value.phase ? t('flow.phaseChip', { n: phaseNo.value, name: dist.value.phase.name }) : t('shell.outOfPhase')))
+// the chip's tooltip: the month's dates; on the phone, where the chip has a fixed slot and may end in …, its whole text too (A-79)
+const phaseTip = computed(() => [phone.value ? phaseText.value : '', period.value].filter(Boolean).join('\n'))
 
 // ---------- the four numbers and the bar (S-13, S-14) ----------
 const sel = ref<HomeSel | ''>('')
@@ -271,7 +274,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
         <header class="ph hph">
           <h1>{{ t('shell.pages.home') }}</h1>
           <MonthField v-model="ym" class="hmonth" :aria-label="t('dashboard.monthNav')" />
-          <span v-tip="period || undefined" class="phase" :style="dist.phase ? phaseColors(phaseNo) : undefined" :tabindex="period ? 0 : undefined">{{ dist.phase ? t('flow.phaseChip', { n: phaseNo, name: dist.phase.name }) : t('shell.outOfPhase') }}</span>
+          <span v-tip="phaseTip || undefined" class="phase" :style="dist.phase ? phaseColors(phaseNo) : undefined" :tabindex="phaseTip ? 0 : undefined">{{ phaseText }}</span>
           <span class="sp"></span>
           <div class="ph-a">
             <button v-tip="t('dashboard.exportLabel', { month: monthTitle })" class="btn" type="button" :aria-label="t('dashboard.exportLabel', { month: monthTitle })" @click="exportCsv"><Icon name="k-download" :size="16" />CSV</button>
@@ -524,6 +527,10 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
   .kpb.kp .kt b{font-size:17px}
   .kpb.kp .kparts{flex-direction:column!important;gap:0}
   .home .hmonth.mp.fix{flex:1 1 100%;width:100%}
+  /* the phase chip has a fixed slot on the phone (the room left of CSV / 기록 추가), as 돈의 흐름's (A-77): its width
+     never follows the name, so another phase's month moves no button; a long name ends in … (whole in the tooltip) */
+  .hph .sp{display:none}
+  .hph .phase{flex:1 1 0;min-width:96px;display:block;overflow:hidden;text-overflow:ellipsis;line-height:30px;text-align:center}
 }
 </style>
 
