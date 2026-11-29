@@ -21,8 +21,8 @@ left over, the allocation and the balance projections are as in rc.1.
   contribution. The left over and the allocation do not change (it is money moving between your accounts). In the
   account sheet, the schedule calendar, the change history, the API (`/api/transfers`) and MCP (`list_accounts`,
   `get_schedule`, `propose_changes`).
-- **The salary's account** (분배 설정): the salary comes into it on pay day and the allocation leaves it on the
-  transfer day in its projection. Empty is the unnamed pay account, as before.
+- **The salary's account** (분배 설정): every income the allocation splits comes into it in its projection — the
+  salary on pay day, the other incomes on their own dates — and the allocation leaves it on the transfer day. Empty is the unnamed pay account, as before.
 - **현황**, drawn as the canvas board: the month field, the phase, CSV and 기록 추가 in the first card; four numbers —
   들어옴 − 보냄 − 빠짐 = 여유 — with 보내고 남음 and 이 달 지출 under 여유, and the bar of where the money goes (생활,
   지출, 저축, 투자, 여유). Each number is a button: the info box (a bottom sheet on a phone) shows what makes it — the

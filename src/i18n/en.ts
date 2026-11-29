@@ -1111,7 +1111,7 @@ export const en = {
     subRoundHint: 'The subscription need is rounded up to this unit for the transfer.',
     payAccount: 'Account the salary comes into',
     payAccountNone: 'Not named (an unnamed pay account)',
-    payAccountHint: 'When named, its projected balance gets the net pay on the pay day and sends the money for the other accounts on the transfer day.',
+    payAccountHint: 'When named, its projected balance gets every income the distribution splits (the salary on the pay day, the other incomes on their own dates, each what was received if recorded), and sends the money for the other accounts on the transfer day.',
     roundOff: 'Off',
     saveSettings: 'Save',
     resetSettings: 'Reset',

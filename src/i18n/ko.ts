@@ -1111,7 +1111,7 @@ export const ko = {
     subRoundHint: '구독 필요액을 이 단위로 올려서 이체해요.',
     payAccount: '월급 받는 통장',
     payAccountNone: '정하지 않음(이름 없는 급여 통장)',
-    payAccountHint: '정하면 그 통장의 잔액 예상에 월급날 실수령이 들어오고, 분배일에 다른 통장으로 보내는 돈이 나가요.',
+    payAccountHint: '정하면 그 통장의 잔액 예상에 분배가 나누는 수입이 모두 들어와요(월급은 월급날, 다른 수입은 제 날짜에, 받은 금액이 있으면 그 값). 분배일에는 다른 통장으로 보내는 돈이 나가요.',
     roundOff: '끄기',
     saveSettings: '저장',
     resetSettings: '되돌리기',
