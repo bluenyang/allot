@@ -1,5 +1,5 @@
 import type {
-  Account, AllocationKind, AllocationTarget, Balance, BudgetGroup, Card, Currency, Cycle, DayShift, ForeignCurrency, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, MonthBasis, MonthNaming, PayBy, Phase, Plan, PlanChange, Priced,
+  Account, AccountTransfer, AllocationKind, AllocationTarget, Balance, BudgetGroup, Card, Currency, Cycle, DayShift, ForeignCurrency, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, MonthBasis, MonthNaming, PayBy, Phase, Plan, PlanChange, Priced,
   RemainderSplit, Settings, SpendHow, Spending, SpendingRound, SpendInterval, SplitMode, Subscription,
 } from '../data/types'
 
@@ -925,7 +925,32 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
     if (here(bill)) moves.push({ date: bill, amount: -liveRounds([sp]).reduce((a, x) => a + x.round.amount, 0) })
   }
   moves.push(...subCharges(acc, st, ym, off, ctx))
+  // a regular transfer between two accounts (spec 019 S-8): out of the one it leaves, into the other, on its date
+  for (const { transfer: x, at } of transfersIn(st.transfers ?? [], st.accounts, ym, ctx)) {
+    if (x.fromAccountId === acc.id) moves.push({ date: at.date, amount: -x.amount })
+    if (x.toAccountId === acc.id) moves.push({ date: at.date, amount: x.amount })
+  }
   return moves
+}
+
+/** A regular transfer of a month with its date (spec 019 S-8). */
+export interface TransferOnDate { transfer: AccountTransfer; at: MonthDate }
+
+/**
+ * The regular transfers of the month named `ym` (spec 019 S-8, S-9), by date (the saved order on the same date): each one
+ * whose months hold `ym` — from `fromYm` on, before `stopYm` (names, as an account's from and stop months) — and whose
+ * two accounts are both still sending (an account's `stopFrom` stops its transfers from that month on). Its date is day
+ * `day` inside the month's period (`dayOn`: past a month's end, its last day), moved by its own rule. The balance
+ * projection, the accounts' month column, the calendar and the MCP tools read it.
+ */
+export function transfersIn(transfers: readonly AccountTransfer[], accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym: string, ctx: MonthCtx = CALENDAR): TransferOnDate[] {
+  const stopped = (id: string) => { const a = accounts.find((x) => x.id === id); return !!a?.stopFrom && ym >= a.stopFrom }
+  return transfers
+    .map((transfer, i) => ({ transfer, i }))
+    .filter(({ transfer: x }) => ym >= x.fromYm && (!x.stopYm || ym < x.stopYm) && !stopped(x.fromAccountId) && !stopped(x.toAccountId))
+    .map(({ transfer, i }) => ({ transfer, at: dayOn(ym, transfer.day, transfer.shift ?? 'none', ctx), i }))
+    .sort((a, b) => (a.at.date < b.at.date ? -1 : a.at.date > b.at.date ? 1 : a.i - b.i))
+    .map(({ transfer, at }) => ({ transfer, at }))
 }
 
 /**
@@ -1424,6 +1449,8 @@ export interface MonthState {
   incomes?: IncomeItem[]
   incomeReceipts?: IncomeReceipt[]
   incomeExtras?: IncomeExtra[]
+  /** regular transfers between two accounts (spec 019 S-8): they move money in the balance projection, never the left over */
+  transfers?: AccountTransfer[]
   /**
    * What a month is read from, next to the settings (spec 018 S-3, `ctxOf`): the cards (a card basis is its card's usage
    * period) and the holiday dates (a pay basis starts on the actual pay date). Missing = no cards; no holidays but the
