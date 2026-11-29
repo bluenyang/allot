@@ -52,11 +52,11 @@ function up() {
 </template>
 
 <style>
-.shd{position:fixed;inset:auto 0 0 0;z-index:1;margin:0;width:100%;max-width:100%;max-height:85dvh;display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--border-strong);border-radius:var(--r-pop) var(--r-pop) 0 0;background:var(--surface);color:var(--text);box-shadow:var(--shadow-pop);overflow:hidden}
+.shd{position:fixed;inset:auto 0 0 0;z-index:1;margin:0;width:100%;max-width:100%;display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--border-strong);border-radius:12px 12px 0 0;max-height:85dvh;background:var(--surface);color:var(--text);box-shadow:var(--shadow-pop);overflow:hidden}
 .shd .sh-grab{display:grid;place-items:center;height:24px;touch-action:none;cursor:grab;flex:none}
 .shd .sh-grab i{width:36px;height:4px;border-radius:2px;background:var(--border-strong)}
 .shd .sh-h{display:flex;align-items:center;gap:8px;padding:0 12px 6px 20px;flex:none}
-.shd .sh-h h2{flex:1;margin:0;font-size:16px;font-weight:600}
+.shd .sh-h h2{flex:1;margin:0;font-size:16px;font-weight:700}
 .shd .sh-b{overflow-y:auto;padding:0 8px 12px}
 .shd .sh-b a,.shd .sh-b button.sh-row,.shd .sh-b .sh-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px;border:0;border-radius:var(--r-ctl);background:none;color:var(--text);font-size:15px;text-decoration:none;text-align:left;width:100%;cursor:pointer}
 .shd .sh-b .sh-row:hover,.shd .sh-b a:hover{background:var(--surface-2);color:var(--text)}

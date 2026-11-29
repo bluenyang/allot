@@ -458,6 +458,14 @@ pre code{background:none;padding:0;font-size:inherit}
 .dlg .seg button{height:38px;padding:0 14px}
 .dlg .chip{height:36px;padding:0 14px}
 .dlg .money .in{height:44px}
+/* the big dialog of the editors (EditSheet, ConfirmDialog; spec 019 S-5, kit `.dlg`): 15px text, 44px inputs, larger choices */
+.modal.dlg,.cdlg.dlg{font-size:15px}
+.modal .field label,.modal .lbl,.modal .flabel{font-size:13px}
+.modal .hint{font-size:13px}
+.modal .in{font-size:15px}
+.modal .btn.sm:not(.icon){height:40px;padding:0 16px;font-size:14px}
+.modal .seg button{height:40px;font-size:14px}
+.modal .chip{height:38px;padding:0 16px;font-size:14px}
 /* dialogs (EditSheet, ConfirmDialog, Sheet; spec 010 S-13): the dimmed layer behind a Reka Dialog */
 /* one layer per modal (overlay and content together), so a modal opened later covers an earlier one completely */
 .dlg-layer{position:fixed;inset:0;z-index:50}

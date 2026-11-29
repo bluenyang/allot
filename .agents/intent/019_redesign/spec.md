@@ -70,7 +70,7 @@ intent 019의 '모든 화면', '계산과 기록', '화면'의 돈의 흐름과 
 - [x] W-1 토큰·다크·글꼴 (S-1, S-2): style.css 토큰 값과 뜻별 새 토큰, theme.ts 맞춤, Pretendard, 안 쓰는 글꼴 지움. `tests/contrast.mjs`·`theme.test.ts` 통과.
 - [x] W-2 아이콘·말풍선·아이콘 버튼 (S-3).
 - [x] W-3 고르기 부품 (S-4): Select 모양, MonthField(MonthInput 대신, 같은 값), DateField. 쓰는 곳 바꿈.
-- [ ] W-4 창과 시트 (S-5): EditSheet·ConfirmDialog·Sheet, Esc와 초점.
+- [x] W-4 창과 시트 (S-5): EditSheet·ConfirmDialog·Sheet, Esc와 초점.
 - [ ] W-5 보기 부품 (S-6).
 - [ ] W-6 틀 (S-7): App.vue 사이드바·머리·휴대폰 바·MoreSheet, 메뉴 이름.
 - [ ] W-7 정기 이체 (S-8, S-9): 스키마·마이그레이션, API·검증, calc(`movesIn`·`accountMonthIn`·목표·납입), 변경 내역·제안, MCP·스킬.
@@ -98,6 +98,7 @@ intent 019의 '모든 화면', '계산과 기록', '화면'의 돈의 흐름과 
 - A-5 (2026-11-29, W-3) 시험 `tests/e2e/rc2.spec.ts`: 같은 바꿈(`시작 월`·`끝 월`·`월`의 fill/toHaveValue → fillMonth/readMonth) · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
 - A-6 (2026-11-29, W-3) 시험 `tests/e2e/rc1-calc.spec.ts`: `getByRole('textbox', { name: '월' })).toHaveValue(calendar)` → `readMonth(getByRole('group', { name: '월' })) === calendar` · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
 - A-7 (2026-11-29, W-3) 시험 `tests/e2e/subscriptions.spec.ts`: '날짜 미정'이면 적용일의 첫 `spinbutton`이 `aria-disabled` → 적용일 트리거 `.dptrig`가 disabled · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
+- A-8 (2026-11-29, W-4) EditSheet의 `width` 값(440·520·560·640)은 그대로 받되 키트 큰 창 폭으로 옮김(600·640·680·720). 큰 창의 15px 글·13px 라벨·40px 작은 버튼·40px 세그·38px 칩은 편집 창(EditSheet `.modal`, ConfirmDialog `.cdlg`)에만 줌 — 모든 `.dlg`(더보기 시트·검색·앱 연결)에 주었더니 더보기 시트가 바깥 클릭으로 닫히지 않음(redesign.spec.ts:441, master·W-3 빌드는 통과, 원인은 그 규칙 묶음까지만 좁힘). 휴대폰에서 편집 창·확인 창은 아래에서 올라오는 시트(전체 폭, 위 모서리 12, 90dvh), 더보기 시트는 85dvh 그대로 · 왜: S-5 · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
 
 ## 우려
 - **크기**: 토대(부품 열 몇 개) + 화면 둘 + 새 리소스 하나. 줄이는 대안은 정기 이체를 rc.3로 미루는 것인데, 돈의 흐름의 '그다음 나가는 곳'이 비게 된다. 그래서 넣는다.

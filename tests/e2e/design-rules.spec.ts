@@ -63,3 +63,28 @@ test('(S-4 parity) a month range into the next year and a leap day stored before
   await saveSheet(page, '구독 수정')
   expect((await state(request)).subscriptions.find((x) => x.name === `${MARK}-sub`)?.nextDate).toBe('2033-02-28')
 })
+
+for (const [name, size] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 800 }]] as const) {
+  test(`(S-5) the editor is the kit's big dialog, a bottom sheet on a phone; Escape closes it and the focus goes back (${name})`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await go(page, 'subs', '목록')
+    const opener = page.getByRole('button', { name: '구독 추가' })
+    await opener.click()
+    const s = sheet(page, '구독 추가')
+    await page.waitForFunction(() => document.querySelector('.modal')?.getAnimations().every((a) => a.playState === 'finished'))
+    const box = (await page.locator('.modal').boundingBox())!
+    const input = (await s.getByLabel('서비스 이름').boundingBox())!
+    expect(Math.round(input.height)).toBe(44)
+    expect(await s.getByLabel('서비스 이름').evaluate((e) => getComputedStyle(e).fontSize)).toBe('15px')
+    if (name === 'desktop') {
+      expect(box.width).toBeGreaterThanOrEqual(600)
+      expect(box.width).toBeLessThanOrEqual(720)
+    } else {
+      expect(Math.round(box.width)).toBe(390)
+      expect(Math.round(box.y + box.height)).toBe(800) // sits on the bottom edge
+    }
+    await page.keyboard.press('Escape')
+    await expect(s).toBeHidden()
+    await expect(opener).toBeFocused()
+  })
+}
