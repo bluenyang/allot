@@ -23,7 +23,7 @@ import { periodLabel, periodOfYm, ymOfDay } from '../lib/month'
 import { homeBar } from '../lib/home'
 import { kindDetail, roundSuffix } from '../lib/labels'
 import { fmtDate, fmtMoney } from '../lib/display'
-import { monthLong, monthShort, weekdayShort } from '../lib/format'
+import { monthLong, monthShort, shareText, weekdayShort } from '../lib/format'
 import { t, lang, type MessageKey } from '../i18n'
 import { offDays } from '../lib/holidays-lazy'
 import { whenShort } from '../lib/event-when'
@@ -134,7 +134,7 @@ const md = (s: string) => { const d = parseDate(s); return `${d.getMonth() + 1}/
 const left = computed(() => leftoverAfterTransfer(store, ym.value, off.value, store.spendings))
 
 // ---------- 이번 달: the transfer rows, the split, the trend ----------
-const pct = (n: number) => (fig.value.in > 0 ? `${Math.round((n / fig.value.in) * 100)}%` : '—')
+const pct = (n: number) => (fig.value.in > 0 ? shareText(n, fig.value.in) : '—')
 const share = (n: number) => (fig.value.in > 0 ? `${Math.min(100, Math.max(0, (n / fig.value.in) * 100))}%` : '0%')
 const restNote = computed(() => {
   const d = dist.value

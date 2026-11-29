@@ -16,7 +16,7 @@ import RatioBar, { type RatioPart } from './ui/RatioBar.vue'
 import { ink, mark, phaseColors, soft, type Tone } from './ui/tone'
 import { store } from '../lib/store'
 import { fmtDate, fmtMoney } from '../lib/display'
-import { manLegend, moneyShort } from '../lib/format'
+import { manLegend, moneyShort, shareText } from '../lib/format'
 import { bankLine, unlinkedTargets } from '../lib/accounts'
 import { adjustable, adjustOf, adjustPreview } from '../lib/budget-page'
 import { addYm, flowAt, groupAt, lastBalance, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
@@ -260,7 +260,7 @@ const phaseView = computed(() => {
           <div v-for="r in groupRows" :key="r.account.id" class="lrow"><span class="ln">{{ r.account.name }}<small>{{ bankLine(r.account) }}</small></span><b class="num">{{ fmtMoney(r.amount) }}</b></div>
         </InfoSection>
         <InfoSection v-if="node.targetKind === 'remainder'" :title="t('flow.split')" data-testid="split-box">
-          <div v-for="s in store.remainderSplit" :key="s.id" class="lrow"><span class="ln">{{ s.name }}<small class="mono">{{ s.code }} · {{ Math.round(s.ratio * 100) }}%</small></span><b class="num">{{ fmtMoney(split.find((x) => x.id === s.id)?.amount ?? 0) }}</b></div>
+          <div v-for="s in store.remainderSplit" :key="s.id" class="lrow"><span class="ln">{{ s.name }}<small class="mono">{{ s.code }} · {{ shareText(s.ratio, 1) }}</small></span><b class="num">{{ fmtMoney(split.find((x) => x.id === s.id)?.amount ?? 0) }}</b></div>
           <p v-if="!store.remainderSplit.length" class="hint">{{ t('payroll.splitEmpty') }}</p>
           <small v-if="store.remainderSplit.length && ratioSum !== 100" class="warnt">{{ t('payroll.ratioSum', { n: ratioSum }) }}</small>
           <div class="btns"><button class="btn sm" type="button" @click="emit('splitDialog')">{{ t('flow.split') }}</button></div>

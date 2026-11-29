@@ -835,4 +835,15 @@ test.describe('V-8 canvas parity', () => {
       await request.put('/api/settings', { data: s0, headers: { origin } })
     }
   })
+
+  test('(rc2-6f) every share text reads \'1% 미만\' under 0.5%, never 0%: 현황\'s transfer rows', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const rows = page.locator('.home .sbar small')
+    await rows.first().waitFor()
+    for (const r of await rows.allTextContents()) {
+      expect(r).toMatch(/^(\d+%|1% 미만) · /)
+      expect(r.startsWith('0%') && !r.startsWith('0% ·'), r).toBe(false)
+    }
+  })
 })

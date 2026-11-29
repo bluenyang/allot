@@ -40,7 +40,7 @@ import RatioBar, { type RatioPart } from '../components/ui/RatioBar.vue'
 import { ink, mark, phaseColors, soft, type Tone } from '../components/ui/tone'
 import { vTip } from '../lib/tooltip'
 import { fmtMoney } from '../lib/display'
-import { manLegend, moneyShort } from '../lib/format'
+import { manLegend, moneyShort, shareText } from '../lib/format'
 import { saveItem, saveSettings, sessionScope, store } from '../lib/store'
 import { accountMonthIn, bankLine, unlinkedTargets } from '../lib/accounts'
 import { useEditor } from '../lib/useEditor'
@@ -435,7 +435,9 @@ const roundOpts = computed(() => {
 })
 // 생활비 구성 (spec 013 S-2): this month's living items, read-only; they are added and changed in the Living menu.
 const livingNow = computed(() => livingAt(store.livingItems, store.phases, now))
+/** a living item's share of the month's sum: the bar width (number) and the text (`shareText`, '1% 미만' under 0.5%) */
 const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNow.value.sum) * 100) : 0)
+const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 </script>
 
 <template>
@@ -578,7 +580,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
         <div class="fs liv">
           <p v-if="!livingNow.rows.length" class="hint note">{{ t('payroll.livingEmpty') }}</p>
           <div v-for="l in livingNow.rows" :key="l.item.id" class="lv-row">
-            <div class="lv-l"><span>{{ l.item.name }}</span><span class="num"><b>{{ fmtMoney(l.amount) }}</b> <small class="hint">{{ share(l.amount) }}%</small></span></div>
+            <div class="lv-l"><span>{{ l.item.name }}</span><span class="num"><b>{{ fmtMoney(l.amount) }}</b> <small class="hint">{{ shareTxt(l.amount) }}</small></span></div>
             <div class="shbar" aria-hidden="true"><div :style="{ width: `${share(l.amount)}%` }"></div></div>
           </div>
           <i18n-t keypath="payroll.livingFoot" tag="p" class="hint note lv-foot"><template #link><RouterLink to="/living">{{ t('payroll.livingLink') }}</RouterLink></template></i18n-t>
@@ -669,7 +671,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
           <thead><tr><th scope="col">{{ t('payroll.item') }}</th><th scope="col">{{ t('payroll.code') }}</th><th scope="col" class="n">{{ t('payroll.ratio') }}</th><th scope="col" class="n">{{ t('payroll.colAmount') }}</th></tr></thead>
           <tbody>
             <tr v-for="s in store.remainderSplit" :key="s.id" class="click" tabindex="0" @click="openSplit(s)" @keydown.enter="openSplit(s)">
-              <td><b>{{ s.name }}</b></td><td class="mono hint">{{ s.code }}</td><td class="n">{{ Math.round(s.ratio * 100) }}%</td>
+              <td><b>{{ s.name }}</b></td><td class="mono hint">{{ s.code }}</td><td class="n">{{ shareText(s.ratio, 1) }}</td>
               <td class="n amt">{{ remainderTarget ? fmtMoney(split.find((x) => x.id === s.id)?.amount ?? 0) : '—' }}</td>
             </tr>
           </tbody>

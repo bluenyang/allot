@@ -8,7 +8,7 @@ import Seg from '../components/Seg.vue'
 import Icon from '../components/Icon.vue'
 import { pricedSettings, store } from '../lib/store'
 import { fmtDate, fmtMoney } from '../lib/display'
-import { monthShort, wonText } from '../lib/format'
+import { monthShort, shareText, wonText } from '../lib/format'
 import { CATEGORY_IDS, catLabel, cycleLabel, pathLabel, statusLabel } from '../lib/labels'
 import { addYm, changesIn, monthlyKrw, monthMoney, nextPayment, num, planAt, planOn, ymd, ymRange } from '../lib/calc'
 import { chargeLabel, fxAmount } from '../lib/currency'
@@ -206,7 +206,7 @@ const pick = ref(thisYm())
 const shares = computed(() => {
   const x = monthMoney(store, pick.value).transfer
   const total = x.monthlySum + x.yearlyMonthly
-  return x.items.map((i) => ({ id: i.sub.id, name: i.sub.name, plan: i.sub.plan, monthly: i.monthly, pct: total ? Math.round((i.monthly / total) * 100) : 0 }))
+  return x.items.map((i) => ({ id: i.sub.id, name: i.sub.name, plan: i.sub.plan, monthly: i.monthly, pct: shareText(i.monthly, total) }))
 })
 
 // ---------- calc ----------
@@ -372,7 +372,7 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
               <caption class="sr">{{ t('subscriptions.shareTitle', { ym: `${pick.slice(0, 4)}.${pick.slice(5, 7)}` }) }}</caption>
               <thead><tr><th scope="col">{{ t('subscriptions.colService') }}</th><th scope="col">{{ t('subscriptions.colPlan') }}</th><th scope="col" class="n">{{ t('subscriptions.colMonthly') }}</th><th scope="col" class="n">{{ t('subscriptions.colShare') }}</th></tr></thead>
               <tbody>
-                <tr v-for="i in shares" :key="i.id"><td>{{ i.name }}</td><td class="hint">{{ i.plan }}</td><td class="n">{{ fmtMoney(i.monthly) }}</td><td class="n hint">{{ i.pct }}%</td></tr>
+                <tr v-for="i in shares" :key="i.id"><td>{{ i.name }}</td><td class="hint">{{ i.plan }}</td><td class="n">{{ fmtMoney(i.monthly) }}</td><td class="n hint">{{ i.pct }}</td></tr>
               </tbody>
             </table>
           </div>
