@@ -680,7 +680,7 @@ test.describe('V-8 canvas parity', () => {
     }
   })
 
-  test('(rc2-6c) 현황\'s head at 1519 and 1440 with a 30-character phase name: the name shows whole and no control moves', async ({ page, request }) => {
+  test('(rc2-6c, rc2-6f) 현황\'s head at 1519 and 1440 with a 30-character phase name: one row, nothing in the head or below it moves, a cut name is whole in the tooltip', async ({ page, request }) => {
     const origin = new URL(test.info().project.use.baseURL!).origin
     type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -694,7 +694,8 @@ test.describe('V-8 canvas parity', () => {
     const LONG = 'E2E 아주 긴 구간 이름 가나다라마바사 ABCDEFG'
     expect(LONG.length).toBe(30)
     const put = (name: string) => request.put(`/api/phases/${shown!.id}`, { data: { label: shown!.label, name, from: shown!.from, to: shown!.to, amounts: shown!.amounts, note: shown!.note ?? '' }, headers: { origin } })
-    const where = () => page.locator('.hph h1, .hph .mpbox, .hph .mpbox button, .hph .ph-a button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
+    // the head's items and what is under it: the period line, the KPIs, the bar and the tabs (A-84)
+    const where = () => page.locator('.hph h1, .hph .mpbox, .hph .mpbox button, .hph .ph-a button, .hsub, [data-kpi], .hcard .kbar, .home [role="tab"]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
     try {
       for (const w of [1519, 1440]) {
         await page.setViewportSize({ width: w, height: 900 })
@@ -708,7 +709,12 @@ test.describe('V-8 canvas parity', () => {
         await expect(chip).toContainText(LONG)
         await page.evaluate(() => document.fonts.ready)
         expect(await where(), `${w}: with a long name nothing moves`).toEqual(before)
-        expect(await chip.evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1), `${w}: the name shows whole`).toBe(true)
+        // one line: a name wider than its slot ends in …, the whole name in the drawn tooltip
+        expect(Math.round((await chip.boundingBox())!.height), `${w}: one line`).toBe(30)
+        if (await chip.evaluate((e) => e.scrollWidth > e.clientWidth)) {
+          await chip.hover()
+          await expect(page.getByRole('tooltip')).toContainText(LONG)
+        }
         // hovering and choosing a number move nothing either
         await chip.hover()
         await page.locator('[data-kpi="rest"] .kpov').click()

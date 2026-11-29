@@ -62,8 +62,8 @@ const isNow = computed(() => ym.value === ymOfDay(ymd(now)))
 // the phase chip reads as 돈의 흐름's ('1단계 이름', kit `curPh`) and takes its colour by the number
 const phaseNo = computed(() => (dist.value.phase ? phaseNumbers(store.phases)[dist.value.phase.id] ?? 0 : 0))
 const phaseText = computed(() => (dist.value.phase ? t('flow.phaseChip', { n: phaseNo.value, name: dist.value.phase.name }) : t('shell.outOfPhase')))
-// the chip's tooltip: the month's dates; on the phone, where the chip has a fixed slot and may end in …, its whole text too (A-79)
-const phaseTip = computed(() => [phone.value ? phaseText.value : '', period.value].filter(Boolean).join('\n'))
+// the chip's tooltip: its whole text (the chip has a fixed slot and may end in …, A-79, A-84) and the month's dates
+const phaseTip = computed(() => [phaseText.value, period.value].filter(Boolean).join('\n'))
 
 // ---------- the four numbers and the bar (S-13, S-14) ----------
 const sel = ref<HomeSel | ''>('')
@@ -547,14 +547,14 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .ph-a .btn{height:32px;padding:0 10px;font-size:13px}
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
 .phase{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:112px;padding:0 10px;border-radius:15px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:700;white-space:nowrap}
-/* A long phase name (rc2-6c): on a desktop the chip takes the room between the month field and the buttons and its name
-   wraps inside it (never cut), so the buttons keep their place for any name; the head's items sit at the top in fixed
-   slots (h1 and the chip centred on the 40px month box by their own margins), so a taller chip moves nothing beside it. */
+/* A long phase name (A-74, A-84): on a desktop the chip takes the room between the month field and the buttons, one line
+   high; a name wider than that room ends in … (the whole name in the drawn tooltip), so neither the buttons nor anything
+   under the head move with the month's phase. The head's items sit at the top in fixed slots. */
 @media (min-width:761px){
   .hph{align-items:flex-start}
   .hph h1{line-height:40px}
   /* basis 0: the chip never pushes the buttons to a new row; it grows into the free room up to its name's width */
-  .hph .phase{flex:1000 1 0;max-width:max-content;min-width:112px;height:auto;min-height:30px;margin-top:5px;padding:6px 10px;line-height:18px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+  .hph .phase{flex:1000 1 0;max-width:max-content;min-width:min(112px,100%);display:block;height:30px;margin-top:5px;padding:0 10px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
   .hph .ph-a{margin-top:4px}
   .hph .sp{flex:1 1 0}
 }
