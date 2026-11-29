@@ -531,6 +531,10 @@ test.describe('V-8 canvas parity', () => {
       for (const w of [1519, 1440]) {
         await page.setViewportSize({ width: w, height: 900 })
         expect(await trig.locator('.mpval > span').evaluate((e) => e.scrollWidth <= e.clientWidth), `${path} ${w}: the month shows whole`).toBe(true)
+        if (path === '/') {
+          const [a, b] = await Promise.all([page.locator('.hph .hmonth').boundingBox(), page.locator('.hph .ph-a').boundingBox()])
+          expect(Math.abs(a!.y + a!.height / 2 - (b!.y + b!.height / 2)), `${w}: 현황's head on one row`).toBeLessThan(4)
+        }
       }
       await trig.click()
       const card = page.locator('.mppop')
