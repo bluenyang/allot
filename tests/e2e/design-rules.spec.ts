@@ -88,3 +88,37 @@ for (const [name, size] of [['desktop', { width: 1440, height: 900 }], ['phone',
     await expect(opener).toBeFocused()
   })
 }
+
+test('(V-6 b, d; S-3, S-6) the shared parts: drawn tooltips on hover and focus, Escape hides them; no text in bar segments; amounts and names not cut; markers keep their slot', async ({ page }) => {
+  for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size)
+    await page.goto('/dev')
+    await page.getByRole('tab', { name: '공통 부품' }).click()
+    const tip = page.getByRole('tooltip')
+    // icon button: its name is the tooltip's text; hover shows it, leaving hides it; no browser title anywhere
+    const edit = page.getByRole('button', { name: '고치기' })
+    await edit.hover()
+    await expect(tip).toHaveText('고치기')
+    await page.mouse.move(0, 0)
+    await expect(tip).toBeHidden()
+    expect(await page.locator('main [title]').count()).toBe(0)
+    // bar: each segment is focusable with its tooltip (keyboard), Escape hides it; the segments hold no text
+    const segs = page.locator('.kseg')
+    expect(await segs.count()).toBe(5)
+    expect((await segs.allTextContents()).join('')).toBe('')
+    await segs.first().focus()
+    await page.keyboard.press('Tab') // keyboard focus (focus-visible) on the second segment
+    await expect(tip).toHaveText(/^빠짐 \d+%$/)
+    await page.keyboard.press('Escape')
+    await expect(tip).toBeHidden()
+    await expect(page.locator('.klegend')).toContainText('생활')
+    // nothing cut: amounts and names show whole
+    const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.kp .kt b, .kp .kt small, .ira .na, .irt .nn, .irt small')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))
+    expect(cut).toEqual([])
+    // markers: every state in the same 64px slot
+    const widths = await page.locator('.mk').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)))
+    expect(widths).toEqual([64, 64, 64, 64])
+    // no page-wide horizontal scroll
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  }
+})

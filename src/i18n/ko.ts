@@ -44,6 +44,9 @@ export const ko = {
     noDate: '날짜 없음',
     anyDate: '아무 날짜나 고를 수 있어요',
   },
+  ui: {
+    mark: { est: '예상', ok: '확인됨', off: '취소', noneLong: '이 달엔 결제가 없어요' },
+  },
   holiday: {
     substitute: '대체공휴일({name})',
   },
@@ -1163,6 +1166,23 @@ export const ko = {
     change: '바꾸기',
   },
   dev: {
+    tabParts: '공통 부품',
+    parts: {
+      lead: '0.1.10 디자인의 공통 부품이에요. 값은 보기용이에요.',
+      kpi: 'KPI 칸',
+      bar: '비율 막대',
+      list: '목록 줄',
+      box: '정보 박스',
+      marks: '예상 · 확인됨',
+      empty: '빈 상태',
+      in: '들어옴', out: '보냄', rest: '여유', spend: '빠짐',
+      restParts: '보내고 남음 {a} · 이 달 지출 {b}',
+      living: '생활', saving: '저축', invest: '투자',
+      rowName: '보기 통장', rowSub: '매달 25일 · 보기용 두 번째 줄이 길면 다음 줄로 넘어가요',
+      boxTitle: '자세히', boxSec: '이번 달', boxLine: '보기 줄',
+      emptyText: '아직 아무것도 없어요.',
+      tipEdit: '고치기', estTip: '아직 실제 금액이 없어 예상값으로 계산해요',
+    },
     desc: '데이터는 PostgreSQL에 저장돼요. 처음 데이터는 {seed}로 넣어요. 스키마는 {schema}에 있어요.',
     tabData: '현재 데이터',
     copied: '복사했어요.',

@@ -44,6 +44,9 @@ export const en = {
     anyDate: 'Any date can be picked',
     dismiss: 'Dismiss',
   },
+  ui: {
+    mark: { est: 'Expected', ok: 'Confirmed', off: 'Cancelled', noneLong: 'No payment this month' },
+  },
   holiday: {
     substitute: 'Substitute holiday ({name})',
   },
@@ -1163,6 +1166,23 @@ export const en = {
     change: 'Change',
   },
   dev: {
+    tabParts: 'Shared parts',
+    parts: {
+      lead: 'The shared parts of the 0.1.10 design. The values are for show.',
+      kpi: 'KPI tiles',
+      bar: 'Ratio bar',
+      list: 'List row',
+      box: 'Info box',
+      marks: 'Expected · confirmed',
+      empty: 'Empty state',
+      in: 'In', out: 'Sent', rest: 'Left over', spend: 'Spent',
+      restParts: 'After sending {a} · spent this month {b}',
+      living: 'Living', saving: 'Savings', invest: 'Investment',
+      rowName: 'Sample account', rowSub: 'Every 25th · a long second line wraps to the next line',
+      boxTitle: 'Details', boxSec: 'This month', boxLine: 'Sample line',
+      emptyText: 'Nothing here yet.',
+      tipEdit: 'Edit', estTip: 'No actual amount yet, so the expected one is used',
+    },
     desc: 'Data is stored in PostgreSQL. Load the first data with {seed}. The schema is in {schema}.',
     tabData: 'Current data',
     copied: 'Copied.',
