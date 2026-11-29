@@ -872,6 +872,8 @@ export const ko = {
     pickAccount: '통장 고르기',
     shortTitle: '여유 부족',
     shortText: '{amount} 모자라요 · 이 달 지출이 보내고 남은 돈보다 커요',
+    // the targets alone are more than what comes in (the wording of the old 월급 분배, review rc2-r2 F-3)
+    shortTargets: '나가는 금액이 들어올 돈보다 {amount} 많아요. 고정 금액이나 구독을 줄여야 해요.',
     see: '보기',
     schedule: '이체 일정',
     schedPay: '{from} → {n}곳',

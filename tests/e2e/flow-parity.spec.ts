@@ -385,6 +385,22 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
       for (const id of ids) await api(request, 'DELETE', `/api/accounts/${id}`)
     }
   })
+
+  test('(S-12 row 3, 모자람 안내) the targets alone more than what comes in: the old wording and its advice, not the spending one (review rc2-r2 F-3)', async ({ page, request }) => {
+    const st = await state(request)
+    try {
+      // a net pay of 0 in a month far ahead (no receipts, no spendings): what the targets send is more than what comes in
+      expect((await api(request, 'PUT', '/api/settings', { ...st.settings, netPay: 0 })).status).toBe(200)
+      await flow(page)
+      await fillMonth(flowMonth(page), '2094-06')
+      const todo = box(page).getByTestId('todo-short')
+      await expect(todo).toBeVisible()
+      await expect(todo).toContainText(/나가는 금액이 들어올 돈보다 ₩[\d,]+ 많아요\. 고정 금액이나 구독을 줄여야 해요\./)
+      await expect(todo).not.toContainText('이 달 지출이')
+    } finally {
+      await api(request, 'PUT', '/api/settings', st.settings)
+    }
+  })
 })
 
 // spec 019 S-13 (W-10): the rows of the old 현황 that save, saved from their new places and read back from the server —

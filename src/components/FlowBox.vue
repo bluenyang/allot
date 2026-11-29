@@ -150,7 +150,7 @@ const phaseView = computed(() => {
         </div>
         <div v-if="short" class="todo" data-testid="todo-short">
           <Icon name="alert" :size="18" class="ti" />
-          <span class="tt"><b>{{ t('flow.shortTitle') }}</b><small>{{ t('flow.shortText', { amount: fmtMoney(-flow.totals.rest) }) }}</small></span>
+          <span class="tt"><b>{{ t('flow.shortTitle') }}</b><small>{{ t(flow.totals.left < 0 ? 'flow.shortTargets' : 'flow.shortText', { amount: fmtMoney(-flow.totals.rest) }) }}</small></span>
           <button class="btn sm" type="button" @click="emit('select', { node: 'pay' })">{{ t('flow.see') }}</button>
         </div>
       </InfoSection>

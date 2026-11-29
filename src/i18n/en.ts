@@ -872,6 +872,8 @@ export const en = {
     pickAccount: 'Pick an account',
     shortTitle: 'Left over is short',
     shortText: '{amount} short · this month\'s spending is more than what is left after sending',
+    // the targets alone are more than what comes in (the wording of the old Pay split, review rc2-r2 F-3)
+    shortTargets: 'Outgoing amounts exceed what comes in by {amount}. Reduce fixed amounts or subscriptions.',
     see: 'View',
     schedule: 'Transfer schedule',
     schedPay: '{from} → {n}',
