@@ -492,7 +492,8 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 <style>
 /* the KPI tiles of 현황 are buttons that choose what the info box shows (kit `.kpb`): the amount in its meaning's ink */
 .kpb{cursor:pointer;border:2px solid transparent;transition:background-color .12s ease,border-color .12s ease}
-.kpb:hover{background:var(--hover)}
+/* kit .kpb:hover: the fill ground and the strong line (light #F1F3F2 ≈ --fill, dark #232528 = --fill; #CBD0CD / #3A3D42 = --border-strong) */
+.kpb:hover{background:var(--fill);border-color:var(--border-strong)}
 .kpb.on{border-color:var(--primary);background:var(--surface)}
 .kpb .kpov{position:absolute;inset:-2px;width:auto;height:auto;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer}
 .kpb .kpov:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px}
