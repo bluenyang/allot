@@ -12,19 +12,15 @@ import { DEFAULT_EVENT_KIND, EVENT_KINDS, eventKindLabel } from '../lib/labels'
 import { WHEN_RE, composeWhen, whenParts, type WhenMode } from '../lib/event-when'
 import type { EventState, PlanEvent } from '../data/types'
 import MonthField from './ui/MonthField.vue'
-import { ymOf } from '../lib/calc'
-import { localToday } from '../lib/now'
 import { thisYm } from '../lib/month'
 
 const props = defineProps<{ initial: PlanEvent | null }>()
 const emit = defineEmits<{ close: [] }>()
 
-// An event's month is a month of the calendar (the events' calendar is always the 1st to the last day, spec 018 S-3):
-// a new one starts on today's calendar month, not on the name the month basis gives today's period (review 2 F-7).
-const now = ymOf(localToday())
-// An emptied month field shows (and steps from) this month of the basis: the month its '지금' marks and its '이번 달로'
-// goes to (MonthField, A-66), so the three agree; a new event's own month stays the calendar month above.
-const basisNow = thisYm()
+// A new event starts on this month of the basis (`thisYm`), and an emptied month field shows and steps from it: the month
+// its '지금' marks and its '이번 달로' goes to (MonthField, A-66), so all agree (A-78; this replaces review 2 F-7's
+// calendar month). With the calendar basis it is the calendar month, as before.
+const now = thisYm()
 const blank = (): PlanEvent => ({ id: '', when: now, kind: DEFAULT_EVENT_KIND, title: '', state: 'todo' })
 const parts = ref(whenParts(props.initial?.when ?? now))
 
@@ -73,12 +69,12 @@ const stateOpts = computed(() => STATES.map((id) => ({ id, label: t(`timeline.st
       <div class="seg" role="group" aria-labelledby="ev-when-l">
         <button v-for="o in modeOpts" :key="o.id" type="button" :aria-pressed="parts.mode === o.id ? 'true' : 'false'" @click="setMode(o.id as WhenMode)">{{ o.label }}</button>
       </div>
-      <MonthField clearable v-if="parts.mode === 'one'" v-model="parts.one" :placeholder="basisNow" :aria-label="t('timeline.month')" />
+      <MonthField clearable v-if="parts.mode === 'one'" v-model="parts.one" :placeholder="now" :aria-label="t('timeline.month')" />
       <template v-else-if="parts.mode === 'range'">
         <div class="rng">
-          <MonthField v-model="parts.from" clearable :placeholder="basisNow" :aria-label="t('timeline.fromMonth')" />
+          <MonthField v-model="parts.from" clearable :placeholder="now" :aria-label="t('timeline.fromMonth')" />
           <span aria-hidden="true" class="muted">~</span>
-          <MonthField v-model="parts.to" clearable :placeholder="basisNow" :aria-label="t('timeline.toMonth')" />
+          <MonthField v-model="parts.to" clearable :placeholder="now" :aria-label="t('timeline.toMonth')" />
         </div>
         <span class="hint">{{ t('timeline.rangeHint') }}</span>
       </template>

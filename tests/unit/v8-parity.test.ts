@@ -56,12 +56,13 @@ test('(rc2-6b) a share above 0 and under 0.5% reads "1% 미만", as the canvas l
   assert.equal(shareText(5, 0, 'ko'), '0%', 'no whole')
 })
 
-test('(rc2-6c) 일정\'s event editor: an emptied month field shows this month of the basis, as its \'지금\' and \'이번 달로\'', async () => {
+test('(rc2-6c, rc2-6d) 일정\'s event editor: a new event and an emptied month field are this month of the basis, as its \'지금\' and \'이번 달로\'', async () => {
   const { readFileSync } = await import('node:fs')
   const src = readFileSync(new URL('../../src/components/EventEditor.vue', import.meta.url), 'utf8')
-  assert.match(src, /const basisNow = thisYm\(\)/)
-  assert.equal((src.match(/:placeholder="basisNow"/g) ?? []).length, 3)
-  assert.doesNotMatch(src, /:placeholder="now"/)
+  assert.match(src, /const now = thisYm\(\)/)
+  assert.match(src, /when: now/)
+  assert.equal((src.match(/:placeholder="now"/g) ?? []).length, 3)
+  assert.doesNotMatch(src, /ymOf\(localToday\(\)\)/)
 })
 
 test('(rc2-6c) a legend amount under 5,000 won is written in won, never "0만"', async () => {
