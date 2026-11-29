@@ -41,6 +41,8 @@ export const ko = {
     clearMonth: '달 비우기',
     clearDate: '날짜 비우기',
     noMonth: '달 없음',
+    nowMark: '지금',
+    nowMonth: '{month} · 지금',
     noDate: '날짜 없음',
     anyDate: '아무 날짜나 고를 수 있어요',
   },

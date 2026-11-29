@@ -9,7 +9,8 @@
 // year, Home/End to the year's first or last month, Enter/Space pick.
 // The clear button keeps its place when there is nothing to clear (hidden, not removed: nothing moves).
 // Names: a <label for="id"> (or, without one, `aria-label`) names the box (role group) and, with the month shown,
-// the trigger.
+// the trigger. This month reads '{month} · 지금' on the trigger and '지금' under it in the card (kit `_mpick`), the
+// card's word for this month taking the place of a `marks` word (that one stays in the month's name).
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger, PopoverAnchor } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { lang, t } from '../../i18n'
@@ -30,7 +31,9 @@ const model = computed(() => (parseYm(props.modelValue) ? props.modelValue! : ''
 const now = computed(() => ymOf(localToday()))
 /** The month the steps and the card start from when the field is empty. */
 const base = computed(() => model.value || (parseYm(props.placeholder) ? props.placeholder! : now.value))
-const shown = computed(() => (model.value ? monthText(model.value, lang.value) : parseYm(props.placeholder) ? monthText(props.placeholder!, lang.value) : t('common.noMonth')))
+const shown = computed(() => (model.value
+  ? (model.value === now.value ? t('common.nowMonth', { month: monthText(model.value, lang.value) }) : monthText(model.value, lang.value))
+  : parseYm(props.placeholder) ? monthText(props.placeholder!, lang.value) : t('common.noMonth')))
 
 function commit(next: string) {
   if (next !== (props.modelValue ?? '')) emit('update:modelValue', next)
@@ -57,7 +60,9 @@ const cells = computed(() => Array.from({ length: 12 }, (_, i) => {
   const ym = ymFrom(year.value, i + 1)
   const outside = (!!props.min && ym < props.min) || (!!props.max && ym > props.max)
   const mark = props.marks?.[ym]
-  return { ym, label: monthName(i + 1, lang.value), on: ym === model.value, now: ym === now.value, outside, mark, aria: mark ? `${monthText(ym, lang.value)}, ${mark}` : monthText(ym, lang.value) }
+  const isNow = ym === now.value
+  const aria = [monthText(ym, lang.value), mark, isNow ? t('common.nowMark') : ''].filter(Boolean).join(', ')
+  return { ym, label: monthName(i + 1, lang.value), on: ym === model.value, now: isNow, outside, mark: isNow ? t('common.nowMark') : mark, aria }
 }))
 function pick(ym: string) {
   commit(ym)
@@ -194,7 +199,7 @@ function onEscape(e: KeyboardEvent) {
 .mpc.now{border-color:var(--primary-text)}
 .mpc.out{color:var(--subtle)}
 .mpc.on{background:var(--primary);color:var(--primary-ink);font-weight:700}
-.mpc .mpm{font-size:10px;font-weight:700;line-height:1.1;color:var(--primary-text);white-space:nowrap}
+.mpc .mpm{font-size:11px;font-weight:700;line-height:14px;color:var(--primary-text);white-space:nowrap}
 .mpc.on .mpm{color:inherit}
 .mpfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--divider);font-size:12px;color:var(--subtle)}
 .mpfoot .mpnow{padding:0 6px;color:var(--primary-text);font-weight:700}

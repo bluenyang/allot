@@ -40,6 +40,8 @@ export const en = {
     clearMonth: 'Clear month',
     clearDate: 'Clear date',
     noMonth: 'No month',
+    nowMark: 'now',
+    nowMonth: '{month} · now',
     noDate: 'No date',
     anyDate: 'Any date can be picked',
     dismiss: 'Dismiss',

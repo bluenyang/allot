@@ -510,4 +510,23 @@ test.describe('V-8 canvas parity', () => {
       }
     }
   })
+
+  test('(c7) the month field says \'· 지금\' on this month, and the card marks this month \'지금\'', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    for (const path of ['/', '/flow']) {
+      await page.goto(path)
+      const trig = page.locator('main .mptrig').first()
+      await trig.waitFor()
+      const ym = (await trig.getAttribute('data-value'))!
+      const [y, m] = ym.split('-').map(Number)
+      await expect(trig, path).toHaveText(`${y}년 ${m}월 · 지금`)
+      await trig.click()
+      const card = page.locator('.mppop')
+      await expect(card.locator(`[data-ym="${ym}"] .mpm`)).toHaveText('지금')
+      await expect(card.locator(`[data-ym="${ym}"]`)).toHaveAttribute('aria-label', /, 지금$/)
+      await page.keyboard.press('Escape')
+      await page.locator('main').getByRole('button', { name: '다음 달' }).first().click()
+      await expect(trig, `${path}: another month`).not.toContainText('지금')
+    }
+  })
 })
