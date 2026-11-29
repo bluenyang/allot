@@ -11,7 +11,8 @@ left over, the allocation and the balance projections are as in rc.1.
 ### Upgrading from 0.1.10-rc.1
 - Migrations add the regular transfer table (with row level security forced, as on the other tables) and the
   salary's account on the settings. Nothing is moved; nothing that was accepted before is refused.
-- **Links and bookmarks**: `/pay` and `/pay?tab=…` open 돈의 흐름 (`/flow`).
+- **Links and bookmarks**: `/pay` opens 돈의 흐름 (`/flow`); `/pay?tab=accounts` opens its 통장·카드 tab, `?tab=sim`
+  and `?tab=phases` open the map. Other query keys are kept.
 
 ### Added
 - **Regular transfers** between two of your accounts (from an account to another, an amount, a day of the month, a
@@ -30,8 +31,24 @@ left over, the allocation and the balance projections are as in rc.1.
   and after, plan changes, what the transfer leaves, the schedule, 결제 추가, 달력) and 확인할 것. The info box shows
   할 일 (the salary to write down, AI proposals, items to check, and **여유 부족** when the left over is below zero),
   곧 나가는 돈 (7 days) and 다가오는 일정. Every item of the old 현황 is kept.
-- **돈의 흐름** (`/flow`) in place of 월급 분배: what comes in, the accounts it goes to and where it goes next, with
-  every input and feature of the old page.
+- **돈의 흐름** (`/flow`) in place of 월급 분배, drawn as the canvas board:
+  - The head: the month field (the months a phase starts are marked "N단계"), the period, the phase, the take-home
+    "임시 값" pill while you try one, "+ 통장" and "+ 보내기" (a regular transfer).
+  - Three numbers — 들어옴, 보냄 and 여유 with 보내고 남음 and 이 달 지출 under it — and the bar of where the money goes.
+  - The ribbon map: the salary's account, then every allocation target in your order (the remainder last; a target
+    without an account is a dashed card with "통장 고르기"), then where the money goes next (each paying account's
+    bills and the month's regular transfers). A ribbon is as thick as its amount and has a tooltip; a chosen card
+    lights the way from the start to it. On a phone the map is a list.
+  - The info box shows what a chosen card holds: a target's amount, how it is worked out, 조정 and 계산 보기, its
+    items, what leaves it and what stays, the balance projection; the salary's account holds the month's simulation
+    (실수령 수정, 계산 보기, 여유 나누기); a bills card the transfer to that account; a phase its amounts against the
+    phase before. By default: 할 일 (targets without an account, 여유 부족), the transfer dates and the phases with
+    "구간 추가". On a phone it opens as a bottom sheet.
+  - Every editor of the old page opens as a big dialog from there (target, phase, 여유 나누기, take-home, 조정, 계산 보기,
+    통장 연결, accounts, cards, regular transfers).
+  - Under the map, the tabs 통장·카드 (the accounts and cards tables), 생활비 구성 and 분배 설정 (take-home, rounding
+    unit, 월급 받는 통장).
+  - 현황's links to 돈의 흐름 open it on the month 현황 shows; the menu opens it on this month.
 
 ### Changed
 - **Design**: the 0.1.10 kit — one colour per meaning on every screen (들어옴 green, 보냄 blue, 지출 orange, 여유
