@@ -282,7 +282,8 @@ export const transfer = z.object({
   amount: z.number().int().min(1).max(INT_MAX, 'amountTooBig'),
   day,
   fromYm: ym,
-  // left out = null = no end (review rc2-r2 F-4: S-9 names no stop month as "비움", so a body without the key passes)
+  // left out of a create = null = no end, of an update = the saved stop month (review rc2-r2 F-4, rc2-f1 N-1: S-9 names
+  // no stop month as "비움", so a body without the key passes)
   stopYm: ym.nullable().optional(),
   // left out = 'none' for a new one, the saved rule on an update
   shift: dayShift.optional(),
