@@ -467,9 +467,10 @@ test('(V-9, S-5, S-6) a balance record → the 12-month forecast; the unlinked w
     expect(f0.map((r) => r.end), 'nothing comes in while no target sends to it').toEqual(Array(12).fill(500_000))
     await d.getByText('닫기', { exact: true }).click()
 
-    // the unlinked warning names the fixed target; 통장 연결 links it to this account
+    // rc2-7b (spec 019 S-18): a fixed target with no account is money kept in the pay account, so the unlinked warning
+    // does not name it (it did before); 통장 연결 still lists every target and links it to this account
     const warn = page.getByTestId('unlinked-targets')
-    await expect(warn).toContainText(fixed!.name)
+    await expect(warn).not.toContainText(fixed!.name)
     await warn.getByRole('button', { name: '통장 연결' }).click()
     const lk = sheet(page, '통장 연결')
     await choose(lk.locator(`#lk-${fixed!.id}`), acc.id)
