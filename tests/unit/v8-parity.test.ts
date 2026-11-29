@@ -55,3 +55,11 @@ test('(rc2-6b) a share above 0 and under 0.5% reads "1% 미만", as the canvas l
   assert.equal(shareText(560_000, 3_000_000, 'ko'), '19%')
   assert.equal(shareText(5, 0, 'ko'), '0%', 'no whole')
 })
+
+test('(rc2-6c) 일정\'s event editor: an emptied month field shows this month of the basis, as its \'지금\' and \'이번 달로\'', async () => {
+  const { readFileSync } = await import('node:fs')
+  const src = readFileSync(new URL('../../src/components/EventEditor.vue', import.meta.url), 'utf8')
+  assert.match(src, /const basisNow = thisYm\(\)/)
+  assert.equal((src.match(/:placeholder="basisNow"/g) ?? []).length, 3)
+  assert.doesNotMatch(src, /:placeholder="now"/)
+})
