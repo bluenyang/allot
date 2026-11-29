@@ -1101,9 +1101,10 @@ function subCharges(acc: Account, st: AccountState, ym: string, off: ReadonlySet
  * no other part of the distribution brings there —
  * - the account's regular transfers out that month (`transfersIn`: from its from month, before its stop month, nothing
  *   while either account is stopped), each its amount;
- * - the subscription charges that leave the account that month (`subCharges`: paid from it, or with a card it pays), but
- *   only while the user has no subscriptions target: that target's transfer is worked out from every subscription, so
- *   with one the money for them is in the distribution already.
+ * - the subscription charges that leave the account that month (`subCharges`: paid from it, or with a card it pays),
+ *   unless the subscriptions target sends its transfer to this account: that transfer is worked out from every
+ *   subscription, so it brings their money here already (rc2-7c, review rc2-r4 F-5 — up to rc2-7b they were left out
+ *   whenever any subscriptions target existed, also one that sends elsewhere, and the account lost them every month).
  * Card bills and refills are not counted: the money for them comes in with the payouts (spec 018 S-6). An account that is
  * not there (none linked, or gone) has nothing going out: 0. `ym` is a month of the basis `ctx`.
  */
@@ -1113,7 +1114,7 @@ export function outgoAmount(accountId: string | null | undefined, state: MonthSt
   if (!acc) return 0
   let sum = 0
   for (const { transfer: x } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) if (x.fromAccountId === acc.id) sum += x.amount
-  if (!state.targets.some((t) => t.kind === 'subscriptions')) {
+  if (!state.targets.some((t) => t.kind === 'subscriptions' && t.accountId === acc.id)) {
     const st = { ...state, accounts, cards: state.cards ?? [], balances: [] } as AccountState
     for (const m of subCharges(acc, st, ym, state.off ?? new Set<string>(), ctx)) sum -= m.amount
   }

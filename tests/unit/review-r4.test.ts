@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AccountTransfer, AllocationTarget, Balance, Phase, Settings, Subscription } from '../../src/data/types'
-import { monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
+import { monthMoney, outgoAmount, projectAccount, type AccountState } from '../../src/lib/calc'
 import { mergeKept, newTargetOps } from '../../src/lib/send-change'
 import type { BatchOp } from '../../src/lib/store'
 
@@ -75,4 +75,20 @@ test('F-2: 새로 보내기 from the pay account in 2026-11 into the open phase 
   assert.equal(monthMoney(after2, '2026-11').dist.remainder, monthMoney(before, '2026-11').dist.remainder - 113_000) // the transfer and the subscription paid from the hub (no subscriptions target)
   // no phase that month: the target alone, still from that month
   assert.deepEqual(newTargetOps([], { name: 'N', accountId: 'house', amountMode: 'amount', amount: 9, note: '' }, '2026-11').map((o) => [o.key, (o.data as { fromYm?: string }).fromYm]), [['targets', '2026-11']])
+})
+
+test('F-5: 나가는 만큼 also brings the subscription paid from its account when the subscriptions target sends elsewhere', () => {
+  const T: AllocationTarget[] = [
+    { id: 't-hub', name: 'Hub', kind: 'fixed', accountId: 'hub', amountMode: 'outgo' },
+    { id: 't-sub', name: 'Subs', kind: 'subscriptions', accountId: 'other' },
+    { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: 'rest' },
+  ]
+  assert.equal(outgoAmount('hub', base(T), '2026-12'), 113_000)
+  // the hub keeps its balance: what comes in is what leaves (it lost 13,000 a month before)
+  for (const r of projectAccount(ACCS[1]!, base(T), new Set(), '2026-11', 4)!) assert.equal(r.end, 500_000, r.ym)
+  // the subscriptions target sending to the hub itself: its transfer brings them, not counted twice
+  const here = T.map((t) => (t.id === 't-sub' ? { ...t, accountId: 'hub' } : t))
+  assert.equal(outgoAmount('hub', base(here), '2026-12'), 100_000)
+  // a subscriptions target with no account: counted (nothing brings them to the hub)
+  assert.equal(outgoAmount('hub', base(T.map((t) => (t.id === 't-sub' ? { ...t, accountId: null } : t))), '2026-12'), 113_000)
 })
