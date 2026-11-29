@@ -18,6 +18,10 @@
 //   settings  payAccountId: none for a new account; one of U's accounts is saved and read back; a body without the key
 //             (the shape before rc.2) keeps it; another user's account and an id that does not exist are refused (400);
 //             null clears it
+//   W-11/13   an account's and a target's icon (kept when left out, a name outside the kit kept, '' and 41 characters
+//             refused, null clears), a target's amountMode (amount for a new one, kept when left out, other values
+//             refused), POST /api/batch: a new target with its phase amount in one set, a target that becomes a regular
+//             transfer in one set that one revert takes back (with its phase amount), all or none, and what it refuses
 //   mcp       list_accounts lists each account's transfers and its projection moves them; get_schedule dates them;
 //             get_allocation names the pay account; propose_changes creates a transfer (applied) and refuses the same
 //             account twice
@@ -237,6 +241,70 @@ try {
   const st5 = await state()
   ok(rvNew.status === 200 && !st5.accounts.some((a) => a.id === n1.json.id) && !st5.transfers.some((x) => x.toAccountId === n1.json.id) && st5.settings.payAccountId === null,
     `reverting its insert is not refused: the transfer goes and the pay account is none → ${rvNew.status} ${rvNew.json?.error ?? ''}`)
+
+  // ── W-11, W-13 (spec 019 S-15, S-16, S-19, S-22): icons, the amount mode, a list of changes as one set ──
+  const ic = await U('POST', '/api/accounts', { ...ACC('RC2 icon'), icon: 'piggy' })
+  ok(ic.status === 201 && ic.json.icon === 'piggy', `an account with an icon → ${ic.status} ${ic.json?.icon}`)
+  const icOld = await U('PUT', `/api/accounts/${ic.json.id}`, ACC('RC2 icon'))
+  ok(icOld.status === 200 && icOld.json.icon === 'piggy', `a body without icon (the shape before rc.2) keeps it → ${icOld.json?.icon}`)
+  ok((await U('PUT', `/api/accounts/${ic.json.id}`, { ...ACC('RC2 icon'), icon: 'not-a-kit-icon' })).json?.icon === 'not-a-kit-icon', 'a name outside the kit is kept (S-22)')
+  for (const [what, icon] of [['empty', ''], ['41 characters', 'x'.repeat(41)]]) {
+    const r = await U('PUT', `/api/accounts/${ic.json.id}`, { ...ACC('RC2 icon'), icon })
+    ok(r.status === 400, `icon ${what} refused (S-22) → ${r.status}`)
+  }
+  ok((await U('PUT', `/api/accounts/${ic.json.id}`, { ...ACC('RC2 icon'), icon: null })).json?.icon === null, 'icon null clears it')
+  const tg = await U('POST', '/api/targets', { name: 'RC2 hub target', kind: 'fixed', accountId: a2 })
+  ok(tg.status === 201 && tg.json.amountMode === 'amount' && tg.json.icon === null, `a new target: amountMode amount, no icon (${JSON.stringify(tg.json)})`)
+  const tgM = await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', accountId: a2, amountMode: 'outgo', icon: 'k-home' })
+  ok(tgM.status === 200 && tgM.json.amountMode === 'outgo' && tgM.json.icon === 'k-home', `amountMode outgo and an icon saved → ${JSON.stringify(tgM.json)}`)
+  const tgOld = await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', accountId: a2, note: '' })
+  ok(tgOld.status === 200 && tgOld.json.amountMode === 'outgo' && tgOld.json.icon === 'k-home', `a body without them keeps both → ${JSON.stringify(tgOld.json)}`)
+  ok((await U('PUT', `/api/targets/${tg.json.id}`, { name: 'RC2 hub target', kind: 'fixed', amountMode: 'nope' })).status === 400, 'an amountMode outside the two refused')
+
+  // a phase covering this month, to carry a new target's amount
+  const ph = await U('POST', '/api/phases', { label: '', name: 'RC2 phase', from: NOW, to: null, amounts: {} })
+  ok(ph.status === 201, `a phase → ${ph.status} ${ph.json?.error ?? ''}`)
+  const PH = { label: '', name: 'RC2 phase', from: NOW, to: null, note: '' }
+  // S-15: a new target with its phase amount, one set; `$new:0` names the target
+  const b1 = await U('POST', '/api/batch', { ops: [
+    { resource: 'targets', action: 'create', data: { name: 'RC2 send', kind: 'fixed', accountId: a3 } },
+    { resource: 'phases', action: 'update', id: ph.json.id, data: { ...PH, amounts: { '$new:0': 250_000 } } },
+  ] })
+  const bs6 = await state()
+  const sent = bs6.targets.find((x) => x.name === 'RC2 send')
+  ok(b1.status === 200 && !!sent && bs6.phases.find((p) => p.id === ph.json.id)?.amounts?.[sent.id] === 250_000, `batch: a target and its phase amount → ${b1.status} ${b1.json?.error ?? ''}`)
+  const bset6 = ((await U('GET', '/api/changes?limit=1')).json)
+  const bss6 = (Array.isArray(bset6) ? bset6 : bset6?.sets ?? bset6?.items ?? [])[0]
+  ok(bss6?.changes?.some((c) => c.tableName === 'allocation_target' && c.op === 'insert') && bss6?.changes?.some((c) => c.tableName === 'phase_amount'), 'both are in one change set')
+  // S-16: that target becomes a regular transfer from a2 (delete + create in one set), and one revert brings it back
+  const b2 = await U('POST', '/api/batch', { ops: [
+    { resource: 'transfers', action: 'create', data: { name: 'RC2 send', fromAccountId: a2, toAccountId: a3, amount: 250_000, day: 26, fromYm: NOW, stopYm: null } },
+    { resource: 'targets', action: 'delete', id: sent.id },
+  ] })
+  const bs7 = await state()
+  ok(b2.status === 200 && !bs7.targets.some((x) => x.id === sent.id) && bs7.transfers.some((x) => x.name === 'RC2 send' && x.fromAccountId === a2), `batch: the target is gone, the transfer is there → ${b2.status} ${b2.json?.error ?? ''}`)
+  const bset7 = ((await U('GET', '/api/changes?limit=1')).json)
+  const bss7 = (Array.isArray(bset7) ? bset7 : bset7?.sets ?? bset7?.items ?? [])[0]
+  const brv7 = await U('POST', `/api/changes/${bss7.id}/revert`)
+  const bs8 = await state()
+  ok(brv7.status === 200 && bs8.targets.some((x) => x.id === sent.id) && !bs8.transfers.some((x) => x.name === 'RC2 send') && bs8.phases.find((p) => p.id === ph.json.id)?.amounts?.[sent.id] === 250_000,
+    `one revert: the target and its phase amount are back, the transfer gone → ${brv7.status} ${brv7.json?.error ?? ''}`)
+  // all or none: a list whose second change is refused changes nothing
+  const bn8 = bs8.transfers.length
+  const b3 = await U('POST', '/api/batch', { ops: [
+    { resource: 'transfers', action: 'create', data: { name: 'RC2 half', fromAccountId: a2, toAccountId: a3, amount: 1, day: 1, fromYm: NOW } },
+    { resource: 'transfers', action: 'create', data: { name: 'RC2 half 2', fromAccountId: a2, toAccountId: a2, amount: 1, day: 1, fromYm: NOW } },
+  ] })
+  ok(b3.status === 400 && b3.json?.index === 1 && (await state()).transfers.length === bn8, `a refused second change rolls the first back → ${b3.status} ${JSON.stringify(b3.json)}`)
+  for (const [what, ops] of [
+    ['a reference to a later change', [{ resource: 'targets', action: 'update', id: '$new:1', data: { name: 'x', kind: 'fixed' } }, { resource: 'targets', action: 'create', data: { name: 'x', kind: 'fixed' } }]],
+    ['a resource it does not take', [{ resource: 'accounts', action: 'create', data: ACC('RC2 no') }]],
+    ['another user\'s account', [{ resource: 'transfers', action: 'create', data: { name: 'RC2 v', fromAccountId: a2, toAccountId: vAcc, amount: 1, day: 1, fromYm: NOW } }]],
+    ['no change', []],
+  ]) {
+    const r = await U('POST', '/api/batch', { ops })
+    ok(r.status === 400, `batch refuses ${what} → ${r.status} ${r.json?.error ?? ''}`)
+  }
 } catch (e) {
   mainErr = e
   threw(e)

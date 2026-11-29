@@ -15,7 +15,8 @@ import type { Db } from './db/client'
 import { asUser } from './db/scope'
 import { body } from './body'
 import { langOf, msg } from './messages'
-import { applyOp, RESOURCES, Rejected, singleSchema, type ListName, type SingleName } from './ops'
+import { applyBatch, applyOp, OpInvalid, OpRejected, RESOURCES, Rejected, singleSchema, type ListName, type SingleName } from './ops'
+import * as v from './validation'
 import { applyProposal, getProposal, listProposals, pendingCount, ProposalError, proposalText, rejectProposal, type ProposalStatus } from './proposals'
 import { readState } from './state'
 import { fxRoutes } from './fx-routes'
@@ -113,6 +114,21 @@ for (const [path, resource] of [
   ['/incomes', 'incomes'], ['/income-receipts', 'income-receipts'], ['/income-extras', 'income-extras'], // spec 014
   ['/transfers', 'transfers'], // spec 019 S-8
 ] as const) crud(routes, path, resource)
+// A list of operations as one change set (spec 019 S-15, S-16): a target and the regular transfer it becomes, a new target
+// with its phase amount. `$new:<n>` names the row operation n created. Answers { rows } (null for a delete).
+routes.post('/batch', body(v.batch), async (c) => {
+  const uid = uidOf(c)
+  try {
+    const { ops } = c.req.valid('json' as never) as { ops: Parameters<typeof applyBatch>[3] }
+    const res = await asUser(uid, (q) => applyBatch(q, uid, recorderFor(c, q), ops))
+    return c.json({ rows: res.map((r) => r.row ?? null) })
+  } catch (e) {
+    if (e instanceof OpInvalid) return c.json({ error: e.message, index: e.index }, 400)
+    if (e instanceof OpRejected) return c.json({ error: msg(c, e.ref), index: e.index }, 400)
+    if (e instanceof Rejected) return c.json({ error: msg(c, e.ref) }, 400)
+    return dbError(c, e)
+  }
+})
 routes.route('/', fxRoutes) // spec 013 S-23: POST /api/currencies/refresh (server/fx-routes.ts)
 
 // ── Proposals from an AI key (spec 009 S-4, S-9): the screen confirms or rejects them (a session only) ──

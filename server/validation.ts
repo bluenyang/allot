@@ -241,6 +241,19 @@ export const planEvent = z.object({
  */
 const icon = z.string().trim().min(1).max(40)
 
+/**
+ * A screen's list of operations, applied as one change set (spec 019 S-15, S-16, `POST /api/batch`): 1..20 of them (the
+ * size of an AI proposal); each one's data is checked with its resource's schema when it runs.
+ */
+export const batch = z.object({
+  ops: z.array(z.object({
+    resource: z.string().min(1),
+    action: z.enum(['create', 'update', 'delete']),
+    id: z.string().min(1).optional(),
+    data: z.unknown().optional(),
+  })).min(1).max(20),
+})
+
 export const checkItem = z.object({ text: text.min(1), done: z.boolean() })
 
 // The fields up to 0.1.6 stay as they were (name, role, inflow, outflow); the rest are optional, so a

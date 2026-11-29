@@ -659,5 +659,55 @@ export async function applyOps(q: Db, uid: string, rec: Recorder, ops: Op[]): Pr
   return results
 }
 
+/** The resources a screen's list of operations may change (`applyBatch`, spec 019 S-15, S-16). */
+export const BATCH_RESOURCES: readonly string[] = ['targets', 'transfers', 'phases']
+
+/** A reference to the row an earlier create of the same list made: `$new:<index of that operation>`. */
+const NEW_REF = /^\$new:(\d+)$/
+
+/**
+ * Apply a screen's list of operations as one change set (spec 019 S-16: a target that becomes a regular transfer, and
+ * back, is one change that one revert takes back; S-15: a new target with its phase amount). Like `applyOps`, in the
+ * caller's transaction with the locks taken first; each operation is checked with its resource's schema just before it
+ * runs, after the references in it are filled in: `$new:<n>` in its `id`, in a field of its data whose name ends in
+ * `Id`, and as a key of its data's `amounts` names the row operation n created (n must come before it).
+ */
+export async function applyBatch(q: Db, uid: string, rec: Recorder, raws: Op[]): Promise<OpResult[]> {
+  const need = new Set(raws.flatMap(locksOf))
+  for (const name of LOCK_ORDER) if (need.has(name)) await lockFor(q, name, uid)
+  const made: (string | undefined)[] = []
+  const results: OpResult[] = []
+  for (const [i, raw] of raws.entries()) {
+    const fill = (v: unknown) => {
+      const ref = typeof v === 'string' ? NEW_REF.exec(v) : null
+      if (!ref) return v
+      const id = made[Number(ref[1])]
+      if (Number(ref[1]) >= i || !id) throw new OpInvalid(i, `${v} names no create before it`)
+      return id
+    }
+    let data = raw.data
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+      data = Object.fromEntries(Object.entries(data as Record<string, unknown>).map(([k, v]) => [k,
+        k.endsWith('Id') ? fill(v)
+        : k === 'amounts' && v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([key, x]) => [fill(key) as string, x]))
+        : v]))
+    }
+    const op = parseOp({ resource: raw.resource, action: raw.action, ...(raw.id !== undefined ? { id: fill(raw.id) as string } : {}), ...(data !== undefined ? { data } : {}) }, i, BATCH_RESOURCES)
+    let res: OpResult
+    try {
+      res = await applyOp(q, uid, rec, op)
+    } catch (e) {
+      if (e instanceof Rejected) throw new OpRejected(i, e.ref)
+      const known = constraintMessage(e)
+      if (known) throw new OpRejected(i, known)
+      throw e
+    }
+    if (!res.found) throw new OpRejected(i, m('itemNotFound'))
+    made[i] = op.action === 'create' ? (res.row as { id?: string } | undefined)?.id : undefined
+    results.push(res)
+  }
+  return results
+}
+
 /** A rejection as one English sentence for an AI client. */
 export const rejectionText = (e: MsgError) => text('en', e.ref)

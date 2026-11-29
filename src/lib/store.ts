@@ -187,6 +187,23 @@ export function deleteItem(key: ListKey, id: string) {
   })
 }
 
+/** One operation of `saveBatch`: a list (by its store key), what to do, the row's id and its body. */
+export interface BatchOp { key: 'targets' | 'transfers' | 'phases'; action: 'create' | 'update' | 'delete'; id?: string; data?: unknown }
+const BATCH_PATHS = { targets: 'targets', transfers: 'transfers', phases: 'phases' } as const
+
+/**
+ * Several changes as one change set (spec 019 S-15, S-16, `POST /api/batch`): one revert takes them all back. `$new:<n>`
+ * in an id, a `…Id` field or a key of `amounts` names the row operation n creates. The state is read again after it,
+ * so the store holds what the server has (the rows of a batch touch more than one list).
+ */
+export function saveBatch(ops: BatchOp[]) {
+  return save(async () => {
+    const res = await api<{ rows: unknown[] }>('POST', '/api/batch', { ops: ops.map(({ key, ...o }) => ({ resource: BATCH_PATHS[key], ...o })) })
+    await loadState()
+    return res.rows
+  })
+}
+
 /**
  * Does a settings save need the server's USD rate first? While the daily refresh may write `fxRate` (fxAuto on, spec 013
  * S-23), a save that leaves the rate as this tab last saw it must not put back an older rate (review rc3-1 F-7).

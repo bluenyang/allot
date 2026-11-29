@@ -56,11 +56,13 @@ const ROUTES: Record<string, string> = {
   'GET /api/changes': 'The change history, newest first: ?limit=&before=&beforeId= (the next page) and ?since=&until= (a period, ISO times).',
   'GET /api/changes/:id': 'One change set with its row changes.',
   'POST /api/changes/:id/revert': 'Revert a change set: the opposite change, as a new set.',
+  'POST /api/batch': 'Several changes of targets, regular transfers and phases as one change set (spec 019): { ops: [{ resource, action create|update|delete, id?, data? }] }, 1 to 20, applied in order, all or none; "$new:<n>" in an id, a field ending in Id or a key of amounts names the row change n created. Answers { rows }.',
 }
 
 /** The request body of the routes that are not data resources. */
 const BODIES: Record<string, z.ZodType> = {
   'POST /api/keys': v.keyCreate,
+  'POST /api/batch': v.batch,
   'PATCH /api/keys/:id': v.keyUpdate,
   'PUT /api/admin/api-keys': v.keyPolicy,
   'PUT /api/admin/oauth': v.oauthSwitch,
