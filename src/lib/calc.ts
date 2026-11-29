@@ -1,5 +1,5 @@
 import type {
-  Account, AllocationKind, AllocationTarget, Balance, BudgetGroup, Card, Currency, Cycle, DayShift, ForeignCurrency, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, MonthBasis, MonthNaming, PayBy, Phase, Plan, PlanChange, Priced,
+  Account, AccountTransfer, AllocationKind, AllocationTarget, Balance, BudgetGroup, Card, Currency, Cycle, DayShift, ForeignCurrency, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, MonthBasis, MonthNaming, PayBy, Phase, Plan, PlanChange, Priced,
   RemainderSplit, Settings, SpendHow, Spending, SpendingRound, SpendInterval, SplitMode, Subscription,
 } from '../data/types'
 
@@ -886,7 +886,12 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
   const moves: Move[] = []
   const transfer = dayIn(ym, s.transferDay, 'transfer', ctx).date
   const here = (date: string) => ymOfDate(date, ctx) === ym
-  if (acc.group) {
+  // The account the salary comes into (spec 019 S-10): the salary in, the distribution out (`payMoves`); what the
+  // distribution would send it is the salary itself, so nothing of that comes in again.
+  const isPay = !!s.payAccountId && s.payAccountId === acc.id
+  if (isPay) {
+    moves.push(...payMoves(acc, st, ym, ctx, transfer, here))
+  } else if (acc.group) {
     const sent = itemSent(acc, st, ym)
     if (sent) moves.push({ date: transfer, amount: sent })
   } else {
@@ -906,7 +911,7 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
     if (o.accountId !== acc.id) continue
     const dated = here(o.round.date)
     if (o.kind === 'refill') {
-      if (dated) moves.push({ date: o.round.date, amount: o.amount })
+      if (dated && !isPay) moves.push({ date: o.round.date, amount: o.amount })
     } else if (o.from === 'subs') {
       if (dated) moves.push({ date: o.round.date, amount: -o.amount })
     } else {
@@ -915,7 +920,7 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
       if (dated) moves.push({ date: o.round.date, amount: -o.amount })
     }
   }
-  if (cardIn) moves.push({ date: transfer, amount: cardIn, through: true })
+  if (cardIn && !isPay) moves.push({ date: transfer, amount: cardIn, through: true })
   // a buffer use: the bill leaves the account's buffer on the card's bill date (its refills are the rounds above)
   for (const sp of st.spendings ?? []) {
     if (sp.how !== 'buffer' || !sp.cardId) continue
@@ -925,7 +930,67 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
     if (here(bill)) moves.push({ date: bill, amount: -liveRounds([sp]).reduce((a, x) => a + x.round.amount, 0) })
   }
   moves.push(...subCharges(acc, st, ym, off, ctx))
+  // a regular transfer between two accounts (spec 019 S-8): out of the one it leaves, into the other, on its date
+  for (const { transfer: x, at } of transfersIn(st.transfers ?? [], st.accounts, ym, ctx)) {
+    if (x.fromAccountId === acc.id) moves.push({ date: at.date, amount: -x.amount })
+    if (x.toAccountId === acc.id) moves.push({ date: at.date, amount: x.amount })
+  }
   return moves
+}
+
+/**
+ * The salary's movements of the account it comes into (spec 019 S-10), in month `ym`:
+ * - in on the pay day: the salary the month counts (what was received for it, else the net pay; `incomeAt`'s salary
+ *   line — the other incomes are not put into any account yet, rc.3);
+ * - out on the transfer day: what the distribution sends to the other accounts — the positive amounts of the targets
+ *   linked to another account, what the Savings and Investment items that are other accounts get (`itemSent`), and the
+ *   money for the card bills of other paying accounts that the month counts; the shares of targets linked to this
+ *   account or to none stay in it (S-10 "그 통장에 연결된 대상 몫은 빼지 않음");
+ * - out on their own dates: the refills of other paying accounts (they come in there on that date) and the rounds paid
+ *   from the salary (a spending paid with `payBy` salary; A-4).
+ * Its own card bills and subscription charges leave it as they leave any account (`movesIn`).
+ */
+function payMoves(acc: Account, st: AccountState, ym: string, ctx: MonthCtx, transfer: string, here: (date: string) => boolean): Move[] {
+  const moves: Move[] = []
+  const { dist, income } = monthMoney(st, ym, { ctx })
+  const salary = income.rows.find((r) => r.key === 'salary')?.used ?? 0
+  if (salary) moves.push({ date: dayIn(ym, st.settings.payDay, 'pay', ctx).date, amount: salary })
+  const elsewhere = (id: string | null | undefined) => !!id && id !== acc.id && st.accounts.some((a) => a.id === id)
+  let out = 0
+  for (const r of dist.rows) {
+    const t = st.targets.find((x) => x.id === r.key)
+    if (t && sendsToLinked(t) && r.amount > 0 && elsewhere(t.accountId)) out += r.amount
+  }
+  for (const a of st.accounts) if (a.group && a.id !== acc.id) out += itemSent(a, st, ym)
+  for (const o of outgoOf(st, ctx)) {
+    if (o.from !== 'remainder') continue
+    if (o.kind === 'direct') { if (here(o.round.date)) moves.push({ date: o.round.date, amount: -o.amount }); continue }
+    if (!elsewhere(o.accountId)) continue
+    if (o.kind === 'refill') { if (here(o.round.date)) moves.push({ date: o.round.date, amount: -o.amount }) }
+    else if (o.ym === ym) out += o.amount
+  }
+  if (out) moves.push({ date: transfer, amount: -out })
+  return moves
+}
+
+/** A regular transfer of a month with its date (spec 019 S-8). */
+export interface TransferOnDate { transfer: AccountTransfer; at: MonthDate }
+
+/**
+ * The regular transfers of the month named `ym` (spec 019 S-8, S-9), by date (the saved order on the same date): each one
+ * whose months hold `ym` — from `fromYm` on, before `stopYm` (names, as an account's from and stop months) — and whose
+ * two accounts are both still sending (an account's `stopFrom` stops its transfers from that month on). Its date is day
+ * `day` inside the month's period (`dayOn`: past a month's end, its last day), moved by its own rule. The balance
+ * projection, the accounts' month column, the calendar and the MCP tools read it.
+ */
+export function transfersIn(transfers: readonly AccountTransfer[], accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym: string, ctx: MonthCtx = CALENDAR): TransferOnDate[] {
+  const stopped = (id: string) => { const a = accounts.find((x) => x.id === id); return !!a?.stopFrom && ym >= a.stopFrom }
+  return transfers
+    .map((transfer, i) => ({ transfer, i }))
+    .filter(({ transfer: x }) => ym >= x.fromYm && (!x.stopYm || ym < x.stopYm) && !stopped(x.fromAccountId) && !stopped(x.toAccountId))
+    .map(({ transfer, i }) => ({ transfer, at: dayOn(ym, transfer.day, transfer.shift ?? 'none', ctx), i }))
+    .sort((a, b) => (a.at.date < b.at.date ? -1 : a.at.date > b.at.date ? 1 : a.i - b.i))
+    .map(({ transfer, at }) => ({ transfer, at }))
 }
 
 /**
@@ -1424,6 +1489,8 @@ export interface MonthState {
   incomes?: IncomeItem[]
   incomeReceipts?: IncomeReceipt[]
   incomeExtras?: IncomeExtra[]
+  /** regular transfers between two accounts (spec 019 S-8): they move money in the balance projection, never the left over */
+  transfers?: AccountTransfer[]
   /**
    * What a month is read from, next to the settings (spec 018 S-3, `ctxOf`): the cards (a card basis is its card's usage
    * period) and the holiday dates (a pay basis starts on the actual pay date). Missing = no cards; no holidays but the

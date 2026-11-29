@@ -43,8 +43,8 @@ const rows = computed(() => events.value.map((e) => {
   const label = kindLabel(e.kind)
   // the pill says the kind; the text is what is left of the title (a holiday's own name, a subscription's name)
   // an own date (in / out) keeps its whole title: its name and the shift note (spec 013 S-22)
-  const text = e.kind === 'in' || e.kind === 'out' ? e.title : e.kind === 'sub' || e.kind === 'spend' ? (e.name ?? e.title) : e.title.startsWith(label) ? e.title.slice(label.length).trim() : e.title
-  return { key: `${e.date}-${e.kind}-${e.title}`, day: d.getDate(), wd: weekdayShort(d), dow: d.getDay(), kind: e.kind as CalKind, label, text, amount: (e.kind === 'sub' || e.kind === 'spend') && e.krw !== undefined ? fmtMoney(e.krw) : '', past: e.date < todayIso }
+  const text = e.kind === 'in' || e.kind === 'out' ? e.title : e.kind === 'sub' || e.kind === 'spend' || e.kind === 'move' ? (e.name ?? e.title) : e.title.startsWith(label) ? e.title.slice(label.length).trim() : e.title
+  return { key: `${e.date}-${e.kind}-${e.title}`, day: d.getDate(), wd: weekdayShort(d), dow: d.getDay(), kind: e.kind as CalKind, label, text, amount: (e.kind === 'sub' || e.kind === 'spend' || e.kind === 'move') && e.krw !== undefined ? fmtMoney(e.krw) : '', past: e.date < todayIso }
 }))
 const plans = computed(() => store.events.filter((e) => inMonth(e.when, ym.value)))
 const subTotal = computed(() => events.value.reduce((n, e) => n + (e.kind === 'sub' ? e.krw ?? 0 : 0), 0))
@@ -125,6 +125,7 @@ const dowCls = (dow: number) => (dow === 6 ? 'sat' : dow === 0 ? 'sun' : '')
 .pill.k-billing{color:var(--info-text);background:var(--info-soft)}
 .pill.k-sub{color:var(--accent-text);background:var(--accent-soft)}
 .pill.k-spend{color:var(--primary-text);background:var(--primary-soft)}
+.pill.k-move{color:var(--info-text);background:var(--surface);box-shadow:inset 0 0 0 1px var(--info-line, var(--border))}
 .pill.k-change{color:var(--accent-text);background:var(--surface);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .pill.k-in{color:var(--primary-text);background:var(--surface);box-shadow:inset 0 0 0 1px var(--primary-line)}
 .pill.k-out{color:var(--neg-text);background:var(--surface);box-shadow:inset 0 0 0 1px var(--neg-line)}

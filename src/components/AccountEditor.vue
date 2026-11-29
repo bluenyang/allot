@@ -14,7 +14,7 @@ import Pill from './Pill.vue'
 import Tip from './Tip.vue'
 import { useEditor } from '../lib/useEditor'
 import { store } from '../lib/store'
-import { targetsOf } from '../lib/accounts'
+import { targetsOf, transfersOf } from '../lib/accounts'
 import { ymLabel } from '../lib/calc'
 import type { Account } from '../data/types'
 
@@ -38,6 +38,8 @@ const ROLE_KEYS: RoleKey[] = ['roleIn', 'roleFixed', 'roleLiving', 'roleSaving',
 const roleChips = computed(() => ROLE_KEYS.map((k) => t(`payroll.${k}`)))
 
 const receives = computed(() => (edit.value?.id ? targetsOf(store.targets, edit.value.id) : []))
+// the delete question says how many regular transfers go with the account (spec 019 S-9)
+const delNote = computed(() => { const n = edit.value?.id ? transfersOf(store.transfers, edit.value.id).length : 0; return n ? t('transfers.deleteNote', { n }) : undefined })
 
 // Amount fields: a number, or '' while empty. An emptied buffer is 0 (its default); an emptied goal or limit is none (null).
 const buffer = computed({
@@ -78,7 +80,7 @@ function resume() {
 <template>
   <EditSheet
     v-if="edit" v-model:step="step" :title="title" :desc="t('accounts.editor.desc')" :steps="steps" :error="error" :busy="busy"
-    :can-advance="canAdvance" :can-delete="!!edit.id" :delete-name="edit.name" @save="save" @cancel="close" @delete="remove"
+    :can-advance="canAdvance" :can-delete="!!edit.id" :delete-name="edit.name" :delete-note="delNote" @save="save" @cancel="close" @delete="remove"
   >
     <template #default="{ step: s }">
       <div v-if="edit.stopFrom" class="callout warn stop" data-testid="account-stopped">

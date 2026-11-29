@@ -4,7 +4,7 @@
 // last record (no interest: transfers and refills in, buffer card bills out), the goal month, the year's
 // contributions against the limit, and the buffer gauge. The balance editor takes the sheet's place while
 // it is open (no dialog on a dialog). Editing the account itself is the page's AccountEditor (`edit`).
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { t } from '../i18n'
 import EditSheet from './EditSheet.vue'
 import MoneyInput from './MoneyInput.vue'
@@ -12,11 +12,12 @@ import DateField from './ui/DateField.vue'
 import { store } from '../lib/store'
 import { useEditor } from '../lib/useEditor'
 import { offDays } from '../lib/holidays-lazy'
-import { bankLine, targetsOf } from '../lib/accounts'
+import { bankLine, targetsOf, transfersOf } from '../lib/accounts'
+import TransferEditor from './TransferEditor.vue'
 import { addYm, bufferGauge, goalMonth, needsHolidays, projectAccount, yearContribution, ymLabel, ymd } from '../lib/calc'
 import { hasPeriod, periodLabel, thisYm } from '../lib/month'
 import { fmtMoney } from '../lib/display'
-import type { Balance } from '../data/types'
+import type { AccountTransfer, Balance } from '../data/types'
 import { localToday } from '../lib/now'
 
 const props = defineProps<{ accountId: string }>()
@@ -53,6 +54,20 @@ const gauge = computed(() => (acc.value ? bufferGauge(acc.value, store, todayStr
 const receives = computed(() => targetsOf(store.targets, props.accountId).map((x) => x.name).join(', '))
 const sub = computed(() => (acc.value ? [bankLine(acc.value), acc.value.role].filter(Boolean).join(' · ') : ''))
 
+// ---------- regular transfers (spec 019 S-8) ----------
+// The transfer editor takes the sheet's place while it is open, as the balance editor does (no dialog on a dialog).
+// undefined = closed, null = a new one from this account.
+const xfer = ref<AccountTransfer | null | undefined>(undefined)
+const nameOf = (id: string) => store.accounts.find((a) => a.id === id)?.name ?? ''
+const xfers = computed(() => transfersOf(store.transfers, props.accountId).map((x) => {
+  const out = x.fromAccountId === props.accountId
+  return {
+    x, out,
+    line: out ? t('transfers.lineOut', { to: nameOf(x.toAccountId), day: x.day }) : t('transfers.lineIn', { from: nameOf(x.fromAccountId), day: x.day }),
+    stop: x.stopYm ? t('transfers.until', { ym: ymLabel(x.stopYm) }) : '',
+  }
+}))
+
 // ---------- balance records ----------
 const bal = useEditor('balances', (): Balance => ({ id: '', accountId: props.accountId, date: todayStr, amount: '' as unknown as number, note: '' }), (b) =>
   !/^\d{4}-\d{2}-\d{2}$/.test(b.date) ? t('accounts.balance.needDate')
@@ -80,6 +95,8 @@ const balDeposit = computed({
     <div class="field"><label for="bl-note">{{ t('accounts.balance.note') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="bl-note" v-model="bal.item.value.note" class="in" autocomplete="off"></div>
   </EditSheet>
 
+  <TransferEditor v-else-if="xfer !== undefined" :key="xfer?.id || 'new'" :initial="xfer" :from-id="props.accountId" @close="xfer = undefined" />
+
   <EditSheet v-else-if="acc" :title="acc.name" :desc="sub || undefined" :width="640" hide-save :cancel-label="t('common.close')" @cancel="emit('close')" @save="emit('close')">
     <template #head><button class="btn sm" type="button" @click="emit('edit')">{{ t('accounts.detail.edit') }}</button></template>
 
@@ -100,6 +117,22 @@ const balDeposit = computed({
           <tbody>
             <tr v-for="b in balances" :key="b.id" class="click" tabindex="0" @click="bal.open(b)" @keydown.enter="bal.open(b)">
               <td class="num">{{ b.date }}</td><td class="n num amt">{{ fmtMoney(b.amount) }}</td><td class="n num">{{ b.deposit ? fmtMoney(b.deposit) : '—' }}</td><td class="hint">{{ b.note }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="blk" data-testid="account-transfers">
+      <div class="bh"><h3>{{ t('transfers.listTitle') }}</h3><button class="btn sm" type="button" @click="xfer = null">+ {{ t('transfers.add') }}</button></div>
+      <p v-if="!xfers.length" class="hint">{{ t('transfers.none') }}</p>
+      <div v-else class="tbl">
+        <table>
+          <tbody>
+            <tr v-for="r in xfers" :key="r.x.id" class="click" tabindex="0" :data-dir="r.out ? 'out' : 'in'" @click="xfer = r.x" @keydown.enter="xfer = r.x">
+              <td><span class="pill" :class="r.out ? 'mute' : 'ok'">{{ r.out ? t('transfers.out') : t('transfers.in') }}</span></td>
+              <td class="tx"><b>{{ r.x.name }}</b><span class="hint sub">{{ r.line }}<template v-if="r.stop"> · {{ r.stop }}</template></span></td>
+              <td class="n num amt">{{ r.out ? '−' : '+' }}{{ fmtMoney(r.x.amount) }}</td>
             </tr>
           </tbody>
         </table>
@@ -153,6 +186,7 @@ tr.goal td{background:var(--primary-tint)}
 .gbar div.bad{background:var(--neg)}
 .warnt{color:var(--accent-text)}
 .badt{color:var(--neg-text)}
+.tx .sub{display:block;overflow-wrap:anywhere}
 .callout{margin:0}
 .callout p{margin:0;font-size:13px}
 </style>

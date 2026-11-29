@@ -152,6 +152,18 @@ async function dropBasisCard(q: Db, rec: Recorder, uid: string, cardId: string) 
   await rec.record(t.settings, {}, 'update', old, written as Row)
 }
 
+/**
+ * The account `accountId` is going: the settings let go of it as the account the salary comes into (spec 019 S-9), with
+ * a log, so the foreign key never refuses an account's delete. The settings lock is held, as for any write of that row.
+ */
+async function dropPayAccount(q: Db, rec: Recorder, uid: string, accountId: string) {
+  await lockFor(q, 'settings', uid)
+  const old = await readRow(q, t.settings, uid, {})
+  if (!old || old.payAccountId !== accountId) return
+  const [written] = await q.update(t.settings).set({ payAccountId: null }).where(whereKey(t.settings, uid, {})).returning()
+  await rec.record(t.settings, {}, 'update', old, written as Row)
+}
+
 /** Is a buffer use paid through `cardIds` (S-8)? */
 async function bufferUses(q: Db, uid: string, cardIds: string[]) {
   if (!cardIds.length) return false
@@ -339,7 +351,11 @@ export const RESOURCES = {
       await unlink(q, rec, uid, t.incomeItem, t.incomeItem.accountId, id)
       // a subscription paid from it goes back to "not said" (spec 018 S-8, S-12)
       await unlink(q, rec, uid, t.subscription, t.subscription.accountId, id)
+      // the salary's account goes back to the unnamed one (spec 019 S-9); its transfers go as its children
+      await dropPayAccount(q, rec, uid, id)
     },
+    // a delete may write the settings row (the salary's account), so a list of operations takes that lock up front
+    alsoLocks: ['settings'],
   }),
   // One month's amount of a target (spec 013 S-14): fixed, saving and invest targets only. The check holds the
   // allocation_target lock (as writeAmounts), so a target cannot change kind between the check and the write; a list of
@@ -411,6 +427,12 @@ export const RESOURCES = {
         .where(and(eq(t.foreignCurrency.userId, uid), eq(t.foreignCurrency.id, id)))
       return old && (await currencyUsed(q, uid, old.code)) ? m('currencyInUse', { code: old.code }) : null
     },
+  }),
+  // Regular transfers between two accounts (spec 019 S-8, S-9): both accounts are the user's (the foreign keys refuse an
+  // id that is not); `shift` left out of an update keeps the saved rule (it is not in `optional`).
+  transfers: list(t.accountTransfer, v.transfer, {
+    optional: ['note'],
+    toRow: (x) => ({ ...x, note: x.note || null }),
   }),
   // The user's own monthly dates (spec 013 S-22, A-36).
   schedules: list(t.scheduleItem, v.scheduleItem, {
@@ -494,7 +516,7 @@ export const resourceOf = (name: string): ListResource | SingleResource | Living
     : Object.hasOwn(SINGLES, name) ? SINGLES[name as keyof typeof SINGLES] : undefined)
 
 /** What an AI may change (spec 009 S-2, spec 013 S-10): not debts, holiday sets or display settings. */
-export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras'] as const
+export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras', 'transfers'] as const
 export const AI_SINGLES = ['settings', 'living'] as const
 export type AiResource = (typeof AI_LISTS)[number] | (typeof AI_SINGLES)[number]
 export const AI_RESOURCES: readonly string[] = [...AI_LISTS, ...AI_SINGLES]

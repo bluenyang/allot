@@ -82,6 +82,11 @@ export const settings = pgTable('settings', {
   monthBasisCardId: text('month_basis_card_id'),
   /** Which calendar month a period is named after: where it starts, where it ends, or 'auto' (start when its first day is the 15th or earlier). */
   monthNaming: text('month_naming').$type<'auto' | 'start' | 'end'>().notNull().default('auto'),
+  /**
+   * The account the salary comes into (spec 019 S-10): one of the user's accounts, or null = the unnamed pay account, as
+   * before. Deleting that account puts it back to null first (server/ops.ts), so this never refuses an account's delete.
+   */
+  payAccountId: text('pay_account_id'),
 }, (t) => [
   userScoped(t.userId),
   check('settings_saving_split', sql`${t.savingSplit} in ('amount', 'ratio')`),
@@ -94,6 +99,8 @@ export const settings = pgTable('settings', {
   // The basis card is one of the user's own cards (the pattern of spending_card_fk). Deleting that card puts the basis
   // back first (server/ops.ts), so this never refuses a card delete.
   foreignKey({ name: 'settings_month_basis_card_fk', columns: [t.userId, t.monthBasisCardId], foreignColumns: [card.userId, card.id] }),
+  // one of the user's own accounts (spec 019 S-9), the pattern of the basis card
+  foreignKey({ name: 'settings_pay_account_fk', columns: [t.userId, t.payAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
 ])
 
 /**
@@ -302,6 +309,39 @@ export const accountBalance = pgTable('account_balance', {
   check('account_balance_deposit_nonneg', sql`${t.deposit} is null or ${t.deposit} >= 0`),
   foreignKey({ name: 'account_balance_account_fk', columns: [t.userId, t.accountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
   check('account_balance_amount_nonneg', sql`${t.amount} >= 0`),
+])
+
+/**
+ * A regular transfer between two of the user's accounts (spec 019 S-8, S-9): `amount` leaves `from_account_id` and
+ * comes into `to_account_id` on day `day` of every month from `from_ym` on, until `stop_ym` (that month and later:
+ * nothing; null = no end). A day past a month's end is its last day; `shift` is the weekend and holiday rule (the three
+ * values of the dates of `settings`). Money moving between accounts: it is not part of the left over or the
+ * distribution. Deleting either account deletes the transfer (the API does it first, logged; the cascade is a backstop).
+ */
+export const accountTransfer = pgTable('account_transfer', {
+  userId: owner(),
+  id: text('id').primaryKey(),
+  seq: seq(),
+  name: text('name').notNull(),
+  fromAccountId: text('from_account_id').notNull(),
+  toAccountId: text('to_account_id').notNull(),
+  amount: integer('amount').notNull(),
+  day: smallint('day').notNull(),
+  fromYm: ym('from_ym').notNull(),
+  stopYm: ym('stop_ym'),
+  shift: text('shift').$type<'none' | 'before' | 'after'>().notNull().default('none'),
+  note: text('note'),
+}, (t) => [
+  userScoped(t.userId),
+  unique('account_transfer_user_id_id').on(t.userId, t.id),
+  foreignKey({ name: 'account_transfer_from_fk', columns: [t.userId, t.fromAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
+  foreignKey({ name: 'account_transfer_to_fk', columns: [t.userId, t.toAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
+  check('account_transfer_amount_pos', sql`${t.amount} >= 1`),
+  check('account_transfer_day', sql`${t.day} between 1 and 31`),
+  check('account_transfer_accounts', sql`${t.fromAccountId} <> ${t.toAccountId}`),
+  check('account_transfer_from_ym', sql`${t.fromYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
+  check('account_transfer_stop_ym', sql`${t.stopYm} is null or (${t.stopYm} ~ '^[0-9]{4}-[0-9]{2}$' and ${t.stopYm} > ${t.fromYm})`),
+  check('account_transfer_shift', sql`${t.shift} in ('none', 'before', 'after')`),
 ])
 
 /**

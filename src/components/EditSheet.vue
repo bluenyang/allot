@@ -34,6 +34,8 @@ const props = defineProps<{
   danger?: boolean
   /** The item's name for the delete question ("{name}을(를) 삭제할까요?"); without it the question has no name. */
   deleteName?: string
+  /** A line the delete question adds about what goes with the item (an account's regular transfers, spec 019 S-9). */
+  deleteNote?: string
 }>()
 const emit = defineEmits<{ save: []; cancel: []; delete: []; 'update:step': [n: number] }>()
 const WIDE = { 440: 600, 520: 640, 560: 680, 640: 720 } as const
@@ -121,6 +123,7 @@ function submit() {
     </DialogPortal>
   </DialogRoot>
   <ConfirmDialog v-if="asking" :title="props.deleteName?.trim() ? t('common.deleteAsk', { name: props.deleteName.trim() }) : t('common.deleteAskPlain')" :confirm-label="t('common.delete')" danger @confirm="confirmDelete" @cancel="asking = false">
+    <p v-if="props.deleteNote" data-testid="delete-note">{{ props.deleteNote }}</p>
     <p>{{ t('common.deleteAskNote') }}</p>
   </ConfirmDialog>
 </template>

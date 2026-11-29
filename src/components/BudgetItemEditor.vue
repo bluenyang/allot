@@ -18,6 +18,7 @@ import Seg from './Seg.vue'
 import Tip from './Tip.vue'
 import { useEditor } from '../lib/useEditor'
 import { store } from '../lib/store'
+import { transfersOf } from '../lib/accounts'
 import { addYm, groupAt, phaseNumbers } from '../lib/calc'
 import { chipOf, chipValue, fromChoice, fromOf, percentOfRatio, ratioAmount, ratioOfPercent, type Chip, type ChipPick, type FromChoice } from '../lib/budget-page'
 import { wonText } from '../lib/format'
@@ -147,6 +148,8 @@ function save() {
 
 // ---------- delete ----------
 const askDel = ref(false)
+// the regular transfers that go with the account (spec 019 S-9)
+const delTransfers = computed(() => (props.initial ? transfersOf(store.transfers, props.initial.id).length : 0))
 const delAmount = computed(() => month.value.rows.find((r) => r.account.id === props.initial?.id)?.amount ?? 0)
 async function confirmDelete() {
   askDel.value = false
@@ -264,6 +267,7 @@ async function confirmDelete() {
   >
     <p>{{ props.mode === 'ratio' ? t('budget.editor.deleteBodyRatio', { amount: wonText(delAmount) }) : t('budget.editor.deleteBodyAmount', { amount: wonText(delAmount), cat }) }}</p>
     <p>{{ t('budget.editor.deleteBodyRecords') }}</p>
+    <p v-if="delTransfers" data-testid="delete-note">{{ t('transfers.deleteNote', { n: delTransfers }) }}</p>
   </ConfirmDialog>
 </template>
 

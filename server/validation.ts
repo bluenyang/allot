@@ -53,6 +53,9 @@ export const settings = z.object({
   monthBasis: monthBasis.optional(),
   monthBasisCardId: text.min(1).nullable().optional(),
   monthNaming: monthNaming.optional(),
+  // The account the salary comes into (spec 019 S-9, S-10): one of the user's accounts (checked by the foreign key) or
+  // null. Optional: a body without it (every client before rc.2) keeps the saved value.
+  payAccountId: text.min(1).nullable().optional(),
   // The same for the split of the Savings and Investment menus (spec 013 S-3).
   savingSplit: z.enum(['amount', 'ratio']).optional(),
   investSplit: z.enum(['amount', 'ratio']).optional(),
@@ -265,6 +268,27 @@ export const account = z.object({
       ctx.addIssue({ code: 'custom', path: ['group'], message: 'groupOnly' })
     }
   }
+})
+
+/**
+ * A regular transfer between two accounts (spec 019 S-8, S-9 — the limits the user approved with the spec): a whole KRW
+ * amount of 1 or more, a day 1..31, two different accounts (that both are the user's is checked by the foreign keys), a
+ * start month, a stop month after it or none, a name of 1..60 characters and a memo of up to 500.
+ */
+export const transfer = z.object({
+  name: text.min(1, 'nameReq').max(60),
+  fromAccountId: text.min(1),
+  toAccountId: text.min(1),
+  amount: z.number().int().min(1).max(INT_MAX, 'amountTooBig'),
+  day,
+  fromYm: ym,
+  stopYm: ym.nullable(),
+  // left out = 'none' for a new one, the saved rule on an update
+  shift: dayShift.optional(),
+  note: z.string().trim().max(500).nullable().optional(),
+}).superRefine((x, ctx) => {
+  if (x.fromAccountId === x.toAccountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'transferSameAccount' satisfies MsgKey })
+  if (x.stopYm !== null && x.stopYm <= x.fromYm) ctx.addIssue({ code: 'custom', path: ['stopYm'], message: 'transferStopEarly' satisfies MsgKey })
 })
 
 export const monthAdjust = z.object({

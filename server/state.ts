@@ -20,7 +20,7 @@ export function out<R extends Record<string, unknown>>(row: R, optional: string[
 export async function readState(q: Db, uid: string) {
   const list = <T extends ListTable>(table: T) =>
     q.select().from(table as never).where(eq(table.userId, uid)).orderBy(asc(table.seq)) as unknown as Promise<T['$inferSelect'][]>
-  const [[settings], livingItems, livingAmounts, subscriptions, planChanges, phases, events, checks, accounts, accountAmounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, targets, amounts, [prefs], holidaySets, spendings, spendingRounds, incomes, incomeReceipts, incomeExtras] = await Promise.all([
+  const [[settings], livingItems, livingAmounts, subscriptions, planChanges, phases, events, checks, accounts, accountAmounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, targets, amounts, [prefs], holidaySets, spendings, spendingRounds, incomes, incomeReceipts, incomeExtras, transfers] = await Promise.all([
     q.select().from(t.settings).where(eq(t.settings.userId, uid)),
     list(t.livingItem),
     q.select().from(t.livingPhaseAmount).where(eq(t.livingPhaseAmount.userId, uid)),
@@ -47,6 +47,7 @@ export async function readState(q: Db, uid: string) {
     list(t.incomeItem),
     list(t.incomeReceipt),
     list(t.incomeExtra),
+    list(t.accountTransfer),
   ])
   const amountsOf = (phaseId: string) =>
     Object.fromEntries(amounts.filter((a) => a.phaseId === phaseId).map((a) => [a.targetId, a.amount]))
@@ -86,5 +87,7 @@ export async function readState(q: Db, uid: string) {
     incomes: incomes.map((x) => out(x, ['note'])),
     incomeReceipts: incomeReceipts.map((x) => out(x, ['note'])),
     incomeExtras: incomeExtras.map((x) => out(x, ['note'])),
+    // spec 019 S-8
+    transfers: transfers.map((x) => out(x, ['note'])),
   }
 }

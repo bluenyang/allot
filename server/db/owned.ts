@@ -16,6 +16,7 @@ export const OWNED: OwnedTable[] = [
   t.preference, t.holidaySet, t.mcpProposal, t.spending, t.spendingRound,
   t.livingItem, t.livingPhaseAmount, t.accountPhaseAmount, t.accountBalance, t.monthAdjust,
   t.foreignCurrency, t.scheduleItem, t.incomeItem, t.incomeReceipt, t.incomeExtra, t.noticeMark,
+  t.accountTransfer,
 ]
 
 /** Moved with the data when an account is replaced: the data tables, then the change history. */

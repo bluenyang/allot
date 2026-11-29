@@ -68,3 +68,19 @@ export function isBasisDrop(log: LoggedChange, set: readonly LoggedChange[]): bo
 export const basisAsLeft = (current: Row | null | undefined, after: Row): boolean =>
   !!current && current.monthBasis === after.monthBasis && (current.monthBasisCardId ?? null) === null
 
+
+/**
+ * Is `log` the settings change an account's delete makes in its own set to let go of the account the salary comes into
+ * (spec 019 S-9, ops `dropPayAccount`)? An update of the settings row that clears `payAccountId`, of the very account the
+ * set deletes, and changes nothing else. As for the basis card (`isBasisDrop`), the revert of such a set handles this row
+ * by that key alone: a later change of any other column (the daily rate refresh) is no reason to refuse it.
+ */
+export function isPayAccountDrop(log: LoggedChange, set: readonly LoggedChange[]): boolean {
+  if (log.tableName !== 'settings' || log.op !== 'update' || !log.before || !log.after) return false
+  const [before, after] = [log.before as Row, log.after as Row]
+  const accountId = before.payAccountId
+  if (typeof accountId !== 'string' || after.payAccountId !== null) return false
+  if (!set.some((l) => l.tableName === 'bank_account' && l.op === 'delete' && l.rowKey.id === accountId)) return false
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)])
+  return [...keys].every((k) => k === 'payAccountId' || JSON.stringify(before[k]) === JSON.stringify(after[k]))
+}
