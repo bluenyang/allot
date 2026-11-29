@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // KPI tile (spec 019 S-6, kit `.kp`): a round icon in the meaning's pale colour, the name (small) and the amount
 // (large, tabular, never cut: when the tile is narrow the text moves under the icon and takes the whole width).
-// `parts` are the small lines under the amount (여유: 보내고 남음 · 이 달 지출); `bad` paints the amount in the warning ink.
+// The amount is in its meaning's ink (kit NextFlow `.kp b`: 들어옴 green, 보냄 blue, 여유 violet); `bad` paints it in the
+// warning ink instead. `parts` are the small lines under the amount (여유: 보내고 남음 · 이 달 지출).
 // Put tiles in <KpiRow :n="3|4">.
 import Icon from '../Icon.vue'
 import { ink, soft, type Tone } from './tone'
@@ -14,7 +15,7 @@ defineProps<{ icon: string; label: string; amount: string; tone: Tone; sub?: str
     <span class="ki" :style="{ background: soft(tone), color: ink(tone) }" aria-hidden="true"><Icon :name="icon" :size="18" /></span>
     <span class="kt">
       <small>{{ label }}</small>
-      <b class="num" :class="{ bad }">{{ amount }}</b>
+      <b class="num" :class="{ bad }" :style="bad ? undefined : { color: ink(tone) }">{{ amount }}</b>
       <small v-if="parts?.length" class="kparts"><span v-for="(p, i) in parts" :key="i">{{ p }}</span></small>
       <small v-else-if="sub" class="ks">{{ sub }}</small>
     </span>

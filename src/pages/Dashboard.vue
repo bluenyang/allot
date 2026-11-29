@@ -289,7 +289,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
         </p>
         <KpiRow :n="4" :label="t('dashboard.home.kpi.group')">
           <KpiTile v-for="k in kpis" :key="k.k" :icon="k.icon" :tone="k.tone" :label="k.label" :amount="k.amount" :sub="k.sub" :parts="k.parts" :bad="k.bad"
-            class="kpb" :class="[`t-${k.tone}`, { on: sel === k.k, subwarn: k.subWarn }]" :data-kpi="k.k">
+            class="kpb" :class="{ on: sel === k.k, subwarn: k.subWarn }" :data-kpi="k.k">
             <button class="kpov" type="button" :aria-pressed="sel === k.k ? 'true' : 'false'" :aria-label="kpiAria(k)" @click="pick(k.k)"></button>
           </KpiTile>
         </KpiRow>
@@ -495,7 +495,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 </template>
 
 <style>
-/* the KPI tiles of 현황 are buttons that choose what the info box shows (kit `.kpb`): the amount in its meaning's ink */
+/* the KPI tiles of 현황 are buttons that choose what the info box shows (kit `.kpb`); KpiTile paints the amount in its meaning's ink */
 .kpb{cursor:pointer;border:2px solid transparent;transition:background-color .12s ease,border-color .12s ease}
 /* kit .kpb:hover: the fill ground and the strong line (light #F1F3F2 ≈ --fill, dark #232528 = --fill; #CBD0CD / #3A3D42 = --border-strong) */
 .kpb:hover{background:var(--fill);border-color:var(--border-strong)}
@@ -505,11 +505,6 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .kpb.on{border-color:var(--primary);background:var(--surface)}
 .kpb .kpov{position:absolute;inset:-2px;width:auto;height:auto;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer}
 .kpb .kpov:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px}
-.kpb.t-in .kt b{color:var(--in-text)}
-.kpb.t-out .kt b{color:var(--out-text)}
-.kpb.t-spend .kt b{color:var(--spend-text)}
-.kpb.t-rest .kt b{color:var(--rest-text)}
-.kpb.t-warn .kt b{color:var(--warn-text)}
 .kpb.subwarn .ks{color:var(--warn-text)}
 /* canvas `.kpb`: the icon and the name on the first line, the amount under them on the whole width */
 .kpb.kp{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:8px;row-gap:4px;padding:12px 14px}

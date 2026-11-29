@@ -389,3 +389,36 @@ test.describe('현황', () => {
     })
   }
 })
+
+// V-8 (the canvas comparison, test/rc2 v8-compare c1 … c11): 현황 and 돈의 흐름 look as the boards NextHome / NextFlow.
+// Reads only. Colours are compared with the token they should take (`tok`), so both themes are checked the same way.
+test.describe('V-8 canvas parity', () => {
+  type P = import('@playwright/test').Page
+  type L = import('@playwright/test').Locator
+  /** The computed colour of a token (any colour token of src/style.css). */
+  const tok = (page: P, name: string) => page.evaluate((n) => {
+    const e = document.createElement('i')
+    e.style.color = `var(--${n})`
+    document.body.append(e)
+    const c = getComputedStyle(e).color
+    e.remove()
+    return c
+  }, name)
+  const cssOf = (l: L, prop: string) => l.evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), prop)
+  const themes = ['light', 'dark'] as const
+  const setTheme = (page: P, theme: (typeof themes)[number]) => page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
+
+  for (const theme of themes) {
+    test(`(c1) 돈의 흐름's KPI amounts take their meaning's ink (${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto('/flow')
+      await page.locator('[data-node="pay"]').waitFor()
+      await setTheme(page, theme)
+      expect(await cssOf(page.getByTestId('kpi-in').locator('b'), 'color')).toBe(await tok(page, 'in-text'))
+      expect(await cssOf(page.getByTestId('kpi-out').locator('b'), 'color')).toBe(await tok(page, 'out-text'))
+      const rest = page.getByTestId('kpi-rest').locator('b')
+      const short = (await rest.getAttribute('class'))!.includes('bad')
+      expect(await cssOf(rest, 'color')).toBe(await tok(page, short ? 'warn-text' : 'rest-text'))
+    })
+  }
+})
