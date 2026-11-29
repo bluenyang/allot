@@ -73,10 +73,10 @@ intent 019의 '모든 화면', '계산과 기록', '화면'의 돈의 흐름과 
 - [x] W-4 창과 시트 (S-5): EditSheet·ConfirmDialog·Sheet, Esc와 초점.
 - [x] W-5 보기 부품 (S-6).
 - [x] W-6 틀 (S-7): App.vue 사이드바·머리·휴대폰 바·MoreSheet, 메뉴 이름.
-- [ ] W-7 정기 이체 (S-8, S-9): 스키마·마이그레이션, API·검증, calc(`movesIn`·`accountMonthIn`·목표·납입), 변경 내역·제안, MCP·스킬.
-- [ ] W-8 월급 받는 통장 (S-9, S-10): 설정 칸, calc, 분배 설정 화면.
+- [x] W-7 정기 이체 (S-8, S-9): 스키마·마이그레이션, API·검증, calc(`movesIn`·`accountMonthIn`·목표·납입), 변경 내역·제안, MCP·스킬. (마지막 커밋 ae4509e; 리뷰 rc2-r2 고침 19ba80b·53ca3dd)
+- [x] W-8 월급 받는 통장 (S-9, S-10): 설정 칸, calc, 분배 설정 화면. (마지막 커밋 93ec25d; 리뷰 rc2-r2 고침 c9ce67d)
 - [x] W-9 돈의 흐름 (S-11, S-12, S-14): `flowAt`, `/flow` 화면, `/pay` 보내기, 예전 Payroll 지움(대조표의 모든 항목이 새 자리에 있음을 확인한 뒤).
-- [ ] W-10 현황 (S-13, S-14), 문서(DESIGN.md를 새 시스템으로, CHANGELOG, README의 화면 이름).
+- [x] W-10 현황 (S-13, S-14), 문서(DESIGN.md를 새 시스템으로, CHANGELOG, README의 화면 이름). (마지막 커밋 1450dd7; 리뷰 rc2-r1 고침 4c14f5d·5fec707·c67acfb·b77b335)
 
 ## 검증 기준
 - V-1 **게이트**: 머리 커밋에서 typecheck·build·unit exit 0. `pnpm check:migrations` 변경 없음.
