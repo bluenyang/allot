@@ -809,7 +809,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <div v-for="tg in shownAmountTargets" :key="tg.id" class="field"><label :for="`ph-amt-${tg.id}`">{{ tg.kind === 'fixed' ? tg.name : t('payroll.phaseTotal', { name: tg.name }) }}</label>
           <MoneyInput :id="`ph-amt-${tg.id}`" :model-value="phaseAmount(tg.id)" @update:model-value="setPhaseAmount(tg.id, $event)" /></div>
       </div>
-      <div v-if="hiddenAmountTargets.length" class="field" data-testid="phase-add">
+      <div v-if="hiddenAmountTargets.length" class="padd2" data-testid="phase-add">
         <button class="lnk add" type="button" :aria-expanded="phaseAddOpen ? 'true' : 'false'" @click="phaseAddOpen = !phaseAddOpen"><Icon name="k-plus" :size="14" />{{ t('flow.phaseAdd') }} · {{ hiddenAmountTargets.length }}</button>
         <div v-if="phaseAddOpen" class="chips" role="group" :aria-label="t('flow.phaseAddLabel')">
           <button v-for="tg in hiddenAmountTargets" :key="tg.id" class="chip" type="button" @click="showPhaseTarget(tg.id)"><Icon name="k-plus" :size="14" />{{ tg.name }}</button>
@@ -980,6 +980,8 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .amts > .field > :deep(.money){flex:0 0 150px}
 @media (max-width:760px){.amts > .field > :deep(.money){flex-basis:160px}}
 .lnk.add{align-self:flex-start;font-size:13px}
+/* '+ 이 구간에 넣기' and its chips on one wrapping row, so opening it adds as little height as it can (S-20) */
+.padd2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .bad{color:var(--warn-text)!important}
 .plist{display:flex;flex-direction:column;margin:0 -16px;border-top:1px solid var(--divider)}
 .prow0,.prow1{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;border-bottom:1px solid var(--divider);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
