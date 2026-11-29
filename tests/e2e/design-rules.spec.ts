@@ -122,3 +122,34 @@ test('(V-6 b, d; S-3, S-6) the shared parts: drawn tooltips on hover and focus, 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   }
 })
+
+test('(V-6 d; S-7) the shell: no browser title; its icon buttons and the folded menu show drawn tooltips; 돈의 흐름 in the menu with the canvas icon', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const side = page.locator('aside.side')
+  await side.waitFor()
+  try {
+    expect(await page.locator('aside.side [title], header.topbar [title], nav.botnav [title]').count()).toBe(0)
+    await expect(side.getByRole('link', { name: '돈의 흐름', exact: true })).toBeVisible()
+    const tip = page.getByRole('tooltip')
+    for (const name of ['사이드바 접기', '로그아웃']) {
+      await side.getByRole('button', { name }).hover()
+      await expect(tip, name).toHaveText(name)
+    }
+    await page.getByRole('button', { name: /^알림/ }).hover()
+    await expect(tip).toHaveText('알림')
+    // folded: the names move into tooltips (hover and keyboard focus)
+    await side.getByRole('button', { name: '사이드바 접기' }).click()
+    await side.getByRole('link', { name: '돈의 흐름' }).hover()
+    await expect(tip).toHaveText('돈의 흐름')
+    await page.mouse.move(700, 450)
+    await expect(tip).toBeHidden()
+    await side.getByRole('link', { name: '일정' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(tip).toHaveText('대기 중인 변경')
+    await page.keyboard.press('Escape')
+    await expect(tip).toBeHidden()
+  } finally {
+    if (await side.getByRole('button', { name: '사이드바 펼치기' }).count()) await side.getByRole('button', { name: '사이드바 펼치기' }).click()
+  }
+})

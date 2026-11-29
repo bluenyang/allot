@@ -49,7 +49,7 @@ test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, 
 // ---------- 월급 분배: the month table ----------
 /** Open 월급 분배 inside the app on its 월별 시뮬레이션 tab, at month `ym`. */
 async function simAt(page: Page, ym: string) {
-  await menu(page, '월급 분배')
+  await menu(page, '돈의 흐름')
   await page.getByRole('tab', { name: '월별 시뮬레이션' }).click()
   const title = page.getByRole('heading', { level: 2, name: /이체$/ })
   await expect(title).toBeVisible()
@@ -353,7 +353,7 @@ test('(V-8, S-3, S-5) 투자: the target made from the page; an ISA account by r
 
 // ---------- V-9 통장 · 잔액 기록 · 예상 · 카드 ----------
 async function accountsTab(page: Page) {
-  await menu(page, '월급 분배')
+  await menu(page, '돈의 흐름')
   await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
   await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
 }

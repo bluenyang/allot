@@ -245,7 +245,7 @@ test('(V-6, S-2) the salary\'s expected amount is Payroll\'s 월 실수령: an e
     await s.locator('#sal-amount').fill(String(p0 + 22_000))
     await saveSheet(page, '월급')
     expect((await state(request)).settings).toMatchObject({ netPay: p0 + 22_000, payDay: day0 })
-    await menu(page, '월급 분배')
+    await menu(page, '돈의 흐름')
     await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
     await expect(page.locator('#st-pay')).toHaveValue((p0 + 22_000).toLocaleString('en-US'))
 

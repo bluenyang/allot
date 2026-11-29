@@ -53,7 +53,7 @@ test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, 
 
 // ---------- 월급 분배: the month table ----------
 async function simAt(page: Page, ym: string) {
-  await menu(page, '월급 분배')
+  await menu(page, '돈의 흐름')
   await page.getByRole('tab', { name: '월별 시뮬레이션' }).click()
   const title = page.getByRole('heading', { level: 2, name: /이체$/ })
   await expect(title).toBeVisible()

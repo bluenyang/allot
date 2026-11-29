@@ -129,7 +129,7 @@ test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward g
   await page.goto('/')
   await expect(h1(page)).toHaveText(/^\d{4}년 \d{1,2}월$/)
   const side = page.locator('aside.side')
-  for (const [name, path] of [['월급 분배', '/pay'], ['지출', '/spend/general'], ['일정', '/events'], ['변경 내역', '/history'], ['설정', '/settings/general'], ['현황', '/']] as const) {
+  for (const [name, path] of [['돈의 흐름', '/pay'], ['지출', '/spend/general'], ['일정', '/events'], ['변경 내역', '/history'], ['설정', '/settings/general'], ['현황', '/']] as const) {
     const link = side.getByRole('link', { name, exact: true })
     await link.click()
     await expect.poll(() => pathOf(page), name).toBe(path)
@@ -171,7 +171,7 @@ test('(S-4) a page keeps its state when you come back; an editor closes when you
   await page.goto('/spend/subs')
   const search = page.getByRole('searchbox', { name: '구독 검색' })
   await search.fill('E2E-router-kept')
-  await page.locator('aside.side').getByRole('link', { name: '월급 분배', exact: true }).click()
+  await page.locator('aside.side').getByRole('link', { name: '돈의 흐름', exact: true }).click()
   await expect(h1(page)).toHaveText('월급 분배')
   await page.goBack()
   await expect(page.getByRole('searchbox', { name: '구독 검색' })).toHaveValue('E2E-router-kept')
@@ -195,7 +195,7 @@ test.describe('phone', () => {
   test('(V-7) the bottom bar and the 더보기 sheet go to new addresses, with no sideways scroll', async ({ page }) => {
     await page.goto('/')
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
-    for (const [label, path] of [['예산', '/pay'], ['일정', '/events'], ['현황', '/']] as const) {
+    for (const [label, path] of [['흐름', '/pay'], ['일정', '/events'], ['현황', '/']] as const) {
       await bar.getByRole('link', { name: label }).click()
       await expect.poll(() => pathOf(page), label).toBe(path)
       await expect(bar.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'true')

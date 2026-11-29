@@ -576,7 +576,7 @@ test.describe.serial('W-4 the month basis', () => {
       expect(await amountOf(page.getByTestId('sum-total'))).toBe(calIn - 5_000)
       await expect(page.getByText(name)).toHaveCount(0)
       // 월급 분배 › 월별 시뮬레이션: this month of the basis, with its period
-      await menu(page, '월급 분배')
+      await menu(page, '돈의 흐름')
       await page.getByRole('tab', { name: '월별 시뮬레이션' }).click()
       await expect(page.getByRole('heading', { name: new RegExp(`^${payName.replace('.', '\\.')} `) })).toContainText(c.span)
       // 지출: the month's reflection names the same month and period
@@ -990,7 +990,7 @@ test.describe.serial('W-4 the month basis', () => {
       }
       expect((await state(request)).settings).toMatchObject({ monthBasis: 'card', monthBasisCardId: card.id })
       // made again while the settings were on screen: the first tab, as before
-      await menu(page, '월급 분배')
+      await menu(page, '돈의 흐름')
       await expect(tabOf('구간')).toHaveAttribute('aria-selected', 'true')
       // the third tab; the basis card is deleted there, so the calendar month is back and with it the page kept above
       await accountsTab(page).click()
@@ -1013,7 +1013,7 @@ test.describe.serial('W-4 the month basis', () => {
       // a tab picked afterwards is the page's own again: leaving and coming back keeps it (KeepAlive, as before)
       await tabOf('구간').click()
       await menu(page, '현황')
-      await menu(page, '월급 분배')
+      await menu(page, '돈의 흐름')
       await expect(tabOf('구간')).toHaveAttribute('aria-selected', 'true')
     } finally {
       if (!gone) await api(request, 'DELETE', `/api/cards/${card.id}`)

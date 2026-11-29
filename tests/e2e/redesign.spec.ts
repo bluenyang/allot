@@ -228,9 +228,9 @@ test.describe('(V-9 a) phone width', () => {
       const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
       expect(sw, `/${r} scrollWidth`).toBeLessThanOrEqual(iw)
     }
-    // spec 010 S-4: the bar reaches 현황, 예산 (월급 분배), 일정; the rest is in the "더보기" sheet
+    // spec 010 S-4: the bar reaches 현황, 흐름 (월급 분배 until W-9; 예산 until spec 019 S-7), 일정; the rest is in the "더보기" sheet
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
-    for (const [label, title] of [['현황', /^\d{4}년 \d{1,2}월$/], ['예산', '월급 분배'], ['일정', '일정']] as const) {
+    for (const [label, title] of [['현황', /^\d{4}년 \d{1,2}월$/], ['흐름', '월급 분배'], ['일정', '일정']] as const) {
       await bar.getByRole('link', { name: label }).click()
       await expect(page.locator('header.ph h1')).toHaveText(title)
     }
@@ -380,7 +380,7 @@ test.describe('(V-8, V-9) shell', () => {
     await page.goto('/')
     const side = page.locator('aside.side')
     await expect(side.locator('.glabel')).toHaveText(['개요', '예산', '관리', 'AI'])
-    await expect(side.getByRole('link')).toContainText(['현황', '수입', '월급 분배', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역', '설정'])
+    await expect(side.getByRole('link')).toContainText(['현황', '수입', '돈의 흐름', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역', '설정'])
     await expect(side.getByRole('link', { name: '개발' })).toHaveCount(0)
     page.on('request', (req) => { if (req.url().includes('/api/')) calls.push(req.url()) })
     const before = page.url()
@@ -448,7 +448,7 @@ test.describe('(V-8, V-9) shell', () => {
     await expect(page.locator('.mbar').getByRole('button', { name: '검색', exact: true })).not.toHaveAttribute('aria-disabled', 'true')
     await expect(page.locator('.mbar').getByRole('button', { name: '검색', exact: true })).toHaveAttribute('aria-haspopup', 'dialog')
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
-    await expect(bar.getByRole('link')).toContainText(['현황', '예산', '일정'])
+    await expect(bar.getByRole('link')).toContainText(['현황', '흐름', '일정'])
     const more = bar.getByRole('button', { name: '더보기' })
     await more.click()
     const sheet = page.getByRole('dialog', { name: '더보기' })
