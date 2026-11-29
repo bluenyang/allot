@@ -167,6 +167,49 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     for (const p of before.phases) expect(after.phases.find((y) => y.id === p.id)!.amounts).toEqual(p.amounts)
   })
 
+  test('(2c) a target with 10 adjusted months, not one after another, changes its sending account in one go; one revert', async ({ page, request }) => {
+    const base = test.info().project.use.baseURL!
+    const ymAdd = (ym: string, n: number) => { const [y, m] = ym.split('-').map(Number) as [number, number]; const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
+    const months = Array.from({ length: 10 }, (_, i) => ymAdd(d.ym, 1 + 2 * i)) // every other month from next month
+    const made: string[] = []
+    try {
+      for (const [i, ym] of months.entries()) {
+        const r = await request.fetch('/api/month-adjusts', { method: 'POST', data: { ym, targetId: d.tg.trip, amount: 10_000 + i * 1_000, reason: `${MARK} adj` }, headers: { origin: base } })
+        expect(r.status()).toBe(201)
+        made.push((await r.json()).id)
+      }
+      const before = await state(request)
+      await openFlow(page)
+      await card(page, `t:${d.tg.trip}`).click()
+      await box(page).getByTestId('change-from').click()
+      const ed = sheet(page, `${d.names.tg.trip} · 보내는 통장 바꾸기`)
+      await choose(ed.locator('#ch-from'), d.acc.hub)
+      // this month, then each adjusted month and the phase's amount between them: 21 transfers (review rc2-r4 F-3: 22 changes)
+      await expect(ed.getByTestId('change-plan').locator('[data-run]')).toHaveCount(21)
+      await ed.getByRole('button', { name: '바꾸기', exact: true }).click()
+      await expect(ed).toHaveCount(0)
+      const mid = await state(request)
+      expect(mid.targets.find((t) => t.id === d.tg.trip)).toMatchObject({ stopYm: d.ym })
+      const xs = mid.transfers.filter((t) => t.name === d.names.tg.trip)
+      expect(xs).toHaveLength(21)
+      // each adjusted month: one transfer of exactly that month with its amount
+      for (const [i, ym] of months.entries()) {
+        expect(xs.filter((x) => x.fromYm <= ym && (x.stopYm === null || ym < x.stopYm)).map((x) => [x.fromYm, x.stopYm, x.amount]), ym).toEqual([[ym, ymAdd(ym, 1), 10_000 + i * 1_000]])
+      }
+      await page.goto('/history')
+      const first = page.getByRole('list', { name: '변경 목록' }).getByRole('listitem').first()
+      await first.getByRole('button', { name: '되돌리기', exact: true }).click()
+      await sheet(page, '이 변경을 되돌릴까요?').getByRole('button', { name: '되돌리기', exact: true }).click()
+      await expect(page.getByRole('status').filter({ hasText: /되돌렸어요/ })).toBeVisible()
+      const after = await state(request)
+      expect(after.transfers.some((t) => t.name === d.names.tg.trip)).toBe(false)
+      expect(after.targets.find((t) => t.id === d.tg.trip)).toMatchObject({ stopYm: null })
+      expect(after.transfers.length).toBe(before.transfers.length)
+    } finally {
+      for (const id of made) await request.fetch(`/api/month-adjusts/${id}`, { method: 'DELETE', headers: { origin: base } })
+    }
+  })
+
   test('(3) the saving target with nothing this month is on neither the map nor 현황, and is under 이번 달에 없음', async ({ page }) => {
     await openFlow(page)
     await expect(card(page, `t:${d.tg.save}`)).toHaveCount(0)

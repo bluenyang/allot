@@ -242,16 +242,20 @@ export const planEvent = z.object({
 const icon = z.string().trim().min(1).max(40)
 
 /**
- * A screen's list of operations, applied as one change set (spec 019 S-15, S-16, `POST /api/batch`): 1..20 of them (the
- * size of an AI proposal); each one's data is checked with its resource's schema when it runs.
+ * A screen's list of operations, applied as one change set (spec 019 S-15, S-16, `POST /api/batch`): 1..500 of them;
+ * each one's data is checked with its resource's schema when it runs. 500 (was 20, the size of an AI proposal; review
+ * rc2-r4 F-3): 보내는 통장 바꾸기 makes one transfer per run of months with one amount, so a target with many adjusted
+ * months needs about two operations per adjusted month — 500 holds some 240 of them. The cap itself is a limit the PM is
+ * asking the user about (review rc2-r4 F-4 c).
  */
+export const BATCH_MAX = 500
 export const batch = z.object({
   ops: z.array(z.object({
     resource: z.string().min(1),
     action: z.enum(['create', 'update', 'delete']),
     id: z.string().min(1).optional(),
     data: z.unknown().optional(),
-  })).min(1).max(20),
+  })).min(1).max(BATCH_MAX),
 })
 
 export const checkItem = z.object({ text: text.min(1), done: z.boolean() })
