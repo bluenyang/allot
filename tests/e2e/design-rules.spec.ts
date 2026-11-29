@@ -528,6 +528,10 @@ test.describe('V-8 canvas parity', () => {
       const ym = (await trig.getAttribute('data-value'))!
       const [y, m] = ym.split('-').map(Number)
       await expect(trig, path).toHaveText(`${y}년 ${m}월 · 지금`)
+      for (const w of [1519, 1440]) {
+        await page.setViewportSize({ width: w, height: 900 })
+        expect(await trig.locator('.mpval > span').evaluate((e) => e.scrollWidth <= e.clientWidth), `${path} ${w}: the month shows whole`).toBe(true)
+      }
       await trig.click()
       const card = page.locator('.mppop')
       await expect(card.locator(`[data-ym="${ym}"] .mpm`)).toHaveText('지금')

@@ -515,7 +515,8 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .kpb.kp .kt{display:contents}
 .kpb.kp .kt > small:first-child{grid-column:2}
 .kpb.kp .kt b,.kpb.kp .kparts,.kpb.kp .ks{grid-column:1 / -1}
-.home .hmonth.mp.fix{display:inline-flex;width:288px;flex:0 1 288px}
+/* wide enough for '2026년 12월 · 지금' whole (kit: the trigger at least 186px beside three 30px steps) */
+.home .hmonth.mp.fix{display:inline-flex;width:312px;flex:0 1 312px}
 .home .hmain > .subtabs-w{margin-bottom:0}
 @media (max-width:760px){
   .home .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
