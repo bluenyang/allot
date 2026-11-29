@@ -27,7 +27,7 @@
   --bal:#7A8681; --bal-text:#47534D; --bal-soft:#EEF0EF; --none:#A3ACA7;
   --panel:#FBFCFB; --off:#8A948F; --ib-hover:#E9ECEA; --ib-active:#DDE2DF; --tip-bg:#16201B; --tip-ink:#FFFFFF;
   --shadow-tip:0 4px 14px rgba(16,24,20,.22); --shadow-menu:0 12px 32px rgba(16,24,20,.16); --shadow-toast:0 12px 32px rgba(16,24,20,.25); --shadow-hero:0 1px 2px rgba(16,24,20,.05),0 4px 14px rgba(16,24,20,.05);
-  --f-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-ui:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --r-tag:2px; --r-badge:3px; --r-ctl:4px; --r-card:6px; --r-pop:10px; --row-pad:11px;
   color-scheme:light;
