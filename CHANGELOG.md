@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.1.10-rc.2 — unreleased
+
+The new design, first part: the design foundation for every screen, 현황 and 돈의 흐름 (which replaces 월급 분배) drawn
+as the canvas boards, regular transfers between accounts and the account the salary comes into. Spec 019
+(`.agents/intent/019_redesign/spec.md`). The other screens take the new colours, font, sidebar and dialogs now and
+their new layout in rc.3–rc.5. No number changes until you add a regular transfer or choose the salary's account: the
+left over, the allocation and the balance projections are as in rc.1.
+
+### Upgrading from 0.1.10-rc.1
+- Migrations add the regular transfer table (with row level security forced, as on the other tables) and the
+  salary's account on the settings. Nothing is moved; nothing that was accepted before is refused.
+- **Links and bookmarks**: `/pay` and `/pay?tab=…` open 돈의 흐름 (`/flow`).
+
+### Added
+- **Regular transfers** between two of your accounts (from an account to another, an amount, a day of the month, a
+  first month and an optional stop month, the weekend and holiday rule, a note): out of the sending account and into
+  the receiving one on that day in the balance projections, the month's money in, goal months and the yearly
+  contribution. The left over and the allocation do not change (it is money moving between your accounts). In the
+  account sheet, the schedule calendar, the change history, the API (`/api/transfers`) and MCP (`list_accounts`,
+  `get_schedule`, `propose_changes`).
+- **The salary's account** (분배 설정): the salary comes into it on pay day and the allocation leaves it on the
+  transfer day in its projection. Empty is the unnamed pay account, as before.
+- **현황**, drawn as the canvas board: the month field, the phase, CSV and 기록 추가 in the first card; four numbers —
+  들어옴 − 보냄 − 빠짐 = 여유 — with 보내고 남음 and 이 달 지출 under 여유, and the bar of where the money goes (생활,
+  지출, 저축, 투자, 여유). Each number is a button: the info box (a bottom sheet on a phone) shows what makes it — the
+  income lines with expected, received and the difference; the transfers; the month's spendings; where 여유 goes. Tabs
+  이번 달 (the transfer lines with their share, the 여유 split, the six-month trend), AI 제안, 예정 (payments in 31 days
+  and after, plan changes, what the transfer leaves, the schedule, 결제 추가, 달력) and 확인할 것. The info box shows
+  할 일 (the salary to write down, AI proposals, items to check, and **여유 부족** when the left over is below zero),
+  곧 나가는 돈 (7 days) and 다가오는 일정. Every item of the old 현황 is kept.
+- **돈의 흐름** (`/flow`) in place of 월급 분배: what comes in, the accounts it goes to and where it goes next, with
+  every input and feature of the old page.
+
+### Changed
+- **Design**: the 0.1.10 kit — one colour per meaning on every screen (들어옴 green, 보냄 blue, 지출 orange, 여유
+  purple, 경고 red, 생활 teal, 저축 magenta, 투자 gold; the theme colour only for buttons and selection), the
+  Pretendard font served by the app (no outside font request), the kit's icons, drawn tooltips instead of browser
+  titles, drawn month and date fields, big dialogs (a bottom sheet on a phone), the canvas sidebar and phone bar.
+  Dark mode follows the canvas dark board.
+- **The left over** is shown in two parts — 보내고 남음 (what the transfers leave) and 이 달 지출 (the month's
+  spendings from the salary account and cards) — with the warning colour when it is below zero. A spending paid from
+  the subscription account shows on the subscription line as "이 달 지출 ₩… 더함". The calculation is the same as in
+  rc.1.
+- The header bar of 현황 shows the path (개요 / 현황); the month is chosen in the page's first card.
+
+### New limits (on the new fields only)
+- A regular transfer: a whole amount of at least ₩1, a day from 1 to 31 (a month without that day uses its last day),
+  two different accounts of yours, a first month, a stop month after the first month or empty, a name of 1–60
+  characters, a note of at most 500.
+- The salary's account: one of your accounts or empty. Deleting the account empties it; deleting an account deletes
+  its regular transfers (the delete question says how many).
+
 ## 0.1.10-rc.1 — 2026-11-27
 
 The calculation fixes found in real use: a weekend and holiday rule for each date, a card's usage period, what a month
