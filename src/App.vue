@@ -28,12 +28,12 @@ import { goalCount } from './lib/goals'
 // addresses are in router.ts (spec 012).
 const label = (id: string) => t(`shell.pages.${id}` as MessageKey)
 /** The canvas's menu icons (spec 019 S-7, kit MENU, stroke 1.75). */
-const MENU_ICON: Record<string, string> = { home: 'm-home', income: 'm-income', pay: 'm-flow', living: 'm-living', spend: 'm-spend', saving: 'm-save', invest: 'm-invest', events: 'm-events', pending: 'm-pending', history: 'm-history', statements: 'm-statements', assistant: 'm-assistant', settings: 'm-settings', admin: 'm-admin' }
+const MENU_ICON: Record<string, string> = { home: 'm-home', income: 'm-income', flow: 'm-flow', living: 'm-living', spend: 'm-spend', saving: 'm-save', invest: 'm-invest', events: 'm-events', pending: 'm-pending', history: 'm-history', statements: 'm-statements', assistant: 'm-assistant', settings: 'm-settings', admin: 'm-admin' }
 const mic = (id: string) => MENU_ICON[id] ?? id
 interface Entry { id: string; soon?: boolean }
 const groups: { id: 'overview' | 'budget' | 'manage' | 'ai'; items: Entry[] }[] = [
   { id: 'overview', items: [{ id: 'home' }] },
-  { id: 'budget', items: [{ id: 'income' }, { id: 'pay' }, { id: 'living' }, { id: 'spend' }, { id: 'saving' }, { id: 'invest' }] },
+  { id: 'budget', items: [{ id: 'income' }, { id: 'flow' }, { id: 'living' }, { id: 'spend' }, { id: 'saving' }, { id: 'invest' }] },
   { id: 'manage', items: [{ id: 'events' }, { id: 'pending' }, { id: 'history' }] },
   { id: 'ai', items: [{ id: 'statements', soon: true }, { id: 'assistant', soon: true }] },
 ]
@@ -59,7 +59,7 @@ const pathOf = (id: string) => PATH[id] ?? `/${id}`
 
 // ── Header bar (spec 010 S-4): where you are (the overview: its month and phase), search (spec 013 S-19) and
 // notifications (S-20). No light/dark switch: the theme is chosen in Settings (D-10).
-const GROUP_OF: Record<string, MessageKey> = { income: 'shell.groupBudget', spend: 'shell.groupBudget', pay: 'shell.groupBudget', living: 'shell.groupBudget', saving: 'shell.groupBudget', invest: 'shell.groupBudget', events: 'shell.groupManage', pending: 'shell.groupManage', history: 'shell.groupManage', admin: 'shell.groupSystem', dev: 'shell.groupSystem' }
+const GROUP_OF: Record<string, MessageKey> = { income: 'shell.groupBudget', spend: 'shell.groupBudget', flow: 'shell.groupBudget', living: 'shell.groupBudget', saving: 'shell.groupBudget', invest: 'shell.groupBudget', events: 'shell.groupManage', pending: 'shell.groupManage', history: 'shell.groupManage', admin: 'shell.groupSystem', dev: 'shell.groupSystem' }
 const crumbPage = computed(() => (route.value.page === 'settings'
   ? t(`settings.tabs.${['general', 'theme', 'ai', 'security'].includes(route.value.sub) ? route.value.sub : 'general'}` as MessageKey)
   : label(route.value.page)))
@@ -81,7 +81,7 @@ const REPO = 'https://github.com/bluenyang/allot'
 // stays current on the spending, living, savings and investment pages too (spec 013 S-1), and on income (spec 014 S-9).
 const bottom = computed(() => [
   { id: 'home', href: '/', icon: 'm-home', label: t('shell.tabs.home'), on: route.value.page === 'home' },
-  { id: 'budget', href: '/pay', icon: 'm-flow', label: t('shell.tabs.budget'), on: ['income', 'pay', 'spend', 'living', 'saving', 'invest'].includes(route.value.page) },
+  { id: 'budget', href: '/flow', icon: 'm-flow', label: t('shell.tabs.budget'), on: ['income', 'flow', 'spend', 'living', 'saving', 'invest'].includes(route.value.page) },
   { id: 'events', href: '/events', icon: 'm-events', label: t('shell.tabs.events'), on: route.value.page === 'events' },
   ...(pendingN.value ? [{ id: 'pending', href: '/pending', icon: 'm-pending', label: t('shell.tabs.pending'), on: route.value.page === 'pending', badge: pendingN.value }] : []),
 ])

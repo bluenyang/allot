@@ -21,7 +21,9 @@ import { vTip } from '../../lib/tooltip'
 import { addMonths, monthName, monthText, parseYm, yearText, ymFrom } from './picker-text'
 
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ modelValue?: string | null; id?: string; min?: string; max?: string; clearable?: boolean; disabled?: boolean; placeholder?: string; ariaLabel?: string; size?: 'md' | 'sm' }>()
+const props = defineProps<{ modelValue?: string | null; id?: string; min?: string; max?: string; clearable?: boolean; disabled?: boolean; placeholder?: string; ariaLabel?: string; size?: 'md' | 'sm'
+  /** months to mark in the card with a short word under the month (돈의 흐름: where a phase starts, spec 019 S-11) */
+  marks?: Record<string, string> }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const model = computed(() => (parseYm(props.modelValue) ? props.modelValue! : ''))
@@ -54,7 +56,8 @@ watch(open, async (o) => {
 const cells = computed(() => Array.from({ length: 12 }, (_, i) => {
   const ym = ymFrom(year.value, i + 1)
   const outside = (!!props.min && ym < props.min) || (!!props.max && ym > props.max)
-  return { ym, label: monthName(i + 1, lang.value), on: ym === model.value, now: ym === now.value, outside, aria: monthText(ym, lang.value) }
+  const mark = props.marks?.[ym]
+  return { ym, label: monthName(i + 1, lang.value), on: ym === model.value, now: ym === now.value, outside, mark, aria: mark ? `${monthText(ym, lang.value)}, ${mark}` : monthText(ym, lang.value) }
 }))
 function pick(ym: string) {
   commit(ym)
@@ -138,7 +141,7 @@ function onEscape(e: KeyboardEvent) {
             <button class="mpstep" type="button" :aria-label="t('common.nextYear')" @click="stepYear(1)"><Icon name="chev-r" :size="16" /></button>
           </div>
           <div ref="grid" class="mpgrid" @keydown="onKey">
-            <button v-for="c in cells" :key="c.ym" class="mpc" :class="{ on: c.on, now: c.now, out: c.outside }" type="button" :data-ym="c.ym" :tabindex="c.ym === focusYm ? 0 : -1" :aria-pressed="c.on ? 'true' : 'false'" :aria-label="c.aria" @click="pick(c.ym)"><span>{{ c.label }}</span></button>
+            <button v-for="c in cells" :key="c.ym" class="mpc" :class="{ on: c.on, now: c.now, out: c.outside }" type="button" :data-ym="c.ym" :tabindex="c.ym === focusYm ? 0 : -1" :aria-pressed="c.on ? 'true' : 'false'" :aria-label="c.aria" @click="pick(c.ym)"><span>{{ c.label }}</span><small v-if="c.mark" class="mpm" aria-hidden="true">{{ c.mark }}</small></button>
           </div>
           <div class="mpfoot"><button class="btn sm ghost mpnow" type="button" @click="cardHome">{{ t('common.toThisMonth') }}</button></div>
         </PopoverContent>
@@ -191,6 +194,8 @@ function onEscape(e: KeyboardEvent) {
 .mpc.now{border-color:var(--primary-text)}
 .mpc.out{color:var(--subtle)}
 .mpc.on{background:var(--primary);color:var(--primary-ink);font-weight:700}
+.mpc .mpm{font-size:10px;font-weight:700;line-height:1.1;color:var(--primary-text);white-space:nowrap}
+.mpc.on .mpm{color:inherit}
 .mpfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--divider);font-size:12px;color:var(--subtle)}
 .mpfoot .mpnow{padding:0 6px;color:var(--primary-text);font-weight:700}
 @media (max-width:760px){.mpc{height:52px}.mpstep{width:36px;height:36px}}

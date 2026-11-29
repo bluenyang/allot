@@ -1,0 +1,365 @@
+<script setup lang="ts">
+// The info box of 돈의 흐름 (spec 019 S-11, S-12, S-14; kit `.fpanel`): it only shows — every change opens a big dialog
+// through an event the page handles. With nothing chosen: 할 일 (targets with no account, a short left over), 이체 일정
+// (the transfer day and the month's regular transfers) and the phases with '구간 추가'. With a card chosen: that
+// target, account, bill or transfer in detail (what it gets, what goes out of it, what stays, the balance forecast);
+// the pay card holds the month's whole simulation (what comes in, every row sent, the month's spendings and the left
+// over); a phase its amounts and its first month's split. Desktop: the right column; phone: a bottom sheet.
+import { computed } from 'vue'
+import { t } from '../i18n'
+import Icon from './Icon.vue'
+import IconButton from './ui/IconButton.vue'
+import './ui/InfoBox.vue' // the box's look (kit `.fpanel`): this box is that look with its own head
+import InfoSection from './ui/InfoSection.vue'
+import Marker from './ui/Marker.vue'
+import RatioBar, { type RatioPart } from './ui/RatioBar.vue'
+import { ink, mark, soft, type Tone } from './ui/tone'
+import { store } from '../lib/store'
+import { fmtDate, fmtMoney } from '../lib/display'
+import { moneyShort } from '../lib/format'
+import { bankLine, unlinkedTargets } from '../lib/accounts'
+import { adjustable, adjustOf, adjustPreview } from '../lib/budget-page'
+import { addYm, flowAt, groupAt, lastBalance, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
+import { offDays } from '../lib/holidays-lazy'
+import { thisYm } from '../lib/month'
+import { kindDetail } from '../lib/labels'
+import type { AllocationKind } from '../data/types'
+import { accName, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
+
+const props = defineProps<{ flow: Flow; pick: FlowPick; pay: number; payTried: boolean; phone?: boolean }>()
+const emit = defineEmits<{
+  close: []; select: [pick: FlowPick]; editTarget: [id: string]; adjust: [id: string]; view: [node: string]; link: [targetId: string]
+  openAccount: [id: string]; addTransfer: [fromId?: string]; editTransfer: [id: string]; addPhase: []; editPhase: [id: string]
+  month: [ym: string]; payDialog: []; splitDialog: []
+}>()
+
+const ym = computed(() => props.flow.ym)
+const payName = computed(() => payNameOf(props.flow))
+const numbers = computed(() => phaseNumbers(store.phases))
+const node = computed<FlowNode | null>(() => (props.pick && 'node' in props.pick ? props.flow.nodes.find((n) => n.id === (props.pick as { node: string }).node) ?? null : null))
+const phase = computed(() => (props.pick && 'phase' in props.pick ? store.phases.find((p) => p.id === (props.pick as { phase: string }).phase) ?? null : null))
+
+const look = (n: FlowNode) => lookOf(n, props.flow)
+
+// ---------- nothing chosen ----------
+const unlinked = computed(() => {
+  const ids = new Set(unlinkedTargets(store.targets, store.accounts).map((x) => x.id))
+  return props.flow.nodes.filter((n) => n.kind === 'target' && n.targetId && ids.has(n.targetId))
+})
+const short = computed(() => props.flow.totals.rest < 0)
+const sentTo = computed(() => props.flow.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount > 0).length)
+const phaseRows = computed(() => [...store.phases].sort((a, b) => (numbers.value[a.id] ?? 0) - (numbers.value[b.id] ?? 0)).map((p) => ({
+  p, no: numbers.value[p.id] ?? 0, now: p.from <= ym.value && (p.to === null || ym.value <= p.to),
+})))
+const transferName = (id: string) => store.transfers.find((x) => x.id === id)
+
+// ---------- a target ----------
+const target = computed(() => (node.value?.targetId ? store.targets.find((x) => x.id === node.value!.targetId) ?? null : null))
+const adjusted = computed(() => {
+  const n = node.value
+  if (!n?.targetId || !n.targetKind || !adjustable(n.targetKind)) return null
+  const a = adjustOf(store.monthAdjusts, ym.value, n.targetId)
+  return a ? { orig: adjustPreview(store, ym.value, n.targetId, a.amount, 'month', props.pay).base, reason: a.reason ?? '' } : null
+})
+const MENUS: Partial<Record<AllocationKind, { key: 'menuLiving' | 'menuSubs' | 'menuSaving' | 'menuInvest'; to: string }>> = {
+  living: { key: 'menuLiving', to: '/living' }, subscriptions: { key: 'menuSubs', to: '/spend/subs' }, saving: { key: 'menuSaving', to: '/saving' }, invest: { key: 'menuInvest', to: '/invest' },
+}
+const menu = computed(() => { const k = node.value?.targetKind; const m = k ? MENUS[k] : undefined; return m ? { label: t(`payroll.${m.key}`), to: m.to } : null })
+const detail = computed(() => {
+  const n = node.value
+  if (!n?.targetKind) return ''
+  return target.value?.note || (n.targetKind === 'saving' ? t('payroll.detailSaving') : n.targetKind === 'invest' ? t('payroll.detailInvest') : kindDetail(n.targetKind))
+})
+const groupRows = computed(() => {
+  const k = node.value?.targetKind
+  if (k !== 'saving' && k !== 'invest') return []
+  return groupAt(k, store.accounts, store.phases, store.targets, store.settings, ym.value, store.monthAdjusts).rows
+})
+/** What leaves the account of a card this month: its bills (the payout) and its regular transfers out. */
+const outs = computed(() => {
+  const id = node.value?.kind === 'pay' ? props.flow.payAccountId : node.value?.accountId
+  if (!id || node.value?.kind === 'transfer' || node.value?.kind === 'payout') return []
+  const rows: { key: string; name: string; sub: string; amount: number; tone: Tone; transferId?: string }[] = []
+  const p = props.flow.dist.payouts.find((x) => x.accountId === id)
+  if (p) rows.push({ key: `po:${id}`, name: t('flow.payoutName', { name: accName(id) }), sub: (['subscriptions', 'card', 'refill'] as const).filter((k) => p[k]).map((k) => `${t(`payroll.payouts.${k}`)} ${moneyShort(p[k])}`).join(' · '), amount: p.total, tone: 'spend' })
+  for (const { transfer: x, at } of props.flow.transfers) {
+    if (x.fromAccountId !== id) continue
+    rows.push({ key: x.id, name: x.name, sub: t('flow.transferOut', { to: accName(x.toAccountId), day: dayOf(at.date) }), amount: x.amount, tone: 'out', transferId: x.id })
+  }
+  return rows
+})
+const outSum = computed(() => outs.value.reduce((a, r) => a + r.amount, 0))
+// the balance forecast of the card's account: six months from the month looked at, from its last record
+const forecastId = computed(() => {
+  const n = node.value
+  if (!n) return null
+  if (n.kind === 'pay') return props.flow.payAccountId
+  if (n.kind === 'target' && n.targetKind !== 'saving' && n.targetKind !== 'invest') return n.accountId ?? null
+  return n.accountId ?? null
+})
+const forecast = computed(() => {
+  const id = forecastId.value
+  const a = id ? store.accounts.find((x) => x.id === id) : null
+  if (!a) return null
+  const last = lastBalance(store.balances, a.id)
+  if (!last) return { last: null, rows: [] as { ym: string; end: number }[] }
+  const off = needsHolidays(store.settings, store.schedules) ? offDays(store.holidaySets, `${addYm(last.date.slice(0, 7), -2)}-01`, `${addYm(ym.value, 8)}-01`) ?? new Set<string>() : new Set<string>()
+  const from = ym.value < last.date.slice(0, 7) ? last.date.slice(0, 7) : ym.value
+  return { last, rows: (projectAccount(a, store, off, from, 6) ?? []).map((r) => ({ ym: r.ym, end: r.end })) }
+})
+const fcMax = computed(() => Math.max(1, ...(forecast.value?.rows ?? []).map((r) => Math.abs(r.end))))
+
+// ---------- the remainder ----------
+const remainderTarget = computed(() => props.flow.dist.remainderTarget)
+const split = computed(() => (remainderTarget.value ? splitRemainder(props.flow.dist.remainder, store.remainderSplit) : []))
+const ratioSum = computed(() => Math.round(store.remainderSplit.reduce((a, x) => a + x.ratio, 0) * 100))
+
+// ---------- the pay card ----------
+const income = computed(() => props.flow.income)
+const sentRows = computed(() => props.flow.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount !== 0))
+
+// ---------- a payout ----------
+const payout = computed(() => (node.value?.kind === 'payout' ? props.flow.dist.payouts.find((p) => p.accountId === node.value!.accountId) ?? null : null))
+const transfer = computed(() => (node.value?.transferId ? transferName(node.value.transferId) ?? null : null))
+
+// ---------- a phase ----------
+const phaseView = computed(() => {
+  const p = phase.value
+  if (!p) return null
+  const start = p.from < ym.value && (p.to === null || ym.value <= p.to) ? ym.value : p.from
+  const before = phaseAt(store.phases, addYm(p.from, -1))
+  const amounts = store.targets.filter((x) => Object.hasOwn(p.amounts, x.id)).map((x) => ({ id: x.id, name: x.name, now: p.amounts[x.id] ?? 0, was: before && before.id !== p.id ? before.amounts[x.id] ?? null : null }))
+  const f = flowAt(store, start)
+  const d = monthMoney(store, start).dist
+  const parts: RatioPart[] = (['living', 'spend', 'saving', 'invest', 'rest'] as const).map((k) => ({ label: t(`flow.cat.${k}`), value: f.parts[k], tone: k as Tone, tip: t('flow.barTip', { name: t(`flow.cat.${k}`), amount: fmtMoney(f.parts[k]) }) }))
+  return { p, no: numbers.value[p.id] ?? 0, start, amounts, parts, rest: d.remainder, totals: f.totals }
+})
+</script>
+
+<template>
+  <aside class="fpanel card fbox" :class="{ inph: phone }" :aria-label="node ? look(node).title : phase ? phase.name : t('flow.thisMonth')" data-testid="flow-box">
+    <!-- nothing chosen: to do, the transfer schedule, the phases -->
+    <template v-if="!node && !phaseView">
+      <div class="ph"><div class="pht"><h2>{{ ym === thisYm() ? t('flow.thisMonth') : t('flow.monthBox', { ym: ymLabel(ym) }) }}</h2></div></div>
+      <InfoSection :title="t('flow.todo')">
+        <p v-if="!unlinked.length && !short" class="hint">{{ t('flow.noTodo') }}</p>
+        <div v-for="n in unlinked" :key="n.id" class="todo" data-testid="todo-unlinked">
+          <Icon name="alert" :size="18" class="ti" />
+          <span class="tt"><b>{{ t('flow.unlinkedTitle', { name: n.name ?? '', amount: fmtMoney(n.amount) }) }}</b><small>{{ t('flow.unlinkedText') }}</small></span>
+          <button class="btn sm" type="button" @click="emit('link', n.targetId!)">{{ t('flow.pickAccount') }}</button>
+        </div>
+        <div v-if="short" class="todo" data-testid="todo-short">
+          <Icon name="alert" :size="18" class="ti" />
+          <span class="tt"><b>{{ t('flow.shortTitle') }}</b><small>{{ t('flow.shortText', { amount: fmtMoney(-flow.totals.rest) }) }}</small></span>
+          <button class="btn sm" type="button" @click="emit('select', { node: 'pay' })">{{ t('flow.see') }}</button>
+        </div>
+      </InfoSection>
+      <InfoSection :title="t('flow.schedule')">
+        <div class="srow"><span class="dchip num">{{ t('flow.day', { n: dayOf(flow.transferDate) }) }}</span><span class="sn">{{ t('flow.schedPay', { from: payName, n: sentTo }) }}</span><b class="num">{{ fmtMoney(flow.totals.sent) }}</b></div>
+        <button v-for="x in flow.transfers" :key="x.transfer.id" class="srow click" type="button" data-testid="sched-transfer" @click="emit('editTransfer', x.transfer.id)">
+          <span class="dchip num">{{ t('flow.day', { n: dayOf(x.at.date) }) }}</span><span class="sn">{{ accName(x.transfer.fromAccountId) }} → {{ accName(x.transfer.toAccountId) }}</span><b class="num">{{ fmtMoney(x.transfer.amount) }}</b>
+        </button>
+      </InfoSection>
+      <InfoSection :title="t('flow.phases')">
+        <template #right><button class="lnk" type="button" data-testid="add-phase" @click="emit('addPhase')"><Icon name="k-plus" :size="16" />{{ t('flow.addPhase') }}</button></template>
+        <p v-if="!phaseRows.length" class="hint">{{ t('flow.noPhase') }}</p>
+        <button v-for="r in phaseRows" :key="r.p.id" class="prow" type="button" data-testid="phase-row" :data-phase="r.p.name" @click="emit('select', { phase: r.p.id })">
+          <span class="pno">{{ t('payroll.phaseNo', { n: r.no }) }}</span>
+          <span class="pn"><b>{{ r.p.name }}</b><small class="num">{{ ymLabel(r.p.from) }} ~ {{ r.p.to ? ymLabel(r.p.to) : t('flow.ongoing') }}</small><small v-if="r.p.note" class="pmemo">{{ r.p.note }}</small></span>
+          <span v-if="r.now" class="pill ok">{{ t('flow.now') }}</span>
+        </button>
+      </InfoSection>
+    </template>
+
+    <!-- a phase -->
+    <template v-else-if="phaseView">
+      <div class="ph">
+        <span class="pno">{{ t('payroll.phaseNo', { n: phaseView.no }) }}</span>
+        <div class="pht"><h2>{{ phaseView.p.name }}</h2><p class="hint num">{{ ymLabel(phaseView.p.from) }} ~ {{ phaseView.p.to ? ymLabel(phaseView.p.to) : t('flow.ongoing') }}</p></div>
+        <IconButton icon="pencil" variant="pri" :label="t('payroll.editPhaseOf', { name: phaseView.p.name })" @click="emit('editPhase', phaseView.p.id)" />
+        <IconButton v-if="!phone" icon="k-x" :label="t('flow.close')" @click="emit('close')" />
+      </div>
+      <InfoSection v-if="phaseView.amounts.length" :title="t('flow.phaseFrom', { ym: ymLabel(phaseView.p.from) })">
+        <div v-for="a in phaseView.amounts" :key="a.id" class="kv"><span>{{ a.name }}</span><span class="num"><s v-if="a.was !== null && a.was !== a.now" class="was">{{ fmtMoney(a.was) }}</s><b>{{ fmtMoney(a.now) }}</b></span></div>
+      </InfoSection>
+      <InfoSection :title="t('flow.phaseRest', { ym: ymLabel(phaseView.start) })">
+        <template #right><b class="num big" :class="{ bad: phaseView.rest < 0 }">{{ fmtMoney(phaseView.rest) }}</b></template>
+        <RatioBar :parts="phaseView.parts" :label="t('flow.bar')" :height="16" />
+        <small class="hint num">{{ t('flow.kLeft', { amount: fmtMoney(phaseView.totals.left) }) }} · {{ t('flow.kSpend', { amount: fmtMoney(-phaseView.totals.spend) }) }}</small>
+        <small v-if="phaseView.p.note" class="hint">{{ phaseView.p.note }}</small>
+      </InfoSection>
+      <div class="foot">
+        <button class="btn sm" type="button" @click="emit('month', phaseView.start)">{{ t('flow.phaseGo', { ym: ymLabel(phaseView.start) }) }}</button>
+        <button class="btn sm" type="button" @click="emit('addPhase')"><Icon name="k-plus" :size="16" />{{ t('flow.addPhase') }}</button>
+      </div>
+    </template>
+
+    <!-- a card -->
+    <template v-else-if="node">
+      <div class="ph">
+        <span class="tile" :style="{ background: soft(look(node).tone), color: ink(look(node).tone) }" aria-hidden="true"><Icon :name="look(node).icon" :size="20" /></span>
+        <div class="pht">
+          <h2>{{ look(node).title }}</h2>
+          <p class="hint">
+            <template v-if="node.kind === 'target'">{{ node.unlinked ? t('flow.noAccount') : node.accountId ? [accName(node.accountId), bankLine(store.accounts.find((a) => a.id === node!.accountId) ?? {})].filter(Boolean).join(' · ') : '' }}<template v-if="node.targetKind"> · {{ t(`payroll.kind.${node.targetKind}`) }}</template></template>
+            <template v-else-if="node.kind === 'pay'">{{ flow.payAccountId ? bankLine(store.accounts.find((a) => a.id === flow.payAccountId) ?? {}) : t('payroll.payAccountNone') }}</template>
+            <template v-else-if="node.kind === 'transfer' && transfer">{{ transfer.name }}</template>
+          </p>
+        </div>
+        <IconButton v-if="node.kind === 'target'" icon="pencil" variant="pri" :label="t('flow.editOf', { name: node.name ?? '' })" @click="emit('editTarget', node.targetId!)" />
+        <IconButton v-if="node.kind === 'transfer'" icon="pencil" variant="pri" :label="t('flow.editOf', { name: transfer?.name ?? '' })" @click="emit('editTransfer', node.transferId!)" />
+        <IconButton v-if="!phone" icon="k-x" :label="t('flow.close')" @click="emit('close')" />
+      </div>
+
+      <!-- the pay card: the month's simulation -->
+      <template v-if="node.kind === 'pay'">
+        <InfoSection :title="t('flow.incoming')">
+          <template #right><RouterLink class="lnk" to="/income">{{ t('flow.incomeLink') }} →</RouterLink></template>
+          <b class="num huge">{{ fmtMoney(flow.totals.in) }}</b>
+          <span v-if="payTried" class="pill warn tryp">{{ t('payroll.payTemp') }}</span>
+          <div v-for="r in income.rows" :key="r.key" class="lrow"><i class="dot" :style="{ background: mark('in') }"></i><span class="ln">{{ r.name ?? t('flow.salary') }}<small>{{ t('flow.day', { n: r.day }) }}</small></span>
+            <Marker :state="r.received !== null ? 'ok' : 'est'" :name="r.name ?? t('flow.salary')" /><b class="num">{{ fmtMoney(r.used) }}</b></div>
+          <div v-for="x in income.extras" :key="x.id" class="lrow"><i class="dot" :style="{ background: mark('in') }"></i><span class="ln">{{ x.name }}<small>{{ t('flow.extra') }} · {{ fmtDate(x.date) }}</small></span><b class="num">{{ fmtMoney(x.amount) }}</b></div>
+          <div class="btns"><button class="btn sm" type="button" data-testid="edit-pay" @click="emit('payDialog')">{{ t('payroll.editPay') }}</button></div>
+        </InfoSection>
+        <InfoSection :title="t('flow.sending')">
+          <template #right><b class="num">{{ fmtMoney(flow.totals.sent) }}</b></template>
+          <button v-for="n in sentRows" :key="n.id" class="lrow click" type="button" @click="emit('select', { node: n.id })"><i class="dot" :style="{ background: mark(look(n).tone === 'warn' ? n.tone as Tone : look(n).tone) }"></i><span class="ln">{{ n.name }}<small>{{ t('flow.day', { n: dayOf(n.date) }) }}</small></span><b class="num">{{ fmtMoney(n.amount) }}</b></button>
+          <div class="kv tot"><span>{{ t('flow.leftAfter') }}</span><b class="num">{{ fmtMoney(flow.totals.left) }}</b></div>
+        </InfoSection>
+        <InfoSection :title="t('flow.spendMonth')">
+          <template #right><RouterLink class="lnk" to="/spend/general">{{ t('flow.spendLink') }} →</RouterLink></template>
+          <p v-if="!flow.spend.items.filter((o) => o.from === 'remainder').length" class="hint">{{ t('flow.spendNone') }}</p>
+          <div v-for="(o, i) in flow.spend.items.filter((x) => x.from === 'remainder')" :key="i" class="lrow"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ o.spending.name }}<small>{{ fmtDate(o.round.date) }}</small></span><b class="num">{{ fmtMoney(o.amount) }}</b></div>
+          <div class="kv tot" data-testid="rest-line"><span>{{ t('flow.restEq') }}</span><b class="num" :class="{ bad: flow.totals.rest < 0 }">{{ fmtMoney(flow.totals.rest) }}</b></div>
+          <p v-if="!remainderTarget" class="hint">{{ t('payroll.leftoverNote') }}</p>
+          <div class="btns">
+            <button class="btn sm" type="button" @click="emit('view', 'pay')">{{ t('flow.calc') }}</button>
+            <button v-if="!remainderTarget" class="btn sm" type="button" @click="emit('splitDialog')">{{ t('flow.split') }}</button>
+          </div>
+        </InfoSection>
+      </template>
+
+      <!-- a target -->
+      <template v-else-if="node.kind === 'target'">
+        <InfoSection :title="t('flow.received')">
+          <template v-if="adjusted" #right><span class="pill warn">{{ t('payroll.adjusted') }}</span></template>
+          <span class="amtline"><s v-if="adjusted" class="was num">{{ fmtMoney(adjusted.orig) }}</s><b class="num huge" :class="{ bad: node.amount < 0 }">{{ fmtMoney(node.amount) }}</b></span>
+          <small class="hint">{{ t('flow.fromPay', { from: payName, day: dayOf(node.date) }) }} · {{ detail }}<template v-if="adjusted?.reason"> · {{ adjusted.reason }}</template></small>
+          <small v-if="node.addedSpend" class="hint">{{ t('flow.addedSpendLine', { amount: fmtMoney(node.addedSpend) }) }}</small>
+          <RouterLink v-if="menu" class="lnk" :to="menu.to">{{ t('payroll.splitIn', { menu: menu.label }) }}</RouterLink>
+          <div class="btns">
+            <button v-if="node.targetKind && adjustable(node.targetKind)" class="btn sm" type="button" :aria-label="t('payroll.adjustOf', { name: node.name ?? '' })" @click="emit('adjust', node.targetId!)">{{ t('flow.adjust') }}</button>
+            <button v-if="node.targetKind !== 'fixed'" class="btn sm" type="button" :aria-label="t('payroll.viewOf', { name: node.name ?? '' })" @click="emit('view', node.id)">{{ t('flow.calc') }}</button>
+            <button v-if="node.unlinked" class="btn sm pri" type="button" @click="emit('link', node.targetId!)">{{ t('flow.pickAccount') }}</button>
+          </div>
+        </InfoSection>
+        <InfoSection v-if="groupRows.length" :title="t('flow.items')">
+          <div v-for="r in groupRows" :key="r.account.id" class="lrow"><span class="ln">{{ r.account.name }}<small>{{ bankLine(r.account) }}</small></span><b class="num">{{ fmtMoney(r.amount) }}</b></div>
+        </InfoSection>
+        <InfoSection v-if="node.targetKind === 'remainder'" :title="t('flow.split')" data-testid="split-box">
+          <div v-for="s in store.remainderSplit" :key="s.id" class="lrow"><span class="ln">{{ s.name }}<small class="mono">{{ s.code }} · {{ Math.round(s.ratio * 100) }}%</small></span><b class="num">{{ fmtMoney(split.find((x) => x.id === s.id)?.amount ?? 0) }}</b></div>
+          <p v-if="!store.remainderSplit.length" class="hint">{{ t('payroll.splitEmpty') }}</p>
+          <small v-if="store.remainderSplit.length && ratioSum !== 100" class="warnt">{{ t('payroll.ratioSum', { n: ratioSum }) }}</small>
+          <div class="btns"><button class="btn sm" type="button" @click="emit('splitDialog')">{{ t('flow.split') }}</button></div>
+        </InfoSection>
+        <InfoSection v-if="target?.note" :title="t('flow.memo')"><p class="memo">{{ target.note }}</p></InfoSection>
+      </template>
+
+      <!-- a paying account's bills -->
+      <template v-else-if="node.kind === 'payout' && payout">
+        <InfoSection :title="t('payroll.payouts.title')">
+          <div data-testid="payouts"><div data-testid="payout" :data-account="accName(payout.accountId)">
+            <div v-for="k in (['subscriptions', 'card', 'refill'] as const).filter((x) => payout![x] !== 0)" :key="k" class="kv" :data-part="k"><span>{{ t(`payroll.payouts.${k}`) }}</span><b class="num">{{ fmtMoney(payout[k]) }}</b></div>
+            <div class="kv tot" data-part="total"><span>{{ t('payroll.payouts.total') }}</span><b class="num">{{ fmtMoney(payout.total) }}</b></div>
+          </div></div>
+          <small class="hint">{{ t('payroll.payouts.hint') }}</small>
+        </InfoSection>
+      </template>
+
+      <!-- a regular transfer -->
+      <template v-else-if="node.kind === 'transfer' && transfer">
+        <InfoSection :title="t('flow.received')">
+          <b class="num huge">{{ fmtMoney(transfer.amount) }}</b>
+          <small class="hint">{{ accName(transfer.fromAccountId) }} → {{ accName(transfer.toAccountId) }}</small>
+          <small class="hint num">{{ transfer.stopYm ? t('flow.transferWhenTo', { day: transfer.day, from: ymLabel(transfer.fromYm), to: ymLabel(transfer.stopYm) }) : t('flow.transferWhen', { day: transfer.day, from: ymLabel(transfer.fromYm) }) }}</small>
+        </InfoSection>
+      </template>
+
+      <!-- what leaves the card's account and what stays -->
+      <InfoSection v-if="outs.length" :title="t('flow.outgoing')">
+        <component :is="r.transferId ? 'button' : 'div'" v-for="r in outs" :key="r.key" class="lrow" :class="{ click: !!r.transferId }" :type="r.transferId ? 'button' : undefined" @click="r.transferId && emit('editTransfer', r.transferId)">
+          <i class="dot" :style="{ background: mark(r.tone) }"></i><span class="ln">{{ r.name }}<small>{{ r.sub }}</small></span><b class="num">{{ fmtMoney(r.amount) }}</b>
+        </component>
+        <div v-if="node.kind === 'target'" class="kv tot"><span>{{ t('flow.leftHere') }}</span><b class="num" :style="{ color: ink('rest') }">{{ fmtMoney(Math.max(0, node.amount) - outSum) }}</b></div>
+      </InfoSection>
+      <InfoSection v-if="forecast" :title="t('flow.forecast')">
+        <template v-if="forecast.last" #right><small class="hint num">{{ t('flow.forecastLast', { date: fmtDate(forecast.last.date), amount: fmtMoney(forecast.last.amount) }) }}</small></template>
+        <p v-if="!forecast.rows.length" class="hint">{{ t('flow.forecastNone') }}</p>
+        <div v-else class="mini" role="img" :aria-label="forecast.rows.map((r) => `${ymLabel(r.ym)} ${fmtMoney(r.end)}`).join(', ')">
+          <span v-for="r in forecast.rows" :key="r.ym" class="mcol" :class="{ on: r.ym === ym }"><i :style="{ height: `${Math.max(4, (Math.abs(r.end) / fcMax) * 56)}px`, background: r.end < 0 ? 'var(--warn)' : undefined }"></i><small class="num">{{ Number(r.ym.slice(5)) }}</small></span>
+        </div>
+        <div v-if="forecast.rows.length" class="kv"><small class="hint num">{{ t('flow.forecastAt', { ym: ymLabel(forecast.rows[0]!.ym), amount: fmtMoney(forecast.rows[0]!.end) }) }}</small><b class="num">{{ ymLabel(forecast.rows.at(-1)!.ym) }} {{ fmtMoney(forecast.rows.at(-1)!.end) }}</b></div>
+      </InfoSection>
+      <div v-if="forecastId || node.kind === 'pay'" class="foot">
+        <button v-if="forecastId" class="btn sm" type="button" @click="emit('openAccount', forecastId)">{{ t('flow.openAccount') }}</button>
+        <button v-if="forecastId" class="btn sm" type="button" @click="emit('addTransfer', forecastId)"><Icon name="k-plus" :size="16" />{{ t('flow.sendOn') }}</button>
+        <button v-if="node.kind === 'pay'" class="btn sm pri" type="button" @click="emit('payDialog')">{{ t('flow.tryPay') }}</button>
+      </div>
+    </template>
+  </aside>
+</template>
+
+<style scoped>
+.fbox{flex:none;width:100%}
+.fbox.inph{border:0;background:transparent}
+.fbox.inph .ph h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fbox .ph{align-items:center}
+.tile{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.pno{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--primary-soft);color:var(--primary-text);font-size:12px;font-weight:700;white-space:nowrap}
+.hint{font-size:12px;color:var(--subtle);margin:0}
+.todo{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:8px;background:var(--warn-soft)}
+.todo .ti{flex:none;color:var(--warn-text)}
+.tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tt b{font-size:14px;overflow-wrap:anywhere}
+.tt small{font-size:12px;color:var(--warn-text);overflow-wrap:anywhere}
+.srow{display:flex;align-items:center;gap:10px;min-height:36px;width:100%;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:left}
+.srow.click{cursor:pointer;border-radius:6px}
+.srow.click:hover{background:var(--surface-2)}
+.dchip{flex:none;min-width:40px;padding:2px 6px;border-radius:5px;background:var(--fill);font-size:12px;font-weight:700;text-align:center}
+.sn{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.lnk{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--primary-text);font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.prow{display:flex;align-items:center;gap:10px;width:100%;padding:6px 4px;border:0;border-radius:6px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.prow:hover{background:var(--surface-2)}
+.pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.pn b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.pn small{font-size:12px;color:var(--subtle)}
+.pmemo{overflow-wrap:anywhere}
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px}
+.kv > span:first-child{color:var(--muted);overflow-wrap:anywhere;min-width:0}
+.kv.tot{padding-top:8px;border-top:1px solid var(--divider);font-weight:600}
+.was{margin-right:8px;color:var(--subtle);font-weight:400;font-size:13px}
+.big{font-size:17px;font-weight:800}
+.huge{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.bad{color:var(--warn-text)}
+.amtline{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px}
+.tryp{align-self:flex-start}
+.lrow{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:2px 0;border:0;background:none;color:var(--text);font:inherit;text-align:left}
+.lrow.click{cursor:pointer;border-radius:6px}
+.lrow.click:hover{background:var(--surface-2)}
+.lrow .dot{flex:none;width:8px;height:8px;border-radius:50%}
+.lrow .ln{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px;overflow-wrap:anywhere}
+.lrow .ln small{font-size:12px;color:var(--subtle)}
+.lrow b{flex:none;font-size:15px;font-weight:700;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.memo{margin:0;font-size:14px;overflow-wrap:anywhere}
+.warnt{font-size:12px;color:var(--warn-text)}
+.mini{display:flex;align-items:flex-end;gap:8px;height:80px}
+.mcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mcol i{display:block;width:100%;max-width:36px;border-radius:3px 3px 0 0;background:var(--bal)}
+.mcol.on i{background:var(--primary)}
+.mcol small{font-size:11px;color:var(--subtle)}
+.mcol.on small{color:var(--primary-text);font-weight:700}
+.foot{flex-wrap:wrap}
+.mono{font-family:var(--f-mono,monospace)}
+</style>
