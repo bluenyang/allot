@@ -2,6 +2,7 @@
 // confirmation and the instant-save toast. Every test puts back what it made, also when it fails.
 import { expect, test, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test'
 import { MARK as RUN, clearMonth, fillDate, fillMonth, go, readDate, readMonth, saveSheet, sheet } from './helpers'
+import { box, editPhase, flow } from './flow-helpers'
 
 const MARK = `${RUN}-pk`
 async function api(request: APIRequestContext, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown) {
@@ -240,8 +241,8 @@ test('(V-14 b, A-41; spec 019 S-4) a cleared month is "empty", as the native fie
   await saveSheet(page, '이벤트 추가')
   expect((await state(request)).events.find((e) => e.title === `${MARK}-half`)?.when).toBe('2031-01')
 
-  await go(page, 'pay', '구간')
-  await page.getByRole('button', { name: '+ 구간 추가' }).click()
+  await flow(page)
+  await box(page).getByTestId('add-phase').click()
   const add = sheet(page, '구간 추가')
   await add.getByLabel('이름').fill(`${MARK}-ph`)
   await fillMonth(add.getByRole('group', { name: '시작 월', exact: true }), '2090-01')
@@ -279,11 +280,8 @@ test('(V-14 b, A-41; spec 019 S-4) a Payroll phase end month cleared saves no en
     const made = await mine('POST', '/api/phases', { label: '', name: `${MARK}-ph2`, from: '2095-01', to: '2095-06', amounts: {}, note: MARK })
     expect(made.status).toBeLessThan(300)
     const id = (made.json as { id: string }).id
-    await page.goto('/pay')
-    await page.reload() // the phase was made after the sign-in loaded the state
-    await page.getByRole('tablist').first().waitFor()
-    await page.getByRole('tab', { name: '구간' }).click()
-    await page.getByRole('button', { name: `${MARK}-ph2 구간 수정` }).click()
+    await flow(page) // a page load: the phase was made after the sign-in loaded the state
+    await editPhase(page, `${MARK}-ph2`)
     const s = sheet(page, '구간 수정')
     const end = s.getByRole('group', { name: '끝 월 (비우면 계속)', exact: true })
     expect(await readMonth(end)).toBe('2095-06')

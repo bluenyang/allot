@@ -5,13 +5,13 @@ import { expect, test, type Page } from '@playwright/test'
 import { menu, sheet } from './helpers'
 
 const ALL_SUBS = '구독 전체 보기'
-const h1 = (page: Page) => page.locator('header.ph h1')
+const h1 = (page: Page) => page.locator('main h1').first()
 const tab = (page: Page, name: string | RegExp) => page.getByRole('tab', { name })
 
 // [old hash, new path, page title, selected tab (or null)]
 const OLD: [string, string, string | RegExp, string | RegExp | null][] = [
   ['#home', '/', /^\d{4}년 \d{1,2}월$/, null],
-  ['#pay', '/pay', '월급 분배', null],
+  ['#pay', '/flow', '돈의 흐름', null], // spec 019 S-12: #pay → /pay → /flow
   ['#spend', '/spend/general', '지출', /^일반/],
   ['#spend/general', '/spend/general', '지출', /^일반/],
   ['#spend/inst', '/spend/inst', '지출', /^할부/],
@@ -52,18 +52,18 @@ test('(S-2) #dev opens /dev', async ({ page }) => {
 })
 
 test('(S-2) an old hash typed on a new address is replaced too', async ({ page }) => {
-  await page.goto('/pay')
-  await expect(h1(page)).toHaveText('월급 분배')
+  await page.goto('/flow')
+  await expect(h1(page)).toHaveText('돈의 흐름')
   await page.evaluate(() => { location.hash = '#settings/ai' })
   await expect.poll(() => pathOf(page)).toBe('/settings/ai')
   await expect(tab(page, 'AI·연동')).toHaveAttribute('aria-selected', 'true')
   await page.goBack()
-  await expect.poll(() => pathOf(page)).toBe('/pay')
+  await expect.poll(() => pathOf(page)).toBe('/flow')
 })
 
 test('(S-1) an unknown hash typed on another page shows the overview, as 0.1.5 did', async ({ page }) => {
-  await page.goto('/pay')
-  await expect(h1(page)).toHaveText('월급 분배')
+  await page.goto('/flow')
+  await expect(h1(page)).toHaveText('돈의 흐름')
   await page.evaluate(() => { location.hash = '#nope' })
   await expect.poll(() => pathOf(page)).toBe('/')
   await expect(page.locator('header.ph h1')).toHaveText(/^\d{4}년 \d{1,2}월$/)
@@ -129,7 +129,7 @@ test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward g
   await page.goto('/')
   await expect(h1(page)).toHaveText(/^\d{4}년 \d{1,2}월$/)
   const side = page.locator('aside.side')
-  for (const [name, path] of [['돈의 흐름', '/pay'], ['지출', '/spend/general'], ['일정', '/events'], ['변경 내역', '/history'], ['설정', '/settings/general'], ['현황', '/']] as const) {
+  for (const [name, path] of [['돈의 흐름', '/flow'], ['지출', '/spend/general'], ['일정', '/events'], ['변경 내역', '/history'], ['설정', '/settings/general'], ['현황', '/']] as const) {
     const link = side.getByRole('link', { name, exact: true })
     await link.click()
     await expect.poll(() => pathOf(page), name).toBe(path)
@@ -172,7 +172,7 @@ test('(S-4) a page keeps its state when you come back; an editor closes when you
   const search = page.getByRole('searchbox', { name: '구독 검색' })
   await search.fill('E2E-router-kept')
   await page.locator('aside.side').getByRole('link', { name: '돈의 흐름', exact: true }).click()
-  await expect(h1(page)).toHaveText('월급 분배')
+  await expect(h1(page)).toHaveText('돈의 흐름')
   await page.goBack()
   await expect(page.getByRole('searchbox', { name: '구독 검색' })).toHaveValue('E2E-router-kept')
   await search.fill('')
@@ -195,7 +195,7 @@ test.describe('phone', () => {
   test('(V-7) the bottom bar and the 더보기 sheet go to new addresses, with no sideways scroll', async ({ page }) => {
     await page.goto('/')
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
-    for (const [label, path] of [['흐름', '/pay'], ['일정', '/events'], ['현황', '/']] as const) {
+    for (const [label, path] of [['흐름', '/flow'], ['일정', '/events'], ['현황', '/']] as const) {
       await bar.getByRole('link', { name: label }).click()
       await expect.poll(() => pathOf(page), label).toBe(path)
       await expect(bar.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'true')

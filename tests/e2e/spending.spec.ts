@@ -159,9 +159,9 @@ test('(S-5) a negative remainder says 모자라요, keeps other amounts, and lin
     await expect(rem.getByText('모자라요')).toBeVisible()
     await expect(rem).toContainText('다른 금액은 자동으로 바꾸지 않아요')
     const link = rem.getByRole('link', { name: '월급 분배에서 조정 →' })
-    await expect(link).toHaveAttribute('href', '/pay')
+    await expect(link).toHaveAttribute('href', '/flow')
     await link.click()
-    await expect(page).toHaveURL(/\/pay$/)
+    await expect(page).toHaveURL(/\/flow$/)
   })
   // gone again (after a reload: the page's data is the server's): the remainder is what it was
   await page.goto('/spend/general')

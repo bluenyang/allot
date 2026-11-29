@@ -3,6 +3,7 @@
 // Each test cleans up after itself so the seeded data is left as it was.
 import { expect, test } from '@playwright/test'
 import { MARK, choose, deleteInSheet, fillDate, go, noSaveError, optionTexts, reload, saveSheet, sheet, fillMonth, readMonth, clearMonth } from './helpers'
+import { box, closeBox, editPhase, editTarget, flow, node, openNode, openSplit, phaseRow, phaseRows, reflow } from './flow-helpers'
 
 test.describe('login', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -25,7 +26,7 @@ test('settings: edit, reload, restore', async ({ page, request }) => {
   const origin = test.info().project.use.baseURL!
   const settings = async () => ((await (await request.get('/api/state')).json()) as { settings: Record<string, unknown> & { subRound: number } }).settings
   const s0 = await settings()
-  await go(page, 'pay', '통장·생활비·설정')
+  await flow(page, '분배 설정')
   const form = () => page.getByRole('form', { name: '분배 설정' })
   const round = () => form().getByLabel('구독 이체 올림 단위')
   const save = async () => {
@@ -39,7 +40,7 @@ test('settings: edit, reload, restore', async ({ page, request }) => {
     await choose(round(), { label: other.label })
     await save()
     expect((await settings()).subRound).toBe(other.unit)
-    await reload(page, 'pay', '통장·생활비·설정')
+    await reflow(page, '분배 설정')
     await expect(round()).toHaveText(other.label)
     if ((await optionTexts(round())).includes(before)) {
       await choose(round(), { label: before })
@@ -49,7 +50,7 @@ test('settings: edit, reload, restore', async ({ page, request }) => {
       expect((await request.put('/api/settings', { data: s0, headers: { origin } })).status()).toBe(200)
     }
     expect((await settings()).subRound).toBe(s0.subRound)
-    await reload(page, 'pay', '통장·생활비·설정')
+    await reflow(page, '분배 설정')
     await expect(round()).toHaveText(before)
     await noSaveError(page)
   } finally {
@@ -92,7 +93,7 @@ test('living costs: the three moved items take the values the three fields took,
 })
 
 test('accounts: add, edit, delete', async ({ page }) => {
-  await go(page, 'pay', '통장·생활비·설정')
+  await flow(page, '통장·카드')
   await page.getByRole('button', { name: '+ 통장 추가' }).click()
   await sheet(page, '통장 추가').getByLabel('통장').fill(MARK)
   await sheet(page, '통장 추가').getByLabel('역할').fill('테스트')
@@ -101,63 +102,68 @@ test('accounts: add, edit, delete', async ({ page }) => {
   // the row's 수정 button the editor (A-7)
   await sheet(page, '통장 추가').getByRole('button', { name: '다음', exact: true }).click()
   await saveSheet(page, '통장 추가')
-  await reload(page, 'pay', '통장·생활비·설정')
+  await reflow(page, '통장·카드')
   await page.getByRole('button', { name: `통장 수정 · ${MARK}` }).click()
   await sheet(page, '통장 수정').getByLabel('역할').fill('테스트-수정')
   await sheet(page, '통장 수정').getByRole('button', { name: '다음', exact: true }).click()
   await saveSheet(page, '통장 수정')
-  await reload(page, 'pay', '통장·생활비·설정')
+  await reflow(page, '통장·카드')
   await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText('테스트-수정')
   await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText('월급 · 25일')
   await page.getByRole('button', { name: `통장 수정 · ${MARK}` }).click()
   await deleteInSheet(page, '통장 수정')
-  await reload(page, 'pay', '통장·생활비·설정')
+  await reflow(page, '통장·카드')
   await expect(page.getByRole('row', { name: new RegExp(MARK) })).toHaveCount(0)
 })
 
 test('remainder split: add, edit, delete', async ({ page }) => {
-  await go(page, 'pay', '월별 시뮬레이션')
+  await flow(page)
+  await openSplit(page)
   await page.getByRole('button', { name: '+ 여유 분배 추가' }).click()
   const add = sheet(page, '여유 분배 추가')
   await add.getByLabel('항목').fill(MARK)
   await add.getByLabel('코드').fill('000000')
   await add.getByLabel('비율 %').fill('10')
   await saveSheet(page, '여유 분배 추가')
-  await reload(page, 'pay', '월별 시뮬레이션')
+  await reflow(page)
+  await openSplit(page)
   const row = page.getByRole('row', { name: new RegExp(MARK) })
   await expect(row).toContainText('10%')
   await row.click()
   await sheet(page, '여유 분배 수정').getByLabel('비율 %').fill('20')
   await saveSheet(page, '여유 분배 수정')
-  await reload(page, 'pay', '월별 시뮬레이션')
+  await reflow(page)
+  await openSplit(page)
   await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText('20%')
   await page.getByRole('row', { name: new RegExp(MARK) }).click()
   await deleteInSheet(page, '여유 분배 수정')
-  await reload(page, 'pay', '월별 시뮬레이션')
+  await reflow(page)
+  await openSplit(page)
   await expect(page.getByRole('row', { name: new RegExp(MARK) })).toHaveCount(0)
 })
 
 test('allocation targets: add a fixed target, give it a phase amount, see it in the distribution, delete', async ({ page }) => {
-  await go(page, 'pay', '구간')
-  await page.getByRole('button', { name: '+ 분배 대상 추가' }).click()
+  await flow(page)
+  await page.getByTestId('add-target').click()
   const add = sheet(page, '분배 대상 추가')
   await add.getByLabel('이름').fill(MARK)
   await choose(add.getByLabel('종류'), { label: '구간별 고정' })
   await saveSheet(page, '분배 대상 추가')
-  await reload(page, 'pay', '구간')
-  await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText('구간별 고정')
+  await reflow(page)
+  await openNode(page, MARK)
+  await expect(box(page)).toContainText('구간별 고정')
 
   // Give the current phase an amount for it; the month's distribution shows it.
-  const current = page.locator('.phase-card', { has: page.locator('.pill', { hasText: '지금' }) })
-  await current.getByRole('button', { name: /구간 수정$/ }).click()
+  await closeBox(page)
+  const current = phaseRows(page).filter({ has: page.locator('.pill', { hasText: '지금' }) })
+  await editPhase(page, (await current.getAttribute('data-phase'))!)
   await sheet(page, '구간 수정').getByLabel(MARK).fill('12340')
   await saveSheet(page, '구간 수정')
-  await reload(page, 'pay', '월별 시뮬레이션')
-  await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText('12,340')
+  await reflow(page)
+  await expect(node(page, MARK)).toContainText('12,340')
 
   // A second remainder is refused with a message.
-  await go(page, 'pay', '구간')
-  await page.getByRole('button', { name: '+ 분배 대상 추가' }).click()
+  await page.getByTestId('add-target').click()
   await sheet(page, '분배 대상 추가').getByLabel('이름').fill(`${MARK}-rem`)
   await choose(sheet(page, '분배 대상 추가').getByLabel('종류'), 'remainder')
   await sheet(page, '분배 대상 추가').getByRole('button', { name: '저장' }).click()
@@ -165,16 +171,16 @@ test('allocation targets: add a fixed target, give it a phase amount, see it in 
   await sheet(page, '분배 대상 추가').getByRole('button', { name: '취소' }).click()
 
   // Deleting the target removes its phase amounts too.
-  await page.getByRole('row', { name: new RegExp(MARK) }).click()
+  await editTarget(page, MARK)
   await deleteInSheet(page, '분배 대상 수정')
-  await reload(page, 'pay', '월별 시뮬레이션')
-  await expect(page.getByRole('row', { name: new RegExp(MARK) })).toHaveCount(0)
+  await reflow(page)
+  await expect(page.locator('[data-node]').filter({ hasText: MARK })).toHaveCount(0)
 })
 
 test('phases: overlap is refused, then add, edit, delete', async ({ page }) => {
-  await go(page, 'pay', '구간')
+  await flow(page)
   // Overlap with the open-ended last phase is refused with a message.
-  await page.getByRole('button', { name: '+ 구간 추가' }).click()
+  await box(page).getByTestId('add-phase').click()
   const add = sheet(page, '구간 추가')
   await add.getByLabel('이름').fill(MARK)
   await fillMonth(add.getByRole('group', { name: '시작 월', exact: true }), '2090-01')
@@ -184,32 +190,32 @@ test('phases: overlap is refused, then add, edit, delete', async ({ page }) => {
   await add.getByRole('button', { name: '취소' }).click()
 
   // Close the open-ended phase before 2090, add the test phase, then undo both.
-  const lastEdit = page.getByRole('button', { name: /구간 수정$/ }).last()
-  await lastEdit.click()
+  await editPhase(page)
   const lastName = await sheet(page, '구간 수정').getByLabel('이름').inputValue()
   await fillMonth(sheet(page, '구간 수정').getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }), '2089-12')
   await saveSheet(page, '구간 수정')
 
-  await page.getByRole('button', { name: '+ 구간 추가' }).click()
+  await closeBox(page)
+  await box(page).getByTestId('add-phase').click()
   await sheet(page, '구간 추가').getByLabel('이름').fill(MARK)
   await fillMonth(sheet(page, '구간 추가').getByRole('group', { name: '시작 월', exact: true }), '2090-01')
   await fillMonth(sheet(page, '구간 추가').getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }), '2090-12')
   await saveSheet(page, '구간 추가')
-  await reload(page, 'pay', '구간')
-  await page.getByRole('button', { name: `${MARK} 구간 수정` }).click()
+  await reflow(page)
+  await editPhase(page, MARK)
   await sheet(page, '구간 수정').getByLabel('메모').fill('수정됨')
   await saveSheet(page, '구간 수정')
-  await reload(page, 'pay', '구간')
-  await expect(page.locator('.phase-card', { hasText: MARK })).toContainText('수정됨')
-  await page.getByRole('button', { name: `${MARK} 구간 수정` }).click()
+  await reflow(page)
+  await expect(phaseRow(page, MARK)).toContainText('수정됨')
+  await editPhase(page, MARK)
   await deleteInSheet(page, '구간 수정')
 
-  await page.getByRole('button', { name: `${lastName} 구간 수정` }).click()
+  await editPhase(page, lastName)
   await clearMonth(sheet(page, '구간 수정').getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }))
   await saveSheet(page, '구간 수정')
-  await reload(page, 'pay', '구간')
-  await expect(page.locator('.phase-card', { hasText: MARK })).toHaveCount(0)
-  await page.getByRole('button', { name: `${lastName} 구간 수정` }).click()
+  await reflow(page)
+  await expect(phaseRows(page).filter({ hasText: MARK })).toHaveCount(0)
+  await editPhase(page, lastName)
   expect(await readMonth(sheet(page, '구간 수정').getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }))).toBe('')
 })
 

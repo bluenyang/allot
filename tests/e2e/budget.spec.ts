@@ -3,7 +3,8 @@
 // carries the run mark and is removed by id in `finally`; what the tests change in rows they did not make (settings,
 // the current phase, a target's account) is put back. Values that depend on today are worked out from today in Korea.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { MARK as RUN, choose, deleteInSheet, menu, readDate, saveSheet, sheet } from './helpers'
+import { MARK as RUN, choose, deleteInSheet, fillMonth, menu, readDate, readMonth, saveSheet, sheet } from './helpers'
+import { editPhase, flowMonth } from './flow-helpers'
 
 const MARK = `${RUN}-bd`
 
@@ -46,29 +47,27 @@ const itemIn = (it: Item, phases: Phase[], ym: string) => {
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }) })
 
-// ---------- 월급 분배: the month table ----------
-/** Open 월급 분배 inside the app on its 월별 시뮬레이션 tab, at month `ym`. */
+// ---------- 월급 분배 (돈의 흐름 since spec 019 W-9): the month's amounts ----------
+/** Open 돈의 흐름 inside the app at month `ym` (the head's month field; was: 월별 시뮬레이션 and its ‹ › steps). */
 async function simAt(page: Page, ym: string) {
   await menu(page, '돈의 흐름')
-  await page.getByRole('tab', { name: '월별 시뮬레이션' }).click()
-  const title = page.getByRole('heading', { level: 2, name: /이체$/ })
-  await expect(title).toBeVisible()
-  const shown = async () => (await title.innerText()).replace(/^(\d{4})\.(\d{2}).*$/s, '$1-$2')
-  for (let i = 0; i < 40 && (await shown()) !== ym; i++) {
-    await page.getByRole('button', { name: ymDiff(await shown(), ym) > 0 ? '다음 달' : '이전 달' }).click()
-  }
-  await expect(title).toHaveText(`${ym.slice(0, 4)}.${ym.slice(5, 7)} 이체`)
+  const m = flowMonth(page)
+  await expect(m).toBeVisible()
+  if ((await readMonth(m)) !== ym) await fillMonth(m, ym)
+  expect(await readMonth(m)).toBe(ym)
 }
-/** The amount of a target's row in the open month table. */
+/** A target's card on the map (was: its row of the month table). */
+const simNode = (page: Page, name: string) => page.locator('.dcanvas [data-node^="t:"]').filter({ has: page.locator('.nname', { hasText: new RegExp(`^${esc(name)}$`) }) })
+/** The amount of a target's card on the open month's map. */
 async function simValue(page: Page, name: string) {
-  const row = page.locator('tbody tr').filter({ has: page.locator('td .tname b', { hasText: new RegExp(`^${esc(name)}$`) }) })
-  await expect(row).toHaveCount(1)
-  return digits(await row.locator('td.amt').innerText())
+  const n = simNode(page, name)
+  await expect(n).toHaveCount(1)
+  return digits(await n.locator('.namt').innerText())
 }
-/** The same, where a row of 0 is not drawn (distributionAt leaves out targets of 0 but the remainder). */
+/** The same; every target has a card now (a target of 0 too), so a missing card is 0 as a missing row was. */
 async function simValueOr0(page: Page, name: string) {
-  const row = page.locator('tbody tr').filter({ has: page.locator('td .tname b', { hasText: new RegExp(`^${esc(name)}$`) }) })
-  return (await row.count()) === 0 ? 0 : digits(await row.locator('td.amt').innerText())
+  const n = simNode(page, name)
+  return (await n.count()) === 0 ? 0 : digits(await n.locator('.namt').innerText())
 }
 
 // ---------- V-7 생활 ----------
@@ -97,7 +96,7 @@ test('(V-7, S-2) 생활: the three moved items are listed, their sum is the old 
   await simAt(page, ym)
   expect(await simValue(page, target!.name), 'the living target in the month table').toBe(sum)
 
-  await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
+  await page.getByRole('tab', { name: '생활비 구성' }).click()
   const list = page.getByTestId('living-list')
   await expect(list).toBeVisible()
   for (const l of ['식비', '교통', '용돈']) await expect(page.getByLabel(l, { exact: true }), `no ${l} field`).toHaveCount(0)
@@ -252,8 +251,7 @@ test('(V-8, S-3) 저축: the target made from the page; amount and ratio split; 
     expect(await simValue(page, tname)).toBe(999_000)
     expect(await simValue(page, fixed!.name)).toBe(fixedAmt)
     // the phase editor on 월급 분배 shows the same total
-    await page.getByRole('tab', { name: '구간' }).click()
-    await page.getByRole('button', { name: `${phase0!.name} 구간 수정` }).click()
+    await editPhase(page, phase0!.name)
     expect(digits(await sheet(page, '구간 수정').locator(`#ph-amt-${targetId}`).inputValue())).toBe(1_000_000)
     await sheet(page, '구간 수정').getByRole('button', { name: '취소', exact: true }).click()
 
@@ -354,8 +352,8 @@ test('(V-8, S-3, S-5) 투자: the target made from the page; an ISA account by r
 // ---------- V-9 통장 · 잔액 기록 · 예상 · 카드 ----------
 async function accountsTab(page: Page) {
   await menu(page, '돈의 흐름')
-  await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
-  await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
+  await page.getByRole('tab', { name: '통장·카드' }).click()
+  await expect(page.getByRole('heading', { name: '돈의 흐름', level: 1 })).toBeVisible()
 }
 const forecastRows = (page: Page, title: string) => sheet(page, title).getByTestId('account-forecast').locator('tbody tr')
 async function forecast(page: Page, title: string) {
@@ -372,7 +370,7 @@ test('(V-9, S-5, S-11) the account editor: the four old text fields come back ex
   const name = `${MARK}-ac`
   const mine = async () => (await state(request)).accounts.filter((x) => x.name.startsWith(name))
   try {
-    await page.goto('/pay')
+    await page.goto('/flow')
     await accountsTab(page)
     await page.getByRole('button', { name: '+ 통장 추가' }).click()
     const s = sheet(page, '통장 추가')
@@ -451,7 +449,7 @@ test('(V-9, S-5, S-6) a balance record → the 12-month forecast; the unlinked w
   expect(made.status).toBe(201)
   const acc = made.json as Row
   try {
-    await page.goto('/pay')
+    await page.goto('/flow')
     await accountsTab(page)
     // the row opens the detail sheet: no forecast without a balance record
     await page.getByTestId('accounts-table').locator('tbody tr').filter({ hasText: acc.name }).locator('td').first().click()
@@ -508,7 +506,7 @@ test('(V-9, S-13) cards: add, edit (billing day back to the settings day), delet
   const name = `${MARK}-card`
   const mine = async () => (await state(request)).cards.filter((x) => x.name.startsWith(name))
   try {
-    await page.goto('/pay')
+    await page.goto('/flow')
     await accountsTab(page)
     const table = page.getByTestId('cards-table')
     await table.getByRole('button', { name: '+ 카드 추가' }).click()

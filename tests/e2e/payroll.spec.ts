@@ -3,8 +3,10 @@
 // start month, the remainder target deleted → the leftover stays in the pay account (and the split rows
 // stay), a revert from the history brings the target back, the pay simulation and the calculation dialog,
 // the account role as free text with the chips and 들어오는 돈. Everything is put back at the end.
+// spec 019 W-9: 월급 분배 is 돈의 흐름 (/flow); each assertion is the old one at its new place (spec A-? of W-9, payroll.spec).
 import { expect, test, type APIRequestContext } from '@playwright/test'
-import { MARK, choose, deleteInSheet, go, optionTexts, saveSheet, sheet } from './helpers'
+import { MARK, choose, deleteInSheet, optionTexts, readMonth, saveSheet, sheet } from './helpers'
+import { editPhase, editTarget, flow, flowMonth, node, openSplit, payBox, phaseRows, reflow } from './flow-helpers'
 
 type Settings = Record<string, unknown> & { subRound: number; netPay: number }
 type Phase = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note: string }
@@ -22,7 +24,7 @@ test('(V-7) a stored rounding unit of 20,000 is an option and selected; another 
   const before = (await state(request)).settings
   try {
     expect((await api(request, 'PUT', '/api/settings', { ...before, subRound: 20_000 })).status).toBe(200)
-    await go(page, 'pay', '통장·생활비·설정')
+    await flow(page, '분배 설정')
     const round = page.getByRole('form', { name: '분배 설정' }).getByLabel('구독 이체 올림 단위')
     await expect(round).toHaveText('₩20,000')
     expect(await optionTexts(round)).toEqual(['₩10,000', '₩20,000', '₩50,000', '₩100,000', '끄기'])
@@ -34,8 +36,7 @@ test('(V-7) a stored rounding unit of 20,000 is an option and selected; another 
     await page.getByRole('form', { name: '분배 설정' }).getByRole('button', { name: '저장', exact: true }).click()
     await expect(page.getByRole('form', { name: '분배 설정' }).getByRole('status')).toHaveText('저장했어요.')
     expect((await state(request)).settings.subRound).toBe(1)
-    await page.reload()
-    await go(page, 'pay', '통장·생활비·설정')
+    await reflow(page, '분배 설정')
     await expect(round).toHaveText('끄기')
   } finally {
     await api(request, 'PUT', '/api/settings', before)
@@ -47,17 +48,17 @@ test('(V-7) a stored phase label is not shown, phases are numbered by start mont
   const first = st.phases[0]!
   try {
     expect((await api(request, 'PUT', `/api/phases/${first.id}`, { ...first, label: '⑨' })).status).toBe(200)
-    await go(page, 'pay', '구간')
+    await flow(page)
     const ordered = [...st.phases].sort((a, b) => (a.from < b.from ? -1 : 1))
-    const cards = page.locator('.phase-card')
+    const cards = phaseRows(page)
     await expect(cards).toHaveCount(ordered.length)
-    // The screen's order is the list order; every card says its own number, by start month, and never the label.
-    for (const [i, p] of st.phases.entries()) {
-      const n = ordered.findIndex((x) => x.id === p.id) + 1
-      await expect(cards.nth(i)).toContainText(`${n}단계`)
+    // The box lists the phases by their number (start month); every row says its own number and never the label.
+    for (const [i, p] of ordered.entries()) {
+      await expect(cards.nth(i)).toContainText(`${i + 1}단계`)
+      await expect(cards.nth(i)).toContainText(p.name)
     }
-    await expect(page.locator('.phase-card', { hasText: '⑨' })).toHaveCount(0)
-    await page.getByRole('button', { name: `${first.name} 구간 수정` }).click()
+    await expect(cards.filter({ hasText: '⑨' })).toHaveCount(0)
+    await editPhase(page, first.name)
     await expect(sheet(page, '구간 수정').getByLabel('기호')).toHaveCount(0)
     await sheet(page, '구간 수정').getByLabel('메모').fill(`${MARK}-memo`)
     await saveSheet(page, '구간 수정')
@@ -75,32 +76,34 @@ test('(V-10) deleting the remainder target: the leftover shows as "급여 통장
   test.skip(!rem, 'the account has no remainder target to delete')
   let restored = false
   try {
-    await go(page, 'pay', '구간')
-    await page.getByRole('row', { name: new RegExp(rem!.name) }).first().click()
+    await flow(page)
+    await editTarget(page, rem!.name)
     await deleteInSheet(page, '분배 대상 수정')
-    await expect(page.getByRole('row', { name: new RegExp(rem!.name) })).toHaveCount(0)
+    await expect(page.locator('[data-kind="remainder"]')).toHaveCount(0)
     expect((await state(request)).targets.some((x) => x.kind === 'remainder')).toBe(false)
 
-    await page.getByRole('tab', { name: '월별 시뮬레이션' }).click()
-    await expect(page.getByRole('row', { name: /급여 통장에 남음/ })).toBeVisible()
-    await expect(page.getByText('여유 대상이 없어서 나눌 금액이 없어요')).toBeVisible()
+    // the pay card's box says the left over stays in the pay account; the split dialog says there is nothing to split
+    const pb = await payBox(page)
+    await expect(pb).toContainText('남는 돈은 급여 통장에 남아요')
+    await openSplit(page)
+    const dlg = sheet(page, '여유 나누기')
+    await expect(dlg.getByText('여유 대상이 없어서 나눌 금액이 없어요')).toBeVisible()
     // the split rows are kept and can still be opened
     expect((await state(request)).remainderSplit.length).toBe(st.remainderSplit.length)
     if (st.remainderSplit.length) {
-      await page.getByRole('row', { name: new RegExp(st.remainderSplit[0]!.name) }).click()
+      await dlg.getByRole('row', { name: new RegExp(st.remainderSplit[0]!.name) }).click()
       await expect(sheet(page, '여유 분배 수정')).toBeVisible()
       await page.keyboard.press('Escape')
+    } else {
+      await page.keyboard.press('Escape')
     }
-    await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
-    await expect(page.getByText('급여 통장에 남음').first()).toBeVisible()
-    await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '돈의 흐름', level: 1 })).toBeVisible()
 
     const latest = ((await api(request, 'GET', '/api/changes?limit=1')).json as { id: string }[])[0]!
     expect((await api(request, 'POST', `/api/changes/${latest.id}/revert`)).status).toBe(200)
     restored = true
-    await page.reload()
-    await go(page, 'pay', '구간')
-    await expect(page.getByRole('row', { name: new RegExp(rem!.name) }).first()).toBeVisible()
+    await reflow(page)
+    await expect(node(page, rem!.name)).toBeVisible()
     expect((await state(request)).targets.some((x) => x.kind === 'remainder' && x.name === rem!.name)).toBe(true)
   } finally {
     if (!restored && !(await state(request)).targets.some((x) => x.kind === 'remainder')) {
@@ -111,29 +114,34 @@ test('(V-10) deleting the remainder target: the leftover shows as "급여 통장
 })
 
 test('(V-10) the simulation: month steps, the take-home tried on the screen only, and the "how it is worked out" dialog', async ({ page, request }) => {
-  await go(page, 'pay', '월별 시뮬레이션')
-  const title = page.getByRole('heading', { level: 2, name: /이체$/ })
-  const was = await title.textContent()
-  await page.getByRole('button', { name: '다음 달' }).click()
-  await expect(title).not.toHaveText(was!)
-  await page.getByRole('button', { name: '이전 달' }).click()
-  await expect(title).toHaveText(was!)
+  await flow(page)
+  const month = flowMonth(page)
+  const was = await readMonth(month)
+  await month.getByRole('button', { name: '다음 달' }).click()
+  expect(await readMonth(month)).not.toBe(was)
+  await month.getByRole('button', { name: '이전 달' }).click()
+  expect(await readMonth(month)).toBe(was)
 
   const saved = (await state(request)).settings
-  await page.getByRole('button', { name: '실수령 수정' }).click()
+  const pb = await payBox(page)
+  await pb.getByRole('button', { name: '실수령 수정' }).click()
   await sheet(page, '실수령 시뮬레이션').getByLabel('시뮬레이션 실수령').fill(String(Number(saved.netPay) + 100_000))
   await sheet(page, '실수령 시뮬레이션').getByRole('button', { name: '적용' }).click()
-  await expect(page.getByText('임시 값')).toBeVisible()
+  await expect(page.getByTestId('pay-temp')).toBeVisible()
   expect((await state(request)).settings.netPay).toBe(saved.netPay) // nothing was saved
-  await page.getByRole('button', { name: '실수령 수정' }).click()
+  await pb.getByRole('button', { name: '실수령 수정' }).click()
   await sheet(page, '실수령 시뮬레이션').getByRole('button', { name: '설정 값으로 되돌리기' }).click()
   await sheet(page, '실수령 시뮬레이션').getByRole('button', { name: '적용' }).click()
-  await expect(page.getByText('임시 값')).toHaveCount(0)
+  await expect(page.getByTestId('pay-temp')).toHaveCount(0)
 
-  // the total is what comes in (spec 014 S-8), and a computed row opens its dialog
-  // the total row (the living row's detail says 생활비 항목 합계 since spec 013 S-2)
-  await expect(page.getByRole('row', { name: /^합계/ })).toContainText('들어올 돈과 같아요')
-  await page.getByRole('button', { name: /계산 보기$/ }).first().click()
+  // what comes in = what is sent + what is left (spec 014 S-8, spec 019 S-14): the KPIs add up, and the left over opens its dialog
+  const won = (s: string | null) => Number(s!.replace(/[^0-9−-]/g, '').replace('−', '-'))
+  const inn = won(await page.getByTestId('kpi-in').locator('b').first().textContent())
+  const sent = won(await page.getByTestId('kpi-out').locator('b').first().textContent())
+  const spend = -won(await page.getByTestId('kpi-rest').locator('.kparts span').nth(1).textContent())
+  const rest = won(await pb.getByTestId('rest-line').locator('b').textContent())
+  expect(inn).toBe(sent + spend + rest)
+  await pb.getByRole('button', { name: '계산 보기' }).click()
   const dlg = page.getByRole('alertdialog')
   await expect(dlg).toContainText('이 금액은 계산 값이에요')
   await page.keyboard.press('Escape')
@@ -141,7 +149,7 @@ test('(V-10) the simulation: month steps, the take-home tried on the screen only
 })
 
 test('(V-6) an account role is any text, the chips fill it, and 들어오는 돈 is kept', async ({ page, request }) => {
-  await go(page, 'pay', '통장·생활비·설정')
+  await flow(page, '통장·카드')
   try {
     await page.getByRole('button', { name: '+ 통장 추가' }).click()
     const s = sheet(page, '통장 추가')
@@ -153,8 +161,7 @@ test('(V-6) an account role is any text, the chips fill it, and 들어오는 돈
     await s.getByLabel('나가는 돈').fill('카드 대금')
     await s.getByRole('button', { name: '다음', exact: true }).click() // spec 013 S-5: two steps, the four old fields on the first
     await saveSheet(page, '통장 추가')
-    await page.reload()
-    await go(page, 'pay', '통장·생활비·설정')
+    await reflow(page, '통장·카드')
     const row = page.getByRole('row', { name: new RegExp(`${MARK}-acc`) })
     await expect(row).toContainText('내가 정한 역할 ABC')
     await expect(row).toContainText('매달 이체 · 26일')
@@ -173,14 +180,16 @@ test('(A-17) renaming a remainder split keeps its stored ratio (0.3333, the colu
   expect(made.status).toBe(201)
   const id = (made.json as { id: string }).id
   try {
-    await go(page, 'pay', '월별 시뮬레이션')
+    await flow(page)
+    await openSplit(page)
     await page.getByRole('row', { name: new RegExp(`${MARK}-ratio`) }).click()
     await sheet(page, '여유 분배 수정').getByLabel('항목').fill(`${MARK}-renamed`)
     await saveSheet(page, '여유 분배 수정')
     const row = ((await state(request)) as unknown as { remainderSplit: { id: string; name: string; ratio: number }[] }).remainderSplit.find((x) => x.id === id)!
     expect(row.name).toBe(`${MARK}-renamed`)
     expect(row.ratio).toBe(0.3333)
-    // editing the percent still changes it
+    // editing the percent still changes it (the split dialog closed when the item's editor opened)
+    await openSplit(page)
     await page.getByRole('row', { name: new RegExp(`${MARK}-renamed`) }).click()
     await sheet(page, '여유 분배 수정').getByLabel('비율 %').fill('25')
     await saveSheet(page, '여유 분배 수정')

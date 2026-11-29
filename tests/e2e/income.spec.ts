@@ -5,6 +5,7 @@
 // in `finally`; the settings changed here (netPay) are put back.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { MARK as RUN, choose, deleteInSheet, go, menu, saveSheet, sheet } from './helpers'
+import { flow } from './flow-helpers'
 
 const MARK = `${RUN}-inc`
 
@@ -228,7 +229,7 @@ test('(V-6, S-2) the salary\'s expected amount is Payroll\'s 월 실수령: an e
     await expect(salaryReg()).toContainText(`매달 ${day0}일`)
 
     // Payroll shows the same value, and an edit there shows on the income page
-    await go(page, 'pay', '통장·생활비·설정')
+    await flow(page, '분배 설정')
     await expect(page.locator('#st-pay')).toHaveValue(p0.toLocaleString('en-US'))
     await page.locator('#st-pay').fill(String(p0 + 11_000))
     await payForm().getByRole('button', { name: '저장', exact: true }).click()
@@ -246,7 +247,7 @@ test('(V-6, S-2) the salary\'s expected amount is Payroll\'s 월 실수령: an e
     await saveSheet(page, '월급')
     expect((await state(request)).settings).toMatchObject({ netPay: p0 + 22_000, payDay: day0 })
     await menu(page, '돈의 흐름')
-    await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
+    await page.getByRole('tab', { name: '분배 설정' }).click()
     await expect(page.locator('#st-pay')).toHaveValue((p0 + 22_000).toLocaleString('en-US'))
 
     // the old value, saved from the income page, is read back the same on both
@@ -257,7 +258,7 @@ test('(V-6, S-2) the salary\'s expected amount is Payroll\'s 월 실수령: an e
     expect((await state(request)).settings).toMatchObject({ netPay: p0, payDay: day0 })
     await expect(salaryReg()).toContainText(won(p0))
     await expect(page.getByTestId('inc-row-salary')).toContainText(won(p0))
-    await go(page, 'pay', '통장·생활비·설정')
+    await flow(page, '분배 설정')
     await expect(page.locator('#st-pay')).toHaveValue(p0.toLocaleString('en-US'))
   } finally {
     const now = (await state(request)).settings

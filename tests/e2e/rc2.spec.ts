@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, request as pwRequest, test, type APIRequestContext, type Download, type Page } from '@playwright/test'
 import { MARK as RUN, choose, fillDate, menu, saveSheet, sheet, fillMonth, readMonth } from './helpers'
+import { box, flowMonth } from './flow-helpers'
 
 const MARK = `${RUN}-r2`
 
@@ -51,29 +52,31 @@ const itemIn = (it: Item, phases: Phase[], ym: string) => {
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }) })
 
-// ---------- 월급 분배: the month table ----------
+// ---------- 월급 분배 (돈의 흐름 since spec 019 W-9): the month's amounts ----------
+/** Open 돈의 흐름 inside the app at month `ym` (the head's month field; was: 월별 시뮬레이션 and its ‹ › steps). */
 async function simAt(page: Page, ym: string) {
   await menu(page, '돈의 흐름')
-  await page.getByRole('tab', { name: '월별 시뮬레이션' }).click()
-  const title = page.getByRole('heading', { level: 2, name: /이체$/ })
-  await expect(title).toBeVisible()
-  const shown = async () => (await title.innerText()).replace(/^(\d{4})\.(\d{2}).*$/s, '$1-$2')
-  for (let i = 0; i < 40 && (await shown()) !== ym; i++) {
-    await page.getByRole('button', { name: ymDiff(await shown(), ym) > 0 ? '다음 달' : '이전 달' }).click()
-  }
-  await expect(title).toHaveText(`${ym.slice(0, 4)}.${ym.slice(5, 7)} 이체`)
+  const m = flowMonth(page)
+  await expect(m).toBeVisible()
+  if ((await readMonth(m)) !== ym) await fillMonth(m, ym)
+  expect(await readMonth(m)).toBe(ym)
 }
-const simRow = (page: Page, name: string) => page.locator('tbody tr').filter({ has: page.locator('td .tname b', { hasText: new RegExp(`^${esc(name)}$`) }) })
-/** A row's amount; an adjusted row also shows the value it replaces, struck through, which is not counted here. */
+/** A target's card on the map (was: its row of the month table). */
+const simNode = (page: Page, name: string) => page.locator('.dcanvas [data-node^="t:"]').filter({ has: page.locator('.nname', { hasText: new RegExp(`^${esc(name)}$`) }) })
+/** A target's detail in the box (was: its row; the struck value, the 조정됨 pill, the reason and 조정 are there now). */
+async function simRow(page: Page, name: string) {
+  await simNode(page, name).click()
+  await expect(box(page).getByRole('heading', { name, exact: true })).toBeVisible()
+  return box(page)
+}
+/** A card's amount (the card shows the amount that counts; the value it replaces is in the box). */
 async function simValue(page: Page, name: string) {
-  const row = simRow(page, name)
-  await expect(row).toHaveCount(1)
-  const cell = row.locator('td.amt')
-  const orig = (await cell.locator('s.orig').count()) ? await cell.locator('s.orig').innerText() : ''
-  return digits((await cell.innerText()).replace(orig, ''))
+  const n = simNode(page, name)
+  await expect(n).toHaveCount(1)
+  return digits(await n.locator('.namt').innerText())
 }
 async function simValueOr0(page: Page, name: string) {
-  return (await simRow(page, name).count()) === 0 ? 0 : simValue(page, name)
+  return (await simNode(page, name).count()) === 0 ? 0 : simValue(page, name)
 }
 
 /** The saving total target of the test account: made for the test (one per user) when there is none. */
@@ -112,7 +115,7 @@ test('(V-14, S-14) 월급 분배 조정: this month only changes that month\'s f
     const r0 = await simValue(page, rem.name)
     expect(f0, 'the phase amount').toBe(phase!.amounts[fixed.id])
 
-    await page.getByRole('button', { name: `${fixed.name} 조정` }).click()
+    await (await simRow(page, fixed.name)).getByRole('button', { name: `${fixed.name} 조정` }).click()
     const title = `금액 조정 · ${fixed.name}`
     const s = sheet(page, title)
     expect(digits(await s.locator('#ad-amount').inputValue()), 'the dialog starts on the computed value').toBe(f0)
@@ -131,8 +134,8 @@ test('(V-14, S-14) 월급 분배 조정: this month only changes that month\'s f
     expect(a, 'one month adjustment').toMatchObject({ ym, targetId: fixed.id, amount: f0 + 50_000, reason })
     expect(await mine()).toHaveLength(1)
     expect((await state(request)).phases.find((p) => p.id === phase!.id)?.amounts[fixed.id], 'the phase amount is unchanged').toBe(phase!.amounts[fixed.id])
-    const row = simRow(page, fixed.name)
-    await expect(row.locator('s.orig')).toHaveText(won(f0))
+    const row = await simRow(page, fixed.name)
+    await expect(row.locator('s.was')).toHaveText(won(f0))
     await expect(row).toContainText('조정됨 · 이번 달만')
     await expect(row).toContainText(reason)
     expect(await simValue(page, fixed.name)).toBe(f0 + 50_000)
@@ -140,18 +143,18 @@ test('(V-14, S-14) 월급 분배 조정: this month only changes that month\'s f
     await simAt(page, next)
     expect(await simValue(page, fixed.name), 'next month: the phase amount').toBe(fN)
     expect(await simValue(page, rem.name), 'next month: the remainder as before').toBe(rN)
-    await expect(simRow(page, fixed.name)).not.toContainText('조정됨')
+    await expect(await simRow(page, fixed.name)).not.toContainText('조정됨')
 
     // 조정 되돌리기: the month's adjustment is deleted
     await simAt(page, ym)
-    await page.getByRole('button', { name: `${fixed.name} 조정` }).click()
+    await (await simRow(page, fixed.name)).getByRole('button', { name: `${fixed.name} 조정` }).click()
     await expect(s).toContainText(`${ymLabel(ym)}은 ${(f0 + 50_000).toLocaleString('en-US')}원로 조정되어 있어요`)
     await s.getByRole('button', { name: '조정 되돌리기' }).click()
     await expect(s).toBeHidden()
     await expect.poll(async () => (await mine()).length).toBe(0)
     expect(await simValue(page, fixed.name)).toBe(f0)
     expect(await simValue(page, rem.name)).toBe(r0)
-    await expect(simRow(page, fixed.name)).not.toContainText('조정됨')
+    await expect(await simRow(page, fixed.name)).not.toContainText('조정됨')
   } finally {
     for (const x of await mine()) await api(request, 'DELETE', `/api/month-adjusts/${x.id}`)
     expect(await mine()).toHaveLength(0)
@@ -190,7 +193,7 @@ test('(V-14, S-14) 저축 총액 수정: 구간 끝까지 in the ratio split sti
     // the simulation's 조정 on the ratio-split total starts on the month's total, not the items' sum (review rc2-1 F-1)
     await simAt(page, ym)
     expect(await simValue(page, tg.name)).toBe(300_000)
-    await page.getByRole('button', { name: `${tg.name} 조정` }).click()
+    await (await simRow(page, tg.name)).getByRole('button', { name: `${tg.name} 조정` }).click()
     const adj = sheet(page, `금액 조정 · ${tg.name}`)
     expect(digits(await adj.locator('#ad-amount').inputValue()), 'the dialog starts on the month\'s total').toBe(600_000)
     await adj.getByRole('button', { name: '취소', exact: true }).click()
@@ -214,7 +217,7 @@ test('(V-14, S-14) 저축 총액 수정: 구간 끝까지 in the ratio split sti
     await expect(page.getByText('이번 달만 ₩250,000로 조정했어요 · 항목에 금액 비례로 나눠요')).toBeVisible()
     await simAt(page, ym)
     expect(await simValue(page, tg.name), 'this month: the adjusted total').toBe(250_000)
-    await expect(simRow(page, tg.name)).toContainText('조정됨 · 이번 달만')
+    await expect(await simRow(page, tg.name)).toContainText('조정됨 · 이번 달만')
     await simAt(page, next)
     expect(await simValueOr0(page, tg.name), 'next month: the items\' sum').toBe(100_000)
   } finally {
@@ -368,9 +371,10 @@ test('(V-16, S-16) 현황: 결제 추가 opens the spending add editor; the rema
   await expect(sheet(page, '지출 추가')).toBeHidden()
   await menu(page, '현황')
   await page.getByRole('link', { name: `${rem.name}에서 관리 →` }).click()
-  await expect(page).toHaveURL(/\/pay\?tab=sim$/)
-  await expect(page.getByRole('tab', { name: '월별 시뮬레이션' })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByRole('heading', { level: 2, name: /이체$/ })).toBeVisible()
+  // /pay?tab=sim comes to 돈의 흐름 (spec 019 S-12): the month is on the map, no tab is chosen for it
+  await expect(page).toHaveURL(/\/flow$/)
+  await expect(page.getByRole('heading', { level: 1, name: '돈의 흐름' })).toBeVisible()
+  await expect(flowMonth(page)).toBeVisible()
 })
 
 test('(V-16, S-17) CSV: the overview month, the 지출 일반 tab and the subscription list download with the BOM, the header row and a known row', async ({ page, request }) => {
