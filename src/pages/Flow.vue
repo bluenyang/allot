@@ -751,12 +751,14 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
 .ribbons path.hi{opacity:.92}
 .ribbons path.dim{opacity:.1}
 .ribbons path.hair{opacity:.35}
-.node{position:absolute;display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-hero,none);overflow:hidden}
-.node:hover{border-color:var(--border-strong)}
+.node{position:absolute;display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+/* kit NextFlow `.node`: no shadow; the salary card has the green-tinted line, a card bill ('{통장} 대금') the orange-tinted ground and line */
+.node.k-pay{flex-direction:column;gap:2px;border-color:var(--node-pay-line)}
+.node.k-pay .ntile{display:none}
+.node.k-payout{border-color:var(--node-bill-line);background:var(--node-bill-bg)}
+.node:hover{border-color:var(--primary)}
 .node.on{border:2px solid var(--primary-text);padding:11px;background:var(--primary-tint,var(--surface))}
 .node.dashed{border-style:dashed;border-color:var(--warn);background:var(--warn-soft)}
-.node.k-pay{flex-direction:column;gap:2px}
-.node.k-pay .ntile{display:none}
 .ntile{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center}
 .ntile.sm{width:28px;height:28px}
 .nbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}

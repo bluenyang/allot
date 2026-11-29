@@ -27,6 +27,8 @@
   --bal:#7A8681; --bal-text:#47534D; --bal-soft:#EEF0EF; --none:#A3ACA7;
   /* the third phase's chip (kit NextFlow BANDC: 1 grey = --fill/--text-2, 2 green = --primary-soft/--primary-text, 3 slate) */
   --phase3-soft:#E4E8EF; --phase3-text:#33415C;
+  /* 돈의 흐름's map cards (kit dark/table.md 'salary node border', 'pay node border', 'pay node bg') */
+  --node-pay-line:#A9C9BF; --node-bill-line:#F1D5C7; --node-bill-bg:#FFFAF7;
   --panel:#FBFCFB; --off:#8A948F; --ib-hover:#E9ECEA; --ib-active:#DDE2DF; --tip-bg:#16201B; --tip-ink:#FFFFFF;
   --shadow-tip:0 4px 14px rgba(16,24,20,.22); --shadow-menu:0 12px 32px rgba(16,24,20,.16); --shadow-toast:0 12px 32px rgba(16,24,20,.25); --shadow-hero:0 1px 2px rgba(16,24,20,.05),0 4px 14px rgba(16,24,20,.05);
   --f-ui:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -55,6 +57,7 @@
   --invest:#BA8C10; --invest-text:#E3BC55; --invest-soft:#29230F;
   --bal:#959AA1; --bal-text:#A0A3A8; --bal-soft:#232528; --none:#5A5E64;
   --phase3-soft:#1F2633; --phase3-text:#A9B7D6;
+  --node-pay-line:#2F5C50; --node-bill-line:#5A3A2C; --node-bill-bg:#251E19;
   --panel:#141517; --off:#8E939A; --ib-hover:#2B2D31; --ib-active:#34363B; --tip-bg:#34363B; --tip-ink:#ECEDEE;
   --shadow-tip:0 4px 14px rgba(0,0,0,.48); --shadow-menu:0 12px 32px rgba(0,0,0,.35); --shadow-toast:0 12px 32px rgba(0,0,0,.55); --shadow-hero:0 1px 2px rgba(0,0,0,.11),0 4px 14px rgba(0,0,0,.11);
   --av-ink:#0F1011;
@@ -82,6 +85,7 @@
   --invest:#BA8C10; --invest-text:#E3BC55; --invest-soft:#29230F;
   --bal:#959AA1; --bal-text:#A0A3A8; --bal-soft:#232528; --none:#5A5E64;
   --phase3-soft:#1F2633; --phase3-text:#A9B7D6;
+  --node-pay-line:#2F5C50; --node-bill-line:#5A3A2C; --node-bill-bg:#251E19;
   --panel:#141517; --off:#8E939A; --ib-hover:#2B2D31; --ib-active:#34363B; --tip-bg:#34363B; --tip-ink:#ECEDEE;
   --shadow-tip:0 4px 14px rgba(0,0,0,.48); --shadow-menu:0 12px 32px rgba(0,0,0,.35); --shadow-toast:0 12px 32px rgba(0,0,0,.55); --shadow-hero:0 1px 2px rgba(0,0,0,.11),0 4px 14px rgba(0,0,0,.11);
   --av-ink:#0F1011;

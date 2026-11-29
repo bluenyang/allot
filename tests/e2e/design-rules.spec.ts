@@ -476,4 +476,23 @@ test.describe('V-8 canvas parity', () => {
       expect(await cssOf(rest, 'color')).toBe(await tok(page, bad ? 'warn-text' : 'rest-text'))
     })
   }
+
+  for (const theme of themes) {
+    test(`(c5) the map's cards: no shadow, the salary card's green line, a card bill's orange ground and line (${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto('/flow')
+      await page.locator('.dcanvas [data-node="pay"]').waitFor()
+      await setTheme(page, theme)
+      const pay = page.locator('.dcanvas [data-node="pay"]')
+      expect(await cssOf(pay, 'border-top-color')).toBe(await tok(page, 'node-pay-line'))
+      for (const n of await page.locator('.dcanvas .node').all()) expect(await cssOf(n, 'box-shadow')).toBe('none')
+      const other = page.locator('.dcanvas .node.k-target:not(.dashed):not(.on)').first()
+      expect(await cssOf(other, 'border-top-color')).toBe(await tok(page, 'border-strong'))
+      const bill = page.locator('.dcanvas .node.k-payout:not(.on)')
+      if (await bill.count()) {
+        expect(await cssOf(bill.first(), 'background-color')).toBe(await tok(page, 'node-bill-bg'))
+        expect(await cssOf(bill.first(), 'border-top-color')).toBe(await tok(page, 'node-bill-line'))
+      }
+    })
+  }
 })
