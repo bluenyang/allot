@@ -27,5 +27,9 @@ defineEmits<{ click: [e: MouseEvent] }>()
 .ib.danger:hover{background:var(--warn-soft);color:var(--warn-text)}
 .ib.on{background:var(--primary);color:var(--primary-ink)}
 .ib.on:hover{background:var(--primary-hover);color:var(--primary-ink)}
-:global(.dlg) .ib{width:40px;height:40px}
+</style>
+
+<style>
+/* in a big dialog the icon button is 40px (kit `.dlg .ib`); unscoped: a scoped `:global(.dlg) .ib` compiles to `.dlg` alone */
+.dlg .ib:not(.sm){width:40px;height:40px}
 </style>
