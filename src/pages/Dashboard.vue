@@ -533,10 +533,12 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .hmain{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .hbox{flex:0 1 360px;position:sticky;top:16px}
 .hcard{display:flex;flex-direction:column;gap:12px;padding:16px;box-shadow:var(--shadow-hero)}
-.hph{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0}
+.hph{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}
 .hph h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 .hph .sp{flex:1}
 .ph-a{display:flex;gap:8px}
+/* kit NextHome `.hrow`: gap 10 and the small buttons (`.btn.sm` of the kit: 32px, 13px) so the head stays one row at 1440 */
+.ph-a .btn{height:32px;padding:0 10px;font-size:13px}
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
 .phase{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:112px;padding:0 10px;border-radius:15px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:700;white-space:nowrap}
 .hsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;font-size:12px}
