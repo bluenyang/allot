@@ -1613,6 +1613,144 @@ export function spendState(sp: Spending, today: string, s: Settings, off: Readon
   return 'planned'
 }
 
+// ---------- the money flow of a month (spec 019 S-11, S-14) ----------
+
+/** The meaning a place of the money flow is drawn in (the kit's meaning colours, `src/components/ui/tone.ts`). */
+export type FlowTone = 'living' | 'spend' | 'saving' | 'invest' | 'rest' | 'out' | 'in'
+
+/**
+ * A place of the money flow (spec 019 S-11), in one of three columns: 0 = the account the salary comes into (`pay`), 1 = a
+ * target of the distribution (`target`; the remainder target too), 2 = where the money goes next from an account of
+ * column 1 or from the pay account: the month's bills of a paying account (`payout`, the distribution's `payouts`) and a
+ * regular transfer (`transfer`). Names are the screen's: a node carries ids, a target node its target's name.
+ */
+export interface FlowNode {
+  id: string
+  col: 0 | 1 | 2
+  kind: 'pay' | 'target' | 'payout' | 'transfer'
+  amount: number
+  tone: FlowTone
+  /** target: its id, name, kind and linked account (when that account exists) */
+  targetId?: string
+  name?: string
+  targetKind?: AllocationKind
+  accountId?: string | null
+  /** target: no account where one is wanted (`unlinkedTargets`'s rule): the screen draws it dashed with '통장 고르기' */
+  unlinked?: boolean
+  /** subscriptions target: the month's spendings paid from the subscription account, added to its transfer (S-14) */
+  addedSpend?: number
+  /** the day of the month it moves on: the transfer day, a regular transfer's day */
+  date?: string
+  /** transfer: the regular transfer */
+  transferId?: string
+}
+
+/** A ribbon of the money flow: `amount` moves from one node to another (never negative). */
+export interface FlowLink { from: string; to: string; amount: number; tone: FlowTone }
+
+export interface Flow {
+  ym: string
+  nodes: FlowNode[]
+  links: FlowLink[]
+  /**
+   * The month's totals (S-11 KPIs, S-14): `in` = what comes in (the pay), `sent` = what the targets other than the
+   * remainder get, `left` = in − sent (보내고 남음), `spend` = the month's spendings off the left over (이 달 지출),
+   * `rest` = left − spend = the distribution's remainder (여유).
+   */
+  totals: { in: number; sent: number; left: number; spend: number; rest: number }
+  /** the ratio bar's parts (S-11): living, spending (the spend-toned targets and the month's spendings), saving, investment, left over (≥ 0) */
+  parts: { living: number; spend: number; saving: number; invest: number; rest: number }
+  /** the month's regular transfers by date (`transfersIn`) */
+  transfers: TransferOnDate[]
+  /** the account the salary comes into (settings.payAccountId when that account exists), else null: the unnamed pay account */
+  payAccountId: string | null
+  transferDate: string
+  payDate: string
+  dist: Distribution
+  income: ReturnType<typeof incomeAt>
+  spend: SpendingMonth
+}
+
+/** The tone of a target (S-1 "one colour per meaning"): its kind; a fixed target the group of its account, else saving. */
+export function targetTone(t: Pick<AllocationTarget, 'kind' | 'accountId'>, accounts: readonly Pick<Account, 'id' | 'group'>[]): FlowTone {
+  if (t.kind === 'living') return 'living'
+  if (t.kind === 'subscriptions') return 'spend'
+  if (t.kind === 'saving' || t.kind === 'invest') return t.kind
+  if (t.kind === 'remainder') return 'rest'
+  const g = t.accountId ? accounts.find((a) => a.id === t.accountId)?.group : null
+  return g === 'invest' ? 'invest' : 'saving'
+}
+
+/**
+ * The money flow of month `ym` (spec 019 S-11, S-14, V-3): made only from `monthMoney` (the distribution, the month's
+ * spendings and incomes) and the month's regular transfers — the screen works nothing out itself. Column 0 is the pay
+ * account with what comes in; column 1 every target in the user's order (a target with nothing this month too, so each
+ * stays reachable; the remainder target last of them, with the remainder — negative when short, then its ribbon is
+ * empty); column 2 the bills of each paying account (`payouts`) and each regular transfer of the month that leaves an
+ * account of column 0 or 1, each after the node it leaves. `pay` is a take-home tried on the screen (never saved).
+ * Totals: in = sent + spend + rest, and rest is the distribution's remainder.
+ */
+export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string, opt: { pay?: number; ctx?: MonthCtx } = {}): Flow {
+  const ctx = opt.ctx ?? ctxOf(state)
+  const { dist, income, spend } = monthMoney(state, ym, { ctx, ...(opt.pay === undefined ? {} : { pay: opt.pay }) })
+  const accounts = state.accounts ?? []
+  const has = (id: string | null | undefined) => !!id && accounts.some((a) => a.id === id)
+  const payAccountId = has(state.settings.payAccountId) ? state.settings.payAccountId! : null
+  const pay = opt.pay ?? income.total
+  const transferDate = dayIn(ym, state.settings.transferDay, 'transfer', ctx).date
+  const payDate = dayIn(ym, state.settings.payDay, 'pay', ctx).date
+  const amountOf = (id: string) => dist.rows.find((r) => r.key === id)?.amount ?? 0
+  const nodes: FlowNode[] = [{ id: 'pay', col: 0, kind: 'pay', amount: pay, tone: 'in', accountId: payAccountId, date: payDate }]
+  const links: FlowLink[] = []
+  const ordered = [...state.targets.filter((t) => t.kind !== 'remainder'), ...state.targets.filter((t) => t.kind === 'remainder')]
+  for (const t of ordered) {
+    const amount = t.kind === 'remainder' ? dist.remainder : amountOf(t.id)
+    const tone = targetTone(t, accounts)
+    const wantsAccount = t.kind !== 'remainder' && t.kind !== 'saving' && t.kind !== 'invest'
+    nodes.push({
+      id: `t:${t.id}`, col: 1, kind: 'target', amount, tone, targetId: t.id, name: t.name, targetKind: t.kind,
+      accountId: has(t.accountId) ? t.accountId! : null, unlinked: wantsAccount && !has(t.accountId), date: transferDate,
+      ...(t.kind === 'subscriptions' && spend.subs ? { addedSpend: spend.subs } : {}),
+    })
+    links.push({ from: 'pay', to: `t:${t.id}`, amount: Math.max(0, amount), tone })
+  }
+  // column 2, after the node each leaves: the account of a target that sends to it (not the Savings / Investment
+  // totals, whose money goes to their items), else the pay account
+  const sourceOf = (accountId: string) => {
+    const n = nodes.find((x) => x.kind === 'target' && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest')
+    return n ? n.id : accountId === payAccountId ? 'pay' : null
+  }
+  const transfers = transfersIn(state.transfers ?? [], accounts, ym, ctx)
+  const next: { node: FlowNode; from: string }[] = []
+  for (const p of dist.payouts) {
+    const from = sourceOf(p.accountId) ?? 'pay'
+    next.push({ from, node: { id: `po:${p.accountId}`, col: 2, kind: 'payout', amount: p.total, tone: 'spend', accountId: p.accountId, date: transferDate } })
+  }
+  for (const { transfer: x, at } of transfers) {
+    const from = sourceOf(x.fromAccountId)
+    if (!from) continue
+    const to = accounts.find((a) => a.id === x.toAccountId)
+    const tone: FlowTone = to?.group === 'invest' ? 'invest' : to?.group === 'saving' ? 'saving' : 'out'
+    next.push({ from, node: { id: `tr:${x.id}`, col: 2, kind: 'transfer', amount: x.amount, tone, accountId: x.toAccountId, transferId: x.id, date: at.date } })
+  }
+  const place = (id: string) => nodes.findIndex((n) => n.id === id)
+  next.sort((a, b) => place(a.from) - place(b.from))
+  for (const { from, node } of next) {
+    nodes.push(node)
+    links.push({ from, to: node.id, amount: Math.max(0, node.amount), tone: node.tone })
+  }
+  const sent = dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0)
+  const parts = { living: 0, spend: spend.remainder, saving: 0, invest: 0, rest: Math.max(0, dist.remainder) }
+  for (const n of nodes) {
+    if (n.kind !== 'target' || n.targetKind === 'remainder' || n.amount <= 0) continue
+    if (n.tone === 'living' || n.tone === 'spend' || n.tone === 'saving' || n.tone === 'invest') parts[n.tone] += n.amount
+  }
+  return {
+    ym, nodes, links, transfers, payAccountId, transferDate, payDate, dist, income, spend, parts,
+    totals: { in: pay, sent, left: pay - sent, spend: spend.remainder, rest: dist.remainder },
+  }
+}
+
 /** The remainder split by ratio: every item but the last is rounded to 10,000; the last takes what is left. */
 export function splitRemainder(remainder: number, split: RemainderSplit[]): (RemainderSplit & { amount: number })[] {
   const total = Math.max(remainder, 0)
