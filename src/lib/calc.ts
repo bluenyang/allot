@@ -514,6 +514,8 @@ export interface Distribution {
  * and stop months are compared as names (spec 018 S-4); `ctx` only places the plan changes of the subscription transfer.
  * `paid` is what the month's spendings send through each paying account (`spendingIn().byAccount`): with the
  * subscriptions target's account it makes `payouts`.
+ * `outgo` is what a fixed target in the '나가는 만큼' mode gets that month, by target id (spec 019 S-15, `outgoAmount`;
+ * `monthMoney` works it out): it takes the place of the phase's amount; a month adjustment still wins over it.
  */
 export function distributionAt(
   ym: string,
@@ -530,6 +532,7 @@ export function distributionAt(
   adjusts: MonthAdjust[] = [],
   ctx: MonthCtx = CALENDAR,
   paid: readonly PaidThrough[] = [],
+  outgo: Readonly<Record<string, number>> = {},
 ): Distribution {
   const phase = phaseAt(phases, ym)
   // one month's amount of a target, in place of its phase amount (spec 013 S-14)
@@ -543,7 +546,7 @@ export function distributionAt(
   const amountOf = (t: AllocationTarget) =>
     t.kind === 'living' ? livingSum
     : t.kind === 'subscriptions' ? subsTransfer
-    : t.kind === 'fixed' ? (stopped(t) ? 0 : (adjustOf(t)?.amount ?? phase?.amounts[t.id] ?? 0))
+    : t.kind === 'fixed' ? (stopped(t) ? 0 : (adjustOf(t)?.amount ?? (t.amountMode === 'outgo' ? outgo[t.id] ?? 0 : phase?.amounts[t.id] ?? 0)))
     : t.kind === 'saving' || t.kind === 'invest' ? groupValue(groupAt(t.kind, accounts, phases, targets, s, ym, adjusts), adjustOf(t))
     : 0
   const remainderTarget = targets.find((t) => t.kind === 'remainder') ?? null
@@ -1036,6 +1039,30 @@ function subCharges(acc: Account, st: AccountState, ym: string, off: ReadonlySet
     }
   }
   return moves
+}
+
+/**
+ * What a fixed target in the '나가는 만큼' mode gets in month `ym` (spec 019 S-15): what leaves its account that month and
+ * no other part of the distribution brings there —
+ * - the account's regular transfers out that month (`transfersIn`: from its from month, before its stop month, nothing
+ *   while either account is stopped), each its amount;
+ * - the subscription charges that leave the account that month (`subCharges`: paid from it, or with a card it pays), but
+ *   only while the user has no subscriptions target: that target's transfer is worked out from every subscription, so
+ *   with one the money for them is in the distribution already.
+ * Card bills and refills are not counted: the money for them comes in with the payouts (spec 018 S-6). An account that is
+ * not there (none linked, or gone) has nothing going out: 0. `ym` is a month of the basis `ctx`.
+ */
+export function outgoAmount(accountId: string | null | undefined, state: MonthState, ym: string, ctx: MonthCtx = ctxOf(state)): number {
+  const accounts = state.accounts ?? []
+  const acc = accountId ? accounts.find((a) => a.id === accountId) : undefined
+  if (!acc) return 0
+  let sum = 0
+  for (const { transfer: x } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) if (x.fromAccountId === acc.id) sum += x.amount
+  if (!state.targets.some((t) => t.kind === 'subscriptions')) {
+    const st = { ...state, accounts, cards: state.cards ?? [], balances: [] } as AccountState
+    for (const m of subCharges(acc, st, ym, state.off ?? new Set<string>(), ctx)) sum -= m.amount
+  }
+  return Math.round(sum)
 }
 
 /** The last balance record of an account (latest date; on the same date, the later one). */
@@ -1601,9 +1628,11 @@ export function monthMoney(state: MonthState, ym: string, opt: { pay?: number; p
   const s = priced(state.settings, state.currencies)
   const transfer = transferAt(state.subscriptions, state.planChanges, s, ym, spend.subs, ctx)
   const income = incomeAt(state, ym, ctx)
+  const outgo: Record<string, number> = {}
+  for (const t of state.targets) if (t.kind === 'fixed' && t.amountMode === 'outgo') outgo[t.id] = outgoAmount(t.accountId, state, ym, ctx)
   const dist = distributionAt(
     ym, opt.pay ?? income.total, opt.phases ?? state.phases, state.targets, state.livingItems ?? state.living,
-    state.subscriptions, state.planChanges, s, spend.remainder, spend.subs, state.accounts ?? [], state.monthAdjusts ?? [], ctx, spend.byAccount,
+    state.subscriptions, state.planChanges, s, spend.remainder, spend.subs, state.accounts ?? [], state.monthAdjusts ?? [], ctx, spend.byAccount, outgo,
   )
   return { transfer, dist, spend, income }
 }
@@ -1652,6 +1681,16 @@ export interface FlowNode {
   date?: string
   /** transfer: the regular transfer */
   transferId?: string
+  /**
+   * target: money kept in the account the salary comes into (spec 019 S-18) — a fixed target linked to that account or
+   * to none. The map draws it inside the pay card, not as a ribbon to an account.
+   */
+  kept?: true
+  /**
+   * target: nothing this month (spec 019 S-17) — its amount is 0 (no amount in the phase, a stopped account, …) and no
+   * card of column 2 leaves it. The map, the box and 현황 leave it out; the box lists it under '이번 달에 없음'.
+   */
+  absent?: true
 }
 
 /** A ribbon of the money flow: `amount` moves from one node to another (never negative). */
@@ -1716,17 +1755,19 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const amount = t.kind === 'remainder' ? dist.remainder : amountOf(t.id)
     const tone = targetTone(t, accounts)
     const wantsAccount = t.kind !== 'remainder' && t.kind !== 'saving' && t.kind !== 'invest'
+    const kept = t.kind === 'fixed' && (!has(t.accountId) || t.accountId === payAccountId)
     nodes.push({
       id: `t:${t.id}`, col: 1, kind: 'target', amount, tone, targetId: t.id, name: t.name, targetKind: t.kind,
       accountId: has(t.accountId) ? t.accountId! : null, unlinked: wantsAccount && !has(t.accountId), date: transferDate,
       ...(t.kind === 'subscriptions' && spend.subs ? { addedSpend: spend.subs } : {}),
+      ...(kept ? { kept: true as const } : {}),
     })
     links.push({ from: 'pay', to: `t:${t.id}`, amount: Math.max(0, amount), tone })
   }
   // column 2, after the node each leaves: the account of a target that sends to it (not the Savings / Investment
   // totals, whose money goes to their items), else the pay account
   const sourceOf = (accountId: string) => {
-    const n = nodes.find((x) => x.kind === 'target' && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest')
+    const n = nodes.find((x) => x.kind === 'target' && !x.kept && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest')
     return n ? n.id : accountId === payAccountId ? 'pay' : null
   }
   const transfers = transfersIn(state.transfers ?? [], accounts, ym, ctx)
@@ -1748,6 +1789,7 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     nodes.push(node)
     links.push({ from, to: node.id, amount: Math.max(0, node.amount), tone: node.tone })
   }
+  for (const n of nodes) if (n.kind === 'target' && n.targetKind !== 'remainder' && n.amount === 0 && !links.some((l) => l.from === n.id)) n.absent = true
   const sent = dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0)
   const parts = { living: 0, spend: spend.remainder, saving: 0, invest: 0, rest: Math.max(0, dist.remainder) }
   for (const n of nodes) {
@@ -1757,6 +1799,22 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   return {
     ym, nodes, links, transfers, payAccountId, transferDate, payDate, dist, income, spend, parts,
     totals: { in: pay, sent, left: pay - sent, spend: spend.remainder, rest: dist.remainder },
+  }
+}
+
+/**
+ * What the map of 돈의 흐름 draws of a month's flow (spec 019 S-17, S-18): every node but the targets that are absent
+ * (nothing this month) or kept (money that stays in the pay account), and the ribbons between the nodes drawn. `kept` are
+ * the kept targets with money this month (drawn inside the pay card), `absent` the targets with nothing ('이번 달에 없음').
+ */
+export function drawnOf(f: Pick<Flow, 'nodes' | 'links'>): { nodes: FlowNode[]; links: FlowLink[]; kept: FlowNode[]; absent: FlowNode[] } {
+  const nodes = f.nodes.filter((n) => !n.absent && !n.kept)
+  const ids = new Set(nodes.map((n) => n.id))
+  return {
+    nodes,
+    links: f.links.filter((l) => ids.has(l.from) && ids.has(l.to)),
+    kept: f.nodes.filter((n) => n.kept && !n.absent),
+    absent: f.nodes.filter((n) => n.absent),
   }
 }
 
