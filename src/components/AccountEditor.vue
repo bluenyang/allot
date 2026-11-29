@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 통장 추가·수정 (spec 013 S-5, S-7, S-11): two steps on EditSheet + useEditor. Step 1 기본 정보 (name, bank,
+// 통장 추가·수정 (spec 013 S-5, S-7, S-11): two steps on EditSheet + useEditor. Step 1 기본 정보 (name, icon (spec 019 S-19), bank,
 // last 4 digits, role, money in / out as free text), step 2 돈 (buffer, goal, yearly limit, note). The old
 // fields (name, role, inflow, outflow) are taken and stored as before; the role chips only fill the free
 // text, and any text already stored stays as it is. The whole stored row goes back, so the fields this
@@ -12,6 +12,8 @@ import EditSheet from './EditSheet.vue'
 import MoneyInput from './MoneyInput.vue'
 import Pill from './Pill.vue'
 import Tip from './Tip.vue'
+import IconPicker from './ui/IconPicker.vue'
+import { accountDefault } from '../lib/icon-pick'
 import { useEditor } from '../lib/useEditor'
 import { store } from '../lib/store'
 import { targetsOf, transfersOf } from '../lib/accounts'
@@ -21,7 +23,7 @@ import type { Account } from '../data/types'
 const props = defineProps<{ initial: Account | null }>()
 const emit = defineEmits<{ close: [] }>()
 
-const blank = (): Account => ({ id: '', name: '', role: '', inflow: '', outflow: '', bank: '', last4: '', buffer: 0, goal: null, annualLimit: null, note: '' })
+const blank = (): Account => ({ id: '', name: '', role: '', inflow: '', outflow: '', bank: '', last4: '', buffer: 0, goal: null, annualLimit: null, note: '', icon: null })
 const step = ref(0)
 const { item: edit, error, busy, open, close, save: saveDraft, remove } = useEditor('accounts', blank, (a) => {
   if (!a.name.trim()) { step.value = 0; return t('payroll.needAccountName') }
@@ -89,27 +91,36 @@ function resume() {
       </div>
 
       <template v-if="s === 0">
-        <div class="field">
-          <label for="ac-name">{{ t('payroll.account') }} <span class="star" aria-hidden="true">*</span></label>
-          <input id="ac-name" v-model="edit.name" class="in" autocomplete="off">
+        <div class="g2">
+          <div class="field">
+            <label for="ac-name">{{ t('payroll.account') }} <span class="star" aria-hidden="true">*</span></label>
+            <input id="ac-name" v-model="edit.name" class="in" autocomplete="off">
+          </div>
+          <!-- spec 019 S-19: the icon the map, 현황 and the accounts table draw (null = the default of its kind) -->
+          <IconPicker id="ac-icon" v-model="edit.icon" :fallback="accountDefault(edit)" />
         </div>
-        <div class="field">
-          <label for="ac-bank">{{ t('accounts.editor.bank') }} <span class="opt">{{ t('common.optional') }}</span></label>
-          <input id="ac-bank" v-model="edit.bank" class="in" autocomplete="off">
-          <span class="hint">{{ t('accounts.editor.bankHint') }}</span>
+        <!-- S-20: short fields two to a row on a PC -->
+        <div class="g2">
+          <div class="field">
+            <label for="ac-bank">{{ t('accounts.editor.bank') }} <span class="opt">{{ t('common.optional') }}</span></label>
+            <input id="ac-bank" v-model="edit.bank" class="in" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="ac-last4">{{ t('accounts.editor.last4') }} <span class="opt">{{ t('common.optional') }}</span></label>
+            <input id="ac-last4" v-model="edit.last4" class="in" inputmode="numeric" autocomplete="off" :placeholder="t('accounts.editor.last4Ph')">
+          </div>
         </div>
-        <div class="field">
-          <label for="ac-last4">{{ t('accounts.editor.last4') }} <span class="opt">{{ t('common.optional') }}</span></label>
-          <input id="ac-last4" v-model="edit.last4" class="in" inputmode="numeric" autocomplete="off" :placeholder="t('accounts.editor.last4Ph')">
-        </div>
+        <span class="hint">{{ t('accounts.editor.bankHint') }}</span>
         <div class="field">
           <label for="ac-role">{{ t('payroll.role') }} <span class="opt">{{ t('common.optional') }}</span></label>
           <div class="chips" role="group" :aria-label="t('payroll.roleQuick')"><Pill v-for="r in roleChips" :key="r" :selected="edit.role === r" @click="edit.role = r">{{ r }}</Pill></div>
           <input id="ac-role" v-model="edit.role" class="in" autocomplete="off">
           <span class="hint">{{ t('payroll.roleHint') }}</span>
         </div>
-        <div class="field"><label for="ac-in">{{ t('payroll.inflow') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="ac-in" v-model="edit.inflow" class="in" autocomplete="off"></div>
-        <div class="field"><label for="ac-out">{{ t('payroll.outflow') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="ac-out" v-model="edit.outflow" class="in" autocomplete="off"></div>
+        <div class="g2">
+          <div class="field"><label for="ac-in">{{ t('payroll.inflow') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="ac-in" v-model="edit.inflow" class="in" autocomplete="off"></div>
+          <div class="field"><label for="ac-out">{{ t('payroll.outflow') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="ac-out" v-model="edit.outflow" class="in" autocomplete="off"></div>
+        </div>
         <div v-if="edit.id" class="field">
           <span class="lbl2">{{ t('accounts.editor.receives') }}</span>
           <span class="ro-t">{{ receives.length ? receives.map((x) => x.name).join(', ') : t('accounts.editor.receivesNone') }}</span>
@@ -118,15 +129,17 @@ function resume() {
       </template>
 
       <template v-else>
-        <div class="field">
-          <div class="lrow"><label for="ac-buffer">{{ t('accounts.editor.buffer') }}</label><Tip :text="t('accounts.editor.bufferTip')" /></div>
-          <MoneyInput id="ac-buffer" v-model="buffer" />
-          <span class="hint">{{ t('accounts.editor.bufferHint') }}</span>
-        </div>
-        <div class="field">
-          <label for="ac-goal">{{ t('accounts.editor.goal') }} <span class="opt">{{ t('common.optional') }}</span></label>
-          <MoneyInput id="ac-goal" v-model="goal" empty="null" />
-          <span class="hint">{{ t('accounts.editor.goalHint') }}</span>
+        <div class="g2">
+          <div class="field">
+            <div class="lrow"><label for="ac-buffer">{{ t('accounts.editor.buffer') }}</label><Tip :text="t('accounts.editor.bufferTip')" /></div>
+            <MoneyInput id="ac-buffer" v-model="buffer" />
+            <span class="hint">{{ t('accounts.editor.bufferHint') }}</span>
+          </div>
+          <div class="field">
+            <label for="ac-goal">{{ t('accounts.editor.goal') }} <span class="opt">{{ t('common.optional') }}</span></label>
+            <MoneyInput id="ac-goal" v-model="goal" empty="null" />
+            <span class="hint">{{ t('accounts.editor.goalHint') }}</span>
+          </div>
         </div>
         <div class="field">
           <label for="ac-limit">{{ t('accounts.editor.annualLimit') }} <span class="opt">{{ t('common.optional') }}</span></label>

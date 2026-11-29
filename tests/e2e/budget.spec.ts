@@ -4,7 +4,7 @@
 // the current phase, a target's account) is put back. Values that depend on today are worked out from today in Korea.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { MARK as RUN, choose, deleteInSheet, fillMonth, menu, readDate, readMonth, saveSheet, sheet } from './helpers'
-import { editPhase, flowMonth } from './flow-helpers'
+import { editPhase, flowMonth, targetAmount } from './flow-helpers'
 
 const MARK = `${RUN}-bd`
 
@@ -57,17 +57,15 @@ async function simAt(page: Page, ym: string) {
   expect(await readMonth(m)).toBe(ym)
 }
 /** A target's card on the map (was: its row of the month table). */
-const simNode = (page: Page, name: string) => page.locator('.dcanvas [data-node^="t:"]').filter({ has: page.locator('.nname', { hasText: new RegExp(`^${esc(name)}$`) }) })
-/** The amount of a target's card on the open month's map. */
+/** The amount of a target on the open month's map: its card, or (money kept in the pay account, spec 019 S-18) its row in the pay card's box. */
 async function simValue(page: Page, name: string) {
-  const n = simNode(page, name)
-  await expect(n).toHaveCount(1)
-  return digits(await n.locator('.namt').innerText())
+  const v = await targetAmount(page, name)
+  expect(v, `${name} is on the map`).not.toBeNull()
+  return v!
 }
-/** The same; every target has a card now (a target of 0 too), so a missing card is 0 as a missing row was. */
+/** The same; a target with nothing this month is under 이번 달에 없음 (spec 019 S-17), so a missing one is 0 as a missing row was. */
 async function simValueOr0(page: Page, name: string) {
-  const n = simNode(page, name)
-  return (await n.count()) === 0 ? 0 : digits(await n.locator('.namt').innerText())
+  return (await targetAmount(page, name)) ?? 0
 }
 
 // ---------- V-7 생활 ----------

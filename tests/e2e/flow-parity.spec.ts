@@ -8,7 +8,7 @@
 // started with STATIC_DIR=dist).
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { MARK as RUN, choose, clearMonth, deleteInSheet, fillMonth, readMonth, saveSheet, sheet } from './helpers'
-import { box, closeBox, editPhase, editTarget, flow, flowMonth, node, openNode, openSplit, payBox, reflow } from './flow-helpers'
+import { box, closeBox, editPhase, editTarget, flow, flowMonth, node, openNode, openSplit, openTarget, payBox, reflow, targetAmount } from './flow-helpers'
 
 const THROWAWAY = ['http://127.0.0.1:15174', 'http://127.0.0.1:15184']
 if (!THROWAWAY.includes(process.env.BASE ?? '')) throw new Error(`flow-parity.spec runs only against ${THROWAWAY.join(' or ')} (BASE=${process.env.BASE ?? 'unset'})`)
@@ -195,19 +195,21 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
       await saveSheet(page, '분배 대상 추가')
       let tg = (await state(request)).targets.find((x) => x.name === name)!
       expect(tg).toMatchObject({ kind: 'fixed', note: 't-memo', accountId: null })
-      // no account: a dashed card, a 할 일 with 통장 고르기
+      // no account and no amount yet: money kept in the pay account with nothing this month (spec 019 S-17, S-18) — no
+      // card and no 할 일; its box (from 이번 달에 없음) has 통장 고르기
       await reflow(page)
-      await expect(node(page, name)).toHaveClass(/dashed/)
-      const todo = box(page).getByTestId('todo-unlinked').filter({ hasText: name })
-      await todo.getByRole('button', { name: '통장 고르기' }).click()
+      await expect(node(page, name)).toHaveCount(0)
+      await expect(box(page).getByTestId('todo-unlinked').filter({ hasText: name })).toHaveCount(0)
+      await openTarget(page, name)
+      await box(page).getByRole('button', { name: '통장 고르기' }).click()
       const pick = sheet(page, `${name} · 통장 고르기`)
       await pick.getByRole('radio', { name: new RegExp(`${MARK} tgacc`) }).click()
       await saveSheet(page, `${name} · 통장 고르기`, '연결')
       tg = (await state(request)).targets.find((x) => x.id === tg.id)!
       expect(tg.accountId).toBe(accId)
-      await expect(node(page, name)).not.toHaveClass(/dashed/)
-      // the box reads it back: the account, the kind, the memo
-      await openNode(page, name)
+      // the box reads it back: the account, the kind, the memo (still nothing this month: from 이번 달에 없음)
+      await reflow(page)
+      await openTarget(page, name)
       await expect(box(page)).toContainText(`${MARK} tgacc`)
       await expect(box(page)).toContainText('구간별 고정')
       await expect(box(page)).toContainText('t-memo')
@@ -244,16 +246,17 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
     try {
       await flow(page)
       const ym = await readMonth(flowMonth(page))
-      const before = won(await node(page, fixed!.name).locator('.namt').textContent())
-      await openNode(page, fixed!.name)
+      // the seed's fixed target has no account: money kept in the pay account, read from the pay card's box (spec 019 S-18)
+      const before = (await targetAmount(page, fixed!.name))!
+      await openTarget(page, fixed!.name)
       await box(page).getByRole('button', { name: `${fixed!.name} 조정` }).click()
       const s = sheet(page, `금액 조정 · ${fixed!.name}`)
       await s.locator('#ad-amount').fill(String(before + 12_000))
       await saveSheet(page, `금액 조정 · ${fixed!.name}`, '적용')
       expect(await mine()).toMatchObject([{ ym, amount: before + 12_000 }])
       await reflow(page)
-      expect(won(await node(page, fixed!.name).locator('.namt').textContent())).toBe(before + 12_000)
-      await openNode(page, fixed!.name)
+      expect(await targetAmount(page, fixed!.name)).toBe(before + 12_000)
+      await openTarget(page, fixed!.name)
       await expect(box(page)).toContainText('조정됨 · 이번 달만')
       await expect(box(page).locator('s.was')).toContainText(before.toLocaleString('en-US'))
 
@@ -362,12 +365,13 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
       for (const n of [`${MARK} m-from`, `${MARK} m-to`]) ids.push((await api(request, 'POST', '/api/accounts', ACC(n))).json.id)
       await flow(page)
       await page.getByTestId('add-send').click()
-      const ed = sheet(page, '정기 이체 추가')
-      await ed.getByLabel('이름').fill(`${MARK} send`)
+      // since W-13 the head's '+ 보내기' opens 새로 보내기 (S-15): from another account it makes the same regular transfer
+      const ed = sheet(page, '새로 보내기')
       await choose(ed.locator('#tr-from'), ids[0]!)
       await choose(ed.locator('#tr-to'), ids[1]!)
+      await ed.getByLabel('이름').fill(`${MARK} send`)
       await ed.locator('#tr-amount').fill('33000')
-      await saveSheet(page, '정기 이체 추가')
+      await saveSheet(page, '새로 보내기', '추가')
       expect((await state(request)).transfers.find((x) => x.name === `${MARK} send`)).toMatchObject({ amount: 33_000, fromAccountId: ids[0], toAccountId: ids[1] })
       const row = box(page).getByTestId('sched-transfer').filter({ hasText: `${MARK} m-from` })
       await expect(row).toContainText('33,000')
@@ -486,6 +490,79 @@ test.describe.serial('현황', () => {
       const st = await home(request)
       for (const x of st.subscriptions.filter((y) => y.name.startsWith(RUN))) await request.delete(`/api/subscriptions/${x.id}`)
       for (const x of st.checks.filter((y) => y.text.startsWith(RUN))) await request.delete(`/api/checks/${x.id}`)
+    }
+  })
+})
+
+test.describe.serial('W-13 the reshaped editors keep every value (S-15, S-17, S-19)', () => {
+  test('(S-17) the phase editor: a target with no amount in the phase is behind 이 구간에 넣기 and still takes and keeps its amount; a 나가는 만큼 target\'s saved amount stays', async ({ page, request }) => {
+    const st = await state(request)
+    const open = st.phases.filter((p) => p.to === null)
+    const phaseName = `${MARK} p17`
+    const ids: string[] = []
+    try {
+      for (const p of open) expect((await api(request, 'PUT', `/api/phases/${p.id}`, { ...p, to: '2092-12' })).status).toBe(200)
+      for (const n of ['a', 'b']) ids.push((await api(request, 'POST', '/api/targets', { name: `${MARK} t17${n}`, kind: 'fixed' })).json.id)
+      // 'a' has an amount in the phase, 'b' none; 'b' then gets one through 이 구간에 넣기
+      const ph = await api(request, 'POST', '/api/phases', { label: '', name: phaseName, from: '2093-04', to: null, amounts: { [ids[0]!]: 40_000 }, note: '' })
+      expect(ph.status).toBe(201)
+      await flow(page)
+      await editPhase(page, phaseName)
+      const e = sheet(page, '구간 수정')
+      await expect(e.locator(`#ph-amt-${ids[0]}`)).toHaveValue('40,000')
+      await expect(e.locator(`#ph-amt-${ids[1]}`)).toHaveCount(0)
+      await e.getByTestId('phase-add').getByRole('button', { name: /이 구간에 넣기/ }).click()
+      await e.getByRole('group', { name: '이 구간에 넣을 대상' }).getByRole('button', { name: `${MARK} t17b` }).click()
+      await e.locator(`#ph-amt-${ids[1]}`).fill('25000')
+      await saveSheet(page, '구간 수정')
+      expect((await state(request)).phases.find((p) => p.id === ph.json.id)!.amounts).toMatchObject({ [ids[0]!]: 40_000, [ids[1]!]: 25_000 })
+      // 'a' becomes 나가는 만큼 in its editor: the phase editor has no field for it, and a save keeps its saved amount
+      await api(request, 'PUT', `/api/targets/${ids[0]}`, { name: `${MARK} t17a`, kind: 'fixed', amountMode: 'outgo' })
+      await reflow(page)
+      await editPhase(page, phaseName)
+      const e2 = sheet(page, '구간 수정')
+      await expect(e2.locator(`#ph-amt-${ids[0]}`)).toHaveCount(0)
+      await e2.getByLabel('메모').fill('m17')
+      await saveSheet(page, '구간 수정')
+      expect((await state(request)).phases.find((p) => p.id === ph.json.id)).toMatchObject({ note: 'm17', amounts: { [ids[0]!]: 40_000, [ids[1]!]: 25_000 } })
+    } finally {
+      for (const p of (await state(request)).phases.filter((x) => x.name === phaseName)) await api(request, 'DELETE', `/api/phases/${p.id}`)
+      for (const id of ids) await api(request, 'DELETE', `/api/targets/${id}`)
+      for (const p of open) await api(request, 'PUT', `/api/phases/${p.id}`, p)
+    }
+  })
+
+  test('(S-15, S-19) the target editor keeps name, kind, account and memo and adds the amount mode and the icon; the account editor adds the icon', async ({ page, request }) => {
+    const acc = await api(request, 'POST', '/api/accounts', { ...ACC(`${MARK} acc19`), bank: 'b19', last4: '1234' })
+    const name = `${MARK} t19`
+    try {
+      await flow(page)
+      await page.getByTestId('add-target').click()
+      const add = sheet(page, '분배 대상 추가')
+      await add.getByLabel('이름').fill(name)
+      await choose(add.locator('#tg-acc'), acc.json.id)
+      await add.locator('#tg-note').fill('m19')
+      await add.getByTestId('target-mode').getByRole('button', { name: '나가는 만큼' }).click()
+      await add.getByTestId('icon-change').click()
+      await page.getByRole('radio', { name: '여행' }).click()
+      await saveSheet(page, '분배 대상 추가')
+      const tg = (await state(request)).targets.find((x) => x.name === name) as Record<string, unknown>
+      expect(tg).toMatchObject({ kind: 'fixed', accountId: acc.json.id, note: 'm19', amountMode: 'outgo', icon: 'plane' })
+      // an old shape (no mode, no icon) saved from the editor keeps the kind's default look and 'amount'
+      await api(request, 'PUT', `/api/targets/${tg.id}`, { name, kind: 'fixed', accountId: acc.json.id, note: 'm19', amountMode: 'amount', icon: null })
+      await reflow(page, '통장·카드')
+      await page.getByRole('button', { name: `통장 수정 · ${MARK} acc19` }).click()
+      const ed = sheet(page, '통장 수정')
+      await expect(ed.locator('#ac-bank')).toHaveValue('b19')
+      await expect(ed.locator('#ac-last4')).toHaveValue('1234')
+      await ed.getByTestId('icon-change').click()
+      await page.getByRole('radio', { name: '적금' }).click()
+      await ed.getByRole('button', { name: '다음', exact: true }).click()
+      await saveSheet(page, '통장 수정')
+      expect((await state(request)).accounts.find((a) => a.id === acc.json.id)).toMatchObject({ bank: 'b19', last4: '1234', icon: 'piggy' })
+    } finally {
+      for (const x of (await state(request)).targets.filter((y) => y.name === name)) await api(request, 'DELETE', `/api/targets/${x.id}`)
+      await api(request, 'DELETE', `/api/accounts/${acc.json.id}`)
     }
   })
 })

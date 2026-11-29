@@ -5,7 +5,7 @@
 // target, account, bill or transfer in detail (what it gets, what goes out of it, what stays, the balance forecast);
 // the pay card holds the month's whole simulation (what comes in, every row sent, the month's spendings and the left
 // over); a phase its amounts and its first month's split. Desktop: the right column; phone: a bottom sheet.
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { t } from '../i18n'
 import Icon from './Icon.vue'
 import IconButton from './ui/IconButton.vue'
@@ -19,7 +19,7 @@ import { fmtDate, fmtMoney } from '../lib/display'
 import { manLegend, moneyShort } from '../lib/format'
 import { bankLine, unlinkedTargets } from '../lib/accounts'
 import { adjustable, adjustOf, adjustPreview, pctOf } from '../lib/budget-page'
-import { addYm, flowAt, groupAt, lastBalance, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
+import { addYm, drawnOf, flowAt, groupAt, lastBalance, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
 import { offDays } from '../lib/holidays-lazy'
 import { thisYm } from '../lib/month'
 import { kindDetail } from '../lib/labels'
@@ -31,6 +31,10 @@ const emit = defineEmits<{
   close: []; select: [pick: FlowPick]; editTarget: [id: string]; adjust: [id: string]; view: [node: string]; link: [targetId: string]
   openAccount: [id: string]; addTransfer: [fromId?: string]; editTransfer: [id: string]; addPhase: []; editPhase: [id: string]
   month: [ym: string]; payDialog: []; splitDialog: []
+  /** S-16: change the account a target's or a transfer's money leaves */
+  changeFrom: [kind: 'target' | 'transfer', id: string]
+  /** S-18: merge a kept target into the left over */
+  merge: [node: string]
 }>()
 
 const ym = computed(() => props.flow.ym)
@@ -42,10 +46,14 @@ const phase = computed(() => (props.pick && 'phase' in props.pick ? store.phases
 const look = (n: FlowNode) => lookOf(n, props.flow)
 
 // ---------- nothing chosen ----------
+// S-17, S-18: the to-do names the targets of the map with no account (money kept in the pay account is no to-do), and
+// '이번 달에 없음' folds away the targets with nothing this month
+const drawn = computed(() => drawnOf(props.flow))
 const unlinked = computed(() => {
   const ids = new Set(unlinkedTargets(store.targets, store.accounts).map((x) => x.id))
-  return props.flow.nodes.filter((n) => n.kind === 'target' && n.targetId && ids.has(n.targetId))
+  return drawn.value.nodes.filter((n) => n.kind === 'target' && n.targetId && ids.has(n.targetId))
 })
+const absentOpen = ref(false)
 const short = computed(() => props.flow.totals.rest < 0)
 const sentTo = computed(() => props.flow.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount > 0).length)
 const phaseRows = computed(() => [...store.phases].sort((a, b) => (numbers.value[a.id] ?? 0) - (numbers.value[b.id] ?? 0)).map((p) => ({
@@ -116,6 +124,7 @@ const ratioSum = computed(() => Math.round(store.remainderSplit.reduce((a, x) =>
 
 // ---------- the pay card ----------
 const income = computed(() => props.flow.income)
+const kept = computed(() => drawn.value.kept)
 const sentRows = computed(() => props.flow.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount !== 0))
 
 // ---------- a payout ----------
@@ -168,6 +177,17 @@ const phaseView = computed(() => {
           <span class="pn"><b>{{ r.p.name }}</b><small class="num">{{ ymLabel(r.p.from) }} ~ {{ r.p.to ? ymLabel(r.p.to) : t('flow.ongoing') }}</small><small v-if="r.p.note" class="pmemo">{{ r.p.note }}</small></span>
           <span v-if="r.now" class="pill ok">{{ t('flow.now') }}</span>
         </button>
+      </InfoSection>
+      <InfoSection v-if="drawn.absent.length" :title="t('flow.absent.title', { n: drawn.absent.length })" data-testid="absent">
+        <template #right><IconButton :icon="absentOpen ? 'chev-d' : 'chev-r'" size="sm" :label="t('flow.absent.title', { n: drawn.absent.length })" :expanded="absentOpen" data-testid="absent-toggle" @click="absentOpen = !absentOpen" /></template>
+        <template v-if="absentOpen">
+          <small class="hint">{{ t('flow.absent.hint') }}</small>
+          <div v-for="n in drawn.absent" :key="n.id" class="lrow" data-testid="absent-row" :data-name="n.name">
+            <span class="atile" :style="{ background: soft(look(n).tone), color: ink(look(n).tone) }" aria-hidden="true"><Icon :name="look(n).icon" :size="16" /></span>
+            <button class="ln aname" type="button" @click="emit('select', { node: n.id })">{{ n.name }}<small>{{ n.targetKind ? t(`payroll.kind.${n.targetKind}`) : '' }}</small></button>
+            <IconButton icon="pencil" size="sm" variant="pri" :label="t('flow.absent.edit', { name: n.name ?? '' })" @click="emit('editTarget', n.targetId!)" />
+          </div>
+        </template>
       </InfoSection>
     </template>
 
@@ -227,6 +247,13 @@ const phaseView = computed(() => {
           <button v-for="n in sentRows" :key="n.id" class="lrow click" type="button" @click="emit('select', { node: n.id })"><i class="dot" :style="{ background: mark(look(n).tone === 'warn' ? n.tone as Tone : look(n).tone) }"></i><span class="ln">{{ n.name }}<small>{{ t('flow.day', { n: dayOf(n.date) }) }}</small></span><b class="num">{{ fmtMoney(n.amount) }}</b></button>
           <div class="kv tot"><span>{{ t('flow.leftAfter') }}</span><b class="num">{{ fmtMoney(flow.totals.left) }}</b></div>
         </InfoSection>
+        <InfoSection v-if="kept.length" :title="t('flow.kept.section', { name: payName })" data-testid="kept-box">
+          <small class="hint">{{ t('flow.kept.hint') }}</small>
+          <div v-for="n in kept" :key="n.id" class="lrow" data-testid="kept-row" :data-name="n.name">
+            <button class="lrow click kin" type="button" @click="emit('select', { node: n.id })"><i class="dot" :style="{ background: mark('rest') }"></i><span class="ln">{{ n.name }}</span><b class="num">{{ fmtMoney(n.amount) }}</b></button>
+            <button class="btn sm" type="button" :aria-label="t('flow.kept.mergeOf', { name: n.name ?? '' })" @click="emit('merge', n.id)">{{ t('flow.kept.merge') }}</button>
+          </div>
+        </InfoSection>
         <InfoSection :title="t('flow.spendMonth')">
           <template #right><RouterLink class="lnk" to="/spend/general">{{ t('flow.spendLink') }} →</RouterLink></template>
           <p v-if="!flow.spend.items.filter((o) => o.from === 'remainder').length" class="hint">{{ t('flow.spendNone') }}</p>
@@ -251,8 +278,15 @@ const phaseView = computed(() => {
           <div class="btns">
             <button v-if="node.targetKind && adjustable(node.targetKind)" class="btn sm" type="button" :aria-label="t('payroll.adjustOf', { name: node.name ?? '' })" @click="emit('adjust', node.targetId!)">{{ t('flow.adjust') }}</button>
             <button v-if="node.targetKind !== 'fixed'" class="btn sm" type="button" :aria-label="t('payroll.viewOf', { name: node.name ?? '' })" @click="emit('view', node.id)">{{ t('flow.calc') }}</button>
-            <button v-if="node.unlinked" class="btn sm pri" type="button" @click="emit('link', node.targetId!)">{{ t('flow.pickAccount') }}</button>
+            <button v-if="node.unlinked && !node.kept" class="btn sm pri" type="button" @click="emit('link', node.targetId!)">{{ t('flow.pickAccount') }}</button>
+            <template v-if="node.kept">
+              <button class="btn sm pri" type="button" data-testid="merge" @click="emit('merge', node.id)">{{ t('flow.kept.merge') }}</button>
+              <button class="btn sm" type="button" @click="emit('link', node.targetId!)">{{ t('flow.pickAccount') }}</button>
+            </template>
+            <button v-else-if="node.targetKind === 'fixed'" class="btn sm" type="button" data-testid="change-from" @click="emit('changeFrom', 'target', node.targetId!)"><Icon name="swap" :size="16" />{{ t('flow.change.btn') }}</button>
           </div>
+          <small v-if="node.kept" class="hint">{{ t('flow.kept.hint') }}</small>
+          <small v-if="target?.kind === 'fixed' && target.amountMode === 'outgo'" class="hint" data-testid="mode-outgo">{{ t('flow.mode.outgo') }} · {{ t('flow.modeHint.outgo') }}</small>
           <!-- what '조정' does (the old monthly table's foot, S-12 row 3) -->
           <small v-if="node.targetKind && adjustable(node.targetKind)" class="hint" data-testid="adjust-note">{{ t('payroll.simFoot') }}</small>
         </InfoSection>
@@ -285,6 +319,7 @@ const phaseView = computed(() => {
           <b class="num huge">{{ fmtMoney(transfer.amount) }}</b>
           <small class="hint">{{ accName(transfer.fromAccountId) }} → {{ accName(transfer.toAccountId) }}</small>
           <small class="hint num">{{ transfer.stopYm ? t('flow.transferWhenTo', { day: transfer.day, from: ymLabel(transfer.fromYm), to: ymLabel(transfer.stopYm) }) : t('flow.transferWhen', { day: transfer.day, from: ymLabel(transfer.fromYm) }) }}</small>
+          <div class="btns"><button class="btn sm" type="button" data-testid="change-from" @click="emit('changeFrom', 'transfer', transfer.id)"><Icon name="swap" :size="16" />{{ t('flow.change.btn') }}</button></div>
         </InfoSection>
       </template>
 
@@ -305,7 +340,7 @@ const phaseView = computed(() => {
       </InfoSection>
       <div v-if="forecastId || node.kind === 'pay'" class="foot">
         <button v-if="forecastId" class="btn sm" type="button" @click="emit('openAccount', forecastId)">{{ t('flow.openAccount') }}</button>
-        <button v-if="forecastId" class="btn sm" type="button" @click="emit('addTransfer', forecastId)"><Icon name="k-plus" :size="16" />{{ t('flow.sendOn') }}</button>
+        <button v-if="forecastId || node.kind === 'pay'" class="btn sm" type="button" data-testid="send-on" @click="emit('addTransfer', node.kind === 'pay' ? undefined : forecastId!)"><Icon name="k-plus" :size="16" />{{ t('flow.sendOn') }}</button>
         <button v-if="node.kind === 'pay'" class="btn sm pri" type="button" @click="emit('payDialog')">{{ t('flow.tryPay') }}</button>
       </div>
     </template>
@@ -368,4 +403,8 @@ const phaseView = computed(() => {
 .mcol.on small{color:var(--primary-text);font-weight:700}
 .foot{flex-wrap:wrap}
 .mono{font-family:var(--f-mono,monospace)}
+.atile{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
+.lrow .kin{flex:1;min-width:0;padding:0}
+.lrow .aname{padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.lrow .aname:hover{color:var(--primary-text)}
 </style>

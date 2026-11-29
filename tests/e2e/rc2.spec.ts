@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, request as pwRequest, test, type APIRequestContext, type Download, type Page } from '@playwright/test'
 import { MARK as RUN, choose, fillDate, menu, saveSheet, sheet, fillMonth, readMonth } from './helpers'
-import { box, flowMonth } from './flow-helpers'
+import { box, flowMonth, openTarget, targetAmount } from './flow-helpers'
 
 const MARK = `${RUN}-r2`
 
@@ -62,21 +62,19 @@ async function simAt(page: Page, ym: string) {
   expect(await readMonth(m)).toBe(ym)
 }
 /** A target's card on the map (was: its row of the month table). */
-const simNode = (page: Page, name: string) => page.locator('.dcanvas [data-node^="t:"]').filter({ has: page.locator('.nname', { hasText: new RegExp(`^${esc(name)}$`) }) })
 /** A target's detail in the box (was: its row; the struck value, the 조정됨 pill, the reason and 조정 are there now). */
 async function simRow(page: Page, name: string) {
-  await simNode(page, name).click()
-  await expect(box(page).getByRole('heading', { name, exact: true })).toBeVisible()
-  return box(page)
+  // its card, or its row in the pay card's box (kept in the pay account) or under 이번 달에 없음 (spec 019 S-17, S-18)
+  return openTarget(page, name)
 }
 /** A card's amount (the card shows the amount that counts; the value it replaces is in the box). */
 async function simValue(page: Page, name: string) {
-  const n = simNode(page, name)
-  await expect(n).toHaveCount(1)
-  return digits(await n.locator('.namt').innerText())
+  const v = await targetAmount(page, name)
+  expect(v, `${name} is on the map`).not.toBeNull()
+  return v!
 }
 async function simValueOr0(page: Page, name: string) {
-  return (await simNode(page, name).count()) === 0 ? 0 : simValue(page, name)
+  return (await targetAmount(page, name)) ?? 0
 }
 
 /** The saving total target of the test account: made for the test (one per user) when there is none. */

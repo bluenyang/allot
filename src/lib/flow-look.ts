@@ -4,6 +4,7 @@ import { t } from '../i18n'
 import { store } from './store'
 import type { Flow, FlowNode } from './calc'
 import type { Tone } from '../components/ui/tone'
+import { drawName, knownIcon, ownIcon, targetIcon } from './icon-pick'
 
 /** What the info box shows: nothing (the month), a card, or a phase. */
 export type FlowPick = { node: string } | { phase: string } | null
@@ -13,13 +14,17 @@ export const accName = (id: string | null | undefined) => (id ? store.accounts.f
 /** The account the salary comes into: its name, or 급여 통장 when none is set (S-10). */
 export const payNameOf = (f: Pick<Flow, 'payAccountId'>) => (f.payAccountId ? accName(f.payAccountId) : t('flow.payName'))
 
-const ICON: Record<string, string> = { living: 'wallet', spend: 'repeat', saving: 'piggy', invest: 'trend', rest: 'coins', out: 'send', in: 'landmark' }
+/** An account's own icon (spec 019 S-19), or `fallback` when it has none the picker knows. */
+const accIcon = (id: string | null | undefined, fallback: string) => { const k = knownIcon(id ? store.accounts.find((a) => a.id === id)?.icon : null); return k ? drawName(k) : fallback }
 export function look(n: FlowNode, f: Pick<Flow, 'payAccountId'>): NodeLook {
-  if (n.kind === 'pay') return { icon: 'landmark', tone: 'in', title: payNameOf(f) }
+  if (n.kind === 'pay') return { icon: accIcon(f.payAccountId, 'landmark'), tone: 'in', title: payNameOf(f) }
   if (n.kind === 'payout') return { icon: 'card', tone: 'spend', title: t('flow.payoutName', { name: accName(n.accountId) }) }
-  if (n.kind === 'transfer') return { icon: 'send', tone: n.tone as Tone, title: accName(n.accountId) }
-  if (n.unlinked) return { icon: 'help', tone: 'warn', title: n.name ?? '' }
-  return { icon: ICON[n.tone] ?? 'wallet', tone: n.tone as Tone, title: n.name ?? '' }
+  if (n.kind === 'transfer') return { icon: accIcon(n.accountId, 'send'), tone: n.tone as Tone, title: accName(n.accountId) }
+  if (n.unlinked && !n.kept) return { icon: 'help', tone: 'warn', title: n.name ?? '' }
+  // a target (S-19): its own icon, else the icon of the account it sends to, else its kind's
+  const tg = store.targets.find((x) => x.id === n.targetId)
+  const acc = n.accountId ? store.accounts.find((a) => a.id === n.accountId) : undefined
+  return { icon: ownIcon(tg, store.accounts) ?? (tg ? targetIcon(tg, acc?.group) : 'wallet'), tone: n.tone as Tone, title: n.name ?? '' }
 }
 /** The day of the month of a `YYYY-MM-DD` date. */
 export const dayOf = (date?: string) => (date ? Number(date.slice(8, 10)) : 0)

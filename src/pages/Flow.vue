@@ -26,12 +26,15 @@ import MoneyInput from '../components/MoneyInput.vue'
 import AccountEditor from '../components/AccountEditor.vue'
 import AccountSheet from '../components/AccountSheet.vue'
 import TransferEditor from '../components/TransferEditor.vue'
+import SendEditor from '../components/SendEditor.vue'
+import IconPicker from '../components/ui/IconPicker.vue'
 import CardEditor from '../components/CardEditor.vue'
 import BudgetAdjustEditor from '../components/BudgetAdjustEditor.vue'
 import FlowBox from '../components/FlowBox.vue'
 import Sheet from '../components/Sheet.vue'
 import Icon from '../components/Icon.vue'
 import Select from '../components/Select.vue'
+import Seg from '../components/Seg.vue'
 import MonthField from '../components/ui/MonthField.vue'
 import MonthPeriod from '../components/MonthPeriod.vue'
 import KpiRow from '../components/ui/KpiRow.vue'
@@ -42,16 +45,17 @@ import { vTip } from '../lib/tooltip'
 import { pctOf } from '../lib/budget-page'
 import { fmtMoney } from '../lib/display'
 import { manLegend, moneyShort, shareText } from '../lib/format'
-import { saveItem, saveSettings, sessionScope, store } from '../lib/store'
+import { deleteItem, saveBatch, saveItem, saveSettings, sessionScope, store } from '../lib/store'
+import { targetDefault } from '../lib/icon-pick'
 import { accountMonthIn, bankLine, unlinkedTargets } from '../lib/accounts'
 import { useEditor } from '../lib/useEditor'
 import { allocColor } from '../lib/colors'
 import { usageLabel } from '../lib/labels'
-import { flowAt, groupAt, livingAt, monthMoney, phaseAt, phaseNumbers, splitOf, splitRemainder, ymLabel, type FlowNode } from '../lib/calc'
+import { drawnOf, flowAt, groupAt, livingAt, monthMoney, phaseAt, phaseNumbers, splitOf, splitRemainder, ymLabel, type FlowNode } from '../lib/calc'
 import { layoutSankey } from '../lib/sankey'
 import { accName, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 import { monthKey, thisMonthKey, thisYm } from '../lib/month'
-import type { Account, AccountTransfer, AllocationKind, AllocationTarget, BudgetGroup, Card, Settings } from '../data/types'
+import type { Account, AccountTransfer, AllocationKind, AllocationTarget, BudgetGroup, Card, Phase, Settings, TargetAmountMode } from '../data/types'
 
 // ---------- the tab under the map (S-12) ----------
 const TAB_IDS = ['accounts', 'living', 'settings']
@@ -139,7 +143,10 @@ onMounted(() => {
   }
 })
 onBeforeUnmount(() => { mq.removeEventListener('change', onMq); ro?.disconnect() })
-const layout = computed(() => layoutSankey(flow.value.nodes, flow.value.links, { width: mapW.value, nodeH: 84 }))
+// what the map draws (S-17, S-18): not the targets with nothing this month, not the money kept in the pay account
+const drawn = computed(() => drawnOf(flow.value))
+const keptSum = computed(() => drawn.value.kept.reduce((a, n) => a + n.amount, 0))
+const layout = computed(() => layoutSankey(drawn.value.nodes, drawn.value.links, { width: mapW.value, nodeH: 84 }))
 const col1X = computed(() => layout.value.rects.find((r) => r.col === 1)?.x ?? 160)
 const nodeOf = (id: string) => flow.value.nodes.find((n) => n.id === id)!
 const toneOfLink = (to: string) => flow.value.links.find((l) => l.to === to)?.tone ?? 'out'
@@ -167,8 +174,8 @@ function badge(n: FlowNode) {
   return n.date ? t('flow.day', { n: dayOf(n.date) }) : ''
 }
 /** The phone list: the pay card, then each target with the cards that follow it. */
-const phoneRows = computed(() => flow.value.nodes.filter((n) => n.col === 1).map((n) => ({ n, next: flow.value.links.filter((l) => l.from === n.id).map((l) => nodeOf(l.to)) })))
-const payNext = computed(() => flow.value.links.filter((l) => l.from === 'pay' && nodeOf(l.to).col === 2).map((l) => nodeOf(l.to)))
+const phoneRows = computed(() => drawn.value.nodes.filter((n) => n.col === 1).map((n) => ({ n, next: drawn.value.links.filter((l) => l.from === n.id).map((l) => nodeOf(l.to)) })))
+const payNext = computed(() => drawn.value.links.filter((l) => l.from === 'pay' && nodeOf(l.to).col === 2).map((l) => nodeOf(l.to)))
 
 // ---------- the box ----------
 const pick = ref<FlowPick>(null)
@@ -192,7 +199,8 @@ const MENUS: Partial<Record<AllocationKind, { key: 'menuLiving' | 'menuSubs' | '
   living: { key: 'menuLiving', to: '/living' }, subscriptions: { key: 'menuSubs', to: '/spend/subs' }, saving: { key: 'menuSaving', to: '/saving' }, invest: { key: 'menuInvest', to: '/invest' },
 }
 const menuOf = (k: AllocationKind) => { const m = MENUS[k]; return m ? { label: t(`payroll.${m.key}`), to: m.to } : null }
-const amountTargets = computed(() => store.targets.filter((x) => x.kind === 'fixed' || (isGroup(x.kind) && splitOf(x.kind, store.settings) === 'ratio')))
+// a fixed target in the 나가는 만큼 mode has no phase amount to set (S-15): its saved amounts stay as they are
+const amountTargets = computed(() => store.targets.filter((x) => (x.kind === 'fixed' && x.amountMode !== 'outgo') || (isGroup(x.kind) && splitOf(x.kind, store.settings) === 'ratio')))
 const itemSumTargets = computed(() => store.targets.filter((x) => isGroup(x.kind) && splitOf(x.kind, store.settings) === 'amount'))
 
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -228,6 +236,23 @@ const phasePreview = computed(() => {
   return { ym: ymP, parts, note }
 })
 function editPhase(id: string) { phaseEd.open(store.phases.find((p) => p.id === id)) }
+// S-17: the phase editor opens the targets with an amount in that phase (a new phase: in the phase of the month looked
+// at); the others wait behind '+ 이 구간에 넣기' — each one still takes and keeps its amount the same way once opened
+const phaseShown = ref<Set<string>>(new Set())
+const phaseAddOpen = ref(false)
+watch(() => phaseEd.item.value?.id ?? (phaseEd.item.value ? '' : null), (id) => {
+  phaseAddOpen.value = false
+  const p = phaseEd.item.value
+  if (id === null || !p) return
+  const base: Phase | null = id ? p : phaseAt(store.phases, ym.value)
+  phaseShown.value = new Set(amountTargets.value.filter((tg) => (base?.amounts[tg.id] ?? 0) !== 0).map((tg) => tg.id))
+}, { immediate: true })
+const shownAmountTargets = computed(() => amountTargets.value.filter((tg) => phaseShown.value.has(tg.id)))
+const hiddenAmountTargets = computed(() => amountTargets.value.filter((tg) => !phaseShown.value.has(tg.id)))
+function showPhaseTarget(id: string) {
+  phaseShown.value = new Set([...phaseShown.value, id])
+  if (!hiddenAmountTargets.value.length) phaseAddOpen.value = false
+}
 
 const splitEd = useEditor('remainderSplit', () => ({ id: '', name: '', code: '', ratio: 0 }),
   (x) => (!x.name.trim() ? t('payroll.needItemName') : x.ratio < 0 || x.ratio > 1 ? t('payroll.ratioRange') : null))
@@ -253,7 +278,7 @@ const ratioSum = computed(() => Math.round(store.remainderSplit.reduce((a, x) =>
 
 const KIND_IDS: AllocationKind[] = ['living', 'subscriptions', 'fixed', 'remainder', 'saving', 'invest']
 const kindOf = (k: AllocationKind) => t(`payroll.kind.${k}`)
-const targetEd = useEditor('targets', (): AllocationTarget => ({ id: '', name: '', kind: 'fixed', note: '', accountId: null }),
+const targetEd = useEditor('targets', (): AllocationTarget => ({ id: '', name: '', kind: 'fixed', note: '', accountId: null, amountMode: 'amount', icon: null }),
   (x) => (!x.name.trim() ? t('payroll.needName') : null))
 // The linked account: '' in the select is "not linked" (null); a target opened without the key keeps it absent until a pick.
 const targetAccount = computed({
@@ -266,6 +291,17 @@ const accountOpts = computed(() => [{ value: '', label: t('payroll.accountNone')
 const kindOption = (k: AllocationKind) =>
   k !== 'fixed' && store.targets.some((x) => x.kind === k && x.id !== targetEd.item.value?.id) ? t('payroll.kindExists', { kind: kindOf(k) }) : kindOf(k)
 function editTarget(id: string) { targetEd.open(store.targets.find((x) => x.id === id)) }
+// S-15: a fixed target's amount mode (left out = the phase's amount, as every target up to rc.2)
+const MODES = computed(() => (['amount', 'outgo'] as const).map((id) => ({ id, label: t(`flow.mode.${id}`) })))
+const targetMode = computed({
+  get: (): TargetAmountMode => targetEd.item.value?.amountMode ?? 'amount',
+  set: (v: TargetAmountMode) => { if (targetEd.item.value) targetEd.item.value.amountMode = v },
+})
+const targetIconModel = computed({
+  get: () => targetEd.item.value?.icon ?? null,
+  set: (v: string | null) => { if (targetEd.item.value) targetEd.item.value.icon = v },
+})
+const targetFallback = computed(() => { const x = targetEd.item.value; return x ? targetDefault(x, store.accounts.find((a) => a.id === x.accountId)?.group) : 'tag' as const })
 
 // the take-home tried on this screen (S-12 '실수령 시뮬레이션')
 const payDlg = ref(false)
@@ -406,6 +442,101 @@ async function savePick() {
   }
 }
 
+// ---------- 보내기, 보내는 통장 바꾸기, 여유로 합치기 (S-15, S-16, S-18) ----------
+/** 새로 보내기: undefined = closed; 'pay' or an account id = the account it leaves */
+const sendFrom = ref<string | undefined>(undefined)
+function openSend(fromId?: string) { sendFrom.value = fromId ?? 'pay' }
+const payAcc = computed(() => flow.value.payAccountId)
+/** The card whose sending account changes (S-16): a target or a regular transfer. */
+const changing = ref<{ kind: 'target' | 'transfer'; id: string } | null>(null)
+const changeTo = ref('')
+const changeErr = ref('')
+const changeBusy = ref(false)
+function openChange(kind: 'target' | 'transfer', id: string) {
+  changing.value = { kind, id }
+  changeTo.value = ''
+  changeErr.value = ''
+}
+const changeTarget = computed(() => (changing.value?.kind === 'target' ? store.targets.find((x) => x.id === changing.value!.id) ?? null : null))
+const changeTransfer = computed(() => (changing.value?.kind === 'transfer' ? store.transfers.find((x) => x.id === changing.value!.id) ?? null : null))
+const changeName = computed(() => changeTarget.value?.name ?? changeTransfer.value?.name ?? '')
+const changeOpts = computed(() => {
+  const pick = { value: '', label: t('flow.send.pick') }
+  if (changeTarget.value) return [pick, ...store.accounts.filter((a) => a.id !== changeTarget.value!.accountId && a.id !== payAcc.value).map((a) => ({ value: a.id, label: a.name }))]
+  const x = changeTransfer.value
+  if (!x) return [pick]
+  return [pick, { value: 'pay', label: payName.value }, ...store.accounts.filter((a) => a.id !== x.toAccountId && a.id !== payAcc.value).map((a) => ({ value: a.id, label: a.name }))]
+})
+/** The phases a regular transfer's months touch: a fixed target made from it keeps its amount there. */
+const phasesOf = (x: AccountTransfer) => store.phases.filter((p) => (x.stopYm === null || p.from < x.stopYm) && (p.to === null || p.to >= x.fromYm))
+/** What the change does, said before it is made, and the changes themselves (one change set); `why` when it cannot. */
+const changePlan = computed((): { text: string[]; why?: string; run?: () => Promise<unknown> } => {
+  const to = changeTo.value
+  const tg = changeTarget.value
+  if (tg) {
+    const n = flow.value.nodes.find((x) => x.targetId === tg.id)
+    const amount = n?.amount ?? 0
+    if (tg.kind !== 'fixed') return { text: [], why: t('flow.change.notFixed', { kind: t(`payroll.kind.${tg.kind}`) }) }
+    if (!tg.accountId || !store.accounts.some((a) => a.id === tg.accountId)) return { text: [], why: t('flow.unlinkedText') }
+    if (amount <= 0) return { text: [], why: t('flow.change.noAmount') }
+    if (!to) return { text: [] }
+    const varied = new Set(store.phases.map((p) => p.amounts[tg.id] ?? 0)).size > 1 || tg.amountMode === 'outgo'
+    const day = store.settings.transferDay
+    return {
+      text: [t('flow.change.toTransfer', { name: tg.name, from: accName(to), to: accName(tg.accountId), amount: fmtMoney(amount), day, ym: ymLabel(ym.value) }), ...(varied ? [t('flow.change.phasesNote', { amount: fmtMoney(amount) })] : []), t('flow.change.undoNote')],
+      run: () => saveBatch([
+        { key: 'transfers', action: 'create', data: { name: tg.name.slice(0, 60), fromAccountId: to, toAccountId: tg.accountId, amount, day, fromYm: ym.value, stopYm: null, shift: store.settings.transferShift ?? 'none', note: (tg.note ?? '').slice(0, 500) } },
+        { key: 'targets', action: 'delete', id: tg.id },
+      ]),
+    }
+  }
+  const x = changeTransfer.value
+  if (!x || !to) return { text: [] }
+  if (to === x.fromAccountId) return { text: [], why: t('flow.change.same') }
+  if (to !== 'pay') return { text: [t('flow.change.moveTransfer', { name: x.name, from: accName(to) })], run: () => saveItem('transfers', { ...x, fromAccountId: to }) }
+  const ps = phasesOf(x)
+  if (!ps.length) return { text: [], why: t('flow.change.noPhase') }
+  return {
+    text: [t('flow.change.toTarget', { name: x.name, from: payName.value, to: accName(x.toAccountId), amount: fmtMoney(x.amount), day: store.settings.transferDay, phases: ps.map((p) => `${numbers.value[p.id] ?? 0}`).join(', ') }), t('flow.change.undoNote')],
+    run: () => saveBatch([
+      { key: 'targets', action: 'create', data: { name: x.name, kind: 'fixed', accountId: x.toAccountId, amountMode: 'amount', note: x.note ?? '' } },
+      ...ps.map((p) => { const { id: _id, ...body } = p; return { key: 'phases' as const, action: 'update' as const, id: p.id, data: { ...body, amounts: { ...p.amounts, '$new:0': x.amount } } } }),
+      { key: 'transfers', action: 'delete', id: x.id },
+    ]),
+  }
+})
+async function saveChange() {
+  const run = changePlan.value.run
+  if (!run) { changeErr.value = changePlan.value.why ?? t('flow.send.pick'); return }
+  changeBusy.value = true
+  changeErr.value = ''
+  try {
+    await run()
+    changing.value = null
+    pick.value = null
+  } catch (e) {
+    changeErr.value = (e as Error).message
+  } finally {
+    changeBusy.value = false
+  }
+}
+/** 여유로 합치기 (S-18): the kept target goes; its money is the left over's from then on. */
+const merging = ref<FlowNode | null>(null)
+const mergeBusy = ref(false)
+function openMerge(nodeId: string) { merging.value = flow.value.nodes.find((n) => n.id === nodeId) ?? null }
+async function doMerge() {
+  const n = merging.value
+  if (!n?.targetId) return
+  mergeBusy.value = true
+  try {
+    await deleteItem('targets', n.targetId)
+    merging.value = null
+    pick.value = null
+  } finally {
+    mergeBusy.value = false
+  }
+}
+
 // ---------- 분배 설정 ----------
 // Edited as a copy and saved with a button, like the list editors.
 const set = ref<Settings>({ ...store.settings })
@@ -463,7 +594,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
           </span>
           <span class="fh-b">
             <button class="btn" type="button" :aria-label="t('flow.addAccountLabel')" data-testid="add-account" @click="accEdit = null"><Icon name="k-plus" :size="16" />{{ t('flow.addAccount') }}</button>
-            <button class="btn pri" type="button" :aria-label="t('flow.addSendLabel')" data-testid="add-send" @click="addTransfer()"><Icon name="k-plus" :size="16" />{{ t('flow.addSend') }}</button>
+            <button class="btn pri" type="button" :aria-label="t('flow.addSendLabel')" data-testid="add-send" @click="openSend()"><Icon name="k-plus" :size="16" />{{ t('flow.addSend') }}</button>
           </span>
         </header>
 
@@ -480,7 +611,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <div v-if="!phone" class="dmap">
           <div class="dcols" aria-hidden="true" :style="{ '--x1': `${col1X}px`, '--x2': `${layout.width - 174}px` }">
             <span>{{ flow.income.rows.length + flow.income.extras.length > 1 ? t('flow.colIn') : t('flow.salary') }}</span>
-            <span class="c1">{{ t('flow.colOut', { name: payName }) }}<button class="lnk add" type="button" :aria-label="t('flow.addTargetLabel')" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTarget') }}</button></span>
+            <span class="c1"><span v-tip="t('flow.colOut', { name: payName })" class="c1t">{{ t('flow.colOut', { name: payName }) }}</span><button class="lnk add" type="button" :aria-label="t('flow.addTargetLabel')" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTarget') }}</button></span>
             <span class="c2">{{ t('flow.colNext') }}</span>
           </div>
           <div ref="mapEl" class="dcanvas" :style="{ height: `${layout.height}px` }">
@@ -492,11 +623,12 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
               :class="[`k-${nodeOf(r.id).kind}`, { on: pick && 'node' in pick && pick.node === r.id, dashed: nodeOf(r.id).unlinked }]"
               :style="{ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }" :aria-pressed="pick && 'node' in pick && pick.node === r.id ? 'true' : 'false'"
               @click="select({ node: r.id })">
-              <span class="ntile" :style="{ background: soft(look(nodeOf(r.id)).tone), color: ink(look(nodeOf(r.id)).tone) }" aria-hidden="true"><Icon :name="look(nodeOf(r.id)).icon" :size="18" /></span>
+              <span class="ntile" :data-icon="look(nodeOf(r.id)).icon" :style="{ background: soft(look(nodeOf(r.id)).tone), color: ink(look(nodeOf(r.id)).tone) }" aria-hidden="true"><Icon :name="look(nodeOf(r.id)).icon" :size="18" /></span>
               <span class="nbody">
                 <span class="nhead"><span class="nname">{{ look(nodeOf(r.id)).title }}</span><small v-if="badge(nodeOf(r.id))" class="nbadge num" :class="{ add: !!nodeOf(r.id).addedSpend }">{{ badge(nodeOf(r.id)) }}</small></span>
                 <b class="namt num" :class="{ bad: nodeOf(r.id).amount < 0 }">{{ fmtMoney(nodeOf(r.id).amount) }}</b>
                 <small v-if="r.id === 'pay'" class="nrest num" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
+                <small v-if="r.id === 'pay' && keptSum" class="nkept num" data-testid="kept-line">{{ t('flow.kept.line', { amount: fmtMoney(keptSum) }) }}</small>
               </span>
             </button>
           </div>
@@ -505,7 +637,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <!-- the phone list -->
         <div v-else class="plist" role="list" :aria-label="t('flow.listLabel')">
           <button class="prow0" type="button" role="listitem" data-node="pay" @click="select({ node: 'pay' })">
-            <span class="pl"><b>{{ payName }} · {{ t('flow.day', { n: dayOf(flow.payDate) }) }}</b><small class="num nrest" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small></span>
+            <span class="pl"><b>{{ payName }} · {{ t('flow.day', { n: dayOf(flow.payDate) }) }}</b><small class="num nrest" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small><small v-if="keptSum" class="num nkept" data-testid="kept-line">{{ t('flow.kept.line', { amount: fmtMoney(keptSum) }) }}</small></span>
             <b class="num pa">{{ fmtMoney(flow.totals.in) }}</b>
           </button>
           <template v-for="x in payNext" :key="x.id">
@@ -516,7 +648,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
           </template>
           <template v-for="row in phoneRows" :key="row.n.id">
             <button class="prow1" :class="{ dashed: row.n.unlinked }" type="button" role="listitem" :data-node="row.n.id" :data-kind="row.n.targetKind" @click="select({ node: row.n.id })">
-              <span class="ntile" :style="{ background: soft(look(row.n).tone), color: ink(look(row.n).tone) }" aria-hidden="true"><Icon :name="look(row.n).icon" :size="18" /></span>
+              <span class="ntile" :data-icon="look(row.n).icon" :style="{ background: soft(look(row.n).tone), color: ink(look(row.n).tone) }" aria-hidden="true"><Icon :name="look(row.n).icon" :size="18" /></span>
               <span class="pl"><b>{{ look(row.n).title }}</b><small>{{ badge(row.n) }}</small></span>
               <b class="num pa" :class="{ bad: row.n.amount < 0 }">{{ fmtMoney(row.n.amount) }}</b>
             </button>
@@ -627,7 +759,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
       <!-- the info box: shows only -->
       <div class="fside">
         <FlowBox :flow="flow" :pick="phone ? null : pick" :pay="pay" :pay-tried="payTry !== null" @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="addTransfer" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
           @pay-dialog="openPay" @split-dialog="splitList = true" />
       </div>
     </div>
@@ -635,30 +767,54 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     <!-- phone: the chosen card's box as a bottom sheet -->
     <Sheet v-model="sheetOpen" :title="sheetTitle">
       <FlowBox v-if="phone && pick" :flow="flow" :pick="pick" :pay="pay" :pay-tried="payTry !== null" phone @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-        @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="addTransfer" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+        @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
         @pay-dialog="openPay" @split-dialog="splitList = true" />
     </Sheet>
 
     <!-- editors -->
     <EditSheet v-if="targetEd.item.value" :key="targetEd.item.value.id || 'new'" :title="targetEd.item.value.id ? t('payroll.editTarget') : t('payroll.addTarget')" :desc="t('payroll.targetDesc')" :error="targetEd.error.value" :busy="targetEd.busy.value"
       :can-delete="!!targetEd.item.value.id" :delete-name="targetEd.item.value.name" @save="targetEd.save" @cancel="targetEd.close" @delete="targetEd.remove">
-      <div class="field"><label for="tg-name">{{ t('payroll.name') }} <span class="star" aria-hidden="true">*</span></label><input id="tg-name" v-model="targetEd.item.value.name" class="in" autocomplete="off"></div>
-      <div class="field"><label for="tg-kind">{{ t('payroll.kindLabel') }}</label>
-        <Select id="tg-kind" v-model="targetEd.item.value.kind" :options="KIND_IDS.map((k) => ({ value: k, label: kindOption(k) }))" />
-        <span class="hint">{{ t(`payroll.kindHint.${targetEd.item.value.kind}`) }} {{ t('payroll.onePerKind') }}</span></div>
-      <div class="field"><label for="tg-acc">{{ t('payroll.colAccount') }} <span class="opt">{{ t('common.optional') }}</span></label>
-        <Select id="tg-acc" v-model="targetAccount" :options="accountOpts" />
-        <span class="hint">{{ t('payroll.accountHint') }}</span></div>
-      <div class="field"><label for="tg-note">{{ t('payroll.note') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="tg-note" v-model="targetEd.item.value.note" class="in" autocomplete="off"></div>
+      <!-- S-20: two to a row on a PC -->
+      <div class="g2">
+        <div class="field"><label for="tg-name">{{ t('payroll.name') }} <span class="star" aria-hidden="true">*</span></label><input id="tg-name" v-model="targetEd.item.value.name" class="in" autocomplete="off"></div>
+        <IconPicker id="tg-icon" v-model="targetIconModel" :fallback="targetFallback" />
+      </div>
+      <div class="g2">
+        <div class="field"><label for="tg-kind">{{ t('payroll.kindLabel') }}</label>
+          <Select id="tg-kind" v-model="targetEd.item.value.kind" :options="KIND_IDS.map((k) => ({ value: k, label: kindOption(k) }))" /></div>
+        <div class="field"><label for="tg-acc">{{ t('payroll.colAccount') }} <span class="opt">{{ t('common.optional') }}</span></label>
+          <Select id="tg-acc" v-model="targetAccount" :options="accountOpts" /></div>
+      </div>
+      <span class="hint">{{ t(`payroll.kindHint.${targetEd.item.value.kind}`) }} {{ t('payroll.onePerKind') }} {{ t('payroll.accountHint') }}</span>
+      <div class="g2">
+        <div v-if="targetEd.item.value.kind === 'fixed'" class="field"><span id="tg-mode-l" class="lbl2">{{ t('flow.modeLabel') }}</span>
+          <Seg :options="MODES" :model-value="targetMode" labelledby="tg-mode-l" data-testid="target-mode" @update:model-value="targetMode = $event" /></div>
+        <div class="field"><label for="tg-note">{{ t('payroll.note') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="tg-note" v-model="targetEd.item.value.note" class="in" autocomplete="off"></div>
+      </div>
+      <span v-if="targetEd.item.value.kind === 'fixed'" class="hint">{{ t(`flow.modeHint.${targetMode}`) }}</span>
     </EditSheet>
 
     <EditSheet v-if="phaseEd.item.value" :key="phaseEd.item.value.id || 'new'" :title="phaseEd.item.value.id ? t('payroll.editPhase') : t('payroll.addPhase')" :error="phaseEd.error.value" :busy="phaseEd.busy.value" :width="560"
       :can-delete="!!phaseEd.item.value.id" :delete-name="phaseEd.item.value.name" @save="phaseEd.save" @cancel="phaseEd.close" @delete="phaseEd.remove">
-      <div class="field"><label for="ph-name">{{ t('payroll.name') }} <span class="star" aria-hidden="true">*</span></label><input id="ph-name" v-model="phaseEd.item.value.name" class="in" autocomplete="off" :placeholder="t('payroll.phaseNamePh')"></div>
-      <div class="field"><label for="ph-from">{{ t('payroll.startMonth') }}</label><MonthField id="ph-from" v-model="phaseEd.item.value.from" clearable /></div>
-      <div class="field"><label for="ph-to">{{ t('payroll.endMonth') }}</label><MonthField id="ph-to" v-model="phaseTo" clearable /><span class="hint">{{ t('payroll.endHint') }}</span></div>
-      <div v-for="tg in amountTargets" :key="tg.id" class="field"><label :for="`ph-amt-${tg.id}`">{{ tg.kind === 'fixed' ? tg.name : t('payroll.phaseTotal', { name: tg.name }) }}</label>
-        <MoneyInput :id="`ph-amt-${tg.id}`" :model-value="phaseAmount(tg.id)" @update:model-value="setPhaseAmount(tg.id, $event)" /></div>
+      <!-- S-20: two to a row on a PC; the amounts as short rows, two to a row -->
+      <div class="g2">
+        <div class="field"><label for="ph-name">{{ t('payroll.name') }} <span class="star" aria-hidden="true">*</span></label><input id="ph-name" v-model="phaseEd.item.value.name" class="in" autocomplete="off" :placeholder="t('payroll.phaseNamePh')"></div>
+        <div class="field"><label for="ph-note">{{ t('payroll.note') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="ph-note" v-model="phaseEd.item.value.note" class="in" autocomplete="off"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label for="ph-from">{{ t('payroll.startMonth') }}</label><MonthField id="ph-from" v-model="phaseEd.item.value.from" clearable /></div>
+        <div class="field"><label for="ph-to">{{ t('payroll.endMonth') }}</label><MonthField id="ph-to" v-model="phaseTo" clearable /></div>
+      </div>
+      <div v-if="shownAmountTargets.length" class="g2 amts">
+        <div v-for="tg in shownAmountTargets" :key="tg.id" class="field"><label :for="`ph-amt-${tg.id}`">{{ tg.kind === 'fixed' ? tg.name : t('payroll.phaseTotal', { name: tg.name }) }}</label>
+          <MoneyInput :id="`ph-amt-${tg.id}`" :model-value="phaseAmount(tg.id)" @update:model-value="setPhaseAmount(tg.id, $event)" /></div>
+      </div>
+      <div v-if="hiddenAmountTargets.length" class="field" data-testid="phase-add">
+        <button class="lnk add" type="button" :aria-expanded="phaseAddOpen ? 'true' : 'false'" @click="phaseAddOpen = !phaseAddOpen"><Icon name="k-plus" :size="14" />{{ t('flow.phaseAdd') }} · {{ hiddenAmountTargets.length }}</button>
+        <div v-if="phaseAddOpen" class="chips" role="group" :aria-label="t('flow.phaseAddLabel')">
+          <button v-for="tg in hiddenAmountTargets" :key="tg.id" class="chip" type="button" @click="showPhaseTarget(tg.id)"><Icon name="k-plus" :size="14" />{{ tg.name }}</button>
+        </div>
+      </div>
       <div v-for="tg in itemSumTargets" :key="tg.id" class="field"><span class="lbl2">{{ tg.name }}</span>
         <span class="hint">{{ t('payroll.phaseItemSum') }} · <RouterLink :to="menuOf(tg.kind)!.to">{{ t('payroll.splitIn', { menu: menuOf(tg.kind)!.label }) }}</RouterLink></span></div>
       <div v-if="phasePreview" class="field pv">
@@ -666,7 +822,6 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <RatioBar :parts="phasePreview.parts" :label="t('payroll.phasePreview', { ym: ymLabel(phasePreview.ym) })" :height="16" />
         <span class="hint">{{ phasePreview.note }}</span>
       </div>
-      <div class="field"><label for="ph-note">{{ t('payroll.note') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="ph-note" v-model="phaseEd.item.value.note" class="in" autocomplete="off"></div>
     </EditSheet>
 
     <EditSheet v-if="splitList" :title="remainderTarget ? t('payroll.splitOf', { name: remainderName }) : t('payroll.splitFallback')" :desc="t('flow.splitLead')" hide-save :cancel-label="t('common.close')" @cancel="splitList = false">
@@ -699,6 +854,18 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     <CardEditor v-if="cardEdit !== undefined" :key="cardEdit?.id || 'new'" :initial="cardEdit" @close="cardEdit = undefined" />
     <AccountSheet v-if="accView" :account-id="accView" @close="accView = null" @edit="editFromSheet" />
     <TransferEditor v-if="xferEdit !== undefined" :key="xferEdit?.id || `new-${xferFrom ?? ''}`" :initial="xferEdit" :from-id="xferFrom" @close="xferEdit = undefined" />
+    <SendEditor v-if="sendFrom !== undefined" :key="`send-${sendFrom}`" :from-id="sendFrom" :ym="ym" :pay-name="payName" @close="sendFrom = undefined" />
+
+    <EditSheet v-if="changing" :title="t('flow.change.title', { name: changeName })" :error="changeErr" :busy="changeBusy" :save-label="t('flow.change.save')" @save="saveChange" @cancel="changing = null">
+      <p v-if="changePlan.why && !changeOpts.slice(1).length" class="hint">{{ changePlan.why }}</p>
+      <div class="field"><label for="ch-from">{{ t('flow.change.newFrom') }}</label><Select id="ch-from" v-model="changeTo" :options="changeOpts" /></div>
+      <div v-if="changePlan.text.length" class="plan" data-testid="change-plan"><p v-for="(l, i) in changePlan.text" :key="i">{{ l }}</p></div>
+      <p v-else-if="changePlan.why" class="warnt" data-testid="change-why">{{ changePlan.why }}</p>
+    </EditSheet>
+
+    <ConfirmDialog v-if="merging" :title="t('flow.kept.mergeTitle', { name: merging.name ?? '' })" :confirm-label="t('flow.kept.mergeOk')" @cancel="merging = null" @confirm="doMerge">
+      <p>{{ t('flow.kept.mergeText', { amount: fmtMoney(merging.amount) }) }}</p>
+    </ConfirmDialog>
 
     <EditSheet v-if="linkOpen" :title="t('accounts.link.title')" :desc="t('accounts.link.desc')" :hint="t('accounts.link.foot')" :error="linkErr" :busy="linkBusy" @save="saveLink" @cancel="linkOpen = false">
       <div v-for="tg in store.targets" :key="tg.id" class="field">
@@ -739,6 +906,8 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .fcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:20px}
 .fmain{min-width:0;padding:16px;display:flex;flex-direction:column;gap:16px}
 .fside{flex:0 0 360px;min-width:0;position:sticky;top:16px}
+/* S-21: under the desktop head bar the box stops below it (never under it) and scrolls inside when it is taller than the window */
+@media (min-width:761px){.fside{top:calc(var(--topbar-h) + 16px);max-height:calc(100dvh - var(--topbar-h) - 32px);overflow-y:auto;scrollbar-width:thin}}
 .fh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
 .fh h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .fh-m{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%}
@@ -770,7 +939,9 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .dmap{display:flex;flex-direction:column;gap:8px;min-width:0}
 .dcols{position:relative;height:22px;font-size:13px;font-weight:600;color:var(--muted)}
 .dcols > span{position:absolute;top:0;left:0;white-space:nowrap}
-.dcols .c1{left:var(--x1);display:inline-flex;align-items:center;gap:8px}
+.dcols .c1{left:var(--x1);display:inline-flex;align-items:center;gap:8px;max-width:calc(var(--x2) - var(--x1) - 12px)}
+.dcols .c1t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dcols .c1 .lnk{flex:none}
 .dcols .c2{left:var(--x2)}
 .lnk{display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--primary-text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .dcanvas{position:relative;min-width:0}
@@ -797,6 +968,18 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .nbadge.add{color:var(--spend-text)}
 .namt{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .nrest{font-size:12px;font-weight:700;color:var(--rest-text)}
+.nkept{font-size:12px;font-weight:600;color:var(--subtle)}
+.pl small.nkept{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.plan{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:14px}
+.plan p{margin:0}
+/* the phase's amounts: a short row each (name, then the field), two to a row on a PC */
+.amts{gap:8px 16px}
+.amts > .field{display:flex;flex-direction:row;align-items:center;gap:10px}
+.amts > .field > label{flex:1;min-width:0;overflow-wrap:anywhere}
+.amts > .field > :deep(.money){flex:0 0 150px}
+@media (max-width:760px){.amts > .field > :deep(.money){flex-basis:160px}}
+.lnk.add{align-self:flex-start;font-size:13px}
 .bad{color:var(--warn-text)!important}
 .plist{display:flex;flex-direction:column;margin:0 -16px;border-top:1px solid var(--divider)}
 .prow0,.prow1{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;border-bottom:1px solid var(--divider);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}

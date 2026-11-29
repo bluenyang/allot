@@ -3,7 +3,7 @@
 // Each test cleans up after itself so the seeded data is left as it was.
 import { expect, test } from '@playwright/test'
 import { MARK, choose, deleteInSheet, fillDate, go, noSaveError, optionTexts, reload, saveSheet, sheet, fillMonth, readMonth, clearMonth } from './helpers'
-import { box, closeBox, editPhase, editTarget, flow, node, openNode, openSplit, phaseRow, phaseRows, reflow } from './flow-helpers'
+import { box, closeBox, editPhase, editTarget, flow, node, openNode, openSplit, phaseRow, phaseRows, reflow, openTarget, targetAmount } from './flow-helpers'
 
 test.describe('login', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -95,7 +95,7 @@ test('living costs: the three moved items take the values the three fields took,
 test('accounts: add, edit, delete', async ({ page }) => {
   await flow(page, '통장·카드')
   await page.getByRole('button', { name: '+ 통장 추가' }).click()
-  await sheet(page, '통장 추가').getByLabel('통장').fill(MARK)
+  await sheet(page, '통장 추가').locator('#ac-name').fill(MARK) // by id: the icon button's name also says '(통장)' (spec 019 S-19)
   await sheet(page, '통장 추가').getByLabel('역할').fill('테스트')
   await sheet(page, '통장 추가').getByLabel('들어오는 돈').fill('월급 · 25일')
   // spec 013 S-5: the editor has two steps (the four old fields on the first); a row opens its detail sheet and
@@ -150,17 +150,21 @@ test('allocation targets: add a fixed target, give it a phase amount, see it in 
   await choose(add.getByLabel('종류'), { label: '구간별 고정' })
   await saveSheet(page, '분배 대상 추가')
   await reflow(page)
-  await openNode(page, MARK)
+  // no account and nothing this month: no card, its box from 이번 달에 없음 (spec 019 S-17, S-18)
+  await openTarget(page, MARK)
   await expect(box(page)).toContainText('구간별 고정')
 
-  // Give the current phase an amount for it; the month's distribution shows it.
+  // Give the current phase an amount for it (behind '+ 이 구간에 넣기': it has none there yet); the month's distribution
+  // shows it — kept in the pay account, so in the pay card's box (S-18)
   await closeBox(page)
   const current = phaseRows(page).filter({ has: page.locator('.pill', { hasText: '지금' }) })
   await editPhase(page, (await current.getAttribute('data-phase'))!)
+  await sheet(page, '구간 수정').getByTestId('phase-add').getByRole('button', { name: /이 구간에 넣기/ }).click()
+  await sheet(page, '구간 수정').getByRole('group', { name: '이 구간에 넣을 대상' }).getByRole('button', { name: MARK, exact: true }).click()
   await sheet(page, '구간 수정').getByLabel(MARK).fill('12340')
   await saveSheet(page, '구간 수정')
   await reflow(page)
-  await expect(node(page, MARK)).toContainText('12,340')
+  expect(await targetAmount(page, MARK)).toBe(12_340)
 
   // A second remainder is refused with a message.
   await page.getByTestId('add-target').click()
