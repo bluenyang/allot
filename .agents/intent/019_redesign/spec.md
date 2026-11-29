@@ -1,7 +1,8 @@
 ---
 intent: "019"
-status: draft
-approvals: []
+status: accepted
+approvals:
+  - { role: user, kind: summary, by: BlueNyang, at: "2026-11-29", words: "진행", rev: 9016d6c, note: "S-9의 새 제한(정기 이체·월급 받는 통장)도 이 답으로 승인 — 요약에 적어 보임" }
 summary_for_user: |
   이 spec은 0.1.10-rc.2만 다룹니다: 새 디자인의 토대와 현황·돈의 흐름 두 화면, 그리고 그 그림에 필요한 정기 이체와 월급 받는 통장. 작업 단위 10개(W-1~W-10).
   토대: 캔버스 '디자인 시스템' 페이지의 색(라이트·다크)·Pretendard 글꼴(저장소 안)·아이콘·말풍선·드롭다운·달/날짜 고르기·큰 창/시트·KPI 칸·비율 막대·목록 줄·사이드바를 앱 공통 부품으로. 아직 안 바뀐 화면도 새 색·글꼴·사이드바를 받지만 배치는 그 화면의 rc에서 바꿉니다.
