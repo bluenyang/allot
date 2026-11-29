@@ -48,6 +48,8 @@ const PAIRS = [
   ...['in', 'out', 'spend', 'rest', 'warn', 'living', 'saving', 'invest', 'bal'].flatMap((m) => [
     [`${m}-text`, 'surface', 4.5], [`${m}-text`, `${m}-soft`, 4.5], [m, 'surface', 3],
   ]),
+  // V-8 c2: the phase chips (1 grey, 2 green, 3 slate)
+  ['text-2', 'fill', 4.5], ['phase3-text', 'phase3-soft', 4.5], ['phase3-text', 'surface', 4.5],
   ['tip-ink', 'tip-bg', 4.5], ['text', 'panel', 7], ['subtle', 'panel', 4.5],
 ]
 

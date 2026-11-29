@@ -37,7 +37,7 @@ import MonthPeriod from '../components/MonthPeriod.vue'
 import KpiRow from '../components/ui/KpiRow.vue'
 import KpiTile from '../components/ui/KpiTile.vue'
 import RatioBar, { type RatioPart } from '../components/ui/RatioBar.vue'
-import { ink, mark, soft, type Tone } from '../components/ui/tone'
+import { ink, mark, phaseColors, soft, type Tone } from '../components/ui/tone'
 import { vTip } from '../lib/tooltip'
 import { fmtMoney } from '../lib/display'
 import { moneyShort } from '../lib/format'
@@ -447,7 +447,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
             <MonthField v-model="ymModel" size="sm" :aria-label="t('flow.month')" :marks="phaseMarks" />
             <MonthPeriod :ym="ym" />
           </div>
-          <button v-if="phase" class="pchip" type="button" data-testid="phase-chip" @click="select({ phase: phase.id })">{{ t('flow.phaseChip', { n: numbers[phase.id] ?? 0, name: phase.name }) }}</button>
+          <button v-if="phase" class="pchip" type="button" data-testid="phase-chip" :style="phaseColors(numbers[phase.id] ?? 0)" @click="select({ phase: phase.id })">{{ t('flow.phaseChip', { n: numbers[phase.id] ?? 0, name: phase.name }) }}</button>
           <span v-else class="pchip off">{{ t('flow.noPhase') }}</span>
           <span v-if="payTry !== null" class="pill warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</span>
           <span class="sp"></span>
@@ -734,7 +734,9 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
 .fh-m{display:inline-flex;align-items:center;gap:6px}
 .fh .sp{flex:1 1 0}
 .fh-b{display:inline-flex;gap:8px}
-.pchip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:0;border-radius:16px;background:var(--brand-bg,var(--primary-soft));color:var(--primary-text);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+/* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
+.pchip{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:112px;padding:0 10px;border:0;border-radius:15px;background:var(--fill);color:var(--text-2);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.pchip:hover:not(.off){filter:brightness(.97)}
 .pchip.off{background:var(--fill);color:var(--subtle);cursor:default}
 .dmap{display:flex;flex-direction:column;gap:8px;min-width:0}
 .dcols{position:relative;height:22px;font-size:13px;font-weight:600;color:var(--muted)}

@@ -421,4 +421,36 @@ test.describe('V-8 canvas parity', () => {
       expect(await cssOf(rest, 'color')).toBe(await tok(page, short ? 'warn-text' : 'rest-text'))
     })
   }
+
+  /** The tokens a phase chip of number n takes (kit BANDC: 1 grey, 2 green, 3 slate, then again). */
+  const phaseTok = (n: number) => [['fill', 'text-2'], ['primary-soft', 'primary-text'], ['phase3-soft', 'phase3-text']][(n - 1) % 3]!
+  const phaseNo = async (l: L) => Number(/(\d+)단계/.exec((await l.textContent()) ?? '')?.[1] ?? 0)
+  for (const theme of themes) {
+    test(`(c2) phase chips and the box's phase numbers take their colour by the number; 현황's chip too (${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto('/flow')
+      await page.locator('[data-node="pay"]').waitFor()
+      await setTheme(page, theme)
+      const checks: [string, L][] = [['the head chip', page.getByTestId('phase-chip')]]
+      for (const r of await page.getByTestId('phase-row').locator('.pno').all()) checks.push(['a phase row', r])
+      expect(checks.length, 'the seed has a phase').toBeGreaterThan(1)
+      for (const [what, l] of checks) {
+        const n = await phaseNo(l)
+        expect(n, what).toBeGreaterThan(0)
+        const [bg, fg] = phaseTok(n)
+        expect(await cssOf(l, 'background-color'), `${what} ${n}`).toBe(await tok(page, bg!))
+        expect(await cssOf(l, 'color'), `${what} ${n}`).toBe(await tok(page, fg!))
+      }
+      await page.goto('/')
+      const home = page.locator('.hcard .phase')
+      await home.waitFor()
+      await setTheme(page, theme)
+      const n = await phaseNo(home)
+      if (n > 0) {
+        const [bg, fg] = phaseTok(n)
+        expect(await cssOf(home, 'background-color')).toBe(await tok(page, bg!))
+        expect(await cssOf(home, 'color')).toBe(await tok(page, fg!))
+      }
+    })
+  }
 })

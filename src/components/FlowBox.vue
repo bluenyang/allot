@@ -13,7 +13,7 @@ import './ui/InfoBox.vue' // the box's look (kit `.fpanel`): this box is that lo
 import InfoSection from './ui/InfoSection.vue'
 import Marker from './ui/Marker.vue'
 import RatioBar, { type RatioPart } from './ui/RatioBar.vue'
-import { ink, mark, soft, type Tone } from './ui/tone'
+import { ink, mark, phaseColors, soft, type Tone } from './ui/tone'
 import { store } from '../lib/store'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { moneyShort } from '../lib/format'
@@ -164,7 +164,7 @@ const phaseView = computed(() => {
         <template #right><button class="lnk" type="button" data-testid="add-phase" @click="emit('addPhase')"><Icon name="k-plus" :size="16" />{{ t('flow.addPhase') }}</button></template>
         <p v-if="!phaseRows.length" class="hint">{{ t('flow.noPhase') }}</p>
         <button v-for="r in phaseRows" :key="r.p.id" class="prow" type="button" data-testid="phase-row" :data-phase="r.p.name" @click="emit('select', { phase: r.p.id })">
-          <span class="pno">{{ t('payroll.phaseNo', { n: r.no }) }}</span>
+          <span class="pno" :style="phaseColors(r.no)">{{ t('payroll.phaseNo', { n: r.no }) }}</span>
           <span class="pn"><b>{{ r.p.name }}</b><small class="num">{{ ymLabel(r.p.from) }} ~ {{ r.p.to ? ymLabel(r.p.to) : t('flow.ongoing') }}</small><small v-if="r.p.note" class="pmemo">{{ r.p.note }}</small></span>
           <span v-if="r.now" class="pill ok">{{ t('flow.now') }}</span>
         </button>
@@ -174,7 +174,7 @@ const phaseView = computed(() => {
     <!-- a phase -->
     <template v-else-if="phaseView">
       <div class="ph">
-        <span class="pno">{{ t('payroll.phaseNo', { n: phaseView.no }) }}</span>
+        <span class="pno" :style="phaseColors(phaseView.no)">{{ t('payroll.phaseNo', { n: phaseView.no }) }}</span>
         <div class="pht"><h2>{{ phaseView.p.name }}</h2><p class="hint num">{{ ymLabel(phaseView.p.from) }} ~ {{ phaseView.p.to ? ymLabel(phaseView.p.to) : t('flow.ongoing') }}</p></div>
         <IconButton icon="pencil" variant="pri" :label="t('payroll.editPhaseOf', { name: phaseView.p.name })" @click="emit('editPhase', phaseView.p.id)" />
         <IconButton v-if="!phone" icon="k-x" :label="t('flow.close')" @click="emit('close')" />
@@ -318,7 +318,7 @@ const phaseView = computed(() => {
 .fbox.inph .ph h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fbox .ph{align-items:center}
 .tile{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
-.pno{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--primary-soft);color:var(--primary-text);font-size:12px;font-weight:700;white-space:nowrap}
+.pno{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--fill);color:var(--text-2);font-size:12px;font-weight:700;white-space:nowrap}
 .hint{font-size:12px;color:var(--subtle);margin:0}
 .todo{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:8px;background:var(--warn-soft)}
 .todo .ti{flex:none;color:var(--warn-text)}

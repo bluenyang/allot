@@ -13,7 +13,7 @@ import Marker from '../components/ui/Marker.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
 import InfoBox from '../components/ui/InfoBox.vue'
 import InfoSection from '../components/ui/InfoSection.vue'
-import { ink, mark, markStep, soft, type Tone } from '../components/ui/tone'
+import { ink, mark, markStep, phaseColors, soft, type Tone } from '../components/ui/tone'
 import HomeDetail, { type HomeSel } from '../components/home/HomeDetail.vue'
 import { flowTo, mdShort, signed, useHome } from '../components/home/useHome'
 import { pricedSettings, saveItem, store, subName } from '../lib/store'
@@ -30,7 +30,7 @@ import { whenShort } from '../lib/event-when'
 import { vTip } from '../lib/tooltip'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import {
-  addYm, leftoverAfterTransfer, monthMoney, needsHolidays, parseDate, paysAfter31, upcomingPayments, upcomingSpendRounds, ymd, ymRange,
+  addYm, leftoverAfterTransfer, monthMoney, needsHolidays, parseDate, paysAfter31, phaseNumbers, upcomingPayments, upcomingSpendRounds, ymd, ymRange,
 } from '../lib/calc'
 import {
   canUndo, changed, decide, fieldName, listFor, loadProposals, money, proposals, proposalTitle, rowFields, rowLabel, rowTitle, shown, summary, tableName, undo, when, worded,
@@ -270,7 +270,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
         <header class="ph hph">
           <h1>{{ t('shell.pages.home') }}</h1>
           <MonthField v-model="ym" class="hmonth" :aria-label="t('dashboard.monthNav')" />
-          <span v-tip="period || undefined" class="phase" :tabindex="period ? 0 : undefined">{{ dist.phase ? phaseTag(store.phases, dist.phase) : t('shell.outOfPhase') }}</span>
+          <span v-tip="period || undefined" class="phase" :style="dist.phase ? phaseColors(phaseNumbers(store.phases)[dist.phase.id] ?? 0) : undefined" :tabindex="period ? 0 : undefined">{{ dist.phase ? phaseTag(store.phases, dist.phase) : t('shell.outOfPhase') }}</span>
           <span class="sp"></span>
           <div class="ph-a">
             <button v-tip="t('dashboard.exportLabel', { month: monthTitle })" class="btn" type="button" :aria-label="t('dashboard.exportLabel', { month: monthTitle })" @click="exportCsv"><Icon name="k-download" :size="16" />CSV</button>
@@ -534,7 +534,8 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .hph h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 .hph .sp{flex:1}
 .ph-a{display:flex;gap:8px}
-.phase{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;background:var(--fill);color:var(--text-2);font-size:12px;font-weight:600;white-space:nowrap}
+/* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
+.phase{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:112px;padding:0 10px;border-radius:15px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:700;white-space:nowrap}
 .hsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;font-size:12px}
 .basis{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap}
 .hsub .hint small{font-size:11px}

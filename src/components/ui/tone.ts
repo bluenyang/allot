@@ -11,4 +11,13 @@ export const soft = (t: Tone) => `var(--${t}-soft)`
  * ground mixed in; after five it starts again.
  */
 const STEPS = [100, 72, 52, 36, 24]
+/**
+ * The colours of a phase's chip and number by its number (kit NextFlow `BANDC`, NextHome `curPh`): 1 grey, 2 green,
+ * 3 slate, then again from grey. A number below 1 (no phase) reads as 1.
+ */
+const PHASE = [['fill', 'text-2'], ['primary-soft', 'primary-text'], ['phase3-soft', 'phase3-text']] as const
+export const phaseColors = (no: number) => {
+  const [bg, fg] = PHASE[(Math.max(1, Math.floor(no) || 1) - 1) % PHASE.length]!
+  return { background: `var(--${bg})`, color: `var(--${fg})` }
+}
 export const markStep = (t: Tone, i: number) => (i % STEPS.length === 0 ? mark(t) : `color-mix(in srgb, ${mark(t)} ${STEPS[i % STEPS.length]}%, var(--surface))`)
