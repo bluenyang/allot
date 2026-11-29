@@ -487,6 +487,9 @@ test('(S-17) Saturdays blue and Sundays red: calendar headers and date numbers (
     for (const kind of ['sat', 'sun']) {
       for (const cell of document.querySelectorAll(`${sel} .is-${kind}`)) {
         const num = cell.querySelector('.cal-num')
+        // today's number is drawn in its own colours (the filled primary dot) on any weekday, a Saturday or Sunday too:
+        // it is not a weekend colour to check (review rc2-r1 F-2; it failed on master on Sundays as well)
+        if (num?.classList.contains('cal-today')) continue
         const target = cell.getAttribute('role') === 'columnheader' ? cell : num
         if (target) out.push([kind, getComputedStyle(target).color, !!num && num.classList.contains('cal-other'), Number(getComputedStyle(target).opacity)])
       }
