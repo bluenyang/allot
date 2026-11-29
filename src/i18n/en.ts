@@ -956,6 +956,8 @@ export const en = {
     memo: 'Memo',
     transferWhen: 'Day {day} every month · from {from}',
     transferWhenTo: 'Day {day} every month · {from} until before {to}',
+    subsPaid: 'Subscriptions paid from it',
+    subsPaidSub: 'this month\'s charges',
     transferOut: 'To {to} · day {day} every month',
     incoming: 'Comes in',
     incomeLink: 'Income',

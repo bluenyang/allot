@@ -19,7 +19,7 @@ import { fmtDate, fmtMoney } from '../lib/display'
 import { manLegend, moneyShort } from '../lib/format'
 import { bankLine, unlinkedTargets } from '../lib/accounts'
 import { adjustable, adjustOf, adjustPreview, pctOf } from '../lib/budget-page'
-import { addYm, drawnOf, flowAt, groupAt, lastBalance, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
+import { addYm, drawnOf, flowAt, subscriptionsOut, groupAt, lastBalance, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
 import { offDays } from '../lib/holidays-lazy'
 import { thisYm } from '../lib/month'
 import { kindDetail } from '../lib/labels'
@@ -96,6 +96,9 @@ const outs = computed(() => {
     if (x.fromAccountId !== id) continue
     rows.push({ key: x.id, name: x.name, sub: t('flow.transferOut', { to: accName(x.toAccountId), day: dayOf(at.date) }), amount: x.amount, tone: 'out', transferId: x.id })
   }
+  // the subscriptions paid from it that no subscription transfer brings here (rc2-7c, review rc2-r4 F-5)
+  const subs = subscriptionsOut(id, store, ym.value)
+  if (subs) rows.push({ key: `subs:${id}`, name: t('flow.subsPaid'), sub: t('flow.subsPaidSub'), amount: subs, tone: 'spend' })
   return rows
 })
 const outSum = computed(() => outs.value.reduce((a, r) => a + r.amount, 0))

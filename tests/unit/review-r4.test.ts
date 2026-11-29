@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AccountTransfer, AllocationTarget, Balance, Phase, Settings, Subscription } from '../../src/data/types'
-import { monthMoney, outgoAmount, projectAccount, type AccountState } from '../../src/lib/calc'
+import { monthMoney, outgoAmount, projectAccount, subscriptionsOut, type AccountState } from '../../src/lib/calc'
 import { mergeKept, newTargetOps } from '../../src/lib/send-change'
 import type { BatchOp } from '../../src/lib/store'
 
@@ -84,11 +84,13 @@ test('F-5: 나가는 만큼 also brings the subscription paid from its account w
     { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: 'rest' },
   ]
   assert.equal(outgoAmount('hub', base(T), '2026-12'), 113_000)
+  assert.equal(subscriptionsOut('hub', base(T), '2026-12'), 13_000) // the box lists it among what leaves the hub
   // the hub keeps its balance: what comes in is what leaves (it lost 13,000 a month before)
   for (const r of projectAccount(ACCS[1]!, base(T), new Set(), '2026-11', 4)!) assert.equal(r.end, 500_000, r.ym)
   // the subscriptions target sending to the hub itself: its transfer brings them, not counted twice
   const here = T.map((t) => (t.id === 't-sub' ? { ...t, accountId: 'hub' } : t))
   assert.equal(outgoAmount('hub', base(here), '2026-12'), 100_000)
+  assert.equal(subscriptionsOut('hub', base(here), '2026-12'), 0)
   // a subscriptions target with no account: counted (nothing brings them to the hub)
   assert.equal(outgoAmount('hub', base(T.map((t) => (t.id === 't-sub' ? { ...t, accountId: null } : t))), '2026-12'), 113_000)
 })

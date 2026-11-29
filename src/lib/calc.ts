@@ -1114,11 +1114,21 @@ export function outgoAmount(accountId: string | null | undefined, state: MonthSt
   if (!acc) return 0
   let sum = 0
   for (const { transfer: x } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) if (x.fromAccountId === acc.id) sum += x.amount
-  if (!state.targets.some((t) => t.kind === 'subscriptions' && t.accountId === acc.id)) {
-    const st = { ...state, accounts, cards: state.cards ?? [], balances: [] } as AccountState
-    for (const m of subCharges(acc, st, ym, state.off ?? new Set<string>(), ctx)) sum -= m.amount
-  }
-  return Math.round(sum)
+  return Math.round(sum + subscriptionsOut(acc.id, state, ym, ctx))
+}
+
+/**
+ * The subscription charges that leave account `accountId` in month `ym` and that no subscription transfer brings there
+ * (rc2-7c, review rc2-r4 F-5): the charges paid from it or with a card it pays (`subCharges`), unless the subscriptions
+ * target sends its transfer to this account (then that transfer carries them). 나가는 만큼 counts them, and 돈의 흐름's
+ * box lists them among what leaves the account.
+ */
+export function subscriptionsOut(accountId: string | null | undefined, state: MonthState, ym: string, ctx: MonthCtx = ctxOf(state)): number {
+  const accounts = state.accounts ?? []
+  const acc = accountId ? accounts.find((a) => a.id === accountId) : undefined
+  if (!acc || state.targets.some((t) => t.kind === 'subscriptions' && t.accountId === acc.id)) return 0
+  const st = { ...state, accounts, cards: state.cards ?? [], balances: [] } as AccountState
+  return Math.round(-subCharges(acc, st, ym, state.off ?? new Set<string>(), ctx).reduce((a, m) => a + m.amount, 0))
 }
 
 /** The last balance record of an account (latest date; on the same date, the later one). */

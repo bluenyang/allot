@@ -957,6 +957,8 @@ export const ko = {
     transferWhen: '매달 {day}일 · {from}부터',
     transferWhenTo: '매달 {day}일 · {from} ~ {to} 전까지',
     transferOut: '{to}로 이체 · 매달 {day}일',
+    subsPaid: '이 통장으로 내는 구독',
+    subsPaidSub: '이 달 구독 결제',
     incoming: '들어오는 돈',
     incomeLink: '수입',
     salary: '월급',
