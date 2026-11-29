@@ -1,6 +1,6 @@
 // The accounts table of 월급 분배 (spec 013 S-5, S-8, S-13): pure helpers, no store, so the unit tests can
 // call them. What goes into an account this month mirrors the inflows of the projection (calc.ts movesIn).
-import { ctxOf, itemSent, monthMoney, sendsToLinked, spendingIn, transfersIn, type AccountState, type Distribution } from './calc'
+import { ctxOf, itemSent, monthMoney, needsAccount, sendsToLinked, spendingIn, transfersIn, type AccountState, type Distribution } from './calc'
 import type { Account, AccountTransfer, AllocationTarget } from '../data/types'
 
 /** The regular transfers that leave or reach account `accountId` (spec 019 S-8): its sheet lists them; its delete takes them (S-9). */
@@ -10,13 +10,14 @@ export const transfersOf = (transfers: readonly AccountTransfer[], accountId: st
 export const targetsOf = (targets: AllocationTarget[], accountId: string) => targets.filter((t) => t.accountId === accountId)
 
 /**
- * The targets that should name an account and do not (or name one that is gone): every target but the
- * remainder (what is left stays in the pay account) and the Savings / Investment totals, whose money goes
- * to their own item accounts (S-5 "저축·투자 항목인 통장은 그 메뉴가 곧 용도다").
+ * The targets that should name an account and do not (or name one that is gone): the ones `needsAccount` names —
+ * living and subscriptions. Not the remainder (what is left stays in the pay account), the Savings / Investment totals
+ * (their money goes to their own item accounts, S-5) or a fixed target (with no account it is money kept in the pay
+ * account, spec 019 S-18). The map's to-do and dashed cards use the same rule (`flowAt`'s `unlinked`).
  */
 export function unlinkedTargets(targets: AllocationTarget[], accounts: Pick<Account, 'id'>[]): AllocationTarget[] {
   const ids = new Set(accounts.map((a) => a.id))
-  return targets.filter((t) => t.kind !== 'remainder' && t.kind !== 'saving' && t.kind !== 'invest' && !(t.accountId && ids.has(t.accountId)))
+  return targets.filter((t) => needsAccount(t) && !(t.accountId && ids.has(t.accountId)))
 }
 
 /**

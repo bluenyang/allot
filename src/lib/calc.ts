@@ -677,6 +677,14 @@ export function itemSent(acc: Account, st: Pick<MonthState, 'phases' | 'targets'
   return g.target ? (g.rows.find((r) => r.account.id === acc.id)?.amount ?? 0) : 0
 }
 
+/**
+ * A target that wants an account to send its money to (spec 019 S-18, the one rule of the to-do '받을 통장이 없어요', the
+ * accounts tab's 'not linked' note and the map's dashed card): living and subscriptions. A fixed target with no account
+ * is money kept in the pay account (S-18), the remainder target is the left over, and the Savings / Investment totals
+ * go to their items.
+ */
+export const needsAccount = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions'
+
 /** Targets whose money a linked account receives as a transfer: not the Savings / Investment totals, whose money goes to their items (review 1 F-9). */
 export const sendsToLinked = (t: AllocationTarget) => t.kind !== 'saving' && t.kind !== 'invest'
 
@@ -1754,7 +1762,7 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   for (const t of ordered) {
     const amount = t.kind === 'remainder' ? dist.remainder : amountOf(t.id)
     const tone = targetTone(t, accounts)
-    const wantsAccount = t.kind !== 'remainder' && t.kind !== 'saving' && t.kind !== 'invest'
+    const wantsAccount = needsAccount(t)
     const kept = t.kind === 'fixed' && (!has(t.accountId) || t.accountId === payAccountId)
     nodes.push({
       id: `t:${t.id}`, col: 1, kind: 'target', amount, tone, targetId: t.id, name: t.name, targetKind: t.kind,
