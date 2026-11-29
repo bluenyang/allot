@@ -733,7 +733,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
 .fside{flex:0 0 360px;min-width:0;position:sticky;top:16px}
 .fh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
 .fh h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.fh-m{display:inline-flex;align-items:center;gap:6px}
+.fh-m{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%}
 .fh .sp{flex:1 1 0}
 .fh-b{display:inline-flex;gap:8px}
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */

@@ -403,7 +403,7 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
 .frow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
 .frow.end{justify-content:flex-end}
 .vr{width:1px;height:24px;background:var(--border)}
-.fmonth{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.fmonth{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;font-size:13px;color:var(--muted)}
 .count{margin-left:auto}
 .fsearch{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);flex:1 1 180px;max-width:260px;color:var(--subtle);background:var(--input)}
 .fsearch:focus-within{border-color:var(--primary-text)}
