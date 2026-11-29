@@ -14,7 +14,8 @@ import Seg from './Seg.vue'
 import Select from './Select.vue'
 import { saveBatch, saveItem, store } from '../lib/store'
 import { phaseAt, phaseNumbers } from '../lib/calc'
-import type { DayShift, TargetAmountMode } from '../data/types'
+import { newTargetOps } from '../lib/send-change'
+import type { AllocationTarget, DayShift, TargetAmountMode } from '../data/types'
 
 const props = defineProps<{ fromId?: string; ym: string; payName: string }>()
 const emit = defineEmits<{ close: [] }>()
@@ -69,18 +70,10 @@ async function save() {
   busy.value = true
   try {
     if (isPay.value) {
-      const body = { name: name.value.trim(), kind: 'fixed' as const, accountId: to.value, amountMode: how.value, note: note.value }
-      const amt = typeof amount.value === 'number' ? amount.value : 0
-      const p = phase.value
-      if (how.value === 'amount' && p && amt > 0) {
-        const { id: _id, ...phaseBody } = p
-        await saveBatch([
-          { key: 'targets', action: 'create', data: body },
-          { key: 'phases', action: 'update', id: p.id, data: { ...phaseBody, amounts: { ...p.amounts, '$new:0': amt } } },
-        ])
-      } else {
-        await saveItem('targets', { id: '', ...body })
-      }
+      // the target sends from the month looked at: the months before keep their numbers (rc2-7c, review rc2-r4 F-2)
+      const ops = newTargetOps(store.phases, { name: name.value.trim(), accountId: to.value, amountMode: how.value, amount: typeof amount.value === 'number' ? amount.value : 0, note: note.value }, props.ym)
+      if (ops.length > 1) await saveBatch(ops)
+      else await saveItem('targets', { id: '', ...(ops[0]!.data as Omit<AllocationTarget, 'id'>) })
     } else {
       await saveItem('transfers', {
         id: '', name: name.value.trim(), fromAccountId: from.value, toAccountId: to.value, amount: amount.value as number, day: day.value,

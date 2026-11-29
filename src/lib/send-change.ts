@@ -11,7 +11,7 @@
 //   has nowhere to keep a fixed target's amount);
 // - a regular transfer → another account: only its sending account changes.
 import type { AccountTransfer, AllocationTarget, Phase, Settings } from '../data/types'
-import { addYm, targetRuns, type MonthState, type TargetRun } from './calc'
+import { addYm, phaseAt, targetRuns, type MonthState, type TargetRun } from './calc'
 import type { BatchOp } from './store'
 
 export interface ChangePlan {
@@ -34,6 +34,20 @@ type State = Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts'
 const targetBody = (t: AllocationTarget) => {
   const { id: _id, ...rest } = t
   return rest
+}
+
+/**
+ * 새로 보내기 from the pay account (spec 019 S-15; rc2-7c, review rc2-r4 F-1/F-2): a fixed target to account `accountId`
+ * that sends from the month looked at (`fromYm` = `ym`), so the months before keep their numbers — also the earlier months
+ * of the phase its amount goes into. In the 고정 금액 mode with an amount, the amount goes into the phase of `ym` in the
+ * same change set (`$new:0`); with no phase that month, or in the 나가는 만큼 mode, it is the target alone.
+ */
+export function newTargetOps(phases: readonly Phase[], t: { name: string; accountId: string; amountMode: 'amount' | 'outgo'; amount: number; note: string }, ym: string): BatchOp[] {
+  const create: BatchOp = { key: 'targets', action: 'create', data: { name: t.name, kind: 'fixed', accountId: t.accountId, amountMode: t.amountMode, note: t.note, fromYm: ym } }
+  const p = phaseAt([...phases], ym)
+  if (t.amountMode !== 'amount' || !p || !(t.amount > 0)) return [create]
+  const { id: _id, ...body } = p
+  return [create, { key: 'phases', action: 'update', id: p.id, data: { ...body, amounts: { ...p.amounts, '$new:0': t.amount } } }]
 }
 
 /**

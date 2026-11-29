@@ -987,7 +987,7 @@ export const en = {
       name: 'Name',
       namePh: 'e.g. Housing savings',
       how: 'Amount',
-      fixedHint: 'The amount of phase {phase}. Set other phases in the phase editor.',
+      fixedHint: 'The amount of phase {phase}. It is sent from the month looked at; the months before stay as they are. Set other phases in the phase editor.',
       noPhaseHint: 'This month has no phase. Add a phase, then put the amount in it.',
       outgoHint: 'Sends what leaves the receiving account that month as regular transfers (and its subscriptions while there is no subscriptions target). Money the card bills and the subscription transfer already bring there is not counted twice.',
       payDay: 'Every month on day {n} · the transfer day',

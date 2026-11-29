@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AccountTransfer, AllocationTarget, Balance, Phase, Settings, Subscription } from '../../src/data/types'
 import { monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
-import { mergeKept } from '../../src/lib/send-change'
+import { mergeKept, newTargetOps } from '../../src/lib/send-change'
 import type { BatchOp } from '../../src/lib/store'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 4_000_000, payDay: 25, transferDay: 26, payAccountId: 'salary', subRound: 10_000 }
@@ -56,4 +56,23 @@ test('F-1: 여유로 합치기 in 2026-11 keeps every earlier month; from 2026-1
   // a target that starts in the merge month or later goes; one stopped already is left as it is
   assert.deepEqual(mergeKept({ ...T[0]!, fromYm: '2026-11' }, '2026-11'), { key: 'targets', action: 'delete', id: 't-keep' })
   assert.equal(mergeKept({ ...T[0]!, stopYm: '2026-10' }, '2026-11'), null)
+})
+
+test('F-2: 새로 보내기 from the pay account in 2026-11 into the open phase (from 2026-01): earlier months as they were', () => {
+  const T: AllocationTarget[] = [{ id: 't-rest', name: 'Rest', kind: 'remainder' }]
+  const before = base(T)
+  const ops = newTargetOps(before.phases, { name: 'New', accountId: 'house', amountMode: 'amount', amount: 50_000, note: '' }, '2026-11')
+  assert.equal(ops.length, 2)
+  assert.deepEqual(ops[0], { key: 'targets', action: 'create', data: { name: 'New', kind: 'fixed', accountId: 'house', amountMode: 'amount', note: '', fromYm: '2026-11' } })
+  const after = apply(before, ops)
+  for (const ym of ['2026-01', '2026-03', '2026-10']) assert.equal(monthMoney(after, ym).dist.remainder, monthMoney(before, ym).dist.remainder, ym)
+  for (const ym of ['2026-11', '2027-04']) assert.equal(monthMoney(after, ym).dist.remainder, monthMoney(before, ym).dist.remainder - 50_000, ym)
+  // 나가는 만큼: the target alone, from the month looked at — earlier months do not count the account's past transfers
+  const out = newTargetOps(before.phases, { name: 'Hub', accountId: 'hub', amountMode: 'outgo', amount: 0, note: '' }, '2026-11')
+  assert.equal(out.length, 1)
+  const after2 = apply(before, out)
+  assert.equal(monthMoney(after2, '2026-10').dist.remainder, monthMoney(before, '2026-10').dist.remainder)
+  assert.equal(monthMoney(after2, '2026-11').dist.remainder, monthMoney(before, '2026-11').dist.remainder - 113_000) // the transfer and the subscription paid from the hub (no subscriptions target)
+  // no phase that month: the target alone, still from that month
+  assert.deepEqual(newTargetOps([], { name: 'N', accountId: 'house', amountMode: 'amount', amount: 9, note: '' }, '2026-11').map((o) => [o.key, (o.data as { fromYm?: string }).fromYm]), [['targets', '2026-11']])
 })
