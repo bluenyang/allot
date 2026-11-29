@@ -303,20 +303,22 @@ td.n{font-weight:600}
 .in{height:36px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--input);color:var(--text);width:100%;min-width:0}
 textarea.in{height:auto;padding:8px 10px;min-height:72px;resize:vertical}
 .in:disabled{background:var(--surface-2);color:var(--subtle)}
-/* Select.vue (spec 010 S-13): a button looking like .in, and its list on Reka's Select */
-button.in.sel-t{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:8px;font:inherit;text-align:left;cursor:pointer}
-.sel-t .sel-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Select.vue (spec 010 S-13; look of the 0.1.10 kit dropdown `.dd.full`, spec 019 S-4): a button looking like .in, and its list on Reka's Select.
+   The list floats (never pushes); the chosen option is ticked and on the brand's pale ground. */
+button.in.sel-t{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-right:8px;font:inherit;text-align:left;cursor:pointer}
+.sel-t .sel-v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sel-t .sel-v.ph{color:var(--subtle)}
-.sel-t .sel-i{flex:none;display:grid;color:var(--muted)}
+.sel-t .sel-i{flex:none;display:grid;color:var(--subtle);transition:transform .12s ease}
 .sel-t .sel-i svg{width:16px;height:16px}
+.sel-t[data-state="open"] .sel-i{transform:rotate(180deg)}
 .sel-t:disabled{cursor:not-allowed}
-button.in.sel-t.fsel,.fbar button.in.sel-t{width:auto;height:34px;font-size:13px}
-.sel-t[data-state="open"]{border-color:var(--primary-text)}
-.sel-pop{z-index:60;min-width:var(--reka-select-trigger-width);max-width:calc(100vw - 16px);max-height:min(320px,var(--reka-select-content-available-height));overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);color:var(--text);box-shadow:var(--shadow-pop)}
-.sel-vp{padding:4px;overflow-y:auto}
-.sel-o{position:relative;display:flex;align-items:center;min-height:36px;padding:0 32px 0 10px;border-radius:var(--r-ctl);font-size:14px;cursor:pointer;user-select:none;outline:none}
+button.in.sel-t.fsel,.fbar button.in.sel-t{width:auto;height:34px;font-size:13px;border-radius:8px}
+.sel-t:hover:not(:disabled),.sel-t[data-state="open"]{border-color:var(--primary-text)}
+.sel-pop{z-index:60;min-width:max(180px,var(--reka-select-trigger-width));max-width:calc(100vw - 16px);max-height:min(320px,var(--reka-select-content-available-height));overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-pop);background:var(--surface);color:var(--text);box-shadow:var(--shadow-menu)}
+.sel-vp{padding:6px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.sel-o{position:relative;display:flex;align-items:center;min-height:38px;padding:0 34px 0 10px;border-radius:6px;font-size:14px;cursor:pointer;user-select:none;outline:none;white-space:nowrap}
 .sel-o[data-highlighted]{background:var(--fill)}
-.sel-o[data-state="checked"]{color:var(--primary-text);font-weight:600}
+.sel-o[data-state="checked"]{color:var(--primary-text);font-weight:700;background:var(--primary-soft)}
 .sel-o[data-disabled]{color:var(--subtle);cursor:not-allowed}
 .sel-ck{position:absolute;right:10px;display:grid;color:var(--primary-text)}
 .sel-ck svg{width:16px;height:16px}
