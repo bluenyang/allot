@@ -3,7 +3,7 @@
 import { computed, type Ref } from 'vue'
 import { store } from '../../lib/store'
 import { monthMoney, parseDate, splitRemainder, unallocated } from '../../lib/calc'
-import { homeFigures, KIND_ICON, KIND_TONE } from '../../lib/home'
+import { homeFigures, KIND_ICON, rowTone } from '../../lib/home'
 import { monthDatesOf } from '../../lib/month'
 import { kindDetail } from '../../lib/labels'
 import { fmtMoney } from '../../lib/display'
@@ -42,7 +42,7 @@ export function useHome(ym: Ref<string>) {
   const sends = computed<SendRow[]>(() => dist.value.rows.filter((r) => r.kind !== 'remainder').map((r) => {
     const base = r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind)
     const added = r.kind === 'subscriptions' && fig.value.subsSpend > 0 ? ` · ${t('dashboard.home.subsAdded', { amount: fmtMoney(fig.value.subsSpend) })}` : ''
-    return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: KIND_TONE[r.kind], icon: KIND_ICON[r.kind], sub: base + added, to: outPath(r.kind, ym.value) }
+    return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: rowTone(r, store.targets, store.accounts), icon: KIND_ICON[r.kind], sub: base + added, to: outPath(r.kind, ym.value) }
   }))
 
   /** The basis pill: every line received, the salary not yet, or some other line not yet. */

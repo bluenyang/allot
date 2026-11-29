@@ -73,3 +73,27 @@ test('every allocation kind has a meaning colour and a kit icon', () => {
     assert.ok(KIND_ICON[k])
   }
 })
+
+test('a fixed target linked to an investment account is 투자 on 현황 as on 돈의 흐름: one function decides (review rc2-r1 F-1)', async () => {
+  const { flowAt, targetTone } = await import('../../src/lib/calc')
+  const { rowTone } = await import('../../src/lib/home')
+  // the reviewer's probe: living 500,000, a fixed 1,000,000 to an account in the invest group, net pay 3,000,000
+  const accounts = [{ id: 'inv', name: 'Inv', role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: 'invest' as const, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {} }]
+  const targets: AllocationTarget[] = [
+    { id: 't-l', name: 'Living', kind: 'living' },
+    { id: 't-f', name: 'Fixed', kind: 'fixed', accountId: 'inv' },
+    { id: 't-r', name: 'Rest', kind: 'remainder' },
+  ]
+  const s = state({ targets, accounts, subscriptions: [], living: { food: 500_000, transit: 0, allowance: 0 } })
+  const m = monthMoney(s, '2026-11')
+  const bar: Record<string, number> = Object.fromEntries(homeBar(m, targets, accounts).map((p) => [p.tone, p.value]))
+  const parts = flowAt(s, '2026-11').parts
+  assert.deepEqual(bar, { living: 500_000, invest: 1_000_000, rest: 1_500_000 })
+  for (const k of ['living', 'saving', 'invest', 'rest'] as const) assert.equal((bar as Record<string, number>)[k] ?? 0, parts[k], k)
+  // the rows of 이번 달 take the same tone as the map's cards
+  const row = m.dist.rows.find((r) => r.key === 't-f')!
+  assert.equal(rowTone(row, targets, accounts), 'invest')
+  assert.equal(rowTone(row, targets, accounts), targetTone(targets[1]!, accounts))
+  // with no account (or a saving one) a fixed target stays 저축
+  assert.equal(rowTone(row, [{ id: 't-f', accountId: null }], accounts), 'saving')
+})

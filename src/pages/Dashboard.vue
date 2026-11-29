@@ -82,7 +82,7 @@ const TONE_NAME: Partial<Record<Tone, MessageKey>> = {
   living: 'dashboard.home.tone.living', spend: 'dashboard.home.tone.spend', saving: 'dashboard.home.tone.saving', invest: 'dashboard.home.tone.invest', rest: 'dashboard.home.tone.rest',
 }
 const barParts = computed<RatioPart[]>(() => {
-  const parts = homeBar(h.money.value)
+  const parts = homeBar(h.money.value, store.targets, store.accounts)
   const total = parts.reduce((a, p) => a + p.value, 0) || 1
   return parts.map((p) => {
     const name = t(TONE_NAME[p.tone]!)

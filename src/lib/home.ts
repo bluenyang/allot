@@ -7,12 +7,13 @@
 //   rest = the remainder (dist.remainder), so in − send − out = rest
 //   left = 보내고 남음 = in − send = rest + out
 // Pure: no store, no clock.
-import type { AllocationKind } from '../data/types'
+import type { Account, AllocationKind, AllocationTarget } from '../data/types'
 import type { Tone } from '../components/ui/tone'
+import { targetTone } from './calc'
 
 export interface HomeMoney {
   income: { total: number }
-  dist: { rows: { kind: AllocationKind; amount: number }[]; remainder: number }
+  dist: { rows: { key: string; kind: AllocationKind; amount: number }[]; remainder: number }
   spend: { remainder: number; subs: number }
 }
 
@@ -36,9 +37,20 @@ export function homeFigures(m: HomeMoney): HomeFigures {
   return { in: m.income.total, send, out, rest, left: rest + out, subsSpend: m.spend.subs, short: rest < 0 }
 }
 
-/** The meaning colour of a target's kind (kit: 생활 · 지출 · 저축 · 투자 · 여유); a fixed target is saved money. */
-export const KIND_TONE: Record<AllocationKind, Tone> = {
-  living: 'living', subscriptions: 'spend', fixed: 'saving', saving: 'saving', invest: 'invest', remainder: 'rest',
+/**
+ * The meaning colour of a target's kind (kit: 생활 · 지출 · 저축 · 투자 · 여유) with no account: `targetTone`, the one
+ * function 돈의 흐름 uses too. A fixed target is saved money unless its account is an investment item (`rowTone`).
+ */
+export const KIND_TONE = Object.fromEntries(
+  (['living', 'subscriptions', 'fixed', 'saving', 'invest', 'remainder'] as const).map((k) => [k, targetTone({ kind: k }, [])]),
+) as Record<AllocationKind, Tone>
+
+/**
+ * The meaning colour of a distribution row (review rc2-r1 F-1): `targetTone` of its target, so a fixed target linked to
+ * an investment account is 투자 on 현황 as on 돈의 흐름.
+ */
+export function rowTone(row: { key: string; kind: AllocationKind }, targets: readonly Pick<AllocationTarget, 'id' | 'accountId'>[] = [], accounts: readonly Pick<Account, 'id' | 'group'>[] = []): Tone {
+  return targetTone({ kind: row.kind, accountId: targets.find((x) => x.id === row.key)?.accountId ?? null }, accounts)
 }
 /** The kit icon of a target's kind (no first-letter tiles). */
 export const KIND_ICON: Record<AllocationKind, string> = {
@@ -48,11 +60,12 @@ export const KIND_ICON: Record<AllocationKind, string> = {
 export interface BarPart { tone: Tone; value: number }
 /**
  * The ratio bar of the month (canvas NextHome): one part per meaning, in the kit's order — 생활, 지출 (the
- * subscription transfer and the month's spendings), 저축 (saving and fixed targets), 투자 — and 여유 when it is above
- * zero. Parts with nothing are left out.
+ * subscription transfer and the month's spendings), 저축 (saving and fixed targets), 투자 (invest targets, and fixed ones
+ * whose account is an investment item) — and 여유 when it is above zero. Parts with nothing are left out. Each row's tone
+ * is `rowTone`, as on 돈의 흐름's bar (`flowAt(...).parts`).
  */
-export function homeBar(m: HomeMoney): BarPart[] {
-  const sum = (tone: Tone) => m.dist.rows.filter((r) => r.kind !== 'remainder' && KIND_TONE[r.kind] === tone).reduce((a, r) => a + r.amount, 0)
+export function homeBar(m: HomeMoney, targets: readonly Pick<AllocationTarget, 'id' | 'accountId'>[] = [], accounts: readonly Pick<Account, 'id' | 'group'>[] = []): BarPart[] {
+  const sum = (tone: Tone) => m.dist.rows.filter((r) => r.kind !== 'remainder' && rowTone(r, targets, accounts) === tone).reduce((a, r) => a + r.amount, 0)
   const parts: BarPart[] = [
     { tone: 'living', value: sum('living') },
     { tone: 'spend', value: sum('spend') + m.spend.remainder },
