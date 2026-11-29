@@ -333,6 +333,13 @@ button.in.sel-t.fsel,.fbar button.in.sel-t{width:auto;height:34px;font-size:13px
 .sel-o[data-disabled]{color:var(--subtle);cursor:not-allowed}
 .sel-ck{position:absolute;right:10px;display:grid;color:var(--primary-text)}
 .sel-ck svg{width:16px;height:16px}
+/* the scroll arrows lie over the list's ends instead of taking a row: Reka mounts the up arrow only once the list is
+   scrolled, and as a row it pushed every option down by its height right then — a click aimed at an option could land
+   on the one above it (rc2-7b: rc1-calc.spec.ts:255 picked day 11 for 12 under load) */
+.sel-pop{position:relative}
+.sel-pop > .sel-sc{position:absolute;left:0;right:0;z-index:1;background:var(--surface)}
+.sel-pop > .sel-sc:first-child{top:0;border-radius:var(--r-pop) var(--r-pop) 0 0}
+.sel-pop > .sel-sc:last-child{bottom:0;border-radius:0 0 var(--r-pop) var(--r-pop)}
 .sel-sc{display:grid;place-items:center;height:22px;color:var(--muted)}
 .sel-sc svg{width:16px;height:16px}
 @media (max-width:760px){.sel-o{min-height:44px}}

@@ -300,3 +300,20 @@ test('(V-14 b, A-41; spec 019 S-4) a Payroll phase end month cleared saves no en
     expect(left.some((x) => x.email === email), 'the temporary account is gone').toBe(false)
   }
 })
+
+test('(rc2-7b) a long list opened at its top: scrolling it does not move its options (the scroll arrows lie over the list)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await flow(page, '통장·카드')
+  await page.getByRole('button', { name: '+ 카드 추가', exact: true }).click()
+  // the usage period's first day: 정하지 않음 and 31 days, opened on its first option (no up arrow yet)
+  await sheet(page, '카드 추가').locator('#cd-usage').click()
+  const vp = page.locator('.sel-vp')
+  await expect(vp).toBeVisible()
+  expect(await vp.evaluate((el) => el.scrollTop)).toBe(0)
+  const top0 = await vp.evaluate((el) => el.getBoundingClientRect().top)
+  await vp.evaluate((el) => { el.scrollTop = 200 })
+  await expect(page.locator('.sel-pop > .sel-sc').first()).toBeVisible() // the up arrow comes
+  await page.waitForTimeout(150)
+  expect(await vp.evaluate((el) => el.getBoundingClientRect().top), 'the list keeps its place when the up arrow comes').toBe(top0)
+  await page.keyboard.press('Escape')
+})
