@@ -1,12 +1,14 @@
-// spec 019 (0.1.10-rc.2): what the Money flow screen must keep. This part (W-7, W-8) checks the regular transfer editor
-// and the salary's account where they live before W-9 moves them (월급 분배 › 통장·생활비·설정): a transfer is made in the
-// editor, read back from the server, shown in both accounts' sheets, changed and deleted; the account delete says how
-// many transfers go with it; 월급 받는 통장 is saved, read back, kept by a save of another field and cleared.
+// spec 019 (0.1.10-rc.2) V-5: what the Money flow screen must keep — every row of S-12's table at its new place, saved
+// and read back from the server. The first two tests (W-7, W-8) check the regular transfer editor and the salary's
+// account (since W-9 on 돈의 흐름's 통장·카드 and 분배 설정 tabs): a transfer is made in the editor, read back, shown in both
+// accounts' sheets, changed and deleted; the account delete says how many transfers go with it; 월급 받는 통장 is saved,
+// read back, kept by a save of another field and cleared. The W-9 tests below take S-12's rows one by one.
 // Every row made here carries the run mark and is removed by id in `finally`; the settings are put back.
 // It changes the settings, so it runs only on a throwaway server (:15174, or :15184 of scripts/test-server/disposable.sh
 // started with STATIC_DIR=dist).
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { MARK as RUN, choose, saveSheet, sheet } from './helpers'
+import { MARK as RUN, choose, clearMonth, deleteInSheet, fillMonth, readMonth, saveSheet, sheet } from './helpers'
+import { box, closeBox, editPhase, editTarget, flow, flowMonth, node, openNode, openSplit, payBox, reflow } from './flow-helpers'
 
 const THROWAWAY = ['http://127.0.0.1:15174', 'http://127.0.0.1:15184']
 if (!THROWAWAY.includes(process.env.BASE ?? '')) throw new Error(`flow-parity.spec runs only against ${THROWAWAY.join(' or ')} (BASE=${process.env.BASE ?? 'unset'})`)
@@ -19,14 +21,22 @@ async function api(request: APIRequestContext, method: 'GET' | 'POST' | 'PUT' | 
   return { status: r.status(), json: await r.json().catch(() => null) }
 }
 type Transfer = { id: string; name: string; fromAccountId: string; toAccountId: string; amount: number; day: number; fromYm: string; stopYm: string | null; shift: string }
-type State = { settings: Record<string, unknown> & { payAccountId?: string | null; netPay: number }; accounts: { id: string; name: string }[]; transfers: Transfer[] }
+type Phase = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note: string }
+type Target = { id: string; name: string; kind: string; note?: string; accountId?: string | null }
+type State = {
+  settings: Record<string, unknown> & { payAccountId?: string | null; netPay: number; subRound: number }; accounts: { id: string; name: string; role: string; inflow: string; outflow: string; bank?: string; buffer?: number }[]
+  transfers: Transfer[]; phases: Phase[]; targets: Target[]; monthAdjusts: { id: string; ym: string; targetId: string; amount: number; reason?: string }[]
+  remainderSplit: { id: string; name: string; ratio: number }[]; cards: { id: string; name: string; last4: string; accountId: string | null; billingDay: number | null }[]
+}
 const state = async (request: APIRequestContext) => (await api(request, 'GET', '/api/state')).json as State
 const ACC = (name: string) => ({ name, role: '', inflow: '', outflow: '' })
 
 async function accountsTab(page: Page) {
-  await page.goto('/pay')
-  await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
+  await flow(page, '통장·카드')
   await expect(page.getByTestId('accounts-table')).toBeVisible()
+}
+async function settingsTab(page: Page) {
+  await flow(page, '분배 설정')
 }
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }) })
@@ -96,12 +106,12 @@ test.describe.serial('W-7 regular transfers, W-8 the salary\'s account', () => {
     const id = r.json.id as string
     const form = page.getByRole('form', { name: '분배 설정' })
     try {
-      await accountsTab(page)
+      await settingsTab(page)
       await choose(form.locator('#st-payacc'), { label: `${MARK} salary` })
       await form.getByRole('button', { name: '저장', exact: true }).click()
       await expect.poll(async () => (await state(request)).settings.payAccountId).toBe(id)
       // after a reload the select shows it; a save of the net pay alone keeps it
-      await accountsTab(page)
+      await settingsTab(page)
       await expect(form.locator('#st-payacc')).toContainText(`${MARK} salary`)
       await form.locator('#st-pay').fill(String(s0.netPay + 1000))
       await form.getByRole('button', { name: '저장', exact: true }).click()
@@ -114,6 +124,265 @@ test.describe.serial('W-7 regular transfers, W-8 the salary\'s account', () => {
     } finally {
       expect((await api(request, 'PUT', '/api/settings', { ...s0, payAccountId: s0.payAccountId ?? null })).status).toBe(200)
       await api(request, 'DELETE', `/api/accounts/${id}`)
+    }
+  })
+})
+
+// ---------- W-9: S-12's table, row by row ----------
+const won = (s: string | null) => Number(s!.replace(/[^0-9−-]/g, '').replace('−', '-'))
+
+test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 흐름 (S-12, V-5)', () => {
+  test('(S-12 row 2) 구간: any start month, no end, an end month and that end cleared again are saved and read back; the box lists it', async ({ page, request }) => {
+    const st = await state(request)
+    const open = st.phases.filter((p) => p.to === null)
+    const name = `${MARK} phase`
+    try {
+      // an open-ended phase would overlap: close it before 2093 for this test (put back in finally)
+      for (const p of open) expect((await api(request, 'PUT', `/api/phases/${p.id}`, { ...p, to: '2092-12' })).status).toBe(200)
+      await flow(page)
+      await box(page).getByTestId('add-phase').click()
+      const add = sheet(page, '구간 추가')
+      await add.getByLabel('이름').fill(name)
+      await fillMonth(add.getByRole('group', { name: '시작 월', exact: true }), '2093-04')
+      expect(await readMonth(add.getByRole('group', { name: '끝 월 (비우면 계속)', exact: true })), 'no end by default').toBe('')
+      await add.getByLabel('메모').fill('memo-1')
+      await saveSheet(page, '구간 추가')
+      let saved = (await state(request)).phases.find((p) => p.name === name)!
+      expect(saved).toMatchObject({ from: '2093-04', to: null, note: 'memo-1' })
+      // read back on the screen: the box's list and the editor
+      await reflow(page)
+      await expect(box(page).getByTestId('phase-row').filter({ hasText: name })).toContainText('2093.04 ~ 계속')
+      await editPhase(page, name)
+      let e = sheet(page, '구간 수정')
+      expect(await readMonth(e.getByRole('group', { name: '시작 월', exact: true }))).toBe('2093-04')
+      await fillMonth(e.getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }), '2093-08')
+      await saveSheet(page, '구간 수정')
+      expect((await state(request)).phases.find((p) => p.id === saved.id)!.to).toBe('2093-08')
+      // the phase's box: its first month, its amounts and its own split; the chip in the head on its months
+      await expect(box(page)).toContainText('2093.04 ~ 2093.08')
+      await box(page).getByRole('button', { name: '2093.04 흐름 보기' }).click()
+      expect(await readMonth(flowMonth(page))).toBe('2093-04')
+      await expect(page.getByTestId('phase-chip')).toContainText(name)
+      // the end cleared = no end (null), not the old end
+      await editPhase(page, name)
+      e = sheet(page, '구간 수정')
+      await clearMonth(e.getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }))
+      await saveSheet(page, '구간 수정')
+      saved = (await state(request)).phases.find((p) => p.id === saved.id)!
+      expect(saved.to).toBeNull()
+      expect(saved.label, 'the stored label is sent back as it was').toBe('')
+      await editPhase(page, name)
+      await deleteInSheet(page, '구간 수정')
+      expect((await state(request)).phases.some((p) => p.name === name)).toBe(false)
+    } finally {
+      for (const p of (await state(request)).phases.filter((x) => x.name === name)) await api(request, 'DELETE', `/api/phases/${p.id}`)
+      for (const p of open) await api(request, 'PUT', `/api/phases/${p.id}`, p)
+    }
+  })
+
+  test('(S-12 row 1, 통장 연결) 대상: name, kind, account and memo in the big dialog; 통장 고르기 links one target; 통장 연결 (all) on the 통장·카드 tab', async ({ page, request }) => {
+    const acc = await api(request, 'POST', '/api/accounts', ACC(`${MARK} tgacc`))
+    expect(acc.status).toBe(201)
+    const accId = acc.json.id as string
+    const name = `${MARK} target`
+    try {
+      await flow(page)
+      await page.getByTestId('add-target').click()
+      const add = sheet(page, '분배 대상 추가')
+      await add.getByLabel('이름').fill(name)
+      await choose(add.locator('#tg-kind'), { label: '구간별 고정' })
+      await add.locator('#tg-note').fill('t-memo')
+      await saveSheet(page, '분배 대상 추가')
+      let tg = (await state(request)).targets.find((x) => x.name === name)!
+      expect(tg).toMatchObject({ kind: 'fixed', note: 't-memo', accountId: null })
+      // no account: a dashed card, a 할 일 with 통장 고르기
+      await reflow(page)
+      await expect(node(page, name)).toHaveClass(/dashed/)
+      const todo = box(page).getByTestId('todo-unlinked').filter({ hasText: name })
+      await todo.getByRole('button', { name: '통장 고르기' }).click()
+      const pick = sheet(page, `${name} · 통장 고르기`)
+      await pick.getByRole('radio', { name: new RegExp(`${MARK} tgacc`) }).click()
+      await saveSheet(page, `${name} · 통장 고르기`, '연결')
+      tg = (await state(request)).targets.find((x) => x.id === tg.id)!
+      expect(tg.accountId).toBe(accId)
+      await expect(node(page, name)).not.toHaveClass(/dashed/)
+      // the box reads it back: the account, the kind, the memo
+      await openNode(page, name)
+      await expect(box(page)).toContainText(`${MARK} tgacc`)
+      await expect(box(page)).toContainText('구간별 고정')
+      await expect(box(page)).toContainText('t-memo')
+      // the big dialog reads every field back; the account goes back to none there
+      await editTarget(page, name)
+      const ed = sheet(page, '분배 대상 수정')
+      await expect(ed.locator('#tg-name')).toHaveValue(name)
+      await expect(ed.locator('#tg-kind')).toHaveText('구간별 고정')
+      await expect(ed.locator('#tg-acc')).toHaveText(`${MARK} tgacc`)
+      await choose(ed.locator('#tg-acc'), { label: '연결 안 함' })
+      await saveSheet(page, '분배 대상 수정')
+      expect((await state(request)).targets.find((x) => x.id === tg.id)!.accountId).toBeNull()
+      // 통장 연결 (every target at once) on the 통장·카드 tab
+      await page.getByRole('tab', { name: '통장·카드' }).click()
+      await page.getByTestId('unlinked-targets').getByRole('button', { name: '통장 연결' }).click()
+      const lk = sheet(page, '통장 연결')
+      await choose(lk.locator(`#lk-${tg.id}`), accId)
+      await saveSheet(page, '통장 연결')
+      expect((await state(request)).targets.find((x) => x.id === tg.id)!.accountId).toBe(accId)
+      await editTarget(page, name)
+      await deleteInSheet(page, '분배 대상 수정')
+      expect((await state(request)).targets.some((x) => x.id === tg.id)).toBe(false)
+    } finally {
+      for (const x of (await state(request)).targets.filter((t) => t.name === name)) await api(request, 'DELETE', `/api/targets/${x.id}`)
+      await api(request, 'DELETE', `/api/accounts/${accId}`)
+    }
+  })
+
+  test('(S-12 row 3) 이 달만 조정 from the box, the take-home tried on the screen only, 계산 보기', async ({ page, request }) => {
+    const st = await state(request)
+    const fixed = st.targets.find((x) => x.kind === 'fixed' && st.phases.some((p) => p.amounts[x.id]))
+    test.skip(!fixed, 'a fixed target with a phase amount (seed)')
+    const mine = async () => (await state(request)).monthAdjusts.filter((a) => a.targetId === fixed!.id)
+    try {
+      await flow(page)
+      const ym = await readMonth(flowMonth(page))
+      const before = won(await node(page, fixed!.name).locator('.namt').textContent())
+      await openNode(page, fixed!.name)
+      await box(page).getByRole('button', { name: `${fixed!.name} 조정` }).click()
+      const s = sheet(page, `금액 조정 · ${fixed!.name}`)
+      await s.locator('#ad-amount').fill(String(before + 12_000))
+      await saveSheet(page, `금액 조정 · ${fixed!.name}`, '적용')
+      expect(await mine()).toMatchObject([{ ym, amount: before + 12_000 }])
+      await reflow(page)
+      expect(won(await node(page, fixed!.name).locator('.namt').textContent())).toBe(before + 12_000)
+      await openNode(page, fixed!.name)
+      await expect(box(page)).toContainText('조정됨 · 이번 달만')
+      await expect(box(page).locator('s.was')).toContainText(before.toLocaleString('en-US'))
+
+      // 실수령 시뮬레이션: tried, never saved, and put back
+      const pb = await payBox(page)
+      await pb.getByRole('button', { name: '실수령 수정' }).click()
+      await sheet(page, '실수령 시뮬레이션').getByLabel('시뮬레이션 실수령').fill('9999000')
+      await sheet(page, '실수령 시뮬레이션').getByRole('button', { name: '적용' }).click()
+      await expect(page.getByTestId('kpi-in')).toContainText('9,999,000')
+      await expect(page.getByTestId('pay-temp')).toBeVisible()
+      expect((await state(request)).settings.netPay).toBe(st.settings.netPay)
+      await pb.getByRole('button', { name: '계산 보기' }).click()
+      await expect(page.getByRole('alertdialog')).toContainText('9,999,000')
+      await page.keyboard.press('Escape')
+      await reflow(page)
+      await expect(page.getByTestId('pay-temp')).toHaveCount(0)
+    } finally {
+      for (const a of await mine()) if (!st.monthAdjusts.some((x) => x.id === a.id)) await api(request, 'DELETE', `/api/month-adjusts/${a.id}`)
+    }
+  })
+
+  test('(S-12 rows 5, 7, 9) 여유 나누기 keeps 0.3333; 통장 두 단계 추가 from the head; a card on the 통장·카드 tab', async ({ page, request }) => {
+    const sp = await api(request, 'POST', '/api/remainder-split', { name: `${MARK} third`, code: 'T', ratio: 0.3333 })
+    expect(sp.status).toBe(201)
+    const accName = `${MARK} head`
+    const cardName = `${MARK} card`
+    try {
+      await flow(page)
+      await openSplit(page)
+      await page.getByRole('row', { name: new RegExp(`${MARK} third`) }).click()
+      const e = sheet(page, '여유 분배 수정')
+      await e.locator('#rs-code').fill('T2')
+      await saveSheet(page, '여유 분배 수정')
+      expect((await state(request)).remainderSplit.find((x) => x.id === sp.json.id)).toMatchObject({ ratio: 0.3333 })
+
+      // the account editor's two steps, from the head's + 통장
+      await page.getByTestId('add-account').click()
+      const a = sheet(page, '통장 추가')
+      await a.locator('#ac-name').fill(accName)
+      await a.locator('#ac-role').fill('직접 쓴 역할')
+      await a.getByRole('button', { name: '다음', exact: true }).click()
+      await a.locator('#ac-buffer').fill('70000')
+      await saveSheet(page, '통장 추가')
+      const acc = (await state(request)).accounts.find((x) => x.name === accName)!
+      expect(acc).toMatchObject({ role: '직접 쓴 역할', buffer: 70_000 })
+      await reflow(page, '통장·카드')
+      await expect(page.getByTestId('accounts-table').locator('tbody tr', { hasText: accName })).toContainText('직접 쓴 역할')
+
+      // a card: paying account and billing day
+      await page.getByTestId('cards-table').getByRole('button', { name: '+ 카드 추가' }).click()
+      const c = sheet(page, '카드 추가')
+      await c.locator('#cd-name').fill(cardName)
+      await choose(c.locator('#cd-acc'), acc.id)
+      await choose(c.locator('#cd-day'), '7')
+      await saveSheet(page, '카드 추가')
+      expect((await state(request)).cards.find((x) => x.name === cardName)).toMatchObject({ accountId: acc.id, billingDay: 7 })
+      await reflow(page, '통장·카드')
+      await expect(page.getByTestId('cards-table').locator('tbody tr', { hasText: cardName })).toContainText(accName)
+    } finally {
+      await api(request, 'DELETE', `/api/remainder-split/${sp.json.id}`)
+      const st = await state(request)
+      for (const x of st.cards.filter((c) => c.name === cardName)) await api(request, 'DELETE', `/api/cards/${x.id}`)
+      for (const x of st.accounts.filter((c) => c.name === accName)) await api(request, 'DELETE', `/api/accounts/${x.id}`)
+    }
+  })
+
+  test('(S-12 row 10) 분배 설정: the rounding unit\'s five values (three usual, a stored other one, off) are saved and read back', async ({ page, request }) => {
+    const s0 = (await state(request)).settings
+    const form = page.getByRole('form', { name: '분배 설정' })
+    const round = form.locator('#st-round')
+    try {
+      for (const [stored, label] of [[20_000, '₩20,000'], [1, '끄기']] as const) {
+        expect((await api(request, 'PUT', '/api/settings', { ...s0, subRound: stored })).status).toBe(200)
+        await settingsTab(page)
+        await expect(round).toHaveText(label)
+      }
+      for (const [v, label] of [[10_000, '₩10,000'], [50_000, '₩50,000'], [100_000, '₩100,000'], [1, '끄기']] as const) {
+        await choose(round, { label })
+        await form.getByRole('button', { name: '저장', exact: true }).click()
+        await expect.poll(async () => (await state(request)).settings.subRound).toBe(v)
+        await settingsTab(page)
+        await expect(round).toHaveText(label)
+      }
+    } finally {
+      expect((await api(request, 'PUT', '/api/settings', s0)).status).toBe(200)
+    }
+  })
+
+  test('(S-12 last row) /pay?tab=… comes to /flow: accounts → the 통장·카드 tab, sim and phases → the map; other keys stay', async ({ page }) => {
+    await page.goto('/pay?tab=settings')
+    await page.waitForURL(/\/flow/)
+    await page.getByRole('tab', { name: '분배 설정' }).click() // a tab picked: the page stays on it until a link names one
+    for (const [from, to, tab] of [['/pay?tab=accounts', '/flow?tab=accounts', '통장·카드'], ['/pay?tab=sim', '/flow', null], ['/pay?tab=phases', '/flow', null], ['/pay', '/flow', null], ['/pay?tab=accounts&x=1', '/flow?x=1&tab=accounts', '통장·카드']] as const) {
+      await page.goto(from)
+      await expect.poll(() => { const u = new URL(page.url()); return u.pathname + u.search }, from).toBe(to)
+      await expect(page.getByRole('heading', { level: 1, name: '돈의 흐름' })).toBeVisible()
+      await expect(page.locator('[data-node="pay"]')).toBeVisible()
+      await expect(flowMonth(page)).toBeVisible()
+      if (tab) await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true')
+    }
+  })
+
+  test('(S-8 on the map, S-12 rows 4, 6) + 보내기 makes a transfer that is in the box\'s schedule; a paying account\'s bills and the pay account\'s card on the map', async ({ page, request }) => {
+    const ids: string[] = []
+    try {
+      for (const n of [`${MARK} m-from`, `${MARK} m-to`]) ids.push((await api(request, 'POST', '/api/accounts', ACC(n))).json.id)
+      await flow(page)
+      await page.getByTestId('add-send').click()
+      const ed = sheet(page, '정기 이체 추가')
+      await ed.getByLabel('이름').fill(`${MARK} send`)
+      await choose(ed.locator('#tr-from'), ids[0]!)
+      await choose(ed.locator('#tr-to'), ids[1]!)
+      await ed.locator('#tr-amount').fill('33000')
+      await saveSheet(page, '정기 이체 추가')
+      expect((await state(request)).transfers.find((x) => x.name === `${MARK} send`)).toMatchObject({ amount: 33_000, fromAccountId: ids[0], toAccountId: ids[1] })
+      const row = box(page).getByTestId('sched-transfer').filter({ hasText: `${MARK} m-from` })
+      await expect(row).toContainText('33,000')
+      await row.click()
+      await expect(sheet(page, '정기 이체 수정')).toBeVisible()
+      await sheet(page, '정기 이체 수정').getByRole('button', { name: '취소', exact: true }).click()
+      // the pay card's box: what comes in, every target sent, the month's spending and the left over (the old 월별 시뮬레이션 table)
+      const pb = await payBox(page)
+      await expect(pb).toContainText('들어오는 돈')
+      await expect(pb).toContainText('보내는 돈')
+      await expect(pb).toContainText('보내고 남음')
+      await expect(pb).toContainText('이 달 지출')
+      await closeBox(page)
+    } finally {
+      for (const id of ids) await api(request, 'DELETE', `/api/accounts/${id}`)
     }
   })
 })

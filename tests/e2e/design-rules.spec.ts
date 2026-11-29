@@ -1,5 +1,5 @@
 // spec 019 V-6 (the user's design rules) and the parity rule for reshaped inputs (AGENTS.md): checks of the
-// shared parts of the 0.1.10 design (S-3 … S-7). The screens' own checks (현황, 돈의 흐름) join in W-9/W-10.
+// shared parts of the 0.1.10 design (S-3 … S-7), and 돈의 흐름's own (W-9, at the end). 현황's join in W-10.
 // Every test puts back what it made, also when it fails.
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { MARK as RUN, fillDate, fillMonth, go, readDate, readMonth, saveSheet, sheet } from './helpers'
@@ -16,7 +16,7 @@ test.afterEach(async ({ request }) => {
 
 test('(V-6 c; S-4) no native select, date or month input on the screens and in their editors', async ({ page }) => {
   const native = () => page.locator('select, input[type="date"], input[type="month"], input[type="datetime-local"], input[type="week"]').count()
-  for (const path of ['/', '/income', '/pay', '/living', '/spend/general', '/spend/subs', '/saving', '/invest', '/events', '/pending', '/history', '/settings/general']) {
+  for (const path of ['/', '/income', '/flow', '/living', '/spend/general', '/spend/subs', '/saving', '/invest', '/events', '/pending', '/history', '/settings/general']) {
     await page.goto(path)
     await page.locator('main').first().waitFor()
     expect(await native(), path).toBe(0)
@@ -152,4 +152,99 @@ test('(V-6 d; S-7) the shell: no browser title; its icon buttons and the folded 
   } finally {
     if (await side.getByRole('button', { name: '사이드바 펼치기' }).count()) await side.getByRole('button', { name: '사이드바 펼치기' }).click()
   }
+})
+
+// ---------- 돈의 흐름 (spec 019 W-9, S-11): V-6 a–g ----------
+const flowCut = (page: import('@playwright/test').Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.kp .kt b, .namt, .nname, .pa, .pl b, .fbox .lrow b, .fbox .huge, .fh h1')]
+  .filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))
+const noSideScroll = (page: import('@playwright/test').Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+
+test('(V-6 a; S-11) 돈의 흐름: a tab, a month step and a card picked move none of the head\'s controls nor the cards', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/flow')
+  await page.locator('[data-node="pay"]').waitFor()
+  const where = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.fh button, .fh .mpbox, .dcanvas .node, .subtabs [role="tab"]')]
+    .map((e) => { const r = e.getBoundingClientRect(); return `${e.textContent?.trim().slice(0, 12)}@${Math.round(r.x)},${Math.round(r.y + scrollY)},${Math.round(r.width)}` }))
+  const at0 = await where()
+  await page.getByRole('tab', { name: '분배 설정' }).click()
+  expect(await where(), 'a tab').toEqual(at0)
+  await page.getByRole('tab', { name: '통장·카드' }).click()
+  await page.locator('[data-node="pay"]').click()
+  // the head and the cards stay where they were (the chosen card gets its frame in the same box)
+  const heads = (l: string[]) => l.map((x) => x.replace(/^.*@/, ''))
+  expect(heads(await where()), 'a card picked').toEqual(heads(at0))
+  const month = page.getByRole('group', { name: '달 고르기' })
+  const steps = () => month.locator('button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)}` }))
+  const s0 = await steps()
+  await month.getByRole('button', { name: '다음 달' }).click()
+  expect(await steps(), 'a month step').toEqual(s0)
+  const addBtns = () => page.locator('.fh-b button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)}` }))
+  const b1 = await addBtns()
+  await month.getByRole('button', { name: '이전 달' }).click()
+  expect(await addBtns(), 'a month step').toEqual(b1)
+})
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`(V-6 b, c, e, f, g; S-11) 돈의 흐름 (${theme}): nothing cut at 1440 and 390, no native input, the KPIs, bar and map on the first screen at 1519×798, no sideways scroll at 390`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme })
+    for (const size of [{ width: 1519, height: 798 }, { width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(size)
+      await page.goto('/flow')
+      await page.locator('[data-node="pay"]').first().waitFor()
+      // after the state (the saved theme) is applied
+      await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
+      expect(await flowCut(page), `${size.width}`).toEqual([])
+      expect(await page.locator('select, input[type="date"], input[type="month"]').count()).toBe(0)
+      expect(await noSideScroll(page), `${size.width}`).toBe(true)
+      if (size.width === 1519) {
+        for (const sel of ['[data-testid="kpi-in"]', '[data-testid="kpi-rest"]', '.kbar', '.dcanvas']) {
+          const r = (await page.locator(sel).first().boundingBox())!
+          expect(r.y, `${sel} starts on the first screen`).toBeLessThan(798 - 60)
+        }
+      }
+      if (size.width === 390) {
+        // a card's box is a bottom sheet; nothing cut in it either
+        await page.locator('.plist [data-node^="t:"]').first().click()
+        const sh = page.getByRole('dialog')
+        await expect(sh).toBeVisible()
+        expect(await flowCut(page)).toEqual([])
+        expect(await noSideScroll(page)).toBe(true)
+        await page.keyboard.press('Escape')
+        await expect(sh).toBeHidden()
+      }
+    }
+    if (theme === 'dark') expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe('rgb(245, 246, 245)')
+  })
+}
+
+test('(V-6 d; S-3, S-11) 돈의 흐름: the box\'s icon buttons have a name and a drawn tooltip (hover and focus), Escape hides it; ribbons and the bar\'s parts have tooltips', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/flow')
+  const n = page.locator('.dcanvas [data-node^="t:"]').first()
+  await n.click()
+  const tip = page.getByRole('tooltip')
+  const box = page.getByTestId('flow-box')
+  for (const b of await box.locator('.ph button').all()) {
+    const label = (await b.getAttribute('aria-label'))!
+    expect(label).toBeTruthy()
+    expect(await b.getAttribute('title')).toBeNull()
+    await b.hover()
+    await expect(tip).toHaveText(label)
+    await page.mouse.move(0, 0)
+    await expect(tip).toBeHidden()
+  }
+  // keyboard: from the pencil, Tab to the close button shows its tooltip
+  await box.locator('.ph button').first().focus()
+  await page.keyboard.press('Tab')
+  await expect(tip).toHaveText((await box.locator('.ph button').nth(1).getAttribute('aria-label'))!)
+  await page.keyboard.press('Escape')
+  await expect(tip).toBeHidden()
+  // a ribbon says where the money goes and how much
+  await page.locator('.ribbons path').first().hover({ force: true })
+  await expect(tip).toContainText('→')
+  await page.mouse.move(0, 0)
+  // the bar: no text inside, a tooltip per part
+  expect((await page.locator('[data-testid="flow-bar"] .kseg').allTextContents()).join('')).toBe('')
+  await page.locator('[data-testid="flow-bar"] .kseg').first().hover()
+  await expect(tip).toContainText('₩')
 })
