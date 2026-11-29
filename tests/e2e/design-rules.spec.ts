@@ -665,7 +665,9 @@ test.describe('V-8 canvas parity', () => {
         const trig = box.locator('.mptrig')
         await trig.waitFor()
         if (from) await expect(trig).toHaveAttribute('data-value', from)
-        const where = () => box.locator('button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
+        // the field's own buttons and the head's '+ 통장' / '+ 보내기' (on the phone in the second row, after the phase chip)
+        const where = () => page.locator('.fh .mpbox button, .fh .fh-b button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
+        await page.evaluate(() => document.fonts.ready)
         const at0 = await where()
         await box.getByRole('button', { name: '다음 달' }).click()
         if (to) await expect(trig).toHaveAttribute('data-value', to)
@@ -711,6 +713,41 @@ test.describe('V-8 canvas parity', () => {
         await page.locator('[data-kpi="rest"] .kpov').click()
         expect(await where(), `${w}: hover and a chosen number`).toEqual(before)
         expect((await put(shown!.name)).status()).toBe(200)
+      }
+    } finally {
+      await put(shown!.name)
+    }
+  })
+
+  test('(rc2-6d) 돈의 흐름\'s phone head: a long phase name moves neither \'+ 통장\' nor \'+ 보내기\'; a cut name has the whole name in its tooltip', async ({ page, request }) => {
+    const origin = new URL(test.info().project.use.baseURL!).origin
+    type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/flow')
+    const chip = page.getByTestId('phase-chip')
+    await chip.waitFor()
+    const chipText = ((await chip.textContent()) ?? '').trim()
+    const phases = (await (await request.get('/api/state')).json()).phases as Ph[]
+    const shown = phases.find((p) => chipText.endsWith(p.name))
+    test.skip(!shown, 'no phase this month on this seed')
+    const LONG = 'E2E 아주 긴 구간 이름 가나다라마바사 ABCDEFG'
+    const put = (name: string) => request.put(`/api/phases/${shown!.id}`, { data: { label: shown!.label, name, from: shown!.from, to: shown!.to, amounts: shown!.amounts, note: shown!.note ?? '' }, headers: { origin } })
+    const where = () => page.locator('.fh .fh-b button, .fh .mpbox').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
+    try {
+      await page.evaluate(() => document.fonts.ready)
+      const before = await where()
+      const chipBox = await chip.boundingBox()
+      expect((await put(LONG)).status()).toBe(200)
+      await page.reload()
+      await expect(chip).toHaveText(new RegExp(`${LONG}$`))
+      await page.evaluate(() => document.fonts.ready)
+      expect(await where(), 'a long name moves no button').toEqual(before)
+      const after = (await chip.boundingBox())!
+      expect([Math.round(after.x), Math.round(after.width), Math.round(after.height)]).toEqual([Math.round(chipBox!.x), Math.round(chipBox!.width), Math.round(chipBox!.height)])
+      // cut on the phone: the whole name is in the drawn tooltip
+      if (await chip.evaluate((e) => e.scrollWidth > e.clientWidth)) {
+        await chip.hover()
+        await expect(page.getByRole('tooltip')).toHaveText(new RegExp(`${LONG}$`))
       }
     } finally {
       await put(shown!.name)

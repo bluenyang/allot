@@ -103,6 +103,7 @@ watch(() => route.query.ym, ymFromQuery)
 const numbers = computed(() => phaseNumbers(store.phases))
 const phaseMarks = computed(() => Object.fromEntries(store.phases.map((p) => [p.from, t('flow.phaseMark', { n: numbers.value[p.id] ?? 0 })])))
 const phase = computed(() => phaseAt(store.phases, ym.value))
+const chipText = computed(() => (phase.value ? t('flow.phaseChip', { n: numbers.value[phase.value.id] ?? 0, name: phase.value.name }) : ''))
 /** A take-home value tried on this screen only (never saved); null = what comes in that month. */
 const payTry = ref<number | null>(null)
 const monthIncome = computed(() => monthMoney(store, ym.value).income.total)
@@ -449,8 +450,8 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
             <MonthField v-model="ymModel" size="sm" :aria-label="t('flow.month')" :marks="phaseMarks" />
             <MonthPeriod :ym="ym" />
           </div>
-          <button v-if="phase" class="pchip" type="button" data-testid="phase-chip" :style="phaseColors(numbers[phase.id] ?? 0)" @click="select({ phase: phase.id })">{{ t('flow.phaseChip', { n: numbers[phase.id] ?? 0, name: phase.name }) }}</button>
-          <span v-else class="pchip off">{{ t('flow.noPhase') }}</span>
+          <button v-if="phase" v-tip="phone ? chipText : undefined" class="pchip" type="button" data-testid="phase-chip" :style="phaseColors(numbers[phase.id] ?? 0)" @click="select({ phase: phase.id })">{{ chipText }}</button>
+          <span v-else v-tip="phone ? t('flow.noPhase') : undefined" class="pchip off">{{ t('flow.noPhase') }}</span>
           <span v-if="payTry !== null" class="pill warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</span>
           <span class="sp"></span>
           <span class="fh-b">
@@ -823,6 +824,10 @@ tr.click{cursor:pointer}
 @media (max-width:760px){
   .fmain{padding:14px 16px}
   .fh .sp{display:none}
+  /* the phase chip has a fixed slot on the phone (the room left of '+ 통장' / '+ 보내기'): its width never follows its
+     name, so a month with another phase moves no button; a long name ends in … with the whole name in the tooltip */
+  .fh .pchip{flex:1 1 0;min-width:96px;display:block;overflow:hidden;text-overflow:ellipsis;line-height:30px;text-align:center}
+  .fh .pill{flex:none}
   .stack table,.stack tbody,.stack tr,.stack td{display:block;width:auto}
   .stack thead{display:none}
   .stack tr{padding:10px 16px;border-bottom:1px solid var(--divider)}
