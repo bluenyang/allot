@@ -66,6 +66,8 @@ export interface Settings {
   monthBasisCardId?: string | null
   /** Which calendar month a period is named after: the one it starts in, the one it ends in, or by its first day. */
   monthNaming?: MonthNaming
+  /** The account the salary comes into (spec 019 S-10); null or missing = the unnamed pay account, as before. */
+  payAccountId?: string | null
   /** How the Savings and Investment menus split their total (spec 013 S-3). */
   savingSplit?: SplitMode // default 'amount'
   investSplit?: SplitMode // default 'ratio'

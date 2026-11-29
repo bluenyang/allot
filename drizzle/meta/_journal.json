@@ -365,6 +365,13 @@
       "when": 1795922957301,
       "tag": "0051_force_rls_account_transfer",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795924292967,
+      "tag": "0052_settings_pay_account",
+      "breakpoints": true
     }
   ]
 }

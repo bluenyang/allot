@@ -82,6 +82,11 @@ export const settings = pgTable('settings', {
   monthBasisCardId: text('month_basis_card_id'),
   /** Which calendar month a period is named after: where it starts, where it ends, or 'auto' (start when its first day is the 15th or earlier). */
   monthNaming: text('month_naming').$type<'auto' | 'start' | 'end'>().notNull().default('auto'),
+  /**
+   * The account the salary comes into (spec 019 S-10): one of the user's accounts, or null = the unnamed pay account, as
+   * before. Deleting that account puts it back to null first (server/ops.ts), so this never refuses an account's delete.
+   */
+  payAccountId: text('pay_account_id'),
 }, (t) => [
   userScoped(t.userId),
   check('settings_saving_split', sql`${t.savingSplit} in ('amount', 'ratio')`),
@@ -94,6 +99,8 @@ export const settings = pgTable('settings', {
   // The basis card is one of the user's own cards (the pattern of spending_card_fk). Deleting that card puts the basis
   // back first (server/ops.ts), so this never refuses a card delete.
   foreignKey({ name: 'settings_month_basis_card_fk', columns: [t.userId, t.monthBasisCardId], foreignColumns: [card.userId, card.id] }),
+  // one of the user's own accounts (spec 019 S-9), the pattern of the basis card
+  foreignKey({ name: 'settings_pay_account_fk', columns: [t.userId, t.payAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
 ])
 
 /**

@@ -53,6 +53,9 @@ export const settings = z.object({
   monthBasis: monthBasis.optional(),
   monthBasisCardId: text.min(1).nullable().optional(),
   monthNaming: monthNaming.optional(),
+  // The account the salary comes into (spec 019 S-9, S-10): one of the user's accounts (checked by the foreign key) or
+  // null. Optional: a body without it (every client before rc.2) keeps the saved value.
+  payAccountId: text.min(1).nullable().optional(),
   // The same for the split of the Savings and Investment menus (spec 013 S-3).
   savingSplit: z.enum(['amount', 'ratio']).optional(),
   investSplit: z.enum(['amount', 'ratio']).optional(),

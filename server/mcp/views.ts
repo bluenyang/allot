@@ -83,6 +83,11 @@ export const thisMonth = (d: Data, now: Date): string => monthOfDate(d, ymd(now)
 /** The month's money (calc monthMoney) by the user's basis, with the holidays the month needs. */
 export const moneyOf = (d: Data, ym: string) => monthMoney(d, ym, { ctx: basisOf(d, ym) })
 
+/** The settings' pay account (spec 019 S-10) by id and name; null when none is named (or it is gone). */
+const payAccountView = (d: Data) => {
+  const a = d.settings.payAccountId ? d.accounts.find((x) => x.id === d.settings.payAccountId) : undefined
+  return a ? { id: a.id, name: a.name } : null
+}
 /** A regular transfer as the tools show it (spec 019 S-8): both accounts by id and name. */
 const transferView = (d: Data, x: AccountTransfer) => ({
   id: x.id, name: x.name,
@@ -428,6 +433,8 @@ export function allocation(d: Data, now?: Date) {
   const ctx = month ? basisOf(d, month) : null
   return {
     ...(month && ctx ? { payouts: { month, period: periodView(month, ctx), accounts: payoutsView(d, monthMoney(d, month, { ctx }).dist) } } : {}),
+    /** the account the salary comes into (spec 019 S-10); null = the unnamed pay account */
+    payAccount: payAccountView(d),
     living: d.living,
     targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null })),
     phases: d.phases.map((p) => ({

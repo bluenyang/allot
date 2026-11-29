@@ -11,7 +11,7 @@ import * as t from './db/schema'
 import { lockFor } from './db/scope'
 import { m, MsgError, type Msg } from './messages'
 import { roundsProblem } from '../src/lib/spending-rules'
-import { asNow, basisAsLeft, isBasisDrop, plain, same, stillAsLogged, userColumns } from './row-compare'
+import { asNow, basisAsLeft, isBasisDrop, isPayAccountDrop, plain, same, stillAsLogged, userColumns } from './row-compare'
 
 export type RowKey = Record<string, string>
 export { same, stillAsLogged }
@@ -142,6 +142,15 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       }
       continue
     }
+    // The settings row of an account's delete (spec 019 S-9): only the salary's account counts. The account is back
+    // already (its delete is logged after this row); the salary goes back to it while nobody has named another since.
+    if (isPayAccountDrop(log, logs)) {
+      if (current && (current.payAccountId ?? null) === null) {
+        const [written] = await q.update(table).set({ payAccountId: before!.payAccountId } as never).where(whereKey(table, uid, log.rowKey)).returning()
+        await rec.record(table, log.rowKey, 'update', current, written as Row)
+      }
+      continue
+    }
     if (!stillAsLogged(current, expected)) {
       throw new Conflict(m('changeLater'), log.tableName, log.rowKey)
     }
@@ -150,9 +159,13 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       if (await hasChildren(q, uid, table, log.rowKey)) {
         throw new Conflict(m('changeChild'), log.tableName, log.rowKey)
       }
-      // An account's regular transfers made after it go with it, as when the account is deleted (spec 019 S-9): logged
-      // in this revert's set, so reverting the revert brings them back. They never stop the revert (no new refusal).
-      if (table === t.bankAccount) await dropTransfers(q, uid, log.rowKey.id!, rec)
+      // An account's regular transfers made after it go with it, and the settings let go of it as the salary's account,
+      // as when the account is deleted (spec 019 S-9): logged in this revert's set, so reverting the revert brings them
+      // back. Neither stops the revert (no new refusal).
+      if (table === t.bankAccount) {
+        await dropTransfers(q, uid, log.rowKey.id!, rec)
+        await dropPayAccountOf(q, uid, log.rowKey.id!, rec)
+      }
       await q.delete(table).where(whereKey(table, uid, log.rowKey))
       await rec.record(table, log.rowKey, 'delete', current, null)
     } else if (log.op === 'delete') {
@@ -203,6 +216,14 @@ async function dropTransfers(q: Db, uid: string, id: string, rec: Recorder) {
   const tr = t.accountTransfer
   const rows = await q.delete(tr).where(and(eq(tr.userId, uid), or(eq(tr.fromAccountId, id), eq(tr.toAccountId, id)))).returning()
   for (const r of rows) await rec.record(tr, { id: r.id }, 'delete', r as Row, null)
+}
+
+/** The settings let go of account `id` as the salary's account (spec 019 S-9), logged; as an account's delete does. */
+async function dropPayAccountOf(q: Db, uid: string, id: string, rec: Recorder) {
+  const current = await readRow(q, t.settings, uid, {})
+  if (!current || current.payAccountId !== id) return
+  const [written] = await q.update(t.settings).set({ payAccountId: null }).where(whereKey(t.settings, uid, {})).returning()
+  await rec.record(t.settings, {}, 'update', current, written as Row)
 }
 
 async function hasChildren(q: Db, uid: string, table: PgTable, key: RowKey) {
