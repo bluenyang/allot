@@ -41,7 +41,7 @@ test('(rc2-6b) with a pay basis the month field\'s this month is the app\'s mont
   assert.equal(thisYm(), app, 'this month of the basis')
   // MonthField's '지금' and '이번 달로' read this month of the basis (thisYm), never the calendar month (ymOf(localToday()))
   const src = readFileSync(new URL('../../src/components/ui/MonthField.vue', import.meta.url), 'utf8')
-  assert.match(src, /const now = computed\(\(\) => thisYm\(\)\)/)
+  assert.match(src, /const now = computed\(\(\) => \(parseYm\(props\.now\) \? props\.now! : thisYm\(\)\)\)/)
   assert.doesNotMatch(src, /ymOf\(localToday\(\)\)/)
   store.settings = { ...DEFAULT_SETTINGS }
 })
@@ -56,13 +56,14 @@ test('(rc2-6b) a share above 0 and under 0.5% reads "1% 미만", as the canvas l
   assert.equal(shareText(5, 0, 'ko'), '0%', 'no whole')
 })
 
-test('(rc2-6c, rc2-6d) 일정\'s event editor: a new event and an emptied month field are this month of the basis, as its \'지금\' and \'이번 달로\'', async () => {
+test('(rc2-6f) 일정\'s event editor stays on the calendar month (spec 018 S-3): the new event, the emptied field and its \'지금\' / \'이번 달로\' (A-81)', async () => {
   const { readFileSync } = await import('node:fs')
   const src = readFileSync(new URL('../../src/components/EventEditor.vue', import.meta.url), 'utf8')
-  assert.match(src, /const now = thisYm\(\)/)
+  assert.match(src, /const now = ymOf\(localToday\(\)\)/)
   assert.match(src, /when: now/)
-  assert.equal((src.match(/:placeholder="now"/g) ?? []).length, 3)
-  assert.doesNotMatch(src, /ymOf\(localToday\(\)\)/)
+  assert.equal((src.match(/:placeholder="now" :now="now"/g) ?? []).length, 3)
+  const mf = readFileSync(new URL('../../src/components/ui/MonthField.vue', import.meta.url), 'utf8')
+  assert.match(mf, /const now = computed\(\(\) => \(parseYm\(props\.now\) \? props\.now! : thisYm\(\)\)\)/)
 })
 
 test('(rc2-6c) a legend amount under 5,000 won is written in won, never "0만"', async () => {

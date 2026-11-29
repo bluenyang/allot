@@ -23,13 +23,15 @@ import { addMonths, monthName, monthText, parseYm, yearText, ymFrom } from './pi
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ modelValue?: string | null; id?: string; min?: string; max?: string; clearable?: boolean; disabled?: boolean; placeholder?: string; ariaLabel?: string; size?: 'md' | 'sm'
   /** months to mark in the card with a short word under the month (돈의 흐름: where a phase starts, spec 019 S-11) */
-  marks?: Record<string, string> }>()
+  marks?: Record<string, string>
+  /** the month '지금' marks and '이번 달로' goes to, when it is not this month of the basis (일정's events: the calendar month, spec 018 S-3) */
+  now?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const model = computed(() => (parseYm(props.modelValue) ? props.modelValue! : ''))
 /** This month as the app names it (the month basis of the settings, `thisYm`): the month '지금' marks and '이번 달로' goes to,
  * the same month the pages open on — with a card or pay basis it can be the calendar month's neighbour. */
-const now = computed(() => thisYm())
+const now = computed(() => (parseYm(props.now) ? props.now! : thisYm()))
 /** The month the steps and the card start from when the field is empty. */
 const base = computed(() => model.value || (parseYm(props.placeholder) ? props.placeholder! : now.value))
 const shown = computed(() => (model.value

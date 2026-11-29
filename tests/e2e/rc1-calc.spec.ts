@@ -1034,7 +1034,7 @@ test.describe.serial('W-4 the month basis', () => {
   })
 
   // Review 2 F-7: two places that named a month without saying which dates it stands for, or by the wrong calendar.
-  test('(S-3) under a pay basis a new event starts on this month of the basis (A-78), and the account sheet\'s forecast shows each month\'s period; with the calendar basis the forecast has none', async ({ page, request }) => {
+  test('(S-3) under a pay basis a new event starts on today\'s calendar month, and the account sheet\'s forecast shows each month\'s period; with the calendar basis the forecast has none', async ({ page, request }) => {
     const s0 = (await state(request)).settings
     const prefs = ((await api(request, 'GET', '/api/state')).json as { preferences: Record<string, unknown> }).preferences
     const accName = `${MARK}-mf`
@@ -1050,11 +1050,13 @@ test.describe.serial('W-4 the month basis', () => {
       // this month by the basis is the next calendar month's name
       await page.goto('/')
       await homeMonth(page, named.replace('-', '.'), null)
-      // a new event: this month of the basis, the month '지금' marks (A-78; was the calendar month, review 2 F-7)
+      // a new event: the calendar month of today, where the events' calendar puts it
       await page.goto('/events')
       await page.getByRole('button', { name: '이벤트 추가' }).click()
       const ev = sheet(page, '이벤트 추가')
-      expect(await readMonth(ev.getByRole('group', { name: '월', exact: true }))).toBe(named)
+      expect(await readMonth(ev.getByRole('group', { name: '월', exact: true }))).toBe(calendar)
+      // its month field's '지금' is that calendar month too (A-81)
+      await expect(ev.getByRole('group', { name: '월', exact: true }).locator('.mptrig')).toContainText('· 지금')
       await ev.getByRole('button', { name: '취소', exact: true }).click()
       // the forecast: twelve months from this month, each with its dates (the 1st to the last day of the month before its name)
       await page.goto('/flow')
