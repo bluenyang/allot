@@ -125,6 +125,7 @@ const moved = (s: 'before' | 'after' | null) => (s === 'before' ? t('dashboard.m
 /** The note after a monthly date: moved, or no business day within the limit (review 2, F3). */
 const note = (x: { shifted: 'before' | 'after' | null; unresolved?: true }) =>
   x.unresolved ? ` (${t('calendar.noBizDay')})` : x.shifted === 'before' ? ` (${t('calendar.before')})` : x.shifted === 'after' ? ` (${t('calendar.after')})` : ''
+const md = (s: string) => { const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}(${weekdayShort(d)})` }
 // "이체 후 남는 금액" (D-9): this transfer minus the payments until the next transfer.
 const left = computed(() => leftoverAfterTransfer(store, ym.value, off.value, store.spendings))
 
@@ -275,9 +276,9 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
           <span class="basis" :style="{ background: soft(h.basis.value.tone), color: ink(h.basis.value.tone) }" data-testid="home-basis"><Icon :name="h.basis.value.icon" :size="13" />{{ h.basis.value.text }}</span>
           <span class="hint num">
             <span v-if="period" data-testid="home-period">{{ period }} · </span>
-            {{ t('calendar.kind.pay') }} <span v-tip="moved(dates.pay.shifted) || undefined">{{ mdShort(dates.pay.date) }}<small v-if="note(dates.pay)">{{ note(dates.pay) }}</small></span>
-            · {{ t('calendar.kind.transfer') }} <span v-tip="moved(dates.transfer.shifted) || undefined">{{ mdShort(dates.transfer.date) }}<small v-if="note(dates.transfer)">{{ note(dates.transfer) }}</small></span>
-            · {{ t('calendar.kind.billing') }} <span v-tip="moved(dates.billing.shifted) || undefined">{{ mdShort(dates.billing.date) }}<small v-if="note(dates.billing)">{{ note(dates.billing) }}</small></span>
+            {{ t('calendar.kind.pay') }} <span v-tip="moved(dates.pay.shifted) || undefined">{{ md(dates.pay.date) }}<small v-if="note(dates.pay)">{{ note(dates.pay) }}</small></span>
+            · {{ t('calendar.kind.transfer') }} <span v-tip="moved(dates.transfer.shifted) || undefined">{{ md(dates.transfer.date) }}<small v-if="note(dates.transfer)">{{ note(dates.transfer) }}</small></span>
+            · {{ t('calendar.kind.billing') }} <span v-tip="moved(dates.billing.shifted) || undefined">{{ md(dates.billing.date) }}<small v-if="note(dates.billing)">{{ note(dates.billing) }}</small></span>
             · <button class="linkish" type="button" @click="notReady('shell.lastSync')">{{ t('shell.lastSync') }} —</button>
           </span>
         </p>
