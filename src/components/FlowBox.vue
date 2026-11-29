@@ -76,6 +76,8 @@ const menu = computed(() => { const k = node.value?.targetKind; const m = k ? ME
 const detail = computed(() => {
   const n = node.value
   if (!n?.targetKind) return ''
+  // a fixed target in the 나가는 만큼 mode says so, not '구간별 금액' (S-15)
+  if (!target.value?.note && n.targetKind === 'fixed' && target.value?.amountMode === 'outgo') return t('flow.mode.outgo')
   return target.value?.note || (n.targetKind === 'saving' ? t('payroll.detailSaving') : n.targetKind === 'invest' ? t('payroll.detailInvest') : kindDetail(n.targetKind))
 })
 const groupRows = computed(() => {
@@ -221,7 +223,7 @@ const phaseView = computed(() => {
         <div class="pht">
           <h2>{{ look(node).title }}</h2>
           <p class="hint">
-            <template v-if="node.kind === 'target'">{{ node.unlinked ? t('flow.noAccount') : node.accountId ? [accName(node.accountId), bankLine(store.accounts.find((a) => a.id === node!.accountId) ?? {})].filter(Boolean).join(' · ') : '' }}<template v-if="node.targetKind"> · {{ t(`payroll.kind.${node.targetKind}`) }}</template></template>
+            <template v-if="node.kind === 'target'">{{ node.unlinked ? t('flow.noAccount') : node.accountId ? [accName(node.accountId), bankLine(store.accounts.find((a) => a.id === node!.accountId) ?? {})].filter(Boolean).join(' · ') : '' }}<template v-if="node.targetKind"> · {{ target?.kind === 'fixed' && target.amountMode === 'outgo' ? t('flow.mode.outgo') : t(`payroll.kind.${node.targetKind}`) }}</template></template>
             <template v-else-if="node.kind === 'pay'">{{ flow.payAccountId ? bankLine(store.accounts.find((a) => a.id === flow.payAccountId) ?? {}) : t('payroll.payAccountNone') }}</template>
             <template v-else-if="node.kind === 'transfer' && transfer">{{ transfer.name }}</template>
           </p>
