@@ -928,6 +928,7 @@ export const en = {
     addedSpendLine: 'This month\'s spending +{amount} added',
     receivedTip: 'Received',
     expectedTip: 'Expected',
+    mode: { amount: 'Fixed amount', outgo: 'As much as goes out' },
     tabs: { label: 'Accounts and settings', accounts: 'Accounts · cards', living: 'Living costs', settings: 'Split settings' },
     link: { title: '{name} · pick an account', desc: 'Pick the account that receives {amount}.', none: 'Not linked', newAccount: '+ New account', newHint: 'Only a name and a bank', save: 'Link' },
   },
@@ -1535,6 +1536,8 @@ export const en = {
       month: 'Month of the year',
       reason: 'Reason',
       afterMaturity: 'After maturity',
+      icon: 'Icon',
+      amountMode: 'Amount mode',
     },
     status: {
       pending: 'To confirm',

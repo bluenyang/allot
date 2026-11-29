@@ -928,6 +928,7 @@ export const ko = {
     addedSpendLine: '이 달 지출 +{amount} 더함',
     receivedTip: '받음',
     expectedTip: '예상',
+    mode: { amount: '고정 금액', outgo: '나가는 만큼' },
     tabs: { label: '통장과 설정', accounts: '통장·카드', living: '생활비 구성', settings: '분배 설정' },
     link: { title: '{name} · 통장 고르기', desc: '{amount}을 받을 통장을 골라요.', none: '연결 안 함', newAccount: '+ 새 통장', newHint: '이름과 은행만 적어요', save: '연결' },
   },
@@ -1535,6 +1536,8 @@ export const ko = {
       month: '들어오는 달',
       reason: '이유',
       afterMaturity: '만기 후',
+      icon: '아이콘',
+      amountMode: '금액 방식',
     },
     status: {
       pending: '확인 대기',

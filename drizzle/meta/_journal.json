@@ -372,6 +372,13 @@
       "when": 1795924292967,
       "tag": "0052_settings_pay_account",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795971791087,
+      "tag": "0053_icon_amount_mode",
+      "breakpoints": true
     }
   ]
 }

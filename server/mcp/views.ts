@@ -436,7 +436,7 @@ export function allocation(d: Data, now?: Date) {
     /** the account the salary comes into (spec 019 S-10); null = the unnamed pay account */
     payAccount: payAccountView(d),
     living: d.living,
-    targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null })),
+    targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null, amountMode: t.amountMode ?? 'amount', icon: t.icon ?? null })),
     phases: d.phases.map((p) => ({
       id: p.id, label: p.label, name: p.name, from: p.from, to: p.to, ...(p.note ? { note: p.note } : {}),
       amounts: Object.entries(p.amounts).map(([targetId, amount]) => ({ targetId, amountKrw: krw(amount) })),
@@ -583,7 +583,7 @@ export function budget(d: Data, ym: string) {
     invest: groupView(d, 'invest', ym),
     /** every target with what it gets that month (the remainder target: the remainder; negative = short) */
     targets: d.targets.map((t) => ({
-      targetId: t.id, name: t.name, kind: t.kind, accountId: t.accountId ?? null,
+      targetId: t.id, name: t.name, kind: t.kind, accountId: t.accountId ?? null, amountMode: t.amountMode ?? 'amount',
       amountKrw: krw(t.kind === 'remainder' ? dist.remainder : (got.get(t.id) ?? 0)),
     })),
     remainderKrw: krw(dist.remainder),
@@ -658,6 +658,7 @@ export function accountList(d: Data, now: Date, months = 12) {
         goalAck: a.goalAck ?? null,
         annualLimitKrw: limit,
         ...(a.note ? { note: a.note } : {}),
+        icon: a.icon ?? null,
         balances: recs.map((b) => ({ id: b.id, date: b.date, amountKrw: krw(b.amount), depositKrw: b.deposit ?? null, ...(b.note ? { note: b.note } : {}) })),
         lastBalance: last ? { date: last.date, amountKrw: krw(last.amount) } : null,
         /** null without a balance record */

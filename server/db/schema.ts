@@ -279,8 +279,11 @@ export const bankAccount = pgTable('bank_account', {
   note: text('note'),
   /** Where the money goes at maturity (free text; spec 013 S-15). */
   afterMaturity: text('after_maturity').notNull().default(''),
+  /** The icon the screens draw for it (spec 019 S-19): a kit icon name; null = the default of its kind. */
+  icon: text('icon'),
 }, (t) => [
   unique('bank_account_user_id_id').on(t.userId, t.id),
+  check('bank_account_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   userScoped(t.userId),
   check('bank_account_last4', sql`${t.last4} = '' or ${t.last4} ~ '^[0-9]{4}$'`),
   check('bank_account_group', sql`${t.group} is null or ${t.group} in ('saving', 'invest')`),
@@ -551,9 +554,18 @@ export const allocationTarget = pgTable('allocation_target', {
   note: text('note'),
   /** The account the target's money goes to (spec 013 S-5). */
   accountId: text('account_id'),
+  /**
+   * How a fixed target's amount is found (spec 019 S-15): 'amount' = the phase's amount (every target up to rc.2),
+   * 'outgo' = what leaves its account that month (`outgoAmount`). Other kinds keep it and do not read it.
+   */
+  amountMode: text('amount_mode').$type<'amount' | 'outgo'>().notNull().default('amount'),
+  /** The icon the screens draw for it (spec 019 S-19): a kit icon name; null = the default of its kind. */
+  icon: text('icon'),
 }, (t) => [
   userScoped(t.userId),
   unique('allocation_target_user_id_id').on(t.userId, t.id),
+  check('allocation_target_amount_mode', sql`${t.amountMode} in ('amount', 'outgo')`),
+  check('allocation_target_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   foreignKey({ name: 'allocation_target_account_fk', columns: [t.userId, t.accountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
   // living, subscriptions, remainder, saving and invest exist at most once each, per user
   uniqueIndex('allocation_target_single_kind').on(t.userId, t.kind).where(sql`${t.kind} <> 'fixed'`),

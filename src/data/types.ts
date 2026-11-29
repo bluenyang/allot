@@ -182,7 +182,15 @@ export interface AllocationTarget {
   note?: string
   /** The account its money goes to (spec 013 S-5). */
   accountId?: string | null
+  /**
+   * How a fixed target's amount is found (spec 019 S-15): 'amount' (or left out) = the phase's amount; 'outgo' = what
+   * leaves its account that month (`outgoAmount` in calc.ts). Other kinds do not read it.
+   */
+  amountMode?: TargetAmountMode
+  /** A kit icon name (spec 019 S-19); null or left out = the default of its kind. */
+  icon?: string | null
 }
+export type TargetAmountMode = 'amount' | 'outgo'
 
 /** 구간. 고정 대상(kind 'fixed')별 금액을 가진다. */
 export interface Phase {
@@ -243,6 +251,8 @@ export interface Account {
   afterMaturity?: string
   note?: string
   amounts?: Record<string, number>
+  /** A kit icon name (spec 019 S-19); null or left out = the default of its kind. */
+  icon?: string | null
 }
 
 /**

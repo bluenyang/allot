@@ -235,6 +235,12 @@ export const planEvent = z.object({
   state: z.enum(['done', 'doing', 'todo']),
 })
 
+/**
+ * The icon of an account or a target (spec 019 S-19, S-22 — the one limit the user approved: 1..40 characters). A name
+ * outside the kit's list is kept and drawn as the default icon; it is not refused.
+ */
+const icon = z.string().trim().min(1).max(40)
+
 export const checkItem = z.object({ text: text.min(1), done: z.boolean() })
 
 // The fields up to 0.1.6 stay as they were (name, role, inflow, outflow); the rest are optional, so a
@@ -261,6 +267,7 @@ export const account = z.object({
   afterMaturity: z.string().trim().max(200).optional(),
   note: memo,
   amounts: phaseAmounts.optional(),
+  icon: icon.nullable().optional(),
 }).superRefine((x, ctx) => {
   // Only a Savings / Investment item carries a monthly amount, a ratio or phase amounts.
   if (x.group === null || x.group === undefined) {
@@ -361,6 +368,10 @@ export const target = z.object({
   note: optText,
   // Optional: a client that does not send it keeps the stored link (spec 013 S-5).
   accountId: text.min(1).nullable().optional(),
+  // spec 019 S-15, S-22: how a fixed target's amount is found; left out = the saved mode ('amount' for a new one)
+  amountMode: z.enum(['amount', 'outgo']).optional(),
+  // spec 019 S-19, S-22: left out = the saved icon, null = none
+  icon: icon.nullable().optional(),
 })
 
 // ── One-off spending (spec 011 S-2, S-4, S-6) ──
