@@ -169,6 +169,13 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       await q.delete(table).where(whereKey(table, uid, log.rowKey))
       await rec.record(table, log.rowKey, 'delete', current, null)
     } else if (log.op === 'delete') {
+      // A regular transfer whose other account is gone since (deleted later; review rc2-r2 F-2): it cannot come back,
+      // and its absence must not refuse the revert (no new refusal). It is left out, and this revert's set logs it as
+      // not brought back (a delete of the logged row), so reverting the revert tries it again.
+      if (table === t.accountTransfer && !(await bothAccounts(q, uid, before!))) {
+        await rec.record(table, log.rowKey, 'delete', before as Row, null)
+        continue
+      }
       const row = { ...userColumns(before!), userId: uid }
       const ins = hasIdentity(table) ? q.insert(table).overridingSystemValue() : q.insert(table)
       const [written] = await ins.values(row as never).returning()
@@ -216,6 +223,14 @@ async function dropTransfers(q: Db, uid: string, id: string, rec: Recorder) {
   const tr = t.accountTransfer
   const rows = await q.delete(tr).where(and(eq(tr.userId, uid), or(eq(tr.fromAccountId, id), eq(tr.toAccountId, id)))).returning()
   for (const r of rows) await rec.record(tr, { id: r.id }, 'delete', r as Row, null)
+}
+
+/** Whether both accounts of a logged regular transfer exist now (its `fromAccountId` and `toAccountId`). */
+async function bothAccounts(q: Db, uid: string, row: Row) {
+  const ids = [row.fromAccountId, row.toAccountId].filter((x): x is string => typeof x === 'string')
+  if (ids.length !== 2) return false
+  const found = await q.select({ id: t.bankAccount.id }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), inArray(t.bankAccount.id, ids)))
+  return new Set(found.map((r) => r.id)).size === new Set(ids).size
 }
 
 /** The settings let go of account `id` as the salary's account (spec 019 S-9), logged; as an account's delete does. */

@@ -10,7 +10,9 @@
 //             a 60-character name, a 500-character memo)
 //   delete    deleting an account deletes the transfers that leave or reach it and puts the salary's account back to
 //             none, in the same change set; reverting that set brings all of them back; reverting an account's insert
-//             after a transfer and the salary's account named it is not refused: both go with it (A-2, A-3)
+//             after a transfer and the salary's account named it is not refused: both go with it (A-2, A-3); reverting an
+//             account's delete after the other account of one of its transfers is gone is not refused: the account comes
+//             back without that transfer, logged in the revert's set (review rc2-r2 F-2)
 //   settings  payAccountId: none for a new account; one of U's accounts is saved and read back; a body without the key
 //             (the shape before rc.2) keeps it; another user's account and an id that does not exist are refused (400);
 //             null clears it
@@ -189,6 +191,27 @@ try {
   const rv2 = await U('POST', `/api/changes/${setA2.id}/revert`)
   const st4 = await state()
   ok(rv2.status === 200 && st4.accounts.some((a) => a.id === a2) && st4.transfers.length === 2, `reverting a2's delete brings back its two transfers → ${rv2.status} (${st4.transfers.length})`)
+
+  // reverting an account's delete after the other account of one of its transfers was deleted too (review rc2-r2 F-2):
+  // not refused; the account comes back, that transfer does not, and the revert's set logs it as not brought back
+  const g1 = (await U('POST', '/api/accounts', ACC('RC2 from'))).json.id
+  const g2 = (await U('POST', '/api/accounts', ACC('RC2 to'))).json.id
+  const gt = await U('POST', '/api/transfers', { ...T, name: 'RC2 orphan', fromAccountId: g1, toAccountId: g2 })
+  ok(gt.status === 201, `a transfer g1 → g2 → ${gt.status}`)
+  ok((await U('DELETE', `/api/accounts/${g1}`)).status === 204, 'g1 deleted (its transfer with it)')
+  const lastSet = async () => { const j = (await U('GET', '/api/changes?limit=1')).json; return (Array.isArray(j) ? j : j?.sets ?? j?.items ?? [])[0] }
+  const setG1 = await lastSet()
+  ok(setG1?.changes?.some((c) => c.tableName === 'account_transfer' && c.op === 'delete' && c.rowKey.id === gt.json.id), 'the transfer is in g1\'s delete set')
+  ok((await U('DELETE', `/api/accounts/${g2}`)).status === 204, 'then g2 deleted')
+  const rvG1 = await U('POST', `/api/changes/${setG1.id}/revert`)
+  const st6 = await state()
+  const rvSet = await lastSet()
+  ok(rvG1.status === 200 && st6.accounts.some((a) => a.id === g1) && !st6.accounts.some((a) => a.id === g2) && !st6.transfers.some((x) => x.id === gt.json.id),
+    `reverting g1's delete is not refused: g1 is back, the transfer to the gone g2 is not → ${rvG1.status} ${rvG1.json?.error ?? ''}`)
+  ok(rvSet?.changes?.some((c) => c.tableName === 'bank_account' && c.op === 'insert' && c.rowKey.id === g1)
+    && rvSet.changes.some((c) => c.tableName === 'account_transfer' && c.op === 'delete' && c.rowKey.id === gt.json.id && c.after === null),
+    `the revert's set logs g1 back and the transfer as not brought back (${JSON.stringify(rvSet?.changes?.map((c) => [c.tableName, c.op]))})`)
+  ok((await U('DELETE', `/api/accounts/${g1}`)).status === 204, 'g1 deleted again (clean up)')
 
   // reverting an account's insert after a transfer and the pay account named it (A-2, A-3)
   const n1 = await U('POST', '/api/accounts', ACC('RC2 new'))
