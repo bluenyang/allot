@@ -346,7 +346,9 @@ test('(V-14 c; spec 013 S-17, S-19, S-20) every page has the header bar; 마지�
   await page.goto('/')
   // 내보내기 was 준비 중 (spec 010 S-3) until rc.1; since spec 013 S-17 it saves the month as CSV (tests/e2e/rc2.spec.ts)
   await expect(page.getByRole('button', { name: '내보내기 (준비 중)' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: '내보내기', exact: true })).not.toHaveAttribute('aria-disabled', 'true')
+  // spec 019 S-13: a download icon and "CSV", named by its tooltip
+  await expect(page.getByRole('button', { name: /요약을 CSV로 내려받기$/ })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /요약을 CSV로 내려받기$/ })).not.toHaveAttribute('aria-disabled', 'true')
   await page.getByRole('button', { name: '기록 추가', exact: true }).click()
   await expect(page.getByRole('form', { name: '기록 추가' })).toBeVisible()
   await page.keyboard.press('Escape')
