@@ -1068,7 +1068,9 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(rows.first().locator('td').first()).toContainText(named.replace('-', '.'))
       await expect(periods.first()).toHaveText(`${p2(now.getMonth() + 1)}-01~${p2(now.getMonth() + 1)}-${p2(last)}`)
       await page.setViewportSize({ width: 390, height: 844 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scrolling on a phone').toBe(true)
+      // 돈의 흐름 behind the sheet turns its map into the phone list on the width's media change, a moment after the
+      // resize: wait for it rather than read the width at once (it failed so in a whole-file run, at 1450dd7 too)
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), { message: 'no sideways scrolling on a phone' }).toBe(true)
       await page.setViewportSize({ width: 1440, height: 900 })
       // the calendar basis: the table is as it was, and a new event still starts on the calendar month
       expect((await api(request, 'PUT', '/api/settings', { ...s0, monthBasis: 'calendar', monthBasisCardId: null })).status).toBe(200)
