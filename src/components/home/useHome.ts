@@ -1,0 +1,77 @@
+// 현황 (spec 019 S-13, S-14): what the page and its info box show of one month, worked out once from the store. The
+// money comes from `monthMoney` (src/lib/calc.ts) and `homeFigures` (src/lib/home.ts); this file only words it.
+import { computed, type Ref } from 'vue'
+import { store } from '../../lib/store'
+import { monthMoney, parseDate, splitRemainder, unallocated } from '../../lib/calc'
+import { homeFigures, KIND_ICON, KIND_TONE } from '../../lib/home'
+import { monthDatesOf } from '../../lib/month'
+import { kindDetail } from '../../lib/labels'
+import { fmtMoney } from '../../lib/display'
+import { monthShort } from '../../lib/format'
+import { t } from '../../i18n'
+import type { AllocationKind } from '../../data/types'
+import type { Tone } from '../ui/tone'
+
+/** Where each target is managed (S-13: every 나갈 돈 line goes to its menu; /pay became /flow, spec 019 S-12). */
+export const OUT_PATH: Record<AllocationKind, string> = {
+  living: '/living', subscriptions: '/spend/subs', fixed: '/flow', saving: '/saving', invest: '/invest', remainder: '/flow',
+}
+
+export const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmtMoney(Math.abs(n))
+export const mdShort = (s: string) => { const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}` }
+
+export interface SendRow { key: string; name: string; kind: AllocationKind; amount: number; tone: Tone; icon: string; sub: string; to: string }
+
+export function useHome(ym: Ref<string>) {
+  const money = computed(() => monthMoney(store, ym.value))
+  const dist = computed(() => money.value.dist)
+  const income = computed(() => money.value.income)
+  const spend = computed(() => money.value.spend)
+  const fig = computed(() => homeFigures(money.value))
+  const dates = computed(() => monthDatesOf(ym.value))
+  const salary = computed(() => income.value.rows.find((r) => r.key === 'salary')!)
+  const xfer = computed(() => money.value.transfer)
+  const activeSubs = computed(() => xfer.value.items.length)
+  const subsMonthly = computed(() => xfer.value.monthlySum + xfer.value.yearlyMonthly)
+
+  /** 보냄: every target but the remainder, in the user's order (the subscription line names the spendings it carries, S-14). */
+  const sends = computed<SendRow[]>(() => dist.value.rows.filter((r) => r.kind !== 'remainder').map((r) => {
+    const base = r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind)
+    const added = r.kind === 'subscriptions' && fig.value.subsSpend > 0 ? ` · ${t('dashboard.home.subsAdded', { amount: fmtMoney(fig.value.subsSpend) })}` : ''
+    return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: KIND_TONE[r.kind], icon: KIND_ICON[r.kind], sub: base + added, to: OUT_PATH[r.kind] }
+  }))
+
+  /** The basis pill: every line received, the salary not yet, or some other line not yet. */
+  const basis = computed(() =>
+    income.value.allReceived ? { tone: 'in' as Tone, icon: 'k-check', text: t('dashboard.home.basisReceived') }
+    : salary.value.received === null ? { tone: 'warn' as Tone, icon: 'clock', text: t('dashboard.home.basisBeforePay') }
+    : { tone: 'bal' as Tone, icon: 'clock', text: t('dashboard.home.basisPartly') })
+
+  const split = computed(() => (dist.value.remainderTarget ? splitRemainder(dist.value.remainder, store.remainderSplit) : []))
+  const spare = computed(() => unallocated(dist.value))
+  /** 여유 어디에 둘까: the remainder split, or the remainder target alone, or the pay account. */
+  const places = computed(() => {
+    const d = dist.value
+    const rest = fig.value.rest
+    if (!d.remainderTarget) return [{ key: 'pay', name: t('dashboard.home.payAccount'), sub: t('dashboard.home.noTarget'), amount: Math.max(spare.value, 0) }]
+    if (!split.value.length) return [{ key: d.remainderTarget.id, name: d.remainderTarget.name, sub: t('dashboard.home.allOfIt'), amount: Math.max(rest, 0) }]
+    return split.value.map((x, i, all) => ({
+      key: x.id, name: x.name, amount: x.amount,
+      sub: i === all.length - 1 ? t('dashboard.home.restOfIt') : t('dashboard.home.ratioOf', { pct: Math.round(x.ratio * 10_000) / 100 }),
+    }))
+  })
+  const why = computed(() => {
+    const rest = fig.value.rest
+    if (rest < 0) return t('dashboard.home.whyShort', { amount: fmtMoney(-rest) })
+    if (salary.value.received === null) return t('dashboard.home.whyWait')
+    const d = income.value.diff
+    return d > 0 ? t('dashboard.home.whyMore', { amount: fmtMoney(d) }) : d < 0 ? t('dashboard.home.whyLess', { amount: fmtMoney(-d) }) : ''
+  })
+  /** The next yearly income of another month (the note under the income lines). */
+  const laterIn = computed(() => {
+    const x = income.value.later[0]
+    return x ? t('dashboard.home.laterNote', { month: monthShort(Number(x.ym.slice(5))), name: x.name, amount: fmtMoney(x.amount) }) : ''
+  })
+
+  return { money, dist, income, spend, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn }
+}
