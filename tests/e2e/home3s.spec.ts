@@ -51,14 +51,15 @@ test('(S-13) the income lines, the transfer lines and where 여유 goes are in t
   await expect(kpi(page, 'send').locator('.kpov')).toHaveAttribute('aria-pressed', 'true')
   const lines = box(page).locator('a.drow')
   expect(await lines.count(), 'the seed has allocation targets').toBeGreaterThan(0)
-  const allowed = ['/living', '/spend/subs', '/flow', '/saving', '/invest']
-  for (const href of await lines.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(allowed).toContain(href)
+  // 돈의 흐름 carries the month shown (?ym=)
+  const allowed = (h: string | null) => ['/living', '/spend/subs', '/saving', '/invest'].includes(h ?? '') || /^\/flow\?ym=\d{4}-\d{2}$/.test(h ?? '')
+  for (const href of await lines.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(allowed(href), String(href)).toBe(true)
   // the same lines in the 이번 달 tab
-  for (const href of await page.locator('a.srow').evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(allowed).toContain(href)
+  for (const href of await page.locator('a.srow').evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(allowed(href), String(href)).toBe(true)
   await kpi(page, 'rest').locator('.kpov').click()
   const place = box(page).getByRole('region', { name: '여유 어디에 둘까' })
   await expect(place).toBeVisible()
-  await expect(box(page).getByRole('link', { name: '나누는 방법 고치기' })).toHaveAttribute('href', '/flow')
+  await expect(box(page).getByRole('link', { name: '나누는 방법 고치기' })).toHaveAttribute('href', /^\/flow\?ym=\d{4}-\d{2}$/)
   await expect(box(page).getByRole('button', { name: '이번 달만 다르게' })).toHaveCount(0)
   // closing the box brings 할 일 back
   await box(page).getByRole('button', { name: '닫기' }).click()

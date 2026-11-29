@@ -12,7 +12,7 @@ import { fmtMoney } from '../../lib/display'
 import { monthShort } from '../../lib/format'
 import { roundSuffix } from '../../lib/labels'
 import { t } from '../../i18n'
-import { mdShort, signed, useHome } from './useHome'
+import { flowTo, mdShort, signed, useHome } from './useHome'
 
 export type HomeSel = 'inc' | 'send' | 'out' | 'rest'
 const props = defineProps<{ sel: HomeSel; ym: string; sheet?: boolean }>()
@@ -105,7 +105,7 @@ const outRows = computed(() => h.spend.value.items.filter((o) => o.from === 'rem
       </section>
       <div class="foot">
         <span class="hint grow">{{ t('dashboard.home.box.sendFoot') }}</span>
-        <RouterLink class="btn sm" to="/flow"><Icon name="swap" :size="16" />{{ t('dashboard.home.box.flow') }}</RouterLink>
+        <RouterLink class="btn sm" :to="flowTo(ym)"><Icon name="swap" :size="16" />{{ t('dashboard.home.box.flow') }}</RouterLink>
       </div>
     </template>
 
@@ -144,7 +144,7 @@ const outRows = computed(() => h.spend.value.items.filter((o) => o.from === 'rem
       </section>
       <div class="foot">
         <span class="sp"></span>
-        <RouterLink class="btn sm" to="/flow"><Icon name="pencil" :size="16" />{{ t('dashboard.home.editSplit') }}</RouterLink>
+        <RouterLink class="btn sm" :to="flowTo(ym)"><Icon name="pencil" :size="16" />{{ t('dashboard.home.editSplit') }}</RouterLink>
       </div>
     </template>
   </div>

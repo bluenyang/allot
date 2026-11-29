@@ -15,7 +15,7 @@ import InfoBox from '../components/ui/InfoBox.vue'
 import InfoSection from '../components/ui/InfoSection.vue'
 import { ink, mark, soft, type Tone } from '../components/ui/tone'
 import HomeDetail, { type HomeSel } from '../components/home/HomeDetail.vue'
-import { mdShort, signed, useHome } from '../components/home/useHome'
+import { flowTo, mdShort, signed, useHome } from '../components/home/useHome'
 import { pricedSettings, saveItem, store, subName } from '../lib/store'
 import { useEditor } from '../lib/useEditor'
 import { notReady, view } from '../lib/view'
@@ -300,7 +300,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
           <h2>{{ t('dashboard.autoSplit', { date: monthShort(Number(dates.transfer.date.slice(5, 7))) + ' ' + Number(dates.transfer.date.slice(8)) }) }}</h2>
           <span class="aux num">{{ t('dashboard.takeHome', { pay: fmtMoney(fig.in) }) }}</span>
           <span class="sp"></span>
-          <RouterLink class="slink" to="/flow">{{ t('dashboard.home.flowLink') }}</RouterLink>
+          <RouterLink class="slink" :to="flowTo(ym)">{{ t('dashboard.home.flowLink') }}</RouterLink>
         </div>
         <RouterLink v-for="o in h.sends.value" :key="o.key" class="srow" :to="o.to" :data-kind="o.kind">
           <span class="tile" :style="{ background: soft(o.tone), color: ink(o.tone) }" aria-hidden="true"><Icon :name="o.icon" :size="20" /></span>
@@ -317,7 +317,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
           <section class="tsec" :aria-label="dist.remainderTarget ? t('dashboard.splitName', { name: dist.remainderTarget.name }) : t('dashboard.home.payAccount')">
             <div class="ch2">
               <h3>{{ dist.remainderTarget ? t('dashboard.splitName', { name: dist.remainderTarget.name }) : (h.spare.value < 0 ? t('dashboard.short') : t('dashboard.spare')) }}</h3>
-              <RouterLink v-if="dist.remainderTarget" class="slink" to="/flow">{{ t('dashboard.manageIn', { name: dist.remainderTarget.name }) }}</RouterLink>
+              <RouterLink v-if="dist.remainderTarget" class="slink" :to="flowTo(ym)">{{ t('dashboard.manageIn', { name: dist.remainderTarget.name }) }}</RouterLink>
             </div>
             <template v-if="dist.remainderTarget">
               <div v-for="(x, i) in h.split.value" :key="x.id" class="prow"><i class="dot" :style="{ background: mark(SPLIT_TONES[i % SPLIT_TONES.length]!) }"></i><span class="grow">{{ x.name }}</span><b class="num">{{ fmtMoney(x.amount) }}</b></div>

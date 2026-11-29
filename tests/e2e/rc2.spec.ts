@@ -372,11 +372,14 @@ test('(V-16, S-16) 현황: 결제 추가 opens the spending add editor; the rema
   await expect(sheet(page, '지출 추가')).toBeHidden()
   await menu(page, '현황')
   await page.getByRole('tab', { name: /이번 달/ }).click() // the 여유 split sits on the 이번 달 tab (the page kept 예정 open; spec 019 S-13)
+  // the month 현황 shows goes along (spec 019 S-12 'sim keeps the month'): step 현황 to the next month first
+  await page.getByRole('region', { name: '현황 요약' }).getByRole('button', { name: '다음 달' }).click()
+  const shown = await readMonth(page.getByRole('group', { name: '현황 달' }))
   await page.getByRole('link', { name: `${rem.name}에서 관리 →` }).click()
   // /pay?tab=sim comes to 돈의 흐름 (spec 019 S-12): the month is on the map, no tab is chosen for it
-  await expect(page).toHaveURL(/\/flow$/)
+  await expect(page).toHaveURL(new RegExp(`/flow\\?ym=${shown}$`))
   await expect(page.getByRole('heading', { level: 1, name: '돈의 흐름' })).toBeVisible()
-  await expect(flowMonth(page)).toBeVisible()
+  await expect.poll(() => readMonth(flowMonth(page))).toBe(shown)
 })
 
 test('(V-16, S-17) CSV: the overview month, the 지출 일반 tab and the subscription list download with the BOM, the header row and a known row', async ({ page, request }) => {

@@ -90,6 +90,16 @@ watch(() => route.query.tab, tabFromQuery)
 const now = thisYm()
 const ym = ref(now)
 const ymModel = computed({ get: () => ym.value, set: (v: string) => { if (v) ym.value = v } })
+// 현황's links carry the month 현황 shows (the shared `view.ym`) as `?ym=YYYY-MM`: 돈의 흐름 opens on it, as the old
+// /pay?tab=sim kept the month (spec 019 S-12, S-13). Without it the map starts at this month.
+function ymFromQuery() {
+  if (route.path !== '/flow') return
+  const q = Array.isArray(route.query.ym) ? route.query.ym[0] : route.query.ym
+  if (typeof q === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(q)) ym.value = q
+}
+ymFromQuery()
+onActivated(ymFromQuery)
+watch(() => route.query.ym, ymFromQuery)
 const numbers = computed(() => phaseNumbers(store.phases))
 const phaseMarks = computed(() => Object.fromEntries(store.phases.map((p) => [p.from, t('flow.phaseMark', { n: numbers.value[p.id] ?? 0 })])))
 const phase = computed(() => phaseAt(store.phases, ym.value))

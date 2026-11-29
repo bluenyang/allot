@@ -16,6 +16,10 @@ import type { Tone } from '../ui/tone'
 export const OUT_PATH: Record<AllocationKind, string> = {
   living: '/living', subscriptions: '/spend/subs', fixed: '/flow', saving: '/saving', invest: '/invest', remainder: '/flow',
 }
+/** 돈의 흐름 on the month 현황 shows (Flow.vue reads `?ym=`). */
+export const flowTo = (ym: string) => `/flow?ym=${ym}`
+/** A target's menu; 돈의 흐름 carries the month. */
+export const outPath = (kind: AllocationKind, ym: string) => (OUT_PATH[kind] === '/flow' ? flowTo(ym) : OUT_PATH[kind])
 
 export const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmtMoney(Math.abs(n))
 export const mdShort = (s: string) => { const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}` }
@@ -38,7 +42,7 @@ export function useHome(ym: Ref<string>) {
   const sends = computed<SendRow[]>(() => dist.value.rows.filter((r) => r.kind !== 'remainder').map((r) => {
     const base = r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind)
     const added = r.kind === 'subscriptions' && fig.value.subsSpend > 0 ? ` · ${t('dashboard.home.subsAdded', { amount: fmtMoney(fig.value.subsSpend) })}` : ''
-    return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: KIND_TONE[r.kind], icon: KIND_ICON[r.kind], sub: base + added, to: OUT_PATH[r.kind] }
+    return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: KIND_TONE[r.kind], icon: KIND_ICON[r.kind], sub: base + added, to: outPath(r.kind, ym.value) }
   }))
 
   /** The basis pill: every line received, the salary not yet, or some other line not yet. */
