@@ -136,9 +136,9 @@ function onEscape(e: KeyboardEvent) {
       <PopoverPortal :to="host">
         <PopoverContent class="mppop" role="dialog" :aria-label="t('common.pickMonth')" side="bottom" align="start" :side-offset="6" :collision-padding="8" @escape-key-down="onEscape" @open-auto-focus.prevent>
           <div class="mphead">
-            <button class="mpstep" type="button" :aria-label="t('common.prevYear')" @click="stepYear(-1)"><Icon name="chev-l" :size="16" /></button>
+            <button v-tip="t('common.prevYear')" class="mpstep" type="button" :aria-label="t('common.prevYear')" @click="stepYear(-1)"><Icon name="chev-l" :size="16" /></button>
             <b class="num">{{ yearLabel }}</b>
-            <button class="mpstep" type="button" :aria-label="t('common.nextYear')" @click="stepYear(1)"><Icon name="chev-r" :size="16" /></button>
+            <button v-tip="t('common.nextYear')" class="mpstep" type="button" :aria-label="t('common.nextYear')" @click="stepYear(1)"><Icon name="chev-r" :size="16" /></button>
           </div>
           <div ref="grid" class="mpgrid" @keydown="onKey">
             <button v-for="c in cells" :key="c.ym" class="mpc" :class="{ on: c.on, now: c.now, out: c.outside }" type="button" :data-ym="c.ym" :tabindex="c.ym === focusYm ? 0 : -1" :aria-pressed="c.on ? 'true' : 'false'" :aria-label="c.aria" @click="pick(c.ym)"><span>{{ c.label }}</span><small v-if="c.mark" class="mpm" aria-hidden="true">{{ c.mark }}</small></button>

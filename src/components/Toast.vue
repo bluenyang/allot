@@ -2,6 +2,8 @@
 // A short message at the bottom (spec 010 S-5): tells what happened, never asks. At most one action
 // button (e.g. "되돌리기"). An error stays until dismissed (the page decides when to unmount it).
 import { t } from '../i18n'
+import Icon from './Icon.vue'
+import { vTip } from '../lib/tooltip'
 
 const props = defineProps<{ message: string; actionLabel?: string; error?: boolean; dismissible?: boolean }>()
 const emit = defineEmits<{ action: []; dismiss: [] }>()
@@ -11,8 +13,8 @@ const emit = defineEmits<{ action: []; dismiss: [] }>()
   <div class="toast" :class="{ err: props.error }" :role="props.error ? 'alert' : 'status'" :aria-live="props.error ? 'assertive' : 'polite'">
     <span class="tm">{{ props.message }}</span>
     <button v-if="props.actionLabel" class="ta" type="button" @click="emit('action')">{{ props.actionLabel }}</button>
-    <button v-if="props.dismissible || props.error" class="tx" type="button" :aria-label="t('common.dismiss')" @click="emit('dismiss')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    <button v-if="props.dismissible || props.error" v-tip="t('common.dismiss')" class="tx" type="button" :aria-label="t('common.dismiss')" @click="emit('dismiss')">
+      <Icon name="k-x" :size="16" />
     </button>
   </div>
 </template>

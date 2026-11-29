@@ -5,6 +5,8 @@
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { nextTick, ref } from 'vue'
 import { t } from '../i18n'
+import Icon from './Icon.vue'
+import { vTip } from '../lib/tooltip'
 
 const props = defineProps<{ modelValue: boolean; title: string }>()
 const emit = defineEmits<{ 'update:modelValue': [open: boolean] }>()
@@ -43,7 +45,7 @@ function up() {
       <DialogOverlay class="dlg-ov" @click="close" />
       <DialogContent ref="box" class="shd dlg" :aria-label="props.title" :aria-describedby="undefined" :style="dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined" @open-auto-focus.prevent="opened" @close-auto-focus.prevent="closed">
         <div class="sh-grab" aria-hidden="true" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up"><i></i></div>
-        <div class="sh-h"><DialogTitle as="h2">{{ props.title }}</DialogTitle><button class="btn icon sm ghost sh-x" type="button" :aria-label="t('common.close')" @click="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button></div>
+        <div class="sh-h"><DialogTitle as="h2">{{ props.title }}</DialogTitle><button v-tip="t('common.close')" class="btn icon sm ghost sh-x" type="button" :aria-label="t('common.close')" @click="close"><Icon name="k-x" :size="16" /></button></div>
         <div class="sh-b"><slot /></div>
       </DialogContent>
      </div>

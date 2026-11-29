@@ -154,6 +154,45 @@ test('(V-6 d; S-7) the shell: no browser title; its icon buttons and the folded 
   }
 })
 
+test('(V-6 d; S-3, S-4, S-5, S-7) the header month steps, the month card\'s year steps and the bottom sheet\'s close show drawn tooltips (review rc2-r1 F-4)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const tip = page.getByRole('tooltip')
+  // the header's month steps (on 수입)
+  await page.goto('/income')
+  const nav = page.locator('header.topbar .monthnav')
+  await nav.waitFor()
+  for (const name of ['이전 달', '다음 달']) {
+    await nav.getByRole('button', { name }).hover()
+    await expect(tip, name).toHaveText(name)
+  }
+  // the month card's year steps (돈의 흐름's head month field)
+  await page.goto('/flow')
+  await page.locator('[data-node="pay"]').first().waitFor()
+  await page.getByRole('group', { name: '달 고르기' }).locator('.mptrig').click()
+  const card = page.locator('.mppop')
+  await expect(card).toBeVisible()
+  for (const name of ['이전 해', '다음 해']) {
+    await card.getByRole('button', { name }).hover()
+    await expect(tip, name).toHaveText(name)
+  }
+  await page.keyboard.press('Escape')
+  await expect(card).toBeHidden()
+  // the bottom sheet's close (the phone's 더보기)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('navigation', { name: '메뉴' }).last().getByRole('button', { name: '더보기' }).click()
+  const sh = page.getByRole('dialog', { name: '더보기' })
+  await expect(sh).toBeVisible()
+  await sh.getByRole('button', { name: '닫기' }).hover()
+  // a modal dialog hides the rest of the page from the accessibility tree, the one bubble too (the button's own name
+  // says the same): look for the drawn bubble itself
+  await expect(page.locator('#allot-tip')).toBeVisible()
+  await expect(page.locator('#allot-tip')).toHaveText('닫기')
+  expect(await sh.locator('[title]').count(), 'no browser title in the sheet').toBe(0)
+  await page.keyboard.press('Escape')
+  await expect(sh).toBeHidden()
+})
+
 // ---------- 돈의 흐름 (spec 019 W-9, S-11): V-6 a–g ----------
 const flowCut = (page: import('@playwright/test').Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.kp .kt b, .namt, .nname, .pa, .pl b, .fbox .lrow b, .fbox .huge, .fh h1')]
   .filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))

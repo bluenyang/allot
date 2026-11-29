@@ -200,9 +200,9 @@ const onGripKey = (e: KeyboardEvent) => {
       </div>
       <header class="topbar">
         <div v-if="route.page === 'income'" class="monthnav">
-          <button class="btn icon" type="button" :aria-label="t('shell.prevMonth')" @click="view.ym = addYm(view.ym, -1)"><Icon name="prev" :stroke="2" /></button>
+          <button v-tip="t('shell.prevMonth')" class="btn icon" type="button" :aria-label="t('shell.prevMonth')" @click="view.ym = addYm(view.ym, -1)"><Icon name="prev" :stroke="2" /></button>
           <span class="ml">{{ ymLabel(view.ym).replace('.', '. ') }}<MonthPeriod :ym="view.ym" /></span>
-          <button class="btn icon" type="button" :aria-label="t('shell.nextMonth')" @click="view.ym = addYm(view.ym, 1)"><Icon name="next" :stroke="2" /></button>
+          <button v-tip="t('shell.nextMonth')" class="btn icon" type="button" :aria-label="t('shell.nextMonth')" @click="view.ym = addYm(view.ym, 1)"><Icon name="next" :stroke="2" /></button>
           <span class="phasebadge">{{ phase ? phaseTag(store.phases, phase) : t('shell.outOfPhase') }}</span>
         </div>
         <nav v-else class="crumbs" :aria-label="t('shell.here')">
