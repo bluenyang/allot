@@ -87,9 +87,11 @@ test('(V-14 b; spec 019 S-4) MonthField: picked in the card, stepped, cleared; t
   const to = s.getByRole('group', { name: '끝 월', exact: true })
   await fillMonth(from, '2031-01')
   expect(await readMonth(from)).toBe('2031-01')
-  // the ‹ › steps move the month by one
+  // rc2-7b: in a dialog a field this narrow gives the ‹ › steps away so the month stays whole (the card has every month);
+  // the next month is picked in the card (the ‹ › steps themselves: the 구독 filter months below)
   await fillMonth(to, '2031-01')
-  await to.getByRole('button', { name: '다음 달', exact: true }).click()
+  await expect(to.getByRole('button', { name: '다음 달', exact: true })).toBeHidden()
+  await fillMonth(to, '2031-02')
   expect(await readMonth(to)).toBe('2031-02')
   // the card of the end month: the chosen month pressed, twelve months, the year arrows have no end
   await to.locator('.mptrig').click()
