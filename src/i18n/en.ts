@@ -1065,6 +1065,7 @@ export const en = {
       income_item: 'Regular income',
       income_receipt: 'Money received',
       income_extra: 'Other income',
+      account_transfer: 'Regular transfer',
     },
     op: {
       insert: 'added',
@@ -1334,6 +1335,10 @@ export const en = {
       annualLimit: 'Yearly limit',
       group: 'Menu',
       stopFrom: 'Stopped from',
+      fromAccountId: 'From account',
+      toAccountId: 'To account',
+      fromYm: 'First month',
+      stopYm: 'Stop month',
       goalAck: 'Goal kept sending past',
       date: 'Date',
       deposit: 'Money put in',

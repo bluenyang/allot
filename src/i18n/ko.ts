@@ -1065,6 +1065,7 @@ export const ko = {
       income_item: '정기 수입',
       income_receipt: '받은 금액',
       income_extra: '기타 수입',
+      account_transfer: '정기 이체',
     },
     op: {
       insert: '추가',
@@ -1334,6 +1335,10 @@ export const ko = {
       annualLimit: '연 납입 한도',
       group: '메뉴',
       stopFrom: '멈춘 달',
+      fromAccountId: '보내는 통장',
+      toAccountId: '받는 통장',
+      fromYm: '시작 달',
+      stopYm: '멈춤 달',
       goalAck: '계속 보낸 목표',
       date: '날짜',
       deposit: '넣은 돈',

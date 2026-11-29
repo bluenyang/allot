@@ -120,3 +120,24 @@ test('V-2: a transfer changes neither the left over nor the distribution; withou
   for (const id of ['a', 'b']) assert.deepEqual(ends({ ...linked, transfers: [] }, id, '2026-11', 6), ends(old as AccountState, id, '2026-11', 6), id)
   assert.deepEqual(ends(old as AccountState, 'b', '2026-11', 3), [0, 200_000, 400_000]) // the fixed target alone: 200,000 on each 26th after the record of 11-30
 })
+
+// ── history and proposal previews (S-8): a transfer row reads by its accounts' names and its months ──
+import { fieldName, tableName, worded } from '../../src/lib/proposals'
+import { store } from '../../src/lib/store'
+
+test('a transfer row in a preview or the history: its accounts by name, its months as months, its amount as money', () => {
+  const accounts = store.accounts
+  try {
+    store.accounts = [acc('a', { name: 'Pay account' }), acc('b', { name: 'Savings box' })]
+    assert.equal(worded('fromAccountId', 'a', null, 'account_transfer'), 'Pay account')
+    assert.equal(worded('toAccountId', 'b', null, 'account_transfer'), 'Savings box')
+    assert.equal(worded('toAccountId', 'gone', null, 'account_transfer'), 'gone')
+    assert.equal(worded('fromYm', '2026-12', null, 'account_transfer'), '2026. 12')
+    assert.equal(worded('stopYm', null, null, 'account_transfer'), '—')
+    assert.equal(worded('amount', 100_000, { amount: 100_000 }, 'account_transfer'), worded('amount', 100_000))
+    assert.notEqual(tableName('account_transfer'), 'account_transfer')
+    for (const k of ['fromAccountId', 'toAccountId', 'fromYm', 'stopYm']) assert.notEqual(fieldName(k, 'account_transfer'), k, k)
+  } finally {
+    store.accounts = accounts
+  }
+})
