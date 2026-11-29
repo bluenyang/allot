@@ -63,21 +63,21 @@ const isNow = computed(() => ym.value === ymOfDay(ymd(now)))
 // ---------- the four numbers and the bar (S-13, S-14) ----------
 const sel = ref<HomeSel | ''>('')
 const pick = (k: HomeSel) => { sel.value = sel.value === k ? '' : k }
-interface Kpi { k: HomeSel; icon: string; tone: Tone; label: string; amount: string; sub?: string; parts?: string[]; bad?: boolean; subWarn?: boolean }
+interface Kpi { k: HomeSel; icon: string; tone: Tone; op: string; label: string; amount: string; sub?: string; parts?: string[]; bad?: boolean; subWarn?: boolean }
 const kpis = computed<Kpi[]>(() => {
   const f = fig.value
   const waiting = h.salary.value.received === null
   const diff = h.income.value.diff
   const inSub = waiting ? t('dashboard.home.kpi.inWait') : diff === 0 ? t('dashboard.home.kpi.asExpected') : t('dashboard.home.vsExpected', { amount: signed(diff) })
   return [
-    { k: 'inc', icon: 'in', tone: 'in', label: t('dashboard.home.kpi.in'), amount: fmtMoney(f.in), sub: inSub, subWarn: waiting },
-    { k: 'send', icon: 'out', tone: 'out', label: `− ${t('dashboard.home.kpi.send')}`, amount: fmtMoney(f.send), sub: t('dashboard.home.kpi.sendSub', { day: Number(dates.value.transfer.date.slice(8)), n: h.sends.value.length }) },
-    { k: 'out', icon: 'receipt', tone: 'spend', label: `− ${t('dashboard.home.kpi.out')}`, amount: fmtMoney(f.out), sub: t('dashboard.home.kpi.outSub', { n: h.spend.value.items.filter((o) => o.from === 'remainder').length }) },
-    { k: 'rest', icon: 'wallet', tone: f.short ? 'warn' : 'rest', label: `= ${t('dashboard.home.kpi.rest')}`, amount: fmtMoney(f.rest), bad: f.short,
+    { k: 'inc', icon: 'in', tone: 'in', op: '', label: t('dashboard.home.kpi.in'), amount: fmtMoney(f.in), sub: inSub, subWarn: waiting },
+    { k: 'send', icon: 'out', tone: 'out', op: '−', label: t('dashboard.home.kpi.send'), amount: fmtMoney(f.send), sub: t('dashboard.home.kpi.sendSub', { day: Number(dates.value.transfer.date.slice(8)), n: h.sends.value.length }) },
+    { k: 'out', icon: 'receipt', tone: 'spend', op: '−', label: t('dashboard.home.kpi.out'), amount: fmtMoney(f.out), sub: t('dashboard.home.kpi.outSub', { n: h.spend.value.items.filter((o) => o.from === 'remainder').length }) },
+    { k: 'rest', icon: 'wallet', tone: f.short ? 'warn' : 'rest', op: '=', label: t('dashboard.home.kpi.rest'), amount: fmtMoney(f.rest), bad: f.short,
       parts: [t('dashboard.home.kpi.left', { amount: fmtMoney(f.left) }), t('dashboard.home.kpi.spent', { amount: f.out ? `−${fmtMoney(f.out)}` : fmtMoney(0) })] },
   ]
 })
-const kpiAria = (k: Kpi) => t('dashboard.home.kpi.aria', { label: k.label.replace(/^[−=] /, ''), amount: k.amount, sub: (k.parts ?? [k.sub ?? '']).join(', ') })
+const kpiAria = (k: Kpi) => t('dashboard.home.kpi.aria', { label: k.label, amount: k.amount, sub: (k.parts ?? [k.sub ?? '']).join(', ') })
 const TONE_NAME: Partial<Record<Tone, MessageKey>> = {
   living: 'dashboard.home.tone.living', spend: 'dashboard.home.tone.spend', saving: 'dashboard.home.tone.saving', invest: 'dashboard.home.tone.invest', rest: 'dashboard.home.tone.rest',
 }
@@ -288,7 +288,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
           </span>
         </p>
         <KpiRow :n="4" :label="t('dashboard.home.kpi.group')">
-          <KpiTile v-for="k in kpis" :key="k.k" :icon="k.icon" :tone="k.tone" :label="k.label" :amount="k.amount" :sub="k.sub" :parts="k.parts" :bad="k.bad"
+          <KpiTile v-for="k in kpis" :key="k.k" :icon="k.icon" :tone="k.tone" :op="k.op" :label="k.label" :amount="k.amount" :sub="k.sub" :parts="k.parts" :bad="k.bad"
             class="kpb" :class="{ on: sel === k.k, subwarn: k.subWarn }" :data-kpi="k.k">
             <button class="kpov" type="button" :aria-pressed="sel === k.k ? 'true' : 'false'" :aria-label="kpiAria(k)" @click="pick(k.k)"></button>
           </KpiTile>

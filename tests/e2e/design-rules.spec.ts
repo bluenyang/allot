@@ -563,4 +563,22 @@ test.describe('V-8 canvas parity', () => {
       expect(Math.round(tallest)).toBe(56)
     })
   }
+
+  test('(c10) 현황\'s KPI signs stand apart from the names: bold, in the label ink, in a slot of their own', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await page.locator('[data-kpi="inc"]').waitFor()
+    const xs: number[] = []
+    for (const [k, op, name] of [['inc', '', '들어옴'], ['send', '−', '보냄'], ['out', '−', '빠짐'], ['rest', '=', '여유']] as const) {
+      const sign = page.locator(`[data-kpi="${k}"] .op`)
+      await expect(sign).toHaveText(op)
+      await expect(sign).toHaveAttribute('aria-hidden', 'true')
+      expect(await cssOf(sign, 'font-weight')).toBe('800')
+      expect(await cssOf(sign, 'color')).toBe(await tok(page, 'text-2'))
+      const small = page.locator(`[data-kpi="${k}"] .kt > small`).first()
+      await expect(small).toHaveText(`${op}${name}`)
+      xs.push(Math.round((await sign.boundingBox())!.width))
+    }
+    expect(Math.min(...xs), 'every sign keeps its 10px slot').toBeGreaterThanOrEqual(10)
+  })
 })
