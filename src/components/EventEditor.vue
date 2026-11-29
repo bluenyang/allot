@@ -11,7 +11,7 @@ import { useEditor } from '../lib/useEditor'
 import { DEFAULT_EVENT_KIND, EVENT_KINDS, eventKindLabel } from '../lib/labels'
 import { WHEN_RE, composeWhen, whenParts, type WhenMode } from '../lib/event-when'
 import type { EventState, PlanEvent } from '../data/types'
-import MonthInput from './MonthInput.vue'
+import MonthField from './ui/MonthField.vue'
 import { ymOf } from '../lib/calc'
 import { localToday } from '../lib/now'
 
@@ -69,12 +69,12 @@ const stateOpts = computed(() => STATES.map((id) => ({ id, label: t(`timeline.st
       <div class="seg" role="group" aria-labelledby="ev-when-l">
         <button v-for="o in modeOpts" :key="o.id" type="button" :aria-pressed="parts.mode === o.id ? 'true' : 'false'" @click="setMode(o.id as WhenMode)">{{ o.label }}</button>
       </div>
-      <MonthInput clearable v-if="parts.mode === 'one'" v-model="parts.one" :placeholder="now" :aria-label="t('timeline.month')" />
+      <MonthField clearable v-if="parts.mode === 'one'" v-model="parts.one" :placeholder="now" :aria-label="t('timeline.month')" />
       <template v-else-if="parts.mode === 'range'">
         <div class="rng">
-          <MonthInput v-model="parts.from" clearable :placeholder="now" :aria-label="t('timeline.fromMonth')" />
+          <MonthField v-model="parts.from" clearable :placeholder="now" :aria-label="t('timeline.fromMonth')" />
           <span aria-hidden="true" class="muted">~</span>
-          <MonthInput v-model="parts.to" clearable :placeholder="now" :aria-label="t('timeline.toMonth')" />
+          <MonthField v-model="parts.to" clearable :placeholder="now" :aria-label="t('timeline.toMonth')" />
         </div>
         <span class="hint">{{ t('timeline.rangeHint') }}</span>
       </template>

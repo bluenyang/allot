@@ -102,7 +102,7 @@ test('(V-6) a cancelled subscription is still a target; an undated change and th
   await choose(s.getByLabel('대상 구독'), { label: sub.name })
   await expect(s.getByText('지금 플랜: ')).toContainText('해지')
   await s.getByLabel('날짜 미정').check()
-  await expect(s.getByRole('group', { name: '적용일' }).getByRole('spinbutton').first()).toHaveAttribute('aria-disabled', 'true')
+  await expect(s.getByRole('group', { name: '적용일' }).locator('.dptrig')).toBeDisabled()
   await expect(s.getByText('날짜를 정하기 전까지는')).toBeVisible()
   await s.getByRole('button', { name: '다음' }).click()
   await s.getByRole('group', { name: '상태' }).getByRole('button', { name: '구독 중' }).click()

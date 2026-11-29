@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue'
 import { t } from '../i18n'
 import EditSheet from './EditSheet.vue'
 import MoneyInput from './MoneyInput.vue'
-import DateInput from './DateInput.vue'
+import DateField from './ui/DateField.vue'
 import { useEditor } from '../lib/useEditor'
 import { store } from '../lib/store'
 import { fmtMoney, fmtMoneyClass } from '../lib/display'
@@ -62,7 +62,7 @@ const memoOpen = ref(!!edit.value?.note)
     </div>
     <div class="field">
       <label for="rc-date">{{ t('income.receipt.date') }} <span class="opt">{{ t('common.optional') }}</span></label>
-      <DateInput id="rc-date" v-model="date" clearable :aria-label="t('income.receipt.date')" />
+      <DateField id="rc-date" v-model="date" clearable :aria-label="t('income.receipt.date')" />
     </div>
     <div class="dbox" data-testid="receipt-diff">
       <span class="dl"><b>{{ t('income.receipt.diff') }}</b><small class="hint">{{ t('income.receipt.diffHint', { month: monthName }) }}</small></span>

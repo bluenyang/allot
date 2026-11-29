@@ -2,7 +2,7 @@
 // and the result survives a reload (it came back from PostgreSQL).
 // Each test cleans up after itself so the seeded data is left as it was.
 import { expect, test } from '@playwright/test'
-import { MARK, choose, deleteInSheet, fillDate, go, noSaveError, optionTexts, reload, saveSheet, sheet } from './helpers'
+import { MARK, choose, deleteInSheet, fillDate, go, noSaveError, optionTexts, reload, saveSheet, sheet, fillMonth, readMonth, clearMonth } from './helpers'
 
 test.describe('login', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -177,8 +177,8 @@ test('phases: overlap is refused, then add, edit, delete', async ({ page }) => {
   await page.getByRole('button', { name: '+ 구간 추가' }).click()
   const add = sheet(page, '구간 추가')
   await add.getByLabel('이름').fill(MARK)
-  await add.getByLabel('시작 월').fill('2090-01')
-  await add.getByLabel('끝 월 (비우면 계속)').fill('2090-12')
+  await fillMonth(add.getByRole('group', { name: '시작 월', exact: true }), '2090-01')
+  await fillMonth(add.getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }), '2090-12')
   await add.getByRole('button', { name: '저장' }).click()
   await expect(add.getByRole('alert')).toContainText('겹쳐요')
   await add.getByRole('button', { name: '취소' }).click()
@@ -187,13 +187,13 @@ test('phases: overlap is refused, then add, edit, delete', async ({ page }) => {
   const lastEdit = page.getByRole('button', { name: /구간 수정$/ }).last()
   await lastEdit.click()
   const lastName = await sheet(page, '구간 수정').getByLabel('이름').inputValue()
-  await sheet(page, '구간 수정').getByLabel('끝 월 (비우면 계속)').fill('2089-12')
+  await fillMonth(sheet(page, '구간 수정').getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }), '2089-12')
   await saveSheet(page, '구간 수정')
 
   await page.getByRole('button', { name: '+ 구간 추가' }).click()
   await sheet(page, '구간 추가').getByLabel('이름').fill(MARK)
-  await sheet(page, '구간 추가').getByLabel('시작 월').fill('2090-01')
-  await sheet(page, '구간 추가').getByLabel('끝 월 (비우면 계속)').fill('2090-12')
+  await fillMonth(sheet(page, '구간 추가').getByRole('group', { name: '시작 월', exact: true }), '2090-01')
+  await fillMonth(sheet(page, '구간 추가').getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }), '2090-12')
   await saveSheet(page, '구간 추가')
   await reload(page, 'pay', '구간')
   await page.getByRole('button', { name: `${MARK} 구간 수정` }).click()
@@ -205,19 +205,19 @@ test('phases: overlap is refused, then add, edit, delete', async ({ page }) => {
   await deleteInSheet(page, '구간 수정')
 
   await page.getByRole('button', { name: `${lastName} 구간 수정` }).click()
-  await sheet(page, '구간 수정').getByLabel('끝 월 (비우면 계속)').fill('')
+  await clearMonth(sheet(page, '구간 수정').getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }))
   await saveSheet(page, '구간 수정')
   await reload(page, 'pay', '구간')
   await expect(page.locator('.phase-card', { hasText: MARK })).toHaveCount(0)
   await page.getByRole('button', { name: `${lastName} 구간 수정` }).click()
-  await expect(sheet(page, '구간 수정').getByLabel('끝 월 (비우면 계속)')).toHaveValue('')
+  expect(await readMonth(sheet(page, '구간 수정').getByRole('group', { name: '끝 월 (비우면 계속)', exact: true }))).toBe('')
 })
 
 test('events: add, edit, state toggle, delete', async ({ page }) => {
   await go(page, 'events', '타임라인')
   await page.getByRole('button', { name: '이벤트 추가', exact: true }).click()
   const add = sheet(page, '이벤트 추가')
-  await add.getByLabel('월', { exact: true }).fill('2090-03')
+  await fillMonth(add.getByRole('group', { name: '월', exact: true }), '2090-03')
   await add.getByLabel('내용').fill(MARK)
   await saveSheet(page, '이벤트 추가')
   await reload(page, 'events', '타임라인')
@@ -243,23 +243,23 @@ test('events (spec 010 V-6, V-10; spec 013 S-18): a range 2027-01~02 and a range
   await expect(s.getByRole('button', { name: '직접 입력', exact: true })).toBeEnabled()
   await s.getByLabel('내용').fill(`${MARK}-rng`)
   await s.getByRole('button', { name: '기간', exact: true }).click()
-  await s.getByLabel('시작 월').fill('2031-01')
-  await s.getByLabel('끝 월').fill('2031-02')
+  await fillMonth(s.getByRole('group', { name: '시작 월', exact: true }), '2031-01')
+  await fillMonth(s.getByRole('group', { name: '끝 월', exact: true }), '2031-02')
   await saveSheet(page, '이벤트 추가')
   await open()
   s = sheet(page, '이벤트 추가')
   await s.getByLabel('내용').fill(`${MARK}-rev`)
   await s.getByRole('button', { name: '기간', exact: true }).click()
-  await s.getByLabel('시작 월').fill('2031-05')
-  await s.getByLabel('끝 월').fill('2031-03') // accepted before, still accepted
+  await fillMonth(s.getByRole('group', { name: '시작 월', exact: true }), '2031-05')
+  await fillMonth(s.getByRole('group', { name: '끝 월', exact: true }), '2031-03') // accepted before, still accepted
   await saveSheet(page, '이벤트 추가')
   // a range into another year: refused as 준비 중 until rc.1, stored in the long form since spec 013 S-18
   await open()
   s = sheet(page, '이벤트 추가')
   await s.getByLabel('내용').fill(`${MARK}-x`)
   await s.getByRole('button', { name: '기간', exact: true }).click()
-  await s.getByLabel('시작 월').fill('2031-12')
-  await s.getByLabel('끝 월').fill('2032-02')
+  await fillMonth(s.getByRole('group', { name: '시작 월', exact: true }), '2031-12')
+  await fillMonth(s.getByRole('group', { name: '끝 월', exact: true }), '2032-02')
   await saveSheet(page, '이벤트 추가')
   const events = ((await (await request.get('/api/state')).json()) as { events: { id: string; when: string; title: string }[] }).events
   try {
@@ -269,8 +269,8 @@ test('events (spec 010 V-6, V-10; spec 013 S-18): a range 2027-01~02 and a range
     // opening a saved range shows its two months
     await page.getByRole('button', { name: `${MARK}-rng 수정` }).click()
     s = sheet(page, '이벤트 수정')
-    await expect(s.getByLabel('시작 월')).toHaveValue('2031-01')
-    await expect(s.getByLabel('끝 월')).toHaveValue('2031-02')
+    expect(await readMonth(s.getByRole('group', { name: '시작 월', exact: true }))).toBe('2031-01')
+    expect(await readMonth(s.getByRole('group', { name: '끝 월', exact: true }))).toBe('2031-02')
     await page.keyboard.press('Escape')
   } finally {
     for (const e of events.filter((x) => x.title.startsWith(`${MARK}-`))) await request.delete(`/api/events/${e.id}`)

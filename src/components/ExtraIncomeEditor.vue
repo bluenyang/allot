@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { t } from '../i18n'
 import EditSheet from './EditSheet.vue'
 import MoneyInput from './MoneyInput.vue'
-import DateInput from './DateInput.vue'
+import DateField from './ui/DateField.vue'
 import { useEditor } from '../lib/useEditor'
 import type { IncomeExtra } from '../data/types'
 
@@ -38,7 +38,7 @@ const memoOpen = ref(!!edit.value?.note)
   >
     <div class="field">
       <label for="ex-date">{{ t('income.extra.date') }}<span class="star" aria-hidden="true">*</span></label>
-      <DateInput id="ex-date" v-model="edit.date" :aria-label="t('income.extra.date')" />
+      <DateField id="ex-date" v-model="edit.date" :aria-label="t('income.extra.date')" />
     </div>
     <div class="field">
       <label for="ex-name">{{ t('income.extra.name') }}<span class="star" aria-hidden="true">*</span></label>

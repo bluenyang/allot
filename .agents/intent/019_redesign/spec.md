@@ -67,9 +67,9 @@ intent 019의 '모든 화면', '계산과 기록', '화면'의 돈의 흐름과 
 - **시험**: E2E가 '월급 분배'·`.phase-card`·`header.ph` 등 지금 글과 클래스를 많이 쓴다. 바뀌는 화면의 시험은 새 화면 기준으로 고쳐 쓰고, 시험마다 무엇을 보던 것인지(예전 단언)를 새 단언에 1:1로 잇는 표를 조정 기록에 남긴다.
 
 ## 작업 단위
-- [ ] W-1 토큰·다크·글꼴 (S-1, S-2): style.css 토큰 값과 뜻별 새 토큰, theme.ts 맞춤, Pretendard, 안 쓰는 글꼴 지움. `tests/contrast.mjs`·`theme.test.ts` 통과.
-- [ ] W-2 아이콘·말풍선·아이콘 버튼 (S-3).
-- [ ] W-3 고르기 부품 (S-4): Select 모양, MonthField(MonthInput 대신, 같은 값), DateField. 쓰는 곳 바꿈.
+- [x] W-1 토큰·다크·글꼴 (S-1, S-2): style.css 토큰 값과 뜻별 새 토큰, theme.ts 맞춤, Pretendard, 안 쓰는 글꼴 지움. `tests/contrast.mjs`·`theme.test.ts` 통과.
+- [x] W-2 아이콘·말풍선·아이콘 버튼 (S-3).
+- [x] W-3 고르기 부품 (S-4): Select 모양, MonthField(MonthInput 대신, 같은 값), DateField. 쓰는 곳 바꿈.
 - [ ] W-4 창과 시트 (S-5): EditSheet·ConfirmDialog·Sheet, Esc와 초점.
 - [ ] W-5 보기 부품 (S-6).
 - [ ] W-6 틀 (S-7): App.vue 사이드바·머리·휴대폰 바·MoreSheet, 메뉴 이름.
@@ -91,7 +91,13 @@ intent 019의 '모든 화면', '계산과 기록', '화면'의 돈의 흐름과 
 
 ## 조정 기록
 <!-- - A-n (YYYY-MM-DD, W-n) 무엇을 · 왜 · 커밋 · 예전 입력 거부·새 제한: 있음|없음 -->
-—
+- A-1 (2026-11-29, W-3) 달·날짜 칸을 키트 모양으로 새로 그림(MonthField·DateField, `src/components/ui/`): 글자로 쳐 넣는 칸 대신 트리거 + 떠 있는 카드(달 4×3 / 날 6×7, 해·달 넘기기 끝 없음, '이번 달로'·'오늘', 화살표·PageUp/Down·Enter 키). 값은 그대로 `YYYY-MM`·`YYYY-MM-DD`·비움 `''`(비우기 버튼은 `clearable`일 때, 자리는 비어도 그대로). `min`/`max`는 예전처럼 막지 않고 카드에 표시만. 예전 칸에서 반쯤 지운 값('2031-')이 `''`이 되던 길은 비우기 버튼이 대신함. 비우기 없는 날짜 칸은 예전에도 빈 값으로 저장할 수 없었음(저장 전에 각 편집기가 날짜를 요구 — SubEditor·ExtraIncome·Round·PayOff·AccountSheet·SpendEditor). 구독 거르기의 `<label>`로 감싼 달 칸은 `<span>` + `aria-label`로(감싼 label을 누르면 첫 버튼 '이전 달'이 눌리므로). MonthInput.vue·DateInput.vue 지움 · 왜: S-4 "직접 그린 것", 쳐 넣는 칸은 키트에 없음 · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
+- A-2 (2026-11-29, W-3) 시험 `tests/e2e/pickers.spec.ts`를 새 칸 기준으로 고쳐 씀(1:1): (a) `fillDate`로 쳐 넣기·`달력 열기`·`.dp-pop`·`[data-reka-calendar-cell-trigger]` → `.dptrig`·`.dppop`·`[data-ymd]`, 반쯤 친 날짜는 저장 거부 → 키(↓·PageDown·←·Enter)로 고르기와 Esc 뒤 초점이 트리거로; (b) 달 `fill`·`toHaveValue`·`.dp-pop.mp`·`[data-reka-month-picker-cell-trigger]` → `fillMonth`/`readMonth`·`.mppop`·`[data-ym]`, '지우기' → '달 비우기'(자리 유지라 개수는 숨지 않은 것만), 범위 밖 달 쳐 넣기 → 다른 해 고르기; (b 거르기) 비우면 예전 달로 돌아감 → 비우기 버튼 없음 + ‹ ›·'이번 달로'; (A-41 둘) '2031-'로 반쯤 지움 → 비우기 버튼, 기대값(`2031-01`, 시작 오류, 끝 `null`)은 그대로 · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
+- A-3 (2026-11-29, W-3) 시험 `tests/e2e/helpers.ts`: `fillDate`(날짜 부분에 쳐 넣기 → 카드에서 해·달 넘겨 날 누르기), `readDate`(부분 글자 → 트리거 `data-value`), 새 `fillMonth`·`readMonth`·`clearMonth` · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
+- A-4 (2026-11-29, W-3) 시험 `tests/e2e/edit.spec.ts`: 구간·이벤트의 `getByLabel('시작 월'|'끝 월'|'끝 월 (비우면 계속)'|'월').fill(v)` → `fillMonth(getByRole('group', { name, exact }), v)`, `.fill('')` → `clearMonth`, `toHaveValue(v)` → `readMonth(...) === v` · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
+- A-5 (2026-11-29, W-3) 시험 `tests/e2e/rc2.spec.ts`: 같은 바꿈(`시작 월`·`끝 월`·`월`의 fill/toHaveValue → fillMonth/readMonth) · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
+- A-6 (2026-11-29, W-3) 시험 `tests/e2e/rc1-calc.spec.ts`: `getByRole('textbox', { name: '월' })).toHaveValue(calendar)` → `readMonth(getByRole('group', { name: '월' })) === calendar` · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
+- A-7 (2026-11-29, W-3) 시험 `tests/e2e/subscriptions.spec.ts`: '날짜 미정'이면 적용일의 첫 `spinbutton`이 `aria-disabled` → 적용일 트리거 `.dptrig`가 disabled · 커밋은 이 줄이 든 커밋 · 예전 입력 거부·새 제한: 없음
 
 ## 우려
 - **크기**: 토대(부품 열 몇 개) + 화면 둘 + 새 리소스 하나. 줄이는 대안은 정기 이체를 rc.3로 미루는 것인데, 돈의 흐름의 '그다음 나가는 곳'이 비게 된다. 그래서 넣는다.

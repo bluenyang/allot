@@ -77,21 +77,65 @@ export async function optionTexts(trigger: Locator) {
   return texts
 }
 
+/** Months from `a` to `b` (`YYYY-MM`). */
+const monthsBetween = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7))
+
 /**
- * Type a day into a DateInput (spec 010 S-14): click its first part and type year, month and day in the order the
- * field shows them (the language decides it); each part moves on by itself.
- * `field` is the input's group (`page.getByRole('group', { name: '다음 결제일' })`).
+ * Pick a day in a DateField (spec 019 S-4): open its card, step to the month (by years, then months) and press the day.
+ * `field` is the field's group (`page.getByRole('group', { name: '다음 결제일' })`). Replaces rc.1's typing into the
+ * date parts (DateInput): the day is picked, the stored string is the same `YYYY-MM-DD`.
  */
 export async function fillDate(field: Locator, ymd: string) {
-  const [y, m, d] = ymd.split('-')
-  const order = await field.locator('[data-reka-date-field-segment]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.rekaDateFieldSegment))
-  await field.getByRole('spinbutton').first().click()
-  await field.page().keyboard.type(order.filter((p) => p === 'year' || p === 'month' || p === 'day').map((p) => (p === 'year' ? y : p === 'month' ? m : d)).join(''))
+  const page = field.page()
+  await field.locator('.dptrig').click()
+  const card = page.locator('.dppop')
+  await expect(card).toBeVisible()
+  let diff = monthsBetween((await card.locator('[data-ym]').getAttribute('data-ym'))!, ymd.slice(0, 7))
+  const steps: [number, string][] = [[12, '다음 해'], [-12, '이전 해'], [1, '다음 달'], [-1, '이전 달']]
+  const en: Record<string, string> = { '다음 해': 'Next year', '이전 해': 'Previous year', '다음 달': 'Next month', '이전 달': 'Previous month' }
+  const ko = (await page.locator('html').getAttribute('lang')) !== 'en'
+  for (const [n, name] of steps) {
+    while (n > 0 ? diff >= n : diff <= n) {
+      await card.getByRole('button', { name: ko ? name : en[name], exact: true }).click()
+      diff -= n
+    }
+  }
+  await card.locator(`[data-ymd="${ymd}"]`).click()
+  await expect(card).toBeHidden()
 }
 
-/** The `YYYY-MM-DD` a DateInput shows, from its parts (year, month, day by their names). */
+/** The `YYYY-MM-DD` a DateField holds ('' for none). */
 export async function readDate(field: Locator) {
-  const parts = await field.locator('[data-reka-date-field-segment]').evaluateAll((els) => els.map((e) => [(e as HTMLElement).dataset.rekaDateFieldSegment, (e as HTMLElement).innerText.trim()]))
-  const get = (n: string) => parts.find(([k]) => k === n)?.[1] ?? ''
-  return `${get('year').padStart(4, '0')}-${get('month').padStart(2, '0')}-${get('day').padStart(2, '0')}`
+  await field.locator('.dptrig').waitFor()
+  return (await field.locator('.dptrig').getAttribute('data-value')) ?? ''
+}
+
+/**
+ * Pick a month in a MonthField (spec 019 S-4): open its card, step to the year and press the month.
+ * `field` is the field's group (`s.getByRole('group', { name: '시작 월', exact: true })`). Replaces rc.1's typing
+ * into MonthInput; the stored string is the same `YYYY-MM`.
+ */
+export async function fillMonth(field: Locator, ym: string) {
+  const page = field.page()
+  await field.locator('.mptrig').click()
+  const card = page.locator('.mppop')
+  await expect(card).toBeVisible()
+  const year = async () => Number((await card.locator('[data-ym]').first().getAttribute('data-ym'))!.slice(0, 4))
+  const ko = (await page.locator('html').getAttribute('lang')) !== 'en'
+  let d = Number(ym.slice(0, 4)) - (await year())
+  for (; d > 0; d--) await card.getByRole('button', { name: ko ? '다음 해' : 'Next year', exact: true }).click()
+  for (; d < 0; d++) await card.getByRole('button', { name: ko ? '이전 해' : 'Previous year', exact: true }).click()
+  await card.locator(`[data-ym="${ym}"]`).click()
+  await expect(card).toBeHidden()
+}
+
+/** The `YYYY-MM` a MonthField holds ('' for none). */
+export async function readMonth(field: Locator) {
+  await field.locator('.mptrig').waitFor()
+  return (await field.locator('.mptrig').getAttribute('data-value')) ?? ''
+}
+
+/** Empty a clearable MonthField (its 달 비우기 button sits next to the group). */
+export async function clearMonth(field: Locator) {
+  await field.locator('xpath=..').locator('.mpclr').click()
 }

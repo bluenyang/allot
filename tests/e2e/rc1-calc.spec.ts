@@ -10,7 +10,7 @@
 // It changes the settings, so it runs only on a throwaway server: the test server (:15174) or the API of
 // scripts/test-server/disposable.sh (:15184, started with STATIC_DIR=dist so it serves the built screens).
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
-import { MARK as RUN, choose, fillDate, menu, readDate, saveSheet, sheet } from './helpers'
+import { MARK as RUN, choose, fillDate, menu, readDate, saveSheet, sheet, readMonth } from './helpers'
 
 const THROWAWAY = ['http://127.0.0.1:15174', 'http://127.0.0.1:15184']
 if (!THROWAWAY.includes(process.env.BASE ?? '')) throw new Error(`rc1-calc.spec runs only against ${THROWAWAY.join(' or ')} (BASE=${process.env.BASE ?? 'unset'})`)
@@ -1043,7 +1043,7 @@ test.describe.serial('W-4 the month basis', () => {
       await page.goto('/events')
       await page.getByRole('button', { name: '이벤트 추가' }).click()
       const ev = sheet(page, '이벤트 추가')
-      await expect(ev.getByRole('textbox', { name: '월', exact: true })).toHaveValue(calendar)
+      expect(await readMonth(ev.getByRole('group', { name: '월', exact: true }))).toBe(calendar)
       await ev.getByRole('button', { name: '취소', exact: true }).click()
       // the forecast: twelve months from this month, each with its dates (the 1st to the last day of the month before its name)
       await page.goto('/pay')
@@ -1068,7 +1068,7 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(sheet(page, accName).getByTestId('forecast-period')).toHaveCount(0)
       await page.goto('/events')
       await page.getByRole('button', { name: '이벤트 추가' }).click()
-      await expect(sheet(page, '이벤트 추가').getByRole('textbox', { name: '월', exact: true })).toHaveValue(calendar)
+      expect(await readMonth(sheet(page, '이벤트 추가').getByRole('group', { name: '월', exact: true }))).toBe(calendar)
     } finally {
       await api(request, 'DELETE', `/api/accounts/${acc.id}`)
       expect((await api(request, 'PUT', '/api/settings', s0)).status).toBe(200)

@@ -14,7 +14,7 @@ import { addYm, changesIn, monthlyKrw, monthMoney, nextPayment, num, planAt, pla
 import { chargeLabel, fxAmount } from '../lib/currency'
 import type { Category, Plan, PlanChange, Subscription } from '../data/types'
 import Select from '../components/Select.vue'
-import MonthInput from '../components/MonthInput.vue'
+import MonthField from '../components/ui/MonthField.vue'
 import MonthPeriod from '../components/MonthPeriod.vue'
 import { monthBasis, thisYm, ymOfDay } from '../lib/month'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
@@ -266,7 +266,7 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
             <label class="fsearch"><Icon name="search" /><input v-model="q" type="search" :aria-label="t('subscriptions.searchLabel')" :placeholder="t('subscriptions.searchPh')"></label>
             <Select v-model="cat" class="fsel" :aria-label="t('subscriptions.category')" :options="[{ value: '', label: t('subscriptions.allCategories') }, ...CATS.map((k) => ({ value: k, label: catLabel(k) }))]" />
             <Select v-model="path" class="fsel" :aria-label="t('subscriptions.path')" :options="[{ value: '', label: t('subscriptions.allPaths') }, ...PATH_IDS.map((k) => ({ value: k, label: pathLabel(k) }))]" />
-            <label class="fmonth">{{ t('subscriptions.baseMonth') }}<MonthInput v-model="ym" /></label><MonthPeriod :ym="ym" />
+            <span class="fmonth">{{ t('subscriptions.baseMonth') }}<MonthField v-model="ym" size="sm" :aria-label="t('subscriptions.baseMonth')" /></span><MonthPeriod :ym="ym" />
             <span class="hint count">{{ t('subscriptions.count', { n: shown.length }) }}</span>
           </div>
 
@@ -313,9 +313,9 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
         <!-- 전환 미리보기 -->
         <template v-else-if="tab === 'preview'">
           <div class="frow">
-            <label class="fmonth">{{ t('subscriptions.compareMonth') }}<MonthInput v-model="from" /></label>
+            <span class="fmonth">{{ t('subscriptions.compareMonth') }}<MonthField v-model="from" size="sm" :aria-label="t('subscriptions.compareMonth')" /></span>
             <span aria-hidden="true">→</span>
-            <MonthInput v-model="to" class="fm2" :aria-label="t('subscriptions.afterMonth')" />
+            <MonthField v-model="to" size="sm" class="fm2" :aria-label="t('subscriptions.afterMonth')" />
           </div>
           <div class="tbl">
             <table>
@@ -364,7 +364,7 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
           <p class="foot">{{ t('subscriptions.calcFoot') }}</p>
           <div class="frow chartbar">
             <h2 class="sec">{{ t('subscriptions.needed12') }} <small class="hint">{{ t('subscriptions.clickBar') }}</small></h2>
-            <label class="fmonth">{{ t('subscriptions.startMonth') }}<MonthInput v-model="chartFrom" /></label>
+            <span class="fmonth">{{ t('subscriptions.startMonth') }}<MonthField v-model="chartFrom" size="sm" :aria-label="t('subscriptions.startMonth')" /></span>
           </div>
           <div class="chartwrap"><TransferChart :points="series" :selected="pick" @pick="(m) => (pick = m)" /></div>
           <div class="tbl share">
@@ -404,8 +404,6 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
 .frow.end{justify-content:flex-end}
 .vr{width:1px;height:24px;background:var(--border)}
 .fmonth{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.fmonth .dpi,.fm2{width:150px}
-.fmonth :deep(.in),.fm2 :deep(.in){height:34px;font-size:13px}
 .count{margin-left:auto}
 .fsearch{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);flex:1 1 180px;max-width:260px;color:var(--subtle);background:var(--input)}
 .fsearch:focus-within{border-color:var(--primary-text)}

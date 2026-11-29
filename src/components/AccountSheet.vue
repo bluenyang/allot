@@ -8,7 +8,7 @@ import { computed, watch } from 'vue'
 import { t } from '../i18n'
 import EditSheet from './EditSheet.vue'
 import MoneyInput from './MoneyInput.vue'
-import DateInput from './DateInput.vue'
+import DateField from './ui/DateField.vue'
 import { store } from '../lib/store'
 import { useEditor } from '../lib/useEditor'
 import { offDays } from '../lib/holidays-lazy'
@@ -74,7 +74,7 @@ const balDeposit = computed({
     v-if="bal.item.value" :key="bal.item.value.id || 'new'" :title="bal.item.value.id ? t('accounts.balance.editTitle') : t('accounts.balance.addTitle')" :desc="t('accounts.balance.desc')"
     :error="bal.error.value" :busy="bal.busy.value" :can-delete="!!bal.item.value.id" @save="bal.save" @cancel="bal.close" @delete="bal.remove"
   >
-    <div class="field"><label for="bl-date">{{ t('accounts.balance.date') }}</label><DateInput id="bl-date" v-model="bal.item.value.date" :aria-label="t('accounts.balance.date')" /></div>
+    <div class="field"><label for="bl-date">{{ t('accounts.balance.date') }}</label><DateField id="bl-date" v-model="bal.item.value.date" :aria-label="t('accounts.balance.date')" /></div>
     <div class="field"><label for="bl-amount">{{ t('accounts.balance.amount') }}</label><MoneyInput id="bl-amount" v-model="balAmount" /></div>
     <div class="field"><label for="bl-deposit">{{ t('accounts.balance.deposit') }} <span class="opt">{{ t('common.optional') }}</span></label><MoneyInput id="bl-deposit" v-model="balDeposit" /><span class="hint">{{ t('accounts.balance.depositHint') }}</span></div>
     <div class="field"><label for="bl-note">{{ t('accounts.balance.note') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="bl-note" v-model="bal.item.value.note" class="in" autocomplete="off"></div>

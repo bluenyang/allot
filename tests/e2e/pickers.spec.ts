@@ -1,7 +1,7 @@
-// spec 010 V-14 (S-14, W-12): the date and month fields, content-width segments in modals, the delete
+// spec 010 V-14 (S-14, W-12; the fields redrawn by spec 019 S-4): the date and month fields, content-width segments in modals, the delete
 // confirmation and the instant-save toast. Every test puts back what it made, also when it fails.
 import { expect, test, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test'
-import { MARK as RUN, fillDate, go, readDate, saveSheet, sheet } from './helpers'
+import { MARK as RUN, clearMonth, fillDate, fillMonth, go, readDate, readMonth, saveSheet, sheet } from './helpers'
 
 const MARK = `${RUN}-pk`
 async function api(request: APIRequestContext, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown) {
@@ -30,38 +30,43 @@ async function openSub(page: Page, name: string) {
   return s
 }
 
-test('(V-14 a) DateInput: typed from the keyboard, picked in the calendar, Escape closes the calendar first; the stored string is YYYY-MM-DD', async ({ page, request }) => {
+test('(V-14 a; spec 019 S-4) DateField: picked in the card by pointer and by keys, Escape closes the card first; the stored string is YYYY-MM-DD', async ({ page, request }) => {
   const s = await openSub(page, `${MARK}-date`)
   const field = s.getByRole('group', { name: '다음 결제일' })
   await fillDate(field, '2031-01-15')
   expect(await readDate(field)).toBe('2031-01-15')
-  // the calendar shows the typed day selected; pick another one
-  await field.getByRole('button', { name: '달력 열기' }).click()
-  const card = page.locator('.dp-pop')
+  // the card opens on the chosen day, focused; another day by pointer
+  await field.locator('.dptrig').click()
+  const card = page.locator('.dppop')
   await expect(card).toBeVisible()
-  await expect(card.locator('[data-reka-calendar-cell-trigger][data-selected]')).toHaveAttribute('data-value', '2031-01-15')
-  await card.locator('[data-reka-calendar-cell-trigger][data-value="2031-01-20"]').click()
+  await expect(card.locator('[data-ymd="2031-01-15"]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(card.locator('[data-ymd="2031-01-15"]')).toBeFocused()
+  await card.locator('[data-ymd="2031-01-20"]').click()
   await expect(card).toBeHidden()
   expect(await readDate(field)).toBe('2031-01-20')
-  // next month, then Escape: the calendar closes, the sheet stays
-  await field.getByRole('button', { name: '달력 열기' }).click()
-  await card.getByRole('button', { name: '다음 달' }).click()
-  await card.locator('[data-reka-calendar-cell-trigger][data-value="2031-02-10"]').click()
-  expect(await readDate(field)).toBe('2031-02-10')
-  await field.getByRole('button', { name: '달력 열기' }).click()
+  // keys: a week on (↓), a month on (PageDown), back a day (←), Enter picks
+  await field.locator('.dptrig').click()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('PageDown')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('Enter')
+  await expect(card).toBeHidden()
+  expect(await readDate(field)).toBe('2031-02-26')
+  // next month by its button, then Escape: the card closes, the sheet stays, the focus is back on the trigger
+  await field.locator('.dptrig').click()
+  await card.getByRole('button', { name: '다음 달', exact: true }).click()
+  await card.locator('[data-ymd="2031-03-10"]').click()
+  expect(await readDate(field)).toBe('2031-03-10')
+  await field.locator('.dptrig').click()
   await expect(card).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(card).toBeHidden()
   await expect(s).toBeVisible()
-  // a half-typed date is not a date: the sheet refuses to save until the last part is typed
-  await field.getByRole('spinbutton').last().click()
-  await page.keyboard.press('Backspace')
-  await page.keyboard.press('Backspace') // the day part is empty now
-  await s.getByRole('button', { name: '저장', exact: true }).click()
-  await expect(s.getByRole('alert')).toContainText('다음 결제일')
-  await field.getByRole('spinbutton').last().click()
-  await page.keyboard.type('11')
-  expect(await readDate(field)).toBe('2031-02-11')
+  await expect(field.locator('.dptrig')).toBeFocused()
+  // any year: twenty years back by the year button
+  await fillDate(field, '2011-02-11')
+  expect(await readDate(field)).toBe('2011-02-11')
+  await fillDate(field, '2031-02-11')
   await saveSheet(page, '구독 추가')
   expect((await state(request)).subscriptions.find((x) => x.name === `${MARK}-date`)?.nextDate).toBe('2031-02-11')
   // reopened: the field shows the stored day
@@ -71,62 +76,67 @@ test('(V-14 a) DateInput: typed from the keyboard, picked in the calendar, Escap
   expect(await readDate(e.getByRole('group', { name: '다음 결제일' }))).toBe('2031-02-11')
 })
 
-test('(V-14 b) MonthInput: typed, picked in the card, cleared; the end month card may go to another year (spec 013 S-18); the stored string is YYYY-MM', async ({ page, request }) => {
+test('(V-14 b; spec 019 S-4) MonthField: picked in the card, stepped, cleared; the end month may be in another year (spec 013 S-18); the stored string is YYYY-MM', async ({ page, request }) => {
   await go(page, 'events', '타임라인')
   await page.getByRole('button', { name: '이벤트 추가', exact: true }).click()
   const s = sheet(page, '이벤트 추가')
   await s.getByLabel('내용').fill(`${MARK}-ev`)
   await s.getByRole('button', { name: '기간', exact: true }).click()
-  const from = s.getByLabel('시작 월')
-  const to = s.getByLabel('끝 월')
-  // keyboard: a full month is taken as typed; a loose one on leaving the field
-  await from.fill('2031-01')
-  await expect(from).toHaveValue('2031-01')
-  await to.fill('2031-2')
-  await to.blur()
-  await expect(to).toHaveValue('2031-02')
-  // the card of the end month: the chosen month selected; since spec 013 S-18 a range may end in another year, so the
-  // year arrows are not limited to the start month's year any more (they were until rc.1)
-  await s.getByRole('button', { name: '달력 열기' }).nth(1).click()
-  const card = page.locator('.dp-pop.mp')
+  const from = s.getByRole('group', { name: '시작 월', exact: true })
+  const to = s.getByRole('group', { name: '끝 월', exact: true })
+  await fillMonth(from, '2031-01')
+  expect(await readMonth(from)).toBe('2031-01')
+  // the ‹ › steps move the month by one
+  await fillMonth(to, '2031-01')
+  await to.getByRole('button', { name: '다음 달', exact: true }).click()
+  expect(await readMonth(to)).toBe('2031-02')
+  // the card of the end month: the chosen month pressed, twelve months, the year arrows have no end
+  await to.locator('.mptrig').click()
+  const card = page.locator('.mppop')
   await expect(card).toBeVisible()
-  await expect(card.locator('[data-reka-month-picker-cell-trigger][data-selected]')).toHaveAttribute('data-value', /^2031-02/)
+  await expect(card.locator('[data-ym="2031-02"]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(card.locator('[data-ym]')).toHaveCount(12)
   await expect(card.getByRole('button', { name: '이전 해' })).toBeEnabled()
   await expect(card.getByRole('button', { name: '다음 해' })).toBeEnabled()
-  await expect(card.locator('[data-reka-month-picker-cell-trigger]')).toHaveCount(12)
-  await card.locator('[data-reka-month-picker-cell-trigger][data-value^="2031-06"]').click()
+  await card.locator('[data-ym="2031-06"]').click()
   await expect(card).toBeHidden()
-  await expect(to).toHaveValue('2031-06')
+  expect(await readMonth(to)).toBe('2031-06')
+  // keys in the card: → a month, ↓ four months, Enter picks
+  await to.locator('.mptrig').click()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  expect(await readMonth(to)).toBe('2031-11')
   // Escape closes the card first, then the sheet
-  await s.getByRole('button', { name: '달력 열기' }).first().click()
+  await from.locator('.mptrig').click()
   await expect(card).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(card).toBeHidden()
   await expect(s).toBeVisible()
-  // a month typed outside the limits is still taken (the native field took it)
-  await to.fill('2032-02')
-  await expect(to).toHaveValue('2032-02')
-  // clearing: the clear button empties the field and goes away
-  await s.getByRole('button', { name: '지우기' }).last().click()
-  await expect(to).toHaveValue('')
-  await expect(s.getByRole('button', { name: '지우기' })).toHaveCount(1) // the start month's own
-  await to.fill('2031-06')
+  // another year
+  await fillMonth(to, '2032-02')
+  expect(await readMonth(to)).toBe('2032-02')
+  // clearing: the clear button empties the field and hides in its place (the start month's own stays)
+  await clearMonth(to)
+  expect(await readMonth(to)).toBe('')
+  await expect(s.getByRole('button', { name: '달 비우기' })).toHaveCount(1)
+  await fillMonth(to, '2031-06')
   await saveSheet(page, '이벤트 추가')
   expect((await state(request)).events.find((e) => e.title === `${MARK}-ev`)?.when).toBe('2031-01~06')
 })
 
-test('(V-14 b) MonthInput without clear (the filter months of 구독): emptying keeps the old month; a typed month moves the table', async ({ page }) => {
+test('(V-14 b; spec 019 S-4) MonthField without clear (the filter months of 구독): no clear button, never empty; steps and 이번 달로 move the table', async ({ page }) => {
   await go(page, 'subs', '목록')
-  const base = page.getByLabel('기준 월')
-  const before = await base.inputValue()
+  const base = page.getByRole('group', { name: '기준 월', exact: true })
+  const before = await readMonth(base)
   expect(before).toMatch(/^\d{4}-\d{2}$/)
-  await base.fill('')
-  await base.blur()
-  await expect(base).toHaveValue(before)
-  await base.fill('2031-03')
-  await expect(base).toHaveValue('2031-03')
-  await base.fill(before)
-  await expect(base).toHaveValue(before)
+  await expect(base.locator('xpath=..').locator('.mpclr')).toHaveCount(0)
+  await fillMonth(base, '2031-03')
+  expect(await readMonth(base)).toBe('2031-03')
+  await base.getByRole('button', { name: '이전 달', exact: true }).click()
+  expect(await readMonth(base)).toBe('2031-02')
+  await base.getByRole('button', { name: '이번 달로' }).click()
+  expect(await readMonth(base)).toBe(before)
 })
 
 for (const [name, size] of [['desktop', { width: 1200, height: 900 }], ['phone', { width: 390, height: 800 }]] as const) {
@@ -217,18 +227,16 @@ test('(V-14 e) an instant save is told in a toast, there is no line in the card,
   }
 })
 
-test('(V-14 b, A-41) a half-erased month is "empty", as the native field gave: event range end, required phase start', async ({ page, request }) => {
+test('(V-14 b, A-41; spec 019 S-4) a cleared month is "empty", as the native field gave: event range end, required phase start', async ({ page, request }) => {
   await go(page, 'events', '타임라인')
   await page.getByRole('button', { name: '이벤트 추가', exact: true }).click()
   const s = sheet(page, '이벤트 추가')
   await s.getByLabel('내용').fill(`${MARK}-half`)
   await s.getByRole('button', { name: '기간', exact: true }).click()
-  await s.getByLabel('시작 월').fill('2031-01')
-  await s.getByLabel('끝 월').fill('2031-06')
-  await s.getByLabel('끝 월').fill('2031-') // the month part erased: no end month, not the old 2031-06
-  await expect(s.getByLabel('끝 월')).toHaveValue('2031-')
-  await s.getByLabel('끝 월').blur()
-  await expect(s.getByLabel('끝 월')).toHaveValue('2031-')
+  await fillMonth(s.getByRole('group', { name: '시작 월', exact: true }), '2031-01')
+  await fillMonth(s.getByRole('group', { name: '끝 월', exact: true }), '2031-06')
+  await clearMonth(s.getByRole('group', { name: '끝 월', exact: true })) // no end month, not the old 2031-06
+  expect(await readMonth(s.getByRole('group', { name: '끝 월', exact: true }))).toBe('')
   await saveSheet(page, '이벤트 추가')
   expect((await state(request)).events.find((e) => e.title === `${MARK}-half`)?.when).toBe('2031-01')
 
@@ -236,14 +244,14 @@ test('(V-14 b, A-41) a half-erased month is "empty", as the native field gave: e
   await page.getByRole('button', { name: '+ 구간 추가' }).click()
   const add = sheet(page, '구간 추가')
   await add.getByLabel('이름').fill(`${MARK}-ph`)
-  await add.getByLabel('시작 월').fill('2090-01')
-  await add.getByLabel('시작 월').fill('2090-') // required field half erased: its own error, not a silent 2090-01
+  await fillMonth(add.getByRole('group', { name: '시작 월', exact: true }), '2090-01')
+  await clearMonth(add.getByRole('group', { name: '시작 월', exact: true })) // required field cleared: its own error, not a silent 2090-01
   await add.getByRole('button', { name: '저장' }).click()
   await expect(add.getByRole('alert')).toContainText('시작')
   await add.getByRole('button', { name: '취소' }).click()
 })
 
-test('(V-14 b, A-41) a Payroll phase end month erased to "2095-" saves no end (null), not the old end (temporary account)', async ({ browser, request, baseURL }) => {
+test('(V-14 b, A-41; spec 019 S-4) a Payroll phase end month cleared saves no end (null), not the old end (temporary account)', async ({ browser, request, baseURL }) => {
   test.setTimeout(180_000)
   // The owner's data is never written: a temporary account holds the phases. Earlier specs sign in too: start with an empty login window.
   await new Promise((r) => setTimeout(r, 60_000))
@@ -277,9 +285,9 @@ test('(V-14 b, A-41) a Payroll phase end month erased to "2095-" saves no end (n
     await page.getByRole('tab', { name: '구간' }).click()
     await page.getByRole('button', { name: `${MARK}-ph2 구간 수정` }).click()
     const s = sheet(page, '구간 수정')
-    const end = s.getByLabel('끝 월 (비우면 계속)')
-    await expect(end).toHaveValue('2095-06')
-    await end.fill('2095-') // the month part erased
+    const end = s.getByRole('group', { name: '끝 월 (비우면 계속)', exact: true })
+    expect(await readMonth(end)).toBe('2095-06')
+    await clearMonth(end) // cleared (rc.1: the month part erased)
     await saveSheet(page, '구간 수정')
     expect(((await mine('GET', '/api/state')).json as State).phases.find((p) => p.id === id)?.to).toBeNull()
   } finally {

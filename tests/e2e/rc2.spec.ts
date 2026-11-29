@@ -5,7 +5,7 @@
 // today are worked out from today in Korea.
 import { readFileSync } from 'node:fs'
 import { expect, request as pwRequest, test, type APIRequestContext, type Download, type Page } from '@playwright/test'
-import { MARK as RUN, choose, fillDate, menu, saveSheet, sheet } from './helpers'
+import { MARK as RUN, choose, fillDate, menu, saveSheet, sheet, fillMonth, readMonth } from './helpers'
 
 const MARK = `${RUN}-r2`
 
@@ -456,8 +456,8 @@ test('(V-17, S-18) events: a range into the next year is saved as YYYY-MM~YYYY-M
     await s.getByLabel('내용').fill(`${MARK}-xy`)
     await s.getByRole('button', { name: '기간', exact: true }).click()
     await expect(s).toContainText('끝 월은 다음 해로 넘어가도 돼요.')
-    await s.getByLabel('시작 월').fill('2031-12')
-    await s.getByLabel('끝 월').fill('2032-02')
+    await fillMonth(s.getByRole('group', { name: '시작 월', exact: true }), '2031-12')
+    await fillMonth(s.getByRole('group', { name: '끝 월', exact: true }), '2032-02')
     await saveSheet(page, '이벤트 추가')
     const xy = (await events()).find((e) => e.title === `${MARK}-xy`)
     expect(xy?.when, 'stored in the long form').toBe('2031-12~2032-02')
@@ -470,8 +470,8 @@ test('(V-17, S-18) events: a range into the next year is saved as YYYY-MM~YYYY-M
     // opening it (from either year) shows its two months; saved unchanged it stays the same
     await page.getByRole('button', { name: `${MARK}-xy 수정` }).last().click()
     const e = sheet(page, '이벤트 수정')
-    await expect(e.getByLabel('시작 월')).toHaveValue('2031-12')
-    await expect(e.getByLabel('끝 월')).toHaveValue('2032-02')
+    expect(await readMonth(e.getByRole('group', { name: '시작 월', exact: true }))).toBe('2031-12')
+    expect(await readMonth(e.getByRole('group', { name: '끝 월', exact: true }))).toBe('2032-02')
     await saveSheet(page, '이벤트 수정')
     expect((await events()).find((x) => x.id === xy!.id)?.when).toBe('2031-12~2032-02')
 
@@ -486,10 +486,10 @@ test('(V-17, S-18) events: a range into the next year is saved as YYYY-MM~YYYY-M
       await page.getByRole('button', { name: `${MARK}-old-${when} 수정` }).click()
       const o = sheet(page, '이벤트 수정')
       if (to) {
-        await expect(o.getByLabel('시작 월')).toHaveValue(from)
-        await expect(o.getByLabel('끝 월')).toHaveValue(to)
+        expect(await readMonth(o.getByRole('group', { name: '시작 월', exact: true }))).toBe(from)
+        expect(await readMonth(o.getByRole('group', { name: '끝 월', exact: true }))).toBe(to)
       } else {
-        await expect(o.getByLabel('월', { exact: true })).toHaveValue(from)
+        expect(await readMonth(o.getByRole('group', { name: '월', exact: true }))).toBe(from)
       }
       await saveSheet(page, '이벤트 수정')
       expect((await events()).find((x) => x.title === `${MARK}-old-${when}`)?.when, `${when} saved unchanged`).toBe(when)

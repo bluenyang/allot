@@ -47,7 +47,7 @@ import { monthKey, thisMonthKey, thisYm } from '../lib/month'
 import MonthPeriod from '../components/MonthPeriod.vue'
 import type { Account, AllocationKind, Card, AllocationTarget, BudgetGroup, Settings } from '../data/types'
 import Select from '../components/Select.vue'
-import MonthInput from '../components/MonthInput.vue'
+import MonthField from '../components/ui/MonthField.vue'
 
 const tab = ref('phases')
 const tabs = computed(() => [
@@ -650,8 +650,8 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
     <EditSheet v-if="phaseEd.item.value" :key="phaseEd.item.value.id || 'new'" :title="phaseEd.item.value.id ? t('payroll.editPhase') : t('payroll.addPhase')" :error="phaseEd.error.value" :busy="phaseEd.busy.value" :width="560"
       :can-delete="!!phaseEd.item.value.id" :delete-name="phaseEd.item.value.name" @save="phaseEd.save" @cancel="phaseEd.close" @delete="phaseEd.remove">
       <div class="field"><label for="ph-name">{{ t('payroll.name') }} <span class="star" aria-hidden="true">*</span></label><input id="ph-name" v-model="phaseEd.item.value.name" class="in" autocomplete="off" :placeholder="t('payroll.phaseNamePh')"></div>
-      <div class="field"><label for="ph-from">{{ t('payroll.startMonth') }}</label><MonthInput id="ph-from" v-model="phaseEd.item.value.from" clearable /></div>
-      <div class="field"><label for="ph-to">{{ t('payroll.endMonth') }}</label><MonthInput id="ph-to" v-model="phaseTo" clearable /><span class="hint">{{ t('payroll.endHint') }}</span></div>
+      <div class="field"><label for="ph-from">{{ t('payroll.startMonth') }}</label><MonthField id="ph-from" v-model="phaseEd.item.value.from" clearable /></div>
+      <div class="field"><label for="ph-to">{{ t('payroll.endMonth') }}</label><MonthField id="ph-to" v-model="phaseTo" clearable /><span class="hint">{{ t('payroll.endHint') }}</span></div>
       <div v-for="tg in amountTargets" :key="tg.id" class="field"><label :for="`ph-amt-${tg.id}`">{{ tg.kind === 'fixed' ? tg.name : t('payroll.phaseTotal', { name: tg.name }) }}</label>
         <MoneyInput :id="`ph-amt-${tg.id}`" :model-value="phaseAmount(tg.id)" @update:model-value="setPhaseAmount(tg.id, $event)" /></div>
       <div v-for="tg in itemSumTargets" :key="tg.id" class="field"><span class="lbl2">{{ tg.name }}</span>

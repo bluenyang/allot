@@ -4,7 +4,7 @@ import PageHeader from '../components/PageHeader.vue'
 import EditSheet from '../components/EditSheet.vue'
 import Icon from '../components/Icon.vue'
 import Seg from '../components/Seg.vue'
-import DateInput from '../components/DateInput.vue'
+import DateField from '../components/ui/DateField.vue'
 import { fmtDate } from '../lib/display'
 import { weekdayShort } from '../lib/format'
 import { showToast } from '../lib/toast'
@@ -238,9 +238,9 @@ async function revert() {
         <Select v-model="kind" class="fsel" :aria-label="t('history.kindFilter')" :options="[{ value: '', label: t('history.kindAll') }, ...kindOpts.map((o) => ({ value: o.id, label: o.label }))]" />
         <Select v-model="period" class="fsel" :aria-label="t('history.period')" :options="periodOpts" />
         <span v-if="period === 'custom'" class="prange">
-          <DateInput v-model="pFrom" clearable :aria-label="t('history.periodFrom')" />
+          <DateField v-model="pFrom" clearable :aria-label="t('history.periodFrom')" />
           <span aria-hidden="true" class="muted">~</span>
-          <DateInput v-model="pTo" clearable :aria-label="t('history.periodTo')" />
+          <DateField v-model="pTo" clearable :aria-label="t('history.periodTo')" />
         </span>
         <span class="hint cn">{{ t('history.count', { n: shown.length }) }}</span>
       </div>
