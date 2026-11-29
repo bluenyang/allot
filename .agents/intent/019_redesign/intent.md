@@ -2,9 +2,14 @@
 id: "019"
 slug: redesign
 version: 0.1.10
-status: draft
+status: approved
 origin: user
-approvals: []
+approvals:
+  - role: user
+    by: BlueNyang
+    at: "2026-11-29"
+    words: "승인"
+    rev: 53e2b1b
 waivers: []
 supersedes: null
 ---
