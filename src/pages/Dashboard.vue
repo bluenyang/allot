@@ -540,6 +540,17 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .ph-a .btn{height:32px;padding:0 10px;font-size:13px}
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
 .phase{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:112px;padding:0 10px;border-radius:15px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:700;white-space:nowrap}
+/* A long phase name (rc2-6c): on a desktop the chip takes the room between the month field and the buttons and its name
+   wraps inside it (never cut), so the buttons keep their place for any name; the head's items sit at the top in fixed
+   slots (h1 and the chip centred on the 40px month box by their own margins), so a taller chip moves nothing beside it. */
+@media (min-width:761px){
+  .hph{align-items:flex-start}
+  .hph h1{line-height:40px}
+  /* basis 0: the chip never pushes the buttons to a new row; it grows into the free room up to its name's width */
+  .hph .phase{flex:1000 1 0;max-width:max-content;min-width:112px;height:auto;min-height:30px;margin-top:5px;padding:6px 10px;line-height:18px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+  .hph .ph-a{margin-top:4px}
+  .hph .sp{flex:1 1 0}
+}
 .hsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;font-size:12px}
 .basis{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap}
 .hsub .hint small{font-size:11px}
