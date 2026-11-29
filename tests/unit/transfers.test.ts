@@ -14,6 +14,11 @@ test('transfer body: the shape S-8 names passes; shift and note are optional', (
   for (const extra of [{ shift: 'before' }, { shift: 'after' }, { shift: 'none' }, { note: '' }, { note: null }, { note: 'x'.repeat(500) }, { stopYm: '2027-01' }, { day: 1 }, { day: 31 }, { amount: 1 }, { name: 'x'.repeat(60) }]) {
     assert.equal(body.safeParse({ ...T, ...extra }).success, true, JSON.stringify(extra))
   }
+  // no stop month key at all: no end (review rc2-r2 F-4); the check of the stop against the start still holds
+  const { stopYm: _s, ...noStop } = T
+  const open = body.safeParse(noStop)
+  assert.equal(open.success, true)
+  assert.equal(open.data!.stopYm ?? null, null)
 })
 
 test('transfer body: S-9 refuses what it lists, and nothing else of the shape', () => {

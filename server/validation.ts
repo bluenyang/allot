@@ -273,7 +273,7 @@ export const account = z.object({
 /**
  * A regular transfer between two accounts (spec 019 S-8, S-9 — the limits the user approved with the spec): a whole KRW
  * amount of 1 or more, a day 1..31, two different accounts (that both are the user's is checked by the foreign keys), a
- * start month, a stop month after it or none, a name of 1..60 characters and a memo of up to 500.
+ * start month, a stop month after it or none (null or left out), a name of 1..60 characters and a memo of up to 500.
  */
 export const transfer = z.object({
   name: text.min(1, 'nameReq').max(60),
@@ -282,13 +282,14 @@ export const transfer = z.object({
   amount: z.number().int().min(1).max(INT_MAX, 'amountTooBig'),
   day,
   fromYm: ym,
-  stopYm: ym.nullable(),
+  // left out = null = no end (review rc2-r2 F-4: S-9 names no stop month as "비움", so a body without the key passes)
+  stopYm: ym.nullable().optional(),
   // left out = 'none' for a new one, the saved rule on an update
   shift: dayShift.optional(),
   note: z.string().trim().max(500).nullable().optional(),
 }).superRefine((x, ctx) => {
   if (x.fromAccountId === x.toAccountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'transferSameAccount' satisfies MsgKey })
-  if (x.stopYm !== null && x.stopYm <= x.fromYm) ctx.addIssue({ code: 'custom', path: ['stopYm'], message: 'transferStopEarly' satisfies MsgKey })
+  if (x.stopYm != null && x.stopYm <= x.fromYm) ctx.addIssue({ code: 'custom', path: ['stopYm'], message: 'transferStopEarly' satisfies MsgKey })
 })
 
 export const monthAdjust = z.object({

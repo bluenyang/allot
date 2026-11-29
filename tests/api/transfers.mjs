@@ -3,7 +3,8 @@
 //   bash scripts/test-server/disposable.sh rc2-w7-api node tests/api/transfers.mjs   (it reads the database directly)
 // A is ADMIN_EMAIL. U and V are made here and deleted at the end; every row below is U's unless it says V.
 //   table     account_transfer has row-level security on and forced
-//   crud      a transfer is created, read back in /api/state, updated (shift left out keeps the saved rule) and deleted
+//   crud      a transfer is created, read back in /api/state, updated (shift left out keeps the saved rule) and deleted;
+//             a body without the stopYm key is no end, on a create and an update (review rc2-r2 F-4)
 //   refused   S-9's limits, each 400 and nothing saved: amount 0 and 1.5, day 0 and 32, the same account twice, another
 //             user's account, an account that does not exist, a stop month on or before the start month, no start month,
 //             an empty name and one of 61 characters, a memo of 501; the limits themselves pass (1 won, day 1 and 31,
@@ -106,6 +107,14 @@ try {
   const d0 = await U('POST', '/api/transfers', { ...T, name: 'RC2 gone' })
   ok(d0.status === 201 && d0.json.shift === 'none', `a new one without shift is 'none' (${d0.json?.shift})`)
   ok((await U('DELETE', `/api/transfers/${d0.json.id}`)).status === 204 && !(await state()).transfers.some((x) => x.id === d0.json.id), 'delete → 204, gone')
+  // a body without the stopYm key: no end (review rc2-r2 F-4), on a create and on an update
+  const { stopYm: _noStop, ...T0 } = T
+  const ns = await U('POST', '/api/transfers', { ...T0, name: 'RC2 no stop key', stopYm: undefined })
+  ok(ns.status === 201 && ns.json.stopYm === null, `a create without stopYm → ${ns.status} stopYm ${JSON.stringify(ns.json?.stopYm)}`)
+  ok((await U('PUT', `/api/transfers/${ns.json.id}`, { ...T0, name: 'RC2 no stop key', stopYm: LATER })).json?.stopYm === LATER, 'a stop month set')
+  const ns2 = await U('PUT', `/api/transfers/${ns.json.id}`, { ...T0, name: 'RC2 no stop key' })
+  ok(ns2.status === 200 && ns2.json.stopYm === null, `an update without stopYm → ${ns2.status} stopYm ${JSON.stringify(ns2.json?.stopYm)} (no end)`)
+  ok((await U('DELETE', `/api/transfers/${ns.json.id}`)).status === 204, 'and deleted')
 
   // ── refused ──
   const before = (await state()).transfers.length

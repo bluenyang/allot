@@ -429,10 +429,11 @@ export const RESOURCES = {
     },
   }),
   // Regular transfers between two accounts (spec 019 S-8, S-9): both accounts are the user's (the foreign keys refuse an
-  // id that is not); `shift` left out of an update keeps the saved rule (it is not in `optional`).
+  // id that is not); `shift` left out of an update keeps the saved rule (it is not in `optional`); `stopYm` left out is
+  // null, no end, on a create and an update alike (review rc2-r2 F-4; `toRow` writes it, so the answer still has the key).
   transfers: list(t.accountTransfer, v.transfer, {
     optional: ['note'],
-    toRow: (x) => ({ ...x, note: x.note || null }),
+    toRow: (x) => ({ ...x, stopYm: x.stopYm ?? null, note: x.note || null }),
   }),
   // The user's own monthly dates (spec 013 S-22, A-36).
   schedules: list(t.scheduleItem, v.scheduleItem, {
