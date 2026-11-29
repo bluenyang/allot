@@ -406,7 +406,12 @@ test.describe('V-8 canvas parity', () => {
   }, name)
   const cssOf = (l: L, prop: string) => l.evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), prop)
   const themes = ['light', 'dark'] as const
-  const setTheme = (page: P, theme: (typeof themes)[number]) => page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
+  /** The theme for the reads that follow: the media query too (a saved 'system' theme takes it), after the saved preferences are applied. */
+  const setTheme = async (page: P, theme: (typeof themes)[number]) => {
+    await page.emulateMedia({ colorScheme: theme })
+    await page.waitForLoadState('networkidle')
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
+  }
 
   for (const theme of themes) {
     test(`(c1) 돈의 흐름's KPI amounts take their meaning's ink (${theme})`, async ({ page }) => {
