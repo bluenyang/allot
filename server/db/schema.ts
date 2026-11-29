@@ -305,6 +305,39 @@ export const accountBalance = pgTable('account_balance', {
 ])
 
 /**
+ * A regular transfer between two of the user's accounts (spec 019 S-8, S-9): `amount` leaves `from_account_id` and
+ * comes into `to_account_id` on day `day` of every month from `from_ym` on, until `stop_ym` (that month and later:
+ * nothing; null = no end). A day past a month's end is its last day; `shift` is the weekend and holiday rule (the three
+ * values of the dates of `settings`). Money moving between accounts: it is not part of the left over or the
+ * distribution. Deleting either account deletes the transfer (the API does it first, logged; the cascade is a backstop).
+ */
+export const accountTransfer = pgTable('account_transfer', {
+  userId: owner(),
+  id: text('id').primaryKey(),
+  seq: seq(),
+  name: text('name').notNull(),
+  fromAccountId: text('from_account_id').notNull(),
+  toAccountId: text('to_account_id').notNull(),
+  amount: integer('amount').notNull(),
+  day: smallint('day').notNull(),
+  fromYm: ym('from_ym').notNull(),
+  stopYm: ym('stop_ym'),
+  shift: text('shift').$type<'none' | 'before' | 'after'>().notNull().default('none'),
+  note: text('note'),
+}, (t) => [
+  userScoped(t.userId),
+  unique('account_transfer_user_id_id').on(t.userId, t.id),
+  foreignKey({ name: 'account_transfer_from_fk', columns: [t.userId, t.fromAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
+  foreignKey({ name: 'account_transfer_to_fk', columns: [t.userId, t.toAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
+  check('account_transfer_amount_pos', sql`${t.amount} >= 1`),
+  check('account_transfer_day', sql`${t.day} between 1 and 31`),
+  check('account_transfer_accounts', sql`${t.fromAccountId} <> ${t.toAccountId}`),
+  check('account_transfer_from_ym', sql`${t.fromYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
+  check('account_transfer_stop_ym', sql`${t.stopYm} is null or (${t.stopYm} ~ '^[0-9]{4}-[0-9]{2}$' and ${t.stopYm} > ${t.fromYm})`),
+  check('account_transfer_shift', sql`${t.shift} in ('none', 'before', 'after')`),
+])
+
+/**
  * A regular income (spec 014 S-2): monthly, or yearly in `month`. The salary is not a row: it is the settings'
  * netPay and payDay (S-2). `day` past a month's end means that month's last day (monthDay, as payDay).
  */

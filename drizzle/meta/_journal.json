@@ -351,6 +351,20 @@
       "when": 1795741364651,
       "tag": "0049_subscription_pay",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795922956354,
+      "tag": "0050_account_transfer",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795922957301,
+      "tag": "0051_force_rls_account_transfer",
+      "breakpoints": true
     }
   ]
 }

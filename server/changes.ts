@@ -150,6 +150,9 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       if (await hasChildren(q, uid, table, log.rowKey)) {
         throw new Conflict(m('changeChild'), log.tableName, log.rowKey)
       }
+      // An account's regular transfers made after it go with it, as when the account is deleted (spec 019 S-9): logged
+      // in this revert's set, so reverting the revert brings them back. They never stop the revert (no new refusal).
+      if (table === t.bankAccount) await dropTransfers(q, uid, log.rowKey.id!, rec)
       await q.delete(table).where(whereKey(table, uid, log.rowKey))
       await rec.record(table, log.rowKey, 'delete', current, null)
     } else if (log.op === 'delete') {
@@ -188,14 +191,23 @@ const CHILDREN = new Map<PgTable, [OwnedTable, PgColumn][]>([
   [t.allocationTarget, [[t.phaseAmount, t.phaseAmount.targetId], [t.monthAdjust, t.monthAdjust.targetId]]],
   [t.spending, [[t.spendingRound, t.spendingRound.spendingId]]],
   [t.livingItem, [[t.livingPhaseAmount, t.livingPhaseAmount.itemId]]],
-  [t.bankAccount, [[t.accountBalance, t.accountBalance.accountId], [t.accountPhaseAmount, t.accountPhaseAmount.accountId]]],
+  // an account's regular transfers go with it, either side (spec 019 S-9)
+  [t.bankAccount, [[t.accountBalance, t.accountBalance.accountId], [t.accountPhaseAmount, t.accountPhaseAmount.accountId], [t.accountTransfer, t.accountTransfer.fromAccountId], [t.accountTransfer, t.accountTransfer.toAccountId]]],
   [t.incomeItem, [[t.incomeReceipt, t.incomeReceipt.itemId]]],
 ])
 
 export const childrenOf = (table: PgTable) => CHILDREN.get(table) ?? []
 
+/** Delete, with logs, the regular transfers that leave or reach account `id` (spec 019 S-9). */
+async function dropTransfers(q: Db, uid: string, id: string, rec: Recorder) {
+  const tr = t.accountTransfer
+  const rows = await q.delete(tr).where(and(eq(tr.userId, uid), or(eq(tr.fromAccountId, id), eq(tr.toAccountId, id)))).returning()
+  for (const r of rows) await rec.record(tr, { id: r.id }, 'delete', r as Row, null)
+}
+
 async function hasChildren(q: Db, uid: string, table: PgTable, key: RowKey) {
   for (const [child, fk] of [...childrenOf(table), ...(LINKS.get(table) ?? [])]) {
+    if (child === t.accountTransfer) continue // they go with the account (dropTransfers), never a conflict
     const [hit] = await q.select({ n: sql<number>`1` }).from(child as never).where(and(eq(child.userId, uid), eq(fk, key.id!))).limit(1)
     if (hit) return true
   }

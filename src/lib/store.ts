@@ -1,6 +1,6 @@
 import { computed, markRaw, reactive } from 'vue'
 import type {
-  Account, AllocationTarget, Balance, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, Phase, PlanChange, PlanEvent, Preferences, Priced,
+  Account, AccountTransfer, AllocationTarget, Balance, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, Phase, PlanChange, PlanEvent, Preferences, Priced,
   RemainderSplit, ScheduleItem, Settings, MonthAdjust, Spending, Subscription,
 } from '../data/types'
 import { needsHolidays, priced } from './calc'
@@ -39,6 +39,8 @@ export interface State {
   incomes: IncomeItem[]
   incomeReceipts: IncomeReceipt[]
   incomeExtras: IncomeExtra[]
+  /** Regular transfers between two accounts (spec 019 S-8). */
+  transfers: AccountTransfer[]
   /** Proposals from an AI key that wait for the user (the sidebar badge; spec 009). */
   pendingProposals: number
   /**
@@ -54,7 +56,7 @@ const empty = (): State => ({
   living: { ...DEFAULT_LIVING },
   preferences: { ...DEFAULT_PREFERENCES },
   targets: [], subscriptions: [], planChanges: [], phases: [], events: [], checks: [], accounts: [], debts: [], remainderSplit: [], holidaySets: [], spendings: [],
-  livingItems: [], balances: [], cards: [], monthAdjusts: [], currencies: [], schedules: [], incomes: [], incomeReceipts: [], incomeExtras: [], pendingProposals: 0,
+  livingItems: [], balances: [], cards: [], monthAdjusts: [], currencies: [], schedules: [], incomes: [], incomeReceipts: [], incomeExtras: [], transfers: [], pendingProposals: 0,
 })
 
 // Every holiday of the sets that are on, for as long as the holiday code computes them (src/lib/holidays.ts: 1990 to
@@ -135,6 +137,7 @@ export const RESOURCES = {
   incomes: '/api/incomes',
   incomeReceipts: '/api/income-receipts',
   incomeExtras: '/api/income-extras',
+  transfers: '/api/transfers',
 } as const
 
 /** Lists whose delete also changes other rows on the server (unlinks, spec 013 S-9, S-13): reload the state after one. */
@@ -174,7 +177,10 @@ export function deleteItem(key: ListKey, id: string) {
       // Cascades in the DB, mirrored here: a subscription takes its plan changes, a target its phase amounts.
       if (key === 'subscriptions') store.planChanges = store.planChanges.filter((c) => c.subId !== id)
       if (key === 'targets') for (const p of store.phases) delete p.amounts[id]
-      if (key === 'accounts') store.balances = store.balances.filter((b) => b.accountId !== id)
+      if (key === 'accounts') {
+        store.balances = store.balances.filter((b) => b.accountId !== id)
+        store.transfers = store.transfers.filter((x) => x.fromAccountId !== id && x.toAccountId !== id) // spec 019 S-9
+      }
       if (key === 'incomes') store.incomeReceipts = store.incomeReceipts.filter((r) => r.itemId !== id)
     })
     if (RELOAD_AFTER_DELETE.includes(key)) await loadState()
@@ -247,8 +253,8 @@ export const pricedSettings = (): Priced => priced(store.settings, store.currenc
 
 /** Everything the app holds, for the JSON view in the 개발 tab. */
 export function exportJson(): string {
-  const { settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras } = store
-  return JSON.stringify({ settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras }, null, 2)
+  const { settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras, transfers } = store
+  return JSON.stringify({ settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras, transfers }, null, 2)
 }
 
 export const subName = (id: string) => store.subscriptions.find((s) => s.id === id)?.name ?? id

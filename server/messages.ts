@@ -39,6 +39,9 @@ const ko = {
   bufferNeedsCard: '버퍼 사용은 결제 통장이 정해진 카드를 골라야 해요.',
   cardOnlyCard: '카드는 카드로 낸 지출에만 고를 수 있어요.',
   payOneOf: '구독의 결제 수단은 카드와 통장 중 하나만 고를 수 있어요.',
+  // regular transfers (spec 019 S-9)
+  transferSameAccount: '보내는 통장과 받는 통장은 서로 달라야 해요.',
+  transferStopEarly: '멈춤 달은 시작 달보다 뒤여야 해요.',
   refillOnlyBuffer: '채우기 시작 날짜는 버퍼 사용에만 있어요.',
   accountBufferInUse: '이 통장 버퍼를 쓰는 지출이 있어요. 그 지출을 먼저 바꾸거나 지우세요.',
   cardBufferInUse: '이 카드로 버퍼를 쓰는 지출이 있어요. 그 지출을 먼저 바꾸거나 지우세요.',
@@ -223,6 +226,9 @@ const en: Record<MsgKey, string> = {
   bufferNeedsCard: 'A buffer use needs a card with a paying account.',
   cardOnlyCard: 'A card can only be chosen for a spending paid by card.',
   payOneOf: 'A subscription is paid with a card or from an account, not both.',
+  // regular transfers (spec 019 S-9)
+  transferSameAccount: 'The account it leaves and the account it goes to must differ.',
+  transferStopEarly: 'The stop month must come after the start month.',
   refillOnlyBuffer: 'A refill start date belongs only to a buffer use.',
   accountBufferInUse: "A spending uses this account's buffer. Change or delete that spending first.",
   cardBufferInUse: 'A spending uses a buffer through this card. Change or delete that spending first.',

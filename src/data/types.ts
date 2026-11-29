@@ -243,6 +243,24 @@ export interface Account {
   amounts?: Record<string, number>
 }
 
+/**
+ * A regular transfer between two accounts (spec 019 S-8): `amount` leaves `fromAccountId` and comes into `toAccountId`
+ * on day `day` of every month named `fromYm` or later, before `stopYm` (that month and later: nothing; null = no end).
+ * A day past a month's end is its last day; `shift` is its weekend and holiday rule. Not part of the left over.
+ */
+export interface AccountTransfer {
+  id: string
+  name: string
+  fromAccountId: string
+  toAccountId: string
+  amount: number
+  day: number
+  fromYm: string // YYYY-MM
+  stopYm: string | null // YYYY-MM
+  shift: DayShift
+  note?: string
+}
+
 /** One month's amount of a target, in place of its phase amount for that month (spec 013 S-14). */
 export interface MonthAdjust {
   id: string

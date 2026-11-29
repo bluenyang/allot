@@ -412,6 +412,12 @@ export const RESOURCES = {
       return old && (await currencyUsed(q, uid, old.code)) ? m('currencyInUse', { code: old.code }) : null
     },
   }),
+  // Regular transfers between two accounts (spec 019 S-8, S-9): both accounts are the user's (the foreign keys refuse an
+  // id that is not); `shift` left out of an update keeps the saved rule (it is not in `optional`).
+  transfers: list(t.accountTransfer, v.transfer, {
+    optional: ['note'],
+    toRow: (x) => ({ ...x, note: x.note || null }),
+  }),
   // The user's own monthly dates (spec 013 S-22, A-36).
   schedules: list(t.scheduleItem, v.scheduleItem, {
     optional: ['note'],
@@ -494,7 +500,7 @@ export const resourceOf = (name: string): ListResource | SingleResource | Living
     : Object.hasOwn(SINGLES, name) ? SINGLES[name as keyof typeof SINGLES] : undefined)
 
 /** What an AI may change (spec 009 S-2, spec 013 S-10): not debts, holiday sets or display settings. */
-export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras'] as const
+export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras', 'transfers'] as const
 export const AI_SINGLES = ['settings', 'living'] as const
 export type AiResource = (typeof AI_LISTS)[number] | (typeof AI_SINGLES)[number]
 export const AI_RESOURCES: readonly string[] = [...AI_LISTS, ...AI_SINGLES]
