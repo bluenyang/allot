@@ -364,12 +364,14 @@ test('(V-16, S-16) 현황: 결제 추가 opens the spending add editor; the rema
   const rem = st.targets.find((x) => x.kind === 'remainder')!
   expect(rem, 'a remainder target (seed)').toBeTruthy()
   await page.goto('/')
-  await page.getByRole('link', { name: '+ 결제 추가' }).click()
+  await page.getByRole('tab', { name: /예정/ }).click() // spec 019 S-13: 결제 추가 is on the 예정 tab, with an icon in place of '+'
+  await page.getByRole('link', { name: '결제 추가' }).click()
   await expect(page).toHaveURL(/\/spend\/general$/)
   await expect(sheet(page, '지출 추가')).toBeVisible()
   await sheet(page, '지출 추가').getByRole('button', { name: '취소', exact: true }).click()
   await expect(sheet(page, '지출 추가')).toBeHidden()
   await menu(page, '현황')
+  await page.getByRole('tab', { name: /이번 달/ }).click() // the 여유 split sits on the 이번 달 tab (the page kept 예정 open; spec 019 S-13)
   await page.getByRole('link', { name: `${rem.name}에서 관리 →` }).click()
   // /pay?tab=sim comes to 돈의 흐름 (spec 019 S-12): the month is on the map, no tab is chosen for it
   await expect(page).toHaveURL(/\/flow$/)
@@ -404,7 +406,7 @@ test('(V-16, S-17) CSV: the overview month, the 지출 일반 tab and the subscr
     await page.goto('/')
     await expect(page.locator('header.ph h1')).toBeVisible()
     let wait = page.waitForEvent('download')
-    await page.getByRole('button', { name: '내보내기', exact: true }).click()
+    await page.getByRole('button', { name: /요약을 CSV로 내려받기$/ }).click() // spec 019 S-13: a download icon and "CSV", named by its tooltip
     let d = await wait
     expect(d.suggestedFilename()).toBe(`allot-summary-${ym}.csv`)
     let lines = await csvOf(d)

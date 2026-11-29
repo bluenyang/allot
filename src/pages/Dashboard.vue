@@ -1,179 +1,153 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onActivated, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, ref, watch } from 'vue'
 import SubTabs from '../components/SubTabs.vue'
 import EditSheet from '../components/EditSheet.vue'
-import PageHeader from '../components/PageHeader.vue'
+import Sheet from '../components/Sheet.vue'
 import Icon from '../components/Icon.vue'
+import IconButton from '../components/ui/IconButton.vue'
+import MonthField from '../components/ui/MonthField.vue'
+import KpiRow from '../components/ui/KpiRow.vue'
+import KpiTile from '../components/ui/KpiTile.vue'
+import RatioBar, { type RatioPart } from '../components/ui/RatioBar.vue'
+import Marker from '../components/ui/Marker.vue'
+import EmptyState from '../components/ui/EmptyState.vue'
+import InfoBox from '../components/ui/InfoBox.vue'
+import InfoSection from '../components/ui/InfoSection.vue'
+import { ink, mark, soft, type Tone } from '../components/ui/tone'
+import HomeDetail, { type HomeSel } from '../components/home/HomeDetail.vue'
+import { mdShort, signed, useHome } from '../components/home/useHome'
 import { pricedSettings, saveItem, store, subName } from '../lib/store'
 import { useEditor } from '../lib/useEditor'
 import { notReady, view } from '../lib/view'
-import { monthDatesOf, periodLabel, periodOfYm, ymOfDay } from '../lib/month'
-import { allocColor } from '../lib/colors'
+import { periodLabel, periodOfYm, ymOfDay } from '../lib/month'
+import { homeBar } from '../lib/home'
 import { kindDetail, phaseTag, roundSuffix } from '../lib/labels'
-import { fmtDate, fmtMoney, fmtMoneyClass } from '../lib/display'
-import { manText, monthLong, monthShort, weekdayShort } from '../lib/format'
+import { fmtDate, fmtMoney } from '../lib/display'
+import { monthLong, monthShort, weekdayShort } from '../lib/format'
 import { t, lang, type MessageKey } from '../i18n'
 import { offDays } from '../lib/holidays-lazy'
 import { whenShort } from '../lib/event-when'
+import { vTip } from '../lib/tooltip'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import {
-  addYm, leftoverAfterTransfer, monthMoney, needsHolidays, parseDate, paysAfter31, splitRemainder, today, unallocated, upcomingPayments, upcomingSpendRounds, ymd, ymRange,
+  addYm, leftoverAfterTransfer, monthMoney, needsHolidays, parseDate, paysAfter31, upcomingPayments, upcomingSpendRounds, ymd, ymRange,
 } from '../lib/calc'
 import {
   canUndo, changed, decide, fieldName, listFor, loadProposals, money, proposals, proposalTitle, rowFields, rowLabel, rowTitle, shown, summary, tableName, undo, when, worded,
   type Proposal,
 } from '../lib/proposals'
 import { localToday } from '../lib/now'
-import type { AllocationKind } from '../data/types'
 
 const AddRecord = defineAsyncComponent(() => import('../components/AddRecordModal.vue'))
 
-// 현황 (spec 007 S-4, redrawn by spec 010 S-6): the canvas dashboard on the data we have. Not in the
-// app yet (S-3): the last sync — it is "—". '결제 추가' opens the spending add editor (/spend/general?add) and
-// the remainder's '관리' goes to the pay page's simulation (spec 013 S-16); '내보내기' saves the shown month's
-// summary as a CSV made here from the state (S-17).
-// "고정 지출 추이" looks ahead six months (the past is not stored; the user approved the change on 2026-11-15).
-// Spec 014 S-1, S-7, S-11 (the canvas board NextHome): the page opens with the month's 여유 — 들어올 돈 − 나갈 돈 —,
-// the two cards behind it and where the 여유 goes; the four tabs that were the page follow under '자세히', unchanged.
-// The four KPI cards are gone: their numbers are in the tabs (31일 내 결제: the payment list; 확인 필요: the tab counts),
-// the subscription total is the subscription line of 나갈 돈, and the remainder is the 여유 itself.
+// 현황 (spec 019 S-13, S-14; the canvas board NextHome): the head (month, phase, CSV, 기록 추가), four numbers —
+// 들어옴 − 보냄 − 빠짐 = 여유 — with the bar of where the money goes, the underline tabs 이번 달 / AI 제안 / 예정 /
+// 확인할 것, and the info box on the right (할 일, 곧 나가는 돈, 다가오는 일정; a chosen number shows what makes it).
+// Every item of the page before 0.1.10 keeps a place here (the parity list of S-13): the income lines are in the
+// 들어옴 box, the 나갈 돈 lines are the 이번 달 rows and the 보냄 box, 여유 어디에 둘까 is the 여유 box, the payments,
+// the leftover after the transfer and the plan changes are on 예정. The money is `monthMoney` (src/lib/home.ts).
 const now = localToday()
-// The month comes from the header's month switch (spec 007 S-15); payments stay "from today".
-const ym = computed(() => view.ym)
+const ym = computed({ get: () => view.ym, set: (v: string) => { if (v) view.ym = v } })
 const year = computed(() => Number(view.ym.slice(0, 4)))
 const month = computed(() => Number(view.ym.slice(5, 7)))
+const h = useHome(ym)
+const fig = h.fig
+const dist = h.dist
+const dates = h.dates
+const monthName = computed(() => (lang.value === 'en' ? monthLong(month.value) : month.value))
+const monthTitle = computed(() => t('dashboard.monthText', { year: year.value, month: monthName.value }))
+// the dates the month stands for, shown next to its name when the basis is not the calendar (spec 018 S-3)
+const period = computed(() => periodLabel(ym.value))
+const isNow = computed(() => ym.value === ymOfDay(ymd(now)))
 
-// The month's real money: one-off spendings are in the transfer and the remainder (spec 011 S-5).
-const monthNow = computed(() => monthMoney(store, ym.value))
-const dist = computed(() => monthNow.value.dist)
-const xfer = computed(() => monthNow.value.transfer)
+// ---------- the four numbers and the bar (S-13, S-14) ----------
+const sel = ref<HomeSel | ''>('')
+const pick = (k: HomeSel) => { sel.value = sel.value === k ? '' : k }
+interface Kpi { k: HomeSel; icon: string; tone: Tone; label: string; amount: string; sub?: string; parts?: string[]; bad?: boolean; subWarn?: boolean }
+const kpis = computed<Kpi[]>(() => {
+  const f = fig.value
+  const waiting = h.salary.value.received === null
+  const diff = h.income.value.diff
+  const inSub = waiting ? t('dashboard.home.kpi.inWait') : diff === 0 ? t('dashboard.home.kpi.asExpected') : t('dashboard.home.vsExpected', { amount: signed(diff) })
+  return [
+    { k: 'inc', icon: 'in', tone: 'in', label: t('dashboard.home.kpi.in'), amount: fmtMoney(f.in), sub: inSub, subWarn: waiting },
+    { k: 'send', icon: 'out', tone: 'out', label: `− ${t('dashboard.home.kpi.send')}`, amount: fmtMoney(f.send), sub: t('dashboard.home.kpi.sendSub', { day: Number(dates.value.transfer.date.slice(8)), n: h.sends.value.length }) },
+    { k: 'out', icon: 'receipt', tone: 'spend', label: `− ${t('dashboard.home.kpi.out')}`, amount: fmtMoney(f.out), sub: t('dashboard.home.kpi.outSub', { n: h.spend.value.items.filter((o) => o.from === 'remainder').length }) },
+    { k: 'rest', icon: 'wallet', tone: f.short ? 'warn' : 'rest', label: `= ${t('dashboard.home.kpi.rest')}`, amount: fmtMoney(f.rest), bad: f.short,
+      parts: [t('dashboard.home.kpi.left', { amount: fmtMoney(f.left) }), t('dashboard.home.kpi.spent', { amount: f.out ? `−${fmtMoney(f.out)}` : fmtMoney(0) })] },
+  ]
+})
+const kpiAria = (k: Kpi) => t('dashboard.home.kpi.aria', { label: k.label.replace(/^[−=] /, ''), amount: k.amount, sub: (k.parts ?? [k.sub ?? '']).join(', ') })
+const TONE_NAME: Partial<Record<Tone, MessageKey>> = {
+  living: 'dashboard.home.tone.living', spend: 'dashboard.home.tone.spend', saving: 'dashboard.home.tone.saving', invest: 'dashboard.home.tone.invest', rest: 'dashboard.home.tone.rest',
+}
+const barParts = computed<RatioPart[]>(() => {
+  const parts = homeBar(h.money.value)
+  const total = parts.reduce((a, p) => a + p.value, 0) || 1
+  return parts.map((p) => {
+    const name = t(TONE_NAME[p.tone]!)
+    const pct = `${Math.round((p.value / total) * 100)}%`
+    const extra = p.tone === 'spend' && fig.value.out > 0 ? `\n${t('dashboard.home.barSpendTip', { amount: fmtMoney(fig.value.out) })}` : ''
+    return { label: `${name} ${fmtMoney(p.value)}`, value: p.value, tone: p.tone, tip: `${name} ${fmtMoney(p.value)} · ${pct}${extra}` }
+  })
+})
+const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: barParts.value.map((p) => p.label).join(', ') || '—' }))
+
+// ---------- phone: the chosen number opens in a bottom sheet ----------
+const phoneMq = window.matchMedia('(max-width: 760px)')
+const phone = ref(phoneMq.matches)
+const onMq = () => { phone.value = phoneMq.matches }
+phoneMq.addEventListener('change', onMq)
+onBeforeUnmount(() => phoneMq.removeEventListener('change', onMq))
+const sheetOpen = computed({ get: () => phone.value && !!sel.value, set: (o: boolean) => { if (!o) sel.value = '' } })
+const boxKey = (k: HomeSel) => `dashboard.home.box.${k}Title` as MessageKey
+const sheetTitle = computed(() => (sel.value ? t(boxKey(sel.value)) : ''))
+
+// ---------- payments (예정 tab and 곧 나가는 돈) ----------
 // What is due in the next 31 days: subscription charges and the rounds of one-off spendings (spec 011 S-8), by date.
-interface Pay { key: string; date: Date; name: string; sub: string; krw: number; dday: number }
+interface Pay { key: string; date: Date; name: string; sub: string; krw: number; dday: number; icon: string }
 const pays = computed<Pay[]>(() => [
-  ...upcomingPayments(store.subscriptions, store.planChanges, pricedSettings(), now, 31).map((p) => ({ key: p.sub.id + p.date.getTime(), date: p.date, name: p.sub.name, sub: p.sub.plan || '—', krw: p.krw, dday: p.dday })),
-  ...upcomingSpendRounds(store.spendings, now, 31).map((d) => ({ key: `${d.spending.id}-${d.round.no}`, date: d.date, name: d.spending.name, sub: roundSuffix(d.spending, d.round) || t('dashboard.spendOne'), krw: d.krw, dday: d.dday })),
+  ...upcomingPayments(store.subscriptions, store.planChanges, pricedSettings(), now, 31).map((p) => ({ key: p.sub.id + p.date.getTime(), date: p.date, name: p.sub.name, sub: p.sub.plan || '—', krw: p.krw, dday: p.dday, icon: 'repeat' })),
+  ...upcomingSpendRounds(store.spendings, now, 31).map((d) => ({ key: `${d.spending.id}-${d.round.no}`, date: d.date, name: d.spending.name, sub: roundSuffix(d.spending, d.round) || t('dashboard.spendOne'), krw: d.krw, dday: d.dday, icon: 'receipt' })),
 ].sort((a, b) => a.date.getTime() - b.date.getTime()))
 const paysSum = computed(() => pays.value.reduce((a, p) => a + p.krw, 0))
+const soon = computed(() => pays.value.filter((p) => p.dday <= 7))
 const later = computed(() => paysAfter31(store.subscriptions, store.planChanges, pricedSettings(), now))
 // The closest payment when nothing falls in the next 31 days.
 const nearest = computed(() => (pays.value.length ? null : upcomingPayments(store.subscriptions, store.planChanges, pricedSettings(), now, 800)[0] ?? null))
-const split = computed(() => (dist.value.remainderTarget ? splitRemainder(dist.value.remainder, store.remainderSplit) : []))
-const subsMonthly = computed(() => xfer.value.monthlySum + xfer.value.yearlyMonthly)
-// Active in the shown month, with scheduled plan changes applied (the same set as the monthly total).
-const activeSubs = computed(() => xfer.value.items.length)
-// shares of what comes in this month (spec 014 S-5): the rows are worked out from it, so the column adds up to 100%
-const pct = (n: number) => (monthNow.value.income.total > 0 ? `${((n / monthNow.value.income.total) * 100).toFixed(1)}%` : '—')
-// What the pay leaves when no target takes the remainder (negative = short).
-const spare = computed(() => unallocated(dist.value))
-const barRows = computed(() => dist.value.rows.filter((x) => x.amount > 0))
-
-// ---------- 3초: 들어올 돈 − 나갈 돈 = 여유 (spec 014 S-1, S-5) ----------
-const income = computed(() => monthNow.value.income)
-const spend = computed(() => monthNow.value.spend)
-/** 여유: what the remainder target gets, or what stays in the pay account without one (negative = short). */
-const yeo = computed(() => dist.value.remainder)
-const salary = computed(() => income.value.rows.find((r) => r.key === 'salary')!)
-/** The basis badge: every line received, the salary not yet, or some other line not yet. */
-const basis = computed(() =>
-  income.value.allReceived ? { cls: 'ok', text: t('dashboard.home.basisReceived') }
-  : salary.value.received === null ? { cls: 'acc', text: t('dashboard.home.basisBeforePay') }
-  : { cls: 'acc', text: t('dashboard.home.basisPartly') })
-// Where each target is managed (S-1: every 나갈 돈 line goes to its menu).
-const OUT_PATH: Record<AllocationKind, string> = {
-  living: '/living', subscriptions: '/spend/subs', fixed: '/pay', saving: '/saving', invest: '/invest', remainder: '/pay?tab=sim',
-}
-interface Out { key: string; name: string; sub: string; amount: number; color: string; to: string }
-/** 나갈 돈: every target but the remainder, then the month's spendings taken off the remainder. */
-const outs = computed<Out[]>(() => [
-  ...dist.value.rows.filter((r) => r.kind !== 'remainder').map((r) => ({
-    key: r.key, name: r.name, amount: r.amount, color: allocColor(r.key), to: OUT_PATH[r.kind],
-    sub: r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind),
-  })),
-  ...(spend.value.remainder > 0 ? [{
-    key: 'spend', name: t('dashboard.home.spendLine'), amount: spend.value.remainder, color: 'var(--c7)', to: '/spend/general',
-    sub: t('dashboard.home.spendSub', { n: spend.value.items.filter((x) => x.spending.payBy !== 'subs').length }),
-  }] : []),
-])
-const outSum = computed(() => outs.value.reduce((a, o) => a + o.amount, 0))
-/** A share of what comes in, for the legend. */
-const ofIn = (n: number) => (income.value.total > 0 ? `${((n / income.value.total) * 100).toFixed(1)}%` : '—')
-// The bar: the larger of in and out is the whole width, so a short month shows the out lines only.
-const barBase = computed(() => Math.max(income.value.total, outSum.value, 1))
-const barW = (n: number) => `${(Math.max(n, 0) / barBase.value) * 100}%`
-const inNote = computed(() => {
-  if (salary.value.received === null) return t('dashboard.home.inNoteWait', { date: mdShort(dates.value.pay.date) })
-  const got = t('dashboard.home.inNoteGot', { n: income.value.rows.filter((r) => r.received !== null).length })
-  return income.value.extras.length ? `${got} · ${t('dashboard.home.inNoteExtras', { n: income.value.extras.length })}` : got
-})
-/** The 들어올 돈 card: every income line of the month with its cycle, day and state. */
-const inRows = computed(() => income.value.rows.map((r) => {
-  const item = r.key === 'salary' ? null : store.incomes.find((i) => i.id === r.key)
-  const dated = store.incomeReceipts.filter((x) => x.ym === ym.value && x.itemId === (item ? item.id : null) && x.date).map((x) => x.date!).sort().at(-1)
-  return {
-    key: r.key, expected: r.expected, received: r.received, diff: r.diff,
-    name: r.name ?? t('dashboard.home.salary'),
-    when: item?.cycle === 'yearly' && item.month ? t('dashboard.home.yearlyOn', { month: monthShort(item.month), day: r.day }) : t('dashboard.home.monthlyOn', { day: r.day }),
-    state: r.received === null ? { cls: 'acc', text: t('dashboard.home.waiting') }
-      : { cls: 'ok', text: dated ? t('dashboard.home.gotOn', { date: mdShort(dated) }) : t('dashboard.home.got') },
-  }
-}))
-/** The next yearly income of another month (the note under the 들어올 돈 card). */
-const laterIn = computed(() => {
-  const x = income.value.later[0]
-  return x ? t('dashboard.home.laterNote', { month: monthShort(Number(x.ym.slice(5))), name: x.name, amount: fmtMoney(x.amount) }) : ''
-})
-const SPLIT_COLORS = ['var(--info)', 'var(--c5)', 'var(--c6)', 'var(--c4)', 'var(--c3)']
-/** 여유 어디에 둘까 (S-7): the remainder split, or the remainder target alone, or the pay account. */
-const places = computed(() => {
-  const d = dist.value
-  if (!d.remainderTarget) return [{ key: 'pay', name: t('dashboard.home.payAccount'), sub: t('dashboard.home.noTarget'), amount: Math.max(spare.value, 0), color: '' }]
-  if (!split.value.length) return [{ key: d.remainderTarget.id, name: d.remainderTarget.name, sub: t('dashboard.home.allOfIt'), amount: Math.max(yeo.value, 0), color: '' }]
-  return split.value.map((x, i, all) => ({
-    key: x.id, name: x.name, amount: x.amount, color: i === all.length - 1 ? '' : SPLIT_COLORS[i % SPLIT_COLORS.length]!,
-    sub: i === all.length - 1 ? t('dashboard.home.restOfIt') : t('dashboard.home.ratioOf', { pct: Math.round(x.ratio * 10_000) / 100 }),
-  }))
-})
-const why = computed(() => {
-  if (yeo.value < 0) return t('dashboard.home.whyShort', { amount: fmtMoney(-yeo.value) })
-  if (salary.value.received === null) return t('dashboard.home.whyWait')
-  const d = income.value.diff
-  return d > 0 ? t('dashboard.home.whyMore', { amount: fmtMoney(d) }) : d < 0 ? t('dashboard.home.whyLess', { amount: fmtMoney(-d) }) : ''
-})
 
 // Holidays for the day shift: the month before and after are needed too (a shift moves at most 31 days).
 const off = computed<ReadonlySet<string>>(() => {
   if (!needsHolidays(store.settings, store.schedules)) return new Set()
   return offDays(store.holidaySets, `${addYm(ym.value, -2)}-01`, `${addYm(ym.value, 3)}-01`) ?? new Set()
 })
-// the pay, transfer and billing date of the month shown: the ones inside its period (spec 018 S-3)
-const dates = computed(() => monthDatesOf(ym.value))
-const mdd = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}(${weekdayShort(d)})`
-const md = (s: string) => mdd(parseDate(s))
-const mdShort = (s: string) => { const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}` }
 const moved = (s: 'before' | 'after' | null) => (s === 'before' ? t('dashboard.movedBefore') : s === 'after' ? t('dashboard.movedAfter') : '')
 /** The note after a monthly date: moved, or no business day within the limit (review 2, F3). */
 const note = (x: { shifted: 'before' | 'after' | null; unresolved?: true }) =>
   x.unresolved ? ` (${t('calendar.noBizDay')})` : x.shifted === 'before' ? ` (${t('calendar.before')})` : x.shifted === 'after' ? ` (${t('calendar.after')})` : ''
-
+const md = (s: string) => { const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}(${weekdayShort(d)})` }
 // "이체 후 남는 금액" (D-9): this transfer minus the payments until the next transfer.
 const left = computed(() => leftoverAfterTransfer(store, ym.value, off.value, store.spendings))
-const leftPct = computed(() => (left.value.transfer > 0 ? Math.min(100, (left.value.paid / left.value.transfer) * 100) : left.value.paid > 0 ? 100 : 0))
 
+// ---------- 이번 달: the transfer rows, the split, the trend ----------
+const pct = (n: number) => (fig.value.in > 0 ? `${Math.round((n / fig.value.in) * 100)}%` : '—')
+const share = (n: number) => (fig.value.in > 0 ? `${Math.min(100, Math.max(0, (n / fig.value.in) * 100))}%` : '0%')
+const restNote = computed(() => {
+  const d = dist.value
+  const amt = fmtMoney(fig.value.rest)
+  if (fig.value.short) return t('dashboard.home.restNoteShort', { amount: amt })
+  return d.remainderTarget ? t('dashboard.home.restNoteTo', { amount: amt, name: d.remainderTarget.name }) : t('dashboard.home.restNotePay', { amount: amt })
+})
+const SPLIT_TONES: Tone[] = ['rest', 'saving', 'invest', 'living', 'bal']
 // Six months ahead: subscription monthly total with scheduled plan changes.
 const trend = computed(() => ymRange(ym.value, 6).map((m) => {
-  const t = monthMoney(store, m).transfer
-  return { ym: m, v: t.monthlySum + t.yearlyMonthly }
+  const x = monthMoney(store, m).transfer
+  return { ym: m, v: x.monthlySum + x.yearlyMonthly }
 }))
 const trendMax = computed(() => Math.max(1, ...trend.value.map((x) => x.v)))
-// The y axis as in the design: three equal steps to a round top (만원).
-const trendTop = computed(() => { const step = Math.max(1, Math.ceil(trendMax.value / 30_000)) * 10_000; return step * 3 })
-const ticks = computed(() => [3, 2, 1, 0].map((i) => (i ? manText(trendTop.value / 3 * i) : '0')))
-const monthName = computed(() => (lang.value === 'en' ? monthLong(month.value) : month.value))
-const monthTitle = computed(() => t('dashboard.monthText', { year: year.value, month: monthName.value }))
-// the dates the month stands for, shown next to its name when the basis is not the calendar (spec 018 S-3)
-const period = computed(() => periodLabel(ym.value))
 const trendLast = computed(() => trend.value.at(-1)!.ym)
 
+// ---------- 예정 and 확인할 것 ----------
 const tab = ref('month')
 const horizon = computed(() => addYm(ym.value, 9))
 const nextChanges = computed(() =>
@@ -185,10 +159,10 @@ const undated = computed(() => store.planChanges.filter((c) => !c.effective))
 const nextEvents = computed(() => store.events.filter((e) => e.state !== 'done' && e.when.slice(0, 7) <= horizon.value))
 const openChecks = computed(() => store.checks.filter((c) => !c.done).length)
 const tabs = computed(() => [
-  { id: 'month', label: t('dashboard.tabMonth'), icon: 'chart' },
-  { id: 'pending', label: t('dashboard.tabAi'), icon: 'sparkle', count: store.pendingProposals, signal: true },
-  { id: 'next', label: t('dashboard.tabNext'), icon: 'events', count: nextChanges.value.length + nextEvents.value.length },
-  { id: 'checks', label: t('dashboard.checks'), icon: 'check', count: openChecks.value },
+  { id: 'month', label: t('dashboard.tabMonth') },
+  { id: 'pending', label: t('dashboard.tabAi'), count: store.pendingProposals, signal: true },
+  { id: 'next', label: t('dashboard.tabNext'), count: pays.value.length + nextChanges.value.length + nextEvents.value.length },
+  { id: 'checks', label: t('dashboard.checks'), count: openChecks.value },
 ])
 
 function changeDelta(id: string, eff: string) {
@@ -198,7 +172,6 @@ function changeDelta(id: string, eff: string) {
   const after = monthMoney(store, m).transfer
   return (after.monthlySum + after.yearlyMonthly) - (before.monthlySum + before.yearlyMonthly)
 }
-const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + fmtMoney(Math.abs(n))
 // The first dated plan change inside the six months shown: the note under the trend bars.
 const trendChange = computed(() => {
   const c = nextChanges.value.find((x) => ymOfDay(x.effective!) <= trendLast.value)
@@ -207,7 +180,7 @@ const trendChange = computed(() => {
 })
 const chkEd = useEditor('checks', () => ({ id: '', text: '', done: false }), (c) => (!c.text.trim() ? t('dashboard.needDetails') : null))
 
-// 기록 추가 (the header button and the 확인할 것 "+ 추가"): the modal opens on a record type.
+// 기록 추가 (the header button and the 확인할 것 "+ 확인할 것"): the modal opens on a record type.
 const adding = ref<'todo' | 'event' | 'sub' | null>(null)
 
 // AI 제안 tab: the waiting proposals, loaded when the tab opens.
@@ -233,6 +206,20 @@ function diffRows(p: Proposal) {
 }
 const cardMeta = (p: Proposal) => t('pending.meta', { key: p.keyName, at: when(p.createdAt), summary: summary(p) })
 const wcls = (d: Date) => (d.getDay() === 6 ? 'sat' : d.getDay() === 0 ? 'sun' : '')
+
+// ---------- 할 일 (the info box, S-14 '여유 부족') ----------
+interface Todo { key: string; title: string; sub: string; btn: string; to?: string; go?: () => void }
+const todos = computed<Todo[]>(() => {
+  const out: Todo[] = []
+  if (h.salary.value.received === null && ym.value <= ymOfDay(ymd(now))) {
+    out.push({ key: 'salary', title: t('dashboard.home.todo.salary'), sub: t('dashboard.home.todo.salarySub', { date: mdShort(dates.value.pay.date) }), btn: t('dashboard.home.todo.write'), to: '/income' })
+  }
+  if (store.pendingProposals > 0) out.push({ key: 'ai', title: t('dashboard.home.todo.ai', { n: store.pendingProposals }), sub: t('dashboard.home.todo.aiSub'), btn: t('dashboard.home.todo.see'), go: () => { tab.value = 'pending' } })
+  if (openChecks.value > 0) out.push({ key: 'checks', title: t('dashboard.home.todo.checks', { n: openChecks.value }), sub: store.checks.find((c) => !c.done)!.text, btn: t('dashboard.home.todo.see'), go: () => { tab.value = 'checks' } })
+  if (fig.value.short) out.push({ key: 'short', title: t('dashboard.home.todo.short'), sub: t('dashboard.home.todo.shortSub', { amount: fmtMoney(-fig.value.rest) }), btn: t('dashboard.home.todo.see'), go: () => { sel.value = 'rest' } })
+  return out
+})
+
 // ---------- 내보내기 (spec 013 S-17): the shown month's summary as CSV ----------
 // Distribution rows (target, kind, amount), the subscription transfer, the remainder (and its split), then the
 // month's subscription payments (the ones dated in it) and the spending rounds it counts (date, name, amount) in date order.
@@ -244,260 +231,121 @@ function exportCsv() {
   const rows: CsvCell[][] = [[H('section'), H('name'), H('kind'), H('date'), H('amount')]]
   for (const r of d.rows) rows.push([H('secDist'), r.name, r.detail || kindDetail(r.kind), xferDay, wonCell(r.amount)])
   const subsTarget = store.targets.find((x) => x.kind === 'subscriptions')?.name ?? t('subscriptions.transferName')
-  rows.push([H('secTransfer'), subsTarget, t('calendar.kind.transfer'), xferDay, wonCell(xfer.value.transfer)])
+  rows.push([H('secTransfer'), subsTarget, t('calendar.kind.transfer'), xferDay, wonCell(h.xfer.value.transfer)])
   if (d.remainderTarget) {
     rows.push([H('secRemainder'), d.remainderTarget.name, kindDetail('remainder'), xferDay, wonCell(d.remainder)])
-    for (const x of split.value) rows.push([H('secSplit'), x.name, '', xferDay, wonCell(x.amount)])
-  } else rows.push([H('secRemainder'), spare.value < 0 ? t('dashboard.short') : t('dashboard.spare'), '', xferDay, wonCell(spare.value)])
+    for (const x of h.split.value) rows.push([H('secSplit'), x.name, '', xferDay, wonCell(x.amount)])
+  } else rows.push([H('secRemainder'), h.spare.value < 0 ? t('dashboard.short') : t('dashboard.spare'), '', xferDay, wonCell(h.spare.value)])
   // the charges and rounds dated in the month's period (the calendar month with the calendar basis)
-  const period = periodOfYm(m)
-  const first = parseDate(period.start)
-  const days = Math.round((parseDate(period.end).getTime() - first.getTime()) / 86_400_000)
+  const p = periodOfYm(m)
+  const first = parseDate(p.start)
+  const days = Math.round((parseDate(p.end).getTime() - first.getTime()) / 86_400_000)
   const due: { date: string; row: CsvCell[] }[] = []
-  for (const p of upcomingPayments(store.subscriptions, store.planChanges, pricedSettings(), first, days)) {
-    if (ymOfDay(ymd(p.date)) === m) due.push({ date: ymd(p.date), row: [H('secPay'), p.sub.name, H('kindSub'), ymd(p.date), wonCell(p.krw)] })
+  for (const x of upcomingPayments(store.subscriptions, store.planChanges, pricedSettings(), first, days)) {
+    if (ymOfDay(ymd(x.date)) === m) due.push({ date: ymd(x.date), row: [H('secPay'), x.sub.name, H('kindSub'), ymd(x.date), wonCell(x.krw)] })
   }
   // every round the month counts (paid or to pay; not merged, not a cancelled spending's open round): the rounds its
   // left over and transfer take (calc monthOutgo). A card bill counts with the pay before it (spec 018 S-5), so its date
   // may lie after the month's period.
-  for (const { spending: s, round: r } of monthNow.value.spend.items) {
+  for (const { spending: s, round: r } of h.spend.value.items) {
     due.push({ date: r.date, row: [H('secRound'), s.name, roundSuffix(s, r) || t('dashboard.spendOne'), r.date, r.amount] })
   }
   for (const x of due.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))) rows.push(x.row)
   downloadCsv(`allot-summary-${m}.csv`, rows)
 }
 
-const pillCls = (state: string) => (state === 'doing' ? 'ok' : 'mute')
+const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 </script>
 
 <template>
-  <section class="page-gap">
-    <!-- On a phone the header bar is hidden: the month switch and the phase sit here (review 11). -->
-    <div class="mnav" role="group" :aria-label="t('dashboard.monthNav')">
-      <button class="btn icon ghost" type="button" :aria-label="t('shell.prevMonth')" @click="view.ym = addYm(view.ym, -1)"><Icon name="prev" /></button>
-      <div class="mn-c"><b class="num">{{ monthTitle }}</b><small class="hint"><span v-if="period" class="num" data-testid="month-period-phone">{{ period }} · </span>{{ dist.phase ? phaseTag(store.phases, dist.phase) : t('shell.outOfPhase') }}</small></div>
-      <button class="btn icon ghost" type="button" :aria-label="t('shell.nextMonth')" @click="view.ym = addYm(view.ym, 1)"><Icon name="next" /></button>
-    </div>
-    <PageHeader :title="monthTitle" class="dash-ph">
-      <template #desc>
-        <span v-if="period" class="num ph-hide" data-testid="home-period">{{ period }} · </span>
-        {{ t('calendar.kind.pay') }} <span :title="moved(dates.pay.shifted)">{{ md(dates.pay.date) }}<small v-if="note(dates.pay)">{{ note(dates.pay) }}</small></span>
-        · {{ t('calendar.kind.transfer') }} <span :title="moved(dates.transfer.shifted)">{{ md(dates.transfer.date) }}<small v-if="note(dates.transfer)">{{ note(dates.transfer) }}</small></span>
-      </template>
-      <button class="btn ph-hide" type="button" :title="t('dashboard.exportLabel', { month: monthTitle })" @click="exportCsv"><Icon name="download" />{{ t('shell.export') }}</button>
-      <button class="btn pri" type="button" @click="adding = 'todo'"><Icon name="plus" />{{ t('shell.addRecord') }}</button>
-    </PageHeader>
-
-    <!-- 3초 (spec 014 S-1): 들어올 돈 − 나갈 돈 = 여유 -->
-    <section class="card hero" :aria-label="t('dashboard.home.heroLabel')">
-      <div class="h-top">
-        <span class="h-t"><b>{{ t('dashboard.home.heroTitle', { month: monthShort(month) }) }}</b><span class="pill" :class="basis.cls">{{ basis.text }}</span></span>
-        <span class="hint more">{{ t('dashboard.home.heroHint') }}</span>
-      </div>
-      <div class="h-big">
-        <span class="num yv" :class="{ short: yeo < 0 }" data-testid="yeo">{{ fmtMoney(yeo) }}</span>
-        <b v-if="yeo < 0" class="h-short">{{ t('dashboard.home.short', { amount: fmtMoney(-yeo) }) }}</b>
-        <span v-if="income.diff !== 0" class="num h-diff" :class="income.diff > 0 ? 'plus' : 'minus'">{{ t('dashboard.home.vsExpected', { amount: signed(income.diff) }) }}</span>
-      </div>
-      <div class="eq">
-        <RouterLink class="eqc" to="/income" :aria-label="t('dashboard.home.inLabel', { amount: fmtMoney(income.total) })">
-          <span class="lab">{{ t('dashboard.home.in') }}</span>
-          <span class="num big">{{ fmtMoney(income.total) }}</span>
-          <span class="hint num">{{ t('dashboard.home.expected', { amount: fmtMoney(income.expected) }) }}<template v-if="income.diff !== 0"> · <b :class="income.diff > 0 ? 'plus' : 'minus'">{{ signed(income.diff) }}</b></template></span>
-          <span class="hint more">{{ inNote }}</span>
-        </RouterLink>
-        <span class="op" aria-hidden="true">−</span>
-        <div class="eqc">
-          <span class="lab">{{ t('dashboard.home.out') }}</span>
-          <span class="num big">{{ fmtMoney(outSum) }}</span>
-          <span class="hint more">{{ outs.map((o) => o.name).join(' · ') || '—' }}</span>
-          <span class="hint more">{{ t('dashboard.home.autoOn', { day: Number(dates.transfer.date.slice(8)) }) }}</span>
-        </div>
-        <span class="op" aria-hidden="true">=</span>
-        <div class="eqc yc" :class="{ short: yeo < 0 }">
-          <span class="lab">{{ t('dashboard.home.yeo') }}</span>
-          <span class="num big">{{ fmtMoney(yeo) }}</span>
-          <!-- where it goes, in the first screen too (spec 014 V-7, A-16): the split below in one line -->
-          <span v-if="yeo < 0" class="hint">{{ t('dashboard.home.short', { amount: fmtMoney(-yeo) }) }}</span>
-          <span v-else class="hint goes" data-testid="yeo-goes">{{ t('dashboard.home.goesTo', { list: places.map((x) => `${x.name} ${fmtMoney(x.amount)}`).join(' · ') }) }}</span>
-        </div>
-      </div>
-      <div>
-        <div class="sbar" role="img" :aria-label="t('dashboard.home.barLabel', { list: [...outs.map((o) => `${o.name} ${ofIn(o.amount)}`), ...(yeo > 0 ? [`${t('dashboard.home.yeo')} ${ofIn(yeo)}`] : [])].join(', ') })">
-          <span v-for="o in outs.filter((x) => x.amount > 0)" :key="o.key" :style="{ width: barW(o.amount), background: o.color }"></span>
-          <span v-if="yeo > 0" class="yeo" :style="{ width: barW(yeo) }"></span>
-        </div>
-        <div class="legend">
-          <span v-for="o in outs" :key="o.key"><i :style="{ background: o.color }"></i>{{ o.name }} <b class="num">{{ ofIn(o.amount) }}</b></span>
-          <span><i class="yeo"></i>{{ t('dashboard.home.yeo') }} <b class="num" :class="yeo < 0 ? 'minus' : 'plus'">{{ yeo < 0 ? t('dashboard.home.shortWord') : ofIn(yeo) }}</b></span>
-        </div>
-      </div>
-    </section>
-
-    <div class="io">
-      <!-- 들어올 돈 -->
-      <section class="card iocard" :aria-label="t('dashboard.home.in')">
-        <div class="card-hd"><h2>{{ t('dashboard.home.in') }}</h2><RouterLink to="/income" class="aux">{{ t('dashboard.home.manageIncome') }}</RouterLink></div>
-        <div class="lrow lhd"><span class="l-n">{{ t('dashboard.home.colItem') }}</span><span class="l-e">{{ t('dashboard.home.colExpected') }}</span><span class="l-g">{{ t('dashboard.home.colReceived') }}</span></div>
-        <div v-for="r in inRows" :key="r.key" class="lrow">
-          <span class="l-n"><b>{{ r.name }}</b><small class="hint">{{ r.when }} · <span class="pill" :class="r.state.cls">{{ r.state.text }}</span></small></span>
-          <span class="l-e num">{{ fmtMoney(r.expected) }}</span>
-          <span class="l-g"><b class="num">{{ r.received === null ? '—' : fmtMoney(r.received) }}</b><small v-if="r.received !== null && r.diff !== 0" class="num" :class="r.diff > 0 ? 'plus' : 'minus'">{{ signed(r.diff) }}</small></span>
-        </div>
-        <div v-for="x in income.extras" :key="x.id" class="lrow">
-          <span class="l-n"><b>{{ x.name }}</b><small class="hint">{{ mdShort(x.date) }} · <span class="pill mute">{{ t('dashboard.home.extra') }}</span></small></span>
-          <span class="l-e num">—</span>
-          <span class="l-g"><b class="num">{{ fmtMoney(x.amount) }}</b><small class="plus">{{ t('dashboard.home.extraIncome') }}</small></span>
-        </div>
-        <div class="lrow lsum"><b class="l-n">{{ t('dashboard.total') }}</b><span class="l-e num">{{ fmtMoney(income.expected) }}</span><b class="l-g num">{{ fmtMoney(income.total) }}</b></div>
-        <div class="iofoot">
-          <span class="hint">{{ laterIn }}</span>
-          <RouterLink v-if="salary.received === null" class="btn sm pri" to="/income">{{ t('dashboard.home.writeSalary') }}</RouterLink>
-          <RouterLink v-else class="btn sm" to="/income">{{ t('dashboard.home.writeExtra') }}</RouterLink>
-        </div>
+  <section class="home">
+    <div class="hmain">
+      <!-- the head, the four numbers and the bar (canvas NextHome) -->
+      <section class="card hcard" :aria-label="t('dashboard.home.heroLabel')">
+        <header class="ph hph">
+          <h1>{{ t('shell.pages.home') }}</h1>
+          <MonthField v-model="ym" class="hmonth" :aria-label="t('dashboard.monthNav')" />
+          <span v-tip="period || undefined" class="phase" :tabindex="period ? 0 : undefined">{{ dist.phase ? phaseTag(store.phases, dist.phase) : t('shell.outOfPhase') }}</span>
+          <span class="sp"></span>
+          <div class="ph-a">
+            <button v-tip="t('dashboard.exportLabel', { month: monthTitle })" class="btn" type="button" :aria-label="t('dashboard.exportLabel', { month: monthTitle })" @click="exportCsv"><Icon name="k-download" :size="16" />CSV</button>
+            <button class="btn pri" type="button" @click="adding = 'todo'"><Icon name="k-plus" :size="16" />{{ t('shell.addRecord') }}</button>
+          </div>
+        </header>
+        <p class="hsub">
+          <span class="basis" :style="{ background: soft(h.basis.value.tone), color: ink(h.basis.value.tone) }" data-testid="home-basis"><Icon :name="h.basis.value.icon" :size="13" />{{ h.basis.value.text }}</span>
+          <span class="hint num">
+            <span v-if="period" data-testid="home-period">{{ period }} · </span>
+            {{ t('calendar.kind.pay') }} <span v-tip="moved(dates.pay.shifted) || undefined">{{ md(dates.pay.date) }}<small v-if="note(dates.pay)">{{ note(dates.pay) }}</small></span>
+            · {{ t('calendar.kind.transfer') }} <span v-tip="moved(dates.transfer.shifted) || undefined">{{ md(dates.transfer.date) }}<small v-if="note(dates.transfer)">{{ note(dates.transfer) }}</small></span>
+            · {{ t('calendar.kind.billing') }} <span v-tip="moved(dates.billing.shifted) || undefined">{{ md(dates.billing.date) }}<small v-if="note(dates.billing)">{{ note(dates.billing) }}</small></span>
+            · <button class="linkish" type="button" @click="notReady('shell.lastSync')">{{ t('shell.lastSync') }} —</button>
+          </span>
+        </p>
+        <KpiRow :n="4" :label="t('dashboard.home.kpi.group')">
+          <KpiTile v-for="k in kpis" :key="k.k" :icon="k.icon" :tone="k.tone" :label="k.label" :amount="k.amount" :sub="k.sub" :parts="k.parts" :bad="k.bad"
+            class="kpb" :class="[`t-${k.tone}`, { on: sel === k.k, subwarn: k.subWarn }]" :data-kpi="k.k">
+            <button class="kpov" type="button" :aria-pressed="sel === k.k ? 'true' : 'false'" :aria-label="kpiAria(k)" @click="pick(k.k)"></button>
+          </KpiTile>
+        </KpiRow>
+        <RatioBar v-if="barParts.length" :parts="barParts" :label="barLabel" :height="28" />
+        <p v-else class="hint">{{ t('dashboard.home.noOut') }}</p>
       </section>
 
-      <!-- 나갈 돈 -->
-      <section class="card iocard" :aria-label="t('dashboard.home.out')">
-        <div class="card-hd"><h2>{{ t('dashboard.home.out') }}</h2><span class="aux">{{ t('dashboard.home.outAux', { day: Number(dates.transfer.date.slice(8)) }) }}</span></div>
-        <RouterLink v-for="o in outs" :key="o.key" class="lrow olink" :to="o.to">
-          <i class="sw" :style="{ background: o.color }"></i>
-          <span class="l-n"><b>{{ o.name }}</b><small class="hint">{{ o.sub }}</small></span>
-          <b class="num amt">{{ fmtMoney(o.amount) }}</b>
-          <Icon name="next" class="chev" />
-        </RouterLink>
-        <p v-if="!outs.length" class="empty">{{ t('dashboard.home.noOut') }}</p>
-        <div class="lrow lsum osum"><b>{{ t('dashboard.total') }}</b><b class="num amt">{{ fmtMoney(outSum) }}</b></div>
-      </section>
-    </div>
-
-    <!-- 여유 어디에 둘까 (S-7) -->
-    <section class="card" :aria-label="t('dashboard.home.placeLabel')">
-      <div class="card-hd wrap">
-        <h2>{{ t('dashboard.home.placeBefore') }} <span class="num" :class="yeo < 0 ? 'minus' : 'plus'">{{ fmtMoney(yeo) }}</span> {{ t('dashboard.home.placeAfter') }}</h2>
-        <RouterLink class="btn sm" to="/pay?tab=sim">{{ t('dashboard.home.editSplit') }}</RouterLink>
-      </div>
-      <div v-for="x in places" :key="x.key" class="lrow">
-        <i class="sw" :class="{ yeo: !x.color }" :style="x.color ? { background: x.color } : {}"></i>
-        <span class="l-n"><b>{{ x.name }}</b><small class="hint">{{ x.sub }}</small></span>
-        <b class="num amt">{{ fmtMoney(x.amount) }}</b>
-      </div>
-      <p v-if="why" class="why" :class="{ bad: yeo < 0 }">{{ why }}</p>
-    </section>
-
-    <div class="detail-hd">
-      <h2>{{ t('dashboard.home.details') }}</h2>
-      <span class="hint">{{ t('dashboard.home.detailsHint') }}</span>
-    </div>
-
-    <div>
       <SubTabs v-model="tab" :tabs="tabs" :aria-label="t('dashboard.viewLabel')" />
 
-      <!-- this month shows the split, the trend and the payments; the plan changes, the schedule and the to-check list are on their own tabs (spec 010 D-1) -->
-      <div class="tabbody">
-      <p v-if="tab === 'month'" class="mhead hint">
-        {{ t('calendar.kind.billing') }} <span :title="moved(dates.billing.shifted)">{{ md(dates.billing.date) }}<small v-if="note(dates.billing)">{{ note(dates.billing) }}</small></span>
-        · <button class="linkish" type="button" @click="notReady('shell.lastSync')">{{ t('shell.lastSync') }} —</button>
-      </p>
-      <div v-if="tab === 'month'" class="flexcols stretch">
-        <div class="col-main">
-          <section class="card">
-            <div class="card-hd"><h2>{{ t('dashboard.autoSplit', { day: dates.transfer.date.slice(8).replace(/^0/, '') }) }}</h2><span class="aux">{{ t('dashboard.takeHome', { pay: fmtMoney(monthNow.income.total) }) }}</span></div>
-            <div class="rbar">
-              <div class="ratio" role="img" :aria-label="t('dashboard.ratioLabel', { list: dist.rows.map((r) => `${r.name} ${pct(r.amount)}`).join(', ') })">
-                <i v-for="r in barRows" :key="r.key" :style="{ flexGrow: r.amount, background: allocColor(r.key) }"></i>
-              </div>
+      <!-- 이번 달: the transfer rows (every target but 여유), the 여유 split and the trend -->
+      <section v-if="tab === 'month'" class="card tcard" :aria-label="t('dashboard.tabMonth')">
+        <div class="ch">
+          <h2>{{ t('dashboard.autoSplit', { date: monthShort(Number(dates.transfer.date.slice(5, 7))) + ' ' + Number(dates.transfer.date.slice(8)) }) }}</h2>
+          <span class="aux num">{{ t('dashboard.takeHome', { pay: fmtMoney(fig.in) }) }}</span>
+          <span class="sp"></span>
+          <RouterLink class="slink" to="/flow">{{ t('dashboard.home.flowLink') }}</RouterLink>
+        </div>
+        <RouterLink v-for="o in h.sends.value" :key="o.key" class="srow" :to="o.to" :data-kind="o.kind">
+          <span class="tile" :style="{ background: soft(o.tone), color: ink(o.tone) }" aria-hidden="true"><Icon :name="o.icon" :size="20" /></span>
+          <span class="sn"><b class="nn">{{ o.name }}</b><small>{{ o.sub }}</small></span>
+          <span class="sbar" aria-hidden="true"><i><b :style="{ width: share(o.amount), background: mark(o.tone) }"></b></i><small class="num">{{ pct(o.amount) }} · {{ t(TONE_NAME[o.tone] ?? 'dashboard.home.tone.saving') }}</small></span>
+          <span class="sa"><b class="num">{{ fmtMoney(o.amount) }}</b><small>{{ t('dashboard.home.monthly') }}</small></span>
+        </RouterLink>
+        <EmptyState v-if="!h.sends.value.length" icon="out" :text="t('dashboard.home.noOut')" />
+        <div class="tsum">
+          <b>{{ t('dashboard.total') }}</b><b class="num big">{{ fmtMoney(fig.send) }}</b>
+          <span class="hint" :class="{ bad: fig.short }" data-testid="rest-note">{{ restNote }}</span>
+        </div>
+        <div class="tgrid">
+          <section class="tsec" :aria-label="dist.remainderTarget ? t('dashboard.splitName', { name: dist.remainderTarget.name }) : t('dashboard.home.payAccount')">
+            <div class="ch2">
+              <h3>{{ dist.remainderTarget ? t('dashboard.splitName', { name: dist.remainderTarget.name }) : (h.spare.value < 0 ? t('dashboard.short') : t('dashboard.spare')) }}</h3>
+              <RouterLink v-if="dist.remainderTarget" class="slink" to="/flow">{{ t('dashboard.manageIn', { name: dist.remainderTarget.name }) }}</RouterLink>
             </div>
-            <div class="tbl">
-              <table>
-                <thead><tr><th scope="col">{{ t('dashboard.colTarget') }}</th><th scope="col" class="c-how">{{ t('dashboard.colHow') }}</th><th scope="col" class="n">{{ t('dashboard.colShare') }}</th><th scope="col" class="n">{{ t('dashboard.colAmount') }}</th></tr></thead>
-                <tbody>
-                  <tr v-for="r in dist.rows" :key="r.key">
-                    <td><span class="tname"><i :style="{ background: allocColor(r.key) }"></i>{{ r.name }}</span></td>
-                    <td class="muted c-how">{{ r.detail || kindDetail(r.kind) }}</td>
-                    <td class="n muted num">{{ pct(r.amount) }}</td>
-                    <td class="n" :class="fmtMoneyClass(r.amount)">{{ fmtMoney(r.amount) }}</td>
-                  </tr>
-                  <tr class="sum"><td>{{ t('dashboard.total') }}</td><td class="c-how"></td><td></td><td class="n">{{ fmtMoney(dist.rows.reduce((a, r) => a + r.amount, 0)) }}</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div v-if="dist.remainderTarget" class="splitbar">
-              <span class="sl">{{ t('dashboard.splitName', { name: dist.remainderTarget.name }) }}</span>
-              <span v-for="x in split" :key="x.name" class="pill num whitepill">{{ x.name }} {{ fmtMoney(x.amount) }}</span>
-              <RouterLink class="manage" to="/pay?tab=sim">{{ t('dashboard.manageIn', { name: dist.remainderTarget.name }) }}</RouterLink>
-            </div>
-            <div v-else class="splitbar">
-              <span class="sl">{{ spare < 0 ? t('dashboard.short') : t('dashboard.spare') }}</span>
-              <b class="num" :class="{ 'neg-amt': spare < 0 }">{{ fmtMoney(Math.abs(spare)) }}</b>
-              <span>{{ t('dashboard.inPayAccount') }}</span>
-            </div>
+            <template v-if="dist.remainderTarget">
+              <div v-for="(x, i) in h.split.value" :key="x.id" class="prow"><i class="dot" :style="{ background: mark(SPLIT_TONES[i % SPLIT_TONES.length]!) }"></i><span class="grow">{{ x.name }}</span><b class="num">{{ fmtMoney(x.amount) }}</b></div>
+              <div v-if="!h.split.value.length" class="prow"><i class="dot" :style="{ background: mark('rest') }"></i><span class="grow">{{ dist.remainderTarget.name }}</span><b class="num">{{ fmtMoney(Math.max(fig.rest, 0)) }}</b></div>
+            </template>
+            <div v-else class="prow"><i class="dot" :style="{ background: mark(h.spare.value < 0 ? 'warn' : 'rest') }"></i><span class="grow">{{ t('dashboard.inPayAccount') }}</span><b class="num" :style="h.spare.value < 0 ? { color: ink('warn') } : undefined">{{ fmtMoney(Math.abs(h.spare.value)) }}</b></div>
           </section>
-
-          <section class="card trendcard ph-hide">
-            <div class="card-hd"><h2>{{ t('dashboard.trend') }}</h2><span class="aux">{{ t('dashboard.trendAux') }}</span></div>
-            <div class="trend">
-              <div class="axis" aria-hidden="true"><span v-for="t in ticks" :key="t">{{ t }}</span></div>
-              <div class="plot" role="img" :aria-label="t('dashboard.trendLabel', { list: trend.map((b) => `${monthShort(Number(b.ym.slice(5)))} ${fmtMoney(b.v)}`).join(', ') })">
-                <div class="bars">
-                  <div v-for="b in trend" :key="b.ym" class="bar">
-                    <span class="bv" :class="{ now: b.ym === ym }">{{ manText(b.v) }}</span>
-                    <i :style="{ height: `${Math.max(2, (b.v / trendTop) * 100)}%` }" :class="{ now: b.ym === ym }"></i>
-                  </div>
-                </div>
-                <div class="months"><span v-for="b in trend" :key="b.ym">{{ monthShort(Number(b.ym.slice(5))) }}</span></div>
+          <section class="tsec trendsec" :aria-label="t('dashboard.trend')">
+            <div class="ch2"><h3>{{ t('dashboard.trend') }}</h3><span class="hint">{{ t('dashboard.trendAux') }}</span></div>
+            <div class="trend" role="group" :aria-label="t('dashboard.trendLabel', { list: trend.map((b) => `${monthShort(Number(b.ym.slice(5)))} ${fmtMoney(b.v)}`).join(', ') })">
+              <div v-for="b in trend" :key="b.ym" v-tip="`${monthShort(Number(b.ym.slice(5)))} ${fmtMoney(b.v)}`" class="tb" :class="{ now: b.ym === ym }" tabindex="0" role="img" :aria-label="`${monthShort(Number(b.ym.slice(5)))} ${fmtMoney(b.v)}`">
+                <span class="bw"><i :style="{ height: `${Math.max(3, (b.v / trendMax) * 100)}%` }"></i></span>
+                <small>{{ monthShort(Number(b.ym.slice(5))) }}</small>
               </div>
             </div>
-            <p v-if="trendChange" class="tnote">{{ trendChange.plan ? t('dashboard.trendNote', { date: trendChange.when, name: trendChange.name, plan: trendChange.plan }) : t('dashboard.trendNotePrice', { date: trendChange.when, name: trendChange.name }) }} <span class="num" :class="trendChange.delta > 0 ? 'up' : 'down'">{{ signed(trendChange.delta) }}{{ t('dashboard.perMonth') }}</span></p>
+            <p v-if="trendChange" class="tnote"><Icon name="swap" :size="16" /><span class="grow">{{ trendChange.plan ? t('dashboard.trendNote', { date: trendChange.when, name: trendChange.name, plan: trendChange.plan }) : t('dashboard.trendNotePrice', { date: trendChange.when, name: trendChange.name }) }}</span><b class="num" :style="{ color: ink(trendChange.delta > 0 ? 'spend' : 'in') }">{{ signed(trendChange.delta) }}{{ t('dashboard.perMonth') }}</b></p>
           </section>
         </div>
+      </section>
 
-        <section class="card col-side paycard">
-          <div class="card-hd"><h2>{{ t('dashboard.upcomingPayments') }}</h2><RouterLink to="/spend/subs" class="aux">{{ t('dashboard.allSubs') }}</RouterLink></div>
-          <template v-if="pays.length">
-            <div class="psum"><span>{{ t('dashboard.fromToday') }}</span><b class="num">{{ t('dashboard.paySummary', { n: pays.length, amount: fmtMoney(paysSum) }) }}</b></div>
-            <ul class="items pays">
-              <li v-for="p in pays" :key="p.key">
-                <span class="dbox"><b class="d num" :class="wcls(p.date)">{{ p.date.getDate() }}</b><small>{{ monthShort(p.date.getMonth() + 1) }} <b :class="wcls(p.date)">{{ weekdayShort(p.date) }}</b></small></span>
-                <span class="pn"><b>{{ p.name }}</b><span>{{ p.sub }}</span></span>
-                <span class="pa"><b class="num">{{ fmtMoney(p.krw) }}</b><span class="num" :class="{ soon: p.dday <= 3 }">D-{{ p.dday }}</span></span>
-              </li>
-            </ul>
-            <template v-if="later.length">
-              <div class="lhead">{{ t('dashboard.after31') }}</div>
-              <ul class="later">
-                <li v-for="p in later" :key="p.sub.id + p.date.getTime()"><span class="num ld">{{ String(p.date.getMonth() + 1).padStart(2, '0') }}/{{ String(p.date.getDate()).padStart(2, '0') }}</span><span class="grow">{{ p.sub.name }} · {{ p.reason === 'yearly' ? t('dashboard.yearly') : p.sub.plan || '—' }}</span><span class="num">{{ fmtMoney(p.krw) }}</span></li>
-              </ul>
-            </template>
-          </template>
-          <div v-else class="nopay">
-            <span class="okbox"><Icon name="check" :stroke="1.9" /></span>
-            <b>{{ t('dashboard.noPay31') }}</b>
-            <span class="hint" v-if="nearest">{{ t('dashboard.nearest') }} <b class="num nb">{{ fmtDate(nearest.date) }} {{ nearest.sub.name }}</b></span>
-            <span class="hint" v-else>{{ t('settings.general.noPayments') }}</span>
-          </div>
-          <div class="grow fill"></div>
-          <div class="leftbox">
-            <div class="lb-h"><span class="lb-t">{{ t('dashboard.leftTitle') }}</span><span class="num lb-f">{{ t('dashboard.leftFormula', { transfer: fmtMoney(left.transfer), paid: fmtMoney(left.paid) }) }}</span></div>
-            <div class="lb-bar" :class="{ over: left.left < 0 }"><div :style="{ width: `${leftPct}%` }"></div></div>
-            <div class="lb-n"><span>{{ left.left < 0 ? t('dashboard.leftShort') : t('dashboard.leftRange', { from: mdShort(left.from), to: mdShort(left.to) }) }}</span><b class="num" :class="left.left < 0 ? 'neg' : 'pos'">{{ fmtMoney(left.left) }}</b></div>
-            <div class="lb-a">
-              <RouterLink class="btn sm" to="/spend/general?add">{{ t('dashboard.addPayment') }}</RouterLink>
-              <RouterLink class="btn sm ghost" to="/events">{{ t('dashboard.viewCalendar') }}</RouterLink>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div v-if="tab === 'pending'" class="aitab">
+      <!-- AI 제안 -->
+      <section v-if="tab === 'pending'" class="card tcard aitab" :aria-label="t('dashboard.tabAi')">
         <p class="intro">{{ t('dashboard.aiIntro') }}</p>
         <p v-if="proposals.error" class="save-err" role="alert">{{ proposals.error }} <button type="button" @click="proposals.error = ''">{{ t('common.close') }}</button></p>
-        <div v-if="proposals.loaded && !cards.length" class="card nocards">
-          <b>{{ t('pending.none') }}</b><span class="hint">{{ t('pending.noneHint') }}</span>
-        </div>
-        <section v-for="p in cards" :key="p.id" class="card prop" :class="{ wait: p.status === 'pending' }" :data-proposal="p.id" :aria-label="summary(p)">
+        <EmptyState v-if="proposals.loaded && !cards.length" icon="sparkle" :text="t('pending.none')"><span class="hint">{{ t('pending.noneHint') }}</span></EmptyState>
+        <section v-for="p in cards" :key="p.id" class="prop" :class="{ wait: p.status === 'pending' }" :data-proposal="p.id" :aria-label="summary(p)">
           <div class="ph2">
-            <span class="ico"><Icon name="sparkle" /></span>
+            <span class="ico" aria-hidden="true"><Icon name="sparkle" /></span>
             <div class="tt"><b>{{ proposalTitle(p) }}</b><small class="hint">{{ cardMeta(p) }}</small></div>
             <span class="pill" :class="shown(p).cls">{{ shown(p).label }}</span>
           </div>
@@ -516,7 +364,7 @@ const pillCls = (state: string) => (state === 'doing' ? 'ok' : 'mute')
               <p v-if="!p.keyUsable" class="small warn" role="note">{{ p.source === 'oauth' ? t('pending.appGone') : t('pending.keyGone') }}</p>
               <RouterLink class="btn sm ghost" to="/pending">{{ t('dashboard.detailsLink') }}</RouterLink>
               <button class="btn sm bad" type="button" :disabled="!!proposals.busy" @click="decide(p, 'reject')">{{ t('pending.rejectBtn') }}</button>
-              <button class="btn sm pri" type="button" :disabled="!!proposals.busy || !p.keyUsable" @click="decide(p, 'apply')">{{ t('pending.confirmBtn') }}</button>
+              <button class="btn sm pri" type="button" :disabled="!!proposals.busy || !p.keyUsable" @click="decide(p, 'apply')"><Icon name="k-check" :size="16" />{{ t('pending.confirmBtn') }}</button>
             </template>
             <template v-else>
               <span class="note">{{ proposals.decided[p.id] === 'reverted' ? t('pending.noteReverted') : t('pending.noteAfter') }}</span>
@@ -524,240 +372,279 @@ const pillCls = (state: string) => (state === 'doing' ? 'ok' : 'mute')
             </template>
           </div>
         </section>
-      </div>
+      </section>
 
-      <div v-if="tab === 'next'" class="grid2">
-        <section class="card">
-          <div class="card-hd"><h2>{{ t('dashboard.scheduledChanges') }}</h2><span class="aux">{{ t('dashboard.monthlyDelta') }}</span></div>
-          <ul class="items">
-            <li v-for="c in nextChanges" :key="c.id">
-              <span class="when wide">{{ fmtDate(c.effective!) }} <b :class="wcls(parseDate(c.effective!))">{{ weekdayShort(parseDate(c.effective!)) }}</b></span>
-              <span class="pn"><b>{{ subName(c.subId) }}</b><span>{{ c.note }}</span></span>
-              <b class="num" :class="changeDelta(c.id, c.effective!) > 0 ? 'up' : 'down'">{{ signed(changeDelta(c.id, c.effective!)) }}</b>
-            </li>
-            <li v-for="c in undated" :key="c.id" class="dim">
-              <span class="when">{{ t('dashboard.tbd') }}</span>
-              <span class="pn"><b>{{ subName(c.subId) }}</b><span>{{ c.note }}</span></span>
+      <!-- 예정: payments in 31 days and after, the plan changes, the leftover after the transfer, the schedule -->
+      <section v-if="tab === 'next'" class="card tcard paycard" :aria-label="t('dashboard.tabNext')">
+        <div class="ch">
+          <h2>{{ t('dashboard.upcomingPayments') }}</h2>
+          <span v-if="pays.length" class="aux num">{{ t('dashboard.fromToday') }} · {{ t('dashboard.paySummary', { n: pays.length, amount: fmtMoney(paysSum) }) }}</span>
+          <span class="sp"></span>
+          <RouterLink to="/spend/subs" class="slink">{{ t('dashboard.allSubs') }}</RouterLink>
+        </div>
+        <ul v-if="pays.length" class="pays">
+          <li v-for="p in pays" :key="p.key">
+            <span class="dbox"><b class="d num" :class="wcls(p.date)">{{ p.date.getDate() }}</b><small>{{ monthShort(p.date.getMonth() + 1) }} <b :class="wcls(p.date)">{{ weekdayShort(p.date) }}</b></small></span>
+            <span class="tile" :style="{ background: soft('spend'), color: ink('spend') }" aria-hidden="true"><Icon :name="p.icon" :size="18" /></span>
+            <span class="pn"><b>{{ p.name }}</b><span>{{ p.sub }}</span></span>
+            <span class="dd num" :class="{ soon: p.dday <= 3 }">D-{{ p.dday }}</span>
+            <Marker state="est" :name="p.name" :tip="t('dashboard.home.markEst')" />
+            <b class="num pa">{{ fmtMoney(p.krw) }}</b>
+          </li>
+        </ul>
+        <EmptyState v-else icon="k-check" :text="t('dashboard.noPay31')">
+          <span v-if="nearest" class="hint">{{ t('dashboard.nearest') }} <b class="num nb">{{ fmtDate(nearest.date) }} {{ nearest.sub.name }}</b></span>
+          <span v-else class="hint">{{ t('settings.general.noPayments') }}</span>
+        </EmptyState>
+        <div class="tgrid">
+          <div class="tsec">
+            <template v-if="later.length">
+              <div class="ch2"><h3>{{ t('dashboard.after31') }}</h3></div>
+              <div v-for="p in later" :key="p.sub.id + p.date.getTime()" class="prow"><span class="chip num">{{ String(p.date.getMonth() + 1).padStart(2, '0') }}/{{ String(p.date.getDate()).padStart(2, '0') }}</span><span class="grow">{{ p.sub.name }} · {{ p.reason === 'yearly' ? t('dashboard.yearly') : p.sub.plan || '—' }}</span><b class="num">{{ fmtMoney(p.krw) }}</b></div>
+            </template>
+            <div class="ch2"><h2 class="h3">{{ t('dashboard.scheduledChanges') }}</h2><RouterLink to="/spend/subs" class="slink">{{ t('dashboard.home.spendLink') }}</RouterLink></div>
+            <div v-for="c in nextChanges" :key="c.id" class="prow">
+              <span class="tile sm" aria-hidden="true"><Icon name="swap" :size="16" /></span>
+              <span class="grow cn"><b>{{ subName(c.subId) }}</b><small class="hint">{{ fmtDate(c.effective!) }} <b :class="wcls(parseDate(c.effective!))">{{ weekdayShort(parseDate(c.effective!)) }}</b>{{ c.note ? ` · ${c.note}` : '' }}</small></span>
+              <b class="num" :style="{ color: ink(changeDelta(c.id, c.effective!) > 0 ? 'spend' : 'in') }">{{ signed(changeDelta(c.id, c.effective!)) }}{{ t('dashboard.perMonth') }}</b>
+            </div>
+            <div v-for="c in undated" :key="c.id" class="prow dim">
+              <span class="tile sm" aria-hidden="true"><Icon name="swap" :size="16" /></span>
+              <span class="grow cn"><b>{{ subName(c.subId) }}</b><small class="hint">{{ t('dashboard.tbd') }}{{ c.note ? ` · ${c.note}` : '' }}</small></span>
               <span class="pill mute">{{ t('dashboard.notApplied') }}</span>
-            </li>
-          </ul>
-          <p v-if="!nextChanges.length && !undated.length" class="empty">{{ t('dashboard.noChanges') }}</p>
-        </section>
-        <section class="card">
-          <div class="card-hd"><h2>{{ t('dashboard.upcomingEvents') }}</h2><span class="aux">~ {{ horizon.replace('-', '. ') }}</span></div>
-          <ul class="items">
-            <li v-for="e in nextEvents" :key="e.id">
-              <span class="when ev">{{ whenShort(e.when) }}</span>
-              <span class="grow">{{ e.title }}</span>
-              <span class="pill" :class="pillCls(e.state)">{{ e.kind }}</span>
-            </li>
-          </ul>
-          <p v-if="!nextEvents.length" class="empty">{{ t('dashboard.noEvents') }}</p>
-        </section>
-      </div>
+            </div>
+            <p v-if="!nextChanges.length && !undated.length" class="hint">{{ t('dashboard.noChanges') }}</p>
+          </div>
+          <div class="tsec">
+            <div class="ch2"><h3>{{ t('dashboard.leftTitle') }}</h3><span class="hint num">{{ left.left < 0 ? t('dashboard.leftShort') : t('dashboard.leftRange', { from: mdShort(left.from), to: mdShort(left.to) }) }}</span></div>
+            <p class="lform num">{{ t('dashboard.home.leftTransfer') }} <b>{{ fmtMoney(left.transfer) }}</b> − {{ t('dashboard.home.leftPaid') }} <b :style="{ color: ink('spend') }">{{ fmtMoney(left.paid) }}</b> = <b :style="{ color: ink(left.left < 0 ? 'warn' : 'out') }" data-testid="left-after">{{ fmtMoney(left.left) }}</b></p>
+            <div class="ch2"><h2 class="h3">{{ t('dashboard.upcomingEvents') }}</h2><RouterLink to="/events" class="slink">{{ t('dashboard.home.eventsLink') }}</RouterLink></div>
+            <div v-for="e in nextEvents" :key="e.id" class="prow"><span class="chip num">{{ whenShort(e.when) }}</span><span class="grow">{{ e.title }}</span><span class="pill" :style="{ background: soft(evTone(e.state)), color: ink(evTone(e.state)) }">{{ e.kind }}</span></div>
+            <p v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</p>
+          </div>
+        </div>
+        <div class="tfoot">
+          <RouterLink class="btn sm" to="/spend/general?add"><Icon name="k-plus" :size="16" />{{ t('dashboard.addPayment') }}</RouterLink>
+          <RouterLink class="btn sm" to="/events"><Icon name="calendar" :size="16" />{{ t('dashboard.viewCalendar') }}</RouterLink>
+        </div>
+      </section>
 
-      <section v-if="tab === 'checks'" class="card checks">
-        <div class="card-hd"><h2>{{ t('dashboard.checks') }}</h2><button class="btn sm add" type="button" :aria-label="t('dashboard.addCheckLabel')" @click="adding = 'todo'">{{ t('dashboard.addBtn') }}</button></div>
+      <!-- 확인할 것 -->
+      <section v-if="tab === 'checks'" class="card tcard checks" :aria-label="t('dashboard.checks')">
+        <h2 class="vh">{{ t('dashboard.checks') }}</h2>
         <EditSheet v-if="chkEd.item.value" :key="chkEd.item.value.id || 'new'" :title="t('dashboard.editCheck')" :error="chkEd.error.value" :busy="chkEd.busy.value"
           :can-delete="!!chkEd.item.value.id" :delete-name="chkEd.item.value.text" @save="chkEd.save" @cancel="chkEd.close" @delete="chkEd.remove">
           <div class="field" style="grid-column:1/-1"><label for="ck-text">{{ t('dashboard.details') }}</label><input id="ck-text" v-model="chkEd.item.value.text" class="in"></div>
         </EditSheet>
-        <ul class="items">
+        <ul class="cks">
           <li v-for="c in store.checks" :key="c.id" class="ck">
             <input :id="'chk-' + c.id" :checked="c.done" type="checkbox" @change="saveItem('checks', { ...c, done: !c.done }).catch(() => {})">
             <label :for="'chk-' + c.id" :class="{ done: c.done }">{{ c.text }}</label>
-            <button class="btn sm ghost" type="button" :aria-label="t('common.editLabel', { name: c.text })" @click="chkEd.open(c)">{{ t('common.edit') }}</button>
+            <IconButton icon="pencil" :label="t('common.editLabel', { name: c.text })" @click="chkEd.open(c)" />
           </li>
         </ul>
-        <p v-if="!store.checks.length" class="empty">{{ t('dashboard.noChecks') }}</p>
+        <EmptyState v-if="!store.checks.length" icon="k-check" :text="t('dashboard.noChecks')" />
+        <div class="tfoot">
+          <span class="hint grow">{{ t('dashboard.home.checksLeft', { n: openChecks }) }}</span>
+          <button class="btn sm" type="button" :aria-label="t('dashboard.addCheckLabel')" @click="adding = 'todo'"><Icon name="k-plus" :size="16" />{{ t('dashboard.checks') }}</button>
+        </div>
       </section>
-      </div>
     </div>
 
+    <!-- the info box: shows only (S-6); a chosen number shows what makes it, on a phone in a bottom sheet -->
+    <aside v-if="sel && !phone" class="fpanel card hbox" :aria-label="t(boxKey(sel))">
+      <HomeDetail :sel="sel" :ym="ym" @close="sel = ''" />
+    </aside>
+    <InfoBox v-else class="hbox" :title="isNow ? t('dashboard.tabMonth') : monthTitle" :label="t('dashboard.home.box.label')">
+      <InfoSection :title="t('dashboard.home.todo.title')">
+        <div v-for="x in todos" :key="x.key" class="todo" :data-todo="x.key">
+          <Icon name="alert" :size="18" class="ti" />
+          <span class="grow"><b>{{ x.title }}</b><small>{{ x.sub }}</small></span>
+          <RouterLink v-if="x.to" class="btn sm" :to="x.to" :aria-label="`${x.title} ${x.btn}`">{{ x.btn }}</RouterLink>
+          <button v-else class="btn sm" type="button" :aria-label="`${x.title} ${x.btn}`" @click="x.go!()">{{ x.btn }}</button>
+        </div>
+        <p v-if="!todos.length" class="hint">{{ t('dashboard.home.todo.none') }}</p>
+      </InfoSection>
+      <InfoSection :title="t('dashboard.home.soon')">
+        <template #right><span class="hint">{{ t('dashboard.home.soonAux') }}</span></template>
+        <div v-for="p in soon" :key="p.key" class="prow">
+          <span class="tile sm" :style="{ background: soft('spend'), color: ink('spend') }" aria-hidden="true"><Icon :name="p.icon" :size="16" /></span>
+          <span class="grow cn"><b>{{ p.name }}</b><small class="hint num">{{ monthShort(p.date.getMonth() + 1) }} {{ p.date.getDate() }} · D-{{ p.dday }}</small></span>
+          <Marker state="est" :name="p.name" :tip="t('dashboard.home.markEst')" />
+          <b class="num">{{ fmtMoney(p.krw) }}</b>
+        </div>
+        <p v-if="!soon.length" class="hint">{{ t('dashboard.home.noSoon') }}</p>
+      </InfoSection>
+      <InfoSection :title="t('dashboard.upcomingEvents')">
+        <template #right><RouterLink to="/events" class="slink">{{ t('dashboard.home.eventsLink') }}</RouterLink></template>
+        <div v-for="e in nextEvents.slice(0, 4)" :key="e.id" class="prow"><span class="chip num">{{ whenShort(e.when) }}</span><span class="grow">{{ e.title }}</span><span class="pill" :style="{ background: soft(evTone(e.state)), color: ink(evTone(e.state)) }">{{ e.kind }}</span></div>
+        <p v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</p>
+      </InfoSection>
+    </InfoBox>
+
+    <Sheet v-if="phone" v-model="sheetOpen" :title="sheetTitle">
+      <HomeDetail v-if="sel" :sel="sel" :ym="ym" sheet @close="sel = ''" />
+    </Sheet>
     <AddRecord v-if="adding" :start="adding" @close="adding = null" />
   </section>
 </template>
 
-<style scoped>
-/* 3초 (spec 014 S-1; the canvas board NextHome) */
-.hero{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
-.h-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.h-t{display:inline-flex;align-items:center;gap:8px}
-.h-t b{font-size:15px}
-.h-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
-.yv{font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--primary-text)}
-.yv.short,.h-short{color:var(--neg-text)}
-.h-short{font-size:15px}
-.h-diff{font-size:14px;font-weight:600}
-.plus{color:var(--primary-text)}
-.minus{color:var(--neg-text)}
-.eq{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:stretch;gap:8px}
-.eq .op{display:grid;place-items:center;font-size:22px;font-weight:600;color:var(--subtle)}
-.eqc{border:1px solid var(--border);border-radius:var(--r-card);padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--surface);min-width:0;color:var(--text);text-decoration:none}
-a.eqc:hover{background:var(--surface-2)}
-.eqc .hint{overflow-wrap:anywhere}
-.eqc.yc{border:2px solid var(--primary);background:var(--primary-tint);padding:11px 13px}
-.eqc.yc .lab,.eqc.yc .big{color:var(--primary-text)}
-.eqc.yc.short{border-color:var(--neg);background:var(--neg-soft)}
-.eqc.yc.short .lab,.eqc.yc.short .big{color:var(--neg-text)}
-.lab{font-size:12px;font-weight:600;color:var(--muted)}
-.big{font-size:22px;font-weight:700;letter-spacing:-.01em}
-.sbar{display:flex;height:14px;gap:2px;border-radius:var(--r-badge);overflow:hidden}
-.sbar span{display:block;min-width:2px}
-.yeo{background:repeating-linear-gradient(45deg,var(--primary-soft) 0 4px,var(--primary-tint) 4px 8px);box-shadow:inset 0 0 0 1px var(--primary)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--muted)}
-.legend > span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:10px;height:10px;border-radius:var(--r-tag);flex:none}
-.legend b{color:var(--text-2)}
-.legend b.plus{color:var(--primary-text)}
-.legend b.minus{color:var(--neg-text)}
-.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px;align-items:stretch}
-.iocard{display:flex;flex-direction:column;min-width:0}
-.lrow{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--divider);color:var(--text);text-decoration:none}
-.lrow.lhd{padding-top:8px;padding-bottom:8px;font-size:12px;font-weight:600;color:var(--subtle);background:var(--surface-2)}
-.lrow.lsum{background:var(--surface-2);border-bottom:0}
-.osum{margin-top:auto;border-top:1px solid var(--border)}
-a.lrow:hover{background:var(--surface-2)}
-.l-n{flex:1;min-width:0;display:flex;flex-direction:column}
-.l-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.l-n .pill{padding:0 6px}
-.l-e{width:104px;flex:none;text-align:right;color:var(--muted)}
-.l-g{width:120px;flex:none;text-align:right;display:flex;flex-direction:column}
-.l-g small{font-size:12px}
-.sw{width:10px;height:10px;border-radius:var(--r-tag);flex:none}
-.amt{margin-left:auto;text-align:right;white-space:nowrap}
-.chev{width:16px;height:16px;flex:none;color:var(--subtle)}
-.osum .amt{margin-right:28px}
-.iofoot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--border)}
-.card-hd.wrap{flex-wrap:wrap}
-.why{margin:0;padding:10px 18px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
-.why.bad{color:var(--neg-text)}
-.detail-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:8px}
-.detail-hd h2{margin:0;font-size:16px}
-.mhead{margin:0}
-.grow{flex-grow:1;min-width:0}
+<style>
+/* the KPI tiles of 현황 are buttons that choose what the info box shows (kit `.kpb`): the amount in its meaning's ink */
+.kpb{cursor:pointer;border:2px solid transparent;transition:background-color .12s ease,border-color .12s ease}
+.kpb:hover{background:var(--hover)}
+.kpb.on{border-color:var(--primary);background:var(--surface)}
+.kpb .kpov{position:absolute;inset:-2px;width:auto;height:auto;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer}
+.kpb .kpov:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px}
+.kpb.t-in .kt b{color:var(--in-text)}
+.kpb.t-out .kt b{color:var(--out-text)}
+.kpb.t-spend .kt b{color:var(--spend-text)}
+.kpb.t-rest .kt b{color:var(--rest-text)}
+.kpb.t-warn .kt b{color:var(--warn-text)}
+.kpb.subwarn .ks{color:var(--warn-text)}
+/* canvas `.kpb`: the icon and the name on the first line, the amount under them on the whole width */
+.kpb.kp{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:8px;row-gap:4px;padding:12px 14px}
+.kpb.kp .ki{width:28px;height:28px}
+.kpb.kp .ki svg{width:15px;height:15px}
+.kpb.kp .kt{display:contents}
+.kpb.kp .kt > small:first-child{grid-column:2}
+.kpb.kp .kt b,.kpb.kp .kparts,.kpb.kp .ks{grid-column:1 / -1}
+.home .hmonth.mp.fix{display:inline-flex;width:288px;flex:0 1 288px}
+.home .hmain > .subtabs-w{margin-bottom:0}
 @media (max-width:760px){
-  /* the equation as three low rows (label · amount, then one hint), so 들어올 돈, 나갈 돈, the split and where it goes
-     are in the first screen and no amount breaks (V-7, A-16) */
-  .hero{padding:14px;gap:12px}
-  .yv{font-size:34px}
-  .eq{grid-template-columns:minmax(0,1fr);gap:4px}
-  .eq .op{display:none}
-  .eqc{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;padding:7px 10px}
-  .eqc.yc{padding:6px 9px}
-  .eqc .big{font-size:16px;white-space:nowrap}
-  .eqc .hint{flex-basis:100%;font-size:11px;line-height:1.35}
-  .hero .more{display:none}
-  .lrow{padding:10px 14px;gap:8px}
-  .l-e{width:84px}
-  .l-g{width:96px}
+  .home .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpb.kp{grid-template-columns:24px minmax(0,1fr);padding:10px;row-gap:2px}
+  .kpb.kp .ki{width:24px;height:24px}
+  .kpb.kp .kt b{font-size:17px}
+  .kpb.kp .kparts{flex-direction:column!important;gap:0}
+  .home .hmonth.mp.fix{flex:1 1 100%;width:100%}
 }
-.col-main{flex:2 1 600px;display:flex;flex-direction:column;gap:20px}
-.col-side{flex:1 1 340px}
-.stretch{align-items:stretch}
-.rbar{padding:16px 18px 6px}
-.ratio{display:flex;height:12px;border-radius:var(--r-tag);overflow:hidden;gap:2px}
-.ratio i{display:block;min-width:2px}
-.tname{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.tname i{width:10px;height:10px;border-radius:var(--r-tag);flex:none}
-tr.sum td{font-weight:600;border-bottom:0}
-tr.sum td.n{font-weight:700}
-.splitbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--border);background:var(--surface-2);border-radius:0 0 var(--r-card) var(--r-card);font-size:12px}
-.splitbar .sl{font-weight:600;color:var(--text-2)}
-.whitepill{background:var(--surface);border:1px solid var(--border);color:var(--text-2)}
-.manage{margin-left:auto;color:var(--primary-text);font-weight:600;text-decoration:none}
-.manage:hover{text-decoration:underline}
-.trendcard{display:flex;flex-direction:column}
-.trend{display:flex;gap:12px;padding:16px 18px 14px;min-height:200px}
-.axis{display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--subtle);text-align:right;font-variant-numeric:tabular-nums;padding-bottom:22px}
-.plot{flex-grow:1;display:flex;flex-direction:column;gap:6px;min-width:0}
-.bars{flex-grow:1;min-height:150px;display:flex;align-items:flex-end;gap:18px;border-bottom:1px solid var(--border-strong);background:linear-gradient(var(--fill) 1px,transparent 1px) 0 0/100% 33.33%}
-.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
-.bar i{display:block;width:100%;max-width:48px;background:var(--primary-mid);border-radius:var(--r-tag) var(--r-tag) 0 0}
-.bar i.now{background:var(--primary)}
-.bv{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.bv.now{color:var(--primary-text)}
-.months{display:flex;gap:18px;font-size:12px;color:var(--subtle)}
-.months span{flex:1;text-align:center}
-.tnote{margin:0;padding:10px 18px;border-top:1px solid var(--divider);font-size:12px;color:var(--muted)}
-.paycard{display:flex;flex-direction:column}
-.psum{display:flex;justify-content:space-between;padding:8px 18px;background:var(--surface-2);border-bottom:1px solid var(--divider);font-size:12px;color:var(--muted)}
-.psum b{color:var(--text)}
-.pays > li{gap:12px;padding:10px 18px}
-.dbox{width:44px;flex-shrink:0;text-align:center;border:1px solid var(--border);border-radius:var(--r-ctl);padding:3px 0;line-height:1.2}
-.dbox .d{display:block;font-size:16px;font-weight:700}
+</style>
+
+<style scoped>
+.home{display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px}
+.hmain{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.hbox{flex:0 1 360px;position:sticky;top:16px}
+.hcard{display:flex;flex-direction:column;gap:12px;padding:16px;box-shadow:var(--shadow-hero)}
+.hph{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0}
+.hph h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.hph .sp{flex:1}
+.ph-a{display:flex;gap:8px}
+.phase{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;background:var(--fill);color:var(--text-2);font-size:12px;font-weight:600;white-space:nowrap}
+.hsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;font-size:12px}
+.basis{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap}
+.hsub .hint small{font-size:11px}
+.linkish{all:unset;cursor:pointer}
+.linkish:hover{text-decoration:underline}
+.linkish:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px;border-radius:var(--r-ctl)}
+.tcard{display:flex;flex-direction:column;min-width:0}
+.ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:14px 16px;border-bottom:1px solid var(--divider)}
+.ch h2{margin:0;font-size:15px;font-weight:700}
+.ch .aux{font-size:12px;color:var(--subtle)}
+.ch .sp,.grow{flex:1;min-width:0}
+.slink{font-size:12px;font-weight:600;color:var(--primary-text);text-decoration:none;white-space:nowrap}
+.slink:hover{text-decoration:underline}
+.slink:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px;border-radius:4px}
+.tile{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--fill);color:var(--muted)}
+.tile.sm{width:30px;height:30px}
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:66px;padding:10px 16px;border-bottom:1px solid var(--divider);color:var(--text);text-decoration:none}
+.srow:hover{background:var(--surface-2)}
+.sn{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nn{font-size:14px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.sn small{font-size:12px;color:var(--subtle);overflow-wrap:anywhere}
+.sbar{flex:0 1 210px;min-width:120px;display:flex;flex-direction:column;gap:4px}
+.sbar i{display:block;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.sbar i b{display:block;height:100%;border-radius:3px}
+.sbar small{font-size:12px;color:var(--subtle)}
+.sa{flex:none;min-width:120px;display:flex;flex-direction:column;align-items:flex-end}
+.sa b{font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.sa small{font-size:12px;color:var(--subtle)}
+.tsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 16px;background:var(--surface-2);border-bottom:1px solid var(--divider)}
+.tsum .big{font-size:17px;font-weight:800}
+.tsum .hint.bad{color:var(--warn-text)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.tsec{display:flex;flex-direction:column;gap:6px;padding:14px 16px;min-width:0}
+.tsec + .tsec{border-left:1px solid var(--divider)}
+.ch2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}
+.ch2 h3,.ch2 .h3{margin:0;font-size:13px;font-weight:700;color:var(--text-2)}
+.prow{display:flex;align-items:center;gap:10px;min-height:40px;font-size:13px}
+.prow .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.prow b.num{white-space:nowrap}
+.prow.dim{opacity:.6}
+.cn{display:flex;flex-direction:column}
+.cn b{font-weight:600;overflow-wrap:anywhere}
+.chip{flex:none;padding:2px 6px;border-radius:4px;background:var(--fill);font-size:12px;font-weight:600;color:var(--text-2)}
+.trend{display:flex;align-items:flex-end;gap:10px;height:110px;padding-top:6px}
+.tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;min-width:0;outline:none}
+.tb .bw{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.tb i{display:block;width:100%;max-width:44px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--spend) 55%,var(--surface))}
+.tb.now i{background:var(--spend-text)}
+.tb small{font-size:12px;color:var(--subtle)}
+.tb.now small{color:var(--spend-text);font-weight:700}
+.tb:focus-visible i{outline:2px solid var(--text);outline-offset:2px}
+.tnote{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:13px}
+.lform{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.lform b{font-size:15px;font-weight:800;color:var(--text)}
+.pays{list-style:none;margin:0;padding:0}
+.pays > li{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 16px;border-bottom:1px solid var(--divider)}
+.dbox{width:40px;flex:none;text-align:center;line-height:1.15}
+.dbox .d{display:block;font-size:17px;font-weight:800}
 .dbox small{font-size:11px;color:var(--subtle)}
 .dbox small b{font-weight:700}
 /* Saturday blue, Sunday red: the day number and the weekday only (the user, 2026-11-15; canvas) */
 .dbox b.sat{color:var(--sat)}
 .dbox b.sun{color:var(--sun)}
-.pn{flex-grow:1;display:flex;flex-direction:column;min-width:0}
-.pn b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pn span{font-size:12px;color:var(--subtle);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pa{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
-.pa b{font-weight:400}
-.pa span{font-size:12px;font-weight:600;color:var(--subtle)}
-.pa span.soon{color:var(--accent-text)}
-.lhead{padding:10px 18px 6px;font-size:11px;font-weight:600;color:var(--subtle);letter-spacing:.04em}
-.later{list-style:none;margin:0;padding:0 0 4px}
-.later li{display:flex;align-items:center;gap:12px;padding:8px 18px;color:var(--muted);font-size:13px}
-.later .ld{width:44px;text-align:center;font-size:12px}
-.nopay{padding:28px 18px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-.okbox{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-ctl);background:var(--primary-soft);color:var(--primary-text)}
-.okbox svg{width:20px;height:20px}
+.pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.pn b{font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.pn span{font-size:12px;color:var(--subtle);overflow-wrap:anywhere}
+.dd{flex:none;padding:2px 7px;border-radius:4px;background:var(--fill);font-size:12px;font-weight:700;color:var(--text-2)}
+.dd.soon{background:var(--warn-soft);color:var(--warn-text)}
+.pa{flex:none;min-width:100px;text-align:right;font-size:18px;font-weight:800;white-space:nowrap}
 .nb{color:var(--text-2)}
-.fill{min-height:16px}
-.leftbox{margin:0 18px 16px;padding:12px 14px;border:1px dashed var(--border-strong);border-radius:var(--r-card);display:flex;flex-direction:column;gap:8px}
-.lb-h{display:flex;justify-content:space-between;gap:8px;font-size:12px}
-.lb-t{font-weight:600;color:var(--text-2)}
-.lb-f{color:var(--muted)}
-.lb-bar{height:6px;border-radius:var(--r-tag);background:var(--fill);overflow:hidden}
-.lb-bar div{height:100%;background:var(--primary)}
-.lb-bar.over div{background:var(--neg)}
-.lb-n{display:flex;justify-content:space-between;font-size:12px;color:var(--subtle)}
-.lb-n .pos{color:var(--primary-text)}
-.lb-n .neg{color:var(--neg-text)}
-.lb-a{display:flex;gap:8px;margin-top:2px}
-.when{width:52px;flex:none;font:12px var(--f-mono);color:var(--muted)}
-.when.wide{width:auto;min-width:104px}
-.when.wide b{font-family:var(--f-sans, inherit);font-weight:700}
-.when.ev{width:auto;min-width:64px;white-space:nowrap}
-.linkish{all:unset;cursor:pointer}
-.linkish:hover{text-decoration:underline}
-.linkish:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px;border-radius:var(--r-ctl)}
-.mnav{display:none;align-items:center;gap:8px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pop)}
-.mn-c{flex:1;text-align:center;line-height:1.3}
-.mn-c b{display:block;font-size:17px}
-.mnav .btn{width:44px;height:44px;flex:none;color:var(--muted)}
-.mnav .btn svg{width:20px;height:20px}
-@media (max-width:760px){.mnav{display:flex}.ph-hide{display:none !important}.dash-ph :deep(h1){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
-@media (max-width:760px){.c-how{display:none}.bars,.months{gap:8px}}
-.items > li.dim{opacity:.6}
-.tabbody{display:flex;flex-direction:column;gap:20px;margin-top:20px}
-.aitab{display:flex;flex-direction:column;gap:12px;max-width:920px}
-.intro{margin:0;font-size:13px;color:var(--muted)}
-.nocards{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 18px;text-align:center}
-.prop{display:flex;flex-direction:column}
-.prop.wait{border-color:var(--accent-line)}
-.ph2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--divider)}
-.ico{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-ctl);background:var(--accent-soft);color:var(--accent-text)}
-.ico svg{width:15px;height:15px}
+.tfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--divider)}
+.intro{margin:0;padding:12px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--divider)}
+.aitab{gap:12px;padding-bottom:12px}
+.prop{display:flex;flex-direction:column;margin:0 12px;border:1px solid var(--border);border-radius:var(--r-card)}
+.prop.wait{border-color:var(--warn-soft);box-shadow:0 0 0 1px var(--warn-soft)}
+.ph2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--divider)}
+.ico{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--rest-soft);color:var(--rest-text)}
+.ico svg{width:16px;height:16px}
 .tt{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}
 .tt b{overflow-wrap:anywhere}
 .diff{width:100%;border-collapse:collapse;font-size:13px}
 .diff td{padding:8px 12px;border-bottom:1px solid var(--divider)}
-.diff td.k{width:34%;padding-left:18px;color:var(--muted)}
-.diff td.from{color:var(--subtle);text-decoration:line-through}
-.diff td.arr{color:var(--subtle);padding:8px 0}
-.diff td.to{padding-right:18px;font-weight:600}
-.pfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 18px;background:var(--surface-2);border-radius:0 0 var(--r-card) var(--r-card)}
+.diff td.k{width:40%;padding-left:14px;color:var(--muted)}
+.diff td.from{color:var(--subtle);text-decoration:line-through;text-align:right}
+.diff td.arr{color:var(--subtle);padding:8px 0;width:16px}
+.diff td.to{padding-right:14px;font-weight:700;text-align:right}
+.pfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-radius:0 0 var(--r-card) var(--r-card)}
 .pfoot .note{flex:1 1 200px;font-size:12px;color:var(--muted)}
-.pfoot .warn{flex-basis:100%;color:var(--neg-text);margin:0}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:20px}
-.checks{max-width:760px}
-.ck{gap:12px !important;padding:0 18px !important;min-height:46px}
-.ck input{width:16px;height:16px;margin:0;accent-color:var(--primary)}
-.ck label{flex-grow:1;cursor:pointer}
+.pfoot .warn{flex-basis:100%;color:var(--warn-text);margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cks{list-style:none;margin:0;padding:0}
+.ck{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px 0 16px;border-bottom:1px solid var(--divider)}
+.ck input{width:18px;height:18px;margin:0;accent-color:var(--primary)}
+.ck label{flex-grow:1;cursor:pointer;font-size:14px;overflow-wrap:anywhere}
 .ck label.done{color:var(--subtle);text-decoration:line-through}
-@media (max-width:760px){.diff td.k{width:auto}.diff{white-space:nowrap}}
+:deep(.todo){display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--warn-soft);border-radius:8px;background:color-mix(in srgb,var(--warn-soft) 45%,var(--surface))}
+:deep(.todo .ti){flex:none;color:var(--warn-text)}
+.hbox .todo .grow{display:flex;flex-direction:column}
+.hbox .todo b{font-size:14px}
+.hbox .todo small{font-size:12px;color:var(--warn-text);overflow-wrap:anywhere}
+.hbox .prow b.num{font-size:14px;font-weight:800}
+.hbox .sec p.hint{margin:0}
+@media (max-width:1100px){.hbox{position:static}}
+@media (max-width:760px){
+  .home{gap:12px}
+  .hbox{flex:1 1 100%}
+  .hcard{padding:12px}
+  .sbar{order:3;flex:1 1 100%;min-width:0}
+  .sa{min-width:0}
+  .sa b{font-size:17px}
+  .srow{padding:10px 12px}
+  .tsec + .tsec{border-left:0;border-top:1px solid var(--divider)}
+  .pays > li{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
+  .pa{min-width:0;font-size:16px}
+  .diff td.k{width:auto}
+}
 </style>

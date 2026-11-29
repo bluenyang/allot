@@ -1137,8 +1137,8 @@ test('(S-8, W-7) 기록 추가 › 일회성 지출 › 다음 opens the three-s
     const got = await byName(request, 'home')
     expect(got.rounds[0]).toMatchObject({ date: today, amount: 77_000, state: 'left' })
 
-    // the home's upcoming payments: the name, "n/N회" for a split and nothing for a lump sum
-    await go(page, 'home')
+    // the home's upcoming payments (spec 019 S-13: on the 예정 tab): the name, "n/N회" for a split and nothing for a lump sum
+    await go(page, 'home', '예정')
     const pays = page.locator('ul.pays')
     await expect(pays.locator('li').filter({ hasText: name })).toContainText('₩77,000')
     await expect(pays.locator('li').filter({ hasText: name })).toContainText('일회성 지출')
@@ -1156,6 +1156,7 @@ test('(S-8, W-7) 기록 추가 › 일회성 지출 › 다음 opens the three-s
     await page.goto('/')
     await page.reload()
     await page.getByRole('tablist').first().waitFor()
+    await page.getByRole('tab', { name: /예정/ }).click() // spec 019 S-13: the payments are on 예정
     await expect(pays.locator('li').filter({ hasText: name })).toHaveCount(0)
     await expect(pays.locator('li').filter({ hasText: nameS })).toHaveCount(1)
   } finally {

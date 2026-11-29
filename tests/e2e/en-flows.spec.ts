@@ -455,7 +455,7 @@ test.describe('shell', () => {
       await page.goto('/')
       await heading(page).waitFor()
       const bar = page.getByRole('navigation', { name: 'Menu' }).last()
-      for (const [label, title] of [['Flow', 'Money flow'], ['Schedule', 'Schedule'], ['Overview', /^[A-Z][a-z]+ \d{4}$/]] as const) {
+      for (const [label, title] of [['Flow', 'Money flow'], ['Schedule', 'Schedule'], ['Overview', 'Overview'] /* spec 019 S-13: the title (was the month, now in the month field) */] as const) {
         await bar.getByRole('link', { name: label }).click()
         await expect(heading(page)).toHaveText(title)
       }
