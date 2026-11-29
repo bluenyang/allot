@@ -631,7 +631,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .ck input{width:18px;height:18px;margin:0;accent-color:var(--primary)}
 .ck label{flex-grow:1;cursor:pointer;font-size:14px;overflow-wrap:anywhere}
 .ck label.done{color:var(--subtle);text-decoration:line-through}
-:deep(.todo){display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--warn-soft);border-radius:8px;background:color-mix(in srgb,var(--warn-soft) 45%,var(--surface))}
+:deep(.todo){display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--warn-line);border-radius:8px;background:color-mix(in srgb,var(--warn-soft) 45%,var(--surface))}
 :deep(.todo .ti){flex:none;color:var(--warn-text)}
 .hbox .todo .grow{display:flex;flex-direction:column}
 .hbox .todo b{font-size:14px}

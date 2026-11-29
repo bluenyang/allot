@@ -529,4 +529,16 @@ test.describe('V-8 canvas parity', () => {
       await expect(trig, `${path}: another month`).not.toContainText('지금')
     }
   })
+
+  for (const theme of themes) {
+    test(`(c8) a to-do card in 현황's box has the warning line of the kit (${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto('/')
+      await page.locator('.hcard').waitFor()
+      await setTheme(page, theme)
+      const todo = page.locator('.home .todo')
+      test.skip((await todo.count()) === 0, 'no to-do on this seed today')
+      expect(await cssOf(todo.first(), 'border-top-color')).toBe(await tok(page, 'warn-line'))
+    })
+  }
 })
