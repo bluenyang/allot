@@ -36,7 +36,7 @@ test('(V-6 a) general settings: date format and amount unit apply, survive a rel
     await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText(/\d{4}\. \d{2}\. 15\./)
     await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText('1만원')
     await page.goto('/')
-    await expect(page.getByRole('region', { name: '이번 달 여유' })).toContainText('만원')
+    await expect(page.getByRole('region', { name: '현황 요약' })).toContainText('만원')
   } finally {
     await api(request, 'PUT', '/api/preferences', s0.preferences)
     await api(request, 'DELETE', `/api/subscriptions/${sub.json.id}`)
@@ -120,7 +120,7 @@ test('(V-4 d) the pay day moves to the business day the rules give: month end, y
       await page.clock.setFixedTime(new Date(c.now))
       await page.goto('/')
       await page.reload()
-      const header = page.locator('header.ph')
+      const header = page.locator('.hcard .hsub') // spec 019 S-13: the dates line under 현황's head (was in header.ph)
       await expect(header, `${c.now} ${c.shift}`).toContainText(c.want)
       if (c.shift === 'none') await expect(header).not.toContainText('(앞당김)')
     }
@@ -230,7 +230,7 @@ test.describe('(V-9 a) phone width', () => {
     }
     // spec 010 S-4: the bar reaches 현황, 흐름 (월급 분배 until W-9; 예산 until spec 019 S-7), 일정; the rest is in the "더보기" sheet
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
-    for (const [label, title] of [['현황', /^\d{4}년 \d{1,2}월$/], ['흐름', '월급 분배'], ['일정', '일정']] as const) {
+    for (const [label, title] of [['현황', '현황'], ['흐름', '월급 분배'], ['일정', '일정']] as const) {
       await bar.getByRole('link', { name: label }).click()
       await expect(page.locator('header.ph h1')).toHaveText(title)
     }
@@ -283,7 +283,7 @@ test('(V-13 b) a 429 on the session check shows a wait note, not the login form,
     await expect(page.getByLabel('비밀번호')).toHaveCount(0)
     await page.waitForTimeout(1000)
   }
-  await expect(page.locator('header.ph h1')).toHaveText(/^\d{4}년 \d{1,2}월$/, { timeout: 30_000 })
+  await expect(page.locator('header.ph h1')).toHaveText('현황', { timeout: 30_000 })
   expect(times.length).toBeGreaterThanOrEqual(3)
   expect(times[1]! - times[0]!, 'the second check waits the 6 s the server gave').toBeGreaterThanOrEqual(5900)
   expect(times[2]! - times[1]!, 'and again').toBeGreaterThanOrEqual(5900)
@@ -403,7 +403,7 @@ test.describe('(V-8, V-9) shell', () => {
   test('(b) the header has no theme button; the content column is in the middle at 1600', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 })
     await page.goto('/')
-    await page.locator('.hero').waitFor()
+    await page.locator('.hcard').waitFor() // 현황's first card (spec 019 S-13; was .hero)
     await expect(page.locator('header.topbar').getByRole('button', { name: /모드/ })).toHaveCount(0)
     const m = await page.evaluate(() => {
       const r = (e: Element) => e.getBoundingClientRect()
@@ -508,6 +508,7 @@ test('(S-17) Saturdays blue and Sundays red: calendar headers and date numbers (
         if (other) { expect(opacity, `${theme} ${kind} out of month is faded`).toBeLessThan(1); expect(opacity).toBeGreaterThan(0.4) } else expect(opacity).toBe(1)
       }
       await page.goto('/')
+      await page.getByRole('tab', { name: /예정/ }).click() // the payments are on 예정 (spec 019 S-13)
       await page.getByRole('heading', { level: 2, name: '결제 예정' }).waitFor()
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
       const boxes = (await read('.none')).filter(([, , other]) => !other)
@@ -533,17 +534,20 @@ test('(S-17) Saturdays blue and Sundays red: calendar headers and date numbers (
   }
 })
 
-test('(V-16) 이번 달 shows the split, the trend and the payments; 예약된 플랜 전환, 다가오는 일정 and 확인할 것 are on their own tabs (spec 010 D-1)', async ({ page }) => {
+test('(V-16; spec 019 S-13) 이번 달 shows the transfer lines, the split and the trend; the payments, 예약된 플랜 전환 and 다가오는 일정 are on 예정; 확인할 것 and AI 제안 on their own tabs', async ({ page }) => {
   await page.goto('/')
-  const h2 = (name: string | RegExp) => page.getByRole('heading', { level: 2, name, exact: typeof name === 'string' })
-  for (const n of [/자동이체 분배$/, '고정 지출 추이', '결제 예정']) await expect(h2(n)).toBeVisible()
-  for (const n of ['예약된 플랜 전환', '다가오는 일정', '확인할 것']) await expect(h2(n)).toHaveCount(0)
+  const h2 = (name: string | RegExp) => page.getByRole('main').getByRole('heading', { level: 2, name, exact: typeof name === 'string' })
+  const h3 = (name: string) => page.getByRole('main').getByRole('heading', { level: 3, name, exact: true })
+  await expect(h2(/자동이체$/)).toBeVisible()
+  await expect(h3('고정 지출 추이')).toBeVisible()
+  for (const n of ['결제 예정', '예약된 플랜 전환', '확인할 것']) await expect(h2(n)).toHaveCount(0)
   await page.getByRole('tab', { name: /예정/ }).click()
+  await expect(h2('결제 예정')).toBeVisible()
   await expect(h2('예약된 플랜 전환')).toBeVisible()
   await expect(h2('다가오는 일정')).toBeVisible()
-  for (const n of ['결제 예정', '확인할 것']) await expect(h2(n)).toHaveCount(0)
+  await expect(h2('확인할 것')).toHaveCount(0)
   await page.getByRole('tab', { name: /확인할 것/ }).click()
-  await expect(h2('확인할 것')).toBeVisible()
+  await expect(h2('확인할 것')).toBeAttached()
   for (const n of ['결제 예정', '예약된 플랜 전환']) await expect(h2(n)).toHaveCount(0)
   await page.getByRole('tab', { name: /AI 제안/ }).click()
   await expect(page.getByText('AI가 올린 변경 제안이에요')).toBeVisible()
@@ -661,11 +665,12 @@ test.describe('(V-17) sidebar and content on a wide screen', () => {
     for (const width of [1920, 1440]) {
       await page.setViewportSize({ width, height: 1000 })
       await page.goto('/')
-      await page.locator('.hero').waitFor()
+      // 현황 (spec 019 S-13): the page row (first card and info box) spans the content column; the header starts with the path
+      await page.locator('.hcard').waitFor()
       const m = await page.evaluate(() => {
         const r = (e: Element) => e.getBoundingClientRect()
-        const col = r(document.querySelector('.col')!), strip = r(document.querySelector('.hero')!)
-        const nav = r(document.querySelector('header.topbar .monthnav')!), last = r([...document.querySelectorAll('header.topbar .tb')].at(-1)!)
+        const col = r(document.querySelector('.col')!), strip = r(document.querySelector('section.home')!)
+        const nav = r(document.querySelector('header.topbar .crumbs')!), last = r([...document.querySelectorAll('header.topbar .tb')].at(-1)!)
         return { left: strip.left - col.left, right: col.right - strip.right, headL: nav.left - strip.left, headR: last.right - strip.right }
       })
       expect(Math.abs(m.left - m.right), `${width}: left ${m.left} / right ${m.right}`).toBeLessThanOrEqual(2)

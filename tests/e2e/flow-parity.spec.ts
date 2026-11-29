@@ -117,3 +117,90 @@ test.describe.serial('W-7 regular transfers, W-8 the salary\'s account', () => {
     }
   })
 })
+
+// spec 019 S-13 (W-10): the rows of the old 현황 that save, saved from their new places and read back from the server —
+// 확인할 것 (add, tick, edit), 결제 추가 (from the 예정 tab into the spending editor) and AI 제안 (apply, undo, reject).
+test.describe.serial('현황', () => {
+  type Home = { checks: { id: string; text: string; done: boolean }[]; spendings: { id: string; name: string; amount: number }[]; subscriptions: { id: string; name: string }[] }
+  const home = async (request: APIRequestContext) => (await api(request, 'GET', '/api/state')).json as Home
+  const HM = `${MARK}-home`
+
+  test('(S-13) 확인할 것: added with the tab\'s button, ticked and edited in place, read back', async ({ page, request }) => {
+    try {
+      await page.goto('/')
+      await page.getByRole('tab', { name: /확인할 것/ }).click()
+      await page.getByRole('button', { name: '확인할 것 추가' }).click()
+      await sheet(page, '기록 추가').getByLabel('내용').fill(HM)
+      await saveSheet(page, '기록 추가')
+      expect((await home(request)).checks.find((c) => c.text === HM)).toMatchObject({ done: false })
+      await page.getByRole('checkbox', { name: HM }).check()
+      await expect.poll(async () => (await home(request)).checks.find((c) => c.text === HM)?.done).toBe(true)
+      await page.getByRole('button', { name: `${HM} 수정` }).click()
+      await sheet(page, '확인할 것 수정').getByLabel('내용').fill(`${HM}-2`)
+      await saveSheet(page, '확인할 것 수정')
+      expect((await home(request)).checks.find((c) => c.text === `${HM}-2`)).toMatchObject({ done: true })
+      // the count of open ones under the list and on the tab
+      await page.reload()
+      await page.getByRole('tab', { name: /확인할 것/ }).click()
+      await expect(page.getByRole('checkbox', { name: `${HM}-2` })).toBeChecked()
+    } finally {
+      for (const c of (await home(request)).checks.filter((x) => x.text.startsWith(HM))) await api(request, 'DELETE', `/api/checks/${c.id}`)
+    }
+  })
+
+  test('(S-13) 결제 추가 on the 예정 tab opens the spending editor; what it saves is read back', async ({ page, request }) => {
+    try {
+      await page.goto('/')
+      await page.getByRole('tab', { name: /예정/ }).click()
+      await page.getByRole('link', { name: '결제 추가' }).click()
+      await expect(page).toHaveURL(/\/spend\/general$/)
+      const s = sheet(page, '지출 추가')
+      await s.getByLabel('내용', { exact: true }).fill(`${HM}-pay`)
+      await s.getByLabel('금액', { exact: true }).fill('12345')
+      await s.getByRole('button', { name: '다음', exact: true }).click()
+      await s.getByRole('button', { name: '다음', exact: true }).click()
+      await saveSheet(page, '지출 추가')
+      expect((await home(request)).spendings.find((x) => x.name === `${HM}-pay`)).toMatchObject({ amount: 12_345 })
+      // 달력 on the same tab goes to the schedule
+      await page.goto('/')
+      await page.getByRole('tab', { name: /예정/ }).click()
+      await expect(page.getByRole('link', { name: '달력' })).toHaveAttribute('href', '/events')
+    } finally {
+      for (const x of (await home(request)).spendings.filter((y) => y.name.startsWith(HM))) await api(request, 'DELETE', `/api/spendings/${x.id}`)
+    }
+  })
+
+  test('(S-13) AI 제안: a proposal is applied and undone from the tab, another rejected; the data follows', async ({ page, request, baseURL }) => {
+    const { makeKey, propose, SUB } = await import('./proposal-helpers')
+    const key = await makeKey(request, 'ui', `${HM}-key`)
+    try {
+      const made = await propose(baseURL!, key)
+      await page.goto('/')
+      await page.getByRole('tab', { name: /AI 제안/ }).click()
+      const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
+      await expect(card).toContainText(`구독 추가 · ${SUB}`)
+      await card.getByRole('button', { name: '확인하고 적용' }).click()
+      await expect(card.locator('.pill', { hasText: '적용됨' })).toBeVisible()
+      expect((await home(request)).subscriptions.some((x) => x.name === SUB)).toBe(true)
+      await card.getByRole('button', { name: '되돌리기', exact: true }).click()
+      await expect(card.locator('.pill', { hasText: '되돌림' })).toBeVisible()
+      expect((await home(request)).subscriptions.some((x) => x.name === SUB)).toBe(false)
+      const other = await propose(baseURL!, key)
+      await page.reload()
+      await page.getByRole('tab', { name: /AI 제안/ }).click()
+      const card2 = page.locator(`[data-proposal="${other.proposalId as string}"]`)
+      await card2.getByRole('button', { name: '거절' }).click()
+      await expect(card2.locator('.pill', { hasText: '거절' })).toBeVisible()
+      expect((await home(request)).subscriptions.some((x) => x.name === SUB)).toBe(false)
+      await expect(card2.getByRole('link', { name: '자세히' })).toHaveCount(0)
+    } finally {
+      const props = (await (await request.get('/api/proposals?status=pending')).json()) as { id: string; keyName: string }[]
+      for (const p of props.filter((x) => x.keyName.startsWith(HM))) await request.post(`/api/proposals/${p.id}/reject`)
+      const keys = (await (await request.get('/api/keys')).json()) as { keys: { id: string; name: string }[] }
+      for (const k of keys.keys.filter((x) => x.name.startsWith(HM))) await request.delete(`/api/keys/${k.id}`)
+      const st = await home(request)
+      for (const x of st.subscriptions.filter((y) => y.name.startsWith(RUN))) await request.delete(`/api/subscriptions/${x.id}`)
+      for (const x of st.checks.filter((y) => y.text.startsWith(RUN))) await request.delete(`/api/checks/${x.id}`)
+    }
+  })
+})

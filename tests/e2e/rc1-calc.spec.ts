@@ -516,8 +516,18 @@ async function askMonth(page: Page, g: Locator, option: string, want: { before: 
 }
 const amountOf = async (l: Locator) => Number(((await l.textContent()) ?? '').replace(/[^\d]/g, ''))
 /** What comes in this month, as the home's 3초 card shows it. */
-const homeIn = (page: Page) => page.locator('section.hero .eqc').first().locator('.num.big')
+const homeIn = (page: Page) => page.locator('[data-kpi="inc"] .kt b')
 const headerMonth = (page: Page) => page.locator('header.topbar .monthnav .ml')
+/**
+ * 현황's month (spec 019 S-13: the month field and the period line of its first card, in place of the header bar's
+ * month): `name` is "YYYY.MM", `span` the period shown beside it (none on the calendar basis; null: not checked).
+ */
+async function homeMonth(page: Page, name: string, span?: string | null) {
+  await expect.poll(() => readMonth(page.getByRole('group', { name: '현황 달' }))).toBe(name.replace('.', '-'))
+  if (span === null) return
+  if (span) await expect(page.getByTestId('home-period')).toHaveText(`${span} ·`)
+  else await expect(page.getByTestId('home-period')).toHaveCount(0)
+}
 
 test.describe.serial('W-4 the month basis', () => {
   test('(S-3, S-4, V-6) the basis is changed after a confirmation that shows this month before and after; the month shows its period and the numbers follow; the calendar puts the screens back', async ({ page, request }) => {
@@ -538,7 +548,7 @@ test.describe.serial('W-4 the month basis', () => {
 
       // ── the calendar basis: the month's name alone, as before ──
       await page.goto('/')
-      await expect(headerMonth(page)).toHaveText(c.calendarName.replace('.', '. '))
+      await homeMonth(page, c.calendarName)
       await expect(page.getByTestId('month-period')).toHaveCount(0)
       await expect(page.getByTestId('home-period')).toHaveCount(0)
       const calIn = await amountOf(homeIn(page))
@@ -566,7 +576,7 @@ test.describe.serial('W-4 the month basis', () => {
 
       // ── the screens: the month with its period, and the money of that period ──
       await menu(page, '현황')
-      await expect(headerMonth(page)).toHaveText(`${payName.replace('.', '. ')} · ${c.span}`)
+      await homeMonth(page, payName, c.span)
       await expect(page.getByTestId('home-period')).toHaveText(`${c.span} ·`)
       // the money that came in on a day outside the period is not this month's any more
       expect(await amountOf(homeIn(page))).toBe(calIn - 5_000)
@@ -592,7 +602,7 @@ test.describe.serial('W-4 the month basis', () => {
       await pressed(namingSeg(page), other.word)
       await expect(page.getByTestId('month-preview')).toHaveText(`이번 달: ${other.name} · ${c.span}`)
       await menu(page, '현황')
-      await expect(headerMonth(page)).toHaveText(`${other.name.replace('.', '. ')} · ${c.span}`)
+      await homeMonth(page, other.name, c.span)
       // the saved value is read back after a reload
       await page.goto('/settings/general')
       await pressed(basisSeg(page), '월급')
@@ -605,7 +615,7 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(namingSeg(page)).toHaveCount(0)
       await expect(page.getByTestId('month-preview')).toHaveText(`이번 달: ${c.calendar}`)
       await menu(page, '현황')
-      await expect(headerMonth(page)).toHaveText(c.calendarName.replace('.', '. '))
+      await homeMonth(page, c.calendarName)
       await expect(page.getByTestId('month-period')).toHaveCount(0)
       await expect(page.getByTestId('home-period')).toHaveCount(0)
       expect(await amountOf(homeIn(page))).toBe(calIn)
@@ -666,7 +676,7 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(page.getByTestId('month-preview')).toHaveText(`이번 달: ${cardName} · ${c.span}`)
       await expect(page.locator('#g-mcard')).toContainText(`이용 기간 ${from}일부터`)
       await menu(page, '현황')
-      await expect(headerMonth(page)).toHaveText(`${cardName.replace('.', '. ')} · ${c.span}`)
+      await homeMonth(page, cardName, c.span)
 
       // the basis card is deleted: the basis is the calendar month again (spec 018 S-12)
       expect((await api(request, 'DELETE', `/api/cards/${card.id}`)).status).toBe(204)
@@ -1038,7 +1048,7 @@ test.describe.serial('W-4 the month basis', () => {
       expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 1, payShift: 'none', monthBasis: 'pay', monthBasisCardId: null, monthNaming: 'end' })).status).toBe(200)
       // this month by the basis is the next calendar month's name
       await page.goto('/')
-      await expect(headerMonth(page)).toContainText(named.replace('-', '. '))
+      await homeMonth(page, named.replace('-', '.'), null)
       // a new event: the calendar month of today, where the events' calendar puts it
       await page.goto('/events')
       await page.getByRole('button', { name: '이벤트 추가' }).click()
@@ -1088,7 +1098,7 @@ test.describe.serial('W-4 the month basis', () => {
       // the period in the user's date format (MM/DD)
       const us = c.span.replace(/-/g, '/')
       await page.goto('/')
-      await expect(page.getByTestId('month-period-phone')).toHaveText(`${us} ·`)
+      await expect(page.getByTestId('home-period')).toHaveText(`${us} ·`)
       expect(await fits()).toBe(true)
       await page.goto('/income')
       await expect(page.getByTestId('month-period-phone')).toHaveText(`${us} ·`)
@@ -1384,6 +1394,7 @@ test.describe.serial('W-6 a charge uses the plan in force on its own date', () =
       await change(await sub(endName, '기본요금', 7_000), { status: 'cancelled' })
 
       await page.goto('/')
+      await page.getByRole('tab', { name: /예정/ }).click()
       const rows = (name: string) => page.locator('section.paycard ul.pays > li').filter({ hasText: name })
       // today's charge is the old plan's; the one a month on (inside the 31 days) is the new plan's
       await expect(rows(upName)).toHaveCount(2)

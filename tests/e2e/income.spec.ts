@@ -32,10 +32,10 @@ const todayKst = () => kst().slice(0, 10)
 const ymAdd = (ym: string, n: number) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7)
 const monthKo = (ym: string) => `${Number(ym.slice(5, 7))}월`
 
-/** The home's 여유 (the hero's biggest number, spec 014 S-1; review 1 F-2). */
+/** The home's 여유 (the 여유 tile of the first card, spec 019 S-13; was the hero's biggest number, spec 014 S-1; review 1 F-2). */
 async function homeLeftOver(page: Page) {
   await page.goto('/')
-  return digits(await page.getByTestId('yeo').innerText())
+  return digits(await page.locator('[data-kpi="rest"] .kt b').innerText())
 }
 
 async function openIncome(page: Page) {

@@ -153,3 +153,105 @@ test('(V-6 d; S-7) the shell: no browser title; its icon buttons and the folded 
     if (await side.getByRole('button', { name: '사이드바 펼치기' }).count()) await side.getByRole('button', { name: '사이드바 펼치기' }).click()
   }
 })
+
+// spec 019 V-6 a–g on 현황 (W-10, S-13; the canvas board NextHome). Reads only, apart from the to-check rows the
+// parity test makes (removed after it).
+test.describe('현황', () => {
+  const NAMES = '.home .kp .kt b, .home .kp .kt small, .home .sa b, .home .nn, .home .sn small, .home .pn b, .home .pa, .home .klegend > span, .home .hdet .amt, .home .hdet .nm, .home .hdet .big, .home .prow b.num'
+  /** Amounts and names that do not show whole (V-6 b). */
+  const cutOnes = (page: import('@playwright/test').Page) => page.evaluate((sel) => [...document.querySelectorAll<HTMLElement>(sel)]
+    .filter((e) => getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), NAMES)
+  const noHScroll = (page: import('@playwright/test').Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+  /** Every button and link of the card and the tab row, with where it is. */
+  const places = (page: import('@playwright/test').Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.hcard button, .hcard a, .home [role="tab"]')]
+    .map((e) => { const r = e.getBoundingClientRect(); return `${e.getAttribute('aria-label') ?? e.textContent?.trim()}@${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}` }))
+  const ready = async (page: import('@playwright/test').Page) => { await page.goto('/'); await page.getByRole('region', { name: '현황 요약' }).waitFor(); await page.waitForTimeout(300) }
+
+  for (const dark of [false, true]) {
+    const theme = dark ? ' (g, dark)' : ''
+    const setTheme = (page: import('@playwright/test').Page) => (dark ? page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')) : Promise.resolve())
+
+    test(`(V-6 a) the card's buttons and the tabs keep their places through tabs, a chosen number and a month step${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await ready(page)
+      await setTheme(page)
+      const before = await places(page)
+      for (const name of [/AI 제안/, /예정/, /확인할 것/, /이번 달/]) {
+        await page.getByRole('tab', { name }).click()
+        expect(await places(page), `tab ${name}`).toEqual(before)
+      }
+      for (const k of ['inc', 'send', 'out', 'rest', 'rest']) {
+        await page.locator(`[data-kpi="${k}"] .kpov`).click()
+        expect((await places(page)).map((x) => x.replace(/^.*@/, '')), `number ${k}`).toEqual(before.map((x) => x.replace(/^.*@/, '')))
+      }
+      const step = page.getByRole('region', { name: '현황 요약' }).getByRole('button', { name: '다음 달' })
+      const at = await step.boundingBox()
+      await step.click()
+      expect(await step.boundingBox(), 'the month step stays under the pointer').toEqual(at)
+      await page.getByRole('region', { name: '현황 요약' }).getByRole('button', { name: '이번 달로' }).click()
+    })
+
+    test(`(V-6 b, c, e, f) nothing cut at 1440 and 390, no native pickers, the numbers and the bar in the first screen at 1519×798, no sideways scroll at 390${theme}`, async ({ page }) => {
+      for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+        await page.setViewportSize(size)
+        await ready(page)
+        await setTheme(page)
+        for (const tab of [/이번 달/, /AI 제안/, /예정/, /확인할 것/]) {
+          await page.getByRole('tab', { name: tab }).click()
+          await page.waitForTimeout(150)
+          expect(await cutOnes(page), `${size.width} ${tab}`).toEqual([])
+          expect(await page.locator('select, input[type="date"], input[type="month"]').count()).toBe(0)
+          expect(await noHScroll(page), `${size.width} ${tab}: no sideways scroll`).toBe(true)
+        }
+        if (size.width > 760) {
+          for (const k of ['inc', 'send', 'out', 'rest']) {
+            await page.locator(`[data-kpi="${k}"] .kpov`).click()
+            expect(await cutOnes(page), `box ${k}`).toEqual([])
+          }
+        }
+      }
+      await page.setViewportSize({ width: 1519, height: 798 })
+      await ready(page)
+      await setTheme(page)
+      for (const sel of ['[data-kpi="inc"]', '[data-kpi="send"]', '[data-kpi="out"]', '[data-kpi="rest"]', '.hcard .kbar', '.hcard .klegend']) {
+        const b = (await page.locator(sel).boundingBox())!
+        expect(b.y >= 0 && b.y + b.height <= 798, `${sel} in the first screen`).toBe(true)
+      }
+    })
+
+    test(`(V-6 d) icon buttons and month steps: a name, the drawn tooltip on hover and keyboard focus, Escape hides it; no browser title${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await ready(page)
+      await setTheme(page)
+      const tip = page.getByRole('tooltip')
+      expect(await page.locator('.home [title]').count()).toBe(0)
+      const card = page.getByRole('region', { name: '현황 요약' })
+      await card.getByRole('button', { name: '이전 달' }).hover()
+      await expect(tip).toHaveText('이전 달')
+      await page.mouse.move(0, 0)
+      await expect(tip).toBeHidden()
+      // keyboard focus: from the previous-month step, Tab reaches the month trigger, then the next-month step
+      await card.getByRole('button', { name: '이전 달' }).focus()
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Tab')
+      await expect(tip).toHaveText('다음 달')
+      await page.keyboard.press('Escape')
+      await expect(tip).toBeHidden()
+      // the CSV button names what it saves
+      await card.getByRole('button', { name: /요약을 CSV로 내려받기$/ }).hover()
+      await expect(tip).toHaveText(/요약을 CSV로 내려받기$/)
+      // the box's close button
+      await page.locator('[data-kpi="inc"] .kpov').click()
+      const close = page.locator('aside.hbox').getByRole('button', { name: '닫기' })
+      await close.hover()
+      await expect(tip).toHaveText('닫기')
+      // every icon button on the page has a name
+      expect(await page.locator('.home .ib:not([aria-label])').count()).toBe(0)
+      // a bar segment: focusable, its tooltip names the part and its amount, no text inside
+      expect((await page.locator('.hcard .kseg').allTextContents()).join('')).toBe('')
+      await page.locator('.hcard .kseg').first().focus()
+      await page.keyboard.press('Tab')
+      await expect(tip).toHaveText(/₩[\d,]+ · \d+%/)
+    })
+  }
+})
