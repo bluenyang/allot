@@ -61,11 +61,18 @@ const note = computed({
     :can-delete="!!edit.id" :delete-name="edit.name" @save="save" @cancel="close" @delete="remove"
   >
     <p v-if="store.accounts.length < 2" class="hint" data-testid="tr-no-accounts">{{ t('transfers.noAccounts') }}</p>
-    <div class="field">
-      <label for="tr-name">{{ t('transfers.name') }} <span class="star" aria-hidden="true">*</span></label>
-      <input id="tr-name" v-model="edit.name" class="in" autocomplete="off" maxlength="60" :placeholder="t('transfers.namePh')">
+    <!-- S-20: two to a row on a PC — name and amount, the two accounts, the day and its weekend rule, the start and
+         stop months (the user: "시작 달과 멈춤 달을 한 줄로, 날짜와 주말·공휴일을 한 줄로") -->
+    <div class="g2">
+      <div class="field">
+        <label for="tr-name">{{ t('transfers.name') }} <span class="star" aria-hidden="true">*</span></label>
+        <input id="tr-name" v-model="edit.name" class="in" autocomplete="off" maxlength="60" :placeholder="t('transfers.namePh')">
+      </div>
+      <div class="field">
+        <label for="tr-amount">{{ t('transfers.amount') }} <span class="star" aria-hidden="true">*</span></label>
+        <MoneyInput id="tr-amount" v-model="amount" />
+      </div>
     </div>
-    <!-- S-20: short fields two to a row on a PC -->
     <div class="g2">
       <div class="field">
         <label for="tr-from">{{ t('transfers.from') }} <span class="star" aria-hidden="true">*</span></label>
@@ -78,19 +85,15 @@ const note = computed({
     </div>
     <div class="g2">
       <div class="field">
-        <label for="tr-amount">{{ t('transfers.amount') }} <span class="star" aria-hidden="true">*</span></label>
-        <MoneyInput id="tr-amount" v-model="amount" />
-      </div>
-      <div class="field">
         <label for="tr-day">{{ t('transfers.day') }}</label>
         <Select id="tr-day" v-model="edit.day" :options="dayOpts" />
-        <span class="hint">{{ t('transfers.dayHint') }}</span>
+      </div>
+      <div class="field">
+        <span id="tr-shift" class="lbl">{{ t('settings.general.shiftLabel') }}</span>
+        <Seg :options="SHIFTS" :model-value="edit.shift ?? 'none'" labelledby="tr-shift" @update:model-value="edit.shift = $event" />
       </div>
     </div>
-    <div class="field">
-      <span id="tr-shift" class="lbl">{{ t('settings.general.shiftLabel') }}</span>
-      <Seg :options="SHIFTS" :model-value="edit.shift ?? 'none'" labelledby="tr-shift" @update:model-value="edit.shift = $event" />
-    </div>
+    <span class="hint">{{ t('transfers.dayHint') }}</span>
     <div class="g2">
       <div class="field">
         <label for="tr-fromym">{{ t('transfers.fromYm') }} <span class="star" aria-hidden="true">*</span></label>
@@ -99,9 +102,9 @@ const note = computed({
       <div class="field">
         <label for="tr-stopym">{{ t('transfers.stopYm') }} <span class="opt">{{ t('common.optional') }}</span></label>
         <MonthField id="tr-stopym" v-model="stop" clearable :min="edit.fromYm || undefined" :aria-label="t('transfers.stopYm')" />
-        <span class="hint">{{ t('transfers.stopHint') }}</span>
       </div>
     </div>
+    <span class="hint">{{ t('transfers.stopHint') }}</span>
     <div class="field">
       <label for="tr-note">{{ t('transfers.note') }} <span class="opt">{{ t('common.optional') }}</span></label>
       <input id="tr-note" v-model="note" class="in" autocomplete="off" maxlength="500">
@@ -111,6 +114,6 @@ const note = computed({
 
 <style scoped>
 .opt{font-weight:400;color:var(--subtle)}
-.lbl{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.lbl{display:block;font-size:12px;font-weight:600;color:var(--text-2)}
 .hint{font-size:12px;color:var(--subtle);margin:0}
 </style>

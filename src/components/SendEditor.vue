@@ -127,14 +127,19 @@ async function save() {
       <p class="hint">{{ t('flow.send.payDay', { n: store.settings.transferDay }) }}</p>
     </template>
     <template v-else>
+      <!-- S-20: amount alone, then the day and its weekend rule on one row, the start and stop months on one row -->
+      <div class="field">
+        <label for="tr-amount">{{ t('transfers.amount') }} <span class="star" aria-hidden="true">*</span></label>
+        <MoneyInput id="tr-amount" v-model="amount" />
+      </div>
       <div class="g2">
-        <div class="field">
-          <label for="tr-amount">{{ t('transfers.amount') }} <span class="star" aria-hidden="true">*</span></label>
-          <MoneyInput id="tr-amount" v-model="amount" />
-        </div>
         <div class="field">
           <label for="tr-day">{{ t('transfers.day') }}</label>
           <Select id="tr-day" v-model="day" :options="dayOpts" />
+        </div>
+        <div class="field">
+          <span id="sd-shift" class="lbl">{{ t('settings.general.shiftLabel') }}</span>
+          <Seg :options="SHIFTS" :model-value="shift" labelledby="sd-shift" @update:model-value="shift = $event" />
         </div>
       </div>
       <div class="g2">
@@ -147,10 +152,6 @@ async function save() {
           <MonthField id="tr-stopym" v-model="stopModel" clearable :min="fromYm || undefined" :aria-label="t('transfers.stopYm')" />
         </div>
       </div>
-      <div class="field">
-        <span id="sd-shift" class="lbl">{{ t('settings.general.shiftLabel') }}</span>
-        <Seg :options="SHIFTS" :model-value="shift" labelledby="sd-shift" @update:model-value="shift = $event" />
-      </div>
       <p class="hint">{{ t('transfers.dayHint') }} {{ t('transfers.stopHint') }}</p>
     </template>
     <div class="field">
@@ -162,7 +163,7 @@ async function save() {
 
 <style scoped>
 .opt{font-weight:400;color:var(--subtle)}
-.lbl{display:block;font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--text-2)}
 .hint{font-size:12px;color:var(--subtle);margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
