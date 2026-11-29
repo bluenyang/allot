@@ -121,7 +121,7 @@ const addLabel = computed(() => ({ general: t('spending.addGeneral'), inst: t('s
           <span class="ms-l">{{ t('spending.remainderOf', { month: monthName }) }}</span>
           <span class="rem"><b class="num" :class="{ neg: month.short }">{{ month.rem < 0 ? '−' : '' }}{{ fmtMoney(Math.abs(month.rem)) }}</b><span v-if="month.short" class="pill warn">{{ t('spending.short') }}</span></span>
           <small v-if="month.out || month.add" class="hint">{{ t('spending.afterDist', { amount: fmtMoney(month.remBefore) }) }}<template v-if="month.short"> {{ t('spending.keepOthers') }}</template></small>
-          <RouterLink v-if="month.short" class="lnk" to="/pay">{{ t('spending.adjust') }}</RouterLink>
+          <RouterLink v-if="month.short" class="lnk" to="/flow">{{ t('spending.adjust') }}</RouterLink>
         </div>
       </div>
     </section>

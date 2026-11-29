@@ -46,7 +46,7 @@ const toneClass = (tone?: Tone) => (tone && tone !== 'muted' ? `t-${tone}` : '')
 <template>
   <section class="page-gap bpage">
     <PageHeader :title="title" :desc="desc">
-      <RouterLink class="btn" to="/pay">{{ t('budget.linkPay') }}</RouterLink>
+      <RouterLink class="btn" to="/flow">{{ t('budget.linkPay') }}</RouterLink>
       <button class="btn pri" type="button" @click="emit('add')"><Icon name="plus" :stroke="1.9" />{{ addLabel }}</button>
     </PageHeader>
 

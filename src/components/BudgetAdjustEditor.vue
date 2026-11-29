@@ -143,7 +143,7 @@ function revert() {
       <Seg v-model="scope" :options="scopes" labelledby="ad-scope-l" />
       <span class="hint">{{ scopeHint }}</span>
       <span v-if="onlyMonth" class="hint">{{ t(onlyMonth === 'amountSplit' ? 'budget.adjust.onlyMonthAmount' : 'budget.adjust.onlyMonthNoPhase') }}
-        <RouterLink v-if="onlyMonth === 'noPhase' && props.total" to="/pay" @click="emit('close')">{{ t('budget.total.goPay') }}</RouterLink></span>
+        <RouterLink v-if="onlyMonth === 'noPhase' && props.total" to="/flow" @click="emit('close')">{{ t('budget.total.goPay') }}</RouterLink></span>
     </div>
     <div v-if="scope === 'month' && reasonOpen" class="field">
       <label for="ad-reason">{{ t('budget.adjust.reason') }} <span class="opt">{{ t('common.optional') }}</span></label>

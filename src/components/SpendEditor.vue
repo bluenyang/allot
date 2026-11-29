@@ -439,7 +439,7 @@ async function confirmDelete() { await remove() }
             <Select v-if="bufCards.length" id="sp-bcard" v-model="cardId" :options="bufOpts" :placeholder="t('spending.ed.bufPick')" />
             <div v-else class="callout" data-testid="sp-nocard">
               <p>{{ t('spending.ed.bufNoCard') }}</p>
-              <RouterLink class="lnk" to="/pay">{{ t('spending.ed.bufToCards') }}</RouterLink>
+              <RouterLink class="lnk" to="/flow?tab=accounts">{{ t('spending.ed.bufToCards') }}</RouterLink>
             </div>
           </div>
         </template>
