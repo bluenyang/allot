@@ -697,10 +697,13 @@ test.describe('V-8 canvas parity', () => {
         await page.setViewportSize({ width: w, height: 900 })
         await page.goto('/')
         await chip.waitFor()
+        // measure with the web font in place (a fallback font gives other widths)
+        await page.evaluate(() => document.fonts.ready)
         const before = await where()
         expect((await put(LONG)).status()).toBe(200)
         await page.reload()
         await expect(chip).toContainText(LONG)
+        await page.evaluate(() => document.fonts.ready)
         expect(await where(), `${w}: with a long name nothing moves`).toEqual(before)
         expect(await chip.evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1), `${w}: the name shows whole`).toBe(true)
         // hovering and choosing a number move nothing either
