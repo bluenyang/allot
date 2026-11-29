@@ -35,8 +35,6 @@ const base = computed(() => model.value || (parseYm(props.placeholder) ? props.p
 const shown = computed(() => (model.value
   ? (model.value === now.value ? t('common.nowMonth', { month: monthText(model.value, lang.value) }) : monthText(model.value, lang.value))
   : parseYm(props.placeholder) ? monthText(props.placeholder!, lang.value) : t('common.noMonth')))
-/** The trigger is as wide as the month with '· 지금' (an unseen copy beside the text), so a step off this month moves nothing. */
-const sizer = computed(() => (model.value ? t('common.nowMonth', { month: monthText(model.value, lang.value) }) : ''))
 
 function commit(next: string) {
   if (next !== (props.modelValue ?? '')) emit('update:modelValue', next)
@@ -134,7 +132,7 @@ function onEscape(e: KeyboardEvent) {
         <span class="mpbox" role="group" :aria-labelledby="nameRef">
           <button v-tip="t('shell.prevMonth')" class="mpstep" type="button" :aria-label="t('shell.prevMonth')" :disabled="disabled" @click="step(-1)"><Icon name="chev-l" :size="16" /></button>
           <PopoverTrigger :id="id" ref="trig" class="mptrig" type="button" :disabled="disabled" :aria-labelledby="`${nameRef} ${valueId}`" :data-value="model">
-            <Icon name="calendar" :size="16" /><span class="mpval" :data-sz="sizer"><span :id="valueId" class="num" :class="{ ph: !model }">{{ shown }}</span></span><Icon name="chev-d" :size="14" />
+            <Icon name="calendar" :size="16" /><span class="mpval"><span :id="valueId" class="num" :class="{ ph: !model }">{{ shown }}</span></span><Icon name="chev-d" :size="14" />
           </PopoverTrigger>
           <button v-tip="t('shell.nextMonth')" class="mpstep" type="button" :aria-label="t('shell.nextMonth')" :disabled="disabled" @click="step(1)"><Icon name="chev-r" :size="16" /></button>
           <button v-tip="t('common.toThisMonth')" class="mpstep mphome" type="button" :aria-label="t('common.toThisMonth')" :aria-disabled="atNow ? 'true' : 'false'" :disabled="disabled" @click="home"><Icon name="k-undo" :size="16" /></button>
@@ -179,10 +177,11 @@ function onEscape(e: KeyboardEvent) {
 .mphome[aria-disabled="true"]:hover{background:transparent}
 .mptrig{display:inline-flex;align-items:center;gap:7px;height:30px;min-width:150px;padding:0 8px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums;letter-spacing:-.01em;min-width:0}
 .mp.fix .mptrig{flex:1;min-width:0}
-.mp.fix.sm .mptrig{flex:none;min-width:104px}
+/* the small field's trigger has one width for every month (kit `.mptrig` min-width 186px fits '2026년 12월 · 지금'): a step
+   from 9월 to 10월, 12월 to 1월 or off '· 지금' moves none of its buttons */
+.mp.fix.sm .mptrig{flex:none;width:186px}
 .mptrig > .mpval{flex:1;min-width:0;display:grid;text-align:left}
-.mpval > span,.mpval::after{grid-area:1 / 1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mpval::after{content:attr(data-sz);visibility:hidden}
+.mpval > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mptrig .ph{color:var(--subtle);font-weight:500}
 .mptrig:hover:not(:disabled),.mptrig[aria-expanded="true"]{background:var(--fill)}
 .mptrig svg{width:16px;height:16px;flex:none}

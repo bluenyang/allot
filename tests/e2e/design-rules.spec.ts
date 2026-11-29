@@ -655,4 +655,25 @@ test.describe('V-8 canvas parity', () => {
       await page.mouse.move(0, 0)
     }
   })
+
+  test('(rc2-6c) the small month field keeps one width: steps 9월→10월, 12월→1월 and off \'· 지금\' move none of its buttons nor the head', async ({ page }) => {
+    for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(size)
+      for (const [from, to] of [['2026-09', '2026-10'], ['2026-12', '2027-01'], ['', '']] as const) {
+        await page.goto(from ? `/flow?ym=${from}` : '/flow')
+        const box = page.getByRole('group', { name: '달 고르기' })
+        const trig = box.locator('.mptrig')
+        await trig.waitFor()
+        if (from) await expect(trig).toHaveAttribute('data-value', from)
+        const where = () => page.locator('.fh button, .fh .mpbox').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
+        const at0 = await where()
+        await box.getByRole('button', { name: '다음 달' }).click()
+        if (to) await expect(trig).toHaveAttribute('data-value', to)
+        else await expect(trig).not.toContainText('지금')
+        expect(await where(), `${size.width} ${from || 'this month'} → next`).toEqual(at0)
+        expect(Math.round((await trig.boundingBox())!.width)).toBe(186)
+        expect(await trig.locator('.mpval > span').evaluate((e) => e.scrollWidth <= e.clientWidth), 'the month shows whole').toBe(true)
+      }
+    }
+  })
 })
