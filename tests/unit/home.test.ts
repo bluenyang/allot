@@ -97,3 +97,15 @@ test('a fixed target linked to an investment account is 투자 on 현황 as on �
   // with no account (or a saving one) a fixed target stays 저축
   assert.equal(rowTone(row, [{ id: 't-f', accountId: null }], accounts), 'saving')
 })
+
+test('the places 여유 is split into are shades of 여유, never another meaning (review rc2-r1 F-5)', async () => {
+  const { markStep, mark } = await import('../../src/components/ui/tone')
+  assert.equal(markStep('rest', 0), mark('rest'))
+  const steps = [0, 1, 2, 3, 4, 5, 6].map((i) => markStep('rest', i))
+  for (const s of steps) {
+    assert.match(s, /var\(--rest\)/)
+    assert.doesNotMatch(s, /--(saving|invest|living|bal|in|out|spend)\b/)
+  }
+  assert.equal(new Set(steps.slice(0, 5)).size, 5, 'five different steps')
+  assert.equal(steps[5], steps[0], 'then it starts again')
+})

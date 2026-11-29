@@ -13,7 +13,7 @@ import Marker from '../components/ui/Marker.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
 import InfoBox from '../components/ui/InfoBox.vue'
 import InfoSection from '../components/ui/InfoSection.vue'
-import { ink, mark, soft, type Tone } from '../components/ui/tone'
+import { ink, mark, markStep, soft, type Tone } from '../components/ui/tone'
 import HomeDetail, { type HomeSel } from '../components/home/HomeDetail.vue'
 import { flowTo, mdShort, signed, useHome } from '../components/home/useHome'
 import { pricedSettings, saveItem, store, subName } from '../lib/store'
@@ -138,7 +138,6 @@ const restNote = computed(() => {
   if (fig.value.short) return t('dashboard.home.restNoteShort', { amount: amt })
   return d.remainderTarget ? t('dashboard.home.restNoteTo', { amount: amt, name: d.remainderTarget.name }) : t('dashboard.home.restNotePay', { amount: amt })
 })
-const SPLIT_TONES: Tone[] = ['rest', 'saving', 'invest', 'living', 'bal']
 // Six months ahead: subscription monthly total with scheduled plan changes.
 const trend = computed(() => ymRange(ym.value, 6).map((m) => {
   const x = monthMoney(store, m).transfer
@@ -164,6 +163,12 @@ const tabs = computed(() => [
   { id: 'next', label: t('dashboard.tabNext'), count: pays.value.length + nextChanges.value.length + nextEvents.value.length },
   { id: 'checks', label: t('dashboard.checks'), count: openChecks.value },
 ])
+
+/**
+ * A change of the monthly cost (review rc2-r1 F-5): more is spending (its ink); less is no 들어옴, so it stays in the
+ * plain ink. The arrow says which way it went.
+ */
+const deltaStyle = (d: number) => (d > 0 ? { color: ink('spend') } : undefined)
 
 function changeDelta(id: string, eff: string) {
   // Same month's spendings on both sides: only the monthly sums are compared here, and they do not carry spendings.
@@ -320,7 +325,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
               <RouterLink v-if="dist.remainderTarget" class="slink" :to="flowTo(ym)">{{ t('dashboard.manageIn', { name: dist.remainderTarget.name }) }}</RouterLink>
             </div>
             <template v-if="dist.remainderTarget">
-              <div v-for="(x, i) in h.split.value" :key="x.id" class="prow"><i class="dot" :style="{ background: mark(SPLIT_TONES[i % SPLIT_TONES.length]!) }"></i><span class="grow">{{ x.name }}</span><b class="num">{{ fmtMoney(x.amount) }}</b></div>
+              <div v-for="(x, i) in h.split.value" :key="x.id" class="prow"><i class="dot" :style="{ background: markStep('rest', i) }"></i><span class="grow">{{ x.name }}</span><b class="num">{{ fmtMoney(x.amount) }}</b></div>
               <div v-if="!h.split.value.length" class="prow"><i class="dot" :style="{ background: mark('rest') }"></i><span class="grow">{{ dist.remainderTarget.name }}</span><b class="num">{{ fmtMoney(Math.max(fig.rest, 0)) }}</b></div>
             </template>
             <div v-else class="prow"><i class="dot" :style="{ background: mark(h.spare.value < 0 ? 'warn' : 'rest') }"></i><span class="grow">{{ t('dashboard.inPayAccount') }}</span><b class="num" :style="h.spare.value < 0 ? { color: ink('warn') } : undefined">{{ fmtMoney(Math.abs(h.spare.value)) }}</b></div>
@@ -333,7 +338,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
                 <small>{{ monthShort(Number(b.ym.slice(5))) }}</small>
               </div>
             </div>
-            <p v-if="trendChange" class="tnote"><Icon name="swap" :size="16" /><span class="grow">{{ trendChange.plan ? t('dashboard.trendNote', { date: trendChange.when, name: trendChange.name, plan: trendChange.plan }) : t('dashboard.trendNotePrice', { date: trendChange.when, name: trendChange.name }) }}</span><b class="num" :style="{ color: ink(trendChange.delta > 0 ? 'spend' : 'in') }">{{ signed(trendChange.delta) }}{{ t('dashboard.perMonth') }}</b></p>
+            <p v-if="trendChange" class="tnote"><Icon name="swap" :size="16" /><span class="grow">{{ trendChange.plan ? t('dashboard.trendNote', { date: trendChange.when, name: trendChange.name, plan: trendChange.plan }) : t('dashboard.trendNotePrice', { date: trendChange.when, name: trendChange.name }) }}</span><b class="num delta" :style="deltaStyle(trendChange.delta)"><Icon v-if="trendChange.delta" name="arrow-up" :size="14" :class="{ down: trendChange.delta < 0 }" />{{ signed(trendChange.delta) }}{{ t('dashboard.perMonth') }}</b></p>
           </section>
         </div>
       </section>
@@ -406,7 +411,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
             <div v-for="c in nextChanges" :key="c.id" class="prow">
               <span class="tile sm" aria-hidden="true"><Icon name="swap" :size="16" /></span>
               <span class="grow cn"><b>{{ subName(c.subId) }}</b><small class="hint">{{ fmtDate(c.effective!) }} <b :class="wcls(parseDate(c.effective!))">{{ weekdayShort(parseDate(c.effective!)) }}</b>{{ c.note ? ` · ${c.note}` : '' }}</small></span>
-              <b class="num" :style="{ color: ink(changeDelta(c.id, c.effective!) > 0 ? 'spend' : 'in') }">{{ signed(changeDelta(c.id, c.effective!)) }}{{ t('dashboard.perMonth') }}</b>
+              <b class="num delta" :style="deltaStyle(changeDelta(c.id, c.effective!))"><Icon v-if="changeDelta(c.id, c.effective!)" name="arrow-up" :size="14" :class="{ down: changeDelta(c.id, c.effective!) < 0 }" />{{ signed(changeDelta(c.id, c.effective!)) }}{{ t('dashboard.perMonth') }}</b>
             </div>
             <div v-for="c in undated" :key="c.id" class="prow dim">
               <span class="tile sm" aria-hidden="true"><Icon name="swap" :size="16" /></span>
@@ -417,7 +422,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
           </div>
           <div class="tsec">
             <div class="ch2"><h3>{{ t('dashboard.leftTitle') }}</h3><span class="hint num">{{ left.left < 0 ? t('dashboard.leftShort') : t('dashboard.leftRange', { from: mdShort(left.from), to: mdShort(left.to) }) }}</span></div>
-            <p class="lform num">{{ t('dashboard.home.leftTransfer') }} <b>{{ fmtMoney(left.transfer) }}</b> − {{ t('dashboard.home.leftPaid') }} <b :style="{ color: ink('spend') }">{{ fmtMoney(left.paid) }}</b> = <b :style="{ color: ink(left.left < 0 ? 'warn' : 'out') }" data-testid="left-after">{{ fmtMoney(left.left) }}</b></p>
+            <p class="lform num">{{ t('dashboard.home.leftTransfer') }} <b>{{ fmtMoney(left.transfer) }}</b> − {{ t('dashboard.home.leftPaid') }} <b :style="{ color: ink('spend') }">{{ fmtMoney(left.paid) }}</b> = <b :style="left.left < 0 ? { color: ink('warn') } : undefined" data-testid="left-after">{{ fmtMoney(left.left) }}</b></p>
             <div class="ch2"><h2 class="h3">{{ t('dashboard.upcomingEvents') }}</h2><RouterLink to="/events" class="slink">{{ t('dashboard.home.eventsLink') }}</RouterLink></div>
             <div v-for="e in nextEvents" :key="e.id" class="prow"><span class="chip num">{{ whenShort(e.when) }}</span><span class="grow">{{ e.title }}</span><span class="pill" :style="{ background: soft(evTone(e.state)), color: ink(evTone(e.state)) }">{{ e.kind }}</span></div>
             <p v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</p>
@@ -494,6 +499,9 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .kpb{cursor:pointer;border:2px solid transparent;transition:background-color .12s ease,border-color .12s ease}
 /* kit .kpb:hover: the fill ground and the strong line (light #F1F3F2 ≈ --fill, dark #232528 = --fill; #CBD0CD / #3A3D42 = --border-strong) */
 .kpb:hover{background:var(--fill);border-color:var(--border-strong)}
+/* a monthly cost change: the arrow beside the amount points up for more, down for less */
+.delta{display:inline-flex;align-items:center;gap:2px}
+.delta .down{transform:rotate(180deg)}
 .kpb.on{border-color:var(--primary);background:var(--surface)}
 .kpb .kpov{position:absolute;inset:-2px;width:auto;height:auto;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer}
 .kpb .kpov:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px}
