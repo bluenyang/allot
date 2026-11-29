@@ -65,10 +65,13 @@ export const manText = (n: number, l: Lang = lang.value) => {
 
 /**
  * A legend amount in 만 to one decimal (kit README "legends `89만`, `48.8만`"; kit.js `man`): rounded to 1,000 won,
- * then grouped (1,234.5만). English uses ×10K as the other short labels.
+ * then grouped (1,234.5만). English uses ×10K as the other short labels. An amount that would round to 0.0만 (under
+ * 500 won) or reads less than 1만 by a lot (under 5,000 won) is written in won (₩400), never '0만'.
  */
 export const manLegend = (n: number, l: Lang = lang.value) =>
-  tl(l, 'format.manShort', { n: (Math.round(n / 1000) / 10).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { maximumFractionDigits: 1 }) })
+  Math.abs(n) < 5000
+    ? tl(l, 'format.won', { n: Math.round(n).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR') })
+    : tl(l, 'format.manShort', { n: (Math.round(n / 1000) / 10).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { maximumFractionDigits: 1 }) })
 
 /**
  * A part's share of a whole as the bars and legends write it (kit: a whole percent): a part above 0 that would round to

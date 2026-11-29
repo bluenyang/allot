@@ -63,3 +63,12 @@ test('(rc2-6c) 일정\'s event editor: an emptied month field shows this month o
   assert.equal((src.match(/:placeholder="basisNow"/g) ?? []).length, 3)
   assert.doesNotMatch(src, /:placeholder="now"/)
 })
+
+test('(rc2-6c) a legend amount under 5,000 won is written in won, never "0만"', async () => {
+  const { manLegend } = await import('../../src/lib/format')
+  assert.equal(manLegend(400, 'ko'), '₩400')
+  assert.equal(manLegend(4_999, 'ko'), '₩4,999')
+  assert.equal(manLegend(5_000, 'ko'), '0.5만')
+  assert.equal(manLegend(400, 'en'), '₩400')
+  for (const n of [1, 499, 500, 4_999, 5_000, 10_000]) assert.notEqual(manLegend(n, 'ko'), '0만', String(n))
+})
