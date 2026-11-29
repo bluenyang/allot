@@ -495,7 +495,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
         <!-- the phone list -->
         <div v-else class="plist" role="list" :aria-label="t('flow.listLabel')">
           <button class="prow0" type="button" role="listitem" data-node="pay" @click="select({ node: 'pay' })">
-            <span class="pl"><b>{{ payName }} · {{ t('flow.day', { n: dayOf(flow.payDate) }) }}</b><small class="num" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small></span>
+            <span class="pl"><b>{{ payName }} · {{ t('flow.day', { n: dayOf(flow.payDate) }) }}</b><small class="num nrest" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small></span>
             <b class="num pa">{{ fmtMoney(flow.totals.in) }}</b>
           </button>
           <template v-for="x in payNext" :key="x.id">
@@ -776,6 +776,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
 .pl{flex:1;min-width:0;display:flex;flex-direction:column}
 .pl b{font-size:14px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
 .pl small{font-size:12px;color:var(--subtle)}
+.pl small.nrest{font-weight:700;color:var(--rest-text)}
 .pa{flex:none;font-size:18px;font-weight:800;white-space:nowrap}
 .padd{margin:10px 16px}
 .tabbody{display:flex;flex-direction:column;gap:20px}

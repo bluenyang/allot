@@ -455,7 +455,7 @@ test.describe('V-8 canvas parity', () => {
   }
 
   for (const theme of themes) {
-    test(`(c3) the phone list: guide lines on the rows one and two steps in (${theme})`, async ({ page }) => {
+    test(`(c3, c4) the phone list: guide lines on the rows one and two steps in, the top row's 여유 in its colour (${theme})`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto('/flow')
       await page.locator('.plist [data-node="pay"]').waitFor()
@@ -470,6 +470,10 @@ test.describe('V-8 canvas parity', () => {
         expect(await cssOf(two.first(), 'background-position')).toBe('23px 0px, 47px 0px')
         expect(await cssOf(two.first(), 'padding-left')).toBe('64px')
       }
+      // (c4) the top row's 여유 is in its colour, as the desktop's salary card
+      const rest = page.locator('.plist .prow0 .nrest')
+      const bad = (await rest.getAttribute('class'))!.includes('bad')
+      expect(await cssOf(rest, 'color')).toBe(await tok(page, bad ? 'warn-text' : 'rest-text'))
     })
   }
 })
