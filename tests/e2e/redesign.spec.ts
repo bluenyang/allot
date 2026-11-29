@@ -248,9 +248,10 @@ test.describe('(V-9 a) phone width', () => {
     })
     try {
       await page.goto('/')
-      // the trend card is not drawn on a phone (spec 010 HM-21): look at it on a narrow desktop width
+      // look at the trend on a narrow desktop width (spec 010 HM-21); spec 019 S-13: the bars carry their amounts in
+      // tooltips, so the labels under them are the month names (was the amount labels `.bars .bv`)
       await page.setViewportSize({ width: 800, height: 900 })
-      const labels = page.locator('.bars .bv')
+      const labels = page.locator('.trend .tb small')
       await expect(labels.first()).toBeVisible()
       const boxes = (await labels.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right])))
       for (let i = 1; i < boxes.length; i++) expect(boxes[i]![0], `label ${i} starts after label ${i - 1} ends`).toBeGreaterThanOrEqual(boxes[i - 1]![1])
