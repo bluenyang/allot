@@ -43,7 +43,9 @@ function commit(next: string) {
 }
 const step = (n: number) => commit(addMonths(base.value, n))
 const atNow = computed(() => model.value === now.value)
-function home() { if (!atNow.value) commit(now.value) }
+/** '이번 달로' does nothing on this month, nor on an empty field (it would fill one the user left empty; the card has it) */
+const homeOff = computed(() => atNow.value || !model.value)
+function home() { if (!homeOff.value) commit(now.value) }
 function clear() {
   commit('')
   trig.value?.$el?.focus?.()
@@ -98,7 +100,7 @@ function stepYear(n: number) {
 }
 function cardHome() {
   open.value = false
-  home()
+  if (!atNow.value) commit(now.value) // the card's '이번 달로' fills an empty field too
 }
 
 const root = ref<HTMLElement | null>(null)
@@ -134,10 +136,10 @@ function onEscape(e: KeyboardEvent) {
         <span class="mpbox" role="group" :aria-labelledby="nameRef">
           <button v-tip="t('shell.prevMonth')" class="mpstep" type="button" :aria-label="t('shell.prevMonth')" :disabled="disabled" @click="step(-1)"><Icon name="chev-l" :size="16" /></button>
           <PopoverTrigger :id="id" ref="trig" class="mptrig" type="button" :disabled="disabled" :aria-labelledby="`${nameRef} ${valueId}`" :data-value="model">
-            <Icon name="calendar" :size="16" /><span class="mpval"><span :id="valueId" class="num" :class="{ ph: !model }">{{ shown }}</span></span><Icon name="chev-d" :size="14" />
+            <Icon name="calendar" :size="16" /><span class="mpval"><span :id="valueId" class="num" :class="{ mpph: !model }">{{ shown }}</span></span><Icon name="chev-d" :size="14" />
           </PopoverTrigger>
           <button v-tip="t('shell.nextMonth')" class="mpstep" type="button" :aria-label="t('shell.nextMonth')" :disabled="disabled" @click="step(1)"><Icon name="chev-r" :size="16" /></button>
-          <button v-tip="t('common.toThisMonth')" class="mpstep mphome" type="button" :aria-label="t('common.toThisMonth')" :aria-disabled="atNow ? 'true' : 'false'" :disabled="disabled" @click="home"><Icon name="k-undo" :size="16" /></button>
+          <button v-tip="t('common.toThisMonth')" class="mpstep mphome" type="button" :aria-label="t('common.toThisMonth')" :aria-disabled="homeOff ? 'true' : 'false'" :disabled="disabled" @click="home"><Icon name="k-undo" :size="16" /></button>
         </span>
       </PopoverAnchor>
       <IconButton v-if="clearable" icon="k-x" size="sm" class="mpclr" :class="{ gone: !model || disabled }" :label="t('common.clearMonth')" @click="clear" />
@@ -168,6 +170,10 @@ function onEscape(e: KeyboardEvent) {
 /* a narrow field keeps the month whole: first the 이번 달로 step goes (the card has its own), then the ‹ › steps (the card has every month) */
 @container (max-width:240px){.mpbox .mphome{display:none}}
 @container (max-width:180px){.mpbox .mpstep{display:none}}
+/* in a dialog (two to a row, spec 019 S-20) the month and its '· 지금' stay whole: the steps give way first (the card has
+   every month and '이번 달로') */
+@container (max-width:330px){.dlg .mpbox .mphome{display:none}}
+@container (max-width:300px){.dlg .mpbox .mpstep{display:none}}
 .mp.fix.sm{display:inline-flex;width:auto}
 .mp.fix.sm .mpbox{flex:none;height:34px;padding:2px}
 .dlg .mp.fix .mpbox{height:44px}
@@ -184,7 +190,7 @@ function onEscape(e: KeyboardEvent) {
 .mp.fix.sm .mptrig{flex:none;width:186px}
 .mptrig > .mpval{flex:1;min-width:0;display:grid;text-align:left}
 .mpval > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mptrig .ph{color:var(--subtle);font-weight:500}
+.mptrig .mpph{color:var(--subtle);font-weight:500}
 .mptrig:hover:not(:disabled),.mptrig[aria-expanded="true"]{background:var(--fill)}
 .mptrig svg{width:16px;height:16px;flex:none}
 .mptrig svg:first-child{color:var(--primary-text)}
