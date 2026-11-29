@@ -141,3 +141,24 @@ test('a transfer row in a preview or the history: its accounts by name, its mont
     store.accounts = accounts
   }
 })
+
+// ── MCP reads (S-8): list_accounts per account, get_schedule per month ──
+import { accountList, schedule, type Data } from '../../server/mcp/views'
+
+test('MCP: list_accounts shows each account\'s transfers and moves them in the projection; get_schedule dates them', () => {
+  const s = st([tr({ note: 'n' })])
+  const d: Data = { ...s, events: [], checks: [], debts: [], remainderSplit: [], holidaySets: [], accounts: [acc('a', { name: 'Pay' }), acc('b', { name: 'Box' })] }
+  const got = accountList(d, new Date(2026, 11, 1), 2)
+  const a = got.accounts.find((x) => x.id === 'a')!
+  const b = got.accounts.find((x) => x.id === 'b')!
+  assert.deepEqual(a.transfers, [{ direction: 'out', id: 't1', name: 'Move', fromAccountId: 'a', fromAccount: 'Pay', toAccountId: 'b', toAccount: 'Box', amountKrw: 100_000, day: 10, fromYm: '2026-12', stopYm: null, shift: 'none', note: 'n' }])
+  assert.equal(b.transfers[0]!.direction, 'in')
+  assert.deepEqual(a.projection!.map((r) => r.endKrw), [900_000, 800_000])
+  assert.deepEqual(b.projection!.map((r) => r.endKrw), [100_000, 200_000])
+  assert.equal(got.transfers.length, 1)
+  const sch = schedule(d, '2026-11', 2)
+  assert.deepEqual(sch.months.map((m) => m.transfers.map((x) => x.date)), [[], ['2026-12-10']])
+  // no transfers key (data saved before spec 019): empty lists
+  const { transfers: _t, ...old } = d
+  assert.deepEqual(accountList(old as Data, new Date(2026, 11, 1), 1).accounts[0]!.transfers, [])
+})
