@@ -524,7 +524,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 .home{display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px}
 .hmain{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .hbox{flex:0 1 360px;position:sticky;top:16px}
-.hcard{display:flex;flex-direction:column;gap:12px;padding:16px;box-shadow:0 1px 2px rgba(16,24,20,.05),0 4px 14px rgba(16,24,20,.05)}
+.hcard{display:flex;flex-direction:column;gap:12px;padding:16px;box-shadow:var(--shadow-hero)}
 .hph{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0}
 .hph h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 .hph .sp{flex:1}
