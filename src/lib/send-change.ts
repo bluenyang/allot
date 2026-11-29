@@ -36,6 +36,18 @@ const targetBody = (t: AllocationTarget) => {
   return rest
 }
 
+/**
+ * 여유로 합치기 (spec 019 S-18; rc2-7c, review rc2-r4 F-1): money kept in the pay account becomes the left over from
+ * month `ym` on, and the months before keep their numbers — the target stops at `ym` (`stopYm`) instead of going; only a
+ * target that starts in `ym` or later goes (it has no earlier month to keep). One operation; one revert brings it back.
+ * Null when there is nothing to change (the target stops at `ym` or earlier already).
+ */
+export function mergeKept(target: AllocationTarget, ym: string): BatchOp | null {
+  if (target.fromYm && target.fromYm >= ym) return { key: 'targets', action: 'delete', id: target.id }
+  if (target.stopYm && target.stopYm <= ym) return null
+  return { key: 'targets', action: 'update', id: target.id, data: { ...targetBody(target), stopYm: ym } }
+}
+
 /** A fixed target's money from month `ym` on, sent from account `fromId` as regular transfers instead. */
 export function targetToTransfers(state: State, target: AllocationTarget, fromId: string, ym: string): ChangePlan {
   if (target.kind !== 'fixed') return { why: 'notFixed', ops: [] }

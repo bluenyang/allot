@@ -1,0 +1,59 @@
+// Review rc2-r4 (rc2-7c): the reviewer's probes, made-up values. F-1 여유로 합치기 keeps the months before the month it
+// is done in; F-2 새로 보내기 from the pay account starts at the month looked at; F-5 나가는 만큼 also brings the
+// subscriptions paid from its account when the subscriptions target sends elsewhere. No database.
+//   pnpm test:unit
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { DEFAULT_SETTINGS } from '../../src/data/defaults'
+import type { Account, AccountTransfer, AllocationTarget, Balance, Phase, Settings, Subscription } from '../../src/data/types'
+import { monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
+import { mergeKept } from '../../src/lib/send-change'
+import type { BatchOp } from '../../src/lib/store'
+
+const S: Settings = { ...DEFAULT_SETTINGS, netPay: 4_000_000, payDay: 25, transferDay: 26, payAccountId: 'salary', subRound: 10_000 }
+const acc = (id: string, over: Partial<Account> = {}): Account =>
+  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+const ACCS = [acc('salary'), acc('hub'), acc('house'), acc('rest'), acc('other')]
+const SUBS: Subscription[] = [{ id: 's1', name: 'Video', plan: 'basic', amount: 13_000, currency: 'KRW', cycle: 'monthly', vat: 0, status: 'active', category: 'content', path: 'direct', nextDate: '2026-11-03', verified: false, accountId: 'hub' }]
+const XF: AccountTransfer[] = [{ id: 'x', name: 'Housing', fromAccountId: 'hub', toAccountId: 'house', amount: 100_000, day: 27, fromYm: '2026-01', stopYm: null, shift: 'none' }]
+const PH: Phase[] = [{ id: 'p1', label: '', name: 'one', from: '2026-01', to: null, amounts: { 't-keep': 300_000 } }]
+const base = (targets: AllocationTarget[], over: Partial<AccountState> = {}): AccountState => ({
+  settings: S, phases: PH, targets, living: { food: 0, transit: 0, allowance: 0 }, livingItems: [], subscriptions: SUBS, planChanges: [], spendings: [], cards: [],
+  accounts: ACCS, balances: [{ id: 'b', accountId: 'hub', date: '2026-10-31', amount: 500_000 } as Balance], transfers: XF, ...over,
+})
+/** Apply operations to a copy of the state's targets and phases, as the API does (`$new:0` = the first create's id). */
+function apply(s: AccountState, ops: BatchOp[]): AccountState {
+  const n = structuredClone(s)
+  const made: string[] = []
+  ops.forEach((op, i) => {
+    const data = op.data as Record<string, unknown> | undefined
+    if (op.key === 'targets') {
+      if (op.action === 'create') { made[i] = `new-${i}`; n.targets.push({ ...(data as object), id: made[i] } as AllocationTarget) }
+      if (op.action === 'update') n.targets = n.targets.map((x) => (x.id === op.id ? { ...(data as object), id: x.id } as AllocationTarget : x))
+      if (op.action === 'delete') n.targets = n.targets.filter((x) => x.id !== op.id)
+    } else if (op.key === 'phases' && op.action === 'update') {
+      const amounts = Object.fromEntries(Object.entries((data as { amounts: Record<string, number> }).amounts).map(([k, v]) => [/^\$new:\d+$/.test(k) ? made[Number(k.slice(5))]! : k, v]))
+      n.phases = n.phases.map((p) => (p.id === op.id ? { ...(data as object), amounts, id: p.id } as Phase : p))
+    }
+  })
+  return n
+}
+
+test('F-1: 여유로 합치기 in 2026-11 keeps every earlier month; from 2026-11 the kept money is left over', () => {
+  const T: AllocationTarget[] = [{ id: 't-keep', name: 'Keep', kind: 'fixed', accountId: 'salary' }, { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: 'rest' }]
+  const before = base(T)
+  const op = mergeKept(T[0]!, '2026-11')!
+  assert.deepEqual(op, { key: 'targets', action: 'update', id: 't-keep', data: { name: 'Keep', kind: 'fixed', accountId: 'salary', stopYm: '2026-11' } })
+  const after = apply(before, [op])
+  for (const ym of ['2026-01', '2026-08', '2026-10']) assert.equal(monthMoney(after, ym).dist.remainder, monthMoney(before, ym).dist.remainder, ym)
+  for (const ym of ['2026-11', '2026-12', '2027-06']) assert.equal(monthMoney(after, ym).dist.remainder, monthMoney(before, ym).dist.remainder + 300_000, ym)
+  // the remainder account's projection: the months before the merge as they were
+  const balR = [{ id: 'r', accountId: 'rest', date: '2026-07-31', amount: 0 } as Balance]
+  const pr = (s: AccountState) => projectAccount(ACCS[3]!, { ...s, balances: balR }, new Set(), '2026-08', 5)!
+  const [b, a] = [pr(before), pr(after)]
+  for (const i of [0, 1, 2]) assert.deepEqual(a[i], b[i], b[i]!.ym) // 2026-08 … 2026-10
+  assert.equal(a[3]!.end, b[3]!.end + 300_000) // 2026-11
+  // a target that starts in the merge month or later goes; one stopped already is left as it is
+  assert.deepEqual(mergeKept({ ...T[0]!, fromYm: '2026-11' }, '2026-11'), { key: 'targets', action: 'delete', id: 't-keep' })
+  assert.equal(mergeKept({ ...T[0]!, stopYm: '2026-10' }, '2026-11'), null)
+})

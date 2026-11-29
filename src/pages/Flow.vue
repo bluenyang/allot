@@ -47,7 +47,7 @@ import { fmtMoney } from '../lib/display'
 import { manLegend, moneyShort, shareText } from '../lib/format'
 import { deleteItem, saveBatch, saveItem, saveSettings, sessionScope, store } from '../lib/store'
 import { accountIcon, targetDefault } from '../lib/icon-pick'
-import { targetToTransfers, transferToTarget } from '../lib/send-change'
+import { mergeKept, targetToTransfers, transferToTarget } from '../lib/send-change'
 import { accountMonthIn, bankLine, unlinkedTargets } from '../lib/accounts'
 import { useEditor } from '../lib/useEditor'
 import { allocColor } from '../lib/colors'
@@ -533,7 +533,7 @@ async function saveChange() {
     changeBusy.value = false
   }
 }
-/** 여유로 합치기 (S-18): the kept target goes; its money is the left over's from then on. */
+/** 여유로 합치기 (S-18; rc2-7c F-1): the kept target stops at the month looked at; its money is the left over's from then on, the months before keep their numbers (`mergeKept`). */
 const merging = ref<FlowNode | null>(null)
 const mergeBusy = ref(false)
 function openMerge(nodeId: string) { merging.value = flow.value.nodes.find((n) => n.id === nodeId) ?? null }
@@ -542,7 +542,10 @@ async function doMerge() {
   if (!n?.targetId) return
   mergeBusy.value = true
   try {
-    await deleteItem('targets', n.targetId)
+    const tg = store.targets.find((x) => x.id === n.targetId)
+    const op = tg ? mergeKept(tg, ym.value) : null
+    if (op?.action === 'delete') await deleteItem('targets', op.id!)
+    else if (op && tg) await saveItem('targets', { ...tg, ...(op.data as Partial<AllocationTarget>) })
     merging.value = null
     pick.value = null
   } finally {
@@ -883,7 +886,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     </EditSheet>
 
     <ConfirmDialog v-if="merging" :title="t('flow.kept.mergeTitle', { name: merging.name ?? '' })" :confirm-label="t('flow.kept.mergeOk')" @cancel="merging = null" @confirm="doMerge">
-      <p>{{ t('flow.kept.mergeText', { amount: fmtMoney(merging.amount) }) }}</p>
+      <p>{{ t('flow.kept.mergeText', { amount: fmtMoney(merging.amount), ym: ymLabel(ym) }) }}</p>
     </ConfirmDialog>
 
     <EditSheet v-if="linkOpen" :title="t('accounts.link.title')" :desc="t('accounts.link.desc')" :hint="t('accounts.link.foot')" :error="linkErr" :busy="linkBusy" @save="saveLink" @cancel="linkOpen = false">

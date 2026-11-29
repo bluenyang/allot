@@ -189,9 +189,12 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     await expect(page.locator('.srow').filter({ hasText: d.names.tg.save })).toHaveCount(0)
   })
 
-  test('(4) the money kept in the salary account merges into the left over', async ({ page, request }) => {
-    await openFlow(page)
+  test('(4) the money kept in the salary account merges into the left over from this month; last month stays as it was', async ({ page, request }) => {
     const restOf = async () => Number((await page.getByTestId('kpi-rest').locator('.num').first().innerText()).replace(/[^\d−-]/g, '').replace('−', '-'))
+    await page.goto(`/flow?ym=${d.prevYm}`)
+    await page.locator('[data-node="pay"]').first().waitFor()
+    const prevRest = await restOf()
+    await openFlow(page)
     const rest = await restOf()
     // it is not a card of its own: the pay card holds it
     await expect(card(page, `t:${d.tg.keep}`)).toHaveCount(0)
@@ -202,7 +205,11 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     await row.getByRole('button', { name: `${d.names.tg.keep} 여유로 합치기` }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: '합치기', exact: true }).click()
     await expect.poll(restOf).toBe(rest + 300_000)
-    expect((await state(request)).targets.some((t) => t.id === d.tg.keep)).toBe(false)
+    // rc2-7c (review rc2-r4 F-1): the target stops at this month instead of going
+    expect((await state(request)).targets.find((t) => t.id === d.tg.keep)).toMatchObject({ stopYm: d.ym })
+    await page.goto(`/flow?ym=${d.prevYm}`)
+    await page.locator('[data-node="pay"]').first().waitFor()
+    expect(await restOf(), 'last month\'s left over as it was').toBe(prevRest)
   })
 
   test('(5) an account\'s icon changes, and the map and 현황 draw it', async ({ page, request }) => {

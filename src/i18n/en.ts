@@ -1026,7 +1026,7 @@ export const en = {
       merge: 'Merge into left over',
       mergeOf: 'Merge {name} into left over',
       mergeTitle: "Merge '{name}' into the left over?",
-      mergeText: 'Deleting this target adds {amount} to the left over. You can revert it in the history.',
+      mergeText: 'From {ym} this target sends nothing and {amount} goes to the left over. The months before stay as they are. You can revert it in the history.',
       mergeOk: 'Merge',
       hint: 'Money kept in the pay account. What stays there is the left over, so it can be merged.',
     },
