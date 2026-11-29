@@ -1,4 +1,4 @@
-/* Allot design system v1 (spec 007 S-1; dark = neutral grey, S-16; values from the canvas Foundations, spec 010 S-2): neutral grounds, primary green for action and selection,
+/* Allot design system v2 (spec 019 S-1: values from the 0.1.10 kit; v1 spec 007 S-1; dark = neutral grey, S-16; values from the canvas Foundations, spec 010 S-2): neutral grounds, primary green for action and selection,
    accent orange for signals only, small corners, tables and lines. Token names follow the canvas.
    The two dark blocks must stay identical (tests/contrast.mjs reads all three blocks). */
 :root{
@@ -8,13 +8,25 @@
   --primary:#14705A; --primary-soft:#E8F1EF; --primary-mid:#7EB0A4; --primary-text:#14705A; --primary-ink:#FFFFFF;
   --primary-hover:#105B49; --primary-tint:#F4F8F7; --primary-line:#D0E2DE; --sel:var(--primary-soft);
   --accent:#E0670E; --accent-soft:#FBEDE2; --accent-line:#F3C29F; --accent-text:#9D480A; --accent-ink:#16201B;
-  --neg:#C0362C; --neg-soft:#FBEAE8; --neg-text:#A8322A; --neg-line:#E8BDB8;
+  --neg:#D93A3A; --neg-soft:#FDECEA; --neg-text:#B42318; --neg-line:#E8BDB8;
   --info:#2E6B9E; --info-soft:#E8F0F7; --info-text:#245580;
   --sat:#1F5FA8; --sun:#C0362C; --up:#B4245D; --up-soft:#F8E7EE;
   --c1:#14705A; --c2:#B2581A; --c3:#2A6FA8; --c4:#8A6C10; --c5:#18797A; --c6:#7458B8; --c7:#A3ACA7;
   --av-ink:#FFFFFF;
   --scroll:#CBD0CD; --scroll-hover:#A3ACA7; --backdrop:rgba(16,24,20,.45);
   --shadow-pop:0 16px 40px rgba(16,24,20,.18); --shadow-1:0 1px 2px rgba(16,24,20,.12); --shadow-login:0 16px 40px rgba(16,24,20,.08);
+  /* 0.1.10 kit (spec 019 S-1): one colour per meaning — mark (bar, ribbon, dot) · -text (text, icon) · -soft (pale bg). Not themed. */
+  --in:#1E9E6A; --in-text:#0B6B47; --in-soft:#E3F4EC;
+  --out:#2A78D6; --out-text:#1D5AA6; --out-soft:#E5EEFA;
+  --spend:#E8642E; --spend-text:#A8441A; --spend-soft:#FCEBE3;
+  --rest:#6A55DB; --rest-text:#4C3BB8; --rest-soft:#EEEBFC;
+  --warn:#D93A3A; --warn-text:#B42318; --warn-soft:#FDECEA;
+  --living:#0A8FA3; --living-text:#076B7A; --living-soft:#E0F2F5;
+  --saving:#B93E8C; --saving-text:#962E70; --saving-soft:#F8E8F2;
+  --invest:#B98400; --invest-text:#7A5700; --invest-soft:#F8EFD3;
+  --bal:#7A8681; --bal-text:#47534D; --bal-soft:#EEF0EF; --none:#A3ACA7;
+  --panel:#FBFCFB; --off:#8A948F; --ib-hover:#E9ECEA; --ib-active:#DDE2DF; --tip-bg:#16201B; --tip-ink:#FFFFFF;
+  --shadow-tip:0 4px 14px rgba(16,24,20,.22); --shadow-menu:0 12px 32px rgba(16,24,20,.16); --shadow-toast:0 12px 32px rgba(16,24,20,.25); --shadow-hero:0 1px 2px rgba(16,24,20,.05),0 4px 14px rgba(16,24,20,.05);
   --f-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --r-tag:2px; --r-badge:3px; --r-ctl:4px; --r-card:6px; --r-pop:10px; --row-pad:11px;
@@ -27,10 +39,21 @@
   --primary:#2FBC9A; --primary-soft:#1B322E; --primary-mid:#247260; --primary-text:#2FBC9A; --primary-ink:#0C0D0E;
   --primary-hover:#63CDB3; --primary-tint:var(--surface-2); --primary-line:var(--border); --sel:var(--fill);
   --accent:#ED7B26; --accent-soft:#39281C; --accent-line:#77451F; --accent-text:#ED7B26; --accent-ink:#16201B;
-  --neg:#E5675C; --neg-soft:#2A1C1B; --neg-text:#F08C82; --neg-line:#6B2E2A;
+  --neg:#DE4048; --neg-soft:#361E1C; --neg-text:#F08C82; --neg-line:#6B2E2A;
   --info:#6FA8DC; --info-soft:#1B232D; --info-text:#6FA8DC;
   --sat:#6FA8DC; --sun:#F08C82; --up:#F07FA8; --up-soft:#2B1E24;
   --c1:#5CCBA3; --c2:#F0A066; --c3:#6CB0EA; --c4:#E2C461; --c5:#58C3BB; --c6:#B39AF2; --c7:#5A5E64;
+  --in:#2AAA74; --in-text:#5FD3A2; --in-soft:#15291F;
+  --out:#4A8BE3; --out-text:#86B6F2; --out-soft:#172234;
+  --spend:#E06A32; --spend-text:#F7A07A; --spend-soft:#2E1D16;
+  --rest:#9479EE; --rest-text:#B2A6F7; --rest-soft:#221E38;
+  --warn:#DE4048; --warn-text:#F08C82; --warn-soft:#361E1C;
+  --living:#18A5B9; --living-text:#5CCBDB; --living-soft:#12282C;
+  --saving:#D45CB2; --saving-text:#EC93CA; --saving-soft:#2D1A26;
+  --invest:#BA8C10; --invest-text:#E3BC55; --invest-soft:#29230F;
+  --bal:#959AA1; --bal-text:#A0A3A8; --bal-soft:#232528; --none:#5A5E64;
+  --panel:#141517; --off:#8E939A; --ib-hover:#2B2D31; --ib-active:#34363B; --tip-bg:#34363B; --tip-ink:#ECEDEE;
+  --shadow-tip:0 4px 14px rgba(0,0,0,.48); --shadow-menu:0 12px 32px rgba(0,0,0,.35); --shadow-toast:0 12px 32px rgba(0,0,0,.55); --shadow-hero:0 1px 2px rgba(0,0,0,.11),0 4px 14px rgba(0,0,0,.11);
   --av-ink:#0F1011;
   --scroll:#3A3D42; --scroll-hover:#5A5E64; --backdrop:rgba(0,0,0,.61);
   --shadow-pop:0 16px 40px rgba(0,0,0,.40); --shadow-1:0 1px 2px rgba(0,0,0,.26); --shadow-login:0 16px 40px rgba(0,0,0,.18);
@@ -42,10 +65,21 @@
   --primary:#2FBC9A; --primary-soft:#1B322E; --primary-mid:#247260; --primary-text:#2FBC9A; --primary-ink:#0C0D0E;
   --primary-hover:#63CDB3; --primary-tint:var(--surface-2); --primary-line:var(--border); --sel:var(--fill);
   --accent:#ED7B26; --accent-soft:#39281C; --accent-line:#77451F; --accent-text:#ED7B26; --accent-ink:#16201B;
-  --neg:#E5675C; --neg-soft:#2A1C1B; --neg-text:#F08C82; --neg-line:#6B2E2A;
+  --neg:#DE4048; --neg-soft:#361E1C; --neg-text:#F08C82; --neg-line:#6B2E2A;
   --info:#6FA8DC; --info-soft:#1B232D; --info-text:#6FA8DC;
   --sat:#6FA8DC; --sun:#F08C82; --up:#F07FA8; --up-soft:#2B1E24;
   --c1:#5CCBA3; --c2:#F0A066; --c3:#6CB0EA; --c4:#E2C461; --c5:#58C3BB; --c6:#B39AF2; --c7:#5A5E64;
+  --in:#2AAA74; --in-text:#5FD3A2; --in-soft:#15291F;
+  --out:#4A8BE3; --out-text:#86B6F2; --out-soft:#172234;
+  --spend:#E06A32; --spend-text:#F7A07A; --spend-soft:#2E1D16;
+  --rest:#9479EE; --rest-text:#B2A6F7; --rest-soft:#221E38;
+  --warn:#DE4048; --warn-text:#F08C82; --warn-soft:#361E1C;
+  --living:#18A5B9; --living-text:#5CCBDB; --living-soft:#12282C;
+  --saving:#D45CB2; --saving-text:#EC93CA; --saving-soft:#2D1A26;
+  --invest:#BA8C10; --invest-text:#E3BC55; --invest-soft:#29230F;
+  --bal:#959AA1; --bal-text:#A0A3A8; --bal-soft:#232528; --none:#5A5E64;
+  --panel:#141517; --off:#8E939A; --ib-hover:#2B2D31; --ib-active:#34363B; --tip-bg:#34363B; --tip-ink:#ECEDEE;
+  --shadow-tip:0 4px 14px rgba(0,0,0,.48); --shadow-menu:0 12px 32px rgba(0,0,0,.35); --shadow-toast:0 12px 32px rgba(0,0,0,.55); --shadow-hero:0 1px 2px rgba(0,0,0,.11),0 4px 14px rgba(0,0,0,.11);
   --av-ink:#0F1011;
   --scroll:#3A3D42; --scroll-hover:#5A5E64; --backdrop:rgba(0,0,0,.61);
   --shadow-pop:0 16px 40px rgba(0,0,0,.40); --shadow-1:0 1px 2px rgba(0,0,0,.26); --shadow-login:0 16px 40px rgba(0,0,0,.18);
@@ -61,7 +95,7 @@
 [role="tablist"],.seg{scrollbar-width:none}
 [role="tablist"]::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-ui);font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-ui);font-size:14px;line-height:1.5;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
 a{color:var(--primary-text)}
 a:hover{color:var(--primary-hover);text-decoration-thickness:2px}

@@ -1,4 +1,4 @@
-// spec 002 V-4, spec 007 V-7(a): WCAG contrast of the palette in src/style.css, light and dark.
+// spec 002 V-4, spec 007 V-7(a), spec 019 S-1: WCAG contrast of the palette in src/style.css, light and dark.
 //   node tests/contrast.mjs   → exit 0 only when every pair meets its minimum
 // Reads the tokens from the light `:root{…}` block and both dark blocks (which must be identical).
 import { readFileSync } from 'node:fs'
@@ -44,6 +44,11 @@ const PAIRS = [
   // dark orange badge pair (D-10): a count badge on the accent colour takes the dark ink, never the light text
   ['accent-ink', 'accent', 4.5], ['#16201b', '#ed7b26', 4.5], ['#16201b', '#ed7b26', 3],
   ...[1, 2, 3, 4, 5, 6].flatMap((i) => [[`c${i}`, 'surface', 3], ['av-ink', `c${i}`, 4.5]]),
+  // spec 019 S-1: meaning colours — the ink reads on the card and on its own pale, the mark stands out from the card
+  ...['in', 'out', 'spend', 'rest', 'warn', 'living', 'saving', 'invest', 'bal'].flatMap((m) => [
+    [`${m}-text`, 'surface', 4.5], [`${m}-text`, `${m}-soft`, 4.5], [m, 'surface', 3],
+  ]),
+  ['tip-ink', 'tip-bg', 4.5], ['text', 'panel', 7], ['subtle', 'panel', 4.5],
 ]
 
 for (const [mode, t] of [['light', light], ['dark', darkMedia]]) {
