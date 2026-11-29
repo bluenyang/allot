@@ -31,6 +31,7 @@ import ConfirmDialog from '../components/ConfirmDialog.vue'
 import MoneyInput from '../components/MoneyInput.vue'
 import AccountEditor from '../components/AccountEditor.vue'
 import AccountSheet from '../components/AccountSheet.vue'
+import TransferEditor from '../components/TransferEditor.vue'
 import CardEditor from '../components/CardEditor.vue'
 import BudgetAdjustEditor from '../components/BudgetAdjustEditor.vue'
 import PageHeader from '../components/PageHeader.vue'
@@ -45,7 +46,7 @@ import { adjustable, adjustOf, adjustPreview } from '../lib/budget-page'
 import { addYm, groupAt, livingAt, monthMoney, phaseNumbers, splitOf, splitRemainder, ymLabel, type AllocRow } from '../lib/calc'
 import { monthKey, thisMonthKey, thisYm } from '../lib/month'
 import MonthPeriod from '../components/MonthPeriod.vue'
-import type { Account, AllocationKind, Card, AllocationTarget, BudgetGroup, Settings } from '../data/types'
+import type { Account, AccountTransfer, AllocationKind, Card, AllocationTarget, BudgetGroup, Settings } from '../data/types'
 import Select from '../components/Select.vue'
 import MonthInput from '../components/MonthInput.vue'
 
@@ -290,6 +291,8 @@ const kindOption = (k: AllocationKind) =>
 const accEdit = ref<Account | null | undefined>(undefined)
 /** The account whose detail sheet is open. */
 const accView = ref<string | null>(null)
+/** 정기 이체 (spec 019 S-8): undefined = closed, null = a new one */
+const xferEdit = ref<AccountTransfer | null | undefined>(undefined)
 function editFromSheet() {
   const a = store.accounts.find((x) => x.id === accView.value) ?? null
   accView.value = null
@@ -551,7 +554,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
         </section>
 
         <section class="card">
-          <div class="card-hd"><h2>{{ t('payroll.accounts') }}</h2><button class="btn sm" type="button" @click="accEdit = null">{{ t('payroll.addAccountBtn') }}</button></div>
+          <div class="card-hd"><h2>{{ t('payroll.accounts') }}</h2><span class="hd-btns"><button class="btn sm" type="button" data-testid="add-transfer" @click="xferEdit = null">+ {{ t('transfers.add') }}</button><button class="btn sm" type="button" @click="accEdit = null">{{ t('payroll.addAccountBtn') }}</button></span></div>
           <div v-if="store.accounts.length" class="tbl stack" data-testid="accounts-table">
             <table>
               <thead><tr>
@@ -674,6 +677,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
     <AccountEditor v-if="accEdit !== undefined" :key="accEdit?.id || 'new'" :initial="accEdit" @close="accEdit = undefined" />
     <CardEditor v-if="cardEdit !== undefined" :key="cardEdit?.id || 'new'" :initial="cardEdit" @close="cardEdit = undefined" />
     <AccountSheet v-if="accView" :account-id="accView" @close="accView = null" @edit="editFromSheet" />
+    <TransferEditor v-if="xferEdit !== undefined" :key="xferEdit?.id || 'new'" :initial="xferEdit" @close="xferEdit = undefined" />
 
     <EditSheet v-if="linkOpen" :title="t('accounts.link.title')" :desc="t('accounts.link.desc')" :hint="t('accounts.link.foot')" :error="linkErr" :busy="linkBusy" @save="saveLink" @cancel="linkOpen = false">
       <div v-for="tg in store.targets" :key="tg.id" class="field">
@@ -709,6 +713,7 @@ const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNo
 .ph-bar{display:flex;justify-content:space-between;align-items:center}
 .ph-bar b{font-size:15px}
 .card-hd.wrap{flex-wrap:wrap}
+.hd-btns{display:flex;gap:8px;flex-wrap:wrap}
 .nowrap{white-space:nowrap}
 .hint{font-size:12px;color:var(--subtle)}
 .tname{display:inline-flex;align-items:center;gap:8px}
