@@ -3,6 +3,7 @@
 // Every test puts back what it made, also when it fails.
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { MARK as RUN, fillDate, fillMonth, go, readDate, readMonth, saveSheet, sheet } from './helpers'
+import { payBox } from './flow-helpers'
 
 const MARK = `${RUN}-dr`
 type State = { subscriptions: { id: string; name: string; nextDate: string }[]; events: { id: string; title: string; when: string }[] }
@@ -844,6 +845,57 @@ test.describe('V-8 canvas parity', () => {
     for (const r of await rows.allTextContents()) {
       expect(r).toMatch(/^(\d+%|1% 미만) · /)
       expect(r.startsWith('0%') && !r.startsWith('0% ·'), r).toBe(false)
+    }
+  })
+
+  test('(rc2-6f) 돈의 흐름\'s desktop head: one row at 1519 and 1440 (also with the widest sidebar), and neither a 30-character phase name nor the \'임시\' pill moves \'+ 통장\' / \'+ 보내기\' or anything below', async ({ page, request }) => {
+    const origin = new URL(test.info().project.use.baseURL!).origin
+    type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
+    const phases = (await (await request.get('/api/state')).json()).phases as Ph[]
+    const LONG = 'E2E 아주 긴 구간 이름 가나다라마바사 ABCDEFG'
+    const put = (p: Ph, name: string) => request.put(`/api/phases/${p.id}`, { data: { label: p.label, name, from: p.from, to: p.to, amounts: p.amounts, note: p.note ?? '' }, headers: { origin } })
+    const where = () => page.locator('.fh h1, .fh .mpbox, .fh .fh-b button, [data-testid="kpi-in"], [data-testid="flow-bar"], .dcanvas').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
+    const oneRow = async () => {
+      const [h, b] = await Promise.all([page.locator('.fh h1').boundingBox(), page.locator('.fh .fh-b').boundingBox()])
+      return Math.abs(h!.y + h!.height / 2 - (b!.y + b!.height / 2)) < 6
+    }
+    const ready = async () => { await page.locator('.dcanvas [data-node="pay"]').waitFor(); await page.evaluate(() => document.fonts.ready) }
+    try {
+      for (const [w, wide] of [[1519, false], [1440, false], [1440, true]] as const) {
+        for (const p of phases) await put(p, p.name)
+        await page.setViewportSize({ width: w, height: 900 })
+        await page.goto('/flow')
+        await page.evaluate((v) => { try { if (v) localStorage.setItem('allot.side.width', '360'); else localStorage.removeItem('allot.side.width') } catch { /* blocked */ } }, wide)
+        await page.reload()
+        await ready()
+        const what = `${w}${wide ? ' wide sidebar' : ''}`
+        expect(await oneRow(), `${what}: one row`).toBe(true)
+        const before = await where()
+        for (const p of phases) expect((await put(p, LONG)).status()).toBe(200)
+        await page.reload()
+        await ready()
+        if (phases.length) await expect(page.getByTestId('phase-chip')).toHaveText(new RegExp(`${LONG}$`))
+        expect(await where(), `${what}: a long phase name`).toEqual(before)
+        // the whole name in the drawn tooltip when it is cut
+        const chip = page.getByTestId('phase-chip')
+        if (phases.length && await chip.evaluate((e) => e.scrollWidth > e.clientWidth)) {
+          await chip.hover()
+          await expect(page.getByRole('tooltip')).toHaveText(new RegExp(`${LONG}$`))
+          await page.mouse.move(0, 0)
+        }
+        // the '임시' pill (a take-home tried on this screen) sits in the chip's slot
+        const pb = await payBox(page)
+        await pb.getByRole('button', { name: '실수령 수정' }).click()
+        await sheet(page, '실수령 시뮬레이션').getByLabel('시뮬레이션 실수령').fill('9999000')
+        await sheet(page, '실수령 시뮬레이션').getByRole('button', { name: '적용' }).click()
+        await expect(page.getByTestId('pay-temp')).toBeVisible()
+        const heads = (l: string[]) => l.slice(0, 5)
+        expect(heads(await where()), `${what}: the pill`).toEqual(heads(before))
+        expect(await oneRow(), `${what}: one row with the pill`).toBe(true)
+      }
+    } finally {
+      for (const p of phases) await put(p, p.name)
+      await page.evaluate(() => { try { localStorage.removeItem('allot.side.width') } catch { /* blocked */ } })
     }
   })
 })

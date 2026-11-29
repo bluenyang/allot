@@ -452,10 +452,13 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
             <MonthField v-model="ymModel" size="sm" :aria-label="t('flow.month')" :marks="phaseMarks" />
             <MonthPeriod :ym="ym" />
           </div>
-          <button v-if="phase" v-tip="phone ? chipText : undefined" class="pchip" type="button" data-testid="phase-chip" :style="phaseColors(numbers[phase.id] ?? 0)" @click="select({ phase: phase.id })">{{ chipText }}</button>
-          <span v-else v-tip="phone ? t('flow.noPhase') : undefined" class="pchip off">{{ t('flow.noPhase') }}</span>
-          <span v-if="payTry !== null" class="pill warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</span>
-          <span class="sp"></span>
+          <!-- the chip's slot (A-77, A-83): the room between the month and the buttons; the chip (and the '임시' pill) live
+               inside it, so neither a phase name nor the pill moves '+ 통장' / '+ 보내기'; a cut name is whole in the tooltip -->
+          <span class="pslot">
+            <button v-if="phase" v-tip="chipText" class="pchip" type="button" data-testid="phase-chip" :style="phaseColors(numbers[phase.id] ?? 0)" @click="select({ phase: phase.id })">{{ chipText }}</button>
+            <span v-else v-tip="t('flow.noPhase')" class="pchip off">{{ t('flow.noPhase') }}</span>
+            <span v-if="payTry !== null" class="pill warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</span>
+          </span>
           <span class="fh-b">
             <button class="btn" type="button" :aria-label="t('flow.addAccountLabel')" data-testid="add-account" @click="accEdit = null"><Icon name="k-plus" :size="16" />{{ t('flow.addAccount') }}</button>
             <button class="btn pri" type="button" :aria-label="t('flow.addSendLabel')" data-testid="add-send" @click="addTransfer()"><Icon name="k-plus" :size="16" />{{ t('flow.addSend') }}</button>
@@ -737,10 +740,19 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .fh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
 .fh h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .fh-m{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%}
-.fh .sp{flex:1 1 0}
-.fh-b{display:inline-flex;gap:8px}
+.fh-b{display:inline-flex;gap:8px;margin-left:auto}
+/* the chip's slot: basis 0, so it never pushes the buttons to another row; the chip in it is as wide as its name up to the
+   slot and ends in … (the whole name in its tooltip); the '임시' pill keeps its width and takes room from the chip */
+.pslot{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px}
+.pslot .pill{flex:none}
+/* one row whenever the card is wide enough for the title, the month field and the buttons: the period under the month */
+.fmain{container-type:inline-size}
+@container (min-width:600px){
+  .fh{flex-wrap:nowrap}
+  .fh-m{min-width:min-content}
+}
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
-.pchip{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:112px;padding:0 10px;border:0;border-radius:15px;background:var(--fill);color:var(--text-2);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.pchip{display:block;flex:0 1 auto;min-width:min(112px,100%);overflow:hidden;text-overflow:ellipsis;line-height:30px;text-align:center;height:30px;padding:0 10px;border:0;border-radius:15px;background:var(--fill);color:var(--text-2);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .pchip:hover:not(.off){filter:brightness(.97)}
 .pchip.off{background:var(--fill);color:var(--subtle);cursor:default}
 .dmap{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -825,11 +837,9 @@ tr.click{cursor:pointer}
 @media (max-width:1100px){.fl-grid{flex-direction:column;align-items:stretch}.fcol{display:contents}.fside{flex:none;position:static;order:1}.fcol > :not(.fmain){order:2}}
 @media (max-width:760px){
   .fmain{padding:14px 16px}
-  .fh .sp{display:none}
-  /* the phase chip has a fixed slot on the phone (the room left of '+ 통장' / '+ 보내기'): its width never follows its
-     name, so a month with another phase moves no button; a long name ends in … with the whole name in the tooltip */
-  .fh .pchip{flex:1 1 0;min-width:96px;display:block;overflow:hidden;text-overflow:ellipsis;line-height:30px;text-align:center}
-  .fh .pill{flex:none}
+  /* the phone: the slot takes at least 96px and the chip fills it (A-77) */
+  .pslot{min-width:96px}
+  .pslot .pchip{flex:1 1 0}
   .stack table,.stack tbody,.stack tr,.stack td{display:block;width:auto}
   .stack thead{display:none}
   .stack tr{padding:10px 16px;border-bottom:1px solid var(--divider)}
