@@ -144,3 +144,33 @@ test('F-4: the ribbons out of a target never carry more than its amount — the 
   assert.deepEqual(into(plain, 'tr:x-save'), [['t:t-subs', 5_000]])
   assert.equal(plain.nodes.some((n) => n.kind === 'account'), false)
 })
+
+// ---------- rc2-11c (follow-up review rc2-r6f) ----------
+const ACCS2: Account[] = [...ACCS, acc('stock')]
+// a split spending on card `cardId`: 100,000 on the 7th of every month, 2026-11 to 2027-04
+const splitOn = (id: string, cardId: string) => ({
+  id, name: id, category: '', bought: '2026-10-01', amount: 600_000, currency: 'KRW', fxRate: null, fxBuffer: null, how: 'split' as const, payBy: 'card' as const, count: 6, fee: 0,
+  interval: 'monthly' as const, cancelled: false, cardId,
+  rounds: ['2026-11-07', '2026-12-07', '2027-01-07', '2027-02-07', '2027-03-07', '2027-04-07'].map((date, k) => ({ no: k + 1, date, amount: 100_000, state: 'left' as const, edited: false })),
+})
+const end2 = (id: string, s: AccountState, months = 4) =>
+  projectAccount(ACCS2.find((a) => a.id === id)!, { ...s, balances: [{ id: 'b', accountId: id, date: '2026-10-31', amount: 1_000_000 }] }, new Set(), '2026-11', months)!.map((m) => m.end)
+
+test('rc2-11c F-1: a transfer that pays all of what leaves an account (its row 0) still keeps its card money out of the pay account', () => {
+  // the reviewer's P8: the subscriptions account pays a card with 100,000 a month and its subscriptions 20,000; liv → subs
+  const sc: Card = { id: 'sc', name: 'Card sc', last4: '', accountId: 'subs', billingDay: 7 }
+  const s = (amount: number) => st({ accounts: ACCS2, cards: [sc], spendings: [splitOn('sp', 'sc')], transfers: amount ? [xf('x-ls', 'liv', 'subs', amount)] : [] })
+  const base = s(0)
+  for (const amount of [110_000, 120_000]) {
+    const x = s(amount)
+    // the left over as with no transfer; 110,000 leaves a row of 10,000, 120,000 a row of 0 (no row)
+    assert.equal(rest(x), rest(base), `${amount}`)
+    assert.equal(row(x, 't-subs'), amount === 110_000 ? 10_000 : 0)
+    // the pay and subscriptions accounts end where they do with no transfer (was at 120,000: the pay account −100,000 a
+    // month, the subscriptions account +100,000 a month — the card money sent twice)
+    assert.deepEqual(end2('salary', x), end2('salary', base), `salary ${amount}`)
+    assert.deepEqual(end2('subs', x), end2('subs', base), `subs ${amount}`)
+    // what comes into the subscriptions account this month: what leaves it, 120,000 (was 220,000 at 120,000)
+    assert.equal(accountMonthIn(ACCS2.find((a) => a.id === 'subs')!, x, '2026-11'), 120_000)
+  }
+})

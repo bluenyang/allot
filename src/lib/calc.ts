@@ -513,7 +513,8 @@ export interface Distribution {
   /**
    * Of the month's card bills and refills (off the left over, `spendRemainder`), what 나가는 만큼 targets send to their
    * accounts (spec 019 S-26, the rows' `along.card`): it is in those rows' amounts, so the remainder does not take it off again;
-   * and the card money a regular transfer into such an account pays (`along.cover`, review rc2-r6 F-1), which the left over
+   * and the card money a regular transfer into such an account pays (`along.cover` — read it from the plan, `coverInto`:
+   * a row of 0 is left out; review rc2-r6 F-1, rc2-r6f F-1), which the left over
    * does not pay at all.
    * Left out when no target carries any (0).
    */
@@ -1287,7 +1288,7 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
   // balance record between that month's transfer and the bill then lost the bill.)
   let cardIn = 0
   // the card money a regular transfer into this account pays (review rc2-r6 F-1) does not come from the pay account
-  if (!isPay && !acc.group) for (const r of monthMoney(st, ym, { ctx }).dist.rows) if (r.along?.cover && st.targets.find((x) => x.id === r.key)?.accountId === acc.id) cardIn -= r.along.cover
+  if (!isPay && !acc.group) cardIn -= coverInto(monthPlan(st, ym, ctx), st.targets, (id) => id === acc.id)
   for (const o of outgoOf(st, ctx)) {
     if (o.accountId !== acc.id) continue
     const dated = here(o.round.date)
@@ -1319,6 +1320,18 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
   return moves
 }
 
+/** What leaves each account in month `ym` and who sends it (`outgoPlan`), with the month's spendings worked out here. */
+export const monthPlan = (state: MonthState, ym: string, ctx: MonthCtx) => outgoPlan(state, ym, ctx, spendingIn(state.spendings ?? [], ym, ctx, state))
+
+/**
+ * The card money that regular transfers into accounts pay that month (review rc2-r6 F-1, `TargetOutgo.cover`), summed
+ * over the 나가는 만큼 targets linked to an account `which` picks. Read from the plan, not from the distribution's rows: a
+ * target the transfers pay in full gets 0 and has no row (review rc2-r6f F-1).
+ */
+export function coverInto(plan: Pick<OutgoPlan, 'byTarget'>, targets: readonly Pick<AllocationTarget, 'id' | 'accountId'>[], which: (accountId: string | null | undefined) => boolean): number {
+  return targets.reduce((sum, t) => sum + (which(t.accountId) ? plan.byTarget[t.id]?.cover ?? 0 : 0), 0)
+}
+
 /**
  * The salary's movements of the account it comes into (spec 019 S-10), in month `ym`:
  * - in on the pay day: the salary the month counts (what was received for it, else the net pay; `incomeAt`'s salary
@@ -1336,6 +1349,7 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
 function payMoves(acc: Account, st: AccountState, ym: string, ctx: MonthCtx, transfer: string, here: (date: string) => boolean): Move[] {
   const moves: Move[] = []
   const { dist, income } = monthMoney(st, ym, { ctx })
+  const plan = monthPlan(st, ym, ctx)
   const salary = income.rows.find((r) => r.key === 'salary')?.used ?? 0
   if (salary) moves.push({ date: dayIn(ym, st.settings.payDay, 'pay', ctx).date, amount: salary })
   // every other income the distribution splits comes in here too, on its own date (review rc2-r2 F-1): what goes out is
@@ -1351,9 +1365,9 @@ function payMoves(acc: Account, st: AccountState, ym: string, ctx: MonthCtx, tra
     const t = st.targets.find((x) => x.id === r.key)
     // the card part a target carries (spec 019 S-23) is the card money counted below
     if (t && sendsToLinked(t) && r.amount > 0 && elsewhere(t.accountId)) out += Math.max(0, r.amount - (r.along?.card ?? 0))
-    // the card money of another account that a transfer into it pays (review rc2-r6 F-1) is not sent from here
-    if (t && r.along?.cover && elsewhere(t.accountId)) out -= r.along.cover
   }
+  // the card money of another account that a transfer into it pays (review rc2-r6 F-1) is not sent from here
+  out -= coverInto(plan, st.targets, elsewhere)
   for (const a of st.accounts) if (a.group && a.id !== acc.id) out += itemSent(a, st, ym)
   for (const o of outgoOf(st, ctx)) {
     if (o.from !== 'remainder') continue

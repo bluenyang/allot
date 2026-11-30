@@ -1,6 +1,6 @@
 // The accounts table of 월급 분배 (spec 013 S-5, S-8, S-13): pure helpers, no store, so the unit tests can
 // call them. What goes into an account this month mirrors the inflows of the projection (calc.ts movesIn).
-import { ctxOf, itemSent, monthMoney, needsAccount, sendsToLinked, spendingIn, transfersIn, type AccountState, type Distribution } from './calc'
+import { coverInto, ctxOf, itemSent, monthMoney, monthPlan, needsAccount, sendsToLinked, spendingIn, transfersIn, type AccountState, type Distribution } from './calc'
 import type { Account, AccountTransfer, AllocationTarget } from '../data/types'
 
 /** The regular transfers that leave or reach account `accountId` (spec 019 S-8): its sheet lists them; its delete takes them (S-9). */
@@ -52,7 +52,7 @@ export function accountMonthIn(acc: Account, st: AccountState, ym: string, dist?
   const paid = isPay ? undefined : spendingIn(st.spendings ?? [], ym, ctx, st).byAccount.find((x) => x.accountId === acc.id)
   if (paid) sum += paid.refill + paid.card
   // of it, the card money a regular transfer into this account pays (review rc2-r6 F-1) is that transfer, counted below
-  if (paid && !acc.group) for (const r of (dist ?? monthMoney(st, ym, { ctx }).dist).rows) if (r.along?.cover && st.targets.find((x) => x.id === r.key)?.accountId === acc.id) sum -= r.along.cover
+  if (paid && !acc.group) sum -= coverInto(monthPlan(st, ym, ctx), st.targets, (id) => id === acc.id)
   // the regular transfers that come into it that month (spec 019 S-8); what it sends on is not money in
   for (const { transfer: x } of transfersIn(st.transfers ?? [], st.accounts, ym, ctx)) if (x.toAccountId === acc.id) sum += x.amount
   return sum
