@@ -368,7 +368,8 @@ const phaseView = computed(() => {
             <div v-for="k in payoutParts" :key="k" class="kv" :data-part="k"><dt>{{ t(`payroll.payouts.${k}`) }}</dt><dd class="num">{{ fmtMoney(payout[k]) }}</dd></div>
             <div class="kv tot" data-part="total"><dt>{{ t('payroll.payouts.total') }}</dt><dd class="num">{{ fmtMoney(payout.card + payout.refill) }}</dd></div>
           </dl></li></ul>
-          <small class="hint">{{ t('flow.bill.accountHint', { name: accName(payout.accountId) }) }}</small>
+          <!-- who pays it (rc2-11 item 2): the 나가는 만큼 target that sends this account's card money, else the left over -->
+          <small class="hint" data-testid="payout-hint">{{ bill.carrier ? t('flow.bill.accountHintBy', { name: accName(payout.accountId), target: targetName(bill.carrier) }) : t('flow.bill.accountHint', { name: accName(payout.accountId) }) }}</small>
         </InfoSection>
         <!-- rc2-8d: the card and the account it is paid from, changed here -->
         <InfoSection v-if="billCards.length" :title="t('flow.cardPay.section')" data-testid="bill-cards">

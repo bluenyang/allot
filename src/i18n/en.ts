@@ -929,7 +929,7 @@ export const en = {
       title: 'This month\'s card bill', subs: 'Subscriptions', spend: 'Card spendings', refill: 'Buffer refills', total: 'Total', on: 'Paid on {date}',
       by: '{name} sends it', apart: 'Comes from {pay} apart · off the left over', subsApart: '{name} sends the subscriptions',
       none: 'Nothing leaves with this card this month.',
-      accountHint: 'This month\'s card spending and buffer refills paid with the cards of {name}, already off the left over above.', who: 'Where it comes from', charged: 'charged {date}',
+      accountHint: 'This month\'s card spending and buffer refills paid with the cards of {name}, already off the left over above.', accountHintBy: 'This month\'s card spending and buffer refills paid with the cards of {name}; {target} sends them.', who: 'Where it comes from', charged: 'charged {date}',
     },
     subsBox: { title: 'Subscriptions paid straight from this account', by: '{name} sends it' },
     noAccount: 'No account',

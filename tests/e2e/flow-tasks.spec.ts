@@ -737,3 +737,34 @@ for (const day of [7, 25]) {
     })
   })
 }
+
+// rc2-11 (the last three things rc2-10 saw): the same made-up data as W-18 (`makeW18Data`), once per billing day of the
+// card (7 and 25). The subscriptions target (나가는 만큼) carries its account, which pays the card and sends a transfer.
+for (const day of [7, 25]) {
+  test.describe.serial(`rc2-11 — card billing day ${day}`, () => {
+    let e: W18Data
+    const base = () => test.info().project.use.baseURL!
+    const putSubs = async (request: APIRequestContext, over: Record<string, unknown>) => {
+      const { id: _id, ...body } = (await state(request)).targets.find((x) => x.id === e.tg.subs)!
+      expect((await request.fetch(`/api/targets/${e.tg.subs}`, { method: 'PUT', headers: { origin: base() }, data: { ...body, ...over } })).status()).toBe(200)
+    }
+    test.beforeAll(async ({ request }) => { e = await makeW18Data(request, base(), `${MARK}-r11d${day}`, day) })
+    test.afterAll(async ({ request }) => { await e?.drop(request) })
+    test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1519, height: 798 }) })
+
+    test('(2) the card box says who pays the card money: the 나가는 만큼 target that sends it, else the left over', async ({ page, request }) => {
+      const subsName = (await state(request)).targets.find((x) => x.id === e.tg.subs)!.name
+      await openFlow(page)
+      await card(page, `cd:${e.card}`).click()
+      await expect(box(page).getByTestId('bill-carrier')).toContainText(subsName)
+      await expect(box(page).getByTestId('payout-hint')).toHaveText(`${e.names.subs}의 카드로 낸 이 달의 카드 지출과 버퍼 채우기예요. ${subsName}이(가) 보내요.`)
+      // 고정: nobody sends the card's money; it is off the left over (the seed's target is put back by drop)
+      await putSubs(request, { amountMode: 'amount' })
+      await openFlow(page)
+      await card(page, `cd:${e.card}`).click()
+      await expect(box(page).getByTestId('bill-apart')).toBeVisible()
+      await expect(box(page).getByTestId('payout-hint')).toHaveText(`${e.names.subs}의 카드로 낸 이 달의 카드 지출과 버퍼 채우기예요. 위 여유에서 이미 뺀 금액이에요.`)
+      await putSubs(request, { amountMode: 'outgo' })
+    })
+  })
+}

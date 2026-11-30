@@ -929,7 +929,7 @@ export const ko = {
       title: '이 달 카드 대금', subs: '구독', spend: '카드 지출', refill: '버퍼 채우기', total: '합계', on: '결제일 {date}',
       by: '{name}이(가) 보내요', apart: '{pay}에서 따로 와요 · 여유에서 빠짐', subsApart: '구독료는 {name}이(가) 보내요',
       none: '이 달 이 카드로 나가는 돈이 없어요.',
-      accountHint: '{name}의 카드로 낸 이 달의 카드 지출과 버퍼 채우기예요. 위 여유에서 이미 뺀 금액이에요.', who: '어디서 보내나요', charged: '{date} 결제',
+      accountHint: '{name}의 카드로 낸 이 달의 카드 지출과 버퍼 채우기예요. 위 여유에서 이미 뺀 금액이에요.', accountHintBy: '{name}의 카드로 낸 이 달의 카드 지출과 버퍼 채우기예요. {target}이(가) 보내요.', who: '어디서 보내나요', charged: '{date} 결제',
     },
     subsBox: { title: '이 통장에서 바로 내는 구독', by: '{name}이(가) 보내요' },
     noAccount: '통장 미정',
