@@ -536,11 +536,14 @@ export function modeOf(t: Pick<AllocationTarget, 'kind' | 'amountMode'>): Target
 export const sendKind = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions' || t.kind === 'fixed'
 
 /**
- * Does a target of a sending kind send in month `ym`: inside its own months (`targetSends`) and while its account is not
- * stopped (spec 019 S-16, S-17). The label does not decide it (S-25).
+ * Does a target of a sending kind send in month `ym`: inside its own months (`targetSends`), and — a 고정 target — while
+ * its account is not stopped (spec 019 S-16, S-17). The label does not decide it (S-25). An account's stop (a goal's
+ * 멈추기, `stopFrom`) ends only what a 고정 target sends it, as up to rc.1 it ended only the fixed targets' (review rc2-r6
+ * F-2): a 나가는 만큼 target keeps sending what leaves its account (the living and subscription money is still spent).
  */
 export function targetLive(t: AllocationTarget, accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym: string): boolean {
   if (!sendKind(t) || !targetSends(t, ym)) return false
+  if (modeOf(t) !== 'amount') return true
   const a = t.accountId ? accounts.find((x) => x.id === t.accountId) : undefined
   return !(a?.stopFrom && ym >= a.stopFrom)
 }

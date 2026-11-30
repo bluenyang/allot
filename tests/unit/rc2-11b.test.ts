@@ -91,3 +91,18 @@ test('F-1: a transfer in that is more than an account\'s own outgo pays its card
   const f = flowAt(moved, '2026-10')
   assert.equal(f.totals.in, f.totals.sent + f.totals.spend + f.totals.rest)
 })
+
+test('F-2: a goal\'s 멈추기 stops only what a 고정 target sends; 나가는 만큼 keeps sending — the left over as on master', () => {
+  // the reviewer's P6: the living account has a goal and is stopped from 2026-12 (any account with a goal could be, up to rc.1)
+  const stopped = ACCS.map((a) => (a.id === 'liv' ? { ...a, goal: 1_000_000, stopFrom: '2026-12' } : a))
+  const s = st({ accounts: stopped })
+  assert.equal(rest(s, '2026-11'), 2_480_000)
+  // was 2,980,000 with the living row 0 (the living items still spent, off nobody): master's 2,480,000 and 500,000
+  assert.equal(rest(s, '2026-12'), 2_480_000)
+  assert.equal(row(s, 't-liv', '2026-12'), 500_000)
+  // a 고정 target of a stopped account stops, as on master (a fixed target), whatever its label
+  const fixed = TG.map((t) => (t.id === 't-liv' ? { ...t, amountMode: 'amount' as const } : t))
+  const ph = [{ ...PH[0]!, amounts: { 't-liv': 400_000 } }]
+  assert.equal(row(st({ targets: fixed, phases: ph }), 't-liv', '2026-12'), 400_000)
+  assert.equal(row(st({ targets: fixed, phases: ph, accounts: stopped }), 't-liv', '2026-12'), 0)
+})

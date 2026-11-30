@@ -33,9 +33,9 @@ export function goalOffRange(st: Pick<AccountState, 'accounts' | 'balances' | 's
 
 /**
  * What account `acc` gets in month `ym`: a Savings / Investment item its item amount, any other account what the targets
- * linked to it send — every label that sends (생활 · 구독 · 기타, `sendKind`; spec 019 S-25: since W-18 an account's stop
- * ends all of them, rc2-10 item 12), with the card money a 나가는 만큼 target sends to it (the account does get it). A stop
- * ends exactly these (S-7).
+ * linked to it send — every label that sends (생활 · 구독 · 기타, `sendKind`, rc2-10 item 12), with the card money a 나가는
+ * 만큼 target sends to it (the account does get it). A stop ends what the 고정 ones send (S-7; review rc2-r6 F-2: a 나가는
+ * 만큼 target keeps sending), so the preview's 'after' keeps the rest.
  */
 export function accountSendIn(acc: Account, st: AccountState, ym: string): number {
   const a = st.accounts.find((x) => x.id === acc.id) ?? acc

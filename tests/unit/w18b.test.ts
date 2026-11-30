@@ -186,8 +186,10 @@ test('item 12 (review rc2-r5): the stop preview\'s \'what the account gets\' cou
   const sent = monthMoney(s, '2026-11').dist.rows.find((r) => r.key === 't-subs')!.amount
   assert.ok(sent > 0)
   assert.equal(accountSendIn(subs, s, '2026-11'), sent)
-  // a stop of the account ends it (the preview's 'after')
-  assert.equal(accountSendIn(subs, st({ accounts: ACCS.map((a) => (a.id === 'subs' ? { ...a, stopFrom: '2026-11' } : a)) }), '2026-11'), 0)
+  // review rc2-r6 F-2: a stop of the account ends what a 고정 target sends — the 나가는 만큼 subscriptions target keeps
+  // sending (was 0 in the preview's 'after'); the trip account's 고정 target stops
+  assert.equal(accountSendIn(subs, st({ accounts: ACCS.map((a) => (a.id === 'subs' ? { ...a, stopFrom: '2026-11' } : a)) }), '2026-11'), sent)
+  assert.equal(accountSendIn(ACCS.find((a) => a.id === 'trip')!, st({ accounts: ACCS.map((a) => (a.id === 'trip' ? { ...a, stopFrom: '2026-11' } : a)) }), '2026-11'), 0)
   // a 기타 target as before
   assert.equal(accountSendIn(ACCS.find((a) => a.id === 'trip')!, s, '2026-11'), 200_000)
 })
@@ -204,10 +206,11 @@ test('item 12 (review rc2-r5, first): a card\'s ribbon never leaves a target tha
   assert.equal(live.spend, 123_000) // billed 11-07, after the 10-25 pay: October's money
   assert.equal(live.carrier, 't-subs')
   assert.equal(from({}, '2026-10'), 't:t-subs')
-  // stopped (its own stop month) or its account stopped: the ribbon comes from the pay account (off the left over)
+  // stopped (its own stop month): the ribbon comes from the pay account (off the left over). Review rc2-r6 F-2: an account's
+  // stop no longer stops a 나가는 만큼 target (was the second case here), so it still carries the card
+  assert.equal(flowAt(st({ cards, spendings: [lamp], accounts: ACCS.map((a) => (a.id === 'subs' ? { ...a, stopFrom: '2026-10' } : a)) }), '2026-10').plan.cards.find((x) => x.cardId === 'c')!.carrier, 't-subs')
   for (const over of [
     { targets: TG.map((t) => (t.id === 't-subs' ? { ...t, stopYm: '2026-10' } : t)) },
-    { accounts: ACCS.map((a) => (a.id === 'subs' ? { ...a, stopFrom: '2026-10' } : a)) },
   ] as Partial<AccountState>[]) {
     const f = flowAt(st({ cards, spendings: [lamp], ...over }), '2026-10')
     const b = f.plan.cards.find((x) => x.cardId === 'c')!

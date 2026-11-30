@@ -98,8 +98,11 @@ test('S-15, S-26: 나가는 만큼 = what leaves its account that month: the tra
   // a month adjustment still wins; a stopped account, a target with no account: nothing
   const adj = monthMoney(st({ targets: outgo, monthAdjusts: [{ id: 'm', ym: '2027-01', targetId: 't-hub', amount: 55_000 }] }), '2027-01').dist
   assert.equal(adj.rows.find((r) => r.key === 't-hub')!.amount, 55_000)
+  // review rc2-r6 F-2: an account's stop ends only what a 고정 target sends it — a 나가는 만큼 target keeps sending what
+  // still leaves it (was: no row). The stopped hub sends no transfer (`transfersIn`); its subscription still leaves it
   const stopped = ACCS.map((x) => (x.id === 'hub' ? { ...x, stopFrom: '2027-01' } : x))
-  assert.equal(monthMoney(st({ targets: outgo, accounts: stopped }), '2027-01').dist.rows.some((r) => r.key === 't-hub'), false)
+  assert.equal(got(st({ targets: outgo, accounts: stopped }), '2027-01', 't-hub'), 20_000)
+  assert.equal(monthMoney(st({ accounts: stopped }), '2027-01').dist.rows.some((r) => r.key === 't-hub'), false) // 고정: stopped
   const loose = outgo.map((t) => (t.id === 't-hub' ? { ...t, accountId: null } : t))
   assert.equal(got(st({ targets: loose }), '2026-12', 't-hub'), 0)
   const gone = outgo.map((t) => (t.id === 't-hub' ? { ...t, accountId: 'gone' } : t))
