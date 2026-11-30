@@ -4,10 +4,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
-import type { Card, Settings } from '../../src/data/types'
-import { cardBillsIn, monthCtx } from '../../src/lib/calc'
+import type { Account, AllocationTarget, Card, Phase, Settings, Subscription } from '../../src/data/types'
+import { cardBillsIn, flowAt, monthCtx, type AccountState } from '../../src/lib/calc'
 import { store } from '../../src/lib/store'
 import { calendarEvents } from '../../src/lib/calendar-events'
+import { datesLabel } from '../../src/lib/flow-look'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10 }
 const card = (id: string, billingDay: number | null, over: Partial<Card> = {}): Card => ({ id, name: `Card ${id}`, last4: '', accountId: null, billingDay, ...over })
@@ -50,4 +51,41 @@ test('item 1: the calendar draws a card bill per card on its own day, named by t
     store.cards = keep.cards
     Object.assign(store.settings, keep.settings)
   }
+})
+
+// ---------- a small month of made-up data (the targets, accounts and subscriptions the later tests share) ----------
+const acc = (id: string, over: Partial<Account> = {}): Account =>
+  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+const ACCS: Account[] = [acc('salary'), acc('subs'), acc('trip'), acc('fund', { group: 'invest' }), acc('rest')]
+const TG: AllocationTarget[] = [
+  { id: 't-subs', name: 'Subs', kind: 'subscriptions', accountId: 'subs', amountMode: 'outgo' },
+  { id: 't-trip', name: 'Trip', kind: 'fixed', accountId: 'trip', amountMode: 'amount' },
+  { id: 't-fund', name: 'Fund', kind: 'fixed', accountId: 'fund', amountMode: 'amount' },
+  { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: 'rest' },
+]
+const PH: Phase[] = [{ id: 'p1', label: '', name: 'one', from: '2026-01', to: null, amounts: { 't-trip': 200_000, 't-fund': 300_000 } }]
+const sub = (id: string, day: string, over: Partial<Subscription> = {}): Subscription =>
+  ({ id, name: `Sub ${id}`, plan: 'p', amount: 10_000, currency: 'KRW', cycle: 'monthly', vat: 0, status: 'active', category: 'content', path: 'direct', nextDate: `2026-11-${day}`, verified: false, accountId: 'subs', ...over })
+const st = (over: Partial<AccountState> = {}): AccountState => ({
+  settings: { ...S, payAccountId: 'salary' }, phases: PH, targets: TG, living: { food: 0, transit: 0, allowance: 0 }, livingItems: [], monthAdjusts: [],
+  subscriptions: [sub('a', '03'), sub('b', '05')], planChanges: [], spendings: [], cards: [], accounts: ACCS, balances: [], transfers: [], ...over,
+})
+
+test('item 2: the map\'s 구독료 card keeps each charge\'s day — \'3·5일\', more than three the first two and \'외 n\'', () => {
+  const f = flowAt(st(), '2026-11')
+  const n = f.nodes.find((x) => x.kind === 'subs')!
+  assert.deepEqual(n.dates, ['2026-11-03', '2026-11-05'])
+  assert.equal(n.date, '2026-11-03')
+  const period = f.period
+  assert.equal(datesLabel(n.dates, period), '3·5일')
+  assert.equal(datesLabel(['2026-11-05'], period), '5일')
+  assert.equal(datesLabel(['2026-11-03', '2026-11-05', '2026-11-09'], period), '3·5·9일')
+  assert.equal(datesLabel(['2026-11-03', '2026-11-05', '2026-11-09', '2026-11-20'], period), '3·5일 외 2')
+  // the same day twice is one day; a day of the next month keeps its words
+  assert.equal(datesLabel(['2026-11-05', '2026-11-05'], period), '5일')
+  assert.equal(datesLabel(['2026-11-28', '2026-12-02'], period), '28일 · 다음 달 2일')
+  // four subscriptions on their own days: the node lists them all
+  const four = flowAt(st({ subscriptions: [sub('a', '03'), sub('b', '05'), sub('c', '09'), sub('d', '20')] }), '2026-11').nodes.find((x) => x.kind === 'subs')!
+  assert.deepEqual(four.dates, ['2026-11-03', '2026-11-05', '2026-11-09', '2026-11-20'])
+  assert.equal(datesLabel(four.dates, period), '3·5일 외 2')
 })

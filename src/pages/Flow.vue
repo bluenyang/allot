@@ -54,7 +54,7 @@ import { allocColor } from '../lib/colors'
 import { usageLabel } from '../lib/labels'
 import { addYm, drawnOf, flowAt, groupAt, livingAt, modeOf, monthMoney, phaseAt, phaseNumbers, sendKind, splitOf, splitRemainder, ymLabel, type FlowNode } from '../lib/calc'
 import { layoutSankey } from '../lib/sankey'
-import { accName, dateLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
+import { accName, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 import { monthKey, thisMonthKey, thisYm } from '../lib/month'
 import type { Account, AccountTransfer, AllocationKind, AllocationTarget, BudgetGroup, Card, Phase, Settings, TargetAmountMode } from '../data/types'
 
@@ -192,7 +192,13 @@ const ribbonTip = (from: string, to: string, amount: number) => t('flow.ribbon',
 /** The small word at a card's top right: what the subscription account added, or the date it moves on (S-27: a card's bill on its own date, '다음 달 n일' when it falls in the next month). */
 function badge(n: FlowNode) {
   if (n.addedSpend) return t('flow.addedSpend', { amount: moneyShort(n.addedSpend) })
-  return dateLabel(n.date, flow.value.period)
+  return n.dates && n.dates.length > 1 ? datesLabel(n.dates, flow.value.period) : dateLabel(n.date, flow.value.period)
+}
+/** A card that moves on several days (rc2-10 item 2): every charge with its name and day, in the badge's tooltip. */
+function badgeTip(n: FlowNode): string | null {
+  if (n.addedSpend || !n.dates || n.dates.length < 2) return null
+  const x = flow.value.plan.subs.find((s) => `sb:${s.accountId ?? ''}` === n.id)
+  return x ? [...x.items].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((i) => `${i.name} ${dateLabel(i.date, flow.value.period)} ${fmtMoney(i.amount)}`).join('\n') : null
 }
 /** The phone list: the pay card, then each target with the cards that follow it. */
 const phoneRows = computed(() => drawn.value.nodes.filter((n) => n.col === 1).map((n) => ({ n, next: drawn.value.links.filter((l) => l.from === n.id).map((l) => nodeOf(l.to)) })))
@@ -730,7 +736,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
               @click="select({ node: r.id })">
               <span class="ntile" :data-icon="look(nodeOf(r.id)).icon" :style="{ background: soft(look(nodeOf(r.id)).tone), color: ink(look(nodeOf(r.id)).tone) }" aria-hidden="true"><Icon :name="look(nodeOf(r.id)).icon" :size="18" /></span>
               <span class="nbody">
-                <span class="nhead"><span v-tip="cutNames.has(r.id) ? look(nodeOf(r.id)).title : null" class="nname">{{ look(nodeOf(r.id)).title }}</span><small v-if="badge(nodeOf(r.id))" class="nbadge num" :class="{ add: !!nodeOf(r.id).addedSpend }">{{ badge(nodeOf(r.id)) }}</small></span>
+                <span class="nhead"><span v-tip="cutNames.has(r.id) ? look(nodeOf(r.id)).title : null" class="nname">{{ look(nodeOf(r.id)).title }}</span><small v-if="badge(nodeOf(r.id))" v-tip="badgeTip(nodeOf(r.id))" class="nbadge num" :class="{ add: !!nodeOf(r.id).addedSpend }" data-testid="node-badge">{{ badge(nodeOf(r.id)) }}</small></span>
                 <b class="namt num" :class="{ bad: nodeOf(r.id).amount < 0 }" :style="{ fontSize: `${fitPx(19, r, fmtMoney(nodeOf(r.id).amount))}px` }">{{ fmtMoney(nodeOf(r.id).amount) }}</b>
                 <small v-if="r.id === 'pay'" class="nrest num" :class="{ bad: flow.totals.rest < 0 }" :style="{ fontSize: `${fitPx(12, r, t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }))}px` }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
                 <small v-if="r.id === 'pay' && keptSum" class="nkept num" data-testid="kept-line" :style="{ fontSize: `${fitPx(12, r, t('flow.kept.line', { amount: fmtMoney(keptSum) }))}px` }">{{ t('flow.kept.line', { amount: fmtMoney(keptSum) }) }}</small>

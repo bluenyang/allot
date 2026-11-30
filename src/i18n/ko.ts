@@ -916,6 +916,7 @@ export const ko = {
     day: '{n}일',
     dayNext: '다음 달 {n}일',
     dayPrev: '지난달 {n}일',
+    daysMore: '{days} 외 {n}',
     subsNode: '구독료',
     label: { living: '생활', subscriptions: '구독', saving: '저축', invest: '투자', other: '기타' },
     labelLabel: '이름표',

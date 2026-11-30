@@ -24,7 +24,7 @@ import { offDays } from '../lib/holidays-lazy'
 import { thisYm } from '../lib/month'
 import { kindDetail } from '../lib/labels'
 import type { AllocationKind } from '../data/types'
-import { accName, dateLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
+import { accName, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 
 const props = defineProps<{ flow: Flow; pick: FlowPick; pay: number; payTried: boolean; phone?: boolean }>()
 const emit = defineEmits<{
@@ -116,7 +116,7 @@ const outs = computed(() => {
   }
   for (const x of props.flow.plan.subs) {
     if (x.accountId !== id || !x.amount) continue
-    rows.push({ key: `sb:${id}`, node: `sb:${id}`, name: t('flow.subsNode'), sub: `${when(x.date)} · ${t('flow.subsBox.by', { name: targetName(x.carrier) })}`, amount: x.amount, tone: 'spend', ...(mine && x.carrier !== mine ? { apart: true as const } : {}) })
+    rows.push({ key: `sb:${id}`, node: `sb:${id}`, name: t('flow.subsNode'), sub: `${datesLabel(x.items.map((i) => i.date), props.flow.period)} · ${t('flow.subsBox.by', { name: targetName(x.carrier) })}`, amount: x.amount, tone: 'spend', ...(mine && x.carrier !== mine ? { apart: true as const } : {}) })
   }
   for (const { transfer: x, at } of props.flow.transfers) {
     if (x.fromAccountId !== id) continue

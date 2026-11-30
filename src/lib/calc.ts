@@ -2001,6 +2001,8 @@ export interface FlowNode {
   addedSpend?: number
   /** the date it moves on (S-27, from the data): the pay date, the transfer day, a card's bill date, a charge, a regular transfer's date */
   date?: string
+  /** subs: every day it moves on (each charge's date, in order, each once) — `date` is the first (rc2-10 item 2) */
+  dates?: string[]
   /** transfer: the regular transfer */
   transferId?: string
   /** card: the card */
@@ -2129,7 +2131,8 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   for (const x of plan.subs) {
     const by = drawnTarget(x.carrier)
     if (!x.amount) continue
-    next.push({ from: by?.id ?? 'pay', node: { id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount: x.amount, tone: 'spend', accountId: x.accountId, date: x.date, carrier: x.carrier } })
+    const dates = [...new Set(x.items.map((i) => i.date))].sort()
+    next.push({ from: by?.id ?? 'pay', node: { id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount: x.amount, tone: 'spend', accountId: x.accountId, date: x.date, dates, carrier: x.carrier } })
   }
   for (const { transfer: x, at } of transfers) {
     const from = sourceOf(x.fromAccountId)

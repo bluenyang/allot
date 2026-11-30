@@ -40,3 +40,16 @@ export function dateLabel(date: string | undefined, period: { start: string; end
   const n = dayOf(date)
   return date > period.end ? t('flow.dayNext', { n }) : date < period.start ? t('flow.dayPrev', { n }) : t('flow.day', { n })
 }
+/**
+ * The days of a card that moves on several (rc2-10 item 2: the subscriptions paid from an account, each charge on its own
+ * day): '3·5일'; more than three, the first two and '외 n'. Days outside the month looked at keep their own words
+ * ('다음 달 n일'). One date is `dateLabel`. Only the data's dates.
+ */
+export function datesLabel(dates: readonly string[] | undefined, period: { start: string; end: string }): string {
+  const all = [...new Set(dates ?? [])].sort()
+  if (all.length <= 1) return dateLabel(all[0], period)
+  const shown = all.length > 3 ? all.slice(0, 2) : all
+  const inside = shown.every((d) => d >= period.start && d <= period.end)
+  const text = inside ? t('flow.day', { n: shown.map(dayOf).join('·') }) : shown.map((d) => dateLabel(d, period)).join(' · ')
+  return all.length > 3 ? t('flow.daysMore', { days: text, n: all.length - 2 }) : text
+}

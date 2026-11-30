@@ -619,5 +619,28 @@ for (const day of [7, 25]) {
         await expect(bill).toHaveText(md(date))
       }
     })
+
+    test('(2) the map\'s 구독료 card shows every charge\'s own day (3·5일), the tooltip lists each', async ({ page, request }) => {
+      // a second subscription paid straight from the subscriptions account, on the 5th (the data's video is on the 3rd)
+      const r = await request.fetch('/api/subscriptions', { method: 'POST', headers: { origin: base() }, data: {
+        name: `${e.mark} 뉴스`, plan: '기본', amount: 7_000, currency: 'KRW', vat: 0, cycle: 'monthly', status: 'active', category: 'content',
+        nextDate: `${e.ym}-05`, path: 'direct', verified: false, accountId: e.acc.subs,
+      } })
+      expect(r.status()).toBe(201)
+      const news = (await r.json()).id as string
+      try {
+        await openFlow(page)
+        const b = card(page, `sb:${e.acc.subs}`).getByTestId('node-badge')
+        await expect(b).toHaveText('3·5일')
+        await b.hover()
+        await expect(page.getByRole('tooltip')).toContainText(`${e.names.video} 3일`)
+        await expect(page.getByRole('tooltip')).toContainText(`${e.mark} 뉴스 5일`)
+        // the box of the subscriptions account says the same days
+        await card(page, `t:${e.tg.subs}`).click()
+        await expect(box(page).getByTestId('out-row').filter({ hasText: '구독료' })).toContainText('3·5일')
+      } finally {
+        await request.fetch(`/api/subscriptions/${news}`, { method: 'DELETE', headers: { origin: base() } })
+      }
+    })
   })
 }
