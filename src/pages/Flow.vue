@@ -1057,6 +1057,14 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     .pslot .mperiod{flex:none;white-space:nowrap;font-size:12px;line-height:15px}
   }
 }
+/* rc2-10 item 8: a desktop head below 560px (a narrow window): the chip's slot takes a row of its own under the buttons,
+   so the chip gives way (…) and the month's dates keep their width — nothing leaves the card */
+@media (min-width:761px){
+  @container (max-width:559.98px){
+    .pslot{flex:1 1 100%;order:3}
+    .pslot .mperiod{flex:none}
+  }
+}
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
 .pchip{display:block;flex:0 1 auto;min-width:min(112px,100%);overflow:hidden;text-overflow:ellipsis;line-height:30px;text-align:center;height:30px;padding:0 10px;border:0;border-radius:15px;background:var(--fill);color:var(--text-2);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .pchip:hover:not(.off){filter:brightness(.97)}

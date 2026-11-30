@@ -188,6 +188,9 @@ function onEscape(e: KeyboardEvent) {
 /* the small field's trigger has one width for every month (kit `.mptrig` min-width 186px fits '2026년 12월 · 지금'): a step
    from 9월 to 10월, 12월 to 1월 or off '· 지금' moves none of its buttons */
 .mp.fix.sm .mptrig{flex:none;width:186px}
+/* rc2-10 item 8: a phone of 380px or less — the small field's trigger drops its calendar icon (the field says what it is)
+   and keeps one narrower width, so the field fits the head and still never changes width */
+@media (max-width:380px){.mp.fix.sm .mptrig{width:160px}.mp.fix.sm .mptrig > svg:first-child{display:none}}
 .mptrig > .mpval{flex:1;min-width:0;display:grid;text-align:left}
 .mpval > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mptrig .mpph{color:var(--subtle);font-weight:500}

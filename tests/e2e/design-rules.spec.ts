@@ -1128,4 +1128,56 @@ test.describe('rc2-10', () => {
       await page.evaluate(() => { try { localStorage.removeItem('allot.side.width') } catch { /* blocked */ } })
     }
   })
+
+  // under 560px of head (a phone, or a desktop window narrow enough that the page's card is below 560px)
+  for (const pageName of ['flow', 'home'] as const) {
+    test(`(8) ${pageName === 'flow' ? '돈의 흐름' : '현황'}'s head under 560px: no two controls overlap, nothing is cut, nothing leaves the head (also with a long phase name and the pay basis)`, async ({ page, request }) => {
+      test.setTimeout(180_000)
+      const origin = new URL(test.info().project.use.baseURL!).origin
+      type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
+      const st = await (await request.get('/api/state')).json()
+      const s0 = st.settings as Record<string, unknown>
+      const phases = st.phases as Ph[]
+      const LONG = `E2E 아주아주 긴 구간 이름 ${'가나다라마바사아자차카타파하'.repeat(4)} 끝`
+      const put = (p: Ph, name: string) => request.put(`/api/phases/${p.id}`, { data: { label: p.label, name, from: p.from, to: p.to, amounts: p.amounts, note: p.note ?? '' }, headers: { origin } })
+      expect((await request.put('/api/settings', { data: { ...s0, monthBasis: 'pay', payDay: 25, payShift: 'none' }, headers: { origin } })).status()).toBe(200)
+      try {
+        const F = pageName === 'flow'
+        const head = F ? '.fh' : '.hph'
+        const parts = F ? ['.fh h1', '.fh .mpbox', '.fh .mpval > span', '.fh .fh-b button', '.fh .pchip', '.fh [data-testid="month-period"]'] : ['.hph h1', '.hph .mpbox', '.hph .mpval > span', '.hph .ph-a button', '.hph .phase']
+        for (const [w, long] of [360, 390, 480, 540, 761, 800].flatMap((x) => [[x, false], [x, true]] as const)) {
+          for (const p of phases) expect((await put(p, long ? LONG : p.name)).status()).toBe(200)
+          await page.setViewportSize({ width: w, height: 800 })
+          await page.goto(F ? '/flow' : '/')
+          await page.locator(F ? '[data-node="pay"]' : '[data-kpi="inc"]').first().waitFor()
+          await page.evaluate(() => document.fonts.ready)
+          const headW = await page.locator(head).evaluate((e) => e.getBoundingClientRect().width)
+          if (w >= 761 && headW >= 560) continue // a wide head: the two-row tests above
+          const boxes = await page.evaluate((sels) => sels.flatMap((sel) => [...document.querySelectorAll<HTMLElement>(sel)].filter((e) => e.offsetParent).map((e) => {
+            const r = e.getBoundingClientRect()
+            const cs = getComputedStyle(e)
+            return { sel, l: r.left, t: r.top, r: r.right, b: r.bottom, cut: e.scrollWidth > e.clientWidth + 1, ellipsis: cs.textOverflow === 'ellipsis' && !cs.display.includes('flex'), text: (e.textContent ?? '').trim() }
+          })), parts)
+          const hb = await page.locator(head).evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, over: e.scrollWidth > e.clientWidth + 1 } })
+          expect(hb.over, `${w}: the head scrolls sideways`).toBe(false)
+          for (let i = 0; i < boxes.length; i++) {
+            const a = boxes[i]!
+            expect(a.l >= hb.l - 0.5 && a.r <= hb.r + 0.5, `${w}: ${a.sel} '${a.text}' leaves the head`).toBe(true)
+            // a phase chip may end in … (the whole name in its tooltip, the tests above); nothing else is cut
+            if (a.sel.endsWith('pchip') || a.sel.endsWith('.phase')) expect(!a.cut || a.ellipsis, `${w}: ${a.sel} cut without …`).toBe(true)
+            else expect(a.cut, `${w}${long ? ' long name' : ''}: ${a.sel} '${a.text}' is cut`).toBe(false)
+            for (let j = i + 1; j < boxes.length; j++) {
+              const b = boxes[j]!
+              if (a.sel.endsWith('.mpval > span') || b.sel.endsWith('.mpval > span')) continue // the month's text is inside its field
+              const ix = Math.min(a.r, b.r) - Math.max(a.l, b.l), iy = Math.min(a.b, b.b) - Math.max(a.t, b.t)
+              expect(ix > 0.5 && iy > 0.5, `${w}: ${a.sel} '${a.text}' overlaps ${b.sel} '${b.text}'`).toBe(false)
+            }
+          }
+        }
+      } finally {
+        for (const p of phases) await put(p, p.name)
+        await request.put('/api/settings', { data: s0, headers: { origin } })
+      }
+    })
+  }
 })

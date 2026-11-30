@@ -534,6 +534,8 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
   .hph .sp{display:none}
   .hph .phase{flex:1 1 0;min-width:96px;display:block;overflow:hidden;text-overflow:ellipsis;line-height:30px;text-align:center}
 }
+/* rc2-10 item 8: on a phone of 380px or less the month field's calendar icon goes, so '2026년 12월 · 지금' is whole */
+@media (max-width:380px){.hph .hmonth .mptrig > svg:first-child{display:none}}
 </style>
 
 <style scoped>
@@ -567,6 +569,8 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
     .hph .phase{grid-area:2 / 1 / 3 / 5;justify-self:start}
   }
 }
+/* rc2-10 item 8: the phone's chip is a block (the inline-flex above centred a long name and cut both its ends, with no …) */
+@media (max-width:760px){.hph .phase{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}}
 .hsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;font-size:12px}
 .basis{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap}
 .hsub .hint small{font-size:11px}
