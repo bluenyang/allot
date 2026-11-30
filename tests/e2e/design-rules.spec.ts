@@ -1085,4 +1085,47 @@ test.describe('rc2-10', () => {
       await page.locator('[data-kpi="inc"]').waitFor()
     }
   })
+
+  test('(7) 돈의 흐름\'s head, line 2: a phase name over 60 characters ends in … with the whole name in the tooltip; the month\'s dates are never cut', async ({ page, request }) => {
+    const origin = new URL(test.info().project.use.baseURL!).origin
+    type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
+    const st = await (await request.get('/api/state')).json()
+    const s0 = st.settings as Record<string, unknown>
+    const phases = st.phases as Ph[]
+    expect(phases.length, 'the seed has a phase').toBeGreaterThan(0)
+    const LONG = `E2E 아주아주 긴 구간 이름 ${'가나다라마바사아자차카타파하'.repeat(4)} 끝`
+    expect(LONG.length).toBeGreaterThan(60)
+    const put = (p: Ph, name: string) => request.put(`/api/phases/${p.id}`, { data: { label: p.label, name, from: p.from, to: p.to, amounts: p.amounts, note: p.note ?? '' }, headers: { origin } })
+    try {
+      expect((await request.put('/api/settings', { data: { ...s0, monthBasis: 'pay', payDay: 25, payShift: 'none' }, headers: { origin } })).status()).toBe(200)
+      for (const p of phases) expect((await put(p, LONG)).status()).toBe(200)
+      for (const [w, wide] of [[1519, false], [1440, false], [1440, true], [900, false]] as const) {
+        const what = `${w}${wide ? '+360' : ''}`
+        await page.setViewportSize({ width: w, height: 900 })
+        await page.goto('/flow')
+        await page.evaluate((v) => { try { if (v) localStorage.setItem('allot.side.width', '360'); else localStorage.removeItem('allot.side.width') } catch { /* blocked */ } }, wide)
+        await page.reload()
+        await page.locator('.dcanvas [data-node="pay"]').waitFor()
+        await page.evaluate(() => document.fonts.ready)
+        const period = page.locator('.fh [data-testid="month-period"]')
+        await expect(period, what).toBeVisible()
+        const cut = await period.evaluate((e) => {
+          const r = e.getBoundingClientRect()
+          const box = (e.closest('.pslot') ?? e.parentElement!).getBoundingClientRect()
+          return { over: e.scrollWidth > e.clientWidth + 1, outside: r.right > box.right + 0.5 || r.left < box.left - 0.5 || r.bottom > box.bottom + 0.5 }
+        })
+        expect(cut, `${what}: the month's dates are whole`).toEqual({ over: false, outside: false })
+        const chip = page.getByTestId('phase-chip')
+        expect(await chip.evaluate((e) => e.scrollWidth > e.clientWidth), `${what}: the long name is cut`).toBe(true)
+        expect(await chip.evaluate((e) => getComputedStyle(e).textOverflow)).toBe('ellipsis')
+        await chip.hover()
+        await expect(page.getByRole('tooltip'), `${what}: the whole name in the tooltip`).toContainText(LONG)
+        await page.mouse.move(0, 0)
+      }
+    } finally {
+      for (const p of phases) await put(p, p.name)
+      await request.put('/api/settings', { data: s0, headers: { origin } })
+      await page.evaluate(() => { try { localStorage.removeItem('allot.side.width') } catch { /* blocked */ } })
+    }
+  })
 })

@@ -1053,7 +1053,8 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     .fh-b{grid-area:1 / 4;margin-left:0}
     .pslot{grid-area:2 / 1 / 3 / 5;height:30px;overflow:hidden}
     .pslot .pchip{flex:0 1 auto;min-width:140px}
-    .pslot .mperiod{flex:0 1 auto;min-width:0;white-space:normal;font-size:12px;line-height:15px;overflow:hidden}
+    /* rc2-10 item 7: the month's dates are never cut — they keep their width on one line; a long phase name gives way (…, the whole name in the chip's tooltip) */
+    .pslot .mperiod{flex:none;white-space:nowrap;font-size:12px;line-height:15px}
   }
 }
 /* kit `.phchip`: the colours follow the phase's number (phaseColors: 1 grey, 2 green, 3 slate) */
