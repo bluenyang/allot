@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
-import type { Account, AllocationTarget, Card, Phase, Settings, Spending, Subscription } from '../../src/data/types'
-import { ctxOf, monthMoney, outgoPlan, type AccountState } from '../../src/lib/calc'
+import type { Account, AccountTransfer, AllocationTarget, Card, Phase, Settings, Spending, Subscription } from '../../src/data/types'
+import { ctxOf, drawnOf, flowAt, monthMoney, outgoPlan, type AccountState } from '../../src/lib/calc'
 import { homeFigures, outItems } from '../../src/lib/home'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10 }
@@ -56,4 +56,38 @@ test('item 1: 빠짐 counts the spendings its amount is made of — not the card
   const fixed = TG.map((t) => (t.id === 't-subs' ? { ...t, amountMode: 'amount' as const } : t))
   const amt = out(st({ cards, spendings: [carried, own], targets: fixed, phases: [{ ...PH[0]!, amounts: { ...PH[0]!.amounts, 't-subs': 50_000 } }] }), '2026-10')
   assert.deepEqual(amt, { amount: 127_000, n: 2, sum: 127_000, ids: ['carried', 'own'] })
+})
+
+const xf = (id: string, from: string, to: string, amount: number, day = 27): AccountTransfer => ({ id, name: id, fromAccountId: from, toAccountId: to, amount, day, fromYm: '2026-01', stopYm: null, shift: 'none' })
+
+test('item 3: a regular transfer\'s ribbon comes from what funds its account that month — never a ₩0 target; else the account itself', () => {
+  const accounts = [...ACCS, acc('save', { group: 'saving' })]
+  // the subscriptions target stops in 2026-11 (보내는 통장 바꾸기 made a transfer from the trip account instead)
+  const targets = TG.map((t) => (t.id === 't-subs' ? { ...t, stopYm: '2026-11' } : t))
+  const transfers = [xf('x-in', 'trip', 'subs', 50_000, 20), xf('x-out', 'subs', 'save', 100_000)]
+  const f = (ym: string, over: Partial<AccountState> = {}) => flowAt(st({ accounts, targets, transfers, ...over }), ym)
+  const from = (fl: ReturnType<typeof f>, to: string) => fl.links.filter((l) => l.to === to).map((l) => l.from)
+  // before the stop the subscriptions target sends what leaves its account: the ribbon is its
+  assert.deepEqual(from(f('2026-10'), 'tr:x-out'), ['t:t-subs'])
+  // stopped: nobody sends the account money that month — the ribbon starts at the account (its own balance), was the ₩0 target
+  const nov = f('2026-11')
+  assert.deepEqual(from(nov, 'tr:x-out'), ['ac:subs'])
+  const own = nov.nodes.find((n) => n.id === 'ac:subs')!
+  assert.deepEqual([own.kind, own.col, own.amount, own.tone, own.accountId], ['account', 1, 100_000, 'bal', 'subs'])
+  assert.equal(nov.links.some((l) => l.to === 'ac:subs'), false) // nothing from the pay card
+  assert.equal(nov.links.some((l) => l.from === 't:t-subs' && l.to !== 'ac:subs' && !l.to.startsWith('t:')), false)
+  assert.deepEqual(drawnOf(nov).absent.map((n) => n.targetId), ['t-subs']) // '이번 달에 없음', not drawn with a ribbon
+  // the transfer into it still comes from the target that funds the trip account
+  assert.deepEqual(from(nov, 'tr:x-in'), ['t:t-trip'])
+  // a target that sends the account money this month (기타 · 고정 30,000) is what funds it
+  const more = [...targets, { id: 't-more', name: 'More', kind: 'fixed' as const, accountId: 'subs', amountMode: 'amount' as const }]
+  const ph = [{ ...PH[0]!, amounts: { ...PH[0]!.amounts, 't-more': 30_000 } }]
+  assert.deepEqual(from(f('2026-11', { targets: more, phases: ph }), 'tr:x-out'), ['t:t-more'])
+  assert.equal(f('2026-11', { targets: more, phases: ph }).nodes.some((n) => n.kind === 'account'), false)
+  // the same with 0 in the phase: not what funds it — the account itself again
+  assert.deepEqual(from(f('2026-11', { targets: more }), 'tr:x-out'), ['ac:subs'])
+  // the pay account's own transfers leave the pay card, as before
+  assert.deepEqual(from(f('2026-11', { transfers: [xf('x-pay', 'salary', 'save', 70_000)] }), 'tr:x-pay'), ['pay'])
+  // the numbers do not change: the totals are the distribution's
+  assert.deepEqual(nov.totals, flowAt(st({ accounts, targets, transfers: [] }), '2026-11').totals)
 })

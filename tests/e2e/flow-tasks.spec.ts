@@ -766,5 +766,29 @@ for (const day of [7, 25]) {
       await expect(box(page).getByTestId('payout-hint')).toHaveText(`${e.names.subs}의 카드로 낸 이 달의 카드 지출과 버퍼 채우기예요. 위 여유에서 이미 뺀 금액이에요.`)
       await putSubs(request, { amountMode: 'outgo' })
     })
+
+    test('(3) a stopped ₩0 target is not the source of its account\'s transfer: the ribbon starts at the account itself', async ({ page, request }) => {
+      // the subscriptions target as 보내는 통장 바꾸기 leaves it: 고정 and stopped this month (drop puts the seed's back)
+      await putSubs(request, { amountMode: 'amount', stopYm: e.ym })
+      try {
+        await openFlow(page)
+        const own = card(page, `ac:${e.acc.subs}`)
+        await expect(own.locator('.nname')).toHaveText(e.names.subs)
+        await expect(own.locator('.namt')).toHaveText(won(100_000))
+        await expect(own.getByTestId('node-badge')).toHaveText('잔액에서')
+        await expect(card(page, `t:${e.tg.subs}`)).toHaveCount(0) // under '이번 달에 없음', not drawn with a ribbon
+        await own.click()
+        await expect(box(page).getByTestId('own-hint')).toBeVisible()
+        await expect(box(page).getByTestId('out-row').filter({ hasText: e.names.save })).toContainText(won(100_000))
+        // the phone list: the transfer follows the account it leaves
+        await page.setViewportSize({ width: 390, height: 844 })
+        await openFlow(page)
+        const ids = await page.locator('.plist [data-node]').evaluateAll((els) => els.map((x) => (x as HTMLElement).dataset.node!))
+        expect(ids.indexOf(`tr:${e.xfer}`)).toBe(ids.indexOf(`ac:${e.acc.subs}`) + 1)
+        expect(ids).not.toContain(`t:${e.tg.subs}`)
+      } finally {
+        await putSubs(request, { amountMode: 'outgo', stopYm: null })
+      }
+    })
   })
 }

@@ -919,6 +919,7 @@ export const ko = {
     daysMore: '{days} 외 {n}',
     pastWarn: '지난 달부터 바뀌어요 — 지난 달의 숫자가 바뀝니다',
     subsNode: '구독료',
+    ownBadge: '잔액에서', ownHint: '이 달 이 통장에 돈을 보내는 대상이 없어, 이 통장의 정기 이체는 통장 잔액에서 나가요.',
     label: { living: '생활', subscriptions: '구독', saving: '저축', invest: '투자', other: '기타' },
     labelLabel: '이름표',
     modeNow: '{hint} 이 달 {amount}.',

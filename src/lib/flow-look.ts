@@ -21,6 +21,8 @@ export function look(n: FlowNode, f: Pick<Flow, 'payAccountId'>): NodeLook {
   // a card's bill (S-27): named by the card; the subscriptions paid straight from an account: how many there are
   if (n.kind === 'card') return { icon: 'card', tone: 'spend', title: store.cards.find((c) => c.id === n.cardId)?.name ?? '—' }
   if (n.kind === 'subs') return { icon: 'repeat', tone: 'spend', title: t('flow.subsNode') }
+  // an account whose transfers leave its own balance (rc2-11 item 3): named by it, its icon, the balance colour
+  if (n.kind === 'account') return { icon: accIcon(n.accountId, 'landmark'), tone: 'bal', title: accName(n.accountId) }
   // a regular transfer (S-24): its own icon, else the icon of the account it goes to
   if (n.kind === 'transfer') return { icon: transferIcon(store.transfers.find((x) => x.id === n.transferId), store.accounts.find((a) => a.id === n.accountId)), tone: n.tone as Tone, title: accName(n.accountId) }
   if (n.unlinked && !n.kept) return { icon: 'help', tone: 'warn', title: n.name ?? '' }

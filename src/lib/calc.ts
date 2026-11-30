@@ -1977,12 +1977,12 @@ export function spendState(sp: Spending, today: string, s: Settings, off: Readon
 // ---------- the money flow of a month (spec 019 S-11, S-14) ----------
 
 /** The meaning a place of the money flow is drawn in (the kit's meaning colours, `src/components/ui/tone.ts`). */
-export type FlowTone = 'living' | 'spend' | 'saving' | 'invest' | 'rest' | 'out' | 'in'
+export type FlowTone = 'living' | 'spend' | 'saving' | 'invest' | 'rest' | 'out' | 'in' | 'bal'
 
 /**
  * A place of the money flow (spec 019 S-11), in one of three columns, in the order the money moves (S-27): 0 = the account
  * the salary comes into (`pay`, on the pay date), 1 = a target of the distribution (`target`; the remainder target too;
- * on the transfer day), 2 = what leaves an account of column 1 or the pay account, each on its own date: a card's bill
+ * on the transfer day; or an account whose transfers leave its own balance, `account`), 2 = what leaves an account of column 1 or the pay account, each on its own date: a card's bill
  * (`card`, id `cd:<card>`, named by the card, on its bill date — its subscriptions, spendings and refills in one), the
  * subscriptions paid straight from an account (`subs`, id `sb:<account>`, on the first charge date) and a regular
  * transfer (`transfer`, on its date). Names are the screen's: a node carries ids, a target node its target's name.
@@ -1990,7 +1990,13 @@ export type FlowTone = 'living' | 'spend' | 'saving' | 'invest' | 'rest' | 'out'
 export interface FlowNode {
   id: string
   col: 0 | 1 | 2
-  kind: 'pay' | 'target' | 'card' | 'subs' | 'transfer'
+  /**
+   * 'account' (id `ac:<account>`, column 1, rc2-11 item 3): an account whose regular transfers leave it this month while
+   * no target sends it money that month — the money comes from its own balance, so its ribbons start at the account
+   * itself (never at a target with nothing this month). Its amount is what leaves it that way; no ribbon from the pay
+   * card; `accountId` is the account, `tone` 'bal'.
+   */
+  kind: 'pay' | 'target' | 'card' | 'subs' | 'transfer' | 'account'
   amount: number
   tone: FlowTone
   /** target: its id, name, kind and linked account (when that account exists) */
@@ -2126,14 +2132,21 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     })
     links.push({ from: 'pay', to: `t:${t.id}`, amount: Math.max(0, amount), tone })
   }
-  // column 2, after the node it leaves: the target that sends what leaves the account (S-26), else a target that sends to
-  // it (not the Savings / Investment totals, whose money goes to their items), else the pay account
+  // column 2, after the node it leaves: the target that sends what leaves the account (S-26), else a target that sends it
+  // money this month (not the Savings / Investment totals, whose money goes to their items; never one with nothing this
+  // month — rc2-11 item 3: a stopped ₩0 target is not what funds it), else the pay account, else the account itself
   const drawnTarget = (id: string | undefined) => (id ? nodes.find((x) => x.id === `t:${id}` && !x.kept) : undefined)
+  const own: FlowNode[] = []
   const sourceOf = (accountId: string) => {
     const by = drawnTarget(plan.carriers.get(accountId))
     if (by) return by.id
-    const n = nodes.find((x) => x.kind === 'target' && !x.kept && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest')
-    return n ? n.id : accountId === payAccountId ? 'pay' : null
+    const n = nodes.find((x) => x.kind === 'target' && !x.kept && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest' && x.amount > 0)
+    if (n) return n.id
+    if (accountId === payAccountId) return 'pay'
+    if (!has(accountId)) return null
+    let a = own.find((x) => x.accountId === accountId)
+    if (!a) own.push(a = { id: `ac:${accountId}`, col: 1, kind: 'account', amount: 0, tone: 'bal', accountId })
+    return a.id
   }
   const transfers = transfersIn(state.transfers ?? [], accounts, ym, ctx)
   const next: { node: FlowNode; from: string }[] = []
@@ -2160,7 +2173,12 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const to = accounts.find((a) => a.id === x.toAccountId)
     const tone: FlowTone = to?.group === 'invest' ? 'invest' : to?.group === 'saving' ? 'saving' : 'out'
     next.push({ from, node: { id: `tr:${x.id}`, col: 2, kind: 'transfer', amount: x.amount, tone, accountId: x.toAccountId, transferId: x.id, date: at.date } })
+    const a = own.find((n) => n.id === from)
+    if (a) a.amount += x.amount
   }
+  // the accounts whose transfers leave their own balance: column 1, after the targets, in the account list's order
+  const at = (n: FlowNode) => accounts.findIndex((a) => a.id === n.accountId)
+  nodes.push(...own.sort((a, b) => at(a) - at(b)))
   // in the order the money moves (S-27): beside the card it leaves, by date
   const place = (id: string) => nodes.findIndex((n) => n.id === id)
   next.sort((a, b) => place(a.from) - place(b.from) || (a.node.date! < b.node.date! ? -1 : a.node.date! > b.node.date! ? 1 : 0))

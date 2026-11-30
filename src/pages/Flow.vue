@@ -191,6 +191,7 @@ const ribbonTip = (from: string, to: string, amount: number) => t('flow.ribbon',
 /** The small word at a card's top right: what the subscription account added, or the date it moves on (S-27: a card's bill on its own date, '다음 달 n일' when it falls in the next month). */
 function badge(n: FlowNode) {
   if (n.addedSpend) return t('flow.addedSpend', { amount: moneyShort(n.addedSpend) })
+  if (n.kind === 'account') return t('flow.ownBadge')
   return n.dates && n.dates.length > 1 ? datesLabel(n.dates, flow.value.period) : dateLabel(n.date, flow.value.period)
 }
 /** A card that moves on several days (rc2-10 item 2): every charge with its name and day, in the badge's tooltip. */

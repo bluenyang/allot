@@ -269,6 +269,7 @@ const phaseView = computed(() => {
             <template v-if="node.kind === 'target'">{{ node.unlinked ? t('flow.noAccount') : node.accountId ? [accName(node.accountId), bankLine(store.accounts.find((a) => a.id === node!.accountId) ?? {})].filter(Boolean).join(' · ') : '' }}<template v-if="node.targetKind"> · {{ labelLine(node.targetKind) }}</template></template>
             <template v-else-if="node.kind === 'pay'">{{ flow.payAccountId ? bankLine(store.accounts.find((a) => a.id === flow.payAccountId) ?? {}) : t('payroll.payAccountNone') }}</template>
             <template v-else-if="node.kind === 'transfer' && transfer">{{ transfer.name }}</template>
+            <template v-else-if="node.kind === 'account'">{{ bankLine(store.accounts.find((a) => a.id === node!.accountId) ?? {}) }}</template>
           </p>
         </div>
         <IconButton v-if="node.kind === 'target'" icon="pencil" variant="pri" :label="t('flow.editOf', { name: node.name ?? '' })" @click="emit('editTarget', node.targetId!)" />
@@ -409,6 +410,8 @@ const phaseView = computed(() => {
         <component :is="r.transferId || r.node ? 'button' : 'div'" v-for="r in outs" :key="r.key" class="lrow" :class="{ click: !!(r.transferId || r.node) }" :type="r.transferId || r.node ? 'button' : undefined" data-testid="out-row" :data-node="r.node" @click="r.transferId ? emit('editTransfer', r.transferId) : r.node && emit('select', { node: r.node })">
           <i class="dot" :style="{ background: mark(r.tone) }"></i><span class="ln">{{ r.name }}<small class="num">{{ r.sub }}</small></span><b class="num" :class="{ apart: r.apart }">{{ fmtMoney(r.amount) }}</b>
         </component>
+        <!-- an account whose transfers leave its own balance (rc2-11 item 3) -->
+        <small v-if="node.kind === 'account'" class="hint" data-testid="own-hint">{{ t('flow.ownHint') }}</small>
         <div v-if="node.kind === 'target'" class="kv tot"><span>{{ t('flow.leftHere') }}</span><b class="num" :style="{ color: ink('rest') }">{{ fmtMoney(Math.max(0, node.amount) - outSum) }}</b></div>
       </InfoSection>
       <InfoSection v-if="forecast" :title="t('flow.forecast')">

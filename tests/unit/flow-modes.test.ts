@@ -129,10 +129,14 @@ test('S-17, S-18: a target with nothing this month is absent; a fixed target of 
   assert.deepEqual(f.nodes.filter((n) => n.kept).map((n) => n.targetId), ['t-keep'])
   // in phase one Trip and Saving have money
   assert.deepEqual(flowAt(st(), '2026-11').nodes.filter((n) => n.absent).map((n) => n.targetId), [])
-  // a target with 0 but a card of column 2 after it is not absent: the hub with 0 still sends the housing transfer
+  // rc2-11 item 3: a target with 0 is not what funds its account's transfer — was: 'a target with 0 but a card of column 2
+  // after it is not absent: the hub with 0 still sends the housing transfer' (absent undefined); now the hub is absent and
+  // the housing transfer leaves the hub account itself (its own balance)
   const zeroHub = PH.map((p) => ({ ...p, amounts: { ...p.amounts, 't-hub': 0 } }))
   const noSubT = T.filter((t) => t.id !== 't-sub')
-  assert.equal(flowAt(st({ phases: zeroHub, targets: noSubT }), '2026-12').nodes.find((n) => n.targetId === 't-hub')!.absent, undefined)
+  const zf = flowAt(st({ phases: zeroHub, targets: noSubT }), '2026-12')
+  assert.equal(zf.nodes.find((n) => n.targetId === 't-hub')!.absent, true)
+  assert.ok(zf.links.some((l) => l.from === 'ac:hub' && l.to.startsWith('tr:')))
   // a fixed target with no account is kept too; the remainder target never is absent
   const loose = T.map((t) => (t.id === 't-gift' ? { ...t, accountId: null } : t))
   assert.deepEqual(flowAt(st({ targets: loose }), '2026-12').nodes.filter((n) => n.kept).map((n) => n.targetId), ['t-gift', 't-keep'])

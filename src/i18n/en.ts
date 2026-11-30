@@ -919,6 +919,7 @@ export const en = {
     daysMore: '{days} and {n} more',
     pastWarn: 'Changes from a past month — the past months\' numbers change',
     subsNode: 'Subscriptions',
+    ownBadge: 'from balance', ownHint: 'No target sends this account money this month, so its regular transfers leave its own balance.',
     label: { living: 'Living', subscriptions: 'Subscriptions', saving: 'Savings', invest: 'Investment', other: 'Other' },
     labelLabel: 'Label',
     modeNow: '{hint} This month {amount}.',
