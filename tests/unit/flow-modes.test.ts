@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AccountTransfer, AllocationTarget, Balance, Phase, Settings, Subscription } from '../../src/data/types'
-import { drawnOf, flowAt, monthMoney, outgoAmount, projectAccount, type AccountState } from '../../src/lib/calc'
+import { drawnOf, flowAt, modeOf, monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 4_000_000, payDay: 25, transferDay: 26, payAccountId: 'salary', subRound: 10_000 }
 const acc = (id: string, over: Partial<Account> = {}): Account =>
@@ -45,8 +45,13 @@ const st = (over: Partial<AccountState> = {}): AccountState => ({
 })
 const MONTHS = ['2026-10', '2026-11', '2026-12', '2027-01']
 
-test('V-2: the old shape (no amountMode) and migration 0053 (amountMode amount) give the same numbers', () => {
-  const migrated = T.map((t) => ({ ...t, amountMode: 'amount' as const, icon: null }))
+/** What target `id` gets in month `ym` (0 when it has no row). */
+const got = (s: AccountState, ym: string, id: string) => monthMoney(s, ym).dist.rows.find((r) => r.key === id)?.amount ?? 0
+
+// W-18: migration 0053 gave every target 'amount'; 0058 then gives each the mode its kind meant (`modeOf` of the old
+// shape: the subscriptions target 'outgo'), so the two migrations together are this test's `migrated` (was: 'amount' on all)
+test('V-2: the old shape (no amountMode) and migrations 0053 + 0058 give the same numbers', () => {
+  const migrated = T.map((t) => ({ ...t, amountMode: modeOf(t), icon: null }))
   const accs = ACCS.map((a) => ({ ...a, icon: null }))
   for (const ym of MONTHS) {
     const a = monthMoney(st(), ym)
@@ -60,48 +65,60 @@ test('V-2: the old shape (no amountMode) and migration 0053 (amountMode amount) 
     const after = projectAccount(accs.find((x) => x.id === id)!, { ...st({ targets: migrated, accounts: accs }), balances: [{ id: 'z', accountId: id, date: '2026-09-30', amount: 1_000_000 } as Balance] }, new Set(), '2026-10', 4)
     assert.deepEqual(after, before, id)
   }
-  // the numbers themselves (phase two): 4,000,000 − (750 + 100 + 0 + 250 + 130 + 60 + 200)k − the subscription transfer 20,000 = 2,490,000
+  // the numbers themselves (phase two): 4,000,000 − (750 + 100 + 0 + 250 + 130 + 60 + 200)k − the subscriptions target
+  // 120,000 = 2,390,000. W-18 (S-26, S-29): the subscriptions target is 나가는 만큼 of the hub, which also sends the
+  // housing transfer 100,000 — it gets the subscription transfer 20,000 and that transfer (was 20,000 and 2,490,000)
   const d = monthMoney(st(), '2026-12').dist
-  assert.equal(d.rows.find((r) => r.key === 't-sub')!.amount, 20_000)
-  assert.equal(d.remainder, 2_490_000)
+  assert.equal(d.rows.find((r) => r.key === 't-sub')!.amount, 120_000)
+  assert.equal(d.remainder, 2_390_000)
 })
 
-test('S-15: 나가는 만큼 = the regular transfers that leave its account that month', () => {
+// W-18 (S-26): 나가는 만큼 is what leaves the account — its regular transfers out and the subscriptions paid from it (at
+// the month's share with the round-up) — and one target of an account sends it (was `outgoAmount`: the transfers, and
+// the subscription charges only when no subscriptions target sent its transfer there)
+test('S-15, S-26: 나가는 만큼 = what leaves its account that month: the transfers out and the subscriptions paid from it', () => {
   const outgo = T.map((t) => (t.id === 't-hub' ? { ...t, amountMode: 'outgo' as const } : t))
-  assert.equal(outgoAmount('hub', st(), '2026-12'), 100_000)
+  // the first 나가는 만큼 target of the hub (Hub, before Subs) sends it all: the transfer 100,000 + the subscription
+  // 13,000 rounded up to the unit 10,000 = 20,000; Subs, the second, gets nothing (no money sent twice)
+  assert.equal(got(st({ targets: outgo }), '2026-12', 't-hub'), 120_000)
+  assert.equal(got(st({ targets: outgo }), '2026-12', 't-sub'), 0)
   // a second transfer out from 2027-01, one that stops before 2027-01, one into the hub (not counted)
   const more: AccountTransfer[] = [...XF,
     { id: 'x2', name: 'B', fromAccountId: 'hub', toAccountId: 'gift', amount: 30_000, day: 5, fromYm: '2027-01', stopYm: null, shift: 'none' },
     { id: 'x3', name: 'C', fromAccountId: 'hub', toAccountId: 'car', amount: 7_000, day: 5, fromYm: '2026-01', stopYm: '2027-01', shift: 'none' },
     { id: 'x4', name: 'D', fromAccountId: 'rent', toAccountId: 'hub', amount: 9_000, day: 5, fromYm: '2026-01', stopYm: null, shift: 'none' },
   ]
-  assert.equal(outgoAmount('hub', st({ transfers: more }), '2026-12'), 107_000)
-  assert.equal(outgoAmount('hub', st({ transfers: more }), '2027-01'), 130_000)
-  // the distribution: the target gets it in place of its phase amount, and the remainder follows
+  assert.equal(got(st({ targets: outgo, transfers: more }), '2026-12', 't-hub'), 127_000)
+  assert.equal(got(st({ targets: outgo, transfers: more }), '2027-01', 't-hub'), 150_000)
+  // the distribution: it takes the place of the phase amount (100,000), and the remainder follows; the same money
+  // left the remainder with Subs before, so only the phase amount comes back
   const a = monthMoney(st({ targets: outgo, transfers: more }), '2027-01').dist
-  assert.equal(a.rows.find((r) => r.key === 't-hub')!.amount, 130_000)
-  assert.equal(a.remainder, monthMoney(st(), '2027-01').dist.remainder - 30_000)
+  assert.equal(a.remainder, monthMoney(st({ transfers: more }), '2027-01').dist.remainder + 100_000)
   // a month adjustment still wins; a stopped account, a target with no account: nothing
   const adj = monthMoney(st({ targets: outgo, monthAdjusts: [{ id: 'm', ym: '2027-01', targetId: 't-hub', amount: 55_000 }] }), '2027-01').dist
   assert.equal(adj.rows.find((r) => r.key === 't-hub')!.amount, 55_000)
   const stopped = ACCS.map((x) => (x.id === 'hub' ? { ...x, stopFrom: '2027-01' } : x))
   assert.equal(monthMoney(st({ targets: outgo, accounts: stopped }), '2027-01').dist.rows.some((r) => r.key === 't-hub'), false)
-  assert.equal(outgoAmount(null, st(), '2026-12'), 0)
-  assert.equal(outgoAmount('gone', st(), '2026-12'), 0)
+  const loose = outgo.map((t) => (t.id === 't-hub' ? { ...t, accountId: null } : t))
+  assert.equal(got(st({ targets: loose }), '2026-12', 't-hub'), 0)
+  const gone = outgo.map((t) => (t.id === 't-hub' ? { ...t, accountId: 'gone' } : t))
+  assert.equal(got(st({ targets: gone }), '2026-12', 't-hub'), 0)
 })
 
-test('S-15: without a subscriptions target, 나가는 만큼 also brings the subscription charges paid from the account', () => {
-  const noSub = T.filter((t) => t.id !== 't-sub')
-  assert.equal(outgoAmount('hub', st({ targets: noSub }), '2026-12'), 113_000)
-  // with one, its transfer already brings them
-  assert.equal(outgoAmount('hub', st(), '2026-12'), 100_000)
+test('S-26: without a subscriptions target, 나가는 만큼 brings the subscription paid from the account — once', () => {
+  const noSub = T.filter((t) => t.id !== 't-sub').map((t) => (t.id === 't-hub' ? { ...t, amountMode: 'outgo' as const } : t))
+  assert.equal(got(st({ targets: noSub }), '2026-12', 't-hub'), 120_000) // was 113,000: the subscription now at its round-up
+  // with one, it is the same money once: the first 나가는 만큼 target of the hub has it
+  const both = T.map((t) => (t.id === 't-hub' ? { ...t, amountMode: 'outgo' as const } : t))
+  assert.equal(got(st({ targets: both }), '2026-12', 't-hub') + got(st({ targets: both }), '2026-12', 't-sub'), 120_000)
 })
 
-test('S-15: with 나가는 만큼, what comes into the hub is what leaves it (its balance stays)', () => {
+test('S-26: with 나가는 만큼, what comes into the hub is what leaves it and the round-up stays in it', () => {
   const outgo = T.map((t) => (t.id === 't-hub' ? { ...t, amountMode: 'outgo' as const } : t))
   const noSub = outgo.filter((t) => t.id !== 't-sub')
   const rows = projectAccount(ACCS.find((x) => x.id === 'hub')!, st({ targets: noSub }), new Set(), '2026-11', 3)!
-  for (const r of rows) assert.equal(r.end, 500_000, r.ym)
+  // 120,000 in, 100,000 + 13,000 out: the round-up 7,000 a month stays (was: the balance stayed at 500,000)
+  rows.forEach((r, i) => assert.equal(r.end, 500_000 + 7_000 * (i + 1), r.ym))
 })
 
 test('S-17, S-18: a target with nothing this month is absent; a fixed target of the pay account (or of none) is kept', () => {

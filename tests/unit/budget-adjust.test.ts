@@ -32,7 +32,8 @@ test('S-14: the adjustment list helpers replace, add and drop one (ym, target) o
   assert.deepEqual(withAdjust(list, '2026-06', 'ti', 1)[2], { id: '', ym: '2026-06', targetId: 'ti', amount: 1 })
   assert.deepEqual(withoutAdjust(list, '2026-06', 'tf'), [list[1]])
   assert.equal(list[0]!.amount, 50_000) // not changed in place
-  assert.deepEqual(['fixed', 'saving', 'invest', 'living', 'subscriptions', 'remainder'].map(adjustable), [true, true, true, false, false, false])
+  // W-18 (spec 019 S-25): living and subscriptions targets are adjustable too (고정 or 나가는 만큼) — was false, false
+  assert.deepEqual(['fixed', 'saving', 'invest', 'living', 'subscriptions', 'remainder'].map(adjustable), [true, true, true, true, true, false])
 })
 
 test('S-14: "이 구간 끝까지" needs a phase; an amount-split Savings / Investment total offers "이번 달만" only', () => {

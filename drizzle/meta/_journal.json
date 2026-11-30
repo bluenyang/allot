@@ -400,6 +400,20 @@
       "when": 1796011134873,
       "tag": "0056_target_sends_along",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796046739495,
+      "tag": "0057_target_mode_labels",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796046756751,
+      "tag": "0058_target_mode_from_kind",
+      "breakpoints": true
     }
   ]
 }

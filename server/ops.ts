@@ -61,8 +61,9 @@ async function deleteChildren(q: Db, rec: Recorder, uid: string, table: PgTable,
   }
 }
 
-/** Target kinds that may carry phase amounts: fixed, and the Savings / Investment totals (spec 013 S-3). */
-export const AMOUNT_KINDS = ['fixed', 'saving', 'invest'] as const
+/** Target kinds that may carry phase amounts and month adjustments (`validation.ts`). */
+export const AMOUNT_KINDS = v.AMOUNT_KINDS
+
 
 /**
  * Replace a phase's amounts; only fixed, saving and invest targets may carry one.
@@ -267,7 +268,8 @@ interface ListResource {
   keepOmitted?: boolean
   /** Locks a list of operations takes up front (in the global order), besides the table's own; a single write takes them where it needs them. */
   alsoLocks?: string[]
-  toRow?: (input: never) => Record<string, unknown>
+  /** The row written for a body; `before` = the saved row of an update (null for a create). */
+  toRow?: (input: never, before: Row | null) => Record<string, unknown>
   /** Same transaction, after the row is written; returns extra fields for the response (e.g. phase amounts). */
   afterWrite?: (q: Db, rec: Recorder, uid: string, id: string, input: never) => Promise<Record<string, unknown>>
   /** Same transaction (and lock) as the delete; a message refuses it with 400. */
@@ -290,7 +292,7 @@ const ONE_ONLY = { living: 'oneLiving', subscriptions: 'oneSubscriptions', remai
 
 const list = <T extends ListTable, S extends z.ZodType>(table: T, schema: S, o: Omit<ListResource, 'kind' | 'table' | 'schema' | 'check' | 'toRow' | 'afterWrite'> & {
   check?: (q: Db, uid: string, input: z.infer<S>, id?: string) => Promise<Msg | null>
-  toRow?: (input: z.infer<S>) => Record<string, unknown>
+  toRow?: (input: z.infer<S>, before: Row | null) => Record<string, unknown>
   afterWrite?: (q: Db, rec: Recorder, uid: string, id: string, input: z.infer<S>) => Promise<Record<string, unknown>>
 } = {}): ListResource => ({ kind: 'list', table, schema, ...o } as ListResource)
 
@@ -472,7 +474,11 @@ export const RESOURCES = {
   targets: list(t.allocationTarget, v.target, {
     optional: ['note'],
     lock: true,
-    toRow: (x) => ({ ...x, note: x.note || null }),
+    // spec 019 S-26: the amount mode the body leaves out (`targetMode`); the dropped also-send keys are not columns
+    toRow: (x, before) => {
+      const { sendsCardBills: _c, sendsTransfers: _t, ...row } = x
+      return { ...row, note: x.note || null, amountMode: v.targetMode(x, before) }
+    },
     check: async (q, uid, x, id) => {
       const all = await q.select().from(t.allocationTarget).where(eq(t.allocationTarget.userId, uid))
       if (x.kind !== 'fixed' && all.some((o) => o.kind === x.kind && o.id !== id)) {
@@ -480,7 +486,8 @@ export const RESOURCES = {
       }
       return null
     },
-    // A target whose kind takes no phase amounts keeps none (fixed, saving and invest keep theirs, S-3).
+    // A target whose kind takes no phase amounts keeps none: only the remainder target (spec 019 S-25 — a living or
+    // subscriptions target may be 고정 now, and changing a label keeps the amounts).
     afterWrite: async (q, rec, uid, id, x) => {
       if (!(AMOUNT_KINDS as readonly string[]).includes(x.kind)) await deleteChildren(q, rec, uid, t.allocationTarget, id)
       return {}
@@ -553,7 +560,7 @@ async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op:
   const table = r.table
   const owned = table as unknown as OwnedTable
   const name = getTableName(table)
-  const toRow = r.toRow ?? ((x: never) => x as Record<string, unknown>)
+  const toRow = r.toRow ?? ((x: never, _before: Row | null) => x as Record<string, unknown>)
   const shape = (row: unknown) => out(row as Record<string, unknown>, r.optional)
   if (r.lock) await lockFor(q, name, uid)
 
@@ -573,7 +580,7 @@ async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op:
   if (problem) throw new Rejected(problem)
 
   if (op.action === 'create') {
-    const [written] = await q.insert(table).values({ ...toRow(input), id: randomUUID(), userId: uid } as never).returning()
+    const [written] = await q.insert(table).values({ ...toRow(input, null), id: randomUUID(), userId: uid } as never).returning()
     const id = (written as { id: string }).id
     await rec.record(table, { id }, 'insert', null, written as Row)
     const extra = r.afterWrite ? await r.afterWrite(q, rec, uid, id, input) : {}
@@ -585,7 +592,7 @@ async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op:
   const cleared = r.keepOmitted ? {} : Object.fromEntries((r.optional ?? []).map((k) => [k, null]))
   const before = await readRow(q, owned, uid, { id })
   if (!before) return { found: false }
-  const [written] = await q.update(table).set({ ...cleared, ...toRow(input) } as never).where(and(eq(table.userId, uid), eq(table.id, id))).returning()
+  const [written] = await q.update(table).set({ ...cleared, ...toRow(input, before) } as never).where(and(eq(table.userId, uid), eq(table.id, id))).returning()
   await rec.record(table, { id }, 'update', before, written as Row)
   const extra = r.afterWrite ? await r.afterWrite(q, rec, uid, id, input) : {}
   return { found: true, row: { ...shape(written), ...extra } }

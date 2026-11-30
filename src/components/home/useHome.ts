@@ -2,7 +2,7 @@
 // money comes from `monthMoney` (src/lib/calc.ts) and `homeFigures` (src/lib/home.ts); this file only words it.
 import { computed, type Ref } from 'vue'
 import { store } from '../../lib/store'
-import { monthMoney, parseDate, splitRemainder, unallocated } from '../../lib/calc'
+import { ctxOf, modeOf, monthMoney, outgoPlan, parseDate, sendKind, splitRemainder, unallocated, type TargetOutgo } from '../../lib/calc'
 import { homeFigures, KIND_ICON, rowTone } from '../../lib/home'
 import { ownIcon } from '../../lib/icon-pick'
 import { monthDatesOf } from '../../lib/month'
@@ -39,9 +39,28 @@ export function useHome(ym: Ref<string>) {
   const activeSubs = computed(() => xfer.value.items.length)
   const subsMonthly = computed(() => xfer.value.monthlySum + xfer.value.yearlyMonthly)
 
+  /** What each 나가는 만큼 target pays for this month (spec 019 S-26), for its line. */
+  const plan = computed(() => outgoPlan(store, ym.value, ctxOf(store), spend.value))
+  /** A 나가는 만큼 line in short (S-26): its subscriptions, cards, transfers and living items, each sum not 0. */
+  const outgoLine = (o: TargetOutgo | undefined) => {
+    const sum = (kinds: string[]) => (o?.items ?? []).filter((i) => kinds.includes(i.kind)).reduce((a, i) => a + i.amount, 0)
+    const n = (o?.items ?? []).filter((i) => i.kind === 'sub').length
+    const parts = [
+      [sum(['sub', 'round', 'spendSubs']), t('dashboard.home.outSubs', { n, amount: fmtMoney(sum(['sub', 'round', 'spendSubs'])) })],
+      [sum(['card']), t('dashboard.home.outCard', { amount: fmtMoney(sum(['card'])) })],
+      [sum(['transfer']), t('dashboard.home.outXfer', { amount: fmtMoney(sum(['transfer'])) })],
+      [sum(['living']), t('dashboard.home.outLiving', { amount: fmtMoney(sum(['living'])) })],
+    ] as const
+    return [t('flow.mode.outgo'), ...parts.filter(([v]) => Math.round(v) !== 0).map(([, text]) => text)].join(' · ')
+  }
   /** 보냄: every target but the remainder, in the user's order (the subscription line names the spendings it carries, S-14). */
   const sends = computed<SendRow[]>(() => dist.value.rows.filter((r) => r.kind !== 'remainder').map((r) => {
-    const base = r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind)
+    const tg = store.targets.find((x) => x.id === r.key)
+    const mode = tg && sendKind(tg) ? modeOf(tg) : null
+    // S-25, S-26: the line says how the amount is found — 나가는 만큼 in parts, 고정 the phase's amount; the label alone no longer does
+    const base = mode === 'outgo' ? r.detail || outgoLine(plan.value.byTarget[r.key])
+      : mode === 'amount' ? r.detail || kindDetail('fixed')
+      : r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind)
     const added = r.kind === 'subscriptions' && fig.value.subsSpend > 0 ? ` · ${t('dashboard.home.subsAdded', { amount: fmtMoney(fig.value.subsSpend) })}` : ''
     return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: rowTone(r, store.targets, store.accounts), icon: ownIcon(store.targets.find((x) => x.id === r.key), store.accounts) ?? KIND_ICON[r.kind], sub: base + added, to: outPath(r.kind, ym.value) }
   }))

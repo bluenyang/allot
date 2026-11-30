@@ -183,8 +183,9 @@ export interface AllocationTarget {
   /** The account its money goes to (spec 013 S-5). */
   accountId?: string | null
   /**
-   * How a fixed target's amount is found (spec 019 S-15): 'amount' (or left out) = the phase's amount; 'outgo' = what
-   * leaves its account that month (`outgoAmount` in calc.ts). Other kinds do not read it.
+   * How its amount is found (spec 019 S-26; the kind is only its label, S-25): 'amount' = the phase's amount, 'outgo' =
+   * what leaves its account that month (`outgoPlan` in calc.ts), 'remainder' = the left over (kind 'remainder'). Left
+   * out = what its kind meant up to rc.2 (`modeOf`). Savings / Investment take their items' sum.
    */
   amountMode?: TargetAmountMode
   /** A kit icon name (spec 019 S-19); null or left out = the default of its kind. */
@@ -193,14 +194,12 @@ export interface AllocationTarget {
   fromYm?: string | null
   /** … until the month before this one (null or left out = no end) */
   stopYm?: string | null
-  /**
-   * What a target linked to an account also sends there (spec 019 S-23; left out or false = only its own amount): the
-   * month's card bills and buffer refills paid through that account, the month's regular transfers that leave it.
-   */
-  sendsCardBills?: boolean
-  sendsTransfers?: boolean
 }
-export type TargetAmountMode = 'amount' | 'outgo'
+/**
+ * How a target's amount is found (spec 019 S-26): 'amount' = 고정 (the phase's amount), 'outgo' = 나가는 만큼 (what leaves
+ * its account that month), 'remainder' = 여유 전부 (the remainder target). `modeOf` in calc.ts reads a target without one.
+ */
+export type TargetAmountMode = 'amount' | 'outgo' | 'remainder'
 
 /** 구간. 고정 대상(kind 'fixed')별 금액을 가진다. */
 export interface Phase {

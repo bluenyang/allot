@@ -25,7 +25,7 @@ const payAcc = computed(() => (store.accounts.some((a) => a.id === store.setting
 const from = ref(props.fromId && props.fromId !== payAcc.value ? props.fromId : 'pay')
 const to = ref('')
 const name = ref('')
-const how = ref<TargetAmountMode>('amount')
+const how = ref<'amount' | 'outgo'>('amount')
 const amount = ref<number | ''>('')
 const day = ref(store.settings.transferDay)
 const fromYm = ref(props.ym)

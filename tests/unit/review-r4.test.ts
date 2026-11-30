@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AccountTransfer, AllocationTarget, Balance, Phase, Settings, Subscription } from '../../src/data/types'
-import { monthMoney, outgoAmount, projectAccount, subscriptionsOut, type AccountState } from '../../src/lib/calc'
+import { flowAt, monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
 import { mergeKept, newTargetOps } from '../../src/lib/send-change'
 import type { BatchOp } from '../../src/lib/store'
 
@@ -72,25 +72,33 @@ test('F-2: 새로 보내기 from the pay account in 2026-11 into the open phase 
   assert.equal(out.length, 1)
   const after2 = apply(before, out)
   assert.equal(monthMoney(after2, '2026-10').dist.remainder, monthMoney(before, '2026-10').dist.remainder)
-  assert.equal(monthMoney(after2, '2026-11').dist.remainder, monthMoney(before, '2026-11').dist.remainder - 113_000) // the transfer and the subscription paid from the hub (no subscriptions target)
+  // the transfer and the subscription paid from the hub (no subscriptions target) — W-18 (S-26): the subscription at
+  // its round-up, 20,000 (was − 113,000)
+  assert.equal(monthMoney(after2, '2026-11').dist.remainder, monthMoney(before, '2026-11').dist.remainder - 120_000)
   // no phase that month: the target alone, still from that month
   assert.deepEqual(newTargetOps([], { name: 'N', accountId: 'house', amountMode: 'amount', amount: 9, note: '' }, '2026-11').map((o) => [o.key, (o.data as { fromYm?: string }).fromYm]), [['targets', '2026-11']])
 })
 
+// W-18 (S-26) rewrote this: 나가는 만큼 sends what leaves its account, the subscription paid from it at its round-up, and
+// the subscriptions target no longer sends that one (one account, one sender) — was `outgoAmount` 113,000 and 100,000,
+// `subscriptionsOut` 13,000 and 0
 test('F-5: 나가는 만큼 also brings the subscription paid from its account when the subscriptions target sends elsewhere', () => {
   const T: AllocationTarget[] = [
     { id: 't-hub', name: 'Hub', kind: 'fixed', accountId: 'hub', amountMode: 'outgo' },
     { id: 't-sub', name: 'Subs', kind: 'subscriptions', accountId: 'other' },
     { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: 'rest' },
   ]
-  assert.equal(outgoAmount('hub', base(T), '2026-12'), 113_000)
-  assert.equal(subscriptionsOut('hub', base(T), '2026-12'), 13_000) // the box lists it among what leaves the hub
-  // the hub keeps its balance: what comes in is what leaves (it lost 13,000 a month before)
-  for (const r of projectAccount(ACCS[1]!, base(T), new Set(), '2026-11', 4)!) assert.equal(r.end, 500_000, r.ym)
-  // the subscriptions target sending to the hub itself: its transfer brings them, not counted twice
+  const got = (s: AccountState, id: string) => monthMoney(s, '2026-12').dist.rows.find((r) => r.key === id)?.amount ?? 0
+  assert.equal(got(base(T), 't-hub'), 120_000)
+  assert.equal(got(base(T), 't-sub'), 0) // its one subscription leaves the hub: the hub's target sends it
+  // the box lists it among what leaves the hub
+  assert.deepEqual(flowAt(base(T), '2026-12').plan.subs.map((x) => [x.accountId, x.carrier, x.amount]), [['hub', 't-hub', 13_000]])
+  // the hub keeps the round-up: 120,000 in, 113,000 out (it lost 13,000 a month before F-5)
+  projectAccount(ACCS[1]!, base(T), new Set(), '2026-11', 4)!.forEach((r, i) => assert.equal(r.end, 500_000 + 7_000 * (i + 1), r.ym))
+  // the subscriptions target sending to the hub itself: the first 나가는 만큼 target of the hub (Hub) sends it all
   const here = T.map((t) => (t.id === 't-sub' ? { ...t, accountId: 'hub' } : t))
-  assert.equal(outgoAmount('hub', base(here), '2026-12'), 100_000)
-  assert.equal(subscriptionsOut('hub', base(here), '2026-12'), 0)
-  // a subscriptions target with no account: counted (nothing brings them to the hub)
-  assert.equal(outgoAmount('hub', base(T.map((t) => (t.id === 't-sub' ? { ...t, accountId: null } : t))), '2026-12'), 113_000)
+  assert.equal(got(base(here), 't-hub'), 120_000)
+  assert.equal(got(base(here), 't-sub'), 0)
+  // a subscriptions target with no account: the subscription still leaves the hub, so the hub's target sends it
+  assert.equal(got(base(T.map((t) => (t.id === 't-sub' ? { ...t, accountId: null } : t))), 't-hub'), 120_000)
 })

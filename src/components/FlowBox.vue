@@ -19,12 +19,12 @@ import { fmtDate, fmtMoney } from '../lib/display'
 import { manLegend, moneyShort } from '../lib/format'
 import { bankLine, unlinkedTargets } from '../lib/accounts'
 import { adjustable, adjustOf, adjustPreview, pctOf } from '../lib/budget-page'
-import { addYm, alongCarriers, drawnOf, flowAt, subscriptionsOut, groupAt, lastBalance, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
+import { addYm, drawnOf, flowAt, groupAt, lastBalance, modeOf, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, sendKind, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
 import { offDays } from '../lib/holidays-lazy'
 import { thisYm } from '../lib/month'
 import { kindDetail } from '../lib/labels'
 import type { AllocationKind } from '../data/types'
-import { accName, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
+import { accName, dateLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 
 const props = defineProps<{ flow: Flow; pick: FlowPick; pay: number; payTried: boolean; phone?: boolean }>()
 const emit = defineEmits<{
@@ -35,8 +35,6 @@ const emit = defineEmits<{
   changeFrom: [kind: 'target' | 'transfer', id: string]
   /** S-18: merge a kept target into the left over */
   merge: [node: string]
-  /** S-23: choose which target of the account includes its card bills */
-  along: [accountId: string]
   /** rc2-8d: change the account a card's bills are paid from */
   cardAccount: [cardId: string]
 }>()
@@ -82,8 +80,8 @@ const menu = computed(() => { const k = node.value?.targetKind; const m = k ? ME
 const detail = computed(() => {
   const n = node.value
   if (!n?.targetKind) return ''
-  // a fixed target in the 나가는 만큼 mode says so, not '구간별 금액' (S-15)
-  if (!target.value?.note && n.targetKind === 'fixed' && target.value?.amountMode === 'outgo') return t('flow.mode.outgo')
+  // a target says how its amount is found (S-15, S-25, S-26): 나가는 만큼 or the phase's amount, whatever its label
+  if (!target.value?.note && target.value && sendKind(target.value)) return modeOf(target.value) === 'outgo' ? t('flow.mode.outgo') : kindDetail('fixed')
   return target.value?.note || (n.targetKind === 'saving' ? t('payroll.detailSaving') : n.targetKind === 'invest' ? t('payroll.detailInvest') : kindDetail(n.targetKind))
 })
 const groupRows = computed(() => {
@@ -91,33 +89,39 @@ const groupRows = computed(() => {
   if (k !== 'saving' && k !== 'invest') return []
   return groupAt(k, store.accounts, store.phases, store.targets, store.settings, ym.value, store.monthAdjusts).rows
 })
-/** The target of the box that carries its account's card bills (S-23), by account: `alongCarriers`. */
-const carriers = computed(() => alongCarriers(store.targets, store.accounts, ym.value))
 const targetName = (id: string | undefined) => (id ? store.targets.find((x) => x.id === id)?.name ?? '' : '')
+/** How a target's amount is found, as the box head says it (S-25, S-26): its label, and its mode when it has one. */
+const labelLine = (k: AllocationKind) => {
+  const tg = target.value
+  const label = t(`flow.label.${k === 'fixed' || k === 'remainder' ? 'other' : k}`)
+  return tg && (sendKind(tg) || k === 'remainder') ? `${label} · ${t(`flow.mode.${modeOf(tg)}`)}` : label
+}
+const when = (date?: string) => dateLabel(date, props.flow.period)
 /**
- * What leaves the account of a card this month: its subscription charges and its card bills (two items, S-23), its
- * regular transfers out. `apart`: money that does not come with the card's own amount — the card bills a target does not
- * carry come from the pay account (off the left over), so what stays of the target's money does not count them.
+ * What leaves the account of a card this month (S-26, S-27): each card's bill (named by the card, on its date), the
+ * subscriptions paid straight from it, its regular transfers out. `apart`: money that does not come with this target's
+ * amount — a card's spendings and refills nobody sends here come from the pay account (off the left over).
  */
 const outs = computed(() => {
   const id = node.value?.kind === 'pay' ? props.flow.payAccountId : node.value?.accountId
-  if (!id || node.value?.kind === 'transfer' || node.value?.kind === 'payout') return []
-  const rows: { key: string; name: string; sub: string; amount: number; tone: Tone; transferId?: string; apart?: true; part?: string }[] = []
-  const p = props.flow.dist.payouts.find((x) => x.accountId === id)
-  if (p?.subscriptions) rows.push({ key: `ps:${id}`, name: t('flow.payoutSubsName', { name: accName(id) }), sub: t('payroll.payouts.subscriptions'), amount: p.subscriptions, tone: 'spend', part: 'subs' })
-  if (p && p.card + p.refill) {
-    const by = carriers.value.card.get(id)
-    const mine = node.value?.kind === 'target' && by === node.value.targetId
-    const where = mine ? t('flow.along.carried') : by ? t('flow.along.carriedBy', { name: targetName(by) }) : t('flow.along.apart', { pay: payName.value })
-    rows.push({ key: `po:${id}`, name: t('flow.payoutName', { name: accName(id) }), sub: [...(['card', 'refill'] as const).filter((k) => p[k]).map((k) => `${t(`payroll.payouts.${k}`)} ${moneyShort(p[k])}`), where].join(' · '), amount: p.card + p.refill, tone: 'spend', part: 'card', ...(mine || node.value?.kind !== 'target' ? {} : { apart: true as const }) })
+  if (!id || node.value?.kind === 'transfer' || node.value?.kind === 'card' || node.value?.kind === 'subs') return []
+  const mine = node.value?.kind === 'target' ? node.value.targetId : undefined
+  const rows: { key: string; name: string; sub: string; amount: number; tone: Tone; transferId?: string; apart?: true; node?: string }[] = []
+  for (const b of props.flow.plan.cards) {
+    if (b.accountId !== id) continue
+    const amount = b.subs + b.spend + b.refill
+    if (!amount) continue
+    const who = b.carrier ? t('flow.bill.by', { name: targetName(b.carrier) }) : t('flow.bill.apart', { pay: payName.value })
+    rows.push({ key: `cd:${b.cardId}`, node: `cd:${b.cardId}`, name: store.cards.find((c) => c.id === b.cardId)?.name ?? '—', sub: `${when(b.date)} · ${who}`, amount, tone: 'spend', ...(mine && b.carrier !== mine ? { apart: true as const } : {}) })
+  }
+  for (const x of props.flow.plan.subs) {
+    if (x.accountId !== id || !x.amount) continue
+    rows.push({ key: `sb:${id}`, node: `sb:${id}`, name: t('flow.subsNode'), sub: `${when(x.date)} · ${t('flow.subsBox.by', { name: targetName(x.carrier) })}`, amount: x.amount, tone: 'spend', ...(mine && x.carrier !== mine ? { apart: true as const } : {}) })
   }
   for (const { transfer: x, at } of props.flow.transfers) {
     if (x.fromAccountId !== id) continue
     rows.push({ key: x.id, name: x.name, sub: t('flow.transferOut', { to: accName(x.toAccountId), day: dayOf(at.date) }), amount: x.amount, tone: 'out', transferId: x.id })
   }
-  // the subscriptions paid from it that no subscription transfer brings here (rc2-7c, review rc2-r4 F-5)
-  const subs = subscriptionsOut(id, store, ym.value)
-  if (subs) rows.push({ key: `subs:${id}`, name: t('flow.subsPaid'), sub: t('flow.subsPaidSub'), amount: subs, tone: 'spend' })
   return rows
 })
 const outSum = computed(() => outs.value.reduce((a, r) => a + (r.apart ? 0 : r.amount), 0))
@@ -151,38 +155,25 @@ const income = computed(() => props.flow.income)
 const kept = computed(() => drawn.value.kept)
 const sentRows = computed(() => props.flow.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount !== 0))
 
-// ---------- a payout (S-23: the subscription charges or the card bills of an account) ----------
-const payout = computed(() => (node.value?.kind === 'payout' ? props.flow.dist.payouts.find((p) => p.accountId === node.value!.accountId) ?? null : null))
-const payoutParts = computed(() => (node.value?.part === 'subs' ? (['subscriptions'] as const) : (['card', 'refill'] as const)).filter((k) => payout.value && payout.value[k] !== 0))
-const payoutTotal = computed(() => (payout.value ? payoutParts.value.reduce((a, k) => a + payout.value![k], 0) : 0))
-const cardCarrier = computed(() => (node.value?.part === 'card' ? node.value.carrier : undefined))
+// ---------- a card's bill, the subscriptions paid from an account (S-27) ----------
+const bill = computed(() => (node.value?.kind === 'card' ? props.flow.plan.cards.find((b) => b.cardId === node.value!.cardId) ?? null : null))
+const subsOut = computed(() => (node.value?.kind === 'subs' ? props.flow.plan.subs.find((x) => `sb:${x.accountId ?? ''}` === node.value!.id) ?? null : null))
 /**
- * rc2-8d (the user: the card-bill card must let them change where the card's bill is paid from, right there): the cards
- * behind a paying account's card — for the card bills, the cards whose rounds and refills the month counts through it;
- * for the subscription charges, the cards it pays that subscriptions are charged to. Each with its paying account.
+ * The paying account's whole month (spec 018 S-6, the old '대금 계좌 이체' block, kept on the card's box): every card's
+ * spendings and refills through that account, and their sum.
  */
-const billCards = computed(() => {
-  const n = node.value
-  if (n?.kind !== 'payout' || !n.accountId) return []
-  const ids = new Set<string>()
-  if (n.part === 'card') {
-    for (const o of props.flow.spend.items) if (o.accountId === n.accountId && o.spending.cardId) ids.add(o.spending.cardId)
-  } else {
-    for (const s of store.subscriptions) if (s.cardId && store.cards.find((c) => c.id === s.cardId)?.accountId === n.accountId) ids.add(s.cardId)
-  }
-  return store.cards.filter((c) => ids.has(c.id))
-})
-// ---------- a target that sends more (S-23): its amount in parts ----------
-const alongRows = computed(() => {
-  const a = node.value?.along
-  if (!a || !target.value) return []
-  const base = target.value.kind === 'fixed' && target.value.amountMode === 'outgo' ? 'outgo' : (target.value.kind as 'subscriptions' | 'living' | 'fixed')
-  return [
-    { key: 'base', name: t(`flow.along.base.${base}`), amount: a.base },
-    ...(target.value.sendsCardBills ? [{ key: 'card', name: t('flow.along.card'), amount: a.card }] : []),
-    ...(target.value.sendsTransfers ? [{ key: 'transfers', name: t('flow.along.transfers'), amount: a.transfers }] : []),
-  ]
-})
+const payout = computed(() => (bill.value ? props.flow.dist.payouts.find((p) => p.accountId === bill.value!.accountId) ?? null : null))
+const payoutParts = computed(() => (['card', 'refill'] as const).filter((k) => payout.value && payout.value[k] !== 0))
+/** the card of a card's bill, with its paying account (rc2-8d: changed right here) */
+const billCards = computed(() => (bill.value ? store.cards.filter((c) => c.id === bill.value!.cardId) : []))
+// ---------- a 나가는 만큼 target: what it pays for, each part with its date (S-26); 0-won parts are not listed ----------
+const outgoRows = computed(() => (node.value?.outgo?.items ?? []).filter((i) => Math.round(i.amount) !== 0).map((i, n) => ({
+  key: `${i.kind}:${i.id}:${n}`,
+  kind: i.kind,
+  name: i.kind === 'round' || i.kind === 'spendSubs' || (i.kind === 'living' && !i.name) ? t(`flow.part.${i.kind}`) : i.name,
+  sub: [i.cardId ? store.cards.find((c) => c.id === i.cardId)?.name : '', i.kind === 'card' ? t('flow.part.card') : '', i.date ? when(i.date) : ''].filter(Boolean).join(' · '),
+  amount: i.amount,
+})))
 const transfer = computed(() => (node.value?.transferId ? transferName(node.value.transferId) ?? null : null))
 
 // ---------- a phase ----------
@@ -238,7 +229,7 @@ const phaseView = computed(() => {
           <small class="hint">{{ t('flow.absent.hint') }}</small>
           <div v-for="n in drawn.absent" :key="n.id" class="lrow" data-testid="absent-row" :data-name="n.name">
             <span class="atile" :style="{ background: soft(look(n).tone), color: ink(look(n).tone) }" aria-hidden="true"><Icon :name="look(n).icon" :size="16" /></span>
-            <button class="ln aname" type="button" @click="emit('select', { node: n.id })">{{ n.name }}<small>{{ n.targetKind ? t(`payroll.kind.${n.targetKind}`) : '' }}</small></button>
+            <button class="ln aname" type="button" @click="emit('select', { node: n.id })">{{ n.name }}<small>{{ n.targetKind ? t(`flow.label.${n.targetKind === 'fixed' || n.targetKind === 'remainder' ? 'other' : n.targetKind}`) : '' }}</small></button>
             <IconButton icon="pencil" size="sm" variant="pri" :label="t('flow.absent.edit', { name: n.name ?? '' })" @click="emit('editTarget', n.targetId!)" />
           </div>
         </template>
@@ -275,7 +266,7 @@ const phaseView = computed(() => {
         <div class="pht">
           <h2>{{ look(node).title }}</h2>
           <p class="hint">
-            <template v-if="node.kind === 'target'">{{ node.unlinked ? t('flow.noAccount') : node.accountId ? [accName(node.accountId), bankLine(store.accounts.find((a) => a.id === node!.accountId) ?? {})].filter(Boolean).join(' · ') : '' }}<template v-if="node.targetKind"> · {{ target?.kind === 'fixed' && target.amountMode === 'outgo' ? t('flow.mode.outgo') : t(`payroll.kind.${node.targetKind}`) }}</template></template>
+            <template v-if="node.kind === 'target'">{{ node.unlinked ? t('flow.noAccount') : node.accountId ? [accName(node.accountId), bankLine(store.accounts.find((a) => a.id === node!.accountId) ?? {})].filter(Boolean).join(' · ') : '' }}<template v-if="node.targetKind"> · {{ labelLine(node.targetKind) }}</template></template>
             <template v-else-if="node.kind === 'pay'">{{ flow.payAccountId ? bankLine(store.accounts.find((a) => a.id === flow.payAccountId) ?? {}) : t('payroll.payAccountNone') }}</template>
             <template v-else-if="node.kind === 'transfer' && transfer">{{ transfer.name }}</template>
           </p>
@@ -328,14 +319,14 @@ const phaseView = computed(() => {
           <span class="amtline"><s v-if="adjusted" class="was num">{{ fmtMoney(adjusted.orig) }}</s><b class="num huge" :class="{ bad: node.amount < 0 }">{{ fmtMoney(node.amount) }}</b></span>
           <small class="hint">{{ t('flow.fromPay', { from: payName, day: dayOf(node.date) }) }} · {{ detail }}<template v-if="adjusted?.reason"> · {{ adjusted.reason }}</template></small>
           <small v-if="node.addedSpend" class="hint">{{ t('flow.addedSpendLine', { amount: fmtMoney(node.addedSpend) }) }}</small>
-          <!-- S-23: what it sends, in parts (its own amount, the card bills and the transfers of its account it sends too) -->
-          <dl v-if="alongRows.length" class="parts" data-testid="along-parts" :aria-label="t('flow.along.parts')">
-            <div v-for="r in alongRows" :key="r.key" class="kv" :data-part="r.key"><dt>{{ r.name }}</dt><dd class="num">{{ fmtMoney(r.amount) }}</dd></div>
+          <!-- S-26: 나가는 만큼 in parts — each subscription, card, transfer and living item with its date; 0-won parts are not listed -->
+          <dl v-if="outgoRows.length" class="parts" data-testid="outgo-parts" :aria-label="t('flow.outgoParts')">
+            <div v-for="r in outgoRows" :key="r.key" class="kv" data-testid="outgo-part" :data-part="r.kind"><dt>{{ r.name }}<small v-if="r.sub" class="num">{{ r.sub }}</small></dt><dd class="num">{{ fmtMoney(r.amount) }}</dd></div>
           </dl>
           <RouterLink v-if="menu" class="lnk" :to="menu.to">{{ t('payroll.splitIn', { menu: menu.label }) }}</RouterLink>
           <div class="btns">
             <button v-if="node.targetKind && adjustable(node.targetKind)" class="btn sm" type="button" :aria-label="t('payroll.adjustOf', { name: node.name ?? '' })" @click="emit('adjust', node.targetId!)">{{ t('flow.adjust') }}</button>
-            <button v-if="node.targetKind !== 'fixed'" class="btn sm" type="button" :aria-label="t('payroll.viewOf', { name: node.name ?? '' })" @click="emit('view', node.id)">{{ t('flow.calc') }}</button>
+            <button v-if="node.targetKind === 'saving' || node.targetKind === 'invest' || node.targetKind === 'remainder'" class="btn sm" type="button" :aria-label="t('payroll.viewOf', { name: node.name ?? '' })" @click="emit('view', node.id)">{{ t('flow.calc') }}</button>
             <button v-if="node.unlinked && !node.kept" class="btn sm pri" type="button" @click="emit('link', node.targetId!)">{{ t('flow.pickAccount') }}</button>
             <template v-if="node.kept">
               <button class="btn sm pri" type="button" data-testid="merge" @click="emit('merge', node.id)">{{ t('flow.kept.merge') }}</button>
@@ -344,8 +335,8 @@ const phaseView = computed(() => {
             <button v-else-if="node.targetKind === 'fixed'" class="btn sm" type="button" data-testid="change-from" @click="emit('changeFrom', 'target', node.targetId!)"><Icon name="swap" :size="16" />{{ t('flow.change.btn') }}</button>
           </div>
           <small v-if="node.kept" class="hint">{{ t('flow.kept.hint') }}</small>
-          <small v-if="target?.kind === 'fixed' && (target.fromYm || target.stopYm)" class="hint num" data-testid="target-range">{{ target.fromYm && target.stopYm ? t('flow.range.between', { from: ymLabel(target.fromYm), to: ymLabel(target.stopYm) }) : target.fromYm ? t('flow.range.since', { ym: ymLabel(target.fromYm) }) : t('flow.range.until', { ym: ymLabel(target.stopYm!) }) }}</small>
-          <small v-if="target?.kind === 'fixed' && target.amountMode === 'outgo'" class="hint" data-testid="mode-outgo">{{ t('flow.mode.outgo') }} · {{ t('flow.modeHint.outgo') }}</small>
+          <small v-if="target && sendKind(target) && (target.fromYm || target.stopYm)" class="hint num" data-testid="target-range">{{ target.fromYm && target.stopYm ? t('flow.range.between', { from: ymLabel(target.fromYm), to: ymLabel(target.stopYm) }) : target.fromYm ? t('flow.range.since', { ym: ymLabel(target.fromYm) }) : t('flow.range.until', { ym: ymLabel(target.stopYm!) }) }}</small>
+          <small v-if="target && sendKind(target) && modeOf(target) === 'outgo'" class="hint" data-testid="mode-outgo">{{ t('flow.mode.outgo') }} · {{ t('flow.modeHint.outgo') }}</small>
           <!-- what '조정' does (the old monthly table's foot, S-12 row 3) -->
           <small v-if="node.targetKind && adjustable(node.targetKind)" class="hint" data-testid="adjust-note">{{ t('payroll.simFoot') }}</small>
         </InfoSection>
@@ -361,16 +352,25 @@ const phaseView = computed(() => {
         <InfoSection v-if="target?.note" :title="t('flow.memo')"><p class="memo">{{ target.note }}</p></InfoSection>
       </template>
 
-      <!-- a paying account's bills -->
-      <template v-else-if="node.kind === 'payout' && payout">
-        <InfoSection :title="t('payroll.payouts.title')" data-testid="payouts">
+      <!-- a card's bill (S-27): one card, its date, its subscriptions, spendings and refills, its paying account -->
+      <template v-else-if="node.kind === 'card' && bill">
+        <InfoSection :title="t('flow.bill.title')" data-testid="bill">
+          <template #right><small class="hint num" data-testid="bill-date">{{ t('flow.bill.on', { date: when(bill.date) }) }}</small></template>
+          <b class="num huge">{{ fmtMoney(node.amount) }}</b>
+          <div v-for="(i, n) in bill.items" :key="n" class="lrow" data-testid="bill-item" :data-part="i.kind">
+            <i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ i.name }}<small class="num">{{ t(i.kind === 'sub' ? 'flow.bill.subs' : `flow.bill.${i.kind}`) }} · {{ i.kind === 'sub' ? t('flow.bill.charged', { date: fmtDate(i.date) }) : fmtDate(i.date) }}</small></span><b class="num">{{ fmtMoney(i.amount) }}</b>
+          </div>
+          <small v-if="!bill.carrier && bill.subsBy" class="hint">{{ t('flow.bill.subsApart', { name: targetName(bill.subsBy) }) }}</small>
+        </InfoSection>
+        <!-- the paying account's month (spec 018 S-6): what every card of it counts this month -->
+        <InfoSection v-if="payout && payoutParts.length" :title="t('payroll.payouts.title')" data-testid="payouts">
           <ul class="po"><li data-testid="payout" :data-account="accName(payout.accountId)"><dl>
             <div v-for="k in payoutParts" :key="k" class="kv" :data-part="k"><dt>{{ t(`payroll.payouts.${k}`) }}</dt><dd class="num">{{ fmtMoney(payout[k]) }}</dd></div>
-            <div class="kv tot" data-part="total"><dt>{{ t('payroll.payouts.total') }}</dt><dd class="num">{{ fmtMoney(payoutTotal) }}</dd></div>
+            <div class="kv tot" data-part="total"><dt>{{ t('payroll.payouts.total') }}</dt><dd class="num">{{ fmtMoney(payout.card + payout.refill) }}</dd></div>
           </dl></li></ul>
-          <small class="hint">{{ node.part === 'subs' ? t('flow.along.subsHint') : t('flow.along.cardHint') }}</small>
+          <small class="hint">{{ t('flow.bill.accountHint', { name: accName(payout.accountId) }) }}</small>
         </InfoSection>
-        <!-- rc2-8d: the cards behind it and the account each is paid from, changed here -->
+        <!-- rc2-8d: the card and the account it is paid from, changed here -->
         <InfoSection v-if="billCards.length" :title="t('flow.cardPay.section')" data-testid="bill-cards">
           <div v-for="c in billCards" :key="c.id" class="lrow" data-testid="bill-card" :data-card="c.id">
             <i class="dot" :style="{ background: mark('spend') }"></i>
@@ -378,13 +378,18 @@ const phaseView = computed(() => {
             <button class="btn sm" type="button" :aria-label="t('flow.cardPay.changeOf', { name: c.name })" data-testid="card-pay-change" @click="emit('cardAccount', c.id)">{{ t('flow.cardPay.change') }}</button>
           </div>
         </InfoSection>
-        <InfoSection v-if="node.part === 'card'" :title="t('flow.along.whoTitle')">
-          <!-- S-23: the card bills come with the target that includes them, else from the pay account; the choice is made here -->
-          <template v-if="node.part === 'card'">
-            <button v-if="cardCarrier" class="lrow click" type="button" data-testid="along-carrier" @click="emit('select', { node: `t:${cardCarrier}` })"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ t('flow.along.carriedBy', { name: targetName(cardCarrier) }) }}</span></button>
-            <p v-else class="hint" data-testid="along-apart">{{ t('flow.along.apart', { pay: payName }) }}</p>
-            <div class="btns"><button class="btn sm pri" type="button" data-testid="along-pick" @click="emit('along', payout.accountId)">{{ t('flow.along.pick') }}</button></div>
-          </template>
+        <InfoSection :title="t('flow.bill.who')">
+          <button v-if="bill.carrier" class="lrow click" type="button" data-testid="bill-carrier" @click="emit('select', { node: `t:${bill.carrier}` })"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ t('flow.bill.by', { name: targetName(bill.carrier) }) }}</span></button>
+          <p v-else class="hint" data-testid="bill-apart">{{ t('flow.bill.apart', { pay: payName }) }}</p>
+        </InfoSection>
+      </template>
+
+      <!-- the subscriptions paid straight from an account (S-27): each charge on its date -->
+      <template v-else-if="node.kind === 'subs' && subsOut">
+        <InfoSection :title="t('flow.subsBox.title')" data-testid="subs-out">
+          <b class="num huge">{{ fmtMoney(node.amount) }}</b>
+          <div v-for="(i, n) in subsOut.items" :key="n" class="lrow" data-testid="subs-item"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ i.name }}<small class="num">{{ when(i.date) }}</small></span><b class="num">{{ fmtMoney(i.amount) }}</b></div>
+          <button class="lrow click" type="button" @click="emit('select', { node: `t:${subsOut.carrier}` })"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ t('flow.subsBox.by', { name: targetName(subsOut.carrier) }) }}</span></button>
         </InfoSection>
       </template>
 
@@ -400,8 +405,8 @@ const phaseView = computed(() => {
 
       <!-- what leaves the card's account and what stays -->
       <InfoSection v-if="outs.length" :title="t('flow.outgoing')">
-        <component :is="r.transferId ? 'button' : 'div'" v-for="r in outs" :key="r.key" class="lrow" :class="{ click: !!r.transferId }" :type="r.transferId ? 'button' : undefined" @click="r.transferId && emit('editTransfer', r.transferId)">
-          <i class="dot" :style="{ background: mark(r.tone) }"></i><span class="ln">{{ r.name }}<small>{{ r.sub }}</small></span><b class="num" :class="{ apart: r.apart }" :data-part="r.part">{{ fmtMoney(r.amount) }}</b>
+        <component :is="r.transferId || r.node ? 'button' : 'div'" v-for="r in outs" :key="r.key" class="lrow" :class="{ click: !!(r.transferId || r.node) }" :type="r.transferId || r.node ? 'button' : undefined" data-testid="out-row" :data-node="r.node" @click="r.transferId ? emit('editTransfer', r.transferId) : r.node && emit('select', { node: r.node })">
+          <i class="dot" :style="{ background: mark(r.tone) }"></i><span class="ln">{{ r.name }}<small class="num">{{ r.sub }}</small></span><b class="num" :class="{ apart: r.apart }">{{ fmtMoney(r.amount) }}</b>
         </component>
         <div v-if="node.kind === 'target'" class="kv tot"><span>{{ t('flow.leftHere') }}</span><b class="num" :style="{ color: ink('rest') }">{{ fmtMoney(Math.max(0, node.amount) - outSum) }}</b></div>
       </InfoSection>
@@ -484,6 +489,7 @@ const phaseView = computed(() => {
 .lrow .aname:hover{color:var(--primary-text)}
 .lrow b.apart{color:var(--subtle);font-weight:600}
 .parts{margin:0;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:8px;background:var(--surface-2)}
-.parts dt{color:var(--muted)}
+.parts dt{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.parts dt small{display:block;font-size:12px;color:var(--subtle)}
 .parts dd{margin:0;font-weight:700;white-space:nowrap}
 </style>

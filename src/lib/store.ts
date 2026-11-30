@@ -159,8 +159,9 @@ async function putItem<K extends ListKey>(s: Scope, key: K, item: State[K][numbe
     const i = list.findIndex((x) => x.id === saved.id)
     if (i >= 0) list[i] = saved
     else list.push(saved)
-    // Mirrors the server: a target whose kind takes no phase amounts loses them (spec 013 S-3).
-    if (key === 'targets' && !['fixed', 'saving', 'invest'].includes((saved as { kind?: string }).kind ?? '')) {
+    // Mirrors the server: a target whose kind takes no phase amounts loses them (spec 013 S-3) — only the remainder
+    // target since W-18 (spec 019 S-25: a living or subscriptions target may be 고정; server/validation.ts AMOUNT_KINDS)
+    if (key === 'targets' && (saved as { kind?: string }).kind === 'remainder') {
       for (const p of store.phases) delete p.amounts[saved.id]
     }
   })

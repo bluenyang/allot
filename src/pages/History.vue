@@ -163,7 +163,7 @@ const linkName = (table: 'card' | 'bank_account', id: string) => {
 const valueOf = (k: string, v: unknown, table?: string) =>
   table === 'income_receipt' && k === 'itemId' ? incomeLabel(v) // the income's name; null = the salary (review 3 F-1)
   : k === 'targetId' && typeof v === 'string' ? targetName(v)
-  : k === 'amountMode' && (v === 'amount' || v === 'outgo') ? t(`flow.mode.${v}`)
+  : k === 'amountMode' && (v === 'amount' || v === 'outgo' || v === 'remainder') ? t(`flow.mode.${v}`)
   : (k === 'sendsCardBills' || k === 'sendsTransfers') && typeof v === 'boolean' ? t(v ? 'flow.along.yes' : 'flow.along.no')
   : (k === 'cardId' || k === 'monthBasisCardId') && typeof v === 'string' && v ? linkName('card', v)
   : (k === 'accountId' || k === 'fromAccountId' || k === 'toAccountId') && typeof v === 'string' && v ? linkName('bank_account', v) : show(v)

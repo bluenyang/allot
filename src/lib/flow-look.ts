@@ -18,8 +18,9 @@ export const payNameOf = (f: Pick<Flow, 'payAccountId'>) => (f.payAccountId ? ac
 const accIcon = (id: string | null | undefined, fallback: string) => { const k = knownIcon(id ? store.accounts.find((a) => a.id === id)?.icon : null); return k ? drawName(k) : fallback }
 export function look(n: FlowNode, f: Pick<Flow, 'payAccountId'>): NodeLook {
   if (n.kind === 'pay') return { icon: accIcon(f.payAccountId, 'landmark'), tone: 'in', title: payNameOf(f) }
-  // a paying account's bills (S-23): its subscription charges and its card bills are two cards
-  if (n.kind === 'payout') return n.part === 'subs' ? { icon: 'repeat', tone: 'spend', title: t('flow.payoutSubsName', { name: accName(n.accountId) }) } : { icon: 'card', tone: 'spend', title: t('flow.payoutName', { name: accName(n.accountId) }) }
+  // a card's bill (S-27): named by the card; the subscriptions paid straight from an account: how many there are
+  if (n.kind === 'card') return { icon: 'card', tone: 'spend', title: store.cards.find((c) => c.id === n.cardId)?.name ?? '—' }
+  if (n.kind === 'subs') return { icon: 'repeat', tone: 'spend', title: t('flow.subsNode') }
   // a regular transfer (S-24): its own icon, else the icon of the account it goes to
   if (n.kind === 'transfer') return { icon: transferIcon(store.transfers.find((x) => x.id === n.transferId), store.accounts.find((a) => a.id === n.accountId)), tone: n.tone as Tone, title: accName(n.accountId) }
   if (n.unlinked && !n.kept) return { icon: 'help', tone: 'warn', title: n.name ?? '' }
@@ -30,3 +31,12 @@ export function look(n: FlowNode, f: Pick<Flow, 'payAccountId'>): NodeLook {
 }
 /** The day of the month of a `YYYY-MM-DD` date. */
 export const dayOf = (date?: string) => (date ? Number(date.slice(8, 10)) : 0)
+/**
+ * The date a card of the map moves on, as the map says it (spec 019 S-27): 'n일' inside the month looked at, '다음 달 n일'
+ * after its last day, '지난달 n일' before its first (the dates of the month: `Flow.period`). Only the data's date.
+ */
+export function dateLabel(date: string | undefined, period: { start: string; end: string }): string {
+  if (!date) return ''
+  const n = dayOf(date)
+  return date > period.end ? t('flow.dayNext', { n }) : date < period.start ? t('flow.dayPrev', { n }) : t('flow.day', { n })
+}

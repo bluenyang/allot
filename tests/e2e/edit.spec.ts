@@ -146,13 +146,14 @@ test('allocation targets: add a fixed target, give it a phase amount, see it in 
   await flow(page)
   await page.getByTestId('add-target').click()
   const add = sheet(page, '분배 대상 추가')
-  await add.getByLabel('이름').fill(MARK)
-  await choose(add.getByLabel('종류'), { label: '구간별 고정' })
+  await add.locator('#tg-name').fill(MARK) // W-18: by id — '이름' alone also finds the label '이름표'
+  // W-18 (S-25, S-26): the kind is the label 기타 with the mode 고정 (a new target's) — was the kind '구간별 고정'
+  await choose(add.getByLabel('이름표'), { label: '기타' })
   await saveSheet(page, '분배 대상 추가')
   await reflow(page)
   // no account and nothing this month: no card, its box from 이번 달에 없음 (spec 019 S-17, S-18)
   await openTarget(page, MARK)
-  await expect(box(page)).toContainText('구간별 고정')
+  await expect(box(page)).toContainText('기타 · 고정') // W-18: was '구간별 고정'
 
   // Give the current phase an amount for it (behind '+ 이 구간에 넣기': it has none there yet); the month's distribution
   // shows it — kept in the pay account, so in the pay card's box (S-18)
@@ -168,8 +169,9 @@ test('allocation targets: add a fixed target, give it a phase amount, see it in 
 
   // A second remainder is refused with a message.
   await page.getByTestId('add-target').click()
-  await sheet(page, '분배 대상 추가').getByLabel('이름').fill(`${MARK}-rem`)
-  await choose(sheet(page, '분배 대상 추가').getByLabel('종류'), 'remainder')
+  await sheet(page, '분배 대상 추가').locator('#tg-name').fill(`${MARK}-rem`) // W-18: by id ('이름' also finds '이름표')
+  // W-18 (S-25, S-26): the remainder target is the mode 여유 전부 (label 기타) — was the kind 'remainder' in '종류'
+  await sheet(page, '분배 대상 추가').getByTestId('target-mode').getByRole('button', { name: '여유 전부', exact: true }).click()
   await sheet(page, '분배 대상 추가').getByRole('button', { name: '저장' }).click()
   await expect(sheet(page, '분배 대상 추가').getByRole('alert')).toContainText('하나만')
   await sheet(page, '분배 대상 추가').getByRole('button', { name: '취소' }).click()

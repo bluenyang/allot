@@ -189,8 +189,10 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
       await flow(page)
       await page.getByTestId('add-target').click()
       const add = sheet(page, '분배 대상 추가')
-      await add.getByLabel('이름').fill(name)
-      await choose(add.locator('#tg-kind'), { label: '구간별 고정' })
+      await add.locator('#tg-name').fill(name) // W-18: by id — '이름' alone also finds the label '이름표'
+      // W-18 (S-25, S-26): the label 기타 and the mode 고정 (a new target's) — was the kind '구간별 고정'
+      await choose(add.locator('#tg-kind'), { label: '기타' })
+      await expect(add.getByTestId('target-mode').getByRole('button', { name: '고정', exact: true })).toHaveAttribute('aria-pressed', 'true')
       await add.locator('#tg-note').fill('t-memo')
       await saveSheet(page, '분배 대상 추가')
       let tg = (await state(request)).targets.find((x) => x.name === name)!
@@ -211,13 +213,14 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
       await reflow(page)
       await openTarget(page, name)
       await expect(box(page)).toContainText(`${MARK} tgacc`)
-      await expect(box(page)).toContainText('구간별 고정')
+      await expect(box(page)).toContainText('기타 · 고정') // W-18: was '구간별 고정'
       await expect(box(page)).toContainText('t-memo')
       // the big dialog reads every field back; the account goes back to none there
       await editTarget(page, name)
       const ed = sheet(page, '분배 대상 수정')
       await expect(ed.locator('#tg-name')).toHaveValue(name)
-      await expect(ed.locator('#tg-kind')).toHaveText('구간별 고정')
+      await expect(ed.locator('#tg-kind')).toHaveText('기타') // W-18: was '구간별 고정'
+      await expect(ed.getByTestId('target-mode').getByRole('button', { name: '고정', exact: true })).toHaveAttribute('aria-pressed', 'true')
       await expect(ed.locator('#tg-acc')).toHaveText(`${MARK} tgacc`)
       await choose(ed.locator('#tg-acc'), { label: '연결 안 함' })
       await saveSheet(page, '분배 대상 수정')
@@ -539,7 +542,7 @@ test.describe.serial('W-13 the reshaped editors keep every value (S-15, S-17, S-
       await flow(page)
       await page.getByTestId('add-target').click()
       const add = sheet(page, '분배 대상 추가')
-      await add.getByLabel('이름').fill(name)
+      await add.locator('#tg-name').fill(name) // W-18: by id — '이름' alone also finds the label '이름표'
       await choose(add.locator('#tg-acc'), acc.json.id)
       await add.locator('#tg-note').fill('m19')
       await add.getByTestId('target-mode').getByRole('button', { name: '나가는 만큼' }).click()

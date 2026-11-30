@@ -47,14 +47,14 @@ import { fmtMoney } from '../lib/display'
 import { manLegend, moneyShort, shareText } from '../lib/format'
 import { deleteItem, saveBatch, saveItem, saveSettings, sessionScope, store } from '../lib/store'
 import { accountIcon, targetDefault } from '../lib/icon-pick'
-import { alongOps, cardCarrierOps, mergeKept, targetToTransfers, transferToTarget } from '../lib/send-change'
+import { mergeKept, targetToTransfers, transferToTarget } from '../lib/send-change'
 import { accountMonthIn, bankLine, unlinkedTargets } from '../lib/accounts'
 import { useEditor } from '../lib/useEditor'
 import { allocColor } from '../lib/colors'
 import { usageLabel } from '../lib/labels'
-import { addYm, alongCarriers, canSendAlong, drawnOf, flowAt, groupAt, livingAt, monthMoney, phaseAt, phaseNumbers, splitOf, splitRemainder, ymLabel, type FlowNode } from '../lib/calc'
+import { addYm, drawnOf, flowAt, groupAt, livingAt, modeOf, monthMoney, phaseAt, phaseNumbers, sendKind, splitOf, splitRemainder, ymLabel, type FlowNode } from '../lib/calc'
 import { layoutSankey } from '../lib/sankey'
-import { accName, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
+import { accName, dateLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 import { monthKey, thisMonthKey, thisYm } from '../lib/month'
 import type { Account, AccountTransfer, AllocationKind, AllocationTarget, BudgetGroup, Card, Phase, Settings, TargetAmountMode } from '../data/types'
 
@@ -189,11 +189,10 @@ const chain = computed(() => {
   return set
 })
 const ribbonTip = (from: string, to: string, amount: number) => t('flow.ribbon', { from: look(nodeOf(from)).title, to: look(nodeOf(to)).title, amount: fmtMoney(amount) })
-/** The small word at a card's top right: what the subscription account added, or the day it moves on. */
+/** The small word at a card's top right: what the subscription account added, or the date it moves on (S-27: a card's bill on its own date, '다음 달 n일' when it falls in the next month). */
 function badge(n: FlowNode) {
-  if (n.kind === 'pay') return t('flow.day', { n: dayOf(n.date) })
   if (n.addedSpend) return t('flow.addedSpend', { amount: moneyShort(n.addedSpend) })
-  return n.date ? t('flow.day', { n: dayOf(n.date) }) : ''
+  return dateLabel(n.date, flow.value.period)
 }
 /** The phone list: the pay card, then each target with the cards that follow it. */
 const phoneRows = computed(() => drawn.value.nodes.filter((n) => n.col === 1).map((n) => ({ n, next: drawn.value.links.filter((l) => l.from === n.id).map((l) => nodeOf(l.to)) })))
@@ -221,8 +220,9 @@ const MENUS: Partial<Record<AllocationKind, { key: 'menuLiving' | 'menuSubs' | '
   living: { key: 'menuLiving', to: '/living' }, subscriptions: { key: 'menuSubs', to: '/spend/subs' }, saving: { key: 'menuSaving', to: '/saving' }, invest: { key: 'menuInvest', to: '/invest' },
 }
 const menuOf = (k: AllocationKind) => { const m = MENUS[k]; return m ? { label: t(`payroll.${m.key}`), to: m.to } : null }
-// a fixed target in the 나가는 만큼 mode has no phase amount to set (S-15): its saved amounts stay as they are
-const amountTargets = computed(() => store.targets.filter((x) => (x.kind === 'fixed' && x.amountMode !== 'outgo') || (isGroup(x.kind) && splitOf(x.kind, store.settings) === 'ratio')))
+// a target in the 고정 mode takes a phase amount, whatever its label (S-25, S-26); one in the 나가는 만큼 mode has none to
+// set (S-15): its saved amounts stay as they are
+const amountTargets = computed(() => store.targets.filter((x) => (sendKind(x) && modeOf(x) === 'amount') || (isGroup(x.kind) && splitOf(x.kind, store.settings) === 'ratio')))
 const itemSumTargets = computed(() => store.targets.filter((x) => isGroup(x.kind) && splitOf(x.kind, store.settings) === 'amount'))
 
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -298,8 +298,6 @@ const remainderName = computed(() => remainderTarget.value?.name ?? t('payroll.r
 const split = computed(() => (dist.value.remainderTarget ? splitRemainder(dist.value.remainder, store.remainderSplit) : []))
 const ratioSum = computed(() => Math.round(store.remainderSplit.reduce((a, x) => a + x.ratio, 0) * 100))
 
-const KIND_IDS: AllocationKind[] = ['living', 'subscriptions', 'fixed', 'remainder', 'saving', 'invest']
-const kindOf = (k: AllocationKind) => t(`payroll.kind.${k}`)
 const targetEd = useEditor('targets', (): AllocationTarget => ({ id: '', name: '', kind: 'fixed', note: '', accountId: null, amountMode: 'amount', icon: null }),
   (x) => (!x.name.trim() ? t('payroll.needName') : null))
 // The linked account: '' in the select is "not linked" (null); a target opened without the key keeps it absent until a pick.
@@ -308,63 +306,68 @@ const targetAccount = computed({
   set: (v: string) => { if (targetEd.item.value) targetEd.item.value.accountId = v || null },
 })
 const accountOpts = computed(() => [{ value: '', label: t('payroll.accountNone') }, ...store.accounts.map((a) => ({ value: a.id, label: a.name }))])
-// A kind that only one target can have is marked when another target already has it. The option stays
-// choosable: the server answers with the rule, as it always did.
-const kindOption = (k: AllocationKind) =>
-  k !== 'fixed' && store.targets.some((x) => x.kind === k && x.id !== targetEd.item.value?.id) ? t('payroll.kindExists', { kind: kindOf(k) }) : kindOf(k)
 function editTarget(id: string) { targetEd.open(store.targets.find((x) => x.id === id)) }
-// S-15: a fixed target's amount mode (left out = the phase's amount, as every target up to rc.2)
-const MODES = computed(() => (['amount', 'outgo'] as const).map((id) => ({ id, label: t(`flow.mode.${id}`) })))
-const targetMode = computed({
-  get: (): TargetAmountMode => targetEd.item.value?.amountMode ?? 'amount',
-  set: (v: TargetAmountMode) => { if (targetEd.item.value) targetEd.item.value.amountMode = v },
+// S-25, S-26 (W-18): two choices — the label (생활·구독·저축·투자·기타; 기타 = a fixed target, the remainder target shows
+// as 기타) and, for 생활·구독·기타, how the amount is found (고정 / 나가는 만큼 / 여유 전부). Every old kind is one of them:
+// fixed = 기타·고정 (or 나가는 만큼 as it was), remainder = 기타·여유 전부, living and subscriptions = their label with their
+// saved mode, saving and invest = their label (their items' sum).
+type Label = 'living' | 'subscriptions' | 'saving' | 'invest' | 'other'
+const LABELS: Label[] = ['living', 'subscriptions', 'saving', 'invest', 'other']
+const labelOfKind = (k: AllocationKind): Label => (k === 'fixed' || k === 'remainder' ? 'other' : k)
+// A label that only one target can have is marked when another target already has it. The option stays choosable:
+// the server answers with the rule, as it always did.
+const labelOption = (l: Label) => {
+  const name = t(`flow.label.${l}`)
+  return l !== 'other' && store.targets.some((x) => x.kind === l && x.id !== targetEd.item.value?.id) ? t('payroll.kindExists', { kind: name }) : name
+}
+const targetLabel = computed({
+  get: (): Label => labelOfKind(targetEd.item.value?.kind ?? 'fixed'),
+  set: (l: Label) => {
+    const x = targetEd.item.value
+    if (!x) return
+    if (l === 'other') { x.kind = x.kind === 'remainder' ? 'remainder' : 'fixed'; return }
+    // 여유 전부 is the remainder target, labelled 기타: another label takes that label's own way
+    if (x.kind === 'remainder') x.amountMode = l === 'living' || l === 'subscriptions' ? 'outgo' : 'amount'
+    x.kind = l
+  },
 })
+const MODES = computed(() => (['amount', 'outgo', 'remainder'] as const).map((id) => ({ id, label: t(`flow.mode.${id}`) })))
+const targetMode = computed({
+  get: () => (targetEd.item.value ? modeOf(targetEd.item.value) : 'amount'),
+  set: (v: 'amount' | 'outgo' | 'remainder') => {
+    const x = targetEd.item.value
+    if (!x) return
+    x.amountMode = v
+    // 여유 전부 is the remainder target (기타); leaving it makes the target a fixed one again
+    if (v === 'remainder') x.kind = 'remainder'
+    else if (x.kind === 'remainder') x.kind = 'fixed'
+  },
+})
+/** the label takes an amount mode (생활·구독·기타); 저축·투자 take their items' sum */
+const targetHasMode = computed(() => !!targetEd.item.value && !isGroup(targetEd.item.value.kind))
 const targetIconModel = computed({
   get: () => targetEd.item.value?.icon ?? null,
   set: (v: string | null) => { if (targetEd.item.value) targetEd.item.value.icon = v },
 })
-// rc2-7b (S-16): the months a fixed target sends in; '' in the month field is no bound (null)
+// rc2-7b (S-16): the months a target sends in; '' in the month field is no bound (null)
 const targetFrom = computed({ get: () => targetEd.item.value?.fromYm ?? '', set: (v: string) => { if (targetEd.item.value) targetEd.item.value.fromYm = v || null } })
 const targetStop = computed({ get: () => targetEd.item.value?.stopYm ?? '', set: (v: string) => { if (targetEd.item.value) targetEd.item.value.stopYm = v || null } })
 const targetFallback = computed(() => { const x = targetEd.item.value; return x ? targetDefault(x, store.accounts.find((a) => a.id === x.accountId)?.group) : 'tag' as const })
-// S-23 함께 보낼 것: a living, subscriptions or fixed target linked to an account chooses what it also sends there — the
-// account's card bills and refills, its regular transfers out (this month's amounts shown). One target of an account
-// carries each; picking one that another target has moves it (`alongOps`, one change set).
-const alongAcc = computed(() => { const x = targetEd.item.value; return x && canSendAlong(x) && x.accountId && store.accounts.some((a) => a.id === x.accountId) ? x.accountId : null })
-const alongMoney = computed(() => {
-  const acc = alongAcc.value
-  const p = acc ? flow.value.dist.payouts.find((x) => x.accountId === acc) : undefined
-  return { card: p ? p.card + p.refill : 0, transfers: acc ? flow.value.transfers.filter((x) => x.transfer.fromAccountId === acc).reduce((a, x) => a + x.transfer.amount, 0) : 0 }
-})
-const alongOthers = computed(() => { const id = targetEd.item.value?.id; return alongCarriers(store.targets.filter((x) => x.id !== id), store.accounts, ym.value) })
-const nameOfTarget = (id: string | undefined) => (id ? store.targets.find((x) => x.id === id)?.name ?? '' : '')
-const cardTakenBy = computed(() => (alongAcc.value ? nameOfTarget(alongOthers.value.card.get(alongAcc.value)) : ''))
-const xferTakenBy = computed(() => (alongAcc.value ? nameOfTarget(alongOthers.value.transfers.get(alongAcc.value)) : ''))
-/** why the transfers cannot be chosen: this target or another of the account is 나가는 만큼, which counts them already */
-const xferBlocked = computed(() => {
+/** What 나가는 만큼 would send this month (S-26): the parts of what leaves the chosen account, read from the month's plan. */
+const outgoNow = computed(() => {
   const x = targetEd.item.value
-  const acc = alongAcc.value
-  if (!x || !acc) return ''
-  if (x.kind === 'fixed' && x.amountMode === 'outgo') return t('flow.along.outgoSelf')
-  const o = store.targets.find((y) => y.id !== x.id && y.kind === 'fixed' && y.amountMode === 'outgo' && y.accountId === acc)
-  return o ? t('flow.along.outgoOther', { name: o.name }) : ''
+  if (!x || !targetHasMode.value || targetMode.value !== 'outgo') return null
+  const p = x.id ? flow.value.plan.byTarget[x.id] : undefined
+  return p ? p.own + p.card : 0
 })
-function toggleAlong(k: 'sendsCardBills' | 'sendsTransfers') { const x = targetEd.item.value; if (x) x[k] = !x[k] }
-async function saveTarget() {
+/** another 나가는 만큼 target already sends what leaves this account (S-26: one per account) */
+const outgoTakenBy = computed(() => {
   const x = targetEd.item.value
-  if (!x) return
-  const ops = x.name.trim() ? alongOps(store.targets, x) : []
-  if (!ops.length) return targetEd.save()
-  targetEd.busy.value = true
-  try {
-    await saveBatch(ops)
-    targetEd.close()
-  } catch (e) {
-    targetEd.error.value = (e as Error).message
-  } finally {
-    targetEd.busy.value = false
-  }
-}
+  if (!x?.accountId || targetMode.value !== 'outgo') return ''
+  const by = flow.value.plan.carriers.get(x.accountId)
+  return by && by !== x.id ? store.targets.find((y) => y.id === by)?.name ?? '' : ''
+})
+const saveTarget = () => targetEd.save()
 // rc2-8d, the card bill's and the subscription charges' box: the account a card's bills are paid from, changed in place
 // (the card's paying account, saved as the card editor saves it; nothing else of the card changes)
 const cardPayFor = ref<Card | null>(null)
@@ -393,34 +396,6 @@ async function saveCardPay() {
     cardPayBusy.value = false
   }
 }
-// S-23, the card bill's box: which target of the account includes its card bills ('' = none, from the pay account)
-const alongFor = ref<string | null>(null)
-const alongDraft = ref('')
-const alongErr = ref('')
-const alongBusy = ref(false)
-const alongChoices = computed(() => store.targets.filter((x) => canSendAlong(x) && x.accountId === alongFor.value))
-const alongCardAmount = computed(() => { const p = flow.value.dist.payouts.find((x) => x.accountId === alongFor.value); return p ? p.card + p.refill : 0 })
-function openAlong(accountId: string) {
-  alongFor.value = accountId
-  alongDraft.value = alongCarriers(store.targets, store.accounts, ym.value).card.get(accountId) ?? ''
-  alongErr.value = ''
-}
-async function saveAlong() {
-  const acc = alongFor.value
-  if (!acc) return
-  alongBusy.value = true
-  alongErr.value = ''
-  try {
-    const ops = cardCarrierOps(store.targets, acc, alongDraft.value || null)
-    if (ops.length) await saveBatch(ops)
-    alongFor.value = null
-  } catch (e) {
-    alongErr.value = (e as Error).message
-  } finally {
-    alongBusy.value = false
-  }
-}
-
 // the take-home tried on this screen (S-12 '실수령 시뮬레이션')
 const payDlg = ref(false)
 const payDraft = ref<number | ''>('')
@@ -595,7 +570,7 @@ const changePlan = computed((): { lines: PlanLine[]; why?: string; run?: () => P
   const to = changeTo.value
   const tg = changeTarget.value
   const m = ymLabel(ym.value)
-  const why = (k: string) => (k === 'notFixed' ? t('flow.change.notFixed', { kind: tg ? t(`payroll.kind.${tg.kind}`) : '' })
+  const why = (k: string) => (k === 'notFixed' ? t('flow.change.notFixed', { kind: tg ? t(`flow.label.${labelOfKind(tg.kind)}`) : '' })
     : k === 'noAccount' ? t('flow.unlinkedText') : t(`flow.change.${k}` as 'flow.change.same', { ym: m }))
   if (tg) {
     // the reasons that do not depend on the account picked are said at once
@@ -603,17 +578,11 @@ const changePlan = computed((): { lines: PlanLine[]; why?: string; run?: () => P
     if (probe.why) return { lines: [], why: why(probe.why) }
     if (!to) return { lines: [] }
     const runs = probe.runs!
-    // S-23 (review rc2-r5 F-2): what it also sent to its account — the transfers go on in the runs; the card bills go from
-    // the pay account again (or with the next target that chose them), money already off the left over
-    const along = flow.value.dist.rows.find((r) => r.key === tg.id)?.along
-    const cardBy = along?.card ? alongCarriers(store.targets.map((x) => (x.id === tg.id ? { ...x, stopYm: ym.value } : x)), store.accounts, ym.value).card.get(tg.accountId!) : undefined
     return {
       lines: [
         { text: t('flow.change.fromMonth', { ym: m }) },
         { text: t('flow.change.toTransfer', { n: runs.length, from: accName(to), to: accName(tg.accountId), day: store.settings.transferDay }) },
         ...runs.map((r): PlanLine => ({ run: true, text: r.stopYm ? t('flow.change.run', { from: ymLabel(r.fromYm), to: ymLabel(addYm(r.stopYm, -1)), amount: fmtMoney(r.amount) }) : t('flow.change.runOpen', { from: ymLabel(r.fromYm), amount: fmtMoney(r.amount) }) })),
-        ...(probe.carriedTransfers ? [{ text: t('flow.change.alongXfer', { amount: fmtMoney(probe.carriedTransfers), acc: accName(tg.accountId) }) }] : []),
-        ...(along?.card ? [{ text: cardBy ? t('flow.change.alongCardTo', { amount: fmtMoney(along.card), name: store.targets.find((x) => x.id === cardBy)?.name ?? '' }) : t('flow.change.alongCardPay', { amount: fmtMoney(along.card), pay: payName.value }) }] : []),
         { text: t(probe.old === 'goes' ? 'flow.change.targetGoes' : 'flow.change.targetStops', { name: tg.name, ym: m }) },
         { text: t('flow.change.restUp', { from: accName(to) }) },
         { text: t('flow.change.undoNote') },
@@ -779,7 +748,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
           <template v-for="x in payNext" :key="x.id">
             <button class="prow1 sub" type="button" role="listitem" :data-node="x.id" @click="select({ node: x.id })">
               <span class="ntile sm" :style="{ background: soft(look(x).tone), color: ink(look(x).tone) }" aria-hidden="true"><Icon :name="look(x).icon" :size="16" /></span>
-              <span class="pl"><b>{{ look(x).title }}</b></span><b class="num pa">{{ fmtMoney(x.amount) }}</b>
+              <span class="pl"><b>{{ look(x).title }}</b><small>{{ badge(x) }}</small></span><b class="num pa">{{ fmtMoney(x.amount) }}</b>
             </button>
           </template>
           <template v-for="row in phoneRows" :key="row.n.id">
@@ -790,7 +759,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
             </button>
             <button v-for="x in row.next" :key="x.id" class="prow1 sub" type="button" role="listitem" :data-node="x.id" @click="select({ node: x.id })">
               <span class="ntile sm" :style="{ background: soft(look(x).tone), color: ink(look(x).tone) }" aria-hidden="true"><Icon :name="look(x).icon" :size="16" /></span>
-              <span class="pl"><b>{{ look(x).title }}</b></span><b class="num pa">{{ fmtMoney(x.amount) }}</b>
+              <span class="pl"><b>{{ look(x).title }}</b><small>{{ badge(x) }}</small></span><b class="num pa">{{ fmtMoney(x.amount) }}</b>
             </button>
           </template>
           <button class="lnk add padd" type="button" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTargetLabel') }}</button>
@@ -895,7 +864,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
       <!-- the info box: shows only -->
       <div class="fside">
         <FlowBox :flow="flow" :pick="phone ? null : pick" :pay="pay" :pay-tried="payTry !== null" @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @along="openAlong" @card-account="openCardPay" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @card-account="openCardPay" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
           @pay-dialog="openPay" @split-dialog="splitList = true" />
       </div>
     </div>
@@ -903,7 +872,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     <!-- phone: the chosen card's box as a bottom sheet -->
     <Sheet v-model="sheetOpen" :title="sheetTitle">
       <FlowBox v-if="phone && pick" :flow="flow" :pick="pick" :pay="pay" :pay-tried="payTry !== null" phone @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-        @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @along="openAlong" @card-account="openCardPay" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+        @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @card-account="openCardPay" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
         @pay-dialog="openPay" @split-dialog="splitList = true" />
     </Sheet>
 
@@ -915,35 +884,24 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <div class="field"><label for="tg-name">{{ t('payroll.name') }} <span class="star" aria-hidden="true">*</span></label><input id="tg-name" v-model="targetEd.item.value.name" class="in" autocomplete="off"></div>
         <IconPicker id="tg-icon" v-model="targetIconModel" :fallback="targetFallback" />
       </div>
+      <!-- S-25, S-26: the label and the amount mode, two separate choices -->
       <div class="g2">
-        <div class="field"><label for="tg-kind">{{ t('payroll.kindLabel') }}</label>
-          <Select id="tg-kind" v-model="targetEd.item.value.kind" :options="KIND_IDS.map((k) => ({ value: k, label: kindOption(k) }))" /></div>
+        <div class="field"><label for="tg-kind">{{ t('flow.labelLabel') }}</label>
+          <Select id="tg-kind" v-model="targetLabel" :options="LABELS.map((l) => ({ value: l, label: labelOption(l) }))" data-testid="target-label" /></div>
         <div class="field"><label for="tg-acc">{{ t('payroll.colAccount') }} <span class="opt">{{ t('common.optional') }}</span></label>
           <Select id="tg-acc" v-model="targetAccount" :options="accountOpts" /></div>
       </div>
-      <span class="hint">{{ t(`payroll.kindHint.${targetEd.item.value.kind}`) }} {{ t('payroll.onePerKind') }} {{ t('payroll.accountHint') }}</span>
-      <!-- S-23: what it also sends to its account (chips that tick, kit `.chips .chip`; the amounts are this month's) -->
-      <div v-if="alongAcc" class="field along" data-testid="target-along">
-        <!-- the label beside the chips, and the line under them held at two lines, so a longer line (who sends it now, why
-             the transfers cannot be chosen) moves nothing below (the user's rule) and the dialog still fits 1519×798 -->
-        <div class="arow">
-        <span id="tg-along-l" class="lbl2">{{ t('flow.along.label') }} <span class="opt">{{ t('common.optional') }}</span></span>
-        <div class="chips" role="group" aria-labelledby="tg-along-l">
-          <button class="chip" :class="{ on: !!targetEd.item.value.sendsCardBills }" type="button" role="checkbox" :aria-checked="targetEd.item.value.sendsCardBills ? 'true' : 'false'" data-along="card" @click="toggleAlong('sendsCardBills')">
-            <Icon :name="targetEd.item.value.sendsCardBills ? 'k-check' : 'k-plus'" :size="14" />{{ t('flow.along.card') }}<span class="c num">{{ fmtMoney(alongMoney.card) }}</span></button>
-          <button v-tip="xferBlocked || undefined" class="chip" :class="{ on: !!targetEd.item.value.sendsTransfers && !xferBlocked }" type="button" role="checkbox" :aria-checked="targetEd.item.value.sendsTransfers && !xferBlocked ? 'true' : 'false'" :aria-disabled="xferBlocked ? 'true' : undefined" data-along="transfers" @click="!xferBlocked && toggleAlong('sendsTransfers')">
-            <Icon :name="targetEd.item.value.sendsTransfers && !xferBlocked ? 'k-check' : 'k-plus'" :size="14" />{{ t('flow.along.transfers') }}<span class="c num">{{ fmtMoney(alongMoney.transfers) }}</span></button>
-        </div>
-        </div>
-        <span class="hint ahint" data-testid="along-hint">{{ xferBlocked || (targetEd.item.value.sendsCardBills && cardTakenBy ? t('flow.along.takenBy', { name: cardTakenBy }) : targetEd.item.value.sendsTransfers && xferTakenBy ? t('flow.along.takenBy', { name: xferTakenBy }) : t('flow.along.hint')) }}</span>
-      </div>
       <div class="g2">
-        <div v-if="targetEd.item.value.kind === 'fixed'" class="field"><span id="tg-mode-l" class="lbl2">{{ t('flow.modeLabel') }}</span>
+        <div v-if="targetHasMode" class="field"><span id="tg-mode-l" class="lbl2">{{ t('flow.modeLabel') }}</span>
           <Seg :options="MODES" :model-value="targetMode" labelledby="tg-mode-l" data-testid="target-mode" @update:model-value="targetMode = $event" /></div>
         <div class="field"><label for="tg-note">{{ t('payroll.note') }} <span class="opt">{{ t('common.optional') }}</span></label><input id="tg-note" v-model="targetEd.item.value.note" class="in" autocomplete="off"></div>
       </div>
-      <span v-if="targetEd.item.value.kind === 'fixed'" class="hint">{{ t(`flow.modeHint.${targetMode}`) }}</span>
-      <template v-if="targetEd.item.value.kind === 'fixed'">
+      <!-- one line held at two lines' height, so the fields below never move when the mode or the label changes -->
+      <span class="hint mhint" data-testid="mode-hint">{{ !targetHasMode ? t(`payroll.kindHint.${targetEd.item.value.kind}`)
+        : outgoTakenBy ? t('flow.modeTaken', { name: outgoTakenBy })
+        : targetMode === 'outgo' && outgoNow !== null ? t('flow.modeNow', { hint: t('flow.modeHint.outgo'), amount: fmtMoney(outgoNow) })
+        : t(`flow.modeHint.${targetMode}`) }} {{ t('payroll.onePerKind') }}</span>
+      <template v-if="targetHasMode && targetMode !== 'remainder'">
         <div class="g2">
           <div class="field"><label for="tg-from">{{ t('flow.range.from') }} <span class="opt">{{ t('common.optional') }}</span></label><MonthField id="tg-from" v-model="targetFrom" clearable /></div>
           <div class="field"><label for="tg-stop">{{ t('flow.range.stop') }} <span class="opt">{{ t('common.optional') }}</span></label><MonthField id="tg-stop" v-model="targetStop" clearable /></div>
@@ -1046,16 +1004,6 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
       <div class="field"><label for="cp-acc">{{ t('flow.cardPay.label') }}</label><Select id="cp-acc" v-model="cardPayDraft" :options="cardPayOpts" /></div>
     </EditSheet>
 
-    <EditSheet v-if="alongFor" :title="t('flow.along.pickTitle', { name: t('flow.payoutName', { name: accName(alongFor) }) })" :desc="t('flow.along.pickDesc', { account: accName(alongFor), amount: fmtMoney(alongCardAmount) })" :error="alongErr" :busy="alongBusy" :hide-save="!alongChoices.length" @save="saveAlong" @cancel="alongFor = null">
-      <div v-if="alongChoices.length" class="chs" role="radiogroup" :aria-label="t('flow.along.pick')" data-testid="along-choices">
-        <button v-for="tg in alongChoices" :key="tg.id" class="choice" type="button" role="radio" :aria-checked="alongDraft === tg.id ? 'true' : 'false'" :data-target="tg.id" @click="alongDraft = tg.id">
-          <b>{{ tg.name }}</b><small>{{ t(`payroll.kind.${tg.kind}`) }} · {{ fmtMoney(linkAmount(tg.id)) }}</small>
-        </button>
-        <button class="choice" type="button" role="radio" :aria-checked="alongDraft === '' ? 'true' : 'false'" data-target="" @click="alongDraft = ''"><b>{{ t('flow.along.pickNone') }}</b><small>{{ t('flow.along.pickNoneSub', { pay: payName }) }}</small></button>
-      </div>
-      <p v-else class="hint" data-testid="along-none">{{ t('flow.along.noTargets', { account: accName(alongFor) }) }}</p>
-    </EditSheet>
-
     <EditSheet v-if="payDlg" :title="t('payroll.payTitle')" :desc="t('payroll.payDesc')" :save-label="t('payroll.apply')" @save="applyPay" @cancel="payDlg = false">
       <div class="field"><span class="lbl2">{{ t('payroll.paySaved') }}</span><div class="ro"><span>{{ t('payroll.netPay') }}</span><b class="num">{{ fmtMoney(store.settings.netPay) }}</b></div><div class="ro"><span>{{ t('payroll.payIncome') }}</span><b class="num">{{ fmtMoney(monthIncome) }}</b></div></div>
       <div class="field"><label for="pay-try">{{ t('payroll.payTry') }}</label><MoneyInput id="pay-try" v-model="payDraft" /></div>
@@ -1126,7 +1074,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 /* kit NextFlow `.node`: no shadow; the salary card has the green-tinted line, a card bill ('{통장} 대금') the orange-tinted ground and line */
 .node.k-pay{flex-direction:column;gap:2px;border-color:var(--node-pay-line)}
 .node.k-pay .ntile{display:none}
-.node.k-payout{border-color:var(--node-bill-line);background:var(--node-bill-bg)}
+.node.k-card,.node.k-subs{border-color:var(--node-bill-line);background:var(--node-bill-bg)}
 .node:hover{border-color:var(--primary)}
 .node.on{border:2px solid var(--primary-text);padding:11px;background:var(--primary-tint,var(--surface))}
 .node.dashed{border-style:dashed;border-color:var(--warn);background:var(--warn-soft)}
@@ -1145,9 +1093,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .node.k-pay .nbody{gap:1px}
 .pl small.nkept{font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.along .arow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.along .arow .lbl2{flex:none}
-.along .ahint{min-height:34px;line-height:17px}
+.mhint{min-height:34px;line-height:17px}
 .plan{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:14px}
 .plan p{margin:0}
 .plan p.run{padding-left:12px;font-weight:600;font-variant-numeric:tabular-nums}

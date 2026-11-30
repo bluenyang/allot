@@ -498,7 +498,8 @@ test.describe('V-8 canvas parity', () => {
       for (const n of await page.locator('.dcanvas .node').all()) expect(await cssOf(n, 'box-shadow')).toBe('none')
       const other = page.locator('.dcanvas .node.k-target:not(.dashed):not(.on)').first()
       expect(await cssOf(other, 'border-top-color')).toBe(await tok(page, 'border-strong'))
-      const bill = page.locator('.dcanvas .node.k-payout:not(.on)')
+      // W-18 (S-27): a bill is a card's own card (k-card) or the subscriptions of an account (k-subs) — was k-payout
+      const bill = page.locator('.dcanvas .node.k-card:not(.on), .dcanvas .node.k-subs:not(.on)')
       if (await bill.count()) {
         expect(await cssOf(bill.first(), 'background-color')).toBe(await tok(page, 'node-bill-bg'))
         expect(await cssOf(bill.first(), 'border-top-color')).toBe(await tok(page, 'node-bill-line'))

@@ -12,6 +12,7 @@ import { lockFor } from './db/scope'
 import { m, MsgError, type Msg } from './messages'
 import { roundsProblem } from '../src/lib/spending-rules'
 import { asNow, basisAsLeft, isBasisDrop, isPayAccountDrop, plain, same, stillAsLogged, userColumns } from './row-compare'
+import { AMOUNT_KINDS } from './validation'
 
 export type RowKey = Record<string, string>
 export { same, stillAsLogged }
@@ -301,7 +302,7 @@ async function checkRules(q: Db, uid: string, looseBefore: ReadonlyMap<string, s
   if (amounts.length) {
     const ids = [...new Set(amounts.map((a) => a.targetId))]
     const fixed = await q.select({ id: t.allocationTarget.id }).from(t.allocationTarget)
-      .where(and(eq(t.allocationTarget.userId, uid), inArray(t.allocationTarget.id, ids), inArray(t.allocationTarget.kind, ['fixed', 'saving', 'invest'])))
+      .where(and(eq(t.allocationTarget.userId, uid), inArray(t.allocationTarget.id, ids), inArray(t.allocationTarget.kind, [...AMOUNT_KINDS])))
     if (fixed.length !== ids.length) throw new RuleBroken(m('revertAmounts'))
   }
   // A month adjustment keeps a fixed, saving or invest target, as a save does (spec 013 S-14, S-26; review rc2-1 F-8,
@@ -310,7 +311,7 @@ async function checkRules(q: Db, uid: string, looseBefore: ReadonlyMap<string, s
   if (adjusts.length) {
     const ids = [...new Set(adjusts.map((a) => a.targetId))]
     const ok = await q.select({ id: t.allocationTarget.id }).from(t.allocationTarget)
-      .where(and(eq(t.allocationTarget.userId, uid), inArray(t.allocationTarget.id, ids), inArray(t.allocationTarget.kind, ['fixed', 'saving', 'invest'])))
+      .where(and(eq(t.allocationTarget.userId, uid), inArray(t.allocationTarget.id, ids), inArray(t.allocationTarget.kind, [...AMOUNT_KINDS])))
     if (ok.length !== ids.length) throw new RuleBroken(m('revertAdjusts'))
   }
   // Spendings: the same rule a save keeps for the rounds against count and how (src/lib/spending-rules.ts).

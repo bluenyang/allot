@@ -7,6 +7,7 @@ import {
   periodOf, phaseAt, planAt, planOn, priced, projectAccount, roundYm, shiftOf, spendingIn, spendingKrw, spendState, splitRemainder, transferAt, transfersIn, unallocated, upcomingPayments, yearContribution, ymd, ymOf, ymOfDate,
   type AccountState, type Distribution, type MonthCtx, type MonthDate, type Outgo, type ShiftDate,
   maturityAlerts, maturityAmount,
+  modeOf,
 } from '../../src/lib/calc'
 import { enabledSets, holidaysIn } from '../../src/lib/holidays'
 import { buildNotices, type Notice } from '../../src/lib/notices'
@@ -228,12 +229,12 @@ export function overview(d: Data, ym: string) {
     },
     distribution: {
       phase: dist.phase ? { id: dist.phase.id, label: dist.phase.label, name: dist.phase.name, from: dist.phase.from, to: dist.phase.to } : null,
-      // a target that also sends its account's card bills or transfers (spec 019 S-23): its amount in parts
-      rows: dist.rows.map((r) => ({ targetId: r.key, name: r.name, kind: r.kind, amountKrw: krw(r.amount), ...(r.along ? { ownKrw: krw(r.along.base), alsoCardKrw: krw(r.along.card), alsoTransfersKrw: krw(r.along.transfers) } : {}) })),
+      // a 나가는 만큼 target that sends its account's card money (spec 019 S-26): its amount in parts
+      rows: dist.rows.map((r) => ({ targetId: r.key, name: r.name, kind: r.kind, amountKrw: krw(r.amount), ...(r.along ? { ownKrw: krw(r.along.base), cardKrw: krw(r.along.card) } : {}) })),
       remainderKrw: krw(dist.remainder),
       /** one-off spendings (salary, card) taken off the remainder that month, included in remainderKrw */
       spendingKrw: krw(spend.remainder),
-      /** of spendingKrw, the card bills and refills that targets carry to their accounts (spec 019 S-23: in those rows' amountKrw, not off the remainder twice) */
+      /** of spendingKrw, the card bills and refills that 나가는 만큼 targets send to their accounts (spec 019 S-26: in those rows' amountKrw, not off the remainder twice) */
       ...(dist.alongCard ? { carriedCardKrw: krw(dist.alongCard) } : {}),
       /** What stays in the pay account when no target takes the remainder (0 when one does); negative = short. */
       unallocatedKrw: krw(unallocated(dist)),
@@ -439,7 +440,7 @@ export function allocation(d: Data, now?: Date) {
     /** the account the salary comes into (spec 019 S-10); null = the unnamed pay account */
     payAccount: payAccountView(d),
     living: d.living,
-    targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null, amountMode: t.amountMode ?? 'amount', icon: t.icon ?? null, fromYm: t.fromYm ?? null, stopYm: t.stopYm ?? null, ...(t.sendsCardBills ? { sendsCardBills: true } : {}), ...(t.sendsTransfers ? { sendsTransfers: true } : {}) })),
+    targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null, amountMode: modeOf(t), icon: t.icon ?? null, fromYm: t.fromYm ?? null, stopYm: t.stopYm ?? null })),
     phases: d.phases.map((p) => ({
       id: p.id, label: p.label, name: p.name, from: p.from, to: p.to, ...(p.note ? { note: p.note } : {}),
       amounts: Object.entries(p.amounts).map(([targetId, amount]) => ({ targetId, amountKrw: krw(amount) })),
@@ -586,7 +587,7 @@ export function budget(d: Data, ym: string) {
     invest: groupView(d, 'invest', ym),
     /** every target with what it gets that month (the remainder target: the remainder; negative = short) */
     targets: d.targets.map((t) => ({
-      targetId: t.id, name: t.name, kind: t.kind, accountId: t.accountId ?? null, amountMode: t.amountMode ?? 'amount',
+      targetId: t.id, name: t.name, kind: t.kind, accountId: t.accountId ?? null, amountMode: modeOf(t),
       amountKrw: krw(t.kind === 'remainder' ? dist.remainder : (got.get(t.id) ?? 0)),
     })),
     remainderKrw: krw(dist.remainder),

@@ -1,6 +1,6 @@
 import type {
   Account, AccountTransfer, AllocationKind, AllocationTarget, Balance, BudgetGroup, Card, Currency, Cycle, DayShift, ForeignCurrency, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, MonthBasis, MonthNaming, PayBy, Phase, Plan, PlanChange, Priced,
-  RemainderSplit, Settings, SpendHow, Spending, SpendingRound, SpendInterval, SplitMode, Subscription,
+  RemainderSplit, Settings, SpendHow, Spending, SpendingRound, SpendInterval, SplitMode, Subscription, TargetAmountMode,
 } from '../data/types'
 
 export const DAY = 86_400_000
@@ -480,12 +480,11 @@ export interface AllocRow {
   amount: number
   detail: string
   /**
-   * A target that chose to send more to its account (spec 019 S-23), in parts: `base` = its own amount (the living sum,
-   * the subscription transfer, the fixed amount), `card` = the card bills and refills of its account it carries,
-   * `transfers` = the regular transfers out of its account it carries; `amount` = the three added up. Absent when it
-   * chose nothing (or does not send that month).
+   * A 나가는 만큼 target that sends its account's card money (spec 019 S-26): `card` = the card spendings and refills of
+   * that account (already off the left over), `base` = the rest of its amount (what a month adjustment takes the place
+   * of); `amount` = the two added up. Absent when it sends no card money that month.
    */
-  along?: { base: number; card: number; transfers: number }
+  along?: { base: number; card: number }
 }
 
 /**
@@ -512,88 +511,274 @@ export interface Distribution {
    */
   payouts: Payout[]
   /**
-   * Of the month's card bills and refills (off the left over, `spendRemainder`), what targets carry to their accounts
-   * (spec 019 S-23, the rows' `along.card`): it is in those rows' amounts, so the remainder does not take it off again.
+   * Of the month's card bills and refills (off the left over, `spendRemainder`), what 나가는 만큼 targets send to their
+   * accounts (spec 019 S-26, the rows' `along.card`): it is in those rows' amounts, so the remainder does not take it off again.
    * Left out when no target carries any (0).
    */
   alongCard?: number
 }
 
-/** What a target also sends to its account in a month (spec 019 S-23): the card bills and refills, the regular transfers. */
-export interface Along { card: number; transfers: number }
+/**
+ * How a target's amount is found (spec 019 S-26): 'amount' = the phase's amount (고정), 'outgo' = what leaves its account
+ * that month (나가는 만큼), 'remainder' = the left over (여유 전부; the remainder target). The saved mode; without one, the
+ * mode its kind had up to 0.1.10-rc.2 — the mapping migration 0058 wrote (S-29): living and subscriptions 'outgo', the
+ * remainder 'remainder', the others 'amount'. Savings and Investment are their items' sum whatever it says (S-25).
+ */
+export function modeOf(t: Pick<AllocationTarget, 'kind' | 'amountMode'>): TargetAmountMode {
+  if (t.kind === 'remainder') return 'remainder'
+  if (t.amountMode === 'amount' || t.amountMode === 'outgo') return t.amountMode
+  return t.kind === 'living' || t.kind === 'subscriptions' ? 'outgo' : 'amount'
+}
 
-/** Can a target carry its account's card bills or transfers (S-23): a living, subscriptions or fixed one. */
-export const canSendAlong = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions' || t.kind === 'fixed'
+/** A target that sends to an account by an amount mode (spec 019 S-25, S-26): the labels 생활, 구독 and 기타 (fixed). */
+export const sendKind = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions' || t.kind === 'fixed'
 
 /**
- * Which target carries what of each account (spec 019 S-23), by account id: the first target in the user's order that is
- * linked to the account (one that exists), can carry (`canSendAlong`) and chose it. The card bills and refills: the one
- * that chose `sendsCardBills`. The regular transfers: the one that chose `sendsTransfers` — none when a fixed target in
- * the 나가는 만큼 mode sends to the account, whose amount has them already (`outgoAmount`). The others' choice counts
- * for nothing while one carries it, so no money is sent twice.
- * With `ym` (review rc2-r5 F-3) only the targets that send that month count — a fixed target outside its months or whose
- * account is stopped carries nothing then, and the next one that chose it does; so does a 나가는 만큼 target that does
- * not send. Without it, every target that chose (what the screens offer to move).
+ * Does a target of a sending kind send in month `ym`: inside its own months (`targetSends`) and while its account is not
+ * stopped (spec 019 S-16, S-17). The label does not decide it (S-25).
  */
-export function alongCarriers(targets: readonly AllocationTarget[], accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym?: string): { card: Map<string, string>; transfers: Map<string, string> } {
-  const card = new Map<string, string>()
-  const transfers = new Map<string, string>()
-  const sends = (t: AllocationTarget) => {
-    if (ym === undefined || t.kind !== 'fixed') return true
-    const a = accounts.find((x) => x.id === t.accountId)
-    return targetSends(t, ym) && !(a?.stopFrom && ym >= a.stopFrom)
-  }
-  const outgo = new Set(targets.filter((t) => t.kind === 'fixed' && t.amountMode === 'outgo' && t.accountId && sends(t)).map((t) => t.accountId!))
-  for (const t of targets) {
-    const acc = t.accountId
-    if (!acc || !canSendAlong(t) || !accounts.some((a) => a.id === acc) || !sends(t)) continue
-    if (t.sendsCardBills && !card.has(acc)) card.set(acc, t.id)
-    if (t.sendsTransfers && !outgo.has(acc) && !transfers.has(acc)) transfers.set(acc, t.id)
-  }
-  return { card, transfers }
+export function targetLive(t: AllocationTarget, accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym: string): boolean {
+  if (!sendKind(t) || !targetSends(t, ym)) return false
+  const a = t.accountId ? accounts.find((x) => x.id === t.accountId) : undefined
+  return !(a?.stopFrom && ym >= a.stopFrom)
 }
 
 /**
- * What each target that chose to send more gets for it in month `ym` (spec 019 S-23), by target id: the card bills and
- * refills the month counts through its account (`paid`, `spendingIn().byAccount`) when it carries them, and the regular
- * transfers that leave its account that month (`transfersIn`) when it carries them (`alongCarriers`); 0 for a part
- * another target carries. `distributionAt` adds them to the target's amount.
+ * Who sends what leaves each account in month `ym` (spec 019 S-26), by account id: the first target in the user's order
+ * that is linked to it, is in the 나가는 만큼 mode and sends that month. One target per account, so no money is sent
+ * twice: a second 나가는 만큼 target of the same account gets nothing (W-18, the rule asked of the PM).
  */
-export function alongOf(state: Pick<MonthState, 'targets' | 'accounts' | 'transfers'>, ym: string, ctx: MonthCtx, paid: readonly PaidThrough[]): Record<string, Along> {
-  const accounts = state.accounts ?? []
-  const { card, transfers } = alongCarriers(state.targets, accounts, ym)
-  const out: Record<string, Along> = {}
-  let sent: Map<string, number> | null = null
-  for (const t of state.targets) {
-    if (!canSendAlong(t) || (!t.sendsCardBills && !t.sendsTransfers) || !t.accountId || !accounts.some((a) => a.id === t.accountId)) continue
+export function outgoCarriers(targets: readonly AllocationTarget[], accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym: string): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const t of targets) {
     const acc = t.accountId
-    const a: Along = { card: 0, transfers: 0 }
-    if (card.get(acc) === t.id) { const p = paid.find((x) => x.accountId === acc); a.card = p ? p.card + p.refill : 0 }
-    if (transfers.get(acc) === t.id) {
-      if (!sent) {
-        sent = new Map()
-        for (const { transfer: x } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) sent.set(x.fromAccountId, (sent.get(x.fromAccountId) ?? 0) + x.amount)
-      }
-      a.transfers = sent.get(acc) ?? 0
-    }
-    out[t.id] = a
+    if (!acc || out.has(acc) || modeOf(t) !== 'outgo' || !accounts.some((a) => a.id === acc) || !targetLive(t, accounts, ym)) continue
+    out.set(acc, t.id)
   }
   return out
 }
 
+/** One thing a 나가는 만큼 target pays for in a month (spec 019 S-26, the box's parts): each from the data, with its date. */
+export interface OutItem {
+  /**
+   * 'sub': a subscription at its month's share (`transferAt`: a yearly one a twelfth, in KRW at the rate); 'round': the
+   * subscriptions' round-up and currency buffer; 'spendSubs': one-off spendings paid from the subscription account;
+   * 'card': a card's spendings and refills the month counts (its subscriptions are 'sub' items); 'transfer': a regular
+   * transfer out; 'living': a living item.
+   */
+  kind: 'sub' | 'round' | 'spendSubs' | 'card' | 'transfer' | 'living'
+  /** the row it is (subscription, card, transfer, living item); '' for 'round' and 'spendSubs' */
+  id: string
+  name: string
+  amount: number
+  /** the day it leaves: a subscription's charge (a card's: the card's bill), the card's bill date, the transfer's date */
+  date?: string
+  /** a subscription paid with a card: that card */
+  cardId?: string
+}
+
+/** What a 나가는 만큼 target gets in a month (spec 019 S-26): `own` = all but the card money, `card` = the card spendings and refills (off the left over already), `items` its parts. */
+export interface TargetOutgo { own: number; card: number; items: OutItem[] }
+
+/** One charge, round or refill of a card's bill (spec 019 S-27, the card's box). */
+export interface BillItem { kind: 'sub' | 'spend' | 'refill'; id: string; name: string; amount: number; date: string }
+
 /**
- * The month's pay split over the user's targets, in their order:
- * living = sum of living costs, subscriptions = needed subscription transfer,
- * fixed = the phase's amount for that target, remainder = pay minus everything else.
+ * A card's bill counted in month `ym` (spec 019 S-27): one card on the map, named by the card, on its bill date, leaving
+ * its paying account. `subs` are the subscription charges on it (each at the plan of its own date, in KRW at the rate),
+ * `spend` the card rounds and `refill` the buffer refills the month counts (`roundYm`, `spendingIn`); `carrier` = the
+ * 나가는 만큼 target of the paying account, if any (else the spend and refills come from the pay account, off the left over).
+ */
+export interface CardBill {
+  cardId: string; accountId: string; date: string; subs: number; spend: number; refill: number; items: BillItem[]; carrier?: string
+  /** who sends the money of its subscriptions: the carrier, else the subscriptions target (the subscriptions of an account nobody carries go with it) */
+  subsBy?: string
+}
+
+/** The subscriptions paid straight from an account (not with a card) in month `ym`, each charge on its own date. */
+export interface SubsOut { accountId: string | null; carrier: string; amount: number; date: string; items: BillItem[] }
+
+export interface OutgoPlan {
+  carriers: Map<string, string>
+  /** what each 나가는 만큼 target gets, by target id (targets that get nothing are left out) */
+  byTarget: Record<string, TargetOutgo>
+  cards: CardBill[]
+  subs: SubsOut[]
+}
+
+/** A card bill: what the month a bill counts in reads (`roundYm`). */
+const CARD_BILL = { how: 'lump', payBy: 'card' } as const
+
+/**
+ * The date of card `card`'s bill that counts in month `ym` (spec 019 S-27, S-28): the card's billing day (its own, else
+ * the settings') in a calendar month near `ym`, moved by the billing rule, that `roundYm` counts in `ym` — so a bill the
+ * month's money pays may fall in the next month. Only the data decides it.
+ */
+export function cardBillIn(card: BillCard, ym: string, s: Pick<Settings, 'billingDay'> & Partial<Shifts>, ctx: MonthCtx): string {
+  const day = billingDayOf(card, s)
+  const shift = shiftOf(s, 'billing')
+  for (const k of [-1, 0, 1, 2]) {
+    const date = monthDay(addYm(ym, k), day, shift, ctx.off).date
+    if (roundYm(CARD_BILL, { date }, ctx) === ym) return date
+  }
+  return monthDay(ym, day, shift, ctx.off).date
+}
+
+/**
+ * What leaves each account in month `ym` and which target sends it (spec 019 S-26, S-27): one plan the distribution, the
+ * map and the box all read.
+ * - A 나가는 만큼 target that carries its account (`outgoCarriers`) gets what leaves that account: the subscriptions paid
+ *   from it or with a card it pays (at the month's share with the round-up and the currency buffer, `transferAt`), the
+ *   card spendings and refills through its cards, its regular transfers out, and — for the living target's account — the
+ *   living items. A subscription with no way of paying said, or paid from an account nobody carries, goes with the
+ *   subscriptions target (as up to rc.2, when it carried every subscription); so do the one-off spendings paid from the
+ *   subscription account. A living or subscriptions target with no account carries its own items.
+ * - The cards (`cards`): every card with a paying account and a bill this month; `subs` the actual charges.
+ * - The subscriptions paid straight from an account (`subs`), for the map's card of them.
+ * The card money of an account nobody carries still comes from the pay account (off the left over, as before).
+ */
+export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: SpendingMonth): OutgoPlan {
+  const accounts = state.accounts ?? []
+  const cards = state.cards ?? []
+  const has = (id: string | null | undefined): id is string => !!id && accounts.some((a) => a.id === id)
+  const carriers = outgoCarriers(state.targets, accounts, ym)
+  const home = (kind: AllocationKind) => {
+    const t = state.targets.find((x) => x.kind === kind)
+    if (!t || modeOf(t) !== 'outgo' || !targetLive(t, accounts, ym)) return undefined
+    return has(t.accountId) ? carriers.get(t.accountId) : t.id
+  }
+  const subsHome = home('subscriptions')
+  const livingHome = home('living')
+  const byTarget: Record<string, TargetOutgo> = {}
+  const of = (id: string) => (byTarget[id] ??= { own: 0, card: 0, items: [] })
+  const s = priced(state.settings, state.currencies)
+  const period = periodOf(ym, ctx)
+  const first = parseDate(period.start)
+  const last = parseDate(period.end)
+  const cardOf = (id: string | null | undefined) => (id ? cards.find((c) => c.id === id) : undefined)
+  // where a subscription leaves: the paying account of its card, or its account; null = not said (or gone)
+  const leaves = (sub: Subscription): string | null => (sub.cardId ? (has(cardOf(sub.cardId)?.accountId) ? cardOf(sub.cardId)!.accountId! : null) : has(sub.accountId) ? sub.accountId : null)
+  const chargeOn = (sub: Subscription, from: Date, to: Date) => paymentDates(sub, state.planChanges, from, to).map((d) => ymd(d))
+
+  // the subscriptions, by the target that sends their money
+  const groups = new Map<string, Subscription[]>()
+  for (const sub of state.subscriptions) {
+    const acc = leaves(sub)
+    const by = (acc ? carriers.get(acc) : undefined) ?? subsHome
+    if (by) groups.set(by, [...(groups.get(by) ?? []), sub])
+  }
+  const subsAcc = state.targets.find((t) => t.kind === 'subscriptions' && t.accountId)?.accountId
+  const spendSubsBy = spend.subs ? (has(subsAcc) ? carriers.get(subsAcc) : undefined) ?? subsHome : undefined
+  if (spendSubsBy && !groups.has(spendSubsBy)) groups.set(spendSubsBy, [])
+  for (const [by, subs] of groups) {
+    const extra = by === spendSubsBy ? spend.subs : 0
+    const x = transferAt(subs, state.planChanges, s, ym, extra, ctx)
+    const o = of(by)
+    o.own += x.transfer
+    let listed = 0
+    for (const it of x.items) {
+      const base = subs.find((b) => b.id === it.sub.id) ?? it.sub
+      const card = cardOf(base.cardId)
+      const charged = chargeOn(base, first, last)[0]
+      const date = card && charged ? cardBillDate(charged, card, state.settings, ctx.off) : charged
+      o.items.push({ kind: 'sub', id: base.id, name: base.name, amount: it.monthly, ...(date ? { date } : {}), ...(card ? { cardId: card.id } : {}) })
+      listed += it.monthly
+    }
+    if (extra) o.items.push({ kind: 'spendSubs', id: '', name: '', amount: extra })
+    const round = x.transfer - listed - extra
+    if (Math.round(round) !== 0) o.items.push({ kind: 'round', id: '', name: '', amount: round })
+  }
+
+  // the living items, with the living target's account
+  if (livingHome) {
+    const rows = state.livingItems ? livingAt(state.livingItems, state.phases, ym).rows : null
+    const sum = rows ? rows.reduce((a, r) => a + r.amount, 0) : state.living.food + state.living.transit + state.living.allowance
+    const o = of(livingHome)
+    o.own += sum
+    for (const r of rows ?? []) if (r.amount) o.items.push({ kind: 'living', id: r.item.id, name: r.item.name, amount: r.amount })
+  }
+
+  // the regular transfers out of a carried account
+  for (const { transfer: x, at } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) {
+    const by = carriers.get(x.fromAccountId)
+    if (!by) continue
+    const o = of(by)
+    o.own += x.amount
+    o.items.push({ kind: 'transfer', id: x.id, name: x.name, amount: x.amount, date: at.date })
+  }
+
+  // the cards: their bills this month, and the spendings and refills a carrier sends
+  const bills: CardBill[] = []
+  for (const card of cards) {
+    if (!has(card.accountId)) continue
+    const items: BillItem[] = []
+    const date = cardBillIn(card, ym, state.settings, ctx)
+    for (const o of spend.items) {
+      if (o.from !== 'remainder' || o.spending.cardId !== card.id || o.accountId !== card.accountId) continue
+      items.push({ kind: o.kind === 'refill' ? 'refill' : 'spend', id: o.spending.id, name: o.spending.name, amount: o.amount, date: o.round.date })
+    }
+    for (const sub of state.subscriptions) {
+      if (sub.cardId !== card.id) continue
+      for (const charged of chargeOn(sub, addMonths(first, -4), dayPlus(last, SHIFT_LIMIT + 31))) {
+        const bill = cardBillDate(charged, card, state.settings, ctx.off)
+        if (roundYm(CARD_BILL, { date: bill }, ctx) !== ym) continue
+        const amount = chargeKrw(planOn(sub, state.planChanges, charged), s)
+        if (amount) items.push({ kind: 'sub', id: sub.id, name: sub.name, amount, date: charged })
+      }
+    }
+    const sum = (k: BillItem['kind']) => items.filter((i) => i.kind === k).reduce((a, i) => a + i.amount, 0)
+    const bill: CardBill = { cardId: card.id, accountId: card.accountId, date, subs: sum('sub'), spend: sum('spend'), refill: sum('refill'), items }
+    if (!bill.subs && !bill.spend && !bill.refill) continue
+    const by = carriers.get(card.accountId)
+    if (bill.subs && (by ?? subsHome)) bill.subsBy = by ?? subsHome
+    if (by) {
+      bill.carrier = by
+      const money = bill.spend + bill.refill
+      if (money) {
+        const o = of(by)
+        o.card += money
+        o.items.push({ kind: 'card', id: card.id, name: card.name, amount: money, date })
+      }
+    }
+    bills.push(bill)
+  }
+
+  // the subscriptions paid straight from an account (or not said: the subscriptions target's account), for the map
+  const direct = new Map<string, SubsOut>()
+  for (const sub of state.subscriptions) {
+    if (sub.cardId) continue
+    const acc = has(sub.accountId) ? sub.accountId : has(subsAcc) ? subsAcc : null
+    const by = (acc ? carriers.get(acc) : undefined) ?? subsHome
+    if (!by) continue
+    for (const charged of chargeOn(sub, first, last)) {
+      const amount = chargeKrw(planOn(sub, state.planChanges, charged), s)
+      if (!amount) continue
+      const key = acc ?? ''
+      const out = direct.get(key) ?? { accountId: acc, carrier: by, amount: 0, date: charged, items: [] }
+      out.amount += amount
+      if (charged < out.date) out.date = charged
+      out.items.push({ kind: 'sub', id: sub.id, name: sub.name, amount, date: charged })
+      direct.set(key, out)
+    }
+  }
+  for (const o of Object.values(byTarget)) o.items = o.items.filter((i) => Math.round(i.amount) !== 0)
+  return { carriers, byTarget, cards: bills, subs: [...direct.values()] }
+}
+
+/**
+ * The month's pay split over the user's targets, in their order (spec 013 S-3; spec 019 S-25, S-26 — the label does not
+ * decide the amount, its mode does): 고정 = the phase's amount for that target, 나가는 만큼 = what leaves its account that
+ * month (`parts`, `outgoPlan`), 여유 전부 = pay minus everything else, Savings / Investment = their items' sum.
+ * A target of a sending kind gets nothing outside its months or while its account is stopped; a month adjustment takes the
+ * place of its amount — of a 나가는 만큼 one all but the card money, which stays on top.
  * Zero rows are hidden, except the remainder. `ym` is a month's name: the phases, the adjustments and the items' from
  * and stop months are compared as names (spec 018 S-4); `ctx` only places the plan changes of the subscription transfer.
  * `paid` is what the month's spendings send through each paying account (`spendingIn().byAccount`): with the
  * subscriptions target's account it makes `payouts`.
- * `outgo` is what a fixed target in the '나가는 만큼' mode gets that month, by target id (spec 019 S-15, `outgoAmount`;
- * `monthMoney` works it out): it takes the place of the phase's amount; a month adjustment still wins over it.
- * `along` is what a target also sends to its account, by target id (spec 019 S-23, `alongOf`): added to its amount (a
- * fixed target only in a month it sends). The card part is money already off the remainder (`spendRemainder`), so the
- * remainder is the same either way; the transfers part lowers it.
+ * `parts` is what each 나가는 만큼 target gets, by target id (`outgoPlan().byTarget`; `monthMoney` works it out). Without
+ * it (a caller with only the lists) a 나가는 만큼 target gets what its kind got up to rc.2: the living sum, the
+ * subscription transfer, or `outgo[id]`. The card part is money already off the remainder (`spendRemainder`), so the
+ * remainder does not take it off again.
  */
 export function distributionAt(
   ym: string,
@@ -611,41 +796,38 @@ export function distributionAt(
   ctx: MonthCtx = CALENDAR,
   paid: readonly PaidThrough[] = [],
   outgo: Readonly<Record<string, number>> = {},
-  along: Readonly<Record<string, Along>> = {},
+  parts?: Readonly<Record<string, Pick<TargetOutgo, 'own' | 'card'>>>,
 ): Distribution {
   const phase = phaseAt(phases, ym)
   // one month's amount of a target, in place of its phase amount (spec 013 S-14)
   const adjustOf = (t: AllocationTarget) => adjusts.find((a) => a.ym === ym && a.targetId === t.id)
   const livingSum = Array.isArray(living) ? livingAt(living, phases, ym).sum : living.food + living.transit + living.allowance
   const subsTransfer = transferAt(subs, changes, s, ym, spendSubs, ctx).transfer
-  const stopped = (t: AllocationTarget) => {
-    const acc = t.accountId ? accounts.find((a) => a.id === t.accountId) : undefined
-    return !!acc?.stopFrom && ym >= acc.stopFrom
+  const legacy = (t: AllocationTarget) => (t.kind === 'living' ? livingSum : t.kind === 'subscriptions' ? subsTransfer : outgo[t.id] ?? 0)
+  const cardOf = (t: AllocationTarget) => (sendKind(t) && modeOf(t) === 'outgo' && targetLive(t, accounts, ym) ? parts?.[t.id]?.card ?? 0 : 0)
+  const baseOf = (t: AllocationTarget) => {
+    if (t.kind === 'saving' || t.kind === 'invest') return groupValue(groupAt(t.kind, accounts, phases, targets, s, ym, adjusts), adjustOf(t))
+    if (!sendKind(t) || !targetLive(t, accounts, ym)) return 0
+    const adj = adjustOf(t)
+    if (adj) return adj.amount
+    if (modeOf(t) === 'amount') return phase?.amounts[t.id] ?? 0
+    return parts ? parts[t.id]?.own ?? 0 : legacy(t)
   }
-  const baseOf = (t: AllocationTarget) =>
-    t.kind === 'living' ? livingSum
-    : t.kind === 'subscriptions' ? subsTransfer
-    : t.kind === 'fixed' ? (stopped(t) || !targetSends(t, ym) ? 0 : (adjustOf(t)?.amount ?? (t.amountMode === 'outgo' ? outgo[t.id] ?? 0 : phase?.amounts[t.id] ?? 0)))
-    : t.kind === 'saving' || t.kind === 'invest' ? groupValue(groupAt(t.kind, accounts, phases, targets, s, ym, adjusts), adjustOf(t))
-    : 0
-  // S-23: what it also sends to its account; a fixed target outside its months or with a stopped account sends nothing
-  const alongOfT = (t: AllocationTarget): Along | undefined =>
-    !canSendAlong(t) || (t.kind === 'fixed' && (stopped(t) || !targetSends(t, ym))) ? undefined : along[t.id]
-  const amountOf = (t: AllocationTarget) => { const a = alongOfT(t); return baseOf(t) + (a ? a.card + a.transfers : 0) }
-  const alongCard = targets.reduce((sum, t) => sum + (alongOfT(t)?.card ?? 0), 0)
+  const amountOf = (t: AllocationTarget) => baseOf(t) + cardOf(t)
+  const alongCard = targets.reduce((sum, t) => sum + cardOf(t), 0)
   const remainderTarget = targets.find((t) => t.kind === 'remainder') ?? null
   const others = targets.filter((t) => t.kind !== 'remainder').reduce((sum, t) => sum + amountOf(t), 0)
   const remainder = netPay - others - spendRemainder + alongCard
   const rows: AllocRow[] = targets
     .map((t) => {
-      const a = alongOfT(t)
+      const card = cardOf(t)
       return {
         key: t.id,
         name: t.name,
         kind: t.kind,
         amount: t.kind === 'remainder' ? remainder : amountOf(t),
         detail: t.note || '', // the user's own note; the screens show how the amount is worked out when it is empty (src/lib/labels.ts)
-        ...(a ? { along: { base: baseOf(t), card: a.card, transfers: a.transfers } } : {}),
+        ...(card ? { along: { base: baseOf(t), card } } : {}),
       }
     })
     .filter((r) => r.amount !== 0 || r.kind === 'remainder')
@@ -671,7 +853,7 @@ export function distributionAt(
     living: targets.some((t) => t.kind === 'living') ? livingSum : 0,
     subscriptions: targets.some((t) => t.kind === 'subscriptions') ? subsTransfer : 0,
     payouts: payouts.filter((p) => p.total !== 0),
-    // only when a target carries some (S-23), so a month without it is the same object as up to rc.2
+    // only when a target carries some, so a month without it is the same object as up to rc.2
     ...(alongCard ? { alongCard } : {}),
   }
 }
@@ -795,7 +977,7 @@ export interface TargetRun { fromYm: string; stopYm: string | null; amount: numb
  */
 export function targetRuns(state: Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts'>, targetId: string, from: string): TargetRun[] {
   const t = state.targets.find((x) => x.id === targetId)
-  if (!t || t.kind !== 'fixed' || t.amountMode === 'outgo') return []
+  if (!t || t.kind !== 'fixed' || modeOf(t) !== 'amount') return []
   const accounts = state.accounts ?? []
   const adjusts = (state.monthAdjusts ?? []).filter((a) => a.targetId === t.id)
   const acc = t.accountId ? accounts.find((a) => a.id === t.accountId) : undefined
@@ -1187,41 +1369,6 @@ function subCharges(acc: Account, st: AccountState, ym: string, off: ReadonlySet
     }
   }
   return moves
-}
-
-/**
- * What a fixed target in the '나가는 만큼' mode gets in month `ym` (spec 019 S-15): what leaves its account that month and
- * no other part of the distribution brings there —
- * - the account's regular transfers out that month (`transfersIn`: from its from month, before its stop month, nothing
- *   while either account is stopped), each its amount;
- * - the subscription charges that leave the account that month (`subCharges`: paid from it, or with a card it pays),
- *   unless the subscriptions target sends its transfer to this account: that transfer is worked out from every
- *   subscription, so it brings their money here already (rc2-7c, review rc2-r4 F-5 — up to rc2-7b they were left out
- *   whenever any subscriptions target existed, also one that sends elsewhere, and the account lost them every month).
- * Card bills and refills are not counted: the money for them comes in with the payouts (spec 018 S-6). An account that is
- * not there (none linked, or gone) has nothing going out: 0. `ym` is a month of the basis `ctx`.
- */
-export function outgoAmount(accountId: string | null | undefined, state: MonthState, ym: string, ctx: MonthCtx = ctxOf(state)): number {
-  const accounts = state.accounts ?? []
-  const acc = accountId ? accounts.find((a) => a.id === accountId) : undefined
-  if (!acc) return 0
-  let sum = 0
-  for (const { transfer: x } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) if (x.fromAccountId === acc.id) sum += x.amount
-  return Math.round(sum + subscriptionsOut(acc.id, state, ym, ctx))
-}
-
-/**
- * The subscription charges that leave account `accountId` in month `ym` and that no subscription transfer brings there
- * (rc2-7c, review rc2-r4 F-5): the charges paid from it or with a card it pays (`subCharges`), unless the subscriptions
- * target sends its transfer to this account (then that transfer carries them). 나가는 만큼 counts them, and 돈의 흐름's
- * box lists them among what leaves the account.
- */
-export function subscriptionsOut(accountId: string | null | undefined, state: MonthState, ym: string, ctx: MonthCtx = ctxOf(state)): number {
-  const accounts = state.accounts ?? []
-  const acc = accountId ? accounts.find((a) => a.id === accountId) : undefined
-  if (!acc || state.targets.some((t) => t.kind === 'subscriptions' && t.accountId === acc.id)) return 0
-  const st = { ...state, accounts, cards: state.cards ?? [], balances: [] } as AccountState
-  return Math.round(-subCharges(acc, st, ym, state.off ?? new Set<string>(), ctx).reduce((a, m) => a + m.amount, 0))
 }
 
 /** The last balance record of an account (latest date; on the same date, the later one). */
@@ -1787,12 +1934,12 @@ export function monthMoney(state: MonthState, ym: string, opt: { pay?: number; p
   const s = priced(state.settings, state.currencies)
   const transfer = transferAt(state.subscriptions, state.planChanges, s, ym, spend.subs, ctx)
   const income = incomeAt(state, ym, ctx)
-  const outgo: Record<string, number> = {}
-  for (const t of state.targets) if (t.kind === 'fixed' && t.amountMode === 'outgo') outgo[t.id] = outgoAmount(t.accountId, state, ym, ctx)
-  const along = alongOf(state, ym, ctx, spend.byAccount)
+  const phases = opt.phases ?? state.phases
+  // what each 나가는 만큼 target pays for (spec 019 S-26), with the phases the distribution uses (a living item's amount is by phase)
+  const plan = outgoPlan(phases === state.phases ? state : { ...state, phases }, ym, ctx, spend)
   const dist = distributionAt(
-    ym, opt.pay ?? income.total, opt.phases ?? state.phases, state.targets, state.livingItems ?? state.living,
-    state.subscriptions, state.planChanges, s, spend.remainder, spend.subs, state.accounts ?? [], state.monthAdjusts ?? [], ctx, spend.byAccount, outgo, along,
+    ym, opt.pay ?? income.total, phases, state.targets, state.livingItems ?? state.living,
+    state.subscriptions, state.planChanges, s, spend.remainder, spend.subs, state.accounts ?? [], state.monthAdjusts ?? [], ctx, spend.byAccount, {}, plan.byTarget,
   )
   return { transfer, dist, spend, income }
 }
@@ -1817,17 +1964,17 @@ export function spendState(sp: Spending, today: string, s: Settings, off: Readon
 export type FlowTone = 'living' | 'spend' | 'saving' | 'invest' | 'rest' | 'out' | 'in'
 
 /**
- * A place of the money flow (spec 019 S-11), in one of three columns: 0 = the account the salary comes into (`pay`), 1 = a
- * target of the distribution (`target`; the remainder target too), 2 = where the money goes next from an account of
- * column 1 or from the pay account: the month's bills of a paying account (`payout`, the distribution's `payouts`) and a
- * regular transfer (`transfer`). Names are the screen's: a node carries ids, a target node its target's name.
- * A paying account's bills are two nodes (spec 019 S-23): its subscription charges (`part` 'subs', id `ps:<account>`,
- * the subscription transfer) and its card bills (`part` 'card', id `po:<account>`: the card rounds and refills).
+ * A place of the money flow (spec 019 S-11), in one of three columns, in the order the money moves (S-27): 0 = the account
+ * the salary comes into (`pay`, on the pay date), 1 = a target of the distribution (`target`; the remainder target too;
+ * on the transfer day), 2 = what leaves an account of column 1 or the pay account, each on its own date: a card's bill
+ * (`card`, id `cd:<card>`, named by the card, on its bill date — its subscriptions, spendings and refills in one), the
+ * subscriptions paid straight from an account (`subs`, id `sb:<account>`, on the first charge date) and a regular
+ * transfer (`transfer`, on its date). Names are the screen's: a node carries ids, a target node its target's name.
  */
 export interface FlowNode {
   id: string
   col: 0 | 1 | 2
-  kind: 'pay' | 'target' | 'payout' | 'transfer'
+  kind: 'pay' | 'target' | 'card' | 'subs' | 'transfer'
   amount: number
   tone: FlowTone
   /** target: its id, name, kind and linked account (when that account exists) */
@@ -1839,16 +1986,18 @@ export interface FlowNode {
   unlinked?: boolean
   /** subscriptions target: the month's spendings paid from the subscription account, added to its transfer (S-14) */
   addedSpend?: number
-  /** the day of the month it moves on: the transfer day, a regular transfer's day */
+  /** the date it moves on (S-27, from the data): the pay date, the transfer day, a card's bill date, a charge, a regular transfer's date */
   date?: string
   /** transfer: the regular transfer */
   transferId?: string
-  /** payout: which of the account's bills — the subscription charges or the card bills and refills (S-23) */
-  part?: 'subs' | 'card'
-  /** payout 'card': the target that carries it to the account (S-23); none = it goes from the pay account, off the left over */
+  /** card: the card */
+  cardId?: string
+  /** card, subs: the 나가는 만큼 target that sends its money (S-26); none = it comes from the pay account, off the left over */
   carrier?: string
-  /** target: what it sends in parts when it chose to send more (S-23, the row's `along`) */
-  along?: { base: number; card: number; transfers: number }
+  /** target: the card money it sends (the row's `along`, S-26) */
+  along?: { base: number; card: number }
+  /** target in the 나가는 만큼 mode: what it pays for, each part with its date (S-26, `outgoPlan`) */
+  outgo?: TargetOutgo
   /**
    * target: money kept in the account the salary comes into (spec 019 S-18) — a fixed target linked to that account or
    * to none. The map draws it inside the pay card, not as a ribbon to an account.
@@ -1878,6 +2027,10 @@ export interface Flow {
   parts: { living: number; spend: number; saving: number; invest: number; rest: number }
   /** the month's regular transfers by date (`transfersIn`) */
   transfers: TransferOnDate[]
+  /** what leaves each account and who sends it (S-26, `outgoPlan`): the cards' bills, the subscriptions paid from an account */
+  plan: OutgoPlan
+  /** the dates of the month (`periodOf`): a date after its end is next month's (S-27 '다음 달 n일') */
+  period: { start: string; end: string }
   /** the account the salary comes into (settings.payAccountId when that account exists), else null: the unnamed pay account */
   payAccountId: string | null
   transferDate: string
@@ -1898,17 +2051,19 @@ export function targetTone(t: Pick<AllocationTarget, 'kind' | 'accountId'>, acco
 }
 
 /**
- * The money flow of month `ym` (spec 019 S-11, S-14, V-3): made only from `monthMoney` (the distribution, the month's
- * spendings and incomes) and the month's regular transfers — the screen works nothing out itself. Column 0 is the pay
- * account with what comes in; column 1 every target in the user's order (a target with nothing this month too, so each
- * stays reachable; the remainder target last of them, with the remainder — negative when short, then its ribbon is
- * empty); column 2 the bills of each paying account (`payouts`) and each regular transfer of the month that leaves an
- * account of column 0 or 1, each after the node it leaves. `pay` is a take-home tried on the screen (never saved).
+ * The money flow of month `ym` (spec 019 S-11, S-14, S-27, V-3): made only from `monthMoney` (the distribution, the
+ * month's spendings and incomes, what leaves each account — `outgoPlan`) and the month's regular transfers — the screen
+ * works nothing out itself. Column 0 is the pay account with what comes in; column 1 every target in the user's order (a
+ * target with nothing this month too, so each stays reachable; the remainder target last of them, with the remainder —
+ * negative when short, then its ribbon is empty); column 2 what leaves the accounts — each card's bill, the subscriptions
+ * paid from an account, each regular transfer of the month that leaves an account of column 0 or 1 — after the node it
+ * leaves, by date. Every date is the data's (S-28). `pay` is a take-home tried on the screen (never saved).
  * Totals: in = sent + spend + rest, and rest is the distribution's remainder.
  */
 export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string, opt: { pay?: number; ctx?: MonthCtx } = {}): Flow {
   const ctx = opt.ctx ?? ctxOf(state)
   const { dist, income, spend } = monthMoney(state, ym, { ctx, ...(opt.pay === undefined ? {} : { pay: opt.pay }) })
+  const plan = outgoPlan(state, ym, ctx, spend)
   const accounts = state.accounts ?? []
   const has = (id: string | null | undefined) => !!id && accounts.some((a) => a.id === id)
   const payAccountId = has(state.settings.payAccountId) ? state.settings.payAccountId! : null
@@ -1925,36 +2080,43 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const wantsAccount = needsAccount(t)
     const kept = t.kind === 'fixed' && (!has(t.accountId) || t.accountId === payAccountId)
     const along = dist.rows.find((r) => r.key === t.id)?.along
+    const outgo = plan.byTarget[t.id]
     nodes.push({
       id: `t:${t.id}`, col: 1, kind: 'target', amount, tone, targetId: t.id, name: t.name, targetKind: t.kind,
       accountId: has(t.accountId) ? t.accountId! : null, unlinked: wantsAccount && !has(t.accountId), date: transferDate,
       ...(t.kind === 'subscriptions' && spend.subs ? { addedSpend: spend.subs } : {}),
       ...(kept ? { kept: true as const } : {}),
       ...(along ? { along } : {}),
+      ...(outgo && modeOf(t) === 'outgo' && amount !== 0 ? { outgo } : {}),
     })
     links.push({ from: 'pay', to: `t:${t.id}`, amount: Math.max(0, amount), tone })
   }
-  // column 2, after the node each leaves: the account of a target that sends to it (not the Savings / Investment
-  // totals, whose money goes to their items), else the pay account
+  // column 2, after the node it leaves: the target that sends what leaves the account (S-26), else a target that sends to
+  // it (not the Savings / Investment totals, whose money goes to their items), else the pay account
+  const drawnTarget = (id: string | undefined) => (id ? nodes.find((x) => x.id === `t:${id}` && !x.kept) : undefined)
   const sourceOf = (accountId: string) => {
+    const by = drawnTarget(plan.carriers.get(accountId))
+    if (by) return by.id
     const n = nodes.find((x) => x.kind === 'target' && !x.kept && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest')
     return n ? n.id : accountId === payAccountId ? 'pay' : null
   }
   const transfers = transfersIn(state.transfers ?? [], accounts, ym, ctx)
   const next: { node: FlowNode; from: string }[] = []
-  // S-23: a paying account's subscription charges come from the subscriptions target that sends there; its card bills and
-  // refills from the target that carries them (`alongCarriers`), else from the pay account (off the left over)
-  const carriers = alongCarriers(state.targets, accounts, ym).card
-  for (const p of dist.payouts) {
-    if (p.subscriptions) {
-      const subsNode = nodes.find((x) => x.kind === 'target' && x.targetKind === 'subscriptions' && x.accountId === p.accountId)
-      next.push({ from: subsNode?.id ?? sourceOf(p.accountId) ?? 'pay', node: { id: `ps:${p.accountId}`, col: 2, kind: 'payout', part: 'subs', amount: p.subscriptions, tone: 'spend', accountId: p.accountId, date: transferDate } })
-    }
-    const card = p.card + p.refill
-    if (!card) continue
-    const by = carriers.get(p.accountId)
-    const byNode = by ? nodes.find((x) => x.id === `t:${by}` && !x.kept) : undefined
-    next.push({ from: byNode?.id ?? 'pay', node: { id: `po:${p.accountId}`, col: 2, kind: 'payout', part: 'card', amount: card, tone: 'spend', accountId: p.accountId, date: transferDate, ...(by ? { carrier: by } : {}) } })
+  // a card's bill (S-27): one card, on its bill date, from the target that sends its account's outgo; else from the pay
+  // account (the card money is off the left over) — only its subscriptions with nobody to send them are not drawn
+  for (const b of plan.cards) {
+    const money = b.spend + b.refill
+    // the card's spendings and refills nobody sends come from the pay account (off the left over); a card with only
+    // subscriptions comes from whoever sends them; subscriptions nobody sends are not drawn
+    const from = b.carrier ? drawnTarget(b.carrier)?.id ?? 'pay' : money ? 'pay' : b.subsBy ? drawnTarget(b.subsBy)?.id ?? 'pay' : null
+    const amount = money + (b.subsBy ? b.subs : 0)
+    if (!from || !amount) continue
+    next.push({ from, node: { id: `cd:${b.cardId}`, col: 2, kind: 'card', amount, tone: 'spend', accountId: b.accountId, cardId: b.cardId, date: b.date, ...(b.carrier ? { carrier: b.carrier } : {}) } })
+  }
+  for (const x of plan.subs) {
+    const by = drawnTarget(x.carrier)
+    if (!x.amount) continue
+    next.push({ from: by?.id ?? 'pay', node: { id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount: x.amount, tone: 'spend', accountId: x.accountId, date: x.date, carrier: x.carrier } })
   }
   for (const { transfer: x, at } of transfers) {
     const from = sourceOf(x.fromAccountId)
@@ -1963,23 +2125,26 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const tone: FlowTone = to?.group === 'invest' ? 'invest' : to?.group === 'saving' ? 'saving' : 'out'
     next.push({ from, node: { id: `tr:${x.id}`, col: 2, kind: 'transfer', amount: x.amount, tone, accountId: x.toAccountId, transferId: x.id, date: at.date } })
   }
+  // in the order the money moves (S-27): beside the card it leaves, by date
   const place = (id: string) => nodes.findIndex((n) => n.id === id)
-  next.sort((a, b) => place(a.from) - place(b.from))
+  next.sort((a, b) => place(a.from) - place(b.from) || (a.node.date! < b.node.date! ? -1 : a.node.date! > b.node.date! ? 1 : 0))
   for (const { from, node } of next) {
     nodes.push(node)
     links.push({ from, to: node.id, amount: Math.max(0, node.amount), tone: node.tone })
   }
   for (const n of nodes) if (n.kind === 'target' && n.targetKind !== 'remainder' && n.amount === 0 && !links.some((l) => l.from === n.id)) n.absent = true
   const sent = dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0)
-  // the bar: the card money a target carries (S-23) stays spending, as when it goes from the pay account
+  // the bar: the card money a target sends (S-26) stays spending, as when it goes from the pay account
   const parts = { living: 0, spend: spend.remainder, saving: 0, invest: 0, rest: Math.max(0, dist.remainder) }
   for (const n of nodes) {
     if (n.kind !== 'target' || n.targetKind === 'remainder' || n.amount <= 0) continue
     if (n.tone === 'living' || n.tone === 'spend' || n.tone === 'saving' || n.tone === 'invest') parts[n.tone] += n.amount - (n.along?.card ?? 0)
   }
-  // S-23: the card money a target carries is in `sent`, so 이 달 지출 is the rest of the month's spendings
+  // the card money a target sends is in `sent`, so 이 달 지출 is the rest of the month's spendings
+  const period = periodOf(ym, ctx)
   return {
-    ym, nodes, links, transfers, payAccountId, transferDate, payDate, dist, income, spend, parts,
+    ym, nodes, links, transfers, payAccountId, transferDate, payDate, dist, income, spend, parts, plan,
+    period: { start: period.start, end: period.end },
     totals: { in: pay, sent, left: pay - sent, spend: spend.remainder - (dist.alongCard ?? 0), rest: dist.remainder },
   }
 }

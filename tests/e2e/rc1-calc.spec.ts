@@ -1173,7 +1173,9 @@ const part = (page: Page, account: string, key: 'subscriptions' | 'card' | 'refi
 async function simTab(page: Page, account: string) {
   await flow(page)
   // W-17 (spec 019 S-23): an account's card bills are their own card '{통장} 카드 대금' (was '{통장} 대금')
-  await node(page, new RegExp(`^${account.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (카드 대금|card bills)`)).click()
+  // W-18 (S-27): a card's bill is the card's own card, named by the card ('{name}-card' of the account '{name}-acc'); its
+  // box keeps the account's 대금 계좌 이체 block (was the card '{통장} 카드 대금')
+  await node(page, new RegExp(`^${account.replace(/-acc$/, '-card').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)).click()
 }
 /** The account sheet's forecast rows: month, in, out, end. */
 async function forecastOf(page: Page, title: string) {

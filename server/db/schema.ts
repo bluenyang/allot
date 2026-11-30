@@ -558,10 +558,11 @@ export const allocationTarget = pgTable('allocation_target', {
   /** The account the target's money goes to (spec 013 S-5). */
   accountId: text('account_id'),
   /**
-   * How a fixed target's amount is found (spec 019 S-15): 'amount' = the phase's amount (every target up to rc.2),
-   * 'outgo' = what leaves its account that month (`outgoAmount`). Other kinds keep it and do not read it.
+   * How its amount is found (spec 019 S-26; the kind is only its label, S-25): 'amount' = the phase's amount (고정),
+   * 'outgo' = what leaves its account that month (나가는 만큼, `outgoPlan`), 'remainder' = the left over (여유 전부, the
+   * remainder target). Migration 0058 set it from the kind (S-29); Savings and Investment keep 'amount' and take their items' sum.
    */
-  amountMode: text('amount_mode').$type<'amount' | 'outgo'>().notNull().default('amount'),
+  amountMode: text('amount_mode').$type<'amount' | 'outgo' | 'remainder'>().notNull().default('amount'),
   /** The icon the screens draw for it (spec 019 S-19): a kit icon name; null = the default of its kind. */
   icon: text('icon'),
   /**
@@ -571,19 +572,12 @@ export const allocationTarget = pgTable('allocation_target', {
    */
   fromYm: ym('from_ym'),
   stopYm: ym('stop_ym'),
-  /**
-   * What a target linked to an account also sends there (spec 019 S-23, the user's choice per target; false = as up to
-   * rc.2): the month's card bills and buffer refills paid through that account (`sendsCardBills`), the month's regular
-   * transfers that leave it (`sendsTransfers`). Living, subscriptions and fixed targets read them (`alongOf` in calc.ts).
-   */
-  sendsCardBills: boolean('sends_card_bills').notNull().default(false),
-  sendsTransfers: boolean('sends_transfers').notNull().default(false),
 }, (t) => [
   userScoped(t.userId),
   unique('allocation_target_user_id_id').on(t.userId, t.id),
   check('allocation_target_from_ym', sql`${t.fromYm} is null or ${t.fromYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
   check('allocation_target_stop_ym', sql`${t.stopYm} is null or ${t.stopYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
-  check('allocation_target_amount_mode', sql`${t.amountMode} in ('amount', 'outgo')`),
+  check('allocation_target_amount_mode', sql`${t.amountMode} in ('amount', 'outgo', 'remainder')`),
   check('allocation_target_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   foreignKey({ name: 'allocation_target_account_fk', columns: [t.userId, t.accountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
   // living, subscriptions, remainder, saving and invest exist at most once each, per user
