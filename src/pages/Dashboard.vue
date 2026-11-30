@@ -78,7 +78,7 @@ const kpis = computed<Kpi[]>(() => {
   return [
     { k: 'inc', icon: 'in', tone: 'in', op: '', label: t('dashboard.home.kpi.in'), amount: fmtMoney(f.in), sub: inSub, subWarn: waiting },
     { k: 'send', icon: 'out', tone: 'out', op: '−', label: t('dashboard.home.kpi.send'), amount: fmtMoney(f.send), sub: t('dashboard.home.kpi.sendSub', { day: Number(dates.value.transfer.date.slice(8)), n: h.sends.value.length }) },
-    { k: 'out', icon: 'receipt', tone: 'spend', op: '−', label: t('dashboard.home.kpi.out'), amount: fmtMoney(f.out), sub: t('dashboard.home.kpi.outSub', { n: h.spend.value.items.filter((o) => o.from === 'remainder').length }) },
+    { k: 'out', icon: 'receipt', tone: 'spend', op: '−', label: t('dashboard.home.kpi.out'), amount: fmtMoney(f.out), sub: t('dashboard.home.kpi.outSub', { n: h.outs.value.length }) },
     { k: 'rest', icon: 'wallet', tone: f.short ? 'warn' : 'rest', op: '=', label: t('dashboard.home.kpi.rest'), amount: fmtMoney(f.rest), bad: f.short,
       parts: [t('dashboard.home.kpi.left', { amount: fmtMoney(f.left) }), t('dashboard.home.kpi.spent', { amount: f.out ? `−${fmtMoney(f.out)}` : fmtMoney(0) })] },
   ]

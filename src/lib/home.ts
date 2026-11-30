@@ -7,9 +7,9 @@
 //   rest = the remainder (dist.remainder), so in − send − out = rest
 //   left = 보내고 남음 = in − send = rest + out
 // Pure: no store, no clock.
-import type { Account, AllocationKind, AllocationTarget } from '../data/types'
+import type { Account, AllocationKind, AllocationTarget, Spending } from '../data/types'
 import type { Tone } from '../components/ui/tone'
-import { barKeyOf, BAR_KEYS, targetTone, type BarKey } from './calc'
+import { barKeyOf, BAR_KEYS, sendKind, targetTone, type BarKey, type CardBill, type Outgo } from './calc'
 import { drawName, targetDefault } from './icon-pick'
 
 export interface HomeMoney {
@@ -37,6 +37,22 @@ export function homeFigures(m: HomeMoney): HomeFigures {
   // the card money a target carries (spec 019 S-23) is in `send`; `out` is the rest of the month's spendings
   const out = m.spend.remainder - (m.dist.alongCard ?? 0)
   return { in: m.income.total, send, out, rest, left: rest + out, subsSpend: m.spend.subs, short: rest < 0 }
+}
+
+/**
+ * The month's spendings `out` (빠짐) is made of (rc2-11 item 1): the rounds off the left over (`from: 'remainder'`) but
+ * the card rounds and refills a 나가는 만큼 target sends — those of a card whose bill this month has a carrier of a sending
+ * label (`outgoPlan(...).cards`, the same rule as its `card` part and `distributionAt`'s `alongCard`). Their sum is `out`;
+ * the KPI's count and the box's list read them, so the count, the list and the amount are the same spendings.
+ */
+export function outItems<T extends Pick<Outgo, 'from' | 'accountId'> & { spending: Pick<Spending, 'cardId'> }>(
+  items: readonly T[],
+  bills: readonly Pick<CardBill, 'cardId' | 'accountId' | 'carrier'>[],
+  targets: readonly Pick<AllocationTarget, 'id' | 'kind'>[],
+): T[] {
+  const sends = (id: string | undefined) => !!id && targets.some((t) => t.id === id && sendKind(t))
+  const carried = bills.filter((b) => sends(b.carrier))
+  return items.filter((o) => o.from === 'remainder' && !carried.some((b) => o.spending.cardId === b.cardId && o.accountId === b.accountId))
 }
 
 /** The meaning colour of each label (`targetTone` = calc `LABEL_TONE`), the one function 돈의 흐름 uses too. */

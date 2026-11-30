@@ -3,7 +3,7 @@
 import { computed, type Ref } from 'vue'
 import { store } from '../../lib/store'
 import { ctxOf, modeOf, monthMoney, outgoPlan, parseDate, sendKind, splitRemainder, unallocated, type TargetOutgo } from '../../lib/calc'
-import { homeFigures, KIND_ICON, rowTone } from '../../lib/home'
+import { homeFigures, KIND_ICON, outItems, rowTone } from '../../lib/home'
 import { targetIconOf } from '../../lib/icon-pick'
 import { monthDatesOf } from '../../lib/month'
 import { kindDetail } from '../../lib/labels'
@@ -42,6 +42,8 @@ export function useHome(ym: Ref<string>) {
 
   /** What each 나가는 만큼 target pays for this month (spec 019 S-26), for its line. */
   const plan = computed(() => outgoPlan(store, ym.value, ctxOf(store), spend.value))
+  /** The spendings 빠짐 counts (rc2-11 item 1): off the left over, but the card money a target sends — their sum is `fig.out`. */
+  const outs = computed(() => outItems(spend.value.items, plan.value.cards, store.targets))
   /** A 나가는 만큼 line in short (S-26): its subscriptions, cards, transfers and living items, each sum not 0. */
   const outgoLine = (o: TargetOutgo | undefined) => {
     const sum = (kinds: string[]) => (o?.items ?? []).filter((i) => kinds.includes(i.kind)).reduce((a, i) => a + i.amount, 0)
@@ -100,5 +102,5 @@ export function useHome(ym: Ref<string>) {
     return x ? t('dashboard.home.laterNote', { month: monthShort(Number(x.ym.slice(5))), name: x.name, amount: fmtMoney(x.amount) }) : ''
   })
 
-  return { money, dist, income, spend, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn }
+  return { money, dist, income, spend, outs, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn }
 }

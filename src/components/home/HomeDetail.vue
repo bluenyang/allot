@@ -43,8 +43,8 @@ const inRows = computed(() => h.income.value.rows.map((r) => {
     state: r.received === null ? t('dashboard.home.waiting') : dated ? t('dashboard.home.gotOn', { date: mdShort(dated) }) : t('dashboard.home.got'),
   }
 }))
-/** The month's spendings taken off 여유 (salary account and cards), each round once. */
-const outRows = computed(() => h.spend.value.items.filter((o) => o.from === 'remainder').map((o) => ({
+/** The month's spendings taken off 여유 (salary account and cards) that no target sends (rc2-11 item 1), each round once. */
+const outRows = computed(() => h.outs.value.map((o) => ({
   key: `${o.spending.id}-${o.round.no}-${o.kind}`, name: o.spending.name, amount: o.amount,
   sub: [roundSuffix(o.spending, o.round) || t('dashboard.spendOne'), mdShort(o.round.date)].join(' · '),
 })))
