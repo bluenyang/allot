@@ -723,13 +723,16 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     for (const r of rows ?? []) if (r.amount) o.items.push({ kind: 'living', id: r.item.id, name: r.item.name, amount: r.amount })
   }
 
-  // the regular transfers out of a carried account — not one back to the account the salary comes into (review rc2-r5,
-  // rc2-10 item 12: the pay account would fund its own returning money and the left over would go down by it; that
-  // money leaves the carried account's own balance)
+  // the regular transfers out of a carried account — not one back to the account the salary comes into while no 나가는
+  // 만큼 target carries that account (review rc2-r5, rc2-10 item 12: the pay account would fund its own returning money
+  // and the left over would go down by it; that money leaves the carried account's own balance). When a target carries
+  // the pay account, the money coming back pays that much of what leaves it (below), so the sender sends it as any
+  // other transfer (review rc2-r6f F-2: it was left out on both sides — the left over grew by it)
   const payAcc = has(state.settings.payAccountId) ? state.settings.payAccountId : null
+  const backOut = (to: string) => to === payAcc && !carriers.has(payAcc)
   for (const { transfer: x, at } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) {
     const by = carriers.get(x.fromAccountId)
-    if (!by || x.toAccountId === payAcc) continue
+    if (!by || backOut(x.toAccountId)) continue
     const o = of(by)
     o.own += x.amount
     o.items.push({ kind: 'transfer', id: x.id, name: x.name, amount: x.amount, date: at.date })
@@ -2220,7 +2223,7 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     next.push({ from: by?.id ?? 'pay', node: { id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount: x.amount, tone: 'spend', accountId: x.accountId, date: x.date, dates, carrier: x.carrier } })
   }
   for (const { transfer: x, at } of transfers) {
-    const from = sourceOf(x.fromAccountId, !!payAccountId && x.toAccountId === payAccountId)
+    const from = sourceOf(x.fromAccountId, !!payAccountId && x.toAccountId === payAccountId && !plan.carriers.has(payAccountId))
     if (!from) continue
     const to = accounts.find((a) => a.id === x.toAccountId)
     const tone: FlowTone = to?.group === 'invest' ? 'invest' : to?.group === 'saving' ? 'saving' : 'out'

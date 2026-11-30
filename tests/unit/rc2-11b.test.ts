@@ -174,3 +174,34 @@ test('rc2-11c F-1: a transfer that pays all of what leaves an account (its row 0
     assert.equal(accountMonthIn(ACCS2.find((a) => a.id === 'subs')!, x, '2026-11'), 120_000)
   }
 })
+
+test('rc2-11c F-2: with a 나가는 만큼 target on the pay account, money back to it is sent once — the item-12 rule only when none carries it', () => {
+  const onPay = TG.map((t) => (t.id === 't-liv' ? { ...t, accountId: 'salary' } : t))
+  const base = st({ accounts: ACCS2, targets: onPay })
+  assert.equal(rest(base), 2_480_000)
+  // the reviewer's P9: subs → salary 50,000. The subscriptions target sends it (70,000), the living target on the pay
+  // account gets 50,000 less (450,000); the left over stays 2,480,000 (was 2,530,000: left out on both sides) and the
+  // subscriptions account does not drift (was −50,000 a month)
+  const back = st({ accounts: ACCS2, targets: onPay, transfers: [xf('x-back', 'subs', 'salary', 50_000)] })
+  assert.equal(row(back, 't-subs'), 70_000)
+  assert.equal(row(back, 't-liv'), 450_000)
+  assert.equal(rest(back), 2_480_000)
+  assert.deepEqual(end2('subs', back), end2('subs', base))
+  // P9b: salary ↔ subs 50,000 both ways — nothing moves in net, so nothing changes (was 2,500,000, the subscriptions
+  // row gone and the account −20,000 a month)
+  const both = st({ accounts: ACCS2, targets: onPay, transfers: [xf('x-out', 'salary', 'subs', 50_000), xf('x-back', 'subs', 'salary', 50_000)] })
+  assert.equal(rest(both), 2_480_000)
+  assert.equal(row(both, 't-subs'), 20_000)
+  assert.equal(row(both, 't-liv'), 500_000)
+  for (const id of ['salary', 'subs']) assert.deepEqual(end2(id, both), end2(id, base), id)
+  // the map: the transfer back comes with the subscriptions target now, and no ribbon carries more than its target
+  const f = flowAt(back, '2026-11')
+  assert.deepEqual(f.links.filter((l) => l.to === 'tr:x-back').map((l) => [l.from, l.amount]), [['t:t-subs', 50_000]])
+  // with no target on the pay account the item-12 rule stays: left out of the sender, from the account itself on the map
+  const plain = st({ accounts: ACCS2, transfers: [xf('x-back', 'subs', 'salary', 50_000)] })
+  assert.equal(row(plain, 't-subs'), 20_000)
+  assert.equal(rest(plain), 2_480_000)
+  assert.deepEqual(flowAt(plain, '2026-11').links.filter((l) => l.to === 'tr:x-back').map((l) => l.from), ['ac:subs'])
+  // and a transfer out of a pay account no target carries stays out of the receiver's amount (rc2-11b, kept)
+  assert.equal(row(st({ accounts: ACCS2, transfers: [xf('x-ps', 'salary', 'subs', 40_000)] }), 't-subs'), 20_000)
+})
