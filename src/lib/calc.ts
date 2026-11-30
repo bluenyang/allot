@@ -615,13 +615,26 @@ const CARD_BILL = { how: 'lump', payBy: 'card' } as const
  * month's money pays may fall in the next month. Only the data decides it.
  */
 export function cardBillIn(card: BillCard, ym: string, s: Pick<Settings, 'billingDay'> & Partial<Shifts>, ctx: MonthCtx): string {
+  return cardBillDayIn(card, ym, s, ctx).date
+}
+/** `cardBillIn` with what the billing rule did (`MonthDate`: the set day, the moved one, which way). */
+export function cardBillDayIn(card: BillCard, ym: string, s: Pick<Settings, 'billingDay'> & Partial<Shifts>, ctx: MonthCtx): MonthDate {
   const day = billingDayOf(card, s)
   const shift = shiftOf(s, 'billing')
   for (const k of [-1, 0, 1, 2]) {
-    const date = monthDay(addYm(ym, k), day, shift, ctx.off).date
-    if (roundYm(CARD_BILL, { date }, ctx) === ym) return date
+    const at = monthDay(addYm(ym, k), day, shift, ctx.off)
+    if (roundYm(CARD_BILL, { date: at.date }, ctx) === ym) return at
   }
-  return monthDay(ym, day, shift, ctx.off).date
+  return monthDay(ym, day, shift, ctx.off)
+}
+/**
+ * The bills of the user's cards that month `ym`'s money pays (rc2-10 A, the head of 현황): each card's own `cardBillDayIn`,
+ * nearest first (then by the card list's order). Empty without a card — the settings' billing day alone is no card's bill.
+ */
+export function cardBillsIn<C extends BillCard>(cards: readonly C[], ym: string, s: Pick<Settings, 'billingDay'> & Partial<Shifts>, ctx: MonthCtx): { card: C; at: MonthDate }[] {
+  return cards.map((card, i) => ({ card, at: cardBillDayIn(card, ym, s, ctx), i }))
+    .sort((a, b) => (a.at.date < b.at.date ? -1 : a.at.date > b.at.date ? 1 : a.i - b.i))
+    .map(({ card, at }) => ({ card, at }))
 }
 
 /**

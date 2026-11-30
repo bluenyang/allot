@@ -19,7 +19,7 @@ import { flowTo, mdShort, signed, useHome } from '../components/home/useHome'
 import { pricedSettings, saveItem, store, subName } from '../lib/store'
 import { useEditor } from '../lib/useEditor'
 import { notReady, view } from '../lib/view'
-import { periodLabel, periodOfYm, ymOfDay } from '../lib/month'
+import { monthBasis, periodLabel, periodOfYm, ymOfDay } from '../lib/month'
 import { homeBar } from '../lib/home'
 import { kindDetail, roundSuffix } from '../lib/labels'
 import { fmtDate, fmtMoney } from '../lib/display'
@@ -30,7 +30,7 @@ import { whenShort } from '../lib/event-when'
 import { vTip } from '../lib/tooltip'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import {
-  addYm, leftoverAfterTransfer, monthMoney, needsHolidays, parseDate, paysAfter31, phaseNumbers, upcomingPayments, upcomingSpendRounds, ymd, ymRange,
+  addYm, cardBillsIn, leftoverAfterTransfer, monthMoney, needsHolidays, parseDate, paysAfter31, phaseNumbers, upcomingPayments, upcomingSpendRounds, ymd, ymRange,
 } from '../lib/calc'
 import {
   canUndo, changed, decide, fieldName, listFor, loadProposals, money, proposals, proposalTitle, rowFields, rowLabel, rowTitle, shown, summary, tableName, undo, when, worded,
@@ -130,6 +130,12 @@ const moved = (s: 'before' | 'after' | null) => (s === 'before' ? t('dashboard.m
 const note = (x: { shifted: 'before' | 'after' | null; unresolved?: true }) =>
   x.unresolved ? ` (${t('calendar.noBizDay')})` : x.shifted === 'before' ? ` (${t('calendar.before')})` : x.shifted === 'after' ? ` (${t('calendar.after')})` : ''
 const md = (s: string) => { const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}(${weekdayShort(d)})` }
+/**
+ * The cards' own bills this month's money pays (rc2-10 item 1, S-28: the data's dates, never the settings' day alone): the
+ * nearest in the head, every card with its date in the tooltip. No card, no item.
+ */
+const cardBills = computed(() => cardBillsIn(store.cards, ym.value, store.settings, monthBasis.value))
+const cardBillsTip = computed(() => [t('dashboard.cardBillsTip'), ...cardBills.value.map(({ card, at }) => t('dashboard.cardBillLine', { name: card.name, date: md(at.date) }) + note(at))].join('\n'))
 // "이체 후 남는 금액" (D-9): this transfer minus the payments until the next transfer.
 const left = computed(() => leftoverAfterTransfer(store, ym.value, off.value, store.spendings))
 
@@ -287,7 +293,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
             <span v-if="period" data-testid="home-period">{{ period }} · </span>
             {{ t('calendar.kind.pay') }} <span v-tip="moved(dates.pay.shifted) || undefined">{{ md(dates.pay.date) }}<small v-if="note(dates.pay)">{{ note(dates.pay) }}</small></span>
             · {{ t('calendar.kind.transfer') }} <span v-tip="moved(dates.transfer.shifted) || undefined">{{ md(dates.transfer.date) }}<small v-if="note(dates.transfer)">{{ note(dates.transfer) }}</small></span>
-            · {{ t('calendar.kind.billing') }} <span v-tip="moved(dates.billing.shifted) || undefined">{{ md(dates.billing.date) }}<small v-if="note(dates.billing)">{{ note(dates.billing) }}</small></span>
+            <template v-if="cardBills.length">· {{ t('calendar.kind.billing') }} <span v-tip="cardBillsTip" tabindex="0" data-testid="home-card-bill" :data-date="cardBills[0]!.at.date">{{ md(cardBills[0]!.at.date) }}<small v-if="note(cardBills[0]!.at)">{{ note(cardBills[0]!.at) }}</small></span></template>
             · <button class="linkish" type="button" @click="notReady('shell.lastSync')">{{ t('shell.lastSync') }} —</button>
           </span>
         </p>

@@ -438,6 +438,7 @@ export const en = {
     before: 'moved earlier',
     after: 'moved later',
     changeOf: '{name} plan change',
+    billingOf: 'Card billing {name}',
     region: 'Calendar',
   },
   transferChart: {
@@ -448,6 +449,8 @@ export const en = {
     monthNav: 'Overview month',
     movedBefore: 'Moved earlier: weekend or holiday',
     movedAfter: 'Moved later: weekend or holiday',
+    cardBillLine: '{name} {date}',
+    cardBillsTip: 'Each card\'s billing date',
     spendOne: 'One-off spending',
     autoSplit: 'Auto-transfer on {date}',
     takeHome: 'on take-home pay {pay}',

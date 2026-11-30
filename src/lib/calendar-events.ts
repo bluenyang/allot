@@ -3,7 +3,7 @@
 // the holidays of the sets that are on. Month-only events (PlanEvent.when = YYYY-MM, a range) are not
 // put on the grid: putting them on the 1st would claim a date they do not have. The agenda lists them
 // apart, for every month of their range (`inMonth` in event-when.ts; spec 013 S-18).
-import { addYm, monthCtx, monthDates, parseDate, transfersIn, upcomingPayments, upcomingSpendRounds, ymd, ymOf, ymOfDate, DAY } from './calc'
+import { addYm, billingDayOf, monthCtx, monthDates, monthDay, parseDate, shiftOf, transfersIn, upcomingPayments, upcomingSpendRounds, ymd, ymOf, ymOfDate, DAY } from './calc'
 import { enabledSets, holidaysIn } from './holidays'
 import { fmtMoney } from './display'
 import { pricedSettings, store, subName } from './store'
@@ -50,8 +50,14 @@ export function calendarEvents(from: string, to: string): CalEvent[] {
     x.unresolved ? ` (${t('calendar.noBizDay')})` : x.shifted === 'before' ? ` (${t('calendar.before')})` : x.shifted === 'after' ? ` (${t('calendar.after')})` : ''
   for (let ym = firstYm; ym <= lastYm; ym = addYm(ym, 1)) {
     const d = monthDates(ym, store.settings, off)
-    for (const [kind, x] of [['pay', d.pay], ['transfer', d.transfer], ['billing', d.billing]] as const) {
+    for (const [kind, x] of [['pay', d.pay], ['transfer', d.transfer]] as const) {
       if (x.date >= from && x.date <= last) out.push({ date: x.date, title: kindLabel(kind) + moved(x), kind })
+    }
+    // a card bill is each card's own (rc2-10 item 1, spec 019 S-28): its billing day (its own, else the settings'), moved by
+    // the billing rule, named by the card; no card, no card bill on the calendar
+    for (const card of store.cards) {
+      const x = monthDay(ym, billingDayOf(card, store.settings), shiftOf(store.settings, 'billing'), off)
+      if (x.date >= from && x.date <= last) out.push({ date: x.date, title: t('calendar.billingOf', { name: card.name }) + moved(x), kind: 'billing', name: card.name })
     }
     // The user's own dates, each moved by its own rule (spec 013 S-22, spec 018 S-1): the title is the name, the kind says in or out.
     for (const { item, at } of scheduleItemsIn(store.schedules, ym, off)) {

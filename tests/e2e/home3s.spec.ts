@@ -67,13 +67,16 @@ test('(S-13) the income lines, the transfer lines and where 여유 goes are in t
 })
 
 // was: '(S-11) the four old tabs are under 자세히; the card-billing date and the last sync are in the 이번 달 tab'
-test('(S-13) the four tabs follow the card; the card-billing date and the last sync are in the line under the head', async ({ page }) => {
+test('(S-13) the four tabs follow the card; the card-billing date and the last sync are in the line under the head', async ({ page, request }) => {
+  const cards = ((await (await request.fetch('/api/state', { headers: { origin: test.info().project.use.baseURL! } })).json()) as { cards: unknown[] }).cards
   await page.goto('/')
   const tabs = page.getByRole('tablist').first()
   await expect(tabs.getByRole('tab')).toHaveText([/이번 달/, /AI 제안/, /예정/, /확인할 것/])
   const [cy, ty] = [(await hero(page).boundingBox())!.y, (await tabs.boundingBox())!.y]
   expect(ty, 'the tabs come after the card').toBeGreaterThan(cy)
-  await expect(hero(page).locator('.hsub')).toContainText('카드 결제')
+  // rc2-10 item 1: the card bill is the cards' own date — there only when the account has a card
+  if (cards.length) await expect(hero(page).locator('.hsub')).toContainText('카드 결제')
+  else await expect(hero(page).locator('.hsub')).not.toContainText('카드 결제')
   await expect(hero(page).locator('.hsub')).toContainText('마지막 동기화')
   await expect(page.getByRole('heading', { level: 2, name: /자동이체$/ })).toBeVisible()
   await tabs.getByRole('tab', { name: /예정/ }).click()

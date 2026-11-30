@@ -438,6 +438,7 @@ export const ko = {
     before: '앞당김',
     after: '미룸',
     changeOf: '{name} 전환',
+    billingOf: '카드 결제 {name}',
     region: '달력',
   },
   transferChart: {
@@ -448,6 +449,8 @@ export const ko = {
     monthNav: '현황 달',
     movedBefore: '주말·공휴일이라 앞당김',
     movedAfter: '주말·공휴일이라 미룸',
+    cardBillLine: '{name} {date}',
+    cardBillsTip: '카드마다 결제일',
     spendOne: '일회성 지출',
     autoSplit: '{date}일 자동이체',
     takeHome: '실수령 {pay} 기준',

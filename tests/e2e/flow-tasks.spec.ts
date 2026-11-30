@@ -590,3 +590,34 @@ for (const day of [7, 25]) {
     })
   })
 }
+
+// rc2-10 (after W-18; the PM's look at W-18's screens and the leftover list): the same made-up data as W-18
+// (`makeW18Data`), once per billing day of the card (7 and 25), so a date the screen shows can only be the data's.
+for (const day of [7, 25]) {
+  test.describe.serial(`rc2-10 after W-18 — card billing day ${day}`, () => {
+    let e: W18Data
+    const base = () => test.info().project.use.baseURL!
+    const wd = (date: string) => new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))).toLocaleString('ko-KR', { weekday: 'short' })
+    const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}(${wd(date)})`
+    test.beforeAll(async ({ request }) => { e = await makeW18Data(request, base(), `${MARK}-r10d${day}`, day) })
+    test.afterAll(async ({ request }) => { await e?.drop(request) })
+    test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1519, height: 798 }) })
+
+    test(`(1) 현황's head names the card's own bill date (day ${day}), not the settings' billing day`, async ({ page, request }) => {
+      const cards = ((await (await request.fetch('/api/state', { headers: { origin: base() } })).json()) as { cards: { id: string }[] }).cards
+      // the bill this month's money pays: the card's day of the next month (the map's '다음 달 n일', W-18 (d))
+      const last = new Date(Number(e.nextYm.slice(0, 4)), Number(e.nextYm.slice(5, 7)), 0).getDate()
+      const date = `${e.nextYm}-${String(Math.min(day, last)).padStart(2, '0')}`
+      await page.goto('/')
+      const bill = page.getByTestId('home-card-bill')
+      await expect(bill).toBeVisible()
+      // every card with its own date in the tooltip; the nearest in the head
+      await bill.focus()
+      await expect(page.getByRole('tooltip')).toContainText(`${e.names.card} ${md(date)}`)
+      if (cards.length === 1) {
+        await expect(bill).toHaveAttribute('data-date', date)
+        await expect(bill).toHaveText(md(date))
+      }
+    })
+  })
+}
