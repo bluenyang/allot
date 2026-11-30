@@ -21,6 +21,7 @@ import { useEditor } from '../lib/useEditor'
 import { notReady, view } from '../lib/view'
 import { monthBasis, periodLabel, periodOfYm, ymOfDay } from '../lib/month'
 import { homeBar } from '../lib/home'
+import { barColor, barName, BAR_TONE } from '../lib/flow-look'
 import { kindDetail, roundSuffix } from '../lib/labels'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { monthLong, monthShort, shareText, weekdayShort } from '../lib/format'
@@ -30,7 +31,7 @@ import { whenShort } from '../lib/event-when'
 import { vTip } from '../lib/tooltip'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import {
-  addYm, cardBillsIn, leftoverAfterTransfer, monthMoney, needsHolidays, parseDate, paysAfter31, phaseNumbers, upcomingPayments, upcomingSpendRounds, ymd, ymRange,
+  addYm, barKeyOf, cardBillsIn, leftoverAfterTransfer, monthMoney, needsHolidays, parseDate, paysAfter31, phaseNumbers, upcomingPayments, upcomingSpendRounds, ymd, ymRange,
 } from '../lib/calc'
 import {
   canUndo, changed, decide, fieldName, listFor, loadProposals, money, proposals, proposalTitle, rowFields, rowLabel, rowTitle, shown, summary, tableName, undo, when, worded,
@@ -83,18 +84,13 @@ const kpis = computed<Kpi[]>(() => {
   ]
 })
 const kpiAria = (k: Kpi) => t('dashboard.home.kpi.aria', { label: k.label, amount: k.amount, sub: (k.parts ?? [k.sub ?? '']).join(', ') })
-const TONE_NAME: Partial<Record<Tone, MessageKey>> = {
-  living: 'dashboard.home.tone.living', spend: 'dashboard.home.tone.spend', saving: 'dashboard.home.tone.saving', invest: 'dashboard.home.tone.invest', rest: 'dashboard.home.tone.rest',
-}
-const barParts = computed<RatioPart[]>(() => {
-  const parts = homeBar(h.money.value, store.targets, store.accounts)
-  return parts.map((p) => {
-    const name = t(TONE_NAME[p.tone]!)
-    const more = p.tone === 'spend' && fig.value.out > 0 ? t('dashboard.home.barSpendTip', { amount: fmtMoney(fig.value.out) }) : undefined
-    // RatioBar adds the share (shareText) after the tip: '생활 ₩560,000 · 19%'
-    return { label: name, amount: fmtMoney(p.value), value: p.value, tone: p.tone, tip: `${name} ${fmtMoney(p.value)}`, more }
-  })
-})
+// the bar by label (rc2-10 item 3, spec 019 S-25): the same parts, names and colours as 돈의 흐름's
+const barParts = computed<RatioPart[]>(() => homeBar(h.money.value).map((p) => {
+  const name = barName(p.key)
+  const more = p.key === 'spend' && fig.value.out > 0 ? t('dashboard.home.barSpendTip', { amount: fmtMoney(fig.value.out) }) : undefined
+  // RatioBar adds the share (shareText) after the tip: '생활 ₩560,000 · 19%'
+  return { label: name, amount: fmtMoney(p.value), value: p.value, tone: BAR_TONE[p.key], color: barColor(p.key), tip: `${name} ${fmtMoney(p.value)}`, more }
+}))
 const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: barParts.value.map((p) => `${p.label} ${p.amount}`).join(', ') || '—' }))
 
 // ---------- phone: the chosen number opens in a bottom sheet ----------
@@ -320,7 +316,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
         <RouterLink v-for="o in h.sends.value" :key="o.key" class="srow" :to="o.to" :data-kind="o.kind">
           <span class="tile" :data-icon="o.icon" :style="{ background: soft(o.tone), color: ink(o.tone) }" aria-hidden="true"><Icon :name="o.icon" :size="20" /></span>
           <span class="sn"><b class="nn">{{ o.name }}</b><small>{{ o.sub }}</small></span>
-          <span class="sbar" aria-hidden="true"><i><b :style="{ width: share(o.amount), background: mark(o.tone) }"></b></i><small class="num">{{ pct(o.amount) }} · {{ t(TONE_NAME[o.tone] ?? 'dashboard.home.tone.saving') }}</small></span>
+          <span class="sbar" aria-hidden="true"><i><b :style="{ width: share(o.amount), background: mark(o.tone) }"></b></i><small class="num">{{ pct(o.amount) }} · {{ barName(barKeyOf(o.kind)) }}</small></span>
           <span class="sa"><b class="num">{{ fmtMoney(o.amount) }}</b><small>{{ t('dashboard.home.monthly') }}</small></span>
         </RouterLink>
         <EmptyState v-if="!h.sends.value.length" icon="out" :text="t('dashboard.home.noOut')" />

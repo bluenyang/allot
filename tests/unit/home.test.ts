@@ -57,14 +57,16 @@ test('a spending paid from the subscription account is in the subscription trans
   assert.equal(b.rest, a.rest - 40_000)
 })
 
-test('the bar: one part per meaning in the kit order, 여유 only above zero; parts add up to what goes out plus 여유', () => {
+test('the bar: one part per label in order, then 지출 and 여유 (only above zero); parts add up to what goes out plus 여유', () => {
   const m = monthMoney(state({ spendings: [lump('salary', 'salary', '2026-11-10', 300_000)] }), '2026-11')
   const parts = homeBar(m)
-  assert.deepEqual(parts.map((p) => p.tone), ['living', 'spend', 'saving', 'rest'])
+  // rc2-10 item 3: by label — was ['living', 'spend', 'saving', 'rest'] by meaning (구독 and the month's spendings both 지출, 기타 저축)
+  assert.deepEqual(parts.map((p) => p.key), ['living', 'subscriptions', 'other', 'spend', 'rest'])
+  assert.deepEqual(parts.map((p) => p.value).slice(0, 4), [600_000, 30_000, 1_000_000, 300_000])
   const f = homeFigures(m)
   assert.equal(parts.reduce((a, p) => a + p.value, 0), f.send + f.out + f.rest)
   const short = homeBar(monthMoney(state({ spendings: [lump('big', 'salary', '2026-11-10', 2_000_000)] }), '2026-11'))
-  assert.equal(short.some((p) => p.tone === 'rest'), false)
+  assert.equal(short.some((p) => p.key === 'rest'), false)
 })
 
 test('every allocation kind has a meaning colour and a kit icon', () => {
@@ -74,7 +76,7 @@ test('every allocation kind has a meaning colour and a kit icon', () => {
   }
 })
 
-test('a fixed target linked to an investment account is 투자 on 현황 as on 돈의 흐름: one function decides (review rc2-r1 F-1)', async () => {
+test('현황 and 돈의 흐름 group the bar and colour a row by one function: the label (rc2-10 item 3; was review rc2-r1 F-1 — a fixed target to an investment account was 투자)', async () => {
   const { flowAt, targetTone } = await import('../../src/lib/calc')
   const { rowTone } = await import('../../src/lib/home')
   // the reviewer's probe: living 500,000, a fixed 1,000,000 to an account in the invest group, net pay 3,000,000
@@ -86,26 +88,14 @@ test('a fixed target linked to an investment account is 투자 on 현황 as on �
   ]
   const s = state({ targets, accounts, subscriptions: [], living: { food: 500_000, transit: 0, allowance: 0 } })
   const m = monthMoney(s, '2026-11')
-  const bar: Record<string, number> = Object.fromEntries(homeBar(m, targets, accounts).map((p) => [p.tone, p.value]))
+  const bar: Record<string, number> = Object.fromEntries(homeBar(m).map((p) => [p.key, p.value]))
   const parts = flowAt(s, '2026-11').parts
-  assert.deepEqual(bar, { living: 500_000, invest: 1_000_000, rest: 1_500_000 })
-  for (const k of ['living', 'saving', 'invest', 'rest'] as const) assert.equal((bar as Record<string, number>)[k] ?? 0, parts[k], k)
-  // the rows of 이번 달 take the same tone as the map's cards
+  for (const k of Object.keys(parts) as (keyof typeof parts)[]) assert.equal(bar[k] ?? 0, parts[k], k)
+  // was { living: 500,000, invest: 1,000,000, rest: 1,500,000 }
+  assert.deepEqual(bar, { living: 500_000, other: 1_000_000, rest: 1_500_000 })
+  // the rows of 이번 달 take the same tone as the map's cards: the label's
   const row = m.dist.rows.find((r) => r.key === 't-f')!
-  assert.equal(rowTone(row, targets, accounts), 'invest')
+  assert.equal(rowTone(row, targets, accounts), 'out') // was 'invest'
   assert.equal(rowTone(row, targets, accounts), targetTone(targets[1]!, accounts))
-  // with no account (or a saving one) a fixed target stays 저축
-  assert.equal(rowTone(row, [{ id: 't-f', accountId: null }], accounts), 'saving')
-})
-
-test('the places 여유 is split into are shades of 여유, never another meaning (review rc2-r1 F-5)', async () => {
-  const { markStep, mark } = await import('../../src/components/ui/tone')
-  assert.equal(markStep('rest', 0), mark('rest'))
-  const steps = [0, 1, 2, 3, 4, 5, 6].map((i) => markStep('rest', i))
-  for (const s of steps) {
-    assert.match(s, /var\(--rest\)/)
-    assert.doesNotMatch(s, /--(saving|invest|living|bal|in|out|spend)\b/)
-  }
-  assert.equal(new Set(steps.slice(0, 5)).size, 5, 'five different steps')
-  assert.equal(steps[5], steps[0], 'then it starts again')
+  assert.equal(rowTone(row, [{ id: 't-f', accountId: null }], accounts), 'out') // was 'saving'
 })

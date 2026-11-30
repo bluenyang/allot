@@ -43,8 +43,10 @@ test('V-3: in = sent + spend + rest, and rest is the distribution\'s remainder',
   assert.equal(out, f.totals.sent + f.totals.rest)
   // the ratio bar's parts are the same money
   const p = f.parts
-  assert.equal(p.living + p.spend + p.saving + p.invest + p.rest, f.totals.in)
-  assert.deepEqual(p, { living: 500_000, spend: 0, saving: 1_300_000, invest: 0, rest: 1_200_000 })
+  assert.equal(Object.values(p).reduce((a, x) => a + x, 0), f.totals.in)
+  // rc2-10 item 3 (by label): was { living: 500,000, spend: 0, saving: 1,300,000, invest: 0, rest: 1,200,000 } — the two
+  // fixed targets (800,000 + 200,000) are 기타 now, the saving total alone 저축
+  assert.deepEqual(p, { living: 500_000, subscriptions: 0, saving: 300_000, invest: 0, other: 1_000_000, spend: 0, rest: 1_200_000 })
 })
 
 test('every target is a node of column 1, in the user\'s order with the remainder last; an unlinked one is marked', () => {
@@ -107,11 +109,14 @@ test('the month\'s spendings paid from the subscription account are added on the
   assert.equal(f.totals.spend, 0) // not off the left over: it is in the subscription transfer
 })
 
-test('a pay account that is gone names none; the tones follow the kinds and a fixed target\'s account', () => {
+test('a pay account that is gone names none; the tones follow the labels (rc2-10 item 3: a fixed target is 기타, whatever its account)', () => {
   assert.equal(flowAt(st({ settings: { ...S, payAccountId: 'gone' } }), '2026-12').payAccountId, null)
   assert.equal(targetTone({ kind: 'living' }, ACCS), 'living')
   assert.equal(targetTone({ kind: 'subscriptions' }, ACCS), 'spend')
-  assert.equal(targetTone({ kind: 'fixed', accountId: 'stock' }, ACCS), 'invest')
-  assert.equal(targetTone({ kind: 'fixed', accountId: 'rent' }, ACCS), 'saving')
+  // was 'invest' (an investment account) and 'saving'
+  assert.equal(targetTone({ kind: 'fixed', accountId: 'stock' }, ACCS), 'out')
+  assert.equal(targetTone({ kind: 'fixed', accountId: 'rent' }, ACCS), 'out')
+  assert.equal(targetTone({ kind: 'saving' }, ACCS), 'saving')
+  assert.equal(targetTone({ kind: 'invest' }, ACCS), 'invest')
   assert.equal(targetTone({ kind: 'remainder' }, ACCS), 'rest')
 })

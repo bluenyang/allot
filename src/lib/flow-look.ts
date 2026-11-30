@@ -2,7 +2,7 @@
 // info box read the same, so a card is named alike everywhere.
 import { t } from '../i18n'
 import { store } from './store'
-import type { Flow, FlowNode } from './calc'
+import type { BarKey, Flow, FlowNode } from './calc'
 import type { Tone } from '../components/ui/tone'
 import { drawName, knownIcon, ownIcon, targetIcon, transferIcon } from './icon-pick'
 
@@ -53,3 +53,12 @@ export function datesLabel(dates: readonly string[] | undefined, period: { start
   const text = inside ? t('flow.day', { n: shown.map(dayOf).join('·') }) : shown.map((d) => dateLabel(d, period)).join(' · ')
   return all.length > 3 ? t('flow.daysMore', { days: text, n: all.length - 2 }) : text
 }
+
+/**
+ * A part of the month's ratio bar (rc2-10 item 3, spec 019 S-25): named by its label, in the label's colour (S-1) — 생활
+ * living, 구독 spend, 저축 saving, 투자 invest, 기타 out, 여유 rest; 지출 (the month's spendings no target sends) the pale
+ * spend colour, so it is not mistaken for 구독. 돈의 흐름 and 현황 use the same.
+ */
+export const BAR_TONE: Record<BarKey, Tone> = { living: 'living', subscriptions: 'spend', saving: 'saving', invest: 'invest', other: 'out', spend: 'spend', rest: 'rest' }
+export const barColor = (k: BarKey): string | undefined => (k === 'spend' ? 'var(--spend-mute)' : undefined)
+export const barName = (k: BarKey) => t(`flow.cat.${k}`)

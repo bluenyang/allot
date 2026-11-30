@@ -2038,8 +2038,11 @@ export interface Flow {
    * `rest` = left − spend = the distribution's remainder (여유).
    */
   totals: { in: number; sent: number; left: number; spend: number; rest: number }
-  /** the ratio bar's parts (S-11): living, spending (the spend-toned targets and the month's spendings), saving, investment, left over (≥ 0) */
-  parts: { living: number; spend: number; saving: number; invest: number; rest: number }
+  /**
+   * the ratio bar's parts (S-11; rc2-10 item 3 — by label, S-25): what the targets of each label get (생활, 구독, 저축,
+   * 투자, 기타), the month's spendings no target sends (지출 = `totals.spend`) and the left over (≥ 0)
+   */
+  parts: BarParts
   /** the month's regular transfers by date (`transfersIn`) */
   transfers: TransferOnDate[]
   /** what leaves each account and who sends it (S-26, `outgoPlan`): the cards' bills, the subscriptions paid from an account */
@@ -2055,14 +2058,23 @@ export interface Flow {
   spend: SpendingMonth
 }
 
-/** The tone of a target (S-1 "one colour per meaning"): its kind; a fixed target the group of its account, else saving. */
-export function targetTone(t: Pick<AllocationTarget, 'kind' | 'accountId'>, accounts: readonly Pick<Account, 'id' | 'group'>[]): FlowTone {
-  if (t.kind === 'living') return 'living'
-  if (t.kind === 'subscriptions') return 'spend'
-  if (t.kind === 'saving' || t.kind === 'invest') return t.kind
-  if (t.kind === 'remainder') return 'rest'
-  const g = t.accountId ? accounts.find((a) => a.id === t.accountId)?.group : null
-  return g === 'invest' ? 'invest' : 'saving'
+/**
+ * The parts of the month's ratio bar (rc2-10 item 3): one per label (spec 019 S-25 — the kind is the label, and the label
+ * names the colour and the group), then the month's spendings no target sends, then the left over. In this order.
+ */
+export const BAR_KEYS = ['living', 'subscriptions', 'saving', 'invest', 'other', 'spend', 'rest'] as const
+export type BarKey = (typeof BAR_KEYS)[number]
+export type BarParts = Record<BarKey, number>
+/** The bar part of a label: 기타 is a fixed target (the remainder target is the left over's part). */
+export const barKeyOf = (kind: AllocationKind): BarKey => (kind === 'fixed' ? 'other' : kind === 'remainder' ? 'rest' : kind)
+/**
+ * The colour of each label (spec 019 S-1, S-25; rc2-10 item 3): 생활 living, 구독 spend, 저축 saving, 투자 invest, 기타 out
+ * (보냄), 여유 rest. The label alone decides it (up to rc2-10 a fixed target took the group of its account).
+ */
+export const LABEL_TONE: Record<AllocationKind, FlowTone> = { living: 'living', subscriptions: 'spend', saving: 'saving', invest: 'invest', fixed: 'out', remainder: 'rest' }
+/** The tone of a target (S-1 "one colour per meaning"): its label's (`LABEL_TONE`), on the map, 현황 and the bar alike. */
+export function targetTone(t: Pick<AllocationTarget, 'kind'> & { accountId?: string | null }, _accounts?: readonly Pick<Account, 'id' | 'group'>[]): FlowTone {
+  return LABEL_TONE[t.kind]
 }
 
 /**
@@ -2150,11 +2162,12 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   }
   for (const n of nodes) if (n.kind === 'target' && n.targetKind !== 'remainder' && n.amount === 0 && !links.some((l) => l.from === n.id)) n.absent = true
   const sent = dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0)
-  // the bar: the card money a target sends (S-26) stays spending, as when it goes from the pay account
-  const parts = { living: 0, spend: spend.remainder, saving: 0, invest: 0, rest: Math.max(0, dist.remainder) }
+  // the bar by label (rc2-10 item 3, S-25): each target's whole amount under its label — the card money a target sends
+  // (S-26) is in it — and 지출 the month's spendings no target sends (`totals.spend`)
+  const parts: BarParts = { living: 0, subscriptions: 0, saving: 0, invest: 0, other: 0, spend: spend.remainder - (dist.alongCard ?? 0), rest: Math.max(0, dist.remainder) }
   for (const n of nodes) {
-    if (n.kind !== 'target' || n.targetKind === 'remainder' || n.amount <= 0) continue
-    if (n.tone === 'living' || n.tone === 'spend' || n.tone === 'saving' || n.tone === 'invest') parts[n.tone] += n.amount - (n.along?.card ?? 0)
+    if (n.kind !== 'target' || !n.targetKind || n.targetKind === 'remainder' || n.amount <= 0) continue
+    parts[barKeyOf(n.targetKind)] += n.amount
   }
   // the card money a target sends is in `sent`, so 이 달 지출 is the rest of the month's spendings
   const period = periodOf(ym, ctx)

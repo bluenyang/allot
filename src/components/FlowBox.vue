@@ -19,12 +19,12 @@ import { fmtDate, fmtMoney } from '../lib/display'
 import { manLegend, moneyShort } from '../lib/format'
 import { bankLine, unlinkedTargets } from '../lib/accounts'
 import { adjustable, adjustOf, adjustPreview, pctOf } from '../lib/budget-page'
-import { addYm, drawnOf, flowAt, groupAt, lastBalance, modeOf, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, sendKind, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
+import { addYm, BAR_KEYS, drawnOf, flowAt, groupAt, lastBalance, modeOf, monthMoney, needsHolidays, phaseAt, phaseNumbers, projectAccount, sendKind, splitRemainder, ymLabel, type Flow, type FlowNode } from '../lib/calc'
 import { offDays } from '../lib/holidays-lazy'
 import { thisYm } from '../lib/month'
 import { kindDetail } from '../lib/labels'
 import type { AllocationKind } from '../data/types'
-import { accName, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
+import { accName, barColor, barName, BAR_TONE, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 
 const props = defineProps<{ flow: Flow; pick: FlowPick; pay: number; payTried: boolean; phone?: boolean }>()
 const emit = defineEmits<{
@@ -185,7 +185,7 @@ const phaseView = computed(() => {
   const amounts = store.targets.filter((x) => Object.hasOwn(p.amounts, x.id)).map((x) => ({ id: x.id, name: x.name, now: p.amounts[x.id] ?? 0, was: before && before.id !== p.id ? before.amounts[x.id] ?? null : null }))
   const f = flowAt(store, start)
   const d = monthMoney(store, start).dist
-  const parts: RatioPart[] = (['living', 'spend', 'saving', 'invest', 'rest'] as const).map((k) => ({ label: t(`flow.cat.${k}`), amount: manLegend(f.parts[k]), value: f.parts[k], tone: k as Tone, tip: t('flow.barTip', { name: t(`flow.cat.${k}`), amount: fmtMoney(f.parts[k]) }) }))
+  const parts: RatioPart[] = BAR_KEYS.map((k) => ({ label: barName(k), amount: manLegend(f.parts[k]), value: f.parts[k], tone: BAR_TONE[k], color: barColor(k), tip: t('flow.barTip', { name: barName(k), amount: fmtMoney(f.parts[k]) }) }))
   return { p, no: numbers.value[p.id] ?? 0, start, amounts, parts, rest: d.remainder, totals: f.totals }
 })
 </script>

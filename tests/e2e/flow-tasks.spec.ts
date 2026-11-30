@@ -642,5 +642,22 @@ for (const day of [7, 25]) {
         await request.fetch(`/api/subscriptions/${news}`, { method: 'DELETE', headers: { origin: base() } })
       }
     })
+
+    test('(3) the bar groups and names by label: the 구독 target is 구독 on 돈의 흐름 and 현황, never 지출', async ({ page }) => {
+      await openFlow(page)
+      const legend = page.getByTestId('flow-bar').locator('.klegend > span')
+      await expect(legend.filter({ hasText: '구독' })).toHaveCount(1)
+      await expect(legend.filter({ hasText: '기타' })).toHaveCount(1) // the trip target (기타 · 고정 200,000)
+      // the card money the subscriptions target sends is in its part: no 지출 part this month (이 달 지출 ₩0)
+      await expect(page.getByTestId('kpi-rest')).toContainText('이 달 지출 ₩0')
+      await expect(legend.filter({ hasText: /^지출/ })).toHaveCount(0)
+      await page.goto('/')
+      const hl = page.locator('.hcard .klegend > span')
+      await expect(hl.filter({ hasText: '구독' })).toHaveCount(1)
+      // the row of the subscriptions target names its label
+      const row = page.locator('.srow').filter({ hasText: 'Seed Subscriptions' })
+      await expect(row.locator('.sbar small')).toContainText('구독')
+      await expect(row.locator('.sbar small')).not.toContainText('지출')
+    })
   })
 }

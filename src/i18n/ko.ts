@@ -905,7 +905,7 @@ export const ko = {
     kSpend: '이 달 지출 {amount}',
     bar: '나눔 비율',
     barTip: '{name} {amount}',
-    cat: { living: '생활', spend: '지출', saving: '저축', invest: '투자', rest: '여유' },
+    cat: { living: '생활', subscriptions: '구독', saving: '저축', invest: '투자', other: '기타', spend: '지출', rest: '여유' },
     colIn: '들어온 돈',
     colOut: '{name}에서 보냄',
     colNext: '그다음 나가는 곳',

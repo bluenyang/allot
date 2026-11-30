@@ -905,7 +905,7 @@ export const en = {
     kSpend: 'This month\'s spending {amount}',
     bar: 'Split ratio',
     barTip: '{name} {amount}',
-    cat: { living: 'Living', spend: 'Spending', saving: 'Savings', invest: 'Investing', rest: 'Left over' },
+    cat: { living: 'Living', subscriptions: 'Subscriptions', saving: 'Savings', invest: 'Investing', other: 'Other', spend: 'Spending', rest: 'Left over' },
     colIn: 'Money in',
     colOut: 'Sent from {name}',
     colNext: 'Where it goes next',

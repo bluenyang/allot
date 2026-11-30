@@ -9,7 +9,7 @@ import { vTip } from '../../lib/tooltip'
 import { mark, type Tone } from './tone'
 import { shareText } from '../../lib/format'
 
-export type RatioPart = { label: string; value: number; tone: Tone; tip?: string; amount?: string; more?: string }
+export type RatioPart = { label: string; value: number; tone: Tone; tip?: string; amount?: string; more?: string; color?: string }
 const props = defineProps<{ parts: RatioPart[]; label: string; height?: number }>()
 
 const total = computed(() => props.parts.reduce((a, p) => a + Math.max(0, p.value), 0))
@@ -23,10 +23,10 @@ const shown = computed(() => props.parts.filter((p) => p.value > 0).map((p) => {
 <template>
   <div class="rbar" role="group" :aria-label="label">
     <div class="kbar" :style="{ height: `${height ?? 28}px` }">
-      <span v-for="(p, i) in shown" :key="i" v-tip="p.tipText" class="kseg" tabindex="0" role="img" :aria-label="p.tipText" :style="{ flexGrow: p.pct, flexBasis: 0, background: mark(p.tone) }"></span>
+      <span v-for="(p, i) in shown" :key="i" v-tip="p.tipText" class="kseg" tabindex="0" role="img" :aria-label="p.tipText" :style="{ flexGrow: p.pct, flexBasis: 0, background: p.color ?? mark(p.tone) }"></span>
     </div>
     <div class="klegend">
-      <span v-for="(p, i) in shown" :key="i"><i class="sw" :style="{ background: mark(p.tone) }" aria-hidden="true"></i>{{ p.label }}<b v-if="p.amount" class="num">{{ p.amount }}</b><span class="num pct">{{ p.pctText }}</span></span>
+      <span v-for="(p, i) in shown" :key="i"><i class="sw" :style="{ background: p.color ?? mark(p.tone) }" aria-hidden="true"></i>{{ p.label }}<b v-if="p.amount" class="num">{{ p.amount }}</b><span class="num pct">{{ p.pctText }}</span></span>
     </div>
   </div>
 </template>

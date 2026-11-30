@@ -52,9 +52,9 @@ import { accountMonthIn, bankLine, unlinkedTargets } from '../lib/accounts'
 import { useEditor } from '../lib/useEditor'
 import { allocColor } from '../lib/colors'
 import { usageLabel } from '../lib/labels'
-import { addYm, drawnOf, flowAt, groupAt, livingAt, modeOf, monthMoney, phaseAt, phaseNumbers, sendKind, splitOf, splitRemainder, ymLabel, type FlowNode } from '../lib/calc'
+import { addYm, BAR_KEYS, drawnOf, flowAt, groupAt, livingAt, modeOf, monthMoney, phaseAt, phaseNumbers, sendKind, splitOf, splitRemainder, ymLabel, type BarKey, type FlowNode } from '../lib/calc'
 import { layoutSankey } from '../lib/sankey'
-import { accName, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
+import { accName, barColor, barName, BAR_TONE, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 import { monthKey, thisMonthKey, thisYm } from '../lib/month'
 import type { Account, AccountTransfer, AllocationKind, AllocationTarget, BudgetGroup, Card, Phase, Settings, TargetAmountMode } from '../data/types'
 
@@ -122,10 +122,9 @@ const payName = computed(() => payNameOf(flow.value))
 // ---------- KPIs and the bar ----------
 const inCount = computed(() => flow.value.income.rows.filter((r) => r.used !== 0).length + flow.value.income.extras.length)
 const outCount = computed(() => flow.value.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount > 0).length)
-const CATS = ['living', 'spend', 'saving', 'invest', 'rest'] as const
-/** A part of a 돈의 흐름 bar: the legend shows its amount in 만 and its share (kit NextFlow `.klegend`), the tooltip the whole won. */
-const catPart = (k: (typeof CATS)[number], value: number): RatioPart => ({ label: t(`flow.cat.${k}`), amount: manLegend(value), value, tone: k as Tone, tip: t('flow.barTip', { name: t(`flow.cat.${k}`), amount: fmtMoney(value) }) })
-const barParts = computed<RatioPart[]>(() => CATS.map((k) => catPart(k, flow.value.parts[k])))
+/** A part of a 돈의 흐름 bar (by label, rc2-10 item 3): the legend shows its amount in 만 and its share (kit NextFlow `.klegend`), the tooltip the whole won. */
+const catPart = (k: BarKey, value: number): RatioPart => ({ label: barName(k), amount: manLegend(value), value, tone: BAR_TONE[k], color: barColor(k), tip: t('flow.barTip', { name: barName(k), amount: fmtMoney(value) }) })
+const barParts = computed<RatioPart[]>(() => BAR_KEYS.map((k) => catPart(k, flow.value.parts[k])))
 const barAria = computed(() => barParts.value.filter((p) => p.value > 0).map((p) => p.tip).join(', '))
 
 // ---------- the map ----------
@@ -258,7 +257,7 @@ const phasePreview = computed(() => {
   const draft = { ...p, to: p.to, amounts: Object.fromEntries(Object.entries(p.amounts).map(([k, v]) => [k, Number(v) || 0])) }
   // The same month's spendings as the real distribution: the preview differs only by the draft phase.
   const f = flowAt({ ...store, phases: [{ ...draft, from: '0000-01', to: null }] }, ymP)
-  const parts: RatioPart[] = CATS.map((k) => catPart(k, f.parts[k]))
+  const parts: RatioPart[] = BAR_KEYS.map((k) => catPart(k, f.parts[k]))
   const d = f.dist
   const note = d.remainderTarget ? `${d.remainderTarget.name} ${fmtMoney(d.remainder)}` : `${d.remainder < 0 ? t('payroll.leftoverShort') : t('payroll.leftoverName')} ${fmtMoney(Math.abs(d.remainder))}`
   return { ym: ymP, parts, note }
