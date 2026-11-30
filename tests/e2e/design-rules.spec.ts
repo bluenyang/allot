@@ -1065,3 +1065,24 @@ test('(rc2-8b) 돈의 흐름\'s cards with 20+ character names and eight-figure 
     for (const [path, id] of made) await request.delete(`${path}/${id}`)
   }
 })
+
+// rc2-10 (the leftover list after W-18): controls that must not move, heads that must not cut.
+test.describe('rc2-10', () => {
+  test('(6) 현황\'s tabs: a count badge has a fixed slot — every badge of one or two figures is as wide, and the tabs stay put across months', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const tabs = page.getByRole('tablist').first().getByRole('tab')
+    await expect(tabs).toHaveCount(4)
+    const boxes = () => tabs.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.width)}` }))
+    const badges = () => page.getByRole('tablist').first().locator('.cnt').evaluateAll((els) => els.map((e) => ({ text: (e.textContent ?? '').trim(), w: Math.round(e.getBoundingClientRect().width * 10) / 10 })))
+    const at0 = await boxes()
+    for (let i = 0; i < 4; i++) {
+      const b = await badges()
+      const small = b.filter((x) => x.text.length <= 2)
+      for (const x of small) expect(x.w, `badge '${x.text}' vs '${small[0]!.text}'`).toBe(small[0]!.w)
+      expect(await boxes(), `month step ${i}`).toEqual(at0)
+      await page.locator('.hph .mpbox').getByRole('button', { name: '다음 달' }).click()
+      await page.locator('[data-kpi="inc"]').waitFor()
+    }
+  })
+})
