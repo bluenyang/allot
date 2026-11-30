@@ -22,6 +22,8 @@
 //             refused, null clears), a target's amountMode (amount for a new one, kept when left out, other values
 //             refused), POST /api/batch: a new target with its phase amount in one set, a target that becomes a regular
 //             transfer in one set that one revert takes back (with its phase amount), all or none, and what it refuses
+//   W-17      a regular transfer's icon (S-24): none for a new one, saved, kept when left out, a name outside the kit
+//             kept, '' and 41 characters refused, null clears
 //   mcp       list_accounts lists each account's transfers and its projection moves them; get_schedule dates them;
 //             get_allocation names the pay account; propose_changes creates a transfer (applied) and refuses the same
 //             account twice
@@ -314,6 +316,21 @@ try {
     const r = await U('POST', '/api/batch', { ops })
     ok(r.status === 400, `batch refuses ${what} → ${r.status} ${r.json?.error ?? ''}`)
   }
+
+  // ── W-17 (spec 019 S-24): a regular transfer's icon, by S-19's rule ──
+  const xi = await U('POST', '/api/transfers', { ...T, name: 'RC2 icon move' })
+  ok(xi.status === 201 && xi.json.icon === null, `a new transfer has no icon → ${xi.status} ${JSON.stringify(xi.json?.icon)}`)
+  const xiS = await U('PUT', `/api/transfers/${xi.json.id}`, { ...T, name: 'RC2 icon move', icon: 'plane' })
+  ok(xiS.status === 200 && xiS.json.icon === 'plane', `an icon saved → ${xiS.status} ${JSON.stringify(xiS.json?.icon)}`)
+  ok((await state()).transfers.find((x) => x.id === xi.json.id)?.icon === 'plane', '/api/state has it')
+  const xiOld = await U('PUT', `/api/transfers/${xi.json.id}`, { ...T, name: 'RC2 icon move', amount: 9_000 })
+  ok(xiOld.status === 200 && xiOld.json.icon === 'plane' && xiOld.json.amount === 9_000, `a body without icon (the shape before rc.2) keeps it → ${JSON.stringify(xiOld.json?.icon)}`)
+  ok((await U('PUT', `/api/transfers/${xi.json.id}`, { ...T, name: 'RC2 icon move', icon: 'not-a-kit-icon' })).json?.icon === 'not-a-kit-icon', 'a name outside the kit is kept (S-22)')
+  for (const [what, icon] of [['empty', ''], ['41 characters', 'x'.repeat(41)]]) {
+    const r = await U('PUT', `/api/transfers/${xi.json.id}`, { ...T, name: 'RC2 icon move', icon })
+    ok(r.status === 400, `a transfer icon ${what} refused (S-22's one limit) → ${r.status}`)
+  }
+  ok((await U('PUT', `/api/transfers/${xi.json.id}`, { ...T, name: 'RC2 icon move', icon: null })).json?.icon === null, 'icon null clears it')
 } catch (e) {
   mainErr = e
   threw(e)

@@ -93,7 +93,7 @@ const transferView = (d: Data, x: AccountTransfer) => ({
   id: x.id, name: x.name,
   fromAccountId: x.fromAccountId, fromAccount: d.accounts.find((a) => a.id === x.fromAccountId)?.name ?? null,
   toAccountId: x.toAccountId, toAccount: d.accounts.find((a) => a.id === x.toAccountId)?.name ?? null,
-  amountKrw: krw(x.amount), day: x.day, fromYm: x.fromYm, stopYm: x.stopYm, shift: x.shift ?? 'none', ...(x.note ? { note: x.note } : {}),
+  amountKrw: krw(x.amount), day: x.day, fromYm: x.fromYm, stopYm: x.stopYm, shift: x.shift ?? 'none', ...(x.note ? { note: x.note } : {}), ...(x.icon ? { icon: x.icon } : {}),
 })
 const dateOf = (m: MonthDate) => ({ date: m.date, nominal: m.nominal, shifted: m.shifted, ...(m.unresolved ? { unresolved: true } : {}) })
 /**

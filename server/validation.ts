@@ -312,6 +312,8 @@ export const transfer = z.object({
   // left out = 'none' for a new one, the saved rule on an update
   shift: dayShift.optional(),
   note: z.string().trim().max(500).nullable().optional(),
+  // spec 019 S-24 (the S-19 rule, S-22's one limit): left out = the saved icon, null = none
+  icon: icon.nullable().optional(),
 }).superRefine((x, ctx) => {
   if (x.fromAccountId === x.toAccountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'transferSameAccount' satisfies MsgKey })
   if (x.stopYm != null && x.stopYm <= x.fromYm) ctx.addIssue({ code: 'custom', path: ['stopYm'], message: 'transferStopEarly' satisfies MsgKey })

@@ -4,7 +4,7 @@
 // month, stop month (empty = no end), its own weekend and holiday rule, note. EditSheet + useEditor; the API decides
 // what is valid (S-9) and its message is shown; the lines below only say what is missing before a request. Opened from
 // 월급 분배's accounts tab and an account's sheet (`fromId` / `toId` pick an account for a new one); the Money flow
-// screen (W-9) reuses it.
+// screen (W-9) reuses it. Its icon (spec 019 S-24, the S-19 rule): the kit's picker; none = the receiving account's.
 import { computed, watch } from 'vue'
 import { t } from '../i18n'
 import EditSheet from './EditSheet.vue'
@@ -12,9 +12,11 @@ import MoneyInput from './MoneyInput.vue'
 import MonthField from './ui/MonthField.vue'
 import Seg from './Seg.vue'
 import Select from './Select.vue'
+import IconPicker from './ui/IconPicker.vue'
 import { useEditor } from '../lib/useEditor'
 import { store } from '../lib/store'
 import { thisYm } from '../lib/month'
+import { transferDefault } from '../lib/icon-pick'
 import type { AccountTransfer } from '../data/types'
 
 const props = defineProps<{ initial: AccountTransfer | null; fromId?: string; toId?: string }>()
@@ -53,6 +55,12 @@ const note = computed({
   get: () => edit.value?.note ?? '',
   set: (v: string) => { edit.value!.note = v },
 })
+// S-24: null = the default, the icon of the account it goes to (a transfer opened without the key keeps it absent until a pick)
+const iconModel = computed({
+  get: () => edit.value?.icon ?? null,
+  set: (v: string | null) => { edit.value!.icon = v },
+})
+const iconFallback = computed(() => transferDefault(store.accounts.find((a) => a.id === edit.value?.toAccountId)))
 </script>
 
 <template>
@@ -61,17 +69,14 @@ const note = computed({
     :can-delete="!!edit.id" :delete-name="edit.name" @save="save" @cancel="close" @delete="remove"
   >
     <p v-if="store.accounts.length < 2" class="hint" data-testid="tr-no-accounts">{{ t('transfers.noAccounts') }}</p>
-    <!-- S-20: two to a row on a PC — name and amount, the two accounts, the day and its weekend rule, the start and
-         stop months (the user: "시작 달과 멈춤 달을 한 줄로, 날짜와 주말·공휴일을 한 줄로") -->
+    <!-- S-20: two to a row on a PC — name and icon (S-24), the two accounts, amount and note, the day and its weekend
+         rule, the start and stop months (the user: "시작 달과 멈춤 달을 한 줄로, 날짜와 주말·공휴일을 한 줄로") -->
     <div class="g2">
       <div class="field">
         <label for="tr-name">{{ t('transfers.name') }} <span class="star" aria-hidden="true">*</span></label>
         <input id="tr-name" v-model="edit.name" class="in" autocomplete="off" maxlength="60" :placeholder="t('transfers.namePh')">
       </div>
-      <div class="field">
-        <label for="tr-amount">{{ t('transfers.amount') }} <span class="star" aria-hidden="true">*</span></label>
-        <MoneyInput id="tr-amount" v-model="amount" />
-      </div>
+      <IconPicker id="tr-icon" v-model="iconModel" :fallback="iconFallback" />
     </div>
     <div class="g2">
       <div class="field">
@@ -81,6 +86,16 @@ const note = computed({
       <div class="field">
         <label for="tr-to">{{ t('transfers.to') }} <span class="star" aria-hidden="true">*</span></label>
         <Select id="tr-to" v-model="edit.toAccountId" :options="accountOpts" />
+      </div>
+    </div>
+    <div class="g2">
+      <div class="field">
+        <label for="tr-amount">{{ t('transfers.amount') }} <span class="star" aria-hidden="true">*</span></label>
+        <MoneyInput id="tr-amount" v-model="amount" />
+      </div>
+      <div class="field">
+        <label for="tr-note">{{ t('transfers.note') }} <span class="opt">{{ t('common.optional') }}</span></label>
+        <input id="tr-note" v-model="note" class="in" autocomplete="off" maxlength="500">
       </div>
     </div>
     <div class="g2">
@@ -105,10 +120,6 @@ const note = computed({
       </div>
     </div>
     <span class="hint">{{ t('transfers.stopHint') }}</span>
-    <div class="field">
-      <label for="tr-note">{{ t('transfers.note') }} <span class="opt">{{ t('common.optional') }}</span></label>
-      <input id="tr-note" v-model="note" class="in" autocomplete="off" maxlength="500">
-    </div>
   </EditSheet>
 </template>
 

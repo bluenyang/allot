@@ -1,0 +1,2 @@
+ALTER TABLE "account_transfer" ADD COLUMN "icon" text;--> statement-breakpoint
+ALTER TABLE "account_transfer" ADD CONSTRAINT "account_transfer_icon_len" CHECK ("account_transfer"."icon" is null or char_length("account_transfer"."icon") between 1 and 40);

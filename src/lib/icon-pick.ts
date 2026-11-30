@@ -1,7 +1,7 @@
 // The icons a user can give an account or a target (spec 019 S-19; kit `ITEM`, `_icoList`): 39 names in the kit's order.
 // A name is stored as the kit names it (`home`, not the app's `k-home`); the app draws it with `drawName`. A stored name
 // that is not in the list (a client that knows other names, S-22) is kept and drawn as the default of its kind.
-import type { Account, AllocationTarget } from '../data/types'
+import type { Account, AccountTransfer, AllocationTarget } from '../data/types'
 
 export const PICK_ICONS = [
   'utensils', 'coffee', 'bag', 'shirt', 'bus', 'car', 'plane', 'home', 'zap', 'phone',
@@ -41,3 +41,10 @@ export function ownIcon(t: Pick<AllocationTarget, 'icon' | 'accountId'> | undefi
 }
 /** What the screens draw for an account: its own icon, else its kind's. */
 export const accountIcon = (a: Pick<Account, 'group' | 'icon'>) => drawName(knownIcon(a.icon) ?? accountDefault(a))
+/**
+ * A regular transfer's default (spec 019 S-24, the S-19 rule): the icon of the account it goes to (its own, else its
+ * kind's), so a transfer to an account with an icon looks like that account until it is given its own.
+ */
+export const transferDefault = (to: Pick<Account, 'group' | 'icon'> | undefined): PickIcon => knownIcon(to?.icon) ?? (to ? accountDefault(to) : 'wallet')
+/** What the screens draw for a regular transfer: its own icon, else `transferDefault` (the app's drawing name). */
+export const transferIcon = (x: Pick<AccountTransfer, 'icon'> | undefined, to: Pick<Account, 'group' | 'icon'> | undefined) => drawName(knownIcon(x?.icon) ?? transferDefault(to))

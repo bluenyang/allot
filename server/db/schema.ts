@@ -334,9 +334,12 @@ export const accountTransfer = pgTable('account_transfer', {
   stopYm: ym('stop_ym'),
   shift: text('shift').$type<'none' | 'before' | 'after'>().notNull().default('none'),
   note: text('note'),
+  /** The icon the money flow draws for it (spec 019 S-24, the S-19 rule): a kit icon name; null = the receiving account's, else the default. */
+  icon: text('icon'),
 }, (t) => [
   userScoped(t.userId),
   unique('account_transfer_user_id_id').on(t.userId, t.id),
+  check('account_transfer_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   foreignKey({ name: 'account_transfer_from_fk', columns: [t.userId, t.fromAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
   foreignKey({ name: 'account_transfer_to_fk', columns: [t.userId, t.toAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
   check('account_transfer_amount_pos', sql`${t.amount} >= 1`),

@@ -275,6 +275,8 @@ export interface AccountTransfer {
   stopYm: string | null // YYYY-MM
   shift: DayShift
   note?: string
+  /** A kit icon name (spec 019 S-24, the S-19 rule); null or left out = the receiving account's icon, else the default. */
+  icon?: string | null
 }
 
 /** One month's amount of a target, in place of its phase amount for that month (spec 013 S-14). */

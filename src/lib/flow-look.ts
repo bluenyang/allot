@@ -4,7 +4,7 @@ import { t } from '../i18n'
 import { store } from './store'
 import type { Flow, FlowNode } from './calc'
 import type { Tone } from '../components/ui/tone'
-import { drawName, knownIcon, ownIcon, targetIcon } from './icon-pick'
+import { drawName, knownIcon, ownIcon, targetIcon, transferIcon } from './icon-pick'
 
 /** What the info box shows: nothing (the month), a card, or a phase. */
 export type FlowPick = { node: string } | { phase: string } | null
@@ -19,7 +19,8 @@ const accIcon = (id: string | null | undefined, fallback: string) => { const k =
 export function look(n: FlowNode, f: Pick<Flow, 'payAccountId'>): NodeLook {
   if (n.kind === 'pay') return { icon: accIcon(f.payAccountId, 'landmark'), tone: 'in', title: payNameOf(f) }
   if (n.kind === 'payout') return { icon: 'card', tone: 'spend', title: t('flow.payoutName', { name: accName(n.accountId) }) }
-  if (n.kind === 'transfer') return { icon: accIcon(n.accountId, 'send'), tone: n.tone as Tone, title: accName(n.accountId) }
+  // a regular transfer (S-24): its own icon, else the icon of the account it goes to
+  if (n.kind === 'transfer') return { icon: transferIcon(store.transfers.find((x) => x.id === n.transferId), store.accounts.find((a) => a.id === n.accountId)), tone: n.tone as Tone, title: accName(n.accountId) }
   if (n.unlinked && !n.kept) return { icon: 'help', tone: 'warn', title: n.name ?? '' }
   // a target (S-19): its own icon, else the icon of the account it sends to, else its kind's
   const tg = store.targets.find((x) => x.id === n.targetId)
