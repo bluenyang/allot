@@ -189,3 +189,26 @@ test('the screen\'s changes: picking a part another target of the account has mo
   assert.deepEqual(cardCarrierOps(T, 'subs', null).map((o) => [o.id, (o.data as AllocationTarget).sendsCardBills]), [['t-subs', false]])
   assert.deepEqual(cardCarrierOps(T, 'subs', 't-subs'), [])
 })
+
+// review rc2-r5 F-1: the 조정 dialog works on the target's own amount; what it also sends is beside it, never added twice
+test('F-1: 조정 opens on the own amount 300,000; saved unchanged nothing moves; 350,000 previews own 350,000 + 100,000', async () => {
+  const { adjustPreview, adjustStart } = await import('../../src/lib/budget-page')
+  const T: AllocationTarget[] = [{ id: 't-hub', name: 'Hub', kind: 'fixed', accountId: 'hub', sendsTransfers: true }, { id: 't-rest', name: 'Rest', kind: 'remainder' }]
+  const XH: AccountTransfer[] = [{ ...XF[0]!, fromAccountId: 'hub' }]
+  const s = st(T, { phases: [{ id: 'p', label: '', name: 'one', from: '2026-01', to: null, amounts: { 't-hub': 300_000 } }], transfers: XH, spendings: [], subscriptions: [] })
+  const before = monthMoney(s, '2026-12').dist
+  assert.equal(before.rows.find((r) => r.key === 't-hub')!.amount, 400_000)
+  const start = adjustStart(s, '2026-12', T[0]!)
+  assert.deepEqual(start, { base: 300_000, current: 300_000, total: false })
+  // saved unchanged as 이번 달만: the same row and left over
+  const saved = st(T, { ...s, monthAdjusts: [{ id: 'a', ym: '2026-12', targetId: 't-hub', amount: start.current }] })
+  const after = monthMoney(saved, '2026-12').dist
+  assert.equal(after.rows.find((r) => r.key === 't-hub')!.amount, 400_000)
+  assert.equal(after.remainder, before.remainder)
+  // "이 구간 끝까지" with the start value: the same too
+  const ph = adjustPreview(s, '2026-12', 't-hub', start.current, 'phase')
+  assert.deepEqual(ph, { base: 300_000, current: 300_000, before: before.remainder, after: before.remainder, value: 300_000, parts: 100_000 })
+  // 350,000 typed: own 350,000, the 100,000 beside it; the left over 50,000 lower
+  const pv = adjustPreview(s, '2026-12', 't-hub', 350_000, 'month')
+  assert.deepEqual(pv, { base: 300_000, current: 300_000, before: before.remainder, after: before.remainder - 50_000, value: 350_000, parts: 100_000 })
+})

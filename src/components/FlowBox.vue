@@ -69,7 +69,9 @@ const adjusted = computed(() => {
   const n = node.value
   if (!n?.targetId || !n.targetKind || !adjustable(n.targetKind)) return null
   const a = adjustOf(store.monthAdjusts, ym.value, n.targetId)
-  return a ? { orig: adjustPreview(store, ym.value, n.targetId, a.amount, 'month', props.pay).base, reason: a.reason ?? '' } : null
+  // what it would send without the adjustment: its own amount and what it also sends (S-23; review rc2-r5 F-1)
+  const p = a ? adjustPreview(store, ym.value, n.targetId, a.amount, 'month', props.pay) : null
+  return a && p ? { orig: p.base + (p.parts ?? 0), reason: a.reason ?? '' } : null
 })
 const MENUS: Partial<Record<AllocationKind, { key: 'menuLiving' | 'menuSubs' | 'menuSaving' | 'menuInvest'; to: string }>> = {
   living: { key: 'menuLiving', to: '/living' }, subscriptions: { key: 'menuSubs', to: '/spend/subs' }, saving: { key: 'menuSaving', to: '/saving' }, invest: { key: 'menuInvest', to: '/invest' },

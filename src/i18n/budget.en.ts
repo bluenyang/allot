@@ -244,6 +244,7 @@ export const budgetEn: BudgetMessages = {
       totalHint: 'Split by ratio, so the items share this total by their ratios.',
       itemsSum: 'What the {cat} items get',
       nowAdjusted: '{ym} is adjusted to {amount}',
+      alongLine: 'This is the target\'s own amount. What it also sends, {parts}, comes on top: {total} in all.',
       amount: 'Adjusted amount',
       minus: '−₩{n}0,000',
       plus: '+₩{n}0,000',

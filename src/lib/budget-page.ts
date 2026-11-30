@@ -159,6 +159,12 @@ export interface AdjustPreview {
   after: number
   /** the target's value after the change */
   value: number
+  /**
+   * What the target also sends to its account that month (spec 019 S-23: the card bills and transfers it carries, the
+   * row's `along`), beside its own value: `base`, `current` and `value` are its own (what an adjustment or a phase amount
+   * stores); this is shown next to them and never typed into them (review rc2-r5 F-1). Left out when it is 0.
+   */
+  parts?: number
 }
 /**
  * What adjusting target `targetId` in month `ym` to `value` does (S-14): "이번 달만" = a month adjustment of that month;
@@ -166,9 +172,11 @@ export interface AdjustPreview {
  * amount). `pay` is the take-home the simulation shows.
  */
 export function adjustPreview(st: MonthState, ym: string, targetId: string, value: number, scope: AdjustScope, pay?: number): AdjustPreview {
+  // the row's own part (S-23: without what it also sends, which comes on top of an adjustment or a phase amount)
   const row = (s: MonthState, phases?: Phase[]) => {
     const d = monthMoney(s, ym, { pay, phases }).dist
-    return { amount: d.rows.find((r) => r.key === targetId)?.amount ?? 0, rest: d.remainder }
+    const r = d.rows.find((x) => x.key === targetId)
+    return { amount: r ? (r.along ? r.along.base : r.amount) : 0, parts: r?.along ? r.along.card + r.along.transfers : 0, rest: d.remainder }
   }
   const now = row(st)
   const bare = { ...st, monthAdjusts: withoutAdjust(st.monthAdjusts, ym, targetId) }
@@ -177,7 +185,7 @@ export function adjustPreview(st: MonthState, ym: string, targetId: string, valu
   const next = scope === 'month' ? row({ ...st, monthAdjusts: withAdjust(st.monthAdjusts, ym, targetId, value) })
     : phase ? row(bare, withTotal(st.phases, phase.id, targetId, value))
     : now
-  return { base, current: now.amount, before: now.rest, after: next.rest, value: next.amount }
+  return { base, current: now.amount, before: now.rest, after: next.rest, value: next.amount, ...(now.parts ? { parts: now.parts } : {}) }
 }
 
 /**

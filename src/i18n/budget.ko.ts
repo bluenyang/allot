@@ -245,6 +245,7 @@ export const budgetKo = {
       totalHint: '비율대로 나누는 중이라 이 총액을 항목들이 비율대로 나눠 가져요.',
       itemsSum: '{cat} 항목에 가는 돈',
       nowAdjusted: '{ym}은 {amount}로 조정되어 있어요',
+      alongLine: '이 금액은 대상 자신의 몫이에요. 함께 보내는 몫 {parts}은 따로 더해 모두 {total}을 보내요.',
       amount: '조정 금액',
       minus: '−{n}만',
       plus: '+{n}만',
