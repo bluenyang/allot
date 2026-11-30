@@ -81,9 +81,11 @@ test('column 2: the bills of a paying account after its target, and the month\'s
   assert.equal(f.totals.spend, 50_000)
   assert.equal(f.totals.in, f.totals.sent + f.totals.spend + f.totals.rest)
   const col2 = f.nodes.filter((n) => n.col === 2)
-  assert.deepEqual(col2.map((n) => n.id), ['tr:b', 'po:rent', 'tr:a'])
+  // W-17 (spec 019 S-23): the card bill no target carries goes from the pay account (off the left over), so it is drawn
+  // among the pay account's cards — was ['tr:b', 'po:rent', 'tr:a'] and ['t:tf', 'po:rent', …] (from the rent target)
+  assert.deepEqual(col2.map((n) => n.id), ['po:rent', 'tr:b', 'tr:a'])
   assert.deepEqual(f.links.filter((l) => l.to.startsWith('po:') || l.to.startsWith('tr:')).map((l) => [l.from, l.to, l.amount, l.tone]), [
-    ['pay', 'tr:b', 70_000, 'invest'], ['t:tf', 'po:rent', 50_000, 'spend'], ['t:tf', 'tr:a', 100_000, 'saving'],
+    ['pay', 'po:rent', 50_000, 'spend'], ['pay', 'tr:b', 70_000, 'invest'], ['t:tf', 'tr:a', 100_000, 'saving'],
   ])
   // the transfer out of 'stock' (an account of no node) is not drawn; the month's list has all three, by date
   assert.deepEqual(f.transfers.map((x) => x.transfer.id), ['b', 'a', 'c'])

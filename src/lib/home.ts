@@ -13,7 +13,7 @@ import { targetTone } from './calc'
 
 export interface HomeMoney {
   income: { total: number }
-  dist: { rows: { key: string; kind: AllocationKind; amount: number }[]; remainder: number }
+  dist: { rows: { key: string; kind: AllocationKind; amount: number; along?: { card: number } }[]; remainder: number; alongCard?: number }
   spend: { remainder: number; subs: number }
 }
 
@@ -33,7 +33,8 @@ export interface HomeFigures {
 export function homeFigures(m: HomeMoney): HomeFigures {
   const send = m.dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0)
   const rest = m.dist.remainder
-  const out = m.spend.remainder
+  // the card money a target carries (spec 019 S-23) is in `send`; `out` is the rest of the month's spendings
+  const out = m.spend.remainder - (m.dist.alongCard ?? 0)
   return { in: m.income.total, send, out, rest, left: rest + out, subsSpend: m.spend.subs, short: rest < 0 }
 }
 
@@ -65,7 +66,8 @@ export interface BarPart { tone: Tone; value: number }
  * is `rowTone`, as on 돈의 흐름's bar (`flowAt(...).parts`).
  */
 export function homeBar(m: HomeMoney, targets: readonly Pick<AllocationTarget, 'id' | 'accountId'>[] = [], accounts: readonly Pick<Account, 'id' | 'group'>[] = []): BarPart[] {
-  const sum = (tone: Tone) => m.dist.rows.filter((r) => r.kind !== 'remainder' && rowTone(r, targets, accounts) === tone).reduce((a, r) => a + r.amount, 0)
+  // the card money a target carries (spec 019 S-23) stays in 지출 with the month's spendings
+  const sum = (tone: Tone) => m.dist.rows.filter((r) => r.kind !== 'remainder' && rowTone(r, targets, accounts) === tone).reduce((a, r) => a + r.amount - (r.along?.card ?? 0), 0)
   const parts: BarPart[] = [
     { tone: 'living', value: sum('living') },
     { tone: 'spend', value: sum('spend') + m.spend.remainder },

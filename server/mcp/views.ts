@@ -228,10 +228,13 @@ export function overview(d: Data, ym: string) {
     },
     distribution: {
       phase: dist.phase ? { id: dist.phase.id, label: dist.phase.label, name: dist.phase.name, from: dist.phase.from, to: dist.phase.to } : null,
-      rows: dist.rows.map((r) => ({ targetId: r.key, name: r.name, kind: r.kind, amountKrw: krw(r.amount) })),
+      // a target that also sends its account's card bills or transfers (spec 019 S-23): its amount in parts
+      rows: dist.rows.map((r) => ({ targetId: r.key, name: r.name, kind: r.kind, amountKrw: krw(r.amount), ...(r.along ? { ownKrw: krw(r.along.base), alsoCardKrw: krw(r.along.card), alsoTransfersKrw: krw(r.along.transfers) } : {}) })),
       remainderKrw: krw(dist.remainder),
       /** one-off spendings (salary, card) taken off the remainder that month, included in remainderKrw */
       spendingKrw: krw(spend.remainder),
+      /** of spendingKrw, the card bills and refills that targets carry to their accounts (spec 019 S-23: in those rows' amountKrw, not off the remainder twice) */
+      ...(dist.alongCard ? { carriedCardKrw: krw(dist.alongCard) } : {}),
       /** What stays in the pay account when no target takes the remainder (0 when one does); negative = short. */
       unallocatedKrw: krw(unallocated(dist)),
       livingKrw: dist.living,

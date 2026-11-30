@@ -45,7 +45,8 @@ export function accountMonthIn(acc: Account, st: AccountState, ym: string, dist?
     const d = dist ?? monthMoney(st, ym, { ctx }).dist
     for (const r of d.rows) {
       const t = st.targets.find((x) => x.id === r.key)
-      if (t?.accountId === acc.id && sendsToLinked(t) && r.amount > 0) sum += r.amount
+      // the card part a target carries (spec 019 S-23) is the card money added below
+      if (t?.accountId === acc.id && sendsToLinked(t) && r.amount > 0) sum += Math.max(0, r.amount - (r.along?.card ?? 0))
     }
   }
   const paid = isPay ? undefined : spendingIn(st.spendings ?? [], ym, ctx, st).byAccount.find((x) => x.accountId === acc.id)
