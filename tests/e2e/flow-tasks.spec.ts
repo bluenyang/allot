@@ -15,7 +15,7 @@
 //   (8) the box stays below the head bar when the page scrolls
 // It changes the settings and the seed's phase (put back at the end), so it runs only on a throwaway server.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { MARK as RUN, choose, sheet } from './helpers'
+import { MARK as RUN, choose, fillMonth, sheet } from './helpers'
 import { box, editTarget } from './flow-helpers'
 import { makeTaskData, makeW18Data, type TaskData, type W18Data } from './flow-tasks-data'
 
@@ -667,6 +667,44 @@ for (const day of [7, 25]) {
       await page.goto('/')
       await expect(page.locator('.srow').filter({ hasText: 'Seed Subscriptions' }).locator('.tile')).toHaveAttribute('data-icon', onMap.subs!)
       await expect(page.locator('.srow').filter({ hasText: `${e.mark} 여행` }).locator('.tile')).toHaveAttribute('data-icon', onMap.trip!)
+    })
+
+    test('(11) a change from a past month says so in the dialog before saving (a warning only: nothing is refused)', async ({ page }) => {
+      const prev = (() => { const [y, m] = e.ym.split('-').map(Number); const d = new Date(y!, m! - 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` })()
+      const WARN = '지난 달부터 바뀌어요 — 지난 달의 숫자가 바뀝니다'
+      const field = (ed: ReturnType<typeof sheet>, id: string) => ed.locator('.field').filter({ has: page.locator(`label[for="${id}"]`) }).locator('.mpbox')
+      await openFlow(page)
+      // the regular transfer: this month's start says nothing; a start last month does — the buttons stay where they were
+      await card(page, `tr:${e.xfer}`).click()
+      await box(page).getByRole('button', { name: /고치기$/ }).first().click()
+      let ed = sheet(page, '정기 이체 수정')
+      await expect(ed.getByTestId('past-warn')).toHaveCount(0)
+      await page.locator('.modal').last().evaluate((m) => Promise.all(m.getAnimations({ subtree: true }).map((a) => a.finished))) // the dialog has opened
+      const save0 = await ed.getByRole('button', { name: '저장', exact: true }).boundingBox()
+      await fillMonth(field(ed, 'tr-fromym'), prev)
+      await expect(ed.getByTestId('past-warn')).toHaveText(WARN)
+      expect(await ed.getByRole('button', { name: '저장', exact: true }).boundingBox()).toEqual(save0)
+      await expect(ed.getByRole('button', { name: '저장', exact: true })).toBeEnabled()
+      await ed.getByRole('button', { name: '취소', exact: true }).click()
+      // the target: a start month last month
+      await card(page, `t:${e.tg.trip}`).click()
+      await box(page).getByRole('button', { name: /고치기$/ }).first().click()
+      ed = sheet(page, '분배 대상 수정')
+      await expect(ed.getByTestId('past-warn')).toHaveCount(0)
+      await fillMonth(field(ed, 'tg-from'), prev)
+      await expect(ed.getByTestId('past-warn')).toHaveText(WARN)
+      await ed.getByRole('button', { name: '취소', exact: true }).click()
+      // 새로 보내기 from the pay account while last month is looked at: it starts in that month
+      await page.goto(`/flow?ym=${prev}`)
+      await page.locator('[data-node="pay"]').first().waitFor()
+      await page.getByTestId('add-send').click()
+      ed = sheet(page, '새로 보내기')
+      await expect(ed.getByTestId('past-warn')).toHaveText(WARN)
+      await ed.getByRole('button', { name: '취소', exact: true }).click()
+      await openFlow(page)
+      await page.getByTestId('add-send').click()
+      await expect(sheet(page, '새로 보내기').getByTestId('past-warn')).toHaveCount(0)
+      await sheet(page, '새로 보내기').getByRole('button', { name: '취소', exact: true }).click()
     })
 
     // last of the group: it changes the subscriptions target (drop puts the seed's target and phase back at the end)

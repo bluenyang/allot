@@ -917,6 +917,7 @@ export const ko = {
     dayNext: '다음 달 {n}일',
     dayPrev: '지난달 {n}일',
     daysMore: '{days} 외 {n}',
+    pastWarn: '지난 달부터 바뀌어요 — 지난 달의 숫자가 바뀝니다',
     subsNode: '구독료',
     label: { living: '생활', subscriptions: '구독', saving: '저축', invest: '투자', other: '기타' },
     labelLabel: '이름표',

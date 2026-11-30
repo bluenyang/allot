@@ -15,7 +15,7 @@ import Select from './Select.vue'
 import IconPicker from './ui/IconPicker.vue'
 import { useEditor } from '../lib/useEditor'
 import { store } from '../lib/store'
-import { thisYm } from '../lib/month'
+import { startsInPast, thisYm } from '../lib/month'
 import { transferDefault } from '../lib/icon-pick'
 import type { AccountTransfer } from '../data/types'
 
@@ -60,12 +60,24 @@ const iconModel = computed({
   get: () => edit.value?.icon ?? null,
   set: (v: string | null) => { edit.value!.icon = v },
 })
+/**
+ * rc2-10 item 11: a transfer saved with a start month before this month changes the past months' numbers — said in the
+ * footer before saving (never refused). For an edit, only when something that moves money changed.
+ */
+const MONEY_KEYS = ['fromAccountId', 'toAccountId', 'amount', 'day', 'fromYm', 'stopYm', 'shift'] as const
+const pastWarn = computed(() => {
+  const x = edit.value
+  if (!x || !startsInPast(x.fromYm)) return ''
+  const o = props.initial
+  const v = (r: AccountTransfer, k: (typeof MONEY_KEYS)[number]) => (k === 'shift' ? r.shift ?? 'none' : r[k] ?? null)
+  return !o || MONEY_KEYS.some((k) => v(x, k) !== v(o, k)) ? t('flow.pastWarn') : ''
+})
 const iconFallback = computed(() => transferDefault(store.accounts.find((a) => a.id === edit.value?.toAccountId)))
 </script>
 
 <template>
   <EditSheet
-    v-if="edit" :title="title" :desc="t('transfers.desc')" :error="error" :busy="busy"
+    v-if="edit" :title="title" :desc="t('transfers.desc')" :error="error" :busy="busy" :warn="pastWarn"
     :can-delete="!!edit.id" :delete-name="edit.name" @save="save" @cancel="close" @delete="remove"
   >
     <p v-if="store.accounts.length < 2" class="hint" data-testid="tr-no-accounts">{{ t('transfers.noAccounts') }}</p>

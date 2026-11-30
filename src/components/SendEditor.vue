@@ -15,6 +15,7 @@ import Select from './Select.vue'
 import { saveBatch, saveItem, store } from '../lib/store'
 import { phaseAt, phaseNumbers } from '../lib/calc'
 import { newTargetOps } from '../lib/send-change'
+import { startsInPast } from '../lib/month'
 import type { AllocationTarget, DayShift, TargetAmountMode } from '../data/types'
 
 const props = defineProps<{ fromId?: string; ym: string; payName: string }>()
@@ -51,6 +52,8 @@ const phaseLabel = computed(() => (phase.value ? t('flow.phaseChip', { n: phaseN
 const HOWS = computed(() => (['amount', 'outgo'] as const).map((id) => ({ id, label: t(`flow.mode.${id}`) })))
 const SHIFTS = computed(() => (['before', 'none', 'after'] as const).map((id) => ({ id, label: t(`settings.general.shiftShort.${id}`) })))
 const dayOpts = Array.from({ length: 31 }, (_, i) => ({ value: i + 1, label: t('transfers.dayOf', { n: i + 1 }) }))
+/** rc2-10 item 11: from the pay account it starts in the month looked at, from another account in its start month — a past one is said */
+const pastWarn = computed(() => (startsInPast(isPay.value ? props.ym : fromYm.value) ? t('flow.pastWarn') : ''))
 const stopModel = computed({ get: () => stop.value, set: (v: string) => { stop.value = v || '' } })
 
 function problem(): string | null {
@@ -90,7 +93,7 @@ async function save() {
 </script>
 
 <template>
-  <EditSheet :title="t('flow.send.title')" :desc="t('flow.send.desc')" :error="error" :busy="busy" :save-label="t('flow.send.add')" @save="save" @cancel="emit('close')">
+  <EditSheet :title="t('flow.send.title')" :desc="t('flow.send.desc')" :error="error" :busy="busy" :warn="pastWarn" :save-label="t('flow.send.add')" @save="save" @cancel="emit('close')">
     <div class="g2">
       <div class="field">
         <label for="tr-from">{{ t('flow.send.from') }} <span class="star" aria-hidden="true">*</span></label>

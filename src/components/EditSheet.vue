@@ -11,6 +11,7 @@ import { computed, nextTick, onDeactivated, onUnmounted, ref, watch } from 'vue'
 import { t } from '../i18n'
 import ConfirmDialog from './ConfirmDialog.vue'
 import IconButton from './ui/IconButton.vue'
+import { vTip } from '../lib/tooltip'
 
 const props = defineProps<{
   title: string; error?: string; canDelete?: boolean; busy?: boolean; desc?: string
@@ -36,6 +37,11 @@ const props = defineProps<{
   deleteName?: string
   /** A line the delete question adds about what goes with the item (an account's regular transfers, spec 019 S-9). */
   deleteNote?: string
+  /**
+   * A warning left of the buttons (rc2-10 item 11: a change from a past month) — one line, in the warning colour, in the
+   * footer so the form above and the buttons never move; it never stops the save.
+   */
+  warn?: string
 }>()
 const emit = defineEmits<{ save: []; cancel: []; delete: []; 'update:step': [n: number] }>()
 const WIDE = { 440: 600, 520: 640, 560: 680, 640: 720 } as const
@@ -110,6 +116,7 @@ function submit() {
       </div>
       <footer class="mf">
         <button v-if="props.canDelete" class="btn danger" type="button" @click="asking = true">{{ t('common.delete') }}</button>
+        <span v-if="props.warn" v-tip="props.warn" class="ft-hint ft-warn small" role="status" data-testid="past-warn">{{ props.warn }}</span>
         <span v-if="props.hint || stepped" class="ft-hint small muted">{{ stepped ? `${t('common.stepOf', { n: cur + 1, total: props.steps!.length })}${props.hint && last ? ` · ${props.hint}` : ''}` : props.hint }}</span>
         <span class="sp"></span>
         <button class="btn" type="button" @click="emit('cancel')">{{ props.cancelLabel ?? t('common.cancel') }}</button>
@@ -154,6 +161,7 @@ function submit() {
 .modal .err{color:var(--neg-text);margin:0}
 .modal .mf{display:flex;gap:8px;align-items:center;padding:16px 24px;border-top:1px solid var(--border);background:var(--surface-2)}
 .modal .ft-hint{min-width:0;font-size:13px}
+.modal .ft-warn{color:var(--warn-text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modal .sp{flex:1}
 @media (max-width:760px){
   .modal{inset:auto 0 0 0;width:100%;max-width:100%;max-height:90dvh;margin:0;border-bottom:0;border-radius:12px 12px 0 0}

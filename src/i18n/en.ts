@@ -917,6 +917,7 @@ export const en = {
     dayNext: 'Next month, day {n}',
     dayPrev: 'Last month, day {n}',
     daysMore: '{days} and {n} more',
+    pastWarn: 'Changes from a past month — the past months\' numbers change',
     subsNode: 'Subscriptions',
     label: { living: 'Living', subscriptions: 'Subscriptions', saving: 'Savings', invest: 'Investment', other: 'Other' },
     labelLabel: 'Label',

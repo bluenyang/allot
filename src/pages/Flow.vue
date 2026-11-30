@@ -55,7 +55,7 @@ import { usageLabel } from '../lib/labels'
 import { addYm, BAR_KEYS, drawnOf, flowAt, groupAt, livingAt, modeOf, monthMoney, phaseAt, phaseNumbers, sendKind, splitOf, splitRemainder, ymLabel, type BarKey, type FlowNode } from '../lib/calc'
 import { layoutSankey } from '../lib/sankey'
 import { accName, barColor, barName, BAR_TONE, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
-import { monthKey, thisMonthKey, thisYm } from '../lib/month'
+import { monthKey, startsInPast, thisMonthKey, thisYm } from '../lib/month'
 import type { Account, AccountTransfer, AllocationKind, AllocationTarget, BudgetGroup, Card, Phase, Settings, TargetAmountMode } from '../data/types'
 
 // ---------- the tab under the map (S-12) ----------
@@ -371,6 +371,17 @@ const outgoTakenBy = computed(() => {
   if (!x?.accountId || targetMode.value !== 'outgo') return ''
   const by = flow.value.plan.carriers.get(x.accountId)
   return by && by !== x.id ? store.targets.find((y) => y.id === by)?.name ?? '' : ''
+})
+/**
+ * rc2-10 item 11: a target saved with a start month before this month changes the past months' numbers — said in the
+ * footer before saving (never refused). For an edit, only when its label, mode, account or months changed.
+ */
+const targetPastWarn = computed(() => {
+  const x = targetEd.item.value
+  if (!x || !startsInPast(x.fromYm)) return ''
+  const o = x.id ? store.targets.find((y) => y.id === x.id) : undefined
+  const same = !!o && o.kind === x.kind && modeOf(o) === modeOf(x) && (o.accountId ?? null) === (x.accountId ?? null) && (o.fromYm ?? null) === (x.fromYm ?? null) && (o.stopYm ?? null) === (x.stopYm ?? null)
+  return same ? '' : t('flow.pastWarn')
 })
 const saveTarget = () => targetEd.save()
 // rc2-8d, the card bill's and the subscription charges' box: the account a card's bills are paid from, changed in place
@@ -882,7 +893,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     </Sheet>
 
     <!-- editors -->
-    <EditSheet v-if="targetEd.item.value" :key="targetEd.item.value.id || 'new'" :title="targetEd.item.value.id ? t('payroll.editTarget') : t('payroll.addTarget')" :desc="t('payroll.targetDesc')" :error="targetEd.error.value" :busy="targetEd.busy.value"
+    <EditSheet v-if="targetEd.item.value" :key="targetEd.item.value.id || 'new'" :title="targetEd.item.value.id ? t('payroll.editTarget') : t('payroll.addTarget')" :desc="t('payroll.targetDesc')" :error="targetEd.error.value" :busy="targetEd.busy.value" :warn="targetPastWarn"
       :can-delete="!!targetEd.item.value.id" :delete-name="targetEd.item.value.name" @save="saveTarget" @cancel="targetEd.close" @delete="targetEd.remove">
       <!-- S-20: two to a row on a PC -->
       <div class="g2">
@@ -977,7 +988,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     <TransferEditor v-if="xferEdit !== undefined" :key="xferEdit?.id || `new-${xferFrom ?? ''}`" :initial="xferEdit" :from-id="xferFrom" @close="xferEdit = undefined" />
     <SendEditor v-if="sendFrom !== undefined" :key="`send-${sendFrom}`" :from-id="sendFrom" :ym="ym" :pay-name="payName" @close="sendFrom = undefined" />
 
-    <EditSheet v-if="changing" :title="t('flow.change.title', { name: changeName })" :error="changeErr" :busy="changeBusy" :save-label="t('flow.change.save')" @save="saveChange" @cancel="changing = null">
+    <EditSheet v-if="changing" :title="t('flow.change.title', { name: changeName })" :error="changeErr" :busy="changeBusy" :warn="startsInPast(ym) ? t('flow.pastWarn') : ''" :save-label="t('flow.change.save')" @save="saveChange" @cancel="changing = null">
       <div class="field"><label for="ch-from">{{ t('flow.change.newFrom') }}</label><Select id="ch-from" v-model="changeTo" :options="changeOpts" /></div>
       <div v-if="changePlan.lines.length" class="plan" data-testid="change-plan"><p v-for="(l, i) in changePlan.lines" :key="i" :class="{ run: l.run }" :data-run="l.run ? '' : undefined">{{ l.text }}</p></div>
       <p v-else-if="changePlan.why" class="warnt" data-testid="change-why">{{ changePlan.why }}</p>
