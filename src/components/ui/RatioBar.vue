@@ -3,7 +3,7 @@
 // text inside any segment. Each segment is focusable and shows the drawn tooltip on hover and focus; the legend
 // under it names every part with its amount (bold, `amount`) and its share (pale), kit `.klegend`. `label` names the
 // bar as a whole (role group). A segment's tooltip is its `tip` (else its name and amount), its share and the lines of
-// `more`; a share under 0.5% reads '1% 미만' (`shareText`).
+// `more`; a share above 0 and under 1% reads '1% 미만' (`shareText`).
 import { computed } from 'vue'
 import { vTip } from '../../lib/tooltip'
 import { mark, type Tone } from './tone'

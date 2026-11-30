@@ -677,7 +677,7 @@ const roundOpts = computed(() => {
 })
 // 생활비 구성 (spec 013 S-2): this month's living items, read-only; they are added and changed in the Living menu.
 const livingNow = computed(() => livingAt(store.livingItems, store.phases, now))
-/** a living item's share of the month's sum: the bar width (number) and the text (`shareText`, '1% 미만' under 0.5%) */
+/** a living item's share of the month's sum: the bar width (number) and the text (`shareText`, '1% 미만' under 1%) */
 const share = (v: number) => (livingNow.value.sum > 0 ? Math.round((v / livingNow.value.sum) * 100) : 0)
 const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 </script>

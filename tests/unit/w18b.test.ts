@@ -116,3 +116,21 @@ test('item 4: one target, one icon — its own, else its account\'s, else its la
   assert.match(home, /targetIconOf\(tg, store\.accounts\)/)
   assert.doesNotMatch(home, /ownIcon\(/)
 })
+
+test('item 9: one rule for a share — above 0 and under 1% \'1% 미만\', else the whole percent; a set ratio is written as set', async () => {
+  const { shareText } = await import('../../src/lib/format')
+  const { pctOf } = await import('../../src/lib/budget-page')
+  const T = 3_000_000
+  assert.equal(shareText(0, T, 'ko'), '0%')
+  for (const v of [1, 3_000, 15_000, 29_970]) assert.equal(shareText(v, T, 'ko'), '1% 미만', `${(v / T) * 100}%`) // 0.00003% … 0.999%
+  assert.equal(shareText(30_000, T, 'ko'), '1%')
+  assert.equal(shareText(44_000, T, 'ko'), '1%') // 1.47%
+  assert.equal(shareText(46_000, T, 'ko'), '2%') // 1.53%
+  assert.equal(shareText(2_985_000, T, 'ko'), '100%') // 99.5%
+  assert.equal(shareText(15_000, T, 'en'), 'under 1%')
+  // the ratio a user set for a place of the left over: as set, the same on 현황 and 돈의 흐름
+  assert.equal(pctOf(0.3333), 33.33)
+  assert.equal(pctOf(0.004), 0.4)
+  const home = readFileSync(new URL('../../src/components/home/useHome.ts', import.meta.url), 'utf8')
+  assert.match(home, /ratioOf', \{ pct: pctOf\(x\.ratio\) \}/)
+})

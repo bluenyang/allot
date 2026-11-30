@@ -74,12 +74,13 @@ export const manLegend = (n: number, l: Lang = lang.value) =>
     : tl(l, 'format.manShort', { n: (Math.round(n / 1000) / 10).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { maximumFractionDigits: 1 }) })
 
 /**
- * A part's share of a whole as the bars and legends write it (kit: a whole percent): a part above 0 that would round to
- * 0% reads '1% 미만' / 'under 1%' (any share under 0.5%), never 0%.
+ * A part's share of a whole as the bars, legends and rows write it — the one rule for a share (rc2-10 item 9; kit: a
+ * whole percent): a part above 0 and under 1% reads '1% 미만' / 'under 1%' (never 0%, and never '1%' for 0.5–0.99%),
+ * every other share its whole percent. A ratio the user set is written as set (`pctOf`, src/lib/budget-page.ts).
  */
 export function shareText(value: number, total: number, l: Lang = lang.value): string {
   const pct = total > 0 ? (value / total) * 100 : 0
-  return value > 0 && total > 0 && pct < 0.5 ? tl(l, 'format.underOnePct') : `${Math.round(pct)}%`
+  return value > 0 && total > 0 && pct < 1 ? tl(l, 'format.underOnePct') : `${Math.round(pct)}%`
 }
 
 /** Short month ("11월", "Nov") and weekday ("토", "Sat") names in the screen language. */

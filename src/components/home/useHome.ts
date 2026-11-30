@@ -7,6 +7,7 @@ import { homeFigures, KIND_ICON, rowTone } from '../../lib/home'
 import { targetIconOf } from '../../lib/icon-pick'
 import { monthDatesOf } from '../../lib/month'
 import { kindDetail } from '../../lib/labels'
+import { pctOf } from '../../lib/budget-page'
 import { fmtMoney } from '../../lib/display'
 import { monthShort } from '../../lib/format'
 import { t } from '../../i18n'
@@ -83,7 +84,7 @@ export function useHome(ym: Ref<string>) {
     if (!split.value.length) return [{ key: d.remainderTarget.id, name: d.remainderTarget.name, sub: t('dashboard.home.allOfIt'), amount: Math.max(rest, 0) }]
     return split.value.map((x, i, all) => ({
       key: x.id, name: x.name, amount: x.amount,
-      sub: i === all.length - 1 ? t('dashboard.home.restOfIt') : t('dashboard.home.ratioOf', { pct: Math.round(x.ratio * 10_000) / 100 }),
+      sub: i === all.length - 1 ? t('dashboard.home.restOfIt') : t('dashboard.home.ratioOf', { pct: pctOf(x.ratio) }),
     }))
   })
   const why = computed(() => {
