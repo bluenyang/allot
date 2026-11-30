@@ -9,6 +9,7 @@ import { cardBillsIn, drawnOf, flowAt, monthCtx, monthMoney, projectAccount, typ
 import { store } from '../../src/lib/store'
 import { calendarEvents } from '../../src/lib/calendar-events'
 import { datesLabel, look } from '../../src/lib/flow-look'
+import { accountSendIn } from '../../src/lib/goals'
 import { targetIconOf } from '../../src/lib/icon-pick'
 import { KIND_ICON } from '../../src/lib/home'
 import { readFileSync } from 'node:fs'
@@ -176,4 +177,17 @@ test('item 12 (review rc2-r5): a regular transfer back to the pay account is not
   // with no account named for the salary, nothing goes back to it: the rule does not apply
   const unnamed = st({ settings: { ...S, payAccountId: null }, transfers: [xf('x-back', 'subs', 'salary', 50_000)] })
   assert.ok(flowAt(unnamed, '2026-11').plan.byTarget['t-subs']!.items.some((i) => i.id === 'x-back'))
+})
+
+test('item 12 (review rc2-r5): the stop preview\'s \'what the account gets\' counts every sending label linked to it, card money included', () => {
+  const subs = ACCS.find((a) => a.id === 'subs')!
+  // the subscriptions target (나가는 만큼) sends to the subscriptions account: up to rc2-10 only 기타 targets counted (0)
+  const s = st()
+  const sent = monthMoney(s, '2026-11').dist.rows.find((r) => r.key === 't-subs')!.amount
+  assert.ok(sent > 0)
+  assert.equal(accountSendIn(subs, s, '2026-11'), sent)
+  // a stop of the account ends it (the preview's 'after')
+  assert.equal(accountSendIn(subs, st({ accounts: ACCS.map((a) => (a.id === 'subs' ? { ...a, stopFrom: '2026-11' } : a)) }), '2026-11'), 0)
+  // a 기타 target as before
+  assert.equal(accountSendIn(ACCS.find((a) => a.id === 'trip')!, s, '2026-11'), 200_000)
 })

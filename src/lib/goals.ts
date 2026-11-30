@@ -6,7 +6,7 @@
 // still sends. 멈추기 writes its stop month (in the database, revertible); 계속 보내기 is kept with the account's bell marks
 // (spec 016 S-1, src/lib/notice-marks.ts: per account and maturity month, not in the change history), so every device agrees.
 import { computed } from 'vue'
-import { addYm, goalAlerts, itemSent, lastBalance, maturityAlerts, monthMoney, needsHolidays, ymd, type AccountState, type GoalAlert } from './calc'
+import { addYm, goalAlerts, itemSent, lastBalance, maturityAlerts, monthMoney, needsHolidays, sendKind, ymd, type AccountState, type GoalAlert } from './calc'
 import { offDays } from './holidays-lazy'
 import { store } from './store'
 import { marks, saveMarks } from './notice-marks'
@@ -32,13 +32,15 @@ export function goalOffRange(st: Pick<AccountState, 'accounts' | 'balances' | 's
 }
 
 /**
- * What account `acc` gets in month `ym`: a Savings / Investment item its item amount, any other account what the fixed
- * targets linked to it send (a stop ends exactly these, S-7).
+ * What account `acc` gets in month `ym`: a Savings / Investment item its item amount, any other account what the targets
+ * linked to it send — every label that sends (생활 · 구독 · 기타, `sendKind`; spec 019 S-25: since W-18 an account's stop
+ * ends all of them, rc2-10 item 12), with the card money a 나가는 만큼 target sends to it (the account does get it). A stop
+ * ends exactly these (S-7).
  */
 export function accountSendIn(acc: Account, st: AccountState, ym: string): number {
   const a = st.accounts.find((x) => x.id === acc.id) ?? acc
   if (a.group) return itemSent(a, st, ym)
-  const linked = new Set(st.targets.filter((t) => t.kind === 'fixed' && t.accountId === a.id).map((t) => t.id))
+  const linked = new Set(st.targets.filter((t) => sendKind(t) && t.accountId === a.id).map((t) => t.id))
   return monthMoney(st, ym).dist.rows.filter((r) => linked.has(r.key)).reduce((s, r) => s + r.amount, 0)
 }
 
