@@ -989,3 +989,78 @@ test.describe('V-8 canvas parity', () => {
     })
   }
 })
+
+// rc2-8b (the user's rule: no cut-off amounts or names): a map card keeps its height whatever it holds; a long name takes
+// two lines and ends in '…' with the whole name in the drawn tooltip; the amount is always whole inside the card (a long
+// amount in a narrow column gets a smaller size). Names of 20+ Korean characters, amounts of eight figures.
+test('(rc2-8b) 돈의 흐름\'s cards with 20+ character names and eight-figure amounts: every amount whole inside its card, the name two lines and the rest in the tooltip, the heights fixed (1519, 1440, 390)', async ({ page, request }) => {
+  const LONG = '아주아주긴이름을가진생활비와고정지출을모으는통장입니다'
+  const d = new Date()
+  const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  const st0 = (await (await request.get('/api/state')).json()) as { settings: Record<string, unknown> }
+  const made: [string, string][] = []
+  const post = async (path: string, data: unknown) => {
+    const r = await request.post(path, { data })
+    expect(r.status(), `${path} ${await r.text()}`).toBeLessThan(300)
+    const j = (await r.json()) as { id: string }
+    made.unshift([path, j.id])
+    return j.id
+  }
+  try {
+    const acc = (n: string) => post('/api/accounts', { name: `${MARK} ${n}${LONG}`, role: '', inflow: '', outflow: '' })
+    const pay = await acc('급여')
+    const a = await acc('가')
+    const b = await acc('나')
+    const tName = `${MARK} 대상${LONG}`
+    const tg = await post('/api/targets', { name: tName, kind: 'fixed', accountId: a })
+    await post('/api/month-adjusts', { ym, targetId: tg, amount: 12_345_678 })
+    await post('/api/transfers', { name: `${MARK} 이체${LONG}`, fromAccountId: a, toAccountId: b, amount: 9_876_543, day: 27, fromYm: ym, stopYm: null })
+    expect((await request.put('/api/settings', { data: { ...st0.settings, payAccountId: pay } })).status()).toBe(200)
+    for (const size of [{ width: 1519, height: 798 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(size)
+      await page.goto('/flow')
+      await page.locator('[data-node="pay"]').first().waitFor()
+      await expect(page.locator(`.dcanvas [data-node="t:${tg}"] .namt`)).toHaveText('₩12,345,678')
+      const cards = await page.locator('.dcanvas .node').evaluateAll((els) => els.map((el) => {
+        const r = el.getBoundingClientRect()
+        const inside = [...el.querySelectorAll<HTMLElement>('.namt, .nrest, .nkept')].map((x) => {
+          const q = x.getBoundingClientRect()
+          return { text: x.textContent, ok: q.left >= r.left + 1 && q.right <= r.right - 1 && q.top >= r.top + 1 && q.bottom <= r.bottom - 1 && x.scrollWidth <= x.clientWidth + 1 }
+        })
+        const name = el.querySelector<HTMLElement>('.nname')!
+        return { id: el.getAttribute('data-node'), h: Math.round(r.height), inside, nameH: name.clientHeight, cut: name.scrollHeight > name.clientHeight + 1 }
+      }))
+      // every problem of every card at once (not only the first)
+      const bad: string[] = []
+      for (const c of cards) {
+        for (const x of c.inside) if (!x.ok) bad.push(`${c.id}: '${x.text}' is not whole inside its card`)
+        if (c.h !== (c.id === 'pay' ? 112 : 84)) bad.push(`${c.id}: height ${c.h}`)
+        if (c.nameH > 33) bad.push(`${c.id}: the name takes ${c.nameH}px (more than two lines)`)
+      }
+      expect(bad, `${size.width}`).toEqual([])
+      // the long names end in '…': the whole name is in the drawn tooltip
+      for (const [id, whole] of [[`t:${tg}`, tName], ['pay', `${MARK} 급여${LONG}`]] as const) {
+        expect(cards.find((c) => c.id === id)?.cut, `${size.width} ${id} is cut`).toBe(true)
+        await page.locator(`.dcanvas [data-node="${id}"] .nname`).hover()
+        await expect(page.getByRole('tooltip')).toHaveText(whole)
+        await page.mouse.move(0, 0)
+      }
+      expect(await flowCut(page), `${size.width}`).toEqual([])
+    }
+    // the phone list: rows grow with the name, and the amount stays whole beside it
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/flow')
+    await page.locator('.plist [data-node="pay"]').waitFor()
+    const rows = await page.locator('.plist [data-node]').evaluateAll((els) => els.map((el) => {
+      const r = el.getBoundingClientRect()
+      const amt = el.querySelector<HTMLElement>('.pa')!.getBoundingClientRect()
+      return { id: el.getAttribute('data-node'), ok: amt.left >= r.left && amt.right <= r.right + 0.5 && amt.top >= r.top && amt.bottom <= r.bottom + 0.5 }
+    }))
+    for (const x of rows) expect(x.ok, `390 ${x.id}: the amount is whole inside its row`).toBe(true)
+    expect(await flowCut(page), '390').toEqual([])
+    expect(await noSideScroll(page), '390').toBe(true)
+  } finally {
+    await request.put('/api/settings', { data: st0.settings })
+    for (const [path, id] of made) await request.delete(`${path}/${id}`)
+  }
+})

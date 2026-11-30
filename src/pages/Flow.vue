@@ -17,7 +17,7 @@ let handedTab: string | null = null
 // Every change goes to the API first (useEditor / the store writers). The phase number is automatic (phaseNumbers); the
 // stored phase `label` is never shown or edited here and is sent back as it was.
 import { t, tl } from '../i18n'
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SubTabs from '../components/SubTabs.vue'
 import EditSheet from '../components/EditSheet.vue'
@@ -150,6 +150,27 @@ const keptSum = computed(() => drawn.value.kept.reduce((a, n) => a + n.amount, 0
 const layout = computed(() => layoutSankey(drawn.value.nodes, drawn.value.links, { width: mapW.value, nodeH: 84 }))
 const col1X = computed(() => layout.value.rects.find((r) => r.col === 1)?.x ?? 160)
 const nodeOf = (id: string) => flow.value.nodes.find((n) => n.id === id)!
+/**
+ * rc2-8b (the user's rule: amounts are never cut): a card's amount line keeps its size while it fits the card's width
+ * and gets smaller when it would not (a long amount in the narrow third column); the width it may take is the card's
+ * less its padding, border and icon. 0.62em a character is the widest the app's tabular figures and '₩' take.
+ */
+function fitPx(base: number, r: { id: string; w: number }, text: string) {
+  const room = r.w - 26 - (r.id === 'pay' ? 0 : 44)
+  return Math.max(11, Math.min(base, Math.floor(room / (text.length * 0.62))))
+}
+/** The cards whose name ends in '…' (two lines at most, rc2-8b): their name gets the drawn tooltip with the whole name. */
+const cutNames = ref<Set<string>>(new Set())
+function measureNames() {
+  const el = mapEl.value
+  if (!el) return
+  const cut = new Set<string>()
+  for (const n of el.querySelectorAll<HTMLElement>('.node .nname')) {
+    if (n.scrollHeight > n.clientHeight + 1) cut.add(n.closest<HTMLElement>('.node')!.dataset.node!)
+  }
+  if (cut.size !== cutNames.value.size || [...cut].some((x) => !cutNames.value.has(x))) cutNames.value = cut
+}
+watch([layout, mapEl], () => { void nextTick(measureNames) }, { immediate: true })
 const toneOfLink = (to: string) => flow.value.links.find((l) => l.to === to)?.tone ?? 'out'
 const mapAria = computed(() => t('flow.mapAria', { name: payName.value, amount: fmtMoney(flow.value.totals.in), n: outCount.value }))
 /** A card's chain back to the pay card: the ribbons drawn strong while it is chosen. */
@@ -706,10 +727,10 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
               @click="select({ node: r.id })">
               <span class="ntile" :data-icon="look(nodeOf(r.id)).icon" :style="{ background: soft(look(nodeOf(r.id)).tone), color: ink(look(nodeOf(r.id)).tone) }" aria-hidden="true"><Icon :name="look(nodeOf(r.id)).icon" :size="18" /></span>
               <span class="nbody">
-                <span class="nhead"><span class="nname">{{ look(nodeOf(r.id)).title }}</span><small v-if="badge(nodeOf(r.id))" class="nbadge num" :class="{ add: !!nodeOf(r.id).addedSpend }">{{ badge(nodeOf(r.id)) }}</small></span>
-                <b class="namt num" :class="{ bad: nodeOf(r.id).amount < 0 }">{{ fmtMoney(nodeOf(r.id).amount) }}</b>
-                <small v-if="r.id === 'pay'" class="nrest num" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
-                <small v-if="r.id === 'pay' && keptSum" class="nkept num" data-testid="kept-line">{{ t('flow.kept.line', { amount: fmtMoney(keptSum) }) }}</small>
+                <span class="nhead"><span v-tip="cutNames.has(r.id) ? look(nodeOf(r.id)).title : null" class="nname">{{ look(nodeOf(r.id)).title }}</span><small v-if="badge(nodeOf(r.id))" class="nbadge num" :class="{ add: !!nodeOf(r.id).addedSpend }">{{ badge(nodeOf(r.id)) }}</small></span>
+                <b class="namt num" :class="{ bad: nodeOf(r.id).amount < 0 }" :style="{ fontSize: `${fitPx(19, r, fmtMoney(nodeOf(r.id).amount))}px` }">{{ fmtMoney(nodeOf(r.id).amount) }}</b>
+                <small v-if="r.id === 'pay'" class="nrest num" :class="{ bad: flow.totals.rest < 0 }" :style="{ fontSize: `${fitPx(12, r, t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }))}px` }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
+                <small v-if="r.id === 'pay' && keptSum" class="nkept num" data-testid="kept-line" :style="{ fontSize: `${fitPx(12, r, t('flow.kept.line', { amount: fmtMoney(keptSum) }))}px` }">{{ t('flow.kept.line', { amount: fmtMoney(keptSum) }) }}</small>
               </span>
             </button>
           </div>
@@ -1075,12 +1096,15 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .ntile.sm{width:28px;height:28px}
 .nbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .nhead{display:flex;align-items:flex-start;gap:6px;min-width:0}
-.nname{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+/* rc2-8b: a card keeps its height; its name takes two lines at most and ends in '…' (the whole name in the drawn tooltip),
+   so the amount line under it is always whole inside the card */
+.nname{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:16px;max-height:32px;color:var(--muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .nbadge{flex:none;font-size:11px;font-weight:700;color:var(--subtle)}
 .nbadge.add{color:var(--spend-text)}
-.namt{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-.nrest{font-size:12px;font-weight:700;color:var(--rest-text)}
-.nkept{font-size:12px;font-weight:600;color:var(--subtle)}
+.namt{font-size:19px;line-height:24px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.nrest{font-size:12px;line-height:14px;font-weight:700;color:var(--rest-text);white-space:nowrap}
+.nkept{font-size:12px;line-height:14px;font-weight:600;color:var(--subtle);white-space:nowrap}
+.node.k-pay .nbody{gap:1px}
 .pl small.nkept{font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .along .arow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
