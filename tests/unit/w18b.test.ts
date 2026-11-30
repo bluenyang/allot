@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AllocationTarget, Card, Phase, Settings, Subscription } from '../../src/data/types'
-import { cardBillsIn, flowAt, monthCtx, type AccountState } from '../../src/lib/calc'
+import { cardBillsIn, drawnOf, flowAt, monthCtx, type AccountState } from '../../src/lib/calc'
 import { store } from '../../src/lib/store'
 import { calendarEvents } from '../../src/lib/calendar-events'
 import { datesLabel, look } from '../../src/lib/flow-look'
@@ -133,4 +133,29 @@ test('item 9: one rule for a share — above 0 and under 1% \'1% 미만\', else 
   assert.equal(pctOf(0.004), 0.4)
   const home = readFileSync(new URL('../../src/components/home/useHome.ts', import.meta.url), 'utf8')
   assert.match(home, /ratioOf', \{ pct: pctOf\(x\.ratio\) \}/)
+})
+
+test('item 10: a stopped target is under 이번 달에 없음 in the month it stopped and the next only, and never once its account is gone', () => {
+  const absentIn = (over: Partial<AccountState>, ym: string) => drawnOf(flowAt(st(over), ym)).absent.map((n) => n.targetId)
+  // Trip stops at 2026-11 (its own stop month): listed in 2026-11 and 2026-12, then nowhere
+  const stopped = TG.map((t) => (t.id === 't-trip' ? { ...t, stopYm: '2026-11' } : t))
+  assert.deepEqual(absentIn({ targets: stopped }, '2026-10'), []) // it still sends
+  assert.deepEqual(absentIn({ targets: stopped }, '2026-11'), ['t-trip'])
+  assert.deepEqual(absentIn({ targets: stopped }, '2026-12'), ['t-trip'])
+  assert.deepEqual(absentIn({ targets: stopped }, '2027-01'), [])
+  assert.deepEqual(absentIn({ targets: stopped }, '2028-06'), [])
+  // its account stopped (stopFrom): the same months
+  const accStop = ACCS.map((a) => (a.id === 'trip' ? { ...a, stopFrom: '2026-12' } : a))
+  assert.deepEqual(absentIn({ accounts: accStop }, '2026-12'), ['t-trip'])
+  assert.deepEqual(absentIn({ accounts: accStop }, '2027-01'), ['t-trip'])
+  assert.deepEqual(absentIn({ accounts: accStop }, '2027-02'), [])
+  // its account removed (the API unlinks the target): never, not even in the month it stopped
+  const unlinked = stopped.map((t) => (t.id === 't-trip' ? { ...t, accountId: null } : t))
+  assert.deepEqual(absentIn({ targets: unlinked }, '2026-11'), [])
+  // a target with no amount this month but not stopped stays reachable there, every month (S-17 as before)
+  const noAmount = [{ ...PH[0]!, amounts: { 't-fund': 300_000 } }]
+  assert.deepEqual(absentIn({ phases: noAmount }, '2026-11'), ['t-trip'])
+  assert.deepEqual(absentIn({ phases: noAmount }, '2029-11'), ['t-trip'])
+  // the numbers do not change: a gone target was 0 anyway
+  assert.equal(flowAt(st({ targets: stopped }), '2027-01').totals.rest, flowAt(st({ targets: TG.filter((t) => t.id !== 't-trip') }), '2027-01').totals.rest)
 })

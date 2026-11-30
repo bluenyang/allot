@@ -2023,6 +2023,11 @@ export interface FlowNode {
    * card of column 2 leaves it. The map, the box and 현황 leave it out; the box lists it under '이번 달에 없음'.
    */
   absent?: true
+  /**
+   * target, absent: stopped long enough ago to be left out of '이번 달에 없음' too (rc2-10 item 10) — past the month after
+   * its stop (its own `stopYm` or its account's `stopFrom`), or stopped with no account any more.
+   */
+  gone?: true
 }
 
 /** A ribbon of the money flow: `amount` moves from one node to another (never negative). */
@@ -2161,6 +2166,16 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     links.push({ from, to: node.id, amount: Math.max(0, node.amount), tone: node.tone })
   }
   for (const n of nodes) if (n.kind === 'target' && n.targetKind !== 'remainder' && n.amount === 0 && !links.some((l) => l.from === n.id)) n.absent = true
+  // a stopped target (its own stop month, or its account's) is '이번 달에 없음' only in the month it stopped and the next,
+  // and never once its account is gone (rc2-10 item 10): after that it is nowhere on the map, the box or 현황
+  for (const n of nodes) {
+    if (!n.absent) continue
+    const t = state.targets.find((x) => x.id === n.targetId)
+    if (!t) continue
+    const accStop = t.accountId ? accounts.find((a) => a.id === t.accountId)?.stopFrom : null
+    const stop = [t.stopYm, accStop].filter((x): x is string => !!x && ym >= x).sort()[0]
+    if (stop && (ym > addYm(stop, 1) || !has(t.accountId))) n.gone = true
+  }
   const sent = dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0)
   // the bar by label (rc2-10 item 3, S-25): each target's whole amount under its label — the card money a target sends
   // (S-26) is in it — and 지출 the month's spendings no target sends (`totals.spend`)
@@ -2190,7 +2205,7 @@ export function drawnOf(f: Pick<Flow, 'nodes' | 'links'>): { nodes: FlowNode[]; 
     nodes,
     links: f.links.filter((l) => ids.has(l.from) && ids.has(l.to)),
     kept: f.nodes.filter((n) => n.kept && !n.absent),
-    absent: f.nodes.filter((n) => n.absent),
+    absent: f.nodes.filter((n) => n.absent && !n.gone),
   }
 }
 
