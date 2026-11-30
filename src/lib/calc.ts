@@ -2172,19 +2172,22 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   // month — rc2-11 item 3: a stopped ₩0 target is not what funds it), else the pay account, else the account itself
   const drawnTarget = (id: string | undefined) => (id ? nodes.find((x) => x.id === `t:${id}` && !x.kept) : undefined)
   const own: FlowNode[] = []
-  const sourceOf = (accountId: string) => {
-    const by = drawnTarget(plan.carriers.get(accountId))
-    if (by) return by.id
-    const n = nodes.find((x) => x.kind === 'target' && !x.kept && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest' && x.amount > 0)
-    if (n) return n.id
-    if (accountId === payAccountId) return 'pay'
-    if (!has(accountId)) return null
+  const ownOf = (accountId: string) => {
     let a = own.find((x) => x.accountId === accountId)
     if (!a) own.push(a = { id: `ac:${accountId}`, col: 1, kind: 'account', amount: 0, tone: 'bal', accountId })
     return a.id
   }
+  // `back`: a transfer to the pay account, which the carrier does not send (rc2-10 item 12) — review rc2-r6 F-4 (a)
+  const sourceOf = (accountId: string, back = false) => {
+    const carrier = drawnTarget(plan.carriers.get(accountId))
+    if (carrier && !back) return carrier.id
+    const n = nodes.find((x) => x.kind === 'target' && !x.kept && x.id !== carrier?.id && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest' && x.amount > 0)
+    if (n) return n.id
+    if (accountId === payAccountId) return 'pay'
+    return has(accountId) ? ownOf(accountId) : null
+  }
   const transfers = transfersIn(state.transfers ?? [], accounts, ym, ctx)
-  const next: { node: FlowNode; from: string }[] = []
+  const next: { node: FlowNode; from: string; amount?: number }[] = []
   // a card's bill (S-27): one card, on its bill date, from the target that sends its account's outgo; else from the pay
   // account (the card money is off the left over) — only its subscriptions with nobody to send them are not drawn
   for (const b of plan.cards) {
@@ -2203,23 +2206,41 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     next.push({ from: by?.id ?? 'pay', node: { id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount: x.amount, tone: 'spend', accountId: x.accountId, date: x.date, dates, carrier: x.carrier } })
   }
   for (const { transfer: x, at } of transfers) {
-    const from = sourceOf(x.fromAccountId)
+    const from = sourceOf(x.fromAccountId, !!payAccountId && x.toAccountId === payAccountId)
     if (!from) continue
     const to = accounts.find((a) => a.id === x.toAccountId)
     const tone: FlowTone = to?.group === 'invest' ? 'invest' : to?.group === 'saving' ? 'saving' : 'out'
     next.push({ from, node: { id: `tr:${x.id}`, col: 2, kind: 'transfer', amount: x.amount, tone, accountId: x.toAccountId, transferId: x.id, date: at.date } })
-    const a = own.find((n) => n.id === from)
-    if (a) a.amount += x.amount
   }
-  // the accounts whose transfers leave their own balance: column 1, after the targets, in the account list's order
+  // the ribbons out of a target never carry more than it gets (review rc2-r6 F-4): what leaves its account beyond that —
+  // a yearly subscription's whole charge on a card while the target sends its twelfth, what a transfer into the account
+  // pays (rc2-11b F-1) — leaves the account's own balance, so that part of the ribbon starts at the account itself. In
+  // date order: the first of them come with the target.
+  const byDate = (a: { node: FlowNode }, b: { node: FlowNode }) => (a.node.date! < b.node.date! ? -1 : a.node.date! > b.node.date! ? 1 : 0)
+  const left = new Map(nodes.filter((n) => n.kind === 'target').map((n) => [n.id, Math.max(0, n.amount)] as const))
+  for (const e of [...next].sort(byDate)) {
+    const room = left.get(e.from)
+    const acc = room === undefined ? null : nodes.find((n) => n.id === e.from)?.accountId
+    if (room === undefined || !acc) continue
+    const want = Math.max(0, e.node.amount)
+    const give = Math.min(want, room)
+    left.set(e.from, room - give)
+    if (give === want) continue
+    if (give === 0) { e.from = ownOf(acc); continue }
+    e.amount = give
+    next.push({ from: ownOf(acc), node: e.node, amount: want - give })
+  }
+  // the accounts whose money leaves their own balance: column 1, after the targets, in the account list's order; each is
+  // what leaves it that way
   const at = (n: FlowNode) => accounts.findIndex((a) => a.id === n.accountId)
+  for (const a of own) a.amount = next.filter((e) => e.from === a.id).reduce((sum, e) => sum + (e.amount ?? Math.max(0, e.node.amount)), 0)
   nodes.push(...own.sort((a, b) => at(a) - at(b)))
   // in the order the money moves (S-27): beside the card it leaves, by date
   const place = (id: string) => nodes.findIndex((n) => n.id === id)
-  next.sort((a, b) => place(a.from) - place(b.from) || (a.node.date! < b.node.date! ? -1 : a.node.date! > b.node.date! ? 1 : 0))
-  for (const { from, node } of next) {
-    nodes.push(node)
-    links.push({ from, to: node.id, amount: Math.max(0, node.amount), tone: node.tone })
+  next.sort((a, b) => place(a.from) - place(b.from) || byDate(a, b))
+  for (const { from, node, amount } of next) {
+    if (!nodes.includes(node)) nodes.push(node)
+    links.push({ from, to: node.id, amount: amount ?? Math.max(0, node.amount), tone: node.tone })
   }
   for (const n of nodes) if (n.kind === 'target' && n.targetKind !== 'remainder' && n.amount === 0 && !links.some((l) => l.from === n.id)) n.absent = true
   // a stopped target (its own stop month, or its account's) is '이번 달에 없음' only in the month it stopped and the next,

@@ -106,3 +106,41 @@ test('F-2: a goal\'s 멈추기 stops only what a 고정 target sends; 나가는 
   assert.equal(row(st({ targets: fixed, phases: ph }), 't-liv', '2026-12'), 400_000)
   assert.equal(row(st({ targets: fixed, phases: ph, accounts: stopped }), 't-liv', '2026-12'), 0)
 })
+
+/** The ribbons out of each target on the map never add up to more than it gets. */
+const noOverflow = (f: ReturnType<typeof flowAt>) => {
+  for (const n of f.nodes.filter((x) => x.kind === 'target')) {
+    const out = f.links.filter((l) => l.from === n.id).reduce((a, l) => a + l.amount, 0)
+    assert.ok(out <= Math.max(0, n.amount), `${n.id}: ribbons ${out} > ${n.amount}`)
+  }
+}
+const into = (f: ReturnType<typeof flowAt>, to: string) => f.links.filter((l) => l.to === to).map((l) => [l.from, l.amount])
+
+test('F-4: the ribbons out of a target never carry more than its amount — the rest leaves the account\'s own balance', () => {
+  // (a) the reviewer's P1: a transfer back to the pay account is not in the carrier's amount (rc2-10 item 12), so its
+  // ribbon leaves the account itself (was: from the carrier, 70,000 out of a 20,000 card)
+  const p1 = flowAt(st({ transfers: [xf('x-back', 'subs', 'salary', 50_000)] }), '2026-11')
+  assert.equal(p1.nodes.find((n) => n.id === 't:t-subs')!.amount, 20_000)
+  assert.deepEqual(into(p1, 'tr:x-back'), [['ac:subs', 50_000]])
+  noOverflow(p1)
+  // (b) the reviewer's P3: a yearly subscription on a card the subscriptions account pays — the target sends its twelfth
+  // (10,000) a month; in the month of the charge the card's 120,000 comes 10,000 from the target and the rest from the
+  // account's balance, where the twelfths gathered (was: 120,000 out of a 10,000 card)
+  const cards: Card[] = [{ id: 'c', name: 'Card c', last4: '', accountId: 'subs', billingDay: 7 }]
+  const yearly = sub('y', '03', { cycle: 'yearly', amount: 120_000, cardId: 'c', accountId: null, nextDate: '2026-10-03' })
+  const p3 = flowAt(st({ cards, subscriptions: [yearly] }), '2026-10')
+  const carrier = p3.nodes.find((n) => n.id === 't:t-subs')!.amount
+  assert.equal(carrier, 10_000)
+  assert.deepEqual(into(p3, 'cd:c'), [['t:t-subs', 10_000], ['ac:subs', 110_000]])
+  assert.equal(p3.nodes.find((n) => n.id === 'cd:c')!.amount, 120_000) // the card is still the whole charge
+  assert.equal(p3.nodes.find((n) => n.id === 'ac:subs')!.amount, 110_000)
+  noOverflow(p3)
+  // with F-1: what a transfer into the account pays leaves its balance too
+  noOverflow(flowAt(st({ transfers: [xf('x-liv-subs', 'liv', 'subs', 30_000)] }), '2026-11'))
+  // the totals do not change (a picture only)
+  for (const f of [p1, p3]) assert.equal(f.totals.in, f.totals.sent + f.totals.spend + f.totals.rest)
+  // nothing over: as before, every ribbon from the target and no account node
+  const plain = flowAt(st({ transfers: [xf('x-save', 'subs', 'rest', 5_000)] }), '2026-11')
+  assert.deepEqual(into(plain, 'tr:x-save'), [['t:t-subs', 5_000]])
+  assert.equal(plain.nodes.some((n) => n.kind === 'account'), false)
+})

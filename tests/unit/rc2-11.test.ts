@@ -67,8 +67,12 @@ test('item 3: a regular transfer\'s ribbon comes from what funds its account tha
   const transfers = [xf('x-in', 'trip', 'subs', 50_000, 20), xf('x-out', 'subs', 'save', 100_000)]
   const f = (ym: string, over: Partial<AccountState> = {}) => flowAt(st({ accounts, targets, transfers, ...over }), ym)
   const from = (fl: ReturnType<typeof f>, to: string) => fl.links.filter((l) => l.to === to).map((l) => l.from)
-  // before the stop the subscriptions target sends what leaves its account: the ribbon is its
-  assert.deepEqual(from(f('2026-10'), 'tr:x-out'), ['t:t-subs'])
+  // before the stop the subscriptions target sends what leaves its account: the ribbon is its — review rc2-r6 F-4 with
+  // rc2-11b F-1: the 50,000 that comes in from the trip account pays that much of it, so that part leaves the account's
+  // own balance (the target gets 60,000: the subscription 10,000 and 50,000 of the transfer)
+  const oct = f('2026-10')
+  assert.equal(oct.nodes.find((n) => n.id === 't:t-subs')!.amount, 60_000)
+  assert.deepEqual(oct.links.filter((l) => l.to === 'tr:x-out').map((l) => [l.from, l.amount]), [['t:t-subs', 50_000], ['ac:subs', 50_000]])
   // stopped: nobody sends the account money that month — the ribbon starts at the account (its own balance), was the ₩0 target
   const nov = f('2026-11')
   assert.deepEqual(from(nov, 'tr:x-out'), ['ac:subs'])
@@ -82,8 +86,8 @@ test('item 3: a regular transfer\'s ribbon comes from what funds its account tha
   // a target that sends the account money this month (기타 · 고정 30,000) is what funds it
   const more = [...targets, { id: 't-more', name: 'More', kind: 'fixed' as const, accountId: 'subs', amountMode: 'amount' as const }]
   const ph = [{ ...PH[0]!, amounts: { ...PH[0]!.amounts, 't-more': 30_000 } }]
-  assert.deepEqual(from(f('2026-11', { targets: more, phases: ph }), 'tr:x-out'), ['t:t-more'])
-  assert.equal(f('2026-11', { targets: more, phases: ph }).nodes.some((n) => n.kind === 'account'), false)
+  // (review rc2-r6 F-4: it gets 30,000, so the other 70,000 of the transfer leaves the account's own balance)
+  assert.deepEqual(f('2026-11', { targets: more, phases: ph }).links.filter((l) => l.to === 'tr:x-out').map((l) => [l.from, l.amount]), [['t:t-more', 30_000], ['ac:subs', 70_000]])
   // the same with 0 in the phase: not what funds it — the account itself again
   assert.deepEqual(from(f('2026-11', { targets: more }), 'tr:x-out'), ['ac:subs'])
   // the pay account's own transfers leave the pay card, as before
