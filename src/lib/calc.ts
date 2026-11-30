@@ -711,10 +711,13 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     for (const r of rows ?? []) if (r.amount) o.items.push({ kind: 'living', id: r.item.id, name: r.item.name, amount: r.amount })
   }
 
-  // the regular transfers out of a carried account
+  // the regular transfers out of a carried account — not one back to the account the salary comes into (review rc2-r5,
+  // rc2-10 item 12: the pay account would fund its own returning money and the left over would go down by it; that
+  // money leaves the carried account's own balance)
+  const payAcc = has(state.settings.payAccountId) ? state.settings.payAccountId : null
   for (const { transfer: x, at } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) {
     const by = carriers.get(x.fromAccountId)
-    if (!by) continue
+    if (!by || x.toAccountId === payAcc) continue
     const o = of(by)
     o.own += x.amount
     o.items.push({ kind: 'transfer', id: x.id, name: x.name, amount: x.amount, date: at.date })

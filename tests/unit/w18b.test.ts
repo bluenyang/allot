@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
-import type { Account, AllocationTarget, Card, Phase, Settings, Subscription } from '../../src/data/types'
-import { cardBillsIn, drawnOf, flowAt, monthCtx, type AccountState } from '../../src/lib/calc'
+import type { Account, AccountTransfer, AllocationTarget, Card, Phase, Settings, Subscription } from '../../src/data/types'
+import { cardBillsIn, drawnOf, flowAt, monthCtx, monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
 import { store } from '../../src/lib/store'
 import { calendarEvents } from '../../src/lib/calendar-events'
 import { datesLabel, look } from '../../src/lib/flow-look'
@@ -158,4 +158,22 @@ test('item 10: a stopped target is under 이번 달에 없음 in the month it st
   assert.deepEqual(absentIn({ phases: noAmount }, '2029-11'), ['t-trip'])
   // the numbers do not change: a gone target was 0 anyway
   assert.equal(flowAt(st({ targets: stopped }), '2027-01').totals.rest, flowAt(st({ targets: TG.filter((t) => t.id !== 't-trip') }), '2027-01').totals.rest)
+})
+
+const xf = (id: string, from: string, to: string, amount: number, day = 27): AccountTransfer => ({ id, name: id, fromAccountId: from, toAccountId: to, amount, day, fromYm: '2026-01', stopYm: null, shift: 'none' })
+
+test('item 12 (review rc2-r5): a regular transfer back to the pay account is not sent by the 나가는 만큼 target — the left over keeps it', () => {
+  const base = st({ transfers: [xf('x-fund', 'subs', 'fund', 100_000)] })
+  const back = st({ transfers: [xf('x-fund', 'subs', 'fund', 100_000), xf('x-back', 'subs', 'salary', 50_000)] })
+  const row = (s: AccountState) => monthMoney(s, '2026-11').dist.rows.find((r) => r.key === 't-subs')!.amount
+  // the subscriptions target sends its subscriptions (20,000 rounded up) and the transfer to the fund, not the one back
+  assert.equal(row(back), row(base))
+  assert.equal(monthMoney(back, '2026-11').dist.remainder, monthMoney(base, '2026-11').dist.remainder)
+  assert.ok(!flowAt(back, '2026-11').plan.byTarget['t-subs']!.items.some((i) => i.id === 'x-back'))
+  // the money back leaves the subscriptions account's own balance (what the user set up)
+  const bal = (s: AccountState) => projectAccount(ACCS.find((a) => a.id === 'subs')!, { ...s, balances: [{ id: 'b', accountId: 'subs', date: '2026-10-31', amount: 1_000_000 }] }, new Set(), '2026-11', 1)![0]!.end
+  assert.equal(bal(back), bal(base) - 50_000)
+  // with no account named for the salary, nothing goes back to it: the rule does not apply
+  const unnamed = st({ settings: { ...S, payAccountId: null }, transfers: [xf('x-back', 'subs', 'salary', 50_000)] })
+  assert.ok(flowAt(unnamed, '2026-11').plan.byTarget['t-subs']!.items.some((i) => i.id === 'x-back'))
 })
