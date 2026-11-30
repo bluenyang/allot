@@ -581,7 +581,9 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     expect(await segCount(page, '진행 중')).toBe(base.on + 3)
     expect(await segCount(page, '완료')).toBe(base.done + 1)
     expect(await segCount(page, '전체')).toBe(base.all + 4)
-    expect(await big(page, 0), 'the month card: A round 1 + B round 4').toBe(out0 + 220_830 + 158_250)
+    // the month card: A round 1 (the 28th) + a round of B — round 5 (next month's 16th, paid with this month's pay; round 4
+    // of the 16th is last month's by the same rule, the same amount)
+    expect(await big(page, 0), 'the month card: A round 1 + a round of B').toBe(out0 + 220_830 + 158_250)
     // the three cards: left to pay, this month's rounds, fees
     expect(await kval(page, 0)).toBe(k[0]! + 1_325_000 + 1_266_000 + 900_000)
     expect(await kval(page, 1)).toBe(k[1]! + 220_830 + 158_250)
@@ -673,7 +675,13 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     const got3 = ((await state(request)).spendings as unknown as Inst[]).find((x) => x.id === ids[0])!
     expect(got3.rounds.map((r) => r.state)).toEqual(['merged', 'paid', 'merged', 'merged', 'merged', 'merged', 'left'])
     expect(got3.rounds[6]).toMatchObject({ no: 7, amount: 1_000_000, date: todayKst(), edited: false })
-    expect(await big(page, 0), 'the merged rounds left the month, the payoff round (today) is in').toBe(out0 + 158_250 + 1_000_000)
+    // the payoff round is a card bill dated today: it counts in the month of the pay before it (spec 018 S-5, A-14 — the
+    // user's rule, a bill on the pay day itself with the pay before), so it is in this month only after this month's pay
+    // day (rc2-11 item 4: the test failed on days 1–25 with the seed's pay day 25)
+    const s0 = (await state(request)).settings
+    expect(plainPay(s0), 'calendar months and no weekend rule on the pay day').toBe(true)
+    const payoffIn = cardYm(todayKst(), s0.payDay) === ym ? 1_000_000 : 0
+    expect(await big(page, 0), 'the merged rounds left the month, the payoff round (today) is in the month of the pay before it').toBe(out0 + 158_250 + payoffIn)
     await expect(page.getByRole('button', { name: '중도 완납', exact: true })).toBeVisible() // one round is still left
 
     // cancel: asks first; the left round leaves the month and the 진행 중 count
@@ -693,7 +701,7 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     // turn it back on with the same button
     await page.getByRole('button', { name: '다시 켜기' }).click()
     await expect(page.locator('.id-n .pill')).toHaveText('진행 중')
-    expect(await big(page, 0)).toBe(out0 + 158_250 + 1_000_000)
+    expect(await big(page, 0)).toBe(out0 + 158_250 + payoffIn)
     expect(((await state(request)).spendings as unknown as Inst[]).find((x) => x.id === ids[0])!.cancelled).toBe(false)
 
     // 버퍼 사용 is a filter like the others (spec 013 S-8)
