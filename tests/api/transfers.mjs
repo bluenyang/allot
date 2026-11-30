@@ -23,7 +23,8 @@
 //             refused), POST /api/batch: a new target with its phase amount in one set, a target that becomes a regular
 //             transfer in one set that one revert takes back (with its phase amount), all or none, and what it refuses
 //   W-17      a regular transfer's icon (S-24): none for a new one, saved, kept when left out, a name outside the kit
-//             kept, '' and 41 characters refused, null clears
+//             kept, '' and 41 characters refused, null clears; a target's also-send choices (S-23): false for a new
+//             one, saved, kept when left out, a value that is not a boolean refused (the type only)
 //   mcp       list_accounts lists each account's transfers and its projection moves them; get_schedule dates them;
 //             get_allocation names the pay account; propose_changes creates a transfer (applied) and refuses the same
 //             account twice
@@ -331,6 +332,17 @@ try {
     ok(r.status === 400, `a transfer icon ${what} refused (S-22's one limit) → ${r.status}`)
   }
   ok((await U('PUT', `/api/transfers/${xi.json.id}`, { ...T, name: 'RC2 icon move', icon: null })).json?.icon === null, 'icon null clears it')
+  // ── W-17 (spec 019 S-23): what a target also sends to its account ──
+  const al = await U('POST', '/api/targets', { name: 'RC2 along', kind: 'fixed', accountId: a3 })
+  ok(al.status === 201 && al.json.sendsCardBills === false && al.json.sendsTransfers === false, `a new target sends nothing else → ${JSON.stringify(al.json)}`)
+  const alS = await U('PUT', `/api/targets/${al.json.id}`, { name: 'RC2 along', kind: 'fixed', accountId: a3, sendsCardBills: true, sendsTransfers: true })
+  ok(alS.status === 200 && alS.json.sendsCardBills === true && alS.json.sendsTransfers === true, `both choices saved → ${JSON.stringify(alS.json)}`)
+  const alOld = await U('PUT', `/api/targets/${al.json.id}`, { name: 'RC2 along', kind: 'fixed', accountId: a3, note: 'n' })
+  ok(alOld.status === 200 && alOld.json.sendsCardBills === true && alOld.json.sendsTransfers === true && alOld.json.note === 'n', `a body without them (the shape before) keeps both → ${JSON.stringify(alOld.json)}`)
+  const alOne = await U('PUT', `/api/targets/${al.json.id}`, { name: 'RC2 along', kind: 'fixed', accountId: a3, sendsTransfers: false })
+  ok(alOne.json?.sendsCardBills === true && alOne.json?.sendsTransfers === false, 'one changed, the other kept')
+  ok((await U('PUT', `/api/targets/${al.json.id}`, { name: 'RC2 along', kind: 'fixed', sendsCardBills: 'yes' })).status === 400, 'a choice that is not a boolean refused (the type)')
+  ok((await state()).targets.find((x) => x.id === al.json.id)?.sendsCardBills === true, '/api/state has the saved choice')
 } catch (e) {
   mainErr = e
   threw(e)

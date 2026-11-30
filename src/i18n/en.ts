@@ -1038,6 +1038,7 @@ export const en = {
     phaseAddLabel: 'Targets to add to this phase',
     modeLabel: 'Amount mode',
     modeHint: { amount: 'Set the amount in each phase.', outgo: 'Sends what leaves the receiving account that month as regular transfers (and the subscriptions paid from it unless the subscription transfer comes there). Money the card bills and the subscription transfer already bring there is not counted twice.' },
+    along: { yes: 'Sent with it', no: 'Not sent' },
     mode: { amount: 'Fixed amount', outgo: 'As much as goes out' },
     tabs: { label: 'Accounts and settings', accounts: 'Accounts · cards', living: 'Living costs', settings: 'Split settings' },
     link: { title: '{name} · pick an account', desc: 'Pick the account that receives {amount}.', none: 'Not linked', newAccount: '+ New account', newHint: 'Only a name and a bank', save: 'Link' },
@@ -1648,6 +1649,8 @@ export const en = {
       afterMaturity: 'After maturity',
       icon: 'Icon',
       amountMode: 'Amount mode',
+      sendsCardBills: 'Also sends · card bills and refills',
+      sendsTransfers: 'Also sends · regular transfers',
     },
     status: {
       pending: 'To confirm',

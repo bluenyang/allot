@@ -571,6 +571,13 @@ export const allocationTarget = pgTable('allocation_target', {
    */
   fromYm: ym('from_ym'),
   stopYm: ym('stop_ym'),
+  /**
+   * What a target linked to an account also sends there (spec 019 S-23, the user's choice per target; false = as up to
+   * rc.2): the month's card bills and buffer refills paid through that account (`sendsCardBills`), the month's regular
+   * transfers that leave it (`sendsTransfers`). Living, subscriptions and fixed targets read them (`alongOf` in calc.ts).
+   */
+  sendsCardBills: boolean('sends_card_bills').notNull().default(false),
+  sendsTransfers: boolean('sends_transfers').notNull().default(false),
 }, (t) => [
   userScoped(t.userId),
   unique('allocation_target_user_id_id').on(t.userId, t.id),

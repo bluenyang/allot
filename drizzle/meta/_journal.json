@@ -393,6 +393,13 @@
       "when": 1796010623331,
       "tag": "0055_transfer_icon",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796011134873,
+      "tag": "0056_target_sends_along",
+      "breakpoints": true
     }
   ]
 }

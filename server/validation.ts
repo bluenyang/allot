@@ -395,6 +395,9 @@ export const target = z.object({
   // on or before the start month is not refused: the target then sends nothing.
   fromYm: ym.nullable().optional(),
   stopYm: ym.nullable().optional(),
+  // spec 019 S-23: what it also sends to its account; left out = the saved choice (false for a new one)
+  sendsCardBills: z.boolean().optional(),
+  sendsTransfers: z.boolean().optional(),
 })
 
 // ── One-off spending (spec 011 S-2, S-4, S-6) ──

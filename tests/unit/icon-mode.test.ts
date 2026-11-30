@@ -36,3 +36,14 @@ test('the amount mode: amount or outgo, on any kind (only a fixed target reads i
   assert.equal(v.target.parse({ ...TG, amountMode: 'amount' }).amountMode, 'amount')
   assert.equal(v.target.parse({ name: 'L', kind: 'living', amountMode: 'outgo' }).amountMode, 'outgo')
 })
+
+// spec 019 S-23 (W-17): what a target also sends to its account — two booleans, left out = the saved choice
+test('the also-send choices: booleans, absent from an old body, nothing else taken', () => {
+  const t = v.target.parse({ ...TG, accountId: 'a' })
+  assert.equal('sendsCardBills' in t, false)
+  assert.equal('sendsTransfers' in t, false)
+  const both = v.target.parse({ name: 'S', kind: 'subscriptions', accountId: 'a', sendsCardBills: true, sendsTransfers: false })
+  assert.equal(both.sendsCardBills, true)
+  assert.equal(both.sendsTransfers, false)
+  for (const bad of ['yes', 1, null]) assert.equal(v.target.safeParse({ ...TG, sendsCardBills: bad }).success, false, JSON.stringify(bad))
+})

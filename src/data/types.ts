@@ -193,6 +193,12 @@ export interface AllocationTarget {
   fromYm?: string | null
   /** … until the month before this one (null or left out = no end) */
   stopYm?: string | null
+  /**
+   * What a target linked to an account also sends there (spec 019 S-23; left out or false = only its own amount): the
+   * month's card bills and buffer refills paid through that account, the month's regular transfers that leave it.
+   */
+  sendsCardBills?: boolean
+  sendsTransfers?: boolean
 }
 export type TargetAmountMode = 'amount' | 'outgo'
 

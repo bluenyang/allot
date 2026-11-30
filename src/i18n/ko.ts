@@ -1038,6 +1038,7 @@ export const ko = {
     phaseAddLabel: '이 구간에 넣을 대상',
     modeLabel: '금액 방식',
     modeHint: { amount: '금액은 각 구간에서 정해요.', outgo: '받는 통장에서 그 달 나가는 정기 이체만큼 보내요(구독 이체가 이 통장으로 오지 않으면 그 통장으로 내는 구독도). 카드 대금과 구독 이체로 이미 그 통장에 오는 돈은 두 번 세지 않아요.' },
+    along: { yes: '함께 보냄', no: '보내지 않음' },
     mode: { amount: '고정 금액', outgo: '나가는 만큼' },
     tabs: { label: '통장과 설정', accounts: '통장·카드', living: '생활비 구성', settings: '분배 설정' },
     link: { title: '{name} · 통장 고르기', desc: '{amount}을 받을 통장을 골라요.', none: '연결 안 함', newAccount: '+ 새 통장', newHint: '이름과 은행만 적어요', save: '연결' },
@@ -1648,6 +1649,8 @@ export const ko = {
       afterMaturity: '만기 후',
       icon: '아이콘',
       amountMode: '금액 방식',
+      sendsCardBills: '함께 보낼 것 · 카드 대금·채우기',
+      sendsTransfers: '함께 보낼 것 · 정기 이체',
     },
     status: {
       pending: '확인 대기',
