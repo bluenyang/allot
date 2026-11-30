@@ -146,3 +146,25 @@ test('a regular transfer → the pay account: past months a transfer as before, 
   assert.equal(phasesCovering([PH[0]!], '2026-11', null), null)
   assert.deepEqual(phasesCovering([PH[0]!], '2026-02', '2026-06')!.map((p) => p.id), ['p1'])
 })
+
+test('rc2-10 item 5: a 구독- or 생활-labelled target in the 고정 mode moves too, every number kept; 저축 · 투자 · 여유 and 나가는 만큼 do not', () => {
+  for (const kind of ['subscriptions', 'living'] as const) {
+    const t = { ...T[0]!, kind, amountMode: 'amount' as const }
+    const before = st({ targets: [t, T[1]!, T[2]!] })
+    const plan = targetToTransfers(before, t, 'hub', '2026-10')
+    assert.equal(plan.why, undefined, kind)
+    const after = apply(before, plan.ops)
+    for (const ym of MONTHS) {
+      const was = rowOf(before, ym, 't-trip')
+      if (ym < '2026-10') assert.deepEqual(nums(after, ym), nums(before, ym), `${kind} ${ym}`)
+      else {
+        assert.equal(rowOf(after, ym, 't-trip'), 0, `${kind} ${ym}`)
+        assert.equal(xferInto(after, ym, 'trip'), was, `${kind} ${ym}`)
+        assert.equal(monthMoney(after, ym).dist.remainder, monthMoney(before, ym).dist.remainder + was, `${kind} ${ym}`)
+      }
+    }
+    // 나가는 만큼 is what leaves the account: it cannot become fixed transfers
+    assert.equal(targetToTransfers(before, { ...t, amountMode: 'outgo' }, 'hub', '2026-10').why, 'outgo', kind)
+  }
+  for (const kind of ['saving', 'invest', 'remainder'] as const) assert.equal(targetToTransfers(st(), { ...T[0]!, kind }, 'hub', '2026-10').why, 'notFixed', kind)
+})

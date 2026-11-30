@@ -11,7 +11,7 @@
 //   has nowhere to keep a fixed target's amount);
 // - a regular transfer → another account: only its sending account changes.
 import type { AccountTransfer, AllocationTarget, Phase, Settings } from '../data/types'
-import { addYm, modeOf, phaseAt, targetRuns, type MonthState, type TargetRun } from './calc'
+import { addYm, modeOf, phaseAt, sendKind, targetRuns, type MonthState, type TargetRun } from './calc'
 import type { BatchOp } from './store'
 
 export interface ChangePlan {
@@ -62,9 +62,13 @@ export function mergeKept(target: AllocationTarget, ym: string): BatchOp | null 
   return { key: 'targets', action: 'update', id: target.id, data: { ...targetBody(target), stopYm: ym } }
 }
 
-/** A fixed target's money from month `ym` on, sent from account `fromId` as regular transfers instead. */
+/**
+ * A 고정 target's money from month `ym` on, sent from account `fromId` as regular transfers instead. Any label that sends
+ * by an amount mode (생활 · 구독 · 기타, `sendKind`) in the 고정 mode (rc2-10 item 5: the label no longer decides the
+ * amount, S-25); 저축 · 투자 are their items' sum and the left over is what is left ('notFixed').
+ */
 export function targetToTransfers(state: State, target: AllocationTarget, fromId: string, ym: string): ChangePlan {
-  if (target.kind !== 'fixed') return { why: 'notFixed', ops: [] }
+  if (!sendKind(target)) return { why: 'notFixed', ops: [] }
   if (modeOf(target) !== 'amount') return { why: 'outgo', ops: [] }
   if (!target.accountId || !(state.accounts ?? []).some((a) => a.id === target.accountId)) return { why: 'noAccount', ops: [] }
   // a 고정 target sends only its own amount (spec 019 S-26: what leaves its account is a 나가는 만큼 target's)

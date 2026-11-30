@@ -976,7 +976,7 @@ export const needsAccount = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'l
  */
 export const targetSends = (t: Pick<AllocationTarget, 'fromYm' | 'stopYm'>, ym: string) => (!t.fromYm || ym >= t.fromYm) && (!t.stopYm || ym < t.stopYm)
 
-/** A run of months in which a fixed target gets one amount: from `fromYm` until the month before `stopYm` (null = no end). */
+/** A run of months in which a 고정 target (any label that sends, rc2-10 item 5) gets one amount: from `fromYm` until the month before `stopYm` (null = no end). */
 export interface TargetRun { fromYm: string; stopYm: string | null; amount: number }
 
 /**
@@ -990,7 +990,7 @@ export interface TargetRun { fromYm: string; stopYm: string | null; amount: numb
  */
 export function targetRuns(state: Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts'>, targetId: string, from: string): TargetRun[] {
   const t = state.targets.find((x) => x.id === targetId)
-  if (!t || t.kind !== 'fixed' || modeOf(t) !== 'amount') return []
+  if (!t || !sendKind(t) || modeOf(t) !== 'amount') return []
   const accounts = state.accounts ?? []
   const adjusts = (state.monthAdjusts ?? []).filter((a) => a.targetId === t.id)
   const acc = t.accountId ? accounts.find((a) => a.id === t.accountId) : undefined

@@ -332,7 +332,7 @@ const phaseView = computed(() => {
               <button class="btn sm pri" type="button" data-testid="merge" @click="emit('merge', node.id)">{{ t('flow.kept.merge') }}</button>
               <button class="btn sm" type="button" @click="emit('link', node.targetId!)">{{ t('flow.pickAccount') }}</button>
             </template>
-            <button v-else-if="node.targetKind === 'fixed'" class="btn sm" type="button" data-testid="change-from" @click="emit('changeFrom', 'target', node.targetId!)"><Icon name="swap" :size="16" />{{ t('flow.change.btn') }}</button>
+            <button v-else-if="target && sendKind(target) && (target.kind === 'fixed' || modeOf(target) === 'amount')" class="btn sm" type="button" data-testid="change-from" @click="emit('changeFrom', 'target', node.targetId!)"><Icon name="swap" :size="16" />{{ t('flow.change.btn') }}</button>
           </div>
           <small v-if="node.kept" class="hint">{{ t('flow.kept.hint') }}</small>
           <small v-if="target && sendKind(target) && (target.fromYm || target.stopYm)" class="hint num" data-testid="target-range">{{ target.fromYm && target.stopYm ? t('flow.range.between', { from: ymLabel(target.fromYm), to: ymLabel(target.stopYm) }) : target.fromYm ? t('flow.range.since', { ym: ymLabel(target.fromYm) }) : t('flow.range.until', { ym: ymLabel(target.stopYm!) }) }}</small>

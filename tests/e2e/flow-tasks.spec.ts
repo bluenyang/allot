@@ -668,5 +668,34 @@ for (const day of [7, 25]) {
       await expect(page.locator('.srow').filter({ hasText: 'Seed Subscriptions' }).locator('.tile')).toHaveAttribute('data-icon', onMap.subs!)
       await expect(page.locator('.srow').filter({ hasText: `${e.mark} 여행` }).locator('.tile')).toHaveAttribute('data-icon', onMap.trip!)
     })
+
+    // last of the group: it changes the subscriptions target (drop puts the seed's target and phase back at the end)
+    test('(5) 보내는 통장 바꾸기 on a 구독-labelled 고정 target: its money comes from another account as a regular transfer', async ({ page, request }) => {
+      const st0 = await state(request)
+      const tg = st0.targets.find((x) => x.id === e.tg.subs)!
+      const { id: _id, ...body } = tg
+      expect((await request.fetch(`/api/targets/${e.tg.subs}`, { method: 'PUT', headers: { origin: base() }, data: { ...body, amountMode: 'amount' } })).status()).toBe(200)
+      const made: string[] = []
+      try {
+        await openFlow(page)
+        await card(page, `t:${e.tg.subs}`).click()
+        await box(page).getByTestId('change-from').click()
+        const ed = sheet(page, `${tg.name} · 보내는 통장 바꾸기`)
+        await choose(ed.locator('#ch-from'), e.acc.live)
+        await expect(ed.getByTestId('change-plan')).toContainText(won(50_000))
+        await ed.getByRole('button', { name: '바꾸기', exact: true }).click()
+        await expect(ed).toHaveCount(0)
+        const after = await state(request)
+        const xs = after.transfers.filter((x) => x.fromAccountId === e.acc.live && x.toAccountId === e.acc.subs)
+        made.push(...xs.map((x) => x.id))
+        expect(xs.length).toBeGreaterThan(0)
+        expect(xs[0]).toMatchObject({ amount: 50_000, fromYm: e.ym })
+        expect(after.targets.find((x) => x.id === e.tg.subs)).toMatchObject({ kind: 'subscriptions', amountMode: 'amount', stopYm: e.ym })
+        await openFlow(page)
+        await expect(card(page, `tr:${xs[0]!.id}`)).toContainText(won(50_000))
+      } finally {
+        for (const id of made) await request.fetch(`/api/transfers/${id}`, { method: 'DELETE', headers: { origin: base() } })
+      }
+    })
   })
 }
