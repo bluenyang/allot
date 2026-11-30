@@ -1172,7 +1172,8 @@ const part = (page: Page, account: string, key: 'subscriptions' | 'card' | 'refi
 /** 돈의 흐름 with the paying account's bills open in the box (was: 월급 분배 › 월별 시뮬레이션's 대금 계좌 이체 block). */
 async function simTab(page: Page, account: string) {
   await flow(page)
-  await node(page, new RegExp(`^${account.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (대금|bills)`)).click()
+  // W-17 (spec 019 S-23): an account's card bills are their own card '{통장} 카드 대금' (was '{통장} 대금')
+  await node(page, new RegExp(`^${account.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (카드 대금|card bills)`)).click()
 }
 /** The account sheet's forecast rows: month, in, out, end. */
 async function forecastOf(page: Page, title: string) {

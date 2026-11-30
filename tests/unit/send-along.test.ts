@@ -170,3 +170,22 @@ test('나가는 만큼 counts the transfers already: no target carries them agai
   assert.equal(dd.rows.find((r) => r.key === 't-rent'), undefined)
   assert.equal(dd.remainder, monthMoney(st(OLD), '2026-12').dist.remainder + 700_000)
 })
+
+test('the screen\'s changes: picking a part another target of the account has moves it in one set; the card bill\'s carrier is set in place', async () => {
+  const { alongOps, cardCarrierOps } = await import('../../src/lib/send-change')
+  const T: AllocationTarget[] = [...choose({ sendsCardBills: true }), { id: 't-x', name: 'X', kind: 'fixed', accountId: 'subs' }]
+  // nobody else has it: saved alone
+  assert.deepEqual(alongOps(T, { ...T[1]!, sendsTransfers: true }), [])
+  // t-x takes the card bill: t-subs loses it, in the same set
+  assert.deepEqual(alongOps(T, { ...T[4]!, sendsCardBills: true }), [
+    { key: 'targets', action: 'update', id: 't-x', data: { name: 'X', kind: 'fixed', accountId: 'subs', sendsCardBills: true } },
+    { key: 'targets', action: 'update', id: 't-subs', data: { name: 'Subscriptions', kind: 'subscriptions', accountId: 'subs', sendsCardBills: false } },
+  ])
+  // a new target too
+  const fresh = { id: '', name: 'N', kind: 'living' as const, accountId: 'subs', sendsCardBills: true }
+  assert.deepEqual(alongOps(T, fresh)[0], { key: 'targets', action: 'create', data: { name: 'N', kind: 'living', accountId: 'subs', sendsCardBills: true } })
+  // the box: t-x carries it → two changes; none → only t-subs changes; t-subs again → nothing to save
+  assert.deepEqual(cardCarrierOps(T, 'subs', 't-x').map((o) => [o.id, (o.data as AllocationTarget).sendsCardBills]), [['t-subs', false], ['t-x', true]])
+  assert.deepEqual(cardCarrierOps(T, 'subs', null).map((o) => [o.id, (o.data as AllocationTarget).sendsCardBills]), [['t-subs', false]])
+  assert.deepEqual(cardCarrierOps(T, 'subs', 't-subs'), [])
+})

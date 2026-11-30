@@ -11,7 +11,7 @@
 //   has nowhere to keep a fixed target's amount);
 // - a regular transfer → another account: only its sending account changes.
 import type { AccountTransfer, AllocationTarget, Phase, Settings } from '../data/types'
-import { addYm, phaseAt, targetRuns, type MonthState, type TargetRun } from './calc'
+import { addYm, canSendAlong, phaseAt, targetRuns, type MonthState, type TargetRun } from './calc'
 import type { BatchOp } from './store'
 
 export interface ChangePlan {
@@ -115,4 +115,34 @@ export function transferToTarget(state: State, x: AccountTransfer, ym: string): 
     goes ? { key: 'transfers', action: 'delete', id: x.id } : { key: 'transfers', action: 'update', id: x.id, data: { ...xBody, stopYm: from } },
   ]
   return { ops, phases: covering, fromYm: from, stopYm: x.stopYm, old: goes ? 'goes' : 'stops' }
+}
+
+/**
+ * 함께 보낼 것 (spec 019 S-23): one target of an account carries its card bills, one its regular transfers
+ * (`alongCarriers`). Saving `edited` with a part that another target of the same account has chosen moves it: the others
+ * are saved without it, in the same change set (one revert). No other target has it: nothing to add (save it alone).
+ */
+export function alongOps(targets: readonly AllocationTarget[], edited: AllocationTarget): BatchOp[] {
+  const acc = edited.accountId
+  if (!acc || !canSendAlong(edited)) return []
+  const card = !!edited.sendsCardBills
+  const xfer = !!edited.sendsTransfers
+  const others = targets.filter((o) => o.id !== edited.id && o.accountId === acc && canSendAlong(o) && ((card && o.sendsCardBills) || (xfer && o.sendsTransfers)))
+  if (!others.length) return []
+  const self: BatchOp = edited.id ? { key: 'targets', action: 'update', id: edited.id, data: targetBody(edited) } : { key: 'targets', action: 'create', data: targetBody(edited) }
+  return [self, ...others.map((o): BatchOp => ({
+    key: 'targets', action: 'update', id: o.id,
+    data: { ...targetBody(o), ...(card && o.sendsCardBills ? { sendsCardBills: false } : {}), ...(xfer && o.sendsTransfers ? { sendsTransfers: false } : {}) },
+  }))]
+}
+
+/**
+ * 어느 대상에 포함할지 (spec 019 S-23, the card bill's box): the target `carrierId` of account `accountId` carries its card
+ * bills and refills, every other target of that account not (`null` = none: they go from the pay account, off the left
+ * over). Only the targets whose choice changes are saved.
+ */
+export function cardCarrierOps(targets: readonly AllocationTarget[], accountId: string, carrierId: string | null): BatchOp[] {
+  return targets
+    .filter((t) => t.accountId === accountId && canSendAlong(t) && (t.id === carrierId) !== !!t.sendsCardBills)
+    .map((t): BatchOp => ({ key: 'targets', action: 'update', id: t.id, data: { ...targetBody(t), sendsCardBills: t.id === carrierId } }))
 }

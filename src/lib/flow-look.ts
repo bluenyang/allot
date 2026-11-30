@@ -18,7 +18,8 @@ export const payNameOf = (f: Pick<Flow, 'payAccountId'>) => (f.payAccountId ? ac
 const accIcon = (id: string | null | undefined, fallback: string) => { const k = knownIcon(id ? store.accounts.find((a) => a.id === id)?.icon : null); return k ? drawName(k) : fallback }
 export function look(n: FlowNode, f: Pick<Flow, 'payAccountId'>): NodeLook {
   if (n.kind === 'pay') return { icon: accIcon(f.payAccountId, 'landmark'), tone: 'in', title: payNameOf(f) }
-  if (n.kind === 'payout') return { icon: 'card', tone: 'spend', title: t('flow.payoutName', { name: accName(n.accountId) }) }
+  // a paying account's bills (S-23): its subscription charges and its card bills are two cards
+  if (n.kind === 'payout') return n.part === 'subs' ? { icon: 'repeat', tone: 'spend', title: t('flow.payoutSubsName', { name: accName(n.accountId) }) } : { icon: 'card', tone: 'spend', title: t('flow.payoutName', { name: accName(n.accountId) }) }
   // a regular transfer (S-24): its own icon, else the icon of the account it goes to
   if (n.kind === 'transfer') return { icon: transferIcon(store.transfers.find((x) => x.id === n.transferId), store.accounts.find((a) => a.id === n.accountId)), tone: n.tone as Tone, title: accName(n.accountId) }
   if (n.unlinked && !n.kept) return { icon: 'help', tone: 'warn', title: n.name ?? '' }
