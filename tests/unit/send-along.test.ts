@@ -212,3 +212,33 @@ test('F-1: 조정 opens on the own amount 300,000; saved unchanged nothing moves
   const pv = adjustPreview(s, '2026-12', 't-hub', 350_000, 'month')
   assert.deepEqual(pv, { base: 300_000, current: 300_000, before: before.remainder, after: before.remainder - 50_000, value: 350_000, parts: 100_000 })
 })
+
+// review rc2-r5 F-3: the carrier is picked per month, among the targets that send that month
+test('F-3: a fixed carrier that stops hands the transfers to the next chooser; the hub stays funded every month', () => {
+  const S5: Settings = { ...S, netPay: 5_000_000 }
+  const A5 = [acc('salary'), acc('hub'), acc('save'), acc('other')]
+  const X5: AccountTransfer[] = [{ id: 'x', name: 'To savings', fromAccountId: 'hub', toAccountId: 'save', amount: 100_000, day: 27, fromYm: '2026-01', stopYm: null, shift: 'none' }]
+  const T: AllocationTarget[] = [
+    { id: 't-hub', name: 'Hub', kind: 'fixed', accountId: 'hub', sendsTransfers: true, stopYm: '2027-01' },
+    { id: 't-live', name: 'Living', kind: 'living', accountId: 'hub', sendsTransfers: true },
+    { id: 't-rest', name: 'Rest', kind: 'remainder' },
+  ]
+  const s = st(T, { settings: S5, accounts: A5, transfers: X5, spendings: [], subscriptions: [], cards: [], phases: [{ id: 'p', label: '', name: 'one', from: '2026-01', to: null, amounts: { 't-hub': 300_000 } }],
+    balances: [{ id: 'b', accountId: 'hub', date: '2026-10-31', amount: 1_000_000 } as Balance] })
+  const row = (ym: string, id: string) => monthMoney(s, ym).dist.rows.find((r) => r.key === id)
+  // 2026-12: the fixed target (first) carries it; from 2027-01 it does not send, and the living target does
+  assert.deepEqual(row('2026-12', 't-hub')!.along, { base: 300_000, card: 0, transfers: 100_000 })
+  assert.deepEqual(row('2026-12', 't-live')!.along, { base: 600_000, card: 0, transfers: 0 })
+  assert.equal(monthMoney(s, '2026-12').dist.remainder, 4_000_000)
+  for (const ym of ['2027-01', '2027-02']) {
+    assert.equal(row(ym, 't-hub'), undefined, ym)
+    assert.deepEqual(row(ym, 't-live')!.along, { base: 600_000, card: 0, transfers: 100_000 }, ym)
+    assert.equal(monthMoney(s, ym).dist.remainder, 4_300_000, ym) // was 4,400,000: nobody carried the transfer
+  }
+  assert.deepEqual([...alongCarriers(T, A5, '2027-01').transfers], [['hub', 't-live']])
+  assert.deepEqual([...alongCarriers(T, A5, '2026-12').transfers], [['hub', 't-hub']])
+  // the hub gets what leaves it every month: after the stop it gains the living 600,000 (and the 100,000 that comes and
+  // goes); without the fix it would gain only 500,000, the transfer unfunded
+  const p = projectAccount(A5[1]!, s, new Set(), '2026-12', 3)!
+  assert.deepEqual(p.map((m) => [m.ym, m.inflow, m.outflow]), [['2026-12', 1_000_000, 100_000], ['2027-01', 700_000, 100_000], ['2027-02', 700_000, 100_000]])
+})

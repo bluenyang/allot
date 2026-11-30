@@ -90,7 +90,7 @@ const groupRows = computed(() => {
   return groupAt(k, store.accounts, store.phases, store.targets, store.settings, ym.value, store.monthAdjusts).rows
 })
 /** The target of the box that carries its account's card bills (S-23), by account: `alongCarriers`. */
-const carriers = computed(() => alongCarriers(store.targets, store.accounts))
+const carriers = computed(() => alongCarriers(store.targets, store.accounts, ym.value))
 const targetName = (id: string | undefined) => (id ? store.targets.find((x) => x.id === id)?.name ?? '' : '')
 /**
  * What leaves the account of a card this month: its subscription charges and its card bills (two items, S-23), its

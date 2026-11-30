@@ -336,7 +336,7 @@ const alongMoney = computed(() => {
   const p = acc ? flow.value.dist.payouts.find((x) => x.accountId === acc) : undefined
   return { card: p ? p.card + p.refill : 0, transfers: acc ? flow.value.transfers.filter((x) => x.transfer.fromAccountId === acc).reduce((a, x) => a + x.transfer.amount, 0) : 0 }
 })
-const alongOthers = computed(() => { const id = targetEd.item.value?.id; return alongCarriers(store.targets.filter((x) => x.id !== id), store.accounts) })
+const alongOthers = computed(() => { const id = targetEd.item.value?.id; return alongCarriers(store.targets.filter((x) => x.id !== id), store.accounts, ym.value) })
 const nameOfTarget = (id: string | undefined) => (id ? store.targets.find((x) => x.id === id)?.name ?? '' : '')
 const cardTakenBy = computed(() => (alongAcc.value ? nameOfTarget(alongOthers.value.card.get(alongAcc.value)) : ''))
 const xferTakenBy = computed(() => (alongAcc.value ? nameOfTarget(alongOthers.value.transfers.get(alongAcc.value)) : ''))
@@ -374,7 +374,7 @@ const alongChoices = computed(() => store.targets.filter((x) => canSendAlong(x) 
 const alongCardAmount = computed(() => { const p = flow.value.dist.payouts.find((x) => x.accountId === alongFor.value); return p ? p.card + p.refill : 0 })
 function openAlong(accountId: string) {
   alongFor.value = accountId
-  alongDraft.value = alongCarriers(store.targets, store.accounts).card.get(accountId) ?? ''
+  alongDraft.value = alongCarriers(store.targets, store.accounts, ym.value).card.get(accountId) ?? ''
   alongErr.value = ''
 }
 async function saveAlong() {

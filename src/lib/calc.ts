@@ -531,14 +531,22 @@ export const canSendAlong = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'l
  * that chose `sendsCardBills`. The regular transfers: the one that chose `sendsTransfers` — none when a fixed target in
  * the 나가는 만큼 mode sends to the account, whose amount has them already (`outgoAmount`). The others' choice counts
  * for nothing while one carries it, so no money is sent twice.
+ * With `ym` (review rc2-r5 F-3) only the targets that send that month count — a fixed target outside its months or whose
+ * account is stopped carries nothing then, and the next one that chose it does; so does a 나가는 만큼 target that does
+ * not send. Without it, every target that chose (what the screens offer to move).
  */
-export function alongCarriers(targets: readonly AllocationTarget[], accounts: readonly Pick<Account, 'id'>[]): { card: Map<string, string>; transfers: Map<string, string> } {
+export function alongCarriers(targets: readonly AllocationTarget[], accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym?: string): { card: Map<string, string>; transfers: Map<string, string> } {
   const card = new Map<string, string>()
   const transfers = new Map<string, string>()
-  const outgo = new Set(targets.filter((t) => t.kind === 'fixed' && t.amountMode === 'outgo' && t.accountId).map((t) => t.accountId!))
+  const sends = (t: AllocationTarget) => {
+    if (ym === undefined || t.kind !== 'fixed') return true
+    const a = accounts.find((x) => x.id === t.accountId)
+    return targetSends(t, ym) && !(a?.stopFrom && ym >= a.stopFrom)
+  }
+  const outgo = new Set(targets.filter((t) => t.kind === 'fixed' && t.amountMode === 'outgo' && t.accountId && sends(t)).map((t) => t.accountId!))
   for (const t of targets) {
     const acc = t.accountId
-    if (!acc || !canSendAlong(t) || !accounts.some((a) => a.id === acc)) continue
+    if (!acc || !canSendAlong(t) || !accounts.some((a) => a.id === acc) || !sends(t)) continue
     if (t.sendsCardBills && !card.has(acc)) card.set(acc, t.id)
     if (t.sendsTransfers && !outgo.has(acc) && !transfers.has(acc)) transfers.set(acc, t.id)
   }
@@ -553,7 +561,7 @@ export function alongCarriers(targets: readonly AllocationTarget[], accounts: re
  */
 export function alongOf(state: Pick<MonthState, 'targets' | 'accounts' | 'transfers'>, ym: string, ctx: MonthCtx, paid: readonly PaidThrough[]): Record<string, Along> {
   const accounts = state.accounts ?? []
-  const { card, transfers } = alongCarriers(state.targets, accounts)
+  const { card, transfers } = alongCarriers(state.targets, accounts, ym)
   const out: Record<string, Along> = {}
   let sent: Map<string, number> | null = null
   for (const t of state.targets) {
@@ -1936,7 +1944,7 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   const next: { node: FlowNode; from: string }[] = []
   // S-23: a paying account's subscription charges come from the subscriptions target that sends there; its card bills and
   // refills from the target that carries them (`alongCarriers`), else from the pay account (off the left over)
-  const carriers = alongCarriers(state.targets, accounts).card
+  const carriers = alongCarriers(state.targets, accounts, ym).card
   for (const p of dist.payouts) {
     if (p.subscriptions) {
       const subsNode = nodes.find((x) => x.kind === 'target' && x.targetKind === 'subscriptions' && x.accountId === p.accountId)
