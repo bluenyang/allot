@@ -48,3 +48,12 @@ export const accountIcon = (a: Pick<Account, 'group' | 'icon'>) => drawName(know
 export const transferDefault = (to: Pick<Account, 'group' | 'icon'> | undefined): PickIcon => knownIcon(to?.icon) ?? (to ? accountDefault(to) : 'wallet')
 /** What the screens draw for a regular transfer: its own icon, else `transferDefault` (the app's drawing name). */
 export const transferIcon = (x: Pick<AccountTransfer, 'icon'> | undefined, to: Pick<Account, 'group' | 'icon'> | undefined) => drawName(knownIcon(x?.icon) ?? transferDefault(to))
+/**
+ * The one icon of a target (rc2-10 item 4: the same target looked like a bank on 현황 and like arrows on the map): its own,
+ * else the icon of the account it sends to (S-19), else its label's default (`targetDefault`) — the app's drawing name.
+ * 돈의 흐름 (the map, the phone list, the box) and 현황 (the rows of 이번 달) call this, nothing else.
+ */
+export function targetIconOf(t: Pick<AllocationTarget, 'kind' | 'icon' | 'accountId'>, accounts: readonly Pick<Account, 'id' | 'icon' | 'group'>[]): string {
+  const acc = t.accountId ? accounts.find((a) => a.id === t.accountId) : undefined
+  return ownIcon(t, accounts) ?? targetIcon(t, acc?.group)
+}

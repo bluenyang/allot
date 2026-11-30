@@ -659,5 +659,14 @@ for (const day of [7, 25]) {
       await expect(row.locator('.sbar small')).toContainText('구독')
       await expect(row.locator('.sbar small')).not.toContainText('지출')
     })
+
+    test('(4) one target, one icon: the subscriptions and trip targets look the same on the map and on 현황', async ({ page }) => {
+      await openFlow(page)
+      const onMap = { subs: await card(page, `t:${e.tg.subs}`).locator('.ntile').getAttribute('data-icon'), trip: await card(page, `t:${e.tg.trip}`).locator('.ntile').getAttribute('data-icon') }
+      expect(onMap.subs).toBe('repeat') // no icon of its own or of its account: the 구독 label's
+      await page.goto('/')
+      await expect(page.locator('.srow').filter({ hasText: 'Seed Subscriptions' }).locator('.tile')).toHaveAttribute('data-icon', onMap.subs!)
+      await expect(page.locator('.srow').filter({ hasText: `${e.mark} 여행` }).locator('.tile')).toHaveAttribute('data-icon', onMap.trip!)
+    })
   })
 }

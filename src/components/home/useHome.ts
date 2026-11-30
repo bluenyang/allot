@@ -4,7 +4,7 @@ import { computed, type Ref } from 'vue'
 import { store } from '../../lib/store'
 import { ctxOf, modeOf, monthMoney, outgoPlan, parseDate, sendKind, splitRemainder, unallocated, type TargetOutgo } from '../../lib/calc'
 import { homeFigures, KIND_ICON, rowTone } from '../../lib/home'
-import { ownIcon } from '../../lib/icon-pick'
+import { targetIconOf } from '../../lib/icon-pick'
 import { monthDatesOf } from '../../lib/month'
 import { kindDetail } from '../../lib/labels'
 import { fmtMoney } from '../../lib/display'
@@ -53,6 +53,8 @@ export function useHome(ym: Ref<string>) {
     ] as const
     return [t('flow.mode.outgo'), ...parts.filter(([v]) => Math.round(v) !== 0).map(([, text]) => text)].join(' · ')
   }
+  /** A row's icon: its target's one icon (rc2-10 item 4, the same as 돈의 흐름's card), else its kind's. */
+  const iconOf = (key: string, kind: AllocationKind) => { const tg = store.targets.find((x) => x.id === key); return tg ? targetIconOf(tg, store.accounts) : KIND_ICON[kind] }
   /** 보냄: every target but the remainder, in the user's order (the subscription line names the spendings it carries, S-14). */
   const sends = computed<SendRow[]>(() => dist.value.rows.filter((r) => r.kind !== 'remainder').map((r) => {
     const tg = store.targets.find((x) => x.id === r.key)
@@ -62,7 +64,7 @@ export function useHome(ym: Ref<string>) {
       : mode === 'amount' ? r.detail || kindDetail('fixed')
       : r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind)
     const added = r.kind === 'subscriptions' && fig.value.subsSpend > 0 ? ` · ${t('dashboard.home.subsAdded', { amount: fmtMoney(fig.value.subsSpend) })}` : ''
-    return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: rowTone(r, store.targets, store.accounts), icon: ownIcon(store.targets.find((x) => x.id === r.key), store.accounts) ?? KIND_ICON[r.kind], sub: base + added, to: outPath(r.kind, ym.value) }
+    return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: rowTone(r, store.targets, store.accounts), icon: iconOf(r.key, r.kind), sub: base + added, to: outPath(r.kind, ym.value) }
   }))
 
   /** The basis pill: every line received, the salary not yet, or some other line not yet. */

@@ -10,6 +10,7 @@
 import type { Account, AllocationKind, AllocationTarget } from '../data/types'
 import type { Tone } from '../components/ui/tone'
 import { barKeyOf, BAR_KEYS, targetTone, type BarKey } from './calc'
+import { drawName, targetDefault } from './icon-pick'
 
 export interface HomeMoney {
   income: { total: number }
@@ -50,10 +51,10 @@ export const KIND_TONE = Object.fromEntries(
 export function rowTone(row: { key: string; kind: AllocationKind }, _targets?: readonly Pick<AllocationTarget, 'id' | 'accountId'>[], _accounts?: readonly Pick<Account, 'id' | 'group'>[]): Tone {
   return targetTone({ kind: row.kind })
 }
-/** The kit icon of a target's kind (no first-letter tiles). */
-export const KIND_ICON: Record<AllocationKind, string> = {
-  living: 'wallet', subscriptions: 'landmark', fixed: 'piggy', saving: 'piggy', invest: 'trend', remainder: 'wallet',
-}
+/** The kit icon of a label with nothing else to go by (no first-letter tiles): `targetDefault`, as on 돈의 흐름 (rc2-10 item 4). */
+export const KIND_ICON = Object.fromEntries(
+  (['living', 'subscriptions', 'fixed', 'saving', 'invest', 'remainder'] as const).map((k) => [k, drawName(targetDefault({ kind: k }))]),
+) as Record<AllocationKind, string>
 
 export interface BarPart { key: BarKey; value: number }
 /**

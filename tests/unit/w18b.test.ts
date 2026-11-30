@@ -8,7 +8,10 @@ import type { Account, AllocationTarget, Card, Phase, Settings, Subscription } f
 import { cardBillsIn, flowAt, monthCtx, type AccountState } from '../../src/lib/calc'
 import { store } from '../../src/lib/store'
 import { calendarEvents } from '../../src/lib/calendar-events'
-import { datesLabel } from '../../src/lib/flow-look'
+import { datesLabel, look } from '../../src/lib/flow-look'
+import { targetIconOf } from '../../src/lib/icon-pick'
+import { KIND_ICON } from '../../src/lib/home'
+import { readFileSync } from 'node:fs'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10 }
 const card = (id: string, billingDay: number | null, over: Partial<Card> = {}): Card => ({ id, name: `Card ${id}`, last4: '', accountId: null, billingDay, ...over })
@@ -88,4 +91,28 @@ test('item 2: the map\'s 구독료 card keeps each charge\'s day — \'3·5일\'
   const four = flowAt(st({ subscriptions: [sub('a', '03'), sub('b', '05'), sub('c', '09'), sub('d', '20')] }), '2026-11').nodes.find((x) => x.kind === 'subs')!
   assert.deepEqual(four.dates, ['2026-11-03', '2026-11-05', '2026-11-09', '2026-11-20'])
   assert.equal(datesLabel(four.dates, period), '3·5일 외 2')
+})
+
+test('item 4: one target, one icon — its own, else its account\'s, else its label\'s default; the map and 현황 call the same function', () => {
+  const accounts = [acc('subs'), acc('trip', { icon: 'plane' }), acc('fund', { group: 'invest' })]
+  // the subscriptions target with nothing of its own: the label's default (현황 drew a bank, the map arrows)
+  assert.equal(targetIconOf({ kind: 'subscriptions', accountId: 'subs', icon: null }, accounts), 'repeat')
+  assert.equal(KIND_ICON.subscriptions, 'repeat')
+  assert.equal(targetIconOf({ kind: 'fixed', accountId: 'trip', icon: null }, accounts), 'plane') // the account's
+  assert.equal(targetIconOf({ kind: 'fixed', accountId: 'trip', icon: 'gift' }, accounts), 'gift') // its own
+  assert.equal(targetIconOf({ kind: 'living', accountId: null, icon: 'home' }, accounts), 'k-home')
+  // the map's card of a target draws that icon
+  const keep = { targets: store.targets, accounts: store.accounts }
+  try {
+    store.accounts = accounts
+    store.targets = [{ id: 't-s', name: 'S', kind: 'subscriptions', accountId: 'subs', icon: null }]
+    assert.equal(look({ id: 't:t-s', col: 1, kind: 'target', amount: 1, tone: 'spend', targetId: 't-s', accountId: 'subs' }, { payAccountId: null }).icon, 'repeat')
+  } finally {
+    store.targets = keep.targets
+    store.accounts = keep.accounts
+  }
+  // 현황's rows use the same function (no second copy of the rule)
+  const home = readFileSync(new URL('../../src/components/home/useHome.ts', import.meta.url), 'utf8')
+  assert.match(home, /targetIconOf\(tg, store\.accounts\)/)
+  assert.doesNotMatch(home, /ownIcon\(/)
 })

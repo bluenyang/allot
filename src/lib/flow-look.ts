@@ -4,7 +4,7 @@ import { t } from '../i18n'
 import { store } from './store'
 import type { BarKey, Flow, FlowNode } from './calc'
 import type { Tone } from '../components/ui/tone'
-import { drawName, knownIcon, ownIcon, targetIcon, transferIcon } from './icon-pick'
+import { drawName, knownIcon, targetIconOf, transferIcon } from './icon-pick'
 
 /** What the info box shows: nothing (the month), a card, or a phase. */
 export type FlowPick = { node: string } | { phase: string } | null
@@ -26,8 +26,7 @@ export function look(n: FlowNode, f: Pick<Flow, 'payAccountId'>): NodeLook {
   if (n.unlinked && !n.kept) return { icon: 'help', tone: 'warn', title: n.name ?? '' }
   // a target (S-19): its own icon, else the icon of the account it sends to, else its kind's
   const tg = store.targets.find((x) => x.id === n.targetId)
-  const acc = n.accountId ? store.accounts.find((a) => a.id === n.accountId) : undefined
-  return { icon: ownIcon(tg, store.accounts) ?? (tg ? targetIcon(tg, acc?.group) : 'wallet'), tone: n.tone as Tone, title: n.name ?? '' }
+  return { icon: tg ? targetIconOf(tg, store.accounts) : 'wallet', tone: n.tone as Tone, title: n.name ?? '' }
 }
 /** The day of the month of a `YYYY-MM-DD` date. */
 export const dayOf = (date?: string) => (date ? Number(date.slice(8, 10)) : 0)
