@@ -51,7 +51,8 @@ export function useHome(ym: Ref<string>) {
     const parts = [
       [sum(['sub', 'round', 'spendSubs']), t('dashboard.home.outSubs', { n, amount: fmtMoney(sum(['sub', 'round', 'spendSubs'])) })],
       [sum(['card']), t('dashboard.home.outCard', { amount: fmtMoney(sum(['card'])) })],
-      [sum(['transfer']), t('dashboard.home.outXfer', { amount: fmtMoney(sum(['transfer'])) })],
+      // a transfer into the account pays part of what leaves it (review rc2-r6 F-1): the line says the net
+      [sum(['transfer', 'transferIn']), t('dashboard.home.outXfer', { amount: fmtMoney(sum(['transfer', 'transferIn'])) })],
       [sum(['living']), t('dashboard.home.outLiving', { amount: fmtMoney(sum(['living'])) })],
     ] as const
     return [t('flow.mode.outgo'), ...parts.filter(([v]) => Math.round(v) !== 0).map(([, text]) => text)].join(' · ')

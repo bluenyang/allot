@@ -82,14 +82,15 @@ test('S-15, S-26: 나가는 만큼 = what leaves its account that month: the tra
   // 13,000 rounded up to the unit 10,000 = 20,000; Subs, the second, gets nothing (no money sent twice)
   assert.equal(got(st({ targets: outgo }), '2026-12', 't-hub'), 120_000)
   assert.equal(got(st({ targets: outgo }), '2026-12', 't-sub'), 0)
-  // a second transfer out from 2027-01, one that stops before 2027-01, one into the hub (not counted)
+  // a second transfer out from 2027-01, one that stops before 2027-01, one into the hub — review rc2-r6 F-1: the transfer
+  // into the hub pays 9,000 of what leaves it (was 'not counted': 127,000 and 150,000)
   const more: AccountTransfer[] = [...XF,
     { id: 'x2', name: 'B', fromAccountId: 'hub', toAccountId: 'gift', amount: 30_000, day: 5, fromYm: '2027-01', stopYm: null, shift: 'none' },
     { id: 'x3', name: 'C', fromAccountId: 'hub', toAccountId: 'car', amount: 7_000, day: 5, fromYm: '2026-01', stopYm: '2027-01', shift: 'none' },
     { id: 'x4', name: 'D', fromAccountId: 'rent', toAccountId: 'hub', amount: 9_000, day: 5, fromYm: '2026-01', stopYm: null, shift: 'none' },
   ]
-  assert.equal(got(st({ targets: outgo, transfers: more }), '2026-12', 't-hub'), 127_000)
-  assert.equal(got(st({ targets: outgo, transfers: more }), '2027-01', 't-hub'), 150_000)
+  assert.equal(got(st({ targets: outgo, transfers: more }), '2026-12', 't-hub'), 118_000)
+  assert.equal(got(st({ targets: outgo, transfers: more }), '2027-01', 't-hub'), 141_000)
   // the distribution: it takes the place of the phase amount (100,000), and the remainder follows; the same money
   // left the remainder with Subs before, so only the phase amount comes back
   const a = monthMoney(st({ targets: outgo, transfers: more }), '2027-01').dist

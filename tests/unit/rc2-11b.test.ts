@@ -1,0 +1,93 @@
+// rc2-11b (review rc2-r6): the findings on W-18's numbers, with the reviewer's made-up data (rc2-r6-probe). No database.
+//   pnpm test:unit
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { DEFAULT_SETTINGS } from '../../src/data/defaults'
+import type { Account, AccountTransfer, AllocationTarget, Card, LivingItem, Phase, Settings, Subscription } from '../../src/data/types'
+import { flowAt, monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
+import { accountMonthIn } from '../../src/lib/accounts'
+
+const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10 }
+const acc = (id: string, over: Partial<Account> = {}): Account =>
+  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+const ACCS: Account[] = [acc('salary'), acc('subs'), acc('liv'), acc('rest')]
+const TG: AllocationTarget[] = [
+  { id: 't-liv', name: 'Living', kind: 'living', accountId: 'liv', amountMode: 'outgo' },
+  { id: 't-subs', name: 'Subs', kind: 'subscriptions', accountId: 'subs', amountMode: 'outgo' },
+  { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: 'rest' },
+]
+const PH: Phase[] = [{ id: 'p1', label: '', name: 'one', from: '2026-01', to: null, amounts: {} }]
+const FOOD = { id: 'food', name: 'Food', kind: 'food', payMethod: '', amount: 500_000, from: null, code: null, amounts: {} } as LivingItem
+const sub = (id: string, day: string, over: Partial<Subscription> = {}): Subscription =>
+  ({ id, name: `Sub ${id}`, plan: 'p', amount: 10_000, currency: 'KRW', cycle: 'monthly', vat: 0, status: 'active', category: 'content', path: 'direct', nextDate: `2026-11-${day}`, verified: false, accountId: 'subs', ...over })
+const xf = (id: string, from: string, to: string, amount: number, day = 27): AccountTransfer => ({ id, name: id, fromAccountId: from, toAccountId: to, amount, day, fromYm: '2026-01', stopYm: null, shift: 'none' })
+const st = (over: Partial<AccountState> = {}): AccountState => ({
+  settings: { ...S, payAccountId: 'salary' }, phases: PH, targets: TG, living: { food: 0, transit: 0, allowance: 0 },
+  livingItems: [FOOD], monthAdjusts: [], subscriptions: [sub('a', '03'), sub('b', '05')], planChanges: [], spendings: [], cards: [], accounts: ACCS, balances: [], transfers: [], ...over,
+})
+const rest = (s: AccountState, ym = '2026-11') => monthMoney(s, ym).dist.remainder
+const row = (s: AccountState, id: string, ym = '2026-11') => monthMoney(s, ym).dist.rows.find((r) => r.key === id)?.amount ?? 0
+const endOf = (id: string, s: AccountState, months = 3) =>
+  projectAccount(ACCS.find((a) => a.id === id)!, { ...s, balances: [{ id: 'b', accountId: id, date: '2026-10-31', amount: 1_000_000 }] }, new Set(), '2026-11', months)!.map((m) => m.end)
+
+test('F-1: a transfer between two 나가는 만큼 accounts is funded once — what comes into an account pays that much of what leaves it', () => {
+  // the reviewer's base: living 500,000, subscriptions 20,000, left over 2,480,000
+  assert.equal(rest(st()), 2_480_000)
+  assert.equal(row(st(), 't-subs'), 20_000)
+  // liv → subs 30,000 (P2): the living target sends it (530,000); the subscriptions target's account gets it, so it pays
+  // 20,000 of what leaves subs (never below 0) — was 20,000, and the left over 2,450,000
+  const moved = st({ transfers: [xf('x-liv-subs', 'liv', 'subs', 30_000)] })
+  assert.equal(row(moved, 't-liv'), 530_000)
+  assert.equal(row(moved, 't-subs'), 0)
+  assert.equal(rest(moved), 2_470_000)
+  // the subs account: 30,000 in, 20,000 out — 10,000 a month stays, what the user's transfer sends beyond (was 30,000)
+  assert.deepEqual(endOf('subs', moved), [1_010_000, 1_020_000, 1_030_000])
+  // the box's parts add up to the amount: the transfer in is a part with a negative amount
+  const parts = flowAt(moved, '2026-11').plan.byTarget['t-subs']!.items
+  assert.deepEqual(parts.find((i) => i.kind === 'transferIn'), { kind: 'transferIn', id: 'x-liv-subs', name: 'x-liv-subs', amount: -20_000, date: '2026-11-27' })
+  assert.equal(parts.reduce((a, i) => a + i.amount, 0), 0)
+  // back and forth (P2b): nothing moves in net, so it costs the left over nothing and no balance grows (was 2,420,000,
+  // and both accounts grew 30,000 a month)
+  const both = st({ transfers: [xf('x1', 'liv', 'subs', 30_000), xf('x2', 'subs', 'liv', 30_000)] })
+  assert.equal(rest(both), 2_480_000)
+  assert.equal(row(both, 't-liv'), 500_000)
+  assert.equal(row(both, 't-subs'), 20_000)
+  assert.deepEqual(endOf('subs', both), endOf('subs', st()))
+  assert.deepEqual(endOf('liv', both), endOf('liv', st()))
+  // the pay account carried by the living target (P5): salary → subs 40,000 is sent once (was: left over −40,000 and the
+  // subs account +40,000 a month)
+  const onPay = TG.map((t) => (t.id === 't-liv' ? { ...t, accountId: 'salary' } : t))
+  const p5 = st({ targets: onPay, transfers: [xf('x-out', 'salary', 'subs', 40_000)] })
+  assert.equal(row(p5, 't-liv'), 540_000)
+  assert.equal(row(p5, 't-subs'), 0)
+  assert.equal(rest(p5), 2_480_000 - 40_000 + 20_000)
+  // a transfer out of the pay account that no target sends is not off the left over, so it does not pay anything either
+  const loose = st({ transfers: [xf('x-pay', 'salary', 'subs', 40_000)] })
+  assert.equal(row(loose, 't-subs'), 20_000)
+  assert.equal(rest(loose), 2_480_000)
+})
+
+test('F-1: a transfer in that is more than an account\'s own outgo pays its card money too — off the left over no more, the projection agrees', () => {
+  const cards: Card[] = [{ id: 'c', name: 'Card c', last4: '', accountId: 'subs', billingDay: 7 }]
+  const lamp = {
+    id: 'lamp', name: 'Lamp', category: '', bought: '2026-10-02', amount: 50_000, currency: 'KRW', fxRate: null, fxBuffer: null, how: 'lump' as const, payBy: 'card' as const, count: 1, fee: 0,
+    interval: null, cancelled: false, cardId: 'c', rounds: [{ no: 1, date: '2026-11-07', amount: 50_000, state: 'left' as const, edited: false }],
+  }
+  const base = st({ cards, spendings: [lamp] })
+  const moved = st({ cards, spendings: [lamp], transfers: [xf('x-liv-subs', 'liv', 'subs', 30_000)] })
+  // October's money pays the 11-07 bill: the subscriptions target sends 20,000 + the card's 50,000
+  assert.equal(row(base, 't-subs', '2026-10'), 70_000)
+  // 30,000 comes in: 20,000 off its own part, 10,000 off the card money (cover) — the left over keeps the whole 30,000 back
+  const d = monthMoney(moved, '2026-10').dist
+  assert.equal(d.rows.find((r) => r.key === 't-subs')!.amount, 40_000)
+  assert.deepEqual(d.rows.find((r) => r.key === 't-subs')!.along, { base: 0, card: 40_000, cover: 10_000 })
+  assert.equal(d.remainder, rest(base, '2026-10') - 30_000 + 30_000)
+  // the subs account's money in: the target's 0 + the card money 40,000 + the transfer 30,000 = what leaves it (20,000 + 50,000)
+  assert.equal(accountMonthIn(ACCS.find((a) => a.id === 'subs')!, moved, '2026-10'), 70_000)
+  // and October's balance ends the same (the card money it does not get from the pay account came by the transfer)
+  const oct = (s: AccountState) => projectAccount(ACCS.find((a) => a.id === 'subs')!, { ...s, balances: [{ id: 'b', accountId: 'subs', date: '2026-09-30', amount: 1_000_000 }] }, new Set(), '2026-10', 1)![0]!.end
+  assert.equal(oct(moved), oct(base))
+  // the flow's totals still add up
+  const f = flowAt(moved, '2026-10')
+  assert.equal(f.totals.in, f.totals.sent + f.totals.spend + f.totals.rest)
+})

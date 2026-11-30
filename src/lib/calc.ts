@@ -484,7 +484,7 @@ export interface AllocRow {
    * that account (already off the left over), `base` = the rest of its amount (what a month adjustment takes the place
    * of); `amount` = the two added up. Absent when it sends no card money that month.
    */
-  along?: { base: number; card: number }
+  along?: { base: number; card: number; cover?: number }
 }
 
 /**
@@ -512,7 +512,9 @@ export interface Distribution {
   payouts: Payout[]
   /**
    * Of the month's card bills and refills (off the left over, `spendRemainder`), what 나가는 만큼 targets send to their
-   * accounts (spec 019 S-26, the rows' `along.card`): it is in those rows' amounts, so the remainder does not take it off again.
+   * accounts (spec 019 S-26, the rows' `along.card`): it is in those rows' amounts, so the remainder does not take it off again;
+   * and the card money a regular transfer into such an account pays (`along.cover`, review rc2-r6 F-1), which the left over
+   * does not pay at all.
    * Left out when no target carries any (0).
    */
   alongCard?: number
@@ -564,9 +566,10 @@ export interface OutItem {
    * 'sub': a subscription at its month's share (`transferAt`: a yearly one a twelfth, in KRW at the rate); 'round': the
    * subscriptions' round-up and currency buffer; 'spendSubs': one-off spendings paid from the subscription account;
    * 'card': a card's spendings and refills the month counts (its subscriptions are 'sub' items); 'transfer': a regular
-   * transfer out; 'living': a living item.
+   * transfer out; 'living': a living item; 'transferIn': a regular transfer from another account into its account that
+   * month, which pays that much of what leaves it (review rc2-r6 F-1) — a negative amount.
    */
-  kind: 'sub' | 'round' | 'spendSubs' | 'card' | 'transfer' | 'living'
+  kind: 'sub' | 'round' | 'spendSubs' | 'card' | 'transfer' | 'living' | 'transferIn'
   /** the row it is (subscription, card, transfer, living item); '' for 'round' and 'spendSubs' */
   id: string
   name: string
@@ -577,8 +580,13 @@ export interface OutItem {
   cardId?: string
 }
 
-/** What a 나가는 만큼 target gets in a month (spec 019 S-26): `own` = all but the card money, `card` = the card spendings and refills (off the left over already), `items` its parts. */
-export interface TargetOutgo { own: number; card: number; items: OutItem[] }
+/**
+ * What a 나가는 만큼 target gets in a month (spec 019 S-26): `own` = all but the card money, `card` = the card spendings and
+ * refills (off the left over already), `items` its parts. A regular transfer into its account from another account pays
+ * part of what leaves it (review rc2-r6 F-1): it comes off `own` first, then off `card`; `cover` = the card money it pays
+ * that way (so the pay account does not send that card money, and the left over keeps it).
+ */
+export interface TargetOutgo { own: number; card: number; cover?: number; items: OutItem[] }
 
 /** One charge, round or refill of a card's bill (spec 019 S-27, the card's box). */
 export interface BillItem { kind: 'sub' | 'spend' | 'refill'; id: string; name: string; amount: number; date: string }
@@ -777,6 +785,22 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
       direct.set(key, out)
     }
   }
+  // the regular transfers into a carried account from another account that month pay that much of what leaves it
+  // (review rc2-r6 F-1: the pay account funded it twice — once with the sending target, once with the receiving one; a
+  // transfer back and forth cost the left over both ways): an account's 나가는 만큼 = what leaves it − what comes into
+  // it that way, never below 0 — off its own part first, then off its card money (`cover`). A transfer out of the pay
+  // account that no target sends is not counted: the distribution does not take it off the left over either.
+  for (const { transfer: x, at } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) {
+    const by = carriers.get(x.toAccountId)
+    if (!by || x.fromAccountId === x.toAccountId || (payAcc !== null && x.fromAccountId === payAcc && !carriers.has(payAcc))) continue
+    const o = of(by)
+    const fromOwn = Math.min(Math.max(0, o.own), x.amount)
+    const cover = Math.min(Math.max(0, o.card), x.amount - fromOwn)
+    o.own -= fromOwn
+    o.card -= cover
+    if (cover) o.cover = (o.cover ?? 0) + cover
+    o.items.push({ kind: 'transferIn', id: x.id, name: x.name, amount: -(fromOwn + cover), date: at.date })
+  }
   for (const o of Object.values(byTarget)) o.items = o.items.filter((i) => Math.round(i.amount) !== 0)
   return { carriers, byTarget, cards: bills, subs: [...direct.values()] }
 }
@@ -812,7 +836,7 @@ export function distributionAt(
   ctx: MonthCtx = CALENDAR,
   paid: readonly PaidThrough[] = [],
   outgo: Readonly<Record<string, number>> = {},
-  parts?: Readonly<Record<string, Pick<TargetOutgo, 'own' | 'card'>>>,
+  parts?: Readonly<Record<string, Pick<TargetOutgo, 'own' | 'card' | 'cover'>>>,
 ): Distribution {
   const phase = phaseAt(phases, ym)
   // one month's amount of a target, in place of its phase amount (spec 013 S-14)
@@ -820,7 +844,10 @@ export function distributionAt(
   const livingSum = Array.isArray(living) ? livingAt(living, phases, ym).sum : living.food + living.transit + living.allowance
   const subsTransfer = transferAt(subs, changes, s, ym, spendSubs, ctx).transfer
   const legacy = (t: AllocationTarget) => (t.kind === 'living' ? livingSum : t.kind === 'subscriptions' ? subsTransfer : outgo[t.id] ?? 0)
-  const cardOf = (t: AllocationTarget) => (sendKind(t) && modeOf(t) === 'outgo' && targetLive(t, accounts, ym) ? parts?.[t.id]?.card ?? 0 : 0)
+  const carries = (t: AllocationTarget) => sendKind(t) && modeOf(t) === 'outgo' && targetLive(t, accounts, ym)
+  const cardOf = (t: AllocationTarget) => (carries(t) ? parts?.[t.id]?.card ?? 0 : 0)
+  // the card money a transfer into its account pays (review rc2-r6 F-1): not off the left over, not in the target's amount
+  const coverOf = (t: AllocationTarget) => (carries(t) ? parts?.[t.id]?.cover ?? 0 : 0)
   const baseOf = (t: AllocationTarget) => {
     if (t.kind === 'saving' || t.kind === 'invest') return groupValue(groupAt(t.kind, accounts, phases, targets, s, ym, adjusts), adjustOf(t))
     if (!sendKind(t) || !targetLive(t, accounts, ym)) return 0
@@ -830,20 +857,21 @@ export function distributionAt(
     return parts ? parts[t.id]?.own ?? 0 : legacy(t)
   }
   const amountOf = (t: AllocationTarget) => baseOf(t) + cardOf(t)
-  const alongCard = targets.reduce((sum, t) => sum + cardOf(t), 0)
+  const alongCard = targets.reduce((sum, t) => sum + cardOf(t) + coverOf(t), 0)
   const remainderTarget = targets.find((t) => t.kind === 'remainder') ?? null
   const others = targets.filter((t) => t.kind !== 'remainder').reduce((sum, t) => sum + amountOf(t), 0)
   const remainder = netPay - others - spendRemainder + alongCard
   const rows: AllocRow[] = targets
     .map((t) => {
       const card = cardOf(t)
+      const cover = coverOf(t)
       return {
         key: t.id,
         name: t.name,
         kind: t.kind,
         amount: t.kind === 'remainder' ? remainder : amountOf(t),
         detail: t.note || '', // the user's own note; the screens show how the amount is worked out when it is empty (src/lib/labels.ts)
-        ...(card ? { along: { base: baseOf(t), card } } : {}),
+        ...(card || cover ? { along: { base: baseOf(t), card, ...(cover ? { cover } : {}) } } : {}),
       }
     })
     .filter((r) => r.amount !== 0 || r.kind === 'remainder')
@@ -1255,6 +1283,8 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
   // neither came in nor went out; with S-5 a bill counts in an earlier month than the one that holds its date, so a
   // balance record between that month's transfer and the bill then lost the bill.)
   let cardIn = 0
+  // the card money a regular transfer into this account pays (review rc2-r6 F-1) does not come from the pay account
+  if (!isPay && !acc.group) for (const r of monthMoney(st, ym, { ctx }).dist.rows) if (r.along?.cover && st.targets.find((x) => x.id === r.key)?.accountId === acc.id) cardIn -= r.along.cover
   for (const o of outgoOf(st, ctx)) {
     if (o.accountId !== acc.id) continue
     const dated = here(o.round.date)
@@ -1268,7 +1298,7 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
       if (dated) moves.push({ date: o.round.date, amount: -o.amount })
     }
   }
-  if (cardIn && !isPay) moves.push({ date: transfer, amount: cardIn, through: true })
+  if (cardIn > 0 && !isPay) moves.push({ date: transfer, amount: cardIn, through: true })
   // a buffer use: the bill leaves the account's buffer on the card's bill date (its refills are the rounds above)
   for (const sp of st.spendings ?? []) {
     if (sp.how !== 'buffer' || !sp.cardId) continue
@@ -1318,6 +1348,8 @@ function payMoves(acc: Account, st: AccountState, ym: string, ctx: MonthCtx, tra
     const t = st.targets.find((x) => x.id === r.key)
     // the card part a target carries (spec 019 S-23) is the card money counted below
     if (t && sendsToLinked(t) && r.amount > 0 && elsewhere(t.accountId)) out += Math.max(0, r.amount - (r.along?.card ?? 0))
+    // the card money of another account that a transfer into it pays (review rc2-r6 F-1) is not sent from here
+    if (t && r.along?.cover && elsewhere(t.accountId)) out -= r.along.cover
   }
   for (const a of st.accounts) if (a.group && a.id !== acc.id) out += itemSent(a, st, ym)
   for (const o of outgoOf(st, ctx)) {
