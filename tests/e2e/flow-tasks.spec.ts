@@ -326,3 +326,171 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     }
   })
 })
+
+// spec 019 S-23, S-24 (W-17), the second screen check: a subscriptions account that takes the subscription transfer, pays
+// a card (₩123,000 this month) and sends a regular transfer of ₩100,000 on to a savings account. What the
+// subscriptions target also sends is the user's choice; the card bill is its own card; a regular transfer gets an icon.
+//   (a) only the fee: the card bill is its own card, sent from the salary account (off the left over), with its choice
+//   (b) 'card bill' ticked on the target: its amount = fee + card bill, the left over the same
+//   (c) 'regular transfers' ticked too: + the transfer, the left over lower by it
+//   (d) both unticked (the card bill through the box's choice, the transfers in the dialog): back to (a)
+//   (e) a regular transfer gets an icon in its dialog; the map draws it; its other values stay as saved
+test.describe.serial('W-17 what a target also sends, and a transfer\'s icon', () => {
+  let e: TaskData
+  let subsAcc = ''
+  let subsTarget = ''
+  let madeTarget = false
+  let oldTarget: Record<string, unknown> | null = null
+  let xfer = ''
+  const made: [string, string][] = []
+  const restOf = async (page: Page) => Number((await page.getByTestId('kpi-rest').locator('.num').first().innerText()).replace(/[^\d−-]/g, '').replace('−', '-'))
+  const amountOf = async (page: Page, id: string) => Number((await card(page, id).locator('.namt').innerText()).replace(/[^\d]/g, ''))
+  const editSubs = async (page: Page) => {
+    await card(page, `t:${subsTarget}`).click()
+    await box(page).getByRole('button', { name: /고치기$/ }).first().click()
+    return sheet(page, '분배 대상 수정')
+  }
+  test.beforeAll(async ({ request }) => {
+    const base = test.info().project.use.baseURL!
+    e = await makeTaskData(request, base, `${MARK}-w17`)
+    const call = async (method: string, path: string, data?: unknown) => {
+      const r = await request.fetch(path, { method, data, headers: { origin: base } })
+      const json = await r.json().catch(() => null)
+      if (r.status() >= 400) throw new Error(`${method} ${path} → ${r.status()} ${JSON.stringify(json)}`)
+      return json
+    }
+    const st0 = await call('GET', '/api/state')
+    // the calendar month, so this month's refill counts in it
+    await call('PUT', '/api/settings', { ...st0.settings, monthBasis: 'calendar', monthBasisCardId: null })
+    subsAcc = (await call('POST', '/api/accounts', { name: `${e.mark} 구독 통장`, role: '', inflow: '', outflow: '', bank: '□□은행', buffer: 500_000 })).id
+    const cardId = (await call('POST', '/api/cards', { name: `${e.mark} 카드`, last4: '', accountId: subsAcc, billingDay: null, note: '' })).id
+    made.push(['/api/cards', cardId])
+    // a buffer use refilled on the 15th of this month: 123,000 of card money paid through the subscriptions account
+    const sp = await call('POST', '/api/spendings', {
+      name: `${e.mark} 카드 지출`, note: '', category: 'etc', bought: `${e.ym}-02`, amount: 123_000, currency: 'KRW', fxRate: null, fxBuffer: null,
+      how: 'buffer', payBy: 'card', count: 1, fee: 0, interval: null, cancelled: false, cardId, refillFrom: `${e.ym}-15`,
+      rounds: [{ no: 1, date: `${e.ym}-15`, amount: 123_000, state: 'left', edited: false }],
+    })
+    made.unshift(['/api/spendings', sp.id])
+    xfer = (await call('POST', '/api/transfers', { name: `${e.mark} 적금 넣기`, fromAccountId: subsAcc, toAccountId: e.acc.save, amount: 100_000, day: 20, fromYm: e.ym, stopYm: null, shift: 'after', note: 'memo-e' })).id
+    const subs = (st0.targets as { id: string; kind: string }[]).find((x) => x.kind === 'subscriptions') as Record<string, unknown> | undefined
+    if (subs) {
+      oldTarget = subs
+      subsTarget = subs.id as string
+      const { id: _id, ...body } = subs
+      await call('PUT', `/api/targets/${subsTarget}`, { ...body, accountId: subsAcc })
+    } else {
+      subsTarget = (await call('POST', '/api/targets', { name: `${e.mark} 구독 이체액`, kind: 'subscriptions', accountId: subsAcc })).id
+      madeTarget = true
+    }
+  })
+  test.afterAll(async ({ request }) => {
+    const base = test.info().project.use.baseURL!
+    const call = (method: string, path: string, data?: unknown) => request.fetch(path, { method, data, headers: { origin: base } })
+    if (oldTarget) { const { id, ...body } = oldTarget; await call('PUT', `/api/targets/${id as string}`, body) }
+    if (madeTarget) await call('DELETE', `/api/targets/${subsTarget}`)
+    for (const [p, id] of made) await call('DELETE', `${p}/${id}`)
+    await e?.drop(request) // also the account, its transfer, and the settings as they were
+  })
+  test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1519, height: 798 }) })
+
+  let fee = 0
+  let rest0 = 0
+  test('(a) only the fee: the card bill is its own card, from the salary account, with the choice where it goes', async ({ page }) => {
+    await openFlow(page)
+    fee = await amountOf(page, `t:${subsTarget}`)
+    rest0 = await restOf(page)
+    expect(fee).toBeGreaterThan(0)
+    // two cards of the account: the subscription charges (the fee) and the card bill
+    await expect(card(page, `ps:${subsAcc}`)).toContainText(won(fee))
+    await expect(card(page, `po:${subsAcc}`)).toContainText(`${e.mark} 구독 통장 카드 대금`)
+    await expect(card(page, `po:${subsAcc}`)).toContainText(won(123_000))
+    await card(page, `po:${subsAcc}`).click()
+    await expect(box(page).getByTestId('along-apart')).toContainText('여유에서 빠짐')
+    await expect(box(page).getByTestId('along-pick')).toBeVisible()
+    // the subscriptions target's box: the card bill is apart, the transfer leaves the account
+    await card(page, `t:${subsTarget}`).click()
+    await expect(box(page).locator('b[data-part="card"]')).toHaveClass(/apart/)
+    await expect(box(page).getByTestId('along-parts')).toHaveCount(0)
+  })
+
+  test('(b) the card bill ticked on the target: fee + card bill, the left over the same', async ({ page, request }) => {
+    await openFlow(page)
+    const ed = await editSubs(page)
+    const chip = ed.locator('[data-along="card"]')
+    await expect(chip).toContainText(won(123_000))
+    await chip.click()
+    await expect(chip).toHaveAttribute('aria-checked', 'true')
+    await noScroll(page, '분배 대상 (함께 보낼 것)')
+    await ed.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(ed).toHaveCount(0)
+    expect((await state(request)).targets.find((x) => x.id === subsTarget)).toMatchObject({ sendsCardBills: true })
+    await expect(card(page, `t:${subsTarget}`)).toContainText(won(fee + 123_000))
+    expect(await restOf(page)).toBe(rest0)
+    await card(page, `t:${subsTarget}`).click()
+    const parts = box(page).getByTestId('along-parts')
+    await expect(parts.locator('[data-part="base"] dd')).toHaveText(won(fee))
+    await expect(parts.locator('[data-part="card"] dd')).toHaveText(won(123_000))
+    await card(page, `po:${subsAcc}`).click()
+    await expect(box(page).getByTestId('along-carrier')).toBeVisible()
+  })
+
+  test('(c) the regular transfers ticked too: + the transfer, the left over lower by it', async ({ page, request }) => {
+    await openFlow(page)
+    const ed = await editSubs(page)
+    await expect(ed.locator('[data-along="card"]')).toHaveAttribute('aria-checked', 'true') // read back
+    const chip = ed.locator('[data-along="transfers"]')
+    await expect(chip).toContainText(won(100_000))
+    await chip.click()
+    await ed.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(ed).toHaveCount(0)
+    expect((await state(request)).targets.find((x) => x.id === subsTarget)).toMatchObject({ sendsCardBills: true, sendsTransfers: true })
+    await expect(card(page, `t:${subsTarget}`)).toContainText(won(fee + 123_000 + 100_000))
+    expect(await restOf(page)).toBe(rest0 - 100_000)
+    await card(page, `t:${subsTarget}`).click()
+    await expect(box(page).getByTestId('along-parts').locator('[data-part="transfers"] dd')).toHaveText(won(100_000))
+  })
+
+  test('(d) unticked — the card bill through its box, the transfers in the dialog: back as in (a)', async ({ page, request }) => {
+    await openFlow(page)
+    await card(page, `po:${subsAcc}`).click()
+    await box(page).getByTestId('along-pick').click()
+    const dlg = sheet(page, /어느 대상에 포함할까요/)
+    await expect(dlg.locator(`[data-target="${subsTarget}"]`)).toHaveAttribute('aria-checked', 'true')
+    await dlg.locator('[data-target=""]').click()
+    await dlg.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(dlg).toHaveCount(0)
+    expect((await state(request)).targets.find((x) => x.id === subsTarget)).toMatchObject({ sendsCardBills: false, sendsTransfers: true })
+    expect(await restOf(page)).toBe(rest0 - 100_000)
+    const ed = await editSubs(page)
+    await ed.locator('[data-along="transfers"]').click()
+    await ed.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(ed).toHaveCount(0)
+    expect((await state(request)).targets.find((x) => x.id === subsTarget)).toMatchObject({ sendsCardBills: false, sendsTransfers: false })
+    await expect(card(page, `t:${subsTarget}`).locator('.namt')).toHaveText(won(fee))
+    expect(await restOf(page)).toBe(rest0)
+    await card(page, `po:${subsAcc}`).click()
+    await expect(box(page).getByTestId('along-apart')).toBeVisible()
+  })
+
+  test('(e) a regular transfer gets an icon in its dialog; the map draws it; everything else it had stays', async ({ page, request }) => {
+    const before = (await state(request)).transfers.find((x) => x.id === xfer)!
+    await openFlow(page)
+    await expect(card(page, `tr:${xfer}`).locator('.ntile')).toHaveAttribute('data-icon', 'wallet') // the receiving account's (a plain one: a wallet) until it has its own
+    await card(page, `tr:${xfer}`).click()
+    await box(page).getByRole('button', { name: /고치기$/ }).first().click()
+    const ed = sheet(page, '정기 이체 수정')
+    await noScroll(page, '정기 이체 (아이콘)')
+    await ed.getByTestId('icon-change').click()
+    await page.getByRole('radio', { name: '여행', exact: true }).click()
+    await ed.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(ed).toHaveCount(0)
+    const after = (await state(request)).transfers.find((x) => x.id === xfer) as typeof before & { icon?: string; note?: string; shift?: string }
+    expect(after).toMatchObject({ ...before, icon: 'plane' })
+    expect(after).toMatchObject({ amount: 100_000, day: 20, shift: 'after', note: 'memo-e', fromYm: e.ym, stopYm: null })
+    await expect(card(page, `tr:${xfer}`).locator('.ntile')).toHaveAttribute('data-icon', 'plane')
+    await page.reload()
+    await page.locator('[data-node="pay"]').first().waitFor()
+    await expect(card(page, `tr:${xfer}`).locator('.ntile')).toHaveAttribute('data-icon', 'plane')
+  })
+})
