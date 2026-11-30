@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
-import type { Account, AccountTransfer, AllocationTarget, Card, Phase, Settings, Subscription } from '../../src/data/types'
+import type { Account, AccountTransfer, AllocationTarget, Card, Phase, Settings, Spending, Subscription } from '../../src/data/types'
 import { cardBillsIn, drawnOf, flowAt, monthCtx, monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
 import { store } from '../../src/lib/store'
 import { calendarEvents } from '../../src/lib/calendar-events'
@@ -190,4 +190,29 @@ test('item 12 (review rc2-r5): the stop preview\'s \'what the account gets\' cou
   assert.equal(accountSendIn(subs, st({ accounts: ACCS.map((a) => (a.id === 'subs' ? { ...a, stopFrom: '2026-11' } : a)) }), '2026-11'), 0)
   // a 기타 target as before
   assert.equal(accountSendIn(ACCS.find((a) => a.id === 'trip')!, s, '2026-11'), 200_000)
+})
+
+test('item 12 (review rc2-r5, first): a card\'s ribbon never leaves a target that does not send that month — gone with W-18 (carriers are the month\'s)', () => {
+  const cards: Card[] = [card('c', 7, { accountId: 'subs' })]
+  const lamp: Spending = {
+    id: 'lamp', name: 'Lamp', category: '', bought: '2026-10-02', amount: 123_000, currency: 'KRW', fxRate: null, fxBuffer: null, how: 'lump', payBy: 'card', count: 1, fee: 0,
+    interval: null, cancelled: false, cardId: 'c', rounds: [{ no: 1, date: '2026-11-07', amount: 123_000, state: 'left', edited: false }],
+  }
+  const from = (over: Partial<AccountState>, ym: string) => flowAt(st({ cards, spendings: [lamp], ...over }), ym).links.find((l) => l.to === 'cd:c')?.from
+  // sending: the card's money comes with the subscriptions target
+  const live = flowAt(st({ cards, spendings: [lamp] }), '2026-10').plan.cards.find((b) => b.cardId === 'c')!
+  assert.equal(live.spend, 123_000) // billed 11-07, after the 10-25 pay: October's money
+  assert.equal(live.carrier, 't-subs')
+  assert.equal(from({}, '2026-10'), 't:t-subs')
+  // stopped (its own stop month) or its account stopped: the ribbon comes from the pay account (off the left over)
+  for (const over of [
+    { targets: TG.map((t) => (t.id === 't-subs' ? { ...t, stopYm: '2026-10' } : t)) },
+    { accounts: ACCS.map((a) => (a.id === 'subs' ? { ...a, stopFrom: '2026-10' } : a)) },
+  ] as Partial<AccountState>[]) {
+    const f = flowAt(st({ cards, spendings: [lamp], ...over }), '2026-10')
+    const b = f.plan.cards.find((x) => x.cardId === 'c')!
+    assert.equal(b.spend, 123_000)
+    assert.equal(b.carrier, undefined)
+    assert.equal(from(over, '2026-10'), 'pay')
+  }
 })
