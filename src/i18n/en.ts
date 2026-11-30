@@ -1042,8 +1042,12 @@ export const en = {
     phaseAddLabel: 'Targets to add to this phase',
     modeLabel: 'Amount mode',
     modeHint: { amount: 'Set the amount in each phase.', outgo: 'Sends what leaves the receiving account that month as regular transfers (and the subscriptions paid from it unless the subscription transfer comes there). Money the card bills and the subscription transfer already bring there is not counted twice.' },
+    cardPay: {
+      section: 'Cards', line: 'Paid from: {name}', none: 'No paying account', change: 'Change paying account', changeOf: 'Change the paying account of {name}',
+      title: '{name} · paying account', desc: 'Choose the account this card\'s bills are paid from. Nothing else of the card changes.', label: 'Paying account',
+    },
     along: {
-      yes: 'Sent with it', no: 'Not sent',
+      yes: 'Sent with it', no: 'Not sent', whoTitle: 'Sent from',
       label: 'Also send', group: 'Choose what it also sends',
       card: 'Card bills and refills', transfers: 'Regular transfers',
       hint: 'Card bills are off the left over already, so the left over is the same either way. Sending the regular transfers too lowers it by that much.',

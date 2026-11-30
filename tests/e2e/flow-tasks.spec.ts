@@ -335,6 +335,8 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
 //   (c) 'regular transfers' ticked too: + the transfer, the left over lower by it
 //   (d) both unticked (the card bill through the box's choice, the transfers in the dialog): back to (a)
 //   (e) a regular transfer gets an icon in its dialog; the map draws it; its other values stay as saved
+//   (f) rc2-8d: the card bill's box names the card and its paying account, and changes that account in place; the card
+//       bill moves to the new account's card, and back
 test.describe.serial('W-17 what a target also sends, and a transfer\'s icon', () => {
   let e: TaskData
   let subsAcc = ''
@@ -342,6 +344,7 @@ test.describe.serial('W-17 what a target also sends, and a transfer\'s icon', ()
   let madeTarget = false
   let oldTarget: Record<string, unknown> | null = null
   let xfer = ''
+  let cardId = ''
   const made: [string, string][] = []
   const restOf = async (page: Page) => Number((await page.getByTestId('kpi-rest').locator('.num').first().innerText()).replace(/[^\d−-]/g, '').replace('−', '-'))
   const amountOf = async (page: Page, id: string) => Number((await card(page, id).locator('.namt').innerText()).replace(/[^\d]/g, ''))
@@ -363,7 +366,7 @@ test.describe.serial('W-17 what a target also sends, and a transfer\'s icon', ()
     // the calendar month, so this month's refill counts in it
     await call('PUT', '/api/settings', { ...st0.settings, monthBasis: 'calendar', monthBasisCardId: null })
     subsAcc = (await call('POST', '/api/accounts', { name: `${e.mark} 구독 통장`, role: '', inflow: '', outflow: '', bank: '□□은행', buffer: 500_000 })).id
-    const cardId = (await call('POST', '/api/cards', { name: `${e.mark} 카드`, last4: '', accountId: subsAcc, billingDay: null, note: '' })).id
+    cardId = (await call('POST', '/api/cards', { name: `${e.mark} 카드`, last4: '', accountId: subsAcc, billingDay: null, note: '' })).id
     made.push(['/api/cards', cardId])
     // a buffer use refilled on the 15th of this month: 123,000 of card money paid through the subscriptions account
     const sp = await call('POST', '/api/spendings', {
@@ -492,5 +495,36 @@ test.describe.serial('W-17 what a target also sends, and a transfer\'s icon', ()
     await page.reload()
     await page.locator('[data-node="pay"]').first().waitFor()
     await expect(card(page, `tr:${xfer}`).locator('.ntile')).toHaveAttribute('data-icon', 'plane')
+  })
+
+  test('(f) the card bill\'s box names the card and where it is paid from, and changes that account in place; the card bill moves, and back', async ({ page, request }) => {
+    const cardName = `${e.mark} 카드`
+    const before = (await (await request.fetch('/api/state', { headers: { origin: test.info().project.use.baseURL! } })).json()).cards.find((c: { id: string }) => c.id === cardId)
+    await openFlow(page)
+    await card(page, `po:${subsAcc}`).click()
+    const row = box(page).locator(`[data-testid="bill-card"][data-card="${cardId}"]`)
+    await expect(row).toContainText(cardName)
+    await expect(row.getByTestId('bill-card-account')).toHaveText(`결제 통장: ${e.mark} 구독 통장`)
+    await row.getByRole('button', { name: `${cardName} 결제 통장 바꾸기` }).click()
+    const dlg = sheet(page, `${cardName} · 결제 통장 바꾸기`)
+    await expect(dlg.locator('#cp-acc')).toContainText(`${e.mark} 구독 통장`) // the current one chosen
+    await choose(dlg.locator('#cp-acc'), e.acc.hub)
+    await dlg.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(dlg).toHaveCount(0)
+    const moved = (await (await request.fetch('/api/state', { headers: { origin: test.info().project.use.baseURL! } })).json()).cards.find((c: { id: string }) => c.id === cardId)
+    expect(moved).toEqual({ ...before, accountId: e.acc.hub }) // nothing else of the card changed
+    // the map: the card bill is now the hub's card; the subscriptions account has none
+    await expect(card(page, `po:${e.acc.hub}`)).toContainText(won(123_000))
+    await expect(card(page, `po:${subsAcc}`)).toHaveCount(0)
+    await card(page, `po:${e.acc.hub}`).click()
+    await expect(box(page).locator(`[data-testid="bill-card"][data-card="${cardId}"]`).getByTestId('bill-card-account')).toHaveText(`결제 통장: ${e.names.acc.hub}`)
+    // and back
+    await box(page).getByRole('button', { name: `${cardName} 결제 통장 바꾸기` }).click()
+    await choose(sheet(page, `${cardName} · 결제 통장 바꾸기`).locator('#cp-acc'), subsAcc)
+    await sheet(page, `${cardName} · 결제 통장 바꾸기`).getByRole('button', { name: '저장', exact: true }).click()
+    await expect(card(page, `po:${subsAcc}`)).toContainText(won(123_000))
+    await expect(card(page, `po:${e.acc.hub}`)).toHaveCount(0)
+    const back = (await (await request.fetch('/api/state', { headers: { origin: test.info().project.use.baseURL! } })).json()).cards.find((c: { id: string }) => c.id === cardId)
+    expect(back).toEqual(before)
   })
 })

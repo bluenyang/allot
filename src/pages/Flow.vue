@@ -365,6 +365,34 @@ async function saveTarget() {
     targetEd.busy.value = false
   }
 }
+// rc2-8d, the card bill's and the subscription charges' box: the account a card's bills are paid from, changed in place
+// (the card's paying account, saved as the card editor saves it; nothing else of the card changes)
+const cardPayFor = ref<Card | null>(null)
+const cardPayDraft = ref('')
+const cardPayErr = ref('')
+const cardPayBusy = ref(false)
+const cardPayOpts = computed(() => [{ value: '', label: t('accounts.cardEditor.accountNone') }, ...store.accounts.map((a) => ({ value: a.id, label: a.name }))])
+function openCardPay(cardId: string) {
+  const c = store.cards.find((x) => x.id === cardId) ?? null
+  cardPayFor.value = c
+  cardPayDraft.value = c?.accountId ?? ''
+  cardPayErr.value = ''
+}
+async function saveCardPay() {
+  const c = cardPayFor.value
+  if (!c) return
+  if ((cardPayDraft.value || null) === c.accountId) { cardPayFor.value = null; return }
+  cardPayBusy.value = true
+  cardPayErr.value = ''
+  try {
+    await saveItem('cards', { ...c, accountId: cardPayDraft.value || null })
+    cardPayFor.value = null
+  } catch (e) {
+    cardPayErr.value = (e as Error).message
+  } finally {
+    cardPayBusy.value = false
+  }
+}
 // S-23, the card bill's box: which target of the account includes its card bills ('' = none, from the pay account)
 const alongFor = ref<string | null>(null)
 const alongDraft = ref('')
@@ -867,7 +895,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
       <!-- the info box: shows only -->
       <div class="fside">
         <FlowBox :flow="flow" :pick="phone ? null : pick" :pay="pay" :pay-tried="payTry !== null" @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @along="openAlong" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @along="openAlong" @card-account="openCardPay" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
           @pay-dialog="openPay" @split-dialog="splitList = true" />
       </div>
     </div>
@@ -875,7 +903,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     <!-- phone: the chosen card's box as a bottom sheet -->
     <Sheet v-model="sheetOpen" :title="sheetTitle">
       <FlowBox v-if="phone && pick" :flow="flow" :pick="pick" :pay="pay" :pay-tried="payTry !== null" phone @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-        @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @along="openAlong" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+        @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @along="openAlong" @card-account="openCardPay" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
         @pay-dialog="openPay" @split-dialog="splitList = true" />
     </Sheet>
 
@@ -1012,6 +1040,10 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <button class="choice" type="button" role="radio" :aria-checked="pickDraft === '' ? 'true' : 'false'" @click="pickDraft = ''"><b>{{ t('flow.link.none') }}</b></button>
         <button class="choice" type="button" @click="linkNewAccount"><b>{{ t('flow.link.newAccount') }}</b><small>{{ t('flow.link.newHint') }}</small></button>
       </div>
+    </EditSheet>
+
+    <EditSheet v-if="cardPayFor" :title="t('flow.cardPay.title', { name: cardPayFor.name })" :desc="t('flow.cardPay.desc')" :error="cardPayErr" :busy="cardPayBusy" @save="saveCardPay" @cancel="cardPayFor = null">
+      <div class="field"><label for="cp-acc">{{ t('flow.cardPay.label') }}</label><Select id="cp-acc" v-model="cardPayDraft" :options="cardPayOpts" /></div>
     </EditSheet>
 
     <EditSheet v-if="alongFor" :title="t('flow.along.pickTitle', { name: t('flow.payoutName', { name: accName(alongFor) }) })" :desc="t('flow.along.pickDesc', { account: accName(alongFor), amount: fmtMoney(alongCardAmount) })" :error="alongErr" :busy="alongBusy" :hide-save="!alongChoices.length" @save="saveAlong" @cancel="alongFor = null">

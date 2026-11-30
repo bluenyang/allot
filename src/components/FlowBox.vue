@@ -37,6 +37,8 @@ const emit = defineEmits<{
   merge: [node: string]
   /** S-23: choose which target of the account includes its card bills */
   along: [accountId: string]
+  /** rc2-8d: change the account a card's bills are paid from */
+  cardAccount: [cardId: string]
 }>()
 
 const ym = computed(() => props.flow.ym)
@@ -154,6 +156,22 @@ const payout = computed(() => (node.value?.kind === 'payout' ? props.flow.dist.p
 const payoutParts = computed(() => (node.value?.part === 'subs' ? (['subscriptions'] as const) : (['card', 'refill'] as const)).filter((k) => payout.value && payout.value[k] !== 0))
 const payoutTotal = computed(() => (payout.value ? payoutParts.value.reduce((a, k) => a + payout.value![k], 0) : 0))
 const cardCarrier = computed(() => (node.value?.part === 'card' ? node.value.carrier : undefined))
+/**
+ * rc2-8d (the user: the card-bill card must let them change where the card's bill is paid from, right there): the cards
+ * behind a paying account's card — for the card bills, the cards whose rounds and refills the month counts through it;
+ * for the subscription charges, the cards it pays that subscriptions are charged to. Each with its paying account.
+ */
+const billCards = computed(() => {
+  const n = node.value
+  if (n?.kind !== 'payout' || !n.accountId) return []
+  const ids = new Set<string>()
+  if (n.part === 'card') {
+    for (const o of props.flow.spend.items) if (o.accountId === n.accountId && o.spending.cardId) ids.add(o.spending.cardId)
+  } else {
+    for (const s of store.subscriptions) if (s.cardId && store.cards.find((c) => c.id === s.cardId)?.accountId === n.accountId) ids.add(s.cardId)
+  }
+  return store.cards.filter((c) => ids.has(c.id))
+})
 // ---------- a target that sends more (S-23): its amount in parts ----------
 const alongRows = computed(() => {
   const a = node.value?.along
@@ -351,6 +369,16 @@ const phaseView = computed(() => {
             <div class="kv tot" data-part="total"><dt>{{ t('payroll.payouts.total') }}</dt><dd class="num">{{ fmtMoney(payoutTotal) }}</dd></div>
           </dl></li></ul>
           <small class="hint">{{ node.part === 'subs' ? t('flow.along.subsHint') : t('flow.along.cardHint') }}</small>
+        </InfoSection>
+        <!-- rc2-8d: the cards behind it and the account each is paid from, changed here -->
+        <InfoSection v-if="billCards.length" :title="t('flow.cardPay.section')" data-testid="bill-cards">
+          <div v-for="c in billCards" :key="c.id" class="lrow" data-testid="bill-card" :data-card="c.id">
+            <i class="dot" :style="{ background: mark('spend') }"></i>
+            <span class="ln">{{ c.name }}<small data-testid="bill-card-account">{{ c.accountId ? t('flow.cardPay.line', { name: accName(c.accountId) }) : t('flow.cardPay.none') }}</small></span>
+            <button class="btn sm" type="button" :aria-label="t('flow.cardPay.changeOf', { name: c.name })" data-testid="card-pay-change" @click="emit('cardAccount', c.id)">{{ t('flow.cardPay.change') }}</button>
+          </div>
+        </InfoSection>
+        <InfoSection v-if="node.part === 'card'" :title="t('flow.along.whoTitle')">
           <!-- S-23: the card bills come with the target that includes them, else from the pay account; the choice is made here -->
           <template v-if="node.part === 'card'">
             <button v-if="cardCarrier" class="lrow click" type="button" data-testid="along-carrier" @click="emit('select', { node: `t:${cardCarrier}` })"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ t('flow.along.carriedBy', { name: targetName(cardCarrier) }) }}</span></button>
