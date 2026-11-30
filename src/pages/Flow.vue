@@ -575,11 +575,17 @@ const changePlan = computed((): { lines: PlanLine[]; why?: string; run?: () => P
     if (probe.why) return { lines: [], why: why(probe.why) }
     if (!to) return { lines: [] }
     const runs = probe.runs!
+    // S-23 (review rc2-r5 F-2): what it also sent to its account — the transfers go on in the runs; the card bills go from
+    // the pay account again (or with the next target that chose them), money already off the left over
+    const along = flow.value.dist.rows.find((r) => r.key === tg.id)?.along
+    const cardBy = along?.card ? alongCarriers(store.targets.map((x) => (x.id === tg.id ? { ...x, stopYm: ym.value } : x)), store.accounts, ym.value).card.get(tg.accountId!) : undefined
     return {
       lines: [
         { text: t('flow.change.fromMonth', { ym: m }) },
         { text: t('flow.change.toTransfer', { n: runs.length, from: accName(to), to: accName(tg.accountId), day: store.settings.transferDay }) },
         ...runs.map((r): PlanLine => ({ run: true, text: r.stopYm ? t('flow.change.run', { from: ymLabel(r.fromYm), to: ymLabel(addYm(r.stopYm, -1)), amount: fmtMoney(r.amount) }) : t('flow.change.runOpen', { from: ymLabel(r.fromYm), amount: fmtMoney(r.amount) }) })),
+        ...(probe.carriedTransfers ? [{ text: t('flow.change.alongXfer', { amount: fmtMoney(probe.carriedTransfers), acc: accName(tg.accountId) }) }] : []),
+        ...(along?.card ? [{ text: cardBy ? t('flow.change.alongCardTo', { amount: fmtMoney(along.card), name: store.targets.find((x) => x.id === cardBy)?.name ?? '' }) : t('flow.change.alongCardPay', { amount: fmtMoney(along.card), pay: payName.value }) }] : []),
         { text: t(probe.old === 'goes' ? 'flow.change.targetGoes' : 'flow.change.targetStops', { name: tg.name, ym: m }) },
         { text: t('flow.change.restUp', { from: accName(to) }) },
         { text: t('flow.change.undoNote') },

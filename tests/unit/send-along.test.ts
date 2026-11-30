@@ -242,3 +242,57 @@ test('F-3: a fixed carrier that stops hands the transfers to the next chooser; t
   const p = projectAccount(A5[1]!, s, new Set(), '2026-12', 3)!
   assert.deepEqual(p.map((m) => [m.ym, m.inflow, m.outflow]), [['2026-12', 1_000_000, 100_000], ['2027-01', 700_000, 100_000], ['2027-02', 700_000, 100_000]])
 })
+
+// review rc2-r5 F-2: 보내는 통장 바꾸기 of a target that also sends its account's card bills and transfers
+test('F-2: moving a carrying target to a hub keeps the left over and every balance as they were, month by month', async () => {
+  const { targetToTransfers } = await import('../../src/lib/send-change')
+  const A6 = [acc('salary'), acc('home'), acc('hub'), acc('save'), acc('rest')]
+  const C6: Card[] = [{ id: 'c', name: 'Card', last4: '', accountId: 'home', billingDay: 14 }]
+  const X6: AccountTransfer[] = [
+    { id: 'x', name: 'To savings', fromAccountId: 'home', toAccountId: 'save', amount: 100_000, day: 27, fromYm: '2026-01', stopYm: null, shift: 'none' },
+    // a second transfer that starts later: the runs follow it
+    { id: 'y', name: 'More', fromAccountId: 'home', toAccountId: 'save', amount: 20_000, day: 27, fromYm: '2027-02', stopYm: null, shift: 'none' },
+  ]
+  const T: AllocationTarget[] = [
+    { id: 't-home', name: 'Home', kind: 'fixed', accountId: 'home', sendsTransfers: true, sendsCardBills: true },
+    { id: 't-hub', name: 'Hub', kind: 'fixed', accountId: 'hub', amountMode: 'outgo' },
+    { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: 'rest' },
+  ]
+  const P6: Phase[] = [{ id: 'p1', label: '', name: 'one', from: '2026-01', to: '2026-12', amounts: { 't-home': 300_000 } }, { id: 'p2', label: '', name: 'two', from: '2027-01', to: null, amounts: { 't-home': 250_000 } }]
+  const card = (ym: string, next: string): Spending => ({ ...bill(ym, next), id: `h-${ym}`, cardId: 'c' })
+  const before = st(T, {
+    accounts: A6, cards: C6, transfers: X6, phases: P6, subscriptions: [], livingItems: [],
+    spendings: [card('2026-11', '2026-12'), card('2026-12', '2027-01'), card('2027-01', '2027-02'), card('2027-02', '2027-03'), card('2027-03', '2027-04')],
+    balances: A6.map((a) => ({ id: `b-${a.id}`, accountId: a.id, date: '2026-10-31', amount: 1_000_000 }) as Balance),
+  })
+  const plan = targetToTransfers(before, T[0]!, 'hub', '2026-12')
+  // own 300,000 (phase one) then 250,000 (phase two), each with the 100,000 transfer, and from 2027-02 the 20,000 one too
+  assert.deepEqual(plan.runs, [
+    { fromYm: '2026-12', stopYm: '2027-01', amount: 400_000 },
+    { fromYm: '2027-01', stopYm: '2027-02', amount: 350_000 },
+    { fromYm: '2027-02', stopYm: null, amount: 370_000 },
+  ])
+  assert.equal(plan.carriedTransfers, 100_000)
+  // apply the operations as the API does
+  const after = structuredClone(before)
+  for (const op of plan.ops) {
+    const data = op.data as Record<string, unknown>
+    if (op.key === 'transfers' && op.action === 'create') after.transfers!.push({ ...(data as object), id: `n${after.transfers!.length}` } as AccountTransfer)
+    if (op.key === 'targets' && op.action === 'update') after.targets = after.targets.map((x) => (x.id === op.id ? { ...(data as object), id: x.id } as AllocationTarget : x))
+  }
+  assert.equal(after.targets.find((x) => x.id === 't-home')!.stopYm, '2026-12')
+  for (const ym of ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03']) {
+    assert.equal(monthMoney(after, ym).dist.remainder, monthMoney(before, ym).dist.remainder, ym)
+    assert.equal(flowAt(after, ym).totals.rest, flowAt(before, ym).totals.rest, ym)
+  }
+  // every account's balance at each month's end as it was (the hub now takes the money in and sends it on, the same day)
+  for (const a of A6) {
+    const [pa, pb] = [projectAccount(a, before, new Set(), '2026-11', 5)!, projectAccount(a, after, new Set(), '2026-11', 5)!]
+    assert.deepEqual(pb.map((m) => m.end), pa.map((m) => m.end), a.id)
+    if (a.id !== 'hub') assert.deepEqual(pb, pa, a.id)
+  }
+  // a target that does not carry the transfers: its own amount only, as before
+  assert.deepEqual(targetToTransfers(before, { ...T[0]!, sendsTransfers: false }, 'hub', '2026-12').runs, [
+    { fromYm: '2026-12', stopYm: '2027-01', amount: 300_000 }, { fromYm: '2027-01', stopYm: null, amount: 250_000 },
+  ])
+})
