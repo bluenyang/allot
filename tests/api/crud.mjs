@@ -369,15 +369,23 @@ if (phase === 'create') {
   const amtOnLiving = await api('PUT', `/api/phases/${ids.phase}`, { label: 'V', name: `${MARK}-2`, from: '2090-01', to: '2090-12', amounts: { [living?.id]: 1 } })
   const livingBack = (await api('GET', '/api/state')).json.phases.find((p) => p.id === ids.phase)?.amounts?.[living?.id]
   ok(amtOnLiving.status === 200 && livingBack === 1, `phase amount on a living target → ${amtOnLiving.status} (want 200), read back ${livingBack}`)
+  // The remainder target takes no phase amount (spec 013 S-3, spec 019 S-25): refused, and nothing of the phase changes.
+  const phaseBefore = (await api('GET', '/api/state')).json.phases.find((p) => p.id === ids.phase)?.amounts
+  const amtOnRem = await api('PUT', `/api/phases/${ids.phase}`, { label: 'V', name: `${MARK}-2`, from: '2090-01', to: '2090-12', amounts: { [rem?.id]: 1 } })
+  const phaseAfter = (await api('GET', '/api/state')).json.phases.find((p) => p.id === ids.phase)?.amounts
+  ok(amtOnRem.status === 400 && JSON.stringify(phaseAfter) === JSON.stringify(phaseBefore) && !(rem?.id in (phaseAfter ?? {})),
+    `phase amount on the remainder target → ${amtOnRem.status} (want 400), nothing saved (${JSON.stringify(phaseBefore)} → ${JSON.stringify(phaseAfter)})`)
 
-  // Race (review #2): a phase write giving target X an amount, against X changing kind away
-  // from 'fixed'. Free the 'subscriptions' kind for the test by making that target fixed
-  // for a moment, race 15 times, then check no amount sits on a non-fixed target.
-  if (subsT) {
-    const { id: subsId, ...subsBody } = subsT
-    restores.push(['subscriptions target', () => api('PUT', `/api/targets/${subsId}`, { ...subsBody, note: subsBody.note ?? '' })])
-    const freed = await api('PUT', `/api/targets/${subsId}`, { ...subsBody, kind: 'fixed' })
-    ok(freed.status === 200, `free the subscriptions kind for the race test → ${freed.status}`)
+  // Race (review #2): a phase write giving target X an amount, against X changing kind to one that takes none — since
+  // W-18 (A-122) only the remainder target takes no amount. Free the 'remainder' kind for the test by making that target
+  // fixed for a moment, race 15 times with X between fixed and remainder, then check no amount sits on the remainder
+  // target (or on no target) and the fixed target's amount is there.
+  if (rem) {
+    const { id: remId, ...remBody } = rem
+    const remBack = { ...remBody, kind: 'remainder', amountMode: 'remainder', note: remBody.note ?? '' }
+    restores.push(['remainder target', () => api('PUT', `/api/targets/${remId}`, remBack)])
+    const freed = await api('PUT', `/api/targets/${remId}`, { ...remBody, kind: 'fixed', amountMode: 'amount', note: remBody.note ?? '' })
+    ok(freed.status === 200 && freed.json?.kind === 'fixed', `free the remainder kind for the race test → ${freed.status} ${freed.json?.kind}`)
     const x = await api('POST', '/api/targets', { name: `${MARK}-race`, kind: 'fixed' })
     // Deterministic first: while X is fixed, a phase write with an amount for X succeeds.
     const seq = await api('PUT', `/api/phases/${ids.phase}`, { label: 'V', name: `${MARK}-2`, from: '2090-01', to: '2090-12', amounts: { [ids.target]: 12_345, [x.json.id]: 1 } })
@@ -386,28 +394,26 @@ if (phase === 'create') {
     for (let i = 0; i < 15; i++) {
       const [p, tg] = await Promise.all([
         api('PUT', `/api/phases/${ids.phase}`, { label: 'V', name: `${MARK}-2`, from: '2090-01', to: '2090-12', amounts: { [ids.target]: 12_345, [x.json.id]: 1 + i } }),
-        api('PUT', `/api/targets/${x.json.id}`, { name: `${MARK}-race`, kind: i % 2 ? 'fixed' : 'subscriptions' }),
+        api('PUT', `/api/targets/${x.json.id}`, { name: `${MARK}-race`, kind: i % 2 ? 'fixed' : 'remainder' }),
       ])
       phaseCodes.push(p.status)
       targetCodes.push(tg.status)
     }
     // The writes must really happen: every kind change succeeds; a phase write either succeeds or is refused
-    // because X is not fixed at that moment (400) — never a server error. Which one wins depends on scheduling,
-    // so success is proven by the sequential write above, not required here.
+    // because X is the remainder target at that moment (400) — never a server error. Which one wins depends on
+    // scheduling, so success is proven by the sequential write above, not required here.
     ok(targetCodes.every((c) => c === 200), `race: all target kind changes → 200 (${targetCodes.join(',')})`)
     ok(phaseCodes.every((c) => c === 200 || c === 400), `race: phase writes → 200 or 400 only (${phaseCodes.join(',')})`)
-    // Since W-18 (A-122) X may keep an amount as a subscriptions target too, so an amount left on it is fine; what stays
-    // proven: no amount sits on a target that takes none (the remainder target) or on no target, and the fixed target's
-    // amount the writes carried is there.
     const st = (await api('GET', '/api/state')).json
+    ok(st.targets.find((t) => t.id === x.json.id)?.kind === 'remainder', 'race: X ends as the remainder target (the last kind change)')
     const amountIds = new Set(st.targets.filter((t) => t.kind !== 'remainder').map((t) => t.id))
     const stray = st.phases.flatMap((p) => Object.keys(p.amounts).filter((tid) => !amountIds.has(tid)))
-    ok(stray.length === 0, `after 15 concurrent phase/target writes no amount sits on a target that takes none (${stray.length})`)
+    ok(stray.length === 0, `after 15 concurrent phase/target writes no amount sits on the remainder target or on no target (${stray.length})`)
     const fixedKept = st.phases.find((p) => p.id === ids.phase)?.amounts?.[ids.target]
     ok(fixedKept === 12_345, `after the race the fixed target keeps its amount (${fixedKept})`)
     const delX = await api('DELETE', `/api/targets/${x.json.id}`)
-    const back = await api('PUT', `/api/targets/${subsId}`, { ...subsBody, note: subsBody.note ?? '' })
-    ok(delX.status === 204 && back.status === 200 && back.json.kind === 'subscriptions', `race test cleaned up → ${delX.status}, ${back.status} ${back.json?.kind}`)
+    const back = await api('PUT', `/api/targets/${remId}`, remBack)
+    ok(delX.status === 204 && back.status === 200 && back.json.kind === 'remainder', `race test cleaned up → ${delX.status}, ${back.status} ${back.json?.kind}`)
     // the phase must keep only the marker target's amount for verify
     await api('PUT', `/api/phases/${ids.phase}`, { label: 'V', name: `${MARK}-2`, from: '2090-01', to: '2090-12', amounts: { [ids.target]: 12_345 } })
   }
