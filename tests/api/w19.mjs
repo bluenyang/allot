@@ -7,6 +7,9 @@
 //              the changes in a transaction it rolls back); a target with another account, or none, is taken as before
 //   settings   choosing as the pay account an account a target points to is taken (never refused) and unlinks that
 //              target in the same change set; one revert brings both back; a save that keeps the pay account unlinks nothing
+//   revert     (review rc2-r8 F-1) a revert that would leave a target on the pay account — (a) the revert of a target's
+//              unlink after its account became the pay account, (b) the revert of a pay account move after a target was
+//              linked to the old one — is taken, and the target is unlinked in the revert's set
 //   migration  0059 on data as it was before W-19 (a fixed target and the remainder target linked to the pay account,
 //              written as the user under forced row-level security, their logged rows naming it): the numbers the
 //              screens read (the split, the left over, three months, and every account's projected balance, worked out
@@ -136,6 +139,29 @@ async function apiPart(salary, rent, targets) {
   ok(rv.status === 200 && (await U('GET', '/api/state')).json.settings.payAccountId === salary && back.find((x) => x.id === fixed.json.id)?.accountId === rent, `one revert brings both back → ${rv.status}`)
   const keep = await U('PUT', '/api/settings', { ...st1.settings, netPay: 3_100_000 })
   ok(keep.status === 200 && (await targets()).find((x) => x.id === fixed.json.id)?.accountId === rent, 'a settings save that keeps the pay account unlinks nothing')
+
+  // ── revert (review rc2-r8 F-1): a revert never leaves a target on the pay account; it is not refused for it ──
+  const lastSet = async () => (await U('GET', '/api/changes?limit=1')).json?.[0]
+  const tgBody = (accountId) => ({ name: 'W19 rent', kind: 'fixed', accountId, amountMode: 'amount' })
+  const settingsNow = async () => (await U('GET', '/api/state')).json.settings
+  // (a) the target leaves the account X, X becomes the pay account, then the unlink is reverted
+  ok((await U('PUT', `/api/targets/${fixed.json.id}`, tgBody(null))).status === 200, '(a) the target leaves rent')
+  const sA = await lastSet()
+  ok((await U('PUT', '/api/settings', { ...(await settingsNow()), payAccountId: rent })).status === 200, '(a) rent becomes the pay account (no target on it)')
+  const rvA = await U('POST', `/api/changes/${sA?.id}/revert`)
+  const afterA = (await targets()).find((x) => x.id === fixed.json.id)
+  const setA = await lastSet()
+  ok(rvA.status === 200 && afterA?.accountId === null, `(a) the revert is taken and leaves the target off the pay account → ${rvA.status} ${JSON.stringify(afterA?.accountId)}`)
+  ok((setA?.changes ?? []).filter((c) => c.tableName === 'allocation_target').map((c) => c.after?.accountId).join(',') === `${rent},`,
+    `(a) the revert's set logs the link written back and the unlink (${JSON.stringify((setA?.changes ?? []).map((c) => [c.tableName, c.after?.accountId]))})`)
+  // (b) the pay account moves A → B, a target is linked to A, then the move is reverted
+  ok((await U('PUT', '/api/settings', { ...(await settingsNow()), payAccountId: salary })).status === 200, '(b) the pay account is W19 salary')
+  ok((await U('PUT', '/api/settings', { ...(await settingsNow()), payAccountId: rent })).status === 200, '(b) … then rent')
+  const sB = await lastSet()
+  ok((await U('PUT', `/api/targets/${fixed.json.id}`, tgBody(salary))).status === 200, '(b) the target is linked to W19 salary (not the pay account now)')
+  const rvB = await U('POST', `/api/changes/${sB?.id}/revert`)
+  const afterB = (await targets()).find((x) => x.id === fixed.json.id)
+  ok(rvB.status === 200 && (await settingsNow()).payAccountId === salary && afterB?.accountId === null, `(b) the revert brings the pay account back and unlinks the target → ${rvB.status} ${JSON.stringify(afterB?.accountId)}`)
 }
 
 async function migration(salary, rent) {

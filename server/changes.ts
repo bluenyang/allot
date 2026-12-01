@@ -187,6 +187,10 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       await rec.record(table, log.rowKey, 'update', current, written as Row)
     }
   }
+  // spec 019 S-30 (review rc2-r8 F-1): a revert may write back a target's link to an account that is the pay account now,
+  // or bring back a pay account a target points to; as a settings save does, those targets are unlinked, logged in this
+  // revert's set (reverting the revert brings it back). The revert is never refused for it.
+  await unlinkPayTargets(q, uid, rec)
   await checkRules(q, uid, looseBefore, unpricedBefore)
   if (rec.id) await q.update(t.changeSet).set({ revertedBy: rec.id }).where(and(eq(t.changeSet.userId, uid), eq(t.changeSet.id, id)))
 }
@@ -235,6 +239,19 @@ async function bothAccounts(q: Db, uid: string, row: Row) {
 }
 
 /** The settings let go of account `id` as the salary's account (spec 019 S-9), logged; as an account's delete does. */
+/** The targets that point to the account the salary comes into lose that link (spec 019 S-30), with logs. */
+async function unlinkPayTargets(q: Db, uid: string, rec: Recorder) {
+  const settings = await readRow(q, t.settings, uid, {})
+  const pay = settings?.payAccountId
+  if (typeof pay !== 'string') return
+  const rows = await q.select().from(t.allocationTarget).where(and(eq(t.allocationTarget.userId, uid), eq(t.allocationTarget.accountId, pay)))
+  for (const old of rows as Row[]) {
+    const key = { id: String(old.id) }
+    const [written] = await q.update(t.allocationTarget).set({ accountId: null }).where(whereKey(t.allocationTarget, uid, key)).returning()
+    await rec.record(t.allocationTarget, key, 'update', old, written as Row)
+  }
+}
+
 async function dropPayAccountOf(q: Db, uid: string, id: string, rec: Recorder) {
   const current = await readRow(q, t.settings, uid, {})
   if (!current || current.payAccountId !== id) return
