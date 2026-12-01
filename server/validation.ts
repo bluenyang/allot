@@ -422,6 +422,15 @@ export function targetBody<X extends { kind: string; amountMode?: 'amount' | 'ou
 }
 
 /**
+ * Would a target body send to the account the salary comes into (spec 019 S-30, the user's rule: no money into the
+ * account it comes from)? `accountId` left out (undefined) keeps the saved link `saved`, so that is the one compared.
+ */
+export function sendsToPayAccount(accountId: string | null | undefined, saved: string | null | undefined, payAccountId: string | null | undefined): boolean {
+  const a = accountId === undefined ? (saved ?? null) : accountId
+  return !!a && a === payAccountId
+}
+
+/**
  * Target kinds that may carry phase amounts and month adjustments: every kind but the remainder (spec 013 S-3; spec 019
  * S-25: a living or subscriptions target may be 고정, so its label no longer keeps it from an amount).
  */

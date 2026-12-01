@@ -490,6 +490,13 @@ export const RESOURCES = {
       if (x.kind !== 'fixed' && all.some((o) => o.kind === x.kind && o.id !== id)) {
         return m(ONE_ONLY[x.kind as keyof typeof ONE_ONLY])
       }
+      // spec 019 S-30 (the user's rule): no target sends to the account the salary comes into — no money goes into the
+      // account it comes from. A body that leaves accountId out keeps the saved link, so that is the one checked.
+      const saved = all.find((o) => o.id === id)?.accountId
+      if (x.accountId || saved) {
+        const [s] = await q.select({ pay: t.settings.payAccountId }).from(t.settings).where(eq(t.settings.userId, uid))
+        if (v.sendsToPayAccount(x.accountId, saved, s?.pay)) return m('targetOnPayAccount')
+      }
       return null
     },
     // A target whose kind takes no phase amounts keeps none: only the remainder target (spec 019 S-25 — a living or

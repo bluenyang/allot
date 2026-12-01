@@ -575,7 +575,9 @@ const changeOpts = computed(() => {
   if (changeTarget.value) return [pick, ...store.accounts.filter((a) => a.id !== changeTarget.value!.accountId && a.id !== payAcc.value).map((a) => ({ value: a.id, label: a.name }))]
   const x = changeTransfer.value
   if (!x) return [pick]
-  return [pick, { value: 'pay', label: payName.value }, ...store.accounts.filter((a) => a.id !== x.toAccountId && a.id !== payAcc.value).map((a) => ({ value: a.id, label: a.name }))]
+  // S-30: a transfer into the pay account cannot be sent by the pay account (no money into the account it comes from)
+  const fromPay = x.toAccountId !== payAcc.value ? [{ value: 'pay', label: payName.value }] : []
+  return [pick, ...fromPay, ...store.accounts.filter((a) => a.id !== x.toAccountId && a.id !== payAcc.value).map((a) => ({ value: a.id, label: a.name }))]
 })
 /** A line of the plan: plain text, or one regular transfer made (a run of months with one amount). */
 interface PlanLine { text: string; run?: true }

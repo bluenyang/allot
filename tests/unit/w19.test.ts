@@ -40,3 +40,13 @@ test('S-30: a transfer and a card bill leaving the pay account are drawn from th
   const fromRent = st(old, { transfers: [xf('x-save', 'rent', 'save', 100_000)] })
   assert.deepEqual(fromOf(fromRent, 'tr:x-save'), ['t:t-rent'])
 })
+
+test('S-30: a target body that would send to the pay account — the link it names, or the saved one it leaves out', async () => {
+  const { sendsToPayAccount } = await import('../../server/validation')
+  assert.equal(sendsToPayAccount('salary', null, 'salary'), true)
+  assert.equal(sendsToPayAccount(undefined, 'salary', 'salary'), true) // left out: the saved link stays
+  assert.equal(sendsToPayAccount(null, 'salary', 'salary'), false) // unlinked by the body
+  assert.equal(sendsToPayAccount('rent', 'salary', 'salary'), false)
+  assert.equal(sendsToPayAccount('salary', null, null), false) // no pay account named: the unnamed one
+  assert.equal(sendsToPayAccount(undefined, null, 'salary'), false)
+})
