@@ -27,6 +27,7 @@ import AccountEditor from '../components/AccountEditor.vue'
 import AccountSheet from '../components/AccountSheet.vue'
 import TransferEditor from '../components/TransferEditor.vue'
 import SendEditor from '../components/SendEditor.vue'
+import OutgoCardEditor from '../components/OutgoCardEditor.vue'
 import IconPicker from '../components/ui/IconPicker.vue'
 import CardEditor from '../components/CardEditor.vue'
 import BudgetAdjustEditor from '../components/BudgetAdjustEditor.vue'
@@ -47,16 +48,16 @@ import { fmtMoney } from '../lib/display'
 import { manLegend, moneyShort, shareText } from '../lib/format'
 import { deleteItem, saveBatch, saveItem, saveSettings, sessionScope, store } from '../lib/store'
 import { accountIcon, targetDefault } from '../lib/icon-pick'
-import { mergeKept, targetToTransfers, transferToTarget } from '../lib/send-change'
+import { targetToTransfers, transferToTarget } from '../lib/send-change'
 import { accountMonthIn, bankLine, unlinkedTargets } from '../lib/accounts'
 import { useEditor } from '../lib/useEditor'
 import { allocColor } from '../lib/colors'
 import { usageLabel } from '../lib/labels'
-import { addYm, BAR_KEYS, drawnOf, flowAt, groupAt, livingAt, modeOf, monthMoney, phaseAt, phaseNumbers, sendKind, splitOf, splitRemainder, ymLabel, type BarKey, type FlowNode } from '../lib/calc'
-import { layoutSankey } from '../lib/sankey'
+import { addYm, BAR_KEYS, flowAt, groupAt, livingAt, modeOf, monthMoney, phaseAt, phaseNumbers, sendKind, splitOf, splitRemainder, ymLabel, type BarKey, type FlowNode } from '../lib/calc'
+import { layoutMap } from '../lib/sankey'
 import { accName, barColor, barName, BAR_TONE, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 import { monthKey, startsInPast, thisMonthKey, thisYm } from '../lib/month'
-import type { Account, AccountTransfer, AllocationKind, AllocationTarget, BudgetGroup, Card, Phase, Settings, TargetAmountMode } from '../data/types'
+import type { Account, AccountTransfer, AllocationKind, AllocationTarget, BudgetGroup, Card, OutgoCard, Phase, Settings, TargetAmountMode } from '../data/types'
 
 // ---------- the tab under the map (S-12) ----------
 const TAB_IDS = ['accounts', 'living', 'settings']
@@ -145,12 +146,14 @@ onMounted(() => {
   }
 })
 onBeforeUnmount(() => { mq.removeEventListener('change', onMq); ro?.disconnect() })
-// what the map draws (S-17, S-18): not the targets with nothing this month, not the money kept in the pay account
-const drawn = computed(() => drawnOf(flow.value))
-const keptSum = computed(() => drawn.value.kept.reduce((a, n) => a + n.amount, 0))
-const layout = computed(() => layoutSankey(drawn.value.nodes, drawn.value.links, { width: mapW.value, nodeH: 84 }))
+// what the map draws (spec 019 S-32, `flowMap`): income cards, the pay card, the account (allotment) cards and the outgo
+// cards, each column right of the card it hangs off; no 남김 (S-34: the left over is the only money that stays)
+const mapCards = computed(() => flow.value.map.cards)
+const mapLinks = computed(() => flow.value.map.links)
+const layout = computed(() => layoutMap(mapCards.value, mapLinks.value, { width: mapW.value, nodeH: 84 }))
 const col1X = computed(() => layout.value.rects.find((r) => r.col === 1)?.x ?? 160)
-const nodeOf = (id: string) => flow.value.nodes.find((n) => n.id === id)!
+/** a card of the map, else a card of the month's flow (a target, a bill: what the box shows) */
+const nodeOf = (id: string) => mapCards.value.find((n) => n.id === id) ?? flow.value.nodes.find((n) => n.id === id)!
 /**
  * rc2-8b (the user's rule: amounts are never cut): a card's amount line keeps its size while it fits the card's width
  * and gets smaller when it would not (a long amount in the narrow third column); the width it may take is the card's
@@ -172,7 +175,7 @@ function measureNames() {
   if (cut.size !== cutNames.value.size || [...cut].some((x) => !cutNames.value.has(x))) cutNames.value = cut
 }
 watch([layout, mapEl], () => { void nextTick(measureNames) }, { immediate: true })
-const toneOfLink = (to: string) => flow.value.links.find((l) => l.to === to)?.tone ?? 'out'
+const toneOfLink = (from: string, to: string) => mapLinks.value.find((l) => l.from === from && l.to === to)?.tone ?? 'out'
 const mapAria = computed(() => t('flow.mapAria', { name: payName.value, amount: fmtMoney(flow.value.totals.in), n: outCount.value }))
 /** A card's chain back to the pay card: the ribbons drawn strong while it is chosen. */
 const chain = computed(() => {
@@ -180,31 +183,51 @@ const chain = computed(() => {
   if (!p || !('node' in p)) return null
   const set = new Set<string>()
   let cur: string | undefined = p.node
-  while (cur) {
-    const l = flow.value.links.find((x) => x.to === cur)
+  for (let i = 0; cur && i < 12; i++) {
+    const l: { from: string; to: string } | undefined = mapLinks.value.find((x) => x.to === cur)
     if (!l) break
     set.add(`${l.from}>${l.to}`)
     cur = l.from
   }
-  for (const l of flow.value.links) if (l.from === p.node) set.add(`${l.from}>${l.to}`)
+  for (const l of mapLinks.value) if (l.from === p.node) set.add(`${l.from}>${l.to}`)
   return set
 })
 const ribbonTip = (from: string, to: string, amount: number) => t('flow.ribbon', { from: look(nodeOf(from)).title, to: look(nodeOf(to)).title, amount: fmtMoney(amount) })
 /** The small word at a card's top right: what the subscription account added, or the date it moves on (S-27: a card's bill on its own date, '다음 달 n일' when it falls in the next month). */
 function badge(n: FlowNode) {
   if (n.addedSpend) return t('flow.addedSpend', { amount: moneyShort(n.addedSpend) })
-  if (n.kind === 'account') return t('flow.ownBadge')
+  if (n.kind === 'account' && n.amount === 0) return t('flow.ownBadge')
   return n.dates && n.dates.length > 1 ? datesLabel(n.dates, flow.value.period) : dateLabel(n.date, flow.value.period)
 }
+/** The phone row's second line: an outgo card's kind with its date (S-35), else the badge. */
+const subLine = (n: FlowNode) => (n.kind === 'outgo' ? [t(`flow.oc.kind.${n.outgoKind ?? 'regular'}`), badge(n)].filter(Boolean).join(' · ') : badge(n))
 /** A card that moves on several days (rc2-10 item 2): every charge with its name and day, in the badge's tooltip. */
 function badgeTip(n: FlowNode): string | null {
   if (n.addedSpend || !n.dates || n.dates.length < 2) return null
   const x = flow.value.plan.subs.find((s) => `sb:${s.accountId ?? ''}` === n.id)
   return x ? [...x.items].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((i) => `${i.name} ${dateLabel(i.date, flow.value.period)} ${fmtMoney(i.amount)}`).join('\n') : null
 }
-/** The phone list: the pay card, then each target with the cards that follow it. */
-const phoneRows = computed(() => drawn.value.nodes.filter((n) => n.col === 1).map((n) => ({ n, next: drawn.value.links.filter((l) => l.from === n.id).map((l) => nodeOf(l.to)) })))
-const payNext = computed(() => drawn.value.links.filter((l) => l.from === 'pay' && nodeOf(l.to).col === 2).map((l) => nodeOf(l.to)))
+/**
+ * The phone list (S-32: the same tree as the map): the income cards, the pay card, then each card under the card it hangs
+ * off, depth first; `depth` is how far in (the guide lines), at most three steps.
+ */
+const phoneRows = computed(() => {
+  const rows: { n: FlowNode; depth: number }[] = []
+  const seen = new Set<string>()
+  const walk = (id: string, depth: number) => {
+    if (seen.has(id)) return
+    seen.add(id)
+    const n = nodeOf(id)
+    if (!n) return
+    rows.push({ n, depth: Math.min(3, depth) })
+    for (const c of mapCards.value) if (!seen.has(c.id) && mapLinks.value.some((l) => l.from === id && l.to === c.id)) walk(c.id, depth + 1)
+  }
+  for (const c of mapCards.value) if (c.kind === 'income') { if (!seen.has(c.id)) { seen.add(c.id); rows.push({ n: c, depth: 0 }) } }
+  walk('pay', 0)
+  for (const c of mapCards.value) if (!seen.has(c.id)) walk(c.id, 1)
+  // the income cards' own outgo cards (on an income card, S-35) under their income card
+  return rows
+})
 
 // ---------- the box ----------
 const pick = ref<FlowPick>(null)
@@ -651,25 +674,15 @@ async function saveChange() {
     changeBusy.value = false
   }
 }
-/** 여유로 합치기 (S-18; rc2-7c F-1): the kept target stops at the month looked at; its money is the left over's from then on, the months before keep their numbers (`mergeKept`). */
-const merging = ref<FlowNode | null>(null)
-const mergeBusy = ref(false)
-function openMerge(nodeId: string) { merging.value = flow.value.nodes.find((n) => n.id === nodeId) ?? null }
-async function doMerge() {
-  const n = merging.value
-  if (!n?.targetId) return
-  mergeBusy.value = true
-  try {
-    const tg = store.targets.find((x) => x.id === n.targetId)
-    const op = tg ? mergeKept(tg, ym.value) : null
-    if (op?.action === 'delete') await deleteItem('targets', op.id!)
-    else if (op && tg) await saveItem('targets', { ...tg, ...(op.data as Partial<AllocationTarget>) })
-    merging.value = null
-    pick.value = null
-  } finally {
-    mergeBusy.value = false
-  }
-}
+// S-18's 여유로 합치기 is gone with 남김 (S-34: every target sends to an account; the left over is the only money that stays)
+
+// ---------- 지출 카드 (S-35) ----------
+/** the outgo card editor: undefined = closed; `initial` null = a new card on `source` */
+const outgoEdit = ref<{ initial: OutgoCard | null; source?: { accountId?: string; income?: string } } | undefined>(undefined)
+function addOutgo(source: { accountId?: string; income?: string }) { outgoEdit.value = { initial: null, source } }
+function editOutgo(id: string) { const c = store.outgoCards.find((x) => x.id === id); if (c) outgoEdit.value = { initial: c } }
+/** '+ 분배' on an account card (S-34): a new target that sends to that account */
+function addTargetTo(accountId: string) { targetEd.open(); if (targetEd.item.value) targetEd.item.value.accountId = accountId }
 
 // ---------- 분배 설정 ----------
 // Edited as a copy and saved with a button, like the list editors.
@@ -743,56 +756,43 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 
         <RatioBar :parts="barParts" :label="`${t('flow.bar')}: ${barAria}`" data-testid="flow-bar" />
 
-        <!-- the ribbon map (desktop) -->
+        <!-- the map (desktop; spec 019 S-32): income cards, the pay card, account cards and outgo cards, each right of the
+             card it hangs off; a title over the first two columns only -->
         <div v-if="!phone" class="dmap">
-          <div class="dcols" aria-hidden="true" :style="{ '--x1': `${col1X}px`, '--x2': `${layout.width - 174}px` }">
-            <span>{{ flow.income.rows.length + flow.income.extras.length > 1 ? t('flow.colIn') : t('flow.salary') }}</span>
+          <div class="dcols" aria-hidden="true" :style="{ '--x1': `${col1X}px`, '--x2': `${col1X + layout.nodeW + 32}px` }">
+            <span>{{ t('flow.colIn') }}</span>
             <span class="c1"><span v-tip="t('flow.colOut', { name: payName })" class="c1t">{{ t('flow.colOut', { name: payName }) }}</span><button class="lnk add" type="button" :aria-label="t('flow.addTargetLabel')" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTarget') }}</button></span>
-            <span class="c2">{{ t('flow.colNext') }}</span>
           </div>
-          <div ref="mapEl" class="dcanvas" :style="{ height: `${layout.height}px` }">
-            <svg class="ribbons" role="img" :aria-label="mapAria" :width="layout.width" :height="layout.height" :viewBox="`0 0 ${layout.width} ${layout.height}`">
-              <path v-for="p in layout.paths" :key="`${p.from}>${p.to}`" v-tip="ribbonTip(p.from, p.to, p.amount)" :d="p.d" :fill="mark(toneOfLink(p.to) as Tone)" :data-link="`${p.from}>${p.to}`"
-                :class="{ hi: chain?.has(`${p.from}>${p.to}`), dim: chain && !chain.has(`${p.from}>${p.to}`), hair: p.width === 0 }" />
-            </svg>
-            <button v-for="r in layout.rects" :key="r.id" class="node" type="button" :data-node="r.id" :data-kind="nodeOf(r.id).targetKind ?? nodeOf(r.id).kind"
-              :class="[`k-${nodeOf(r.id).kind}`, { on: pick && 'node' in pick && pick.node === r.id, dashed: nodeOf(r.id).unlinked }]"
-              :style="{ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }" :aria-pressed="pick && 'node' in pick && pick.node === r.id ? 'true' : 'false'"
-              @click="select({ node: r.id })">
-              <span class="ntile" :data-icon="look(nodeOf(r.id)).icon" :style="{ background: soft(look(nodeOf(r.id)).tone), color: ink(look(nodeOf(r.id)).tone) }" aria-hidden="true"><Icon :name="look(nodeOf(r.id)).icon" :size="18" /></span>
-              <span class="nbody">
-                <span class="nhead"><span v-tip="cutNames.has(r.id) ? look(nodeOf(r.id)).title : null" class="nname">{{ look(nodeOf(r.id)).title }}</span><small v-if="badge(nodeOf(r.id))" v-tip="badgeTip(nodeOf(r.id))" class="nbadge num" :class="{ add: !!nodeOf(r.id).addedSpend }" data-testid="node-badge">{{ badge(nodeOf(r.id)) }}</small></span>
-                <b class="namt num" :class="{ bad: nodeOf(r.id).amount < 0 }" :style="{ fontSize: `${fitPx(19, r, fmtMoney(nodeOf(r.id).amount))}px` }">{{ fmtMoney(nodeOf(r.id).amount) }}</b>
-                <small v-if="r.id === 'pay'" class="nrest num" :class="{ bad: flow.totals.rest < 0 }" :style="{ fontSize: `${fitPx(12, r, t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }))}px` }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
-                <small v-if="r.id === 'pay' && keptSum" class="nkept num" data-testid="kept-line" :style="{ fontSize: `${fitPx(12, r, t('flow.kept.line', { amount: fmtMoney(keptSum) }))}px` }">{{ t('flow.kept.line', { amount: fmtMoney(keptSum) }) }}</small>
-              </span>
-            </button>
+          <div ref="mapEl" class="dscroll">
+            <div class="dcanvas" :style="{ height: `${layout.height}px`, width: `${layout.width}px` }">
+              <svg class="ribbons" role="img" :aria-label="mapAria" :width="layout.width" :height="layout.height" :viewBox="`0 0 ${layout.width} ${layout.height}`">
+                <path v-for="p in layout.paths" :key="`${p.from}>${p.to}`" v-tip="ribbonTip(p.from, p.to, p.amount)" :d="p.d" :fill="mark(toneOfLink(p.from, p.to) as Tone)" :data-link="`${p.from}>${p.to}`"
+                  :class="{ hi: chain?.has(`${p.from}>${p.to}`), dim: chain && !chain.has(`${p.from}>${p.to}`), hair: p.width === 0 }" />
+              </svg>
+              <button v-for="r in layout.rects" :key="r.id" class="node" type="button" :data-node="r.id" :data-col="r.col" :data-kind="nodeOf(r.id).targetKind ?? nodeOf(r.id).outgoKind ?? nodeOf(r.id).kind"
+                :class="[`k-${nodeOf(r.id).kind}`, { on: pick && 'node' in pick && pick.node === r.id, dashed: nodeOf(r.id).unlinked }]"
+                :style="{ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }" :aria-pressed="pick && 'node' in pick && pick.node === r.id ? 'true' : 'false'"
+                @click="select({ node: r.id })">
+                <span class="ntile" :data-icon="look(nodeOf(r.id)).icon" :style="{ background: soft(look(nodeOf(r.id)).tone), color: ink(look(nodeOf(r.id)).tone) }" aria-hidden="true"><Icon :name="look(nodeOf(r.id)).icon" :size="18" /></span>
+                <span class="nbody">
+                  <span class="nhead"><span v-tip="cutNames.has(r.id) ? look(nodeOf(r.id)).title : null" class="nname">{{ look(nodeOf(r.id)).title }}</span><small v-if="badge(nodeOf(r.id))" v-tip="badgeTip(nodeOf(r.id))" class="nbadge num" :class="{ add: !!nodeOf(r.id).addedSpend }" data-testid="node-badge">{{ badge(nodeOf(r.id)) }}</small></span>
+                  <b class="namt num" :class="{ bad: nodeOf(r.id).amount < 0 }" :style="{ fontSize: `${fitPx(19, r, fmtMoney(nodeOf(r.id).amount))}px` }">{{ fmtMoney(nodeOf(r.id).amount) }}</b>
+                  <small v-if="r.id === 'pay'" class="nrest num" :class="{ bad: flow.totals.rest < 0 }" :style="{ fontSize: `${fitPx(12, r, t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }))}px` }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- the phone list -->
+        <!-- the phone list: the same tree, each card under the card it hangs off -->
         <div v-else class="plist" role="list" :aria-label="t('flow.listLabel')">
-          <button class="prow0" type="button" role="listitem" data-node="pay" @click="select({ node: 'pay' })">
-            <span class="pl"><b>{{ payName }} · {{ t('flow.day', { n: dayOf(flow.payDate) }) }}</b><small class="num nrest" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small><small v-if="keptSum" class="num nkept" data-testid="kept-line">{{ t('flow.kept.line', { amount: fmtMoney(keptSum) }) }}</small></span>
-            <b class="num pa">{{ fmtMoney(flow.totals.in) }}</b>
+          <button v-for="row in phoneRows" :key="row.n.id" class="prow" :class="[`d${row.depth}`, `k-${row.n.kind}`, { dashed: row.n.unlinked }]" type="button" role="listitem" :data-node="row.n.id" :data-kind="row.n.targetKind ?? row.n.outgoKind ?? row.n.kind" @click="select({ node: row.n.id })">
+            <span class="ntile" :class="{ sm: row.depth > 1 }" :data-icon="look(row.n).icon" :style="{ background: soft(look(row.n).tone), color: ink(look(row.n).tone) }" aria-hidden="true"><Icon :name="look(row.n).icon" :size="row.depth > 1 ? 16 : 18" /></span>
+            <span class="pl"><b>{{ look(row.n).title }}</b>
+              <small v-if="row.n.id === 'pay'" class="num nrest" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
+              <small v-else>{{ subLine(row.n) }}</small></span>
+            <b class="num pa" :class="{ bad: row.n.amount < 0 }">{{ fmtMoney(row.n.amount) }}</b>
           </button>
-          <template v-for="x in payNext" :key="x.id">
-            <button class="prow1 sub" type="button" role="listitem" :data-node="x.id" @click="select({ node: x.id })">
-              <span class="ntile sm" :style="{ background: soft(look(x).tone), color: ink(look(x).tone) }" aria-hidden="true"><Icon :name="look(x).icon" :size="16" /></span>
-              <span class="pl"><b>{{ look(x).title }}</b><small>{{ badge(x) }}</small></span><b class="num pa">{{ fmtMoney(x.amount) }}</b>
-            </button>
-          </template>
-          <template v-for="row in phoneRows" :key="row.n.id">
-            <button class="prow1" :class="{ dashed: row.n.unlinked }" type="button" role="listitem" :data-node="row.n.id" :data-kind="row.n.targetKind" @click="select({ node: row.n.id })">
-              <span class="ntile" :data-icon="look(row.n).icon" :style="{ background: soft(look(row.n).tone), color: ink(look(row.n).tone) }" aria-hidden="true"><Icon :name="look(row.n).icon" :size="18" /></span>
-              <span class="pl"><b>{{ look(row.n).title }}</b><small>{{ badge(row.n) }}</small></span>
-              <b class="num pa" :class="{ bad: row.n.amount < 0 }">{{ fmtMoney(row.n.amount) }}</b>
-            </button>
-            <button v-for="x in row.next" :key="x.id" class="prow1 sub" type="button" role="listitem" :data-node="x.id" @click="select({ node: x.id })">
-              <span class="ntile sm" :style="{ background: soft(look(x).tone), color: ink(look(x).tone) }" aria-hidden="true"><Icon :name="look(x).icon" :size="16" /></span>
-              <span class="pl"><b>{{ look(x).title }}</b><small>{{ badge(x) }}</small></span><b class="num pa">{{ fmtMoney(x.amount) }}</b>
-            </button>
-          </template>
           <button class="lnk add padd" type="button" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTargetLabel') }}</button>
         </div>
       </section>
@@ -897,7 +897,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
       <!-- the info box: shows only -->
       <div class="fside">
         <FlowBox :flow="flow" :pick="phone ? null : pick" :pay="pay" :pay-tried="payTry !== null" @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @card-account="openCardPay" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+          @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @card-account="openCardPay" @add-outgo="addOutgo" @edit-outgo="editOutgo" @add-target-to="addTargetTo" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
           @pay-dialog="openPay" @split-dialog="splitList = true" />
       </div>
     </div>
@@ -905,7 +905,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     <!-- phone: the chosen card's box as a bottom sheet -->
     <Sheet v-model="sheetOpen" :title="sheetTitle">
       <FlowBox v-if="phone && pick" :flow="flow" :pick="pick" :pay="pay" :pay-tried="payTry !== null" phone @close="pick = null" @select="select" @edit-target="editTarget" @adjust="openAdjust" @view="openView"
-        @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @merge="openMerge" @card-account="openCardPay" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
+        @link="openPick" @open-account="(id) => (accView = id)" @add-transfer="openSend" @change-from="openChange" @card-account="openCardPay" @add-outgo="addOutgo" @edit-outgo="editOutgo" @add-target-to="addTargetTo" @edit-transfer="editTransfer" @add-phase="phaseEd.open()" @edit-phase="editPhase" @month="goMonth"
         @pay-dialog="openPay" @split-dialog="splitList = true" />
     </Sheet>
 
@@ -1003,6 +1003,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     <CardEditor v-if="cardEdit !== undefined" :key="cardEdit?.id || 'new'" :initial="cardEdit" @close="cardEdit = undefined" />
     <AccountSheet v-if="accView" :account-id="accView" @close="accView = null" @edit="editFromSheet" />
     <TransferEditor v-if="xferEdit !== undefined" :key="xferEdit?.id || `new-${xferFrom ?? ''}`" :initial="xferEdit" :from-id="xferFrom" @close="xferEdit = undefined" />
+ <OutgoCardEditor v-if="outgoEdit" :key="outgoEdit.initial?.id || `new-${outgoEdit.source?.accountId ?? outgoEdit.source?.income ?? ''}`" :initial="outgoEdit.initial" :source="outgoEdit.source" @close="outgoEdit = undefined" />
     <SendEditor v-if="sendFrom !== undefined" :key="`send-${sendFrom}`" :from-id="sendFrom" :ym="ym" :pay-name="payName" @close="sendFrom = undefined" />
 
     <EditSheet v-if="changing" :title="t('flow.change.title', { name: changeName })" :error="changeErr" :busy="changeBusy" :warn="startsInPast(ym) ? t('flow.pastWarn') : ''" :save-label="t('flow.change.save')" @save="saveChange" @cancel="changing = null">
@@ -1011,9 +1012,6 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
       <p v-else-if="changePlan.why" class="warnt" data-testid="change-why">{{ changePlan.why }}</p>
     </EditSheet>
 
-    <ConfirmDialog v-if="merging" :title="t('flow.kept.mergeTitle', { name: merging.name ?? '' })" :confirm-label="t('flow.kept.mergeOk')" @cancel="merging = null" @confirm="doMerge">
-      <p>{{ t('flow.kept.mergeText', { amount: fmtMoney(merging.amount), ym: ymLabel(ym) }) }}</p>
-    </ConfirmDialog>
 
     <EditSheet v-if="linkOpen" :title="t('accounts.link.title')" :desc="t('accounts.link.desc')" :hint="t('accounts.link.foot')" :error="linkErr" :busy="linkBusy" @save="saveLink" @cancel="linkOpen = false">
       <div v-for="tg in store.targets" :key="tg.id" class="field">
@@ -1107,6 +1105,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .dcols .c1 .lnk{flex:none}
 .dcols .c2{left:var(--x2)}
 .lnk{display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--primary-text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.dscroll{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 .dcanvas{position:relative;min-width:0}
 .ribbons{position:absolute;left:0;top:0;overflow:visible}
 .ribbons path{opacity:.45;transition:opacity .15s ease;outline:none}
@@ -1118,7 +1117,10 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 /* kit NextFlow `.node`: no shadow; the salary card has the green-tinted line, a card bill ('{통장} 대금') the orange-tinted ground and line */
 .node.k-pay{flex-direction:column;gap:2px;border-color:var(--node-pay-line)}
 .node.k-pay .ntile{display:none}
-.node.k-card,.node.k-subs{border-color:var(--node-bill-line);background:var(--node-bill-bg)}
+.node.k-card,.node.k-subs,.node.k-outgo{border-color:var(--node-bill-line);background:var(--node-bill-bg)}
+/* an income card (S-33): the green-tinted line of what comes in */
+.node.k-income{border-color:var(--node-pay-line)}
+
 .node:hover{border-color:var(--primary)}
 .node.on{border:2px solid var(--primary-text);padding:11px;background:var(--primary-tint,var(--surface))}
 .node.dashed{border-style:dashed;border-color:var(--warn);background:var(--warn-soft)}
@@ -1133,9 +1135,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .nbadge.add{color:var(--spend-text)}
 .namt{font-size:19px;line-height:24px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .nrest{font-size:12px;line-height:14px;font-weight:700;color:var(--rest-text);white-space:nowrap}
-.nkept{font-size:12px;line-height:14px;font-weight:600;color:var(--subtle);white-space:nowrap}
 .node.k-pay .nbody{gap:1px}
-.pl small.nkept{font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .mhint{min-height:34px;line-height:17px}
 .plan{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:14px}
@@ -1152,11 +1152,12 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 .padd2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .bad{color:var(--warn-text)!important}
 .plist{display:flex;flex-direction:column;margin:0 -16px;border-top:1px solid var(--divider)}
-.prow0,.prow1{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;border-bottom:1px solid var(--divider);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
-/* kit `.l1` / `.l2`: a row one step in has a 2px guide line at 23px, two steps in a second one at 47px */
-.prow1{padding-left:40px;background-image:linear-gradient(var(--border-strong),var(--border-strong));background-size:2px 100%;background-position:23px 0;background-repeat:no-repeat}
-.prow1.sub{padding-left:64px;background-image:linear-gradient(var(--border-strong),var(--border-strong)),linear-gradient(var(--border-strong),var(--border-strong));background-size:2px 100%,2px 100%;background-position:23px 0,47px 0}
-.prow1.dashed{background-color:var(--warn-soft)}
+.prow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;border-bottom:1px solid var(--divider);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer;background-repeat:no-repeat}
+/* kit `.l1` / `.l2`: a row one step in has a 2px guide line at 23px, two steps in a second one at 47px, three at 71px */
+.prow.d1{padding-left:40px;background-image:linear-gradient(var(--border-strong),var(--border-strong));background-size:2px 100%;background-position:23px 0}
+.prow.d2{padding-left:64px;background-image:linear-gradient(var(--border-strong),var(--border-strong)),linear-gradient(var(--border-strong),var(--border-strong));background-size:2px 100%,2px 100%;background-position:23px 0,47px 0}
+.prow.d3{padding-left:88px;background-image:linear-gradient(var(--border-strong),var(--border-strong)),linear-gradient(var(--border-strong),var(--border-strong)),linear-gradient(var(--border-strong),var(--border-strong));background-size:2px 100%,2px 100%,2px 100%;background-position:23px 0,47px 0,71px 0}
+.prow.dashed{background-color:var(--warn-soft)}
 .pl{flex:1;min-width:0;display:flex;flex-direction:column}
 .pl b{font-size:14px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
 .pl small{font-size:12px;color:var(--subtle)}

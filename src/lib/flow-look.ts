@@ -16,16 +16,29 @@ export const payNameOf = (f: Pick<Flow, 'payAccountId'>) => (f.payAccountId ? ac
 
 /** An account's own icon (spec 019 S-19), or `fallback` when it has none the picker knows. */
 const accIcon = (id: string | null | undefined, fallback: string) => { const k = knownIcon(id ? store.accounts.find((a) => a.id === id)?.icon : null); return k ? drawName(k) : fallback }
+/** The outgo card of the store (spec 019 S-35). */
+const outgoOf = (id: string | undefined) => (id ? store.outgoCards.find((c) => c.id === id) : undefined)
+/** An outgo card's own icon, else its kind's (정기지출 repeat, 일반지출 card, 예적금 piggy). */
+export const OUTGO_ICON = { regular: 'repeat', general: 'card', deposit: 'piggy' } as const
 export function look(n: FlowNode, f: Pick<Flow, 'payAccountId'>): NodeLook {
   if (n.kind === 'pay') return { icon: accIcon(f.payAccountId, 'landmark'), tone: 'in', title: payNameOf(f) }
+  // an income card (S-33): named by its income, the salary '월급'
+  if (n.kind === 'income') return { icon: n.incomeKey === 'salary' ? 'wallet' : n.incomeKey?.startsWith('x:') ? 'coins' : 'income', tone: 'in', title: n.name ?? t('flow.salary') }
+  // an outgo card (S-35): its own icon, else its kind's; a deposit card in the saving colour
+  if (n.kind === 'outgo') {
+    const c = outgoOf(n.outgoId)
+    const own = knownIcon(c?.icon)
+    return { icon: own ? drawName(own) : OUTGO_ICON[n.outgoKind ?? 'regular'], tone: n.outgoKind === 'deposit' ? 'saving' : 'spend', title: c?.name ?? n.name ?? '' }
+  }
   // a card's bill (S-27): named by the card; the subscriptions paid straight from an account: how many there are
   if (n.kind === 'card') return { icon: 'card', tone: 'spend', title: store.cards.find((c) => c.id === n.cardId)?.name ?? '—' }
   if (n.kind === 'subs') return { icon: 'repeat', tone: 'spend', title: t('flow.subsNode') }
   // an account whose transfers leave its own balance (rc2-11 item 3): named by it, its icon, the balance colour
-  if (n.kind === 'account') return { icon: accIcon(n.accountId, 'landmark'), tone: 'bal', title: accName(n.accountId) }
+  // an account (allotment) card (S-34): named by the account, its icon; the colour of its group (저축·투자), else the balance's
+  if (n.kind === 'account') return { icon: accIcon(n.accountId, 'landmark'), tone: (n.tone === 'saving' || n.tone === 'invest' ? n.tone : 'bal') as Tone, title: accName(n.accountId) }
   // a regular transfer (S-24): its own icon, else the icon of the account it goes to
   if (n.kind === 'transfer') return { icon: transferIcon(store.transfers.find((x) => x.id === n.transferId), store.accounts.find((a) => a.id === n.accountId)), tone: n.tone as Tone, title: accName(n.accountId) }
-  if (n.unlinked && !n.kept) return { icon: 'help', tone: 'warn', title: n.name ?? '' }
+  if (n.unlinked) return { icon: 'help', tone: 'warn', title: n.name ?? '' }
   // a target (S-19): its own icon, else the icon of the account it sends to, else its kind's
   const tg = store.targets.find((x) => x.id === n.targetId)
   return { icon: tg ? targetIconOf(tg, store.accounts) : 'wallet', tone: n.tone as Tone, title: n.name ?? '' }

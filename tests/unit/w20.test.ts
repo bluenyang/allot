@@ -192,3 +192,39 @@ test('S-37, migration 0062: the left over and every balance are the same for thr
   assert.equal(a.payOutLiving, 500_000)
   assert.equal(b.rows.find((r) => r.key === 't-save')?.amount, a.rows.filter((r) => r.key === 'n-em' || r.key === 'n-term').reduce((x, r) => x + r.amount, 0))
 })
+
+// ---- the map (S-32…S-36) ----
+test('S-32…S-36: the map — income cards in column 0 into the pay card, targets summed by account, outgo cards right of their source, a deposit account only as its card', () => {
+  const s = st([
+    card('oc-bills', 'regular', { sourceAccountId: 'bills' }, [{ type: 'subscription', id: 'music' }]),
+    card('oc-term', 'deposit', { sourceAccountId: 'salary', depositAccountId: 'term' }),
+    card('oc-side', 'regular', { sourceIncome: 'side' }, [{ type: 'subscription', id: 'news' }]),
+  ], {
+    incomes: [{ id: 'side', name: 'Side', cycle: 'monthly', day: 10, amount: 400_000, accountId: null }],
+    targets: [...TARGETS, { id: 't-term2', name: 'Term 2', kind: 'fixed', accountId: 'term', amountMode: 'amount' },
+      { id: 't-life2', name: 'Life 2', kind: 'fixed', accountId: 'life', amountMode: 'amount' }],
+    phases: [{ ...PH[0]!, amounts: { ...PH[0]!.amounts, 't-life2': 100_000, 't-term2': 50_000 } }],
+  })
+  const f = flowAt(s, '2026-11')
+  const m = f.map
+  const at = (id: string) => m.cards.find((c) => c.id === id)
+  assert.equal(at('in:salary')?.col, 0)
+  assert.equal(at('in:side')?.col, 0)
+  assert.equal(at('pay')?.col, 1)
+  assert.deepEqual(m.links.filter((l) => l.to === 'pay').map((l) => [l.from, l.amount]).sort(), [['in:salary', 3_000_000], ['in:side', 400_000]])
+  // two targets to the living account: one card, their amounts summed, both named in it
+  const life = at('ac:life')!
+  assert.deepEqual(life.targetIds, ['t-life', 't-life2'])
+  assert.equal(life.amount, monthMoney(s, '2026-11').dist.rows.filter((r) => r.key === 't-life' || r.key === 't-life2').reduce((a, r) => a + r.amount, 0))
+  assert.equal(life.col, 2)
+  // an outgo card is one column right of the card it hangs off (an account, an income card)
+  assert.equal(at('oc:oc-bills')?.col, (at('ac:bills')?.col ?? 0) + 1)
+  assert.equal(at('oc:oc-side')?.col, 1)
+  assert.ok(m.links.some((l) => l.from === 'in:side' && l.to === 'oc:oc-side'))
+  // the term account is only its deposit card (S-36): the target's 300,000 + 50,000 and the transfer of 50,000
+  assert.equal(at('ac:term'), undefined)
+  assert.equal(at('oc:oc-term')?.amount, 400_000)
+  assert.ok(m.links.some((l) => l.from === 'pay' && l.to === 'oc:oc-term'))
+  // nothing is 남김: no card is kept, and every target with money is drawn in an account card or its own dashed card
+  assert.ok(!m.cards.some((c) => c.kept))
+})

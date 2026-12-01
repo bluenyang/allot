@@ -2152,14 +2152,15 @@ export type FlowTone = 'living' | 'spend' | 'saving' | 'invest' | 'rest' | 'out'
  */
 export interface FlowNode {
   id: string
-  col: 0 | 1 | 2
+  /** the column (S-11 up to W-19: 0, 1, 2; the map of S-32 `Flow.map`: any column, the card it hangs off + 1) */
+  col: number
   /**
    * 'account' (id `ac:<account>`, column 1, rc2-11 item 3): an account whose regular transfers leave it this month while
    * no target sends it money that month — the money comes from its own balance, so its ribbons start at the account
    * itself (never at a target with nothing this month). Its amount is what leaves it that way; no ribbon from the pay
    * card; `accountId` is the account, `tone` 'bal'.
    */
-  kind: 'pay' | 'target' | 'card' | 'subs' | 'transfer' | 'account'
+  kind: 'pay' | 'target' | 'card' | 'subs' | 'transfer' | 'account' | 'income' | 'outgo'
   amount: number
   tone: FlowTone
   /** target: its id, name, kind and linked account (when that account exists) */
@@ -2179,6 +2180,15 @@ export interface FlowNode {
   transferId?: string
   /** card: the card */
   cardId?: string
+  /** income (S-33): 'salary', an income's id, or 'x:<id>' for money that came in once */
+  incomeKey?: string
+  /** outgo (S-35): the outgo card's id and kind */
+  outgoId?: string
+  outgoKind?: OutgoCard['kind']
+  /** account on the map (S-34): the targets that send to it this month (ids, in the user's order) */
+  targetIds?: string[]
+  /** the map (S-32): the card it hangs off — an income card, the pay card, an account card */
+  source?: string
   /** card, subs: the 나가는 만큼 target that sends its money (S-26); none = it comes from the pay account, off the left over */
   carrier?: string
   /** target: the card money it sends (the row's `along`, S-26) */
@@ -2225,6 +2235,10 @@ export interface Flow {
   transfers: TransferOnDate[]
   /** what leaves each account and who sends it (S-26, `outgoPlan`): the cards' bills, the subscriptions paid from an account */
   plan: OutgoPlan
+  /** the map the screen draws (spec 019 S-32, `flowMap`): income, allotment and outgo cards and the ribbons between them */
+  map: { cards: FlowNode[]; links: FlowLink[] }
+  /** the month of each outgo card (S-35, `outgoCardsAt`) */
+  outgo: OutgoCardMonth[]
   /** the dates of the month (`periodOf`): a date after its end is next month's (S-27 '다음 달 n일') */
   period: { start: string; end: string }
   /** the account the salary comes into (settings.payAccountId when that account exists), else null: the unnamed pay account */
@@ -2402,8 +2416,10 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   }
   // the card money a target sends is in `sent`, so 이 달 지출 is the rest of the month's spendings
   const period = periodOf(ym, ctx)
+  const outgo = outgoCardsAt(state, ym, ctx, { plan, spend, dist })
+  const map = flowMap(state, ym, ctx, { nodes, transfers, plan, outgo, income, payAccountId, payDate })
   return {
-    ym, nodes, links, transfers, payAccountId, transferDate, payDate, dist, income, spend, parts, plan,
+    ym, nodes, links, transfers, payAccountId, transferDate, payDate, dist, income, spend, parts, plan, map, outgo,
     period: { start: period.start, end: period.end },
     totals: { in: pay, sent, left: pay - sent, spend: spent, rest: dist.remainder, ...(dist.payOut ? { payOut: dist.payOut } : {}) },
   }
@@ -2488,6 +2504,136 @@ export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { 
     const parts = partsOf(card).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     return { card, source: outgoCardSource(state, card), amount: parts.reduce((a, x) => a + x.amount, 0), date: parts[0]?.date ?? transferOn, parts }
   })
+}
+
+/**
+ * The map of 돈의 흐름 (spec 019 S-32…S-36, the user's model of 2026-12-01: "카드 자체가 3종류"), from the month's flow:
+ * - income cards (S-33), column 0: each income the month counts (received, else expected; the salary, the regular incomes,
+ *   money that came in once), into the pay card — the account the salary comes into, or the unnamed one (column 1), where
+ *   the incomes are split and the left over stays (S-10, S-34);
+ * - allotment cards (S-34): one per account the targets send to (their amounts summed; the box splits them by purpose) or
+ *   that a regular transfer reaches or leaves; a regular transfer between two accounts is a ribbon from one card to the
+ *   other. A target with no account is its own dashed card (the remainder target with none: that is the left over itself);
+ *   an account shown by a deposit card is not an allotment card (S-36);
+ * - outgo cards (S-35): each attached to its source — an income card, the pay card or an account card — with its month
+ *   (`outgoCardsAt`); a card's bill and the subscriptions paid from an account that are in no outgo card are drawn as
+ *   before (`cd:`, `sb:`) on the card of their account.
+ * A card's column is the column of the card it hangs off + 1 (S-32); inside a column, by date (S-27). Display only.
+ */
+export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
+  nodes: FlowNode[]; transfers: TransferOnDate[]; plan: OutgoPlan; outgo: OutgoCardMonth[]; income: ReturnType<typeof incomeAt>; payAccountId: string | null; payDate: string
+}): { cards: FlowNode[]; links: FlowLink[] } {
+  const accounts = state.accounts ?? []
+  const has = (id: string | null | undefined): id is string => !!id && accounts.some((a) => a.id === id)
+  const cards: FlowNode[] = []
+  const links: FlowLink[] = []
+  const byId = new Map<string, FlowNode>()
+  const add = (n: FlowNode) => { cards.push(n); byId.set(n.id, n); return n }
+  const link = (from: string, to: string, amount: number, tone: FlowTone) => { if (amount > 0) links.push({ from, to, amount, tone }) }
+  const pay = f.nodes.find((n) => n.id === 'pay')!
+  // income cards
+  for (const r of f.income.rows) {
+    if (!r.used) continue
+    const item = (state.incomes ?? []).find((i) => i.id === r.key)
+    const date = r.key === 'salary' ? f.payDate : r.date ?? dayOn(ym, r.day, 'none', ctx).date
+    add({ id: `in:${r.key}`, col: 0, kind: 'income', amount: r.used, tone: 'in', incomeKey: r.key, ...(r.name ? { name: r.name } : {}), date, accountId: r.key === 'salary' ? f.payAccountId : has(item?.accountId) ? item!.accountId! : null })
+  }
+  for (const x of f.income.extras) if (x.amount) add({ id: `in:x:${x.id}`, col: 0, kind: 'income', amount: x.amount, tone: 'in', incomeKey: `x:${x.id}`, name: x.name, date: x.date, accountId: null })
+  add({ ...pay, col: 1 })
+  for (const c of cards) if (c.kind === 'income') { c.source = undefined; link(c.id, 'pay', c.amount, 'in') }
+  // the pay card is the account the salary comes into: its account card is the pay card
+  const cardOfAccount = (id: string) => (id === f.payAccountId ? 'pay' : `ac:${id}`)
+  const deposits = new Set((state.outgoCards ?? []).filter((c) => c.kind === 'deposit' && has(c.depositAccountId)).map((c) => c.depositAccountId!))
+  const allot = (id: string) => {
+    const key = cardOfAccount(id)
+    const have = byId.get(key)
+    if (have) return have
+    const acc = accounts.find((a) => a.id === id)
+    return add({ id: key, col: 2, kind: 'account', amount: 0, tone: acc?.group === 'invest' ? 'invest' : acc?.group === 'saving' ? 'saving' : 'bal', accountId: id, targetIds: [] })
+  }
+  // the targets: summed by account (S-34)
+  for (const n of f.nodes) {
+    if (n.kind !== 'target' || n.amount <= 0 || n.absent) continue
+    if (!has(n.accountId)) {
+      if (n.targetKind === 'remainder') continue // the left over itself: it stays in the pay card
+      add({ ...n, col: 2, unlinked: true, source: 'pay' })
+      link('pay', n.id, n.amount, n.tone)
+      continue
+    }
+    if (deposits.has(n.accountId) || n.accountId === f.payAccountId) continue
+    const a = allot(n.accountId)
+    a.amount += n.amount
+    a.targetIds!.push(n.targetId!)
+    a.date = n.date
+    a.source = 'pay'
+  }
+  for (const c of cards) if (c.kind === 'account' && c.amount > 0) link('pay', c.id, c.amount, c.tone)
+  // the regular transfers: a ribbon from one account card to the other (into a deposit card's account: inside that card)
+  for (const { transfer: x, at } of f.transfers) {
+    if (deposits.has(x.toAccountId)) continue
+    const from = cardOfAccount(x.fromAccountId)
+    if (from !== 'pay') allot(x.fromAccountId)
+    if (x.toAccountId === f.payAccountId) {
+      // back into the pay card (to its left): a card of its own beside the account it leaves, as up to W-19
+      add({ id: `tr:${x.id}`, col: 2, kind: 'transfer', amount: x.amount, tone: 'out', accountId: x.toAccountId, transferId: x.id, date: at.date, source: from })
+      link(from, `tr:${x.id}`, x.amount, 'out')
+      continue
+    }
+    const to = allot(x.toAccountId)
+    to.amount += x.amount
+    to.date ??= at.date
+    to.source ??= from
+    link(from, to.id, x.amount, to.tone)
+  }
+  // the outgo cards, each on the card it hangs off (S-35)
+  const inOutgo = (type: OutgoItemType, id: string) => (state.outgoCards ?? []).some((c) => c.kind !== 'deposit' && c.items.some((i) => i.type === type && i.id === id))
+  for (const m of f.outgo) {
+    const c = m.card
+    let from = 'pay'
+    if (c.sourceAccountId && has(c.sourceAccountId)) from = cardOfAccount(c.sourceAccountId)
+    else if (c.sourceIncome && byId.has(`in:${c.sourceIncome}`)) from = `in:${c.sourceIncome}`
+    if (from.startsWith('ac:')) allot(c.sourceAccountId!)
+    const tone: FlowTone = c.kind === 'deposit' ? 'saving' : 'spend'
+    add({ id: `oc:${c.id}`, col: 2, kind: 'outgo', amount: m.amount, tone, outgoId: c.id, outgoKind: c.kind, name: c.name, date: m.date, accountId: c.kind === 'deposit' ? c.depositAccountId ?? null : null, source: from })
+    link(from, `oc:${c.id}`, m.amount, tone)
+  }
+  // a card's bill and the subscriptions paid from an account that are in no outgo card: as before, on their account's card
+  for (const b of f.plan.cards) {
+    if (inOutgo('card', b.cardId)) continue
+    const amount = b.subs + b.spend + b.refill
+    if (!amount || deposits.has(b.accountId)) continue
+    const from = cardOfAccount(b.accountId)
+    if (from !== 'pay') allot(b.accountId)
+    add({ id: `cd:${b.cardId}`, col: 2, kind: 'card', amount, tone: 'spend', accountId: b.accountId, cardId: b.cardId, date: b.date, source: from })
+    link(from, `cd:${b.cardId}`, amount, 'spend')
+  }
+  for (const x of f.plan.subs) {
+    const items = x.items.filter((i) => !inOutgo('subscription', i.id))
+    const amount = items.reduce((a, i) => a + i.amount, 0)
+    if (!amount) continue
+    const from = x.accountId && has(x.accountId) ? cardOfAccount(x.accountId) : 'pay'
+    if (from !== 'pay') allot(x.accountId!)
+    const dates = [...new Set(items.map((i) => i.date))].sort()
+    add({ id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount, tone: 'spend', accountId: x.accountId, date: dates[0], dates, source: from })
+    link(from, `sb:${x.accountId ?? ''}`, amount, 'spend')
+  }
+  // the columns: the card it hangs off + 1 (the ribbons into a card; a card with none — an account with only money of its
+  // own going out — sits in the allotment column), a few passes so a chain of transfers moves along
+  const colOf = new Map<string, number>(cards.map((c) => [c.id, c.kind === 'income' ? 0 : c.id === 'pay' ? 1 : 2]))
+  for (let pass = 0; pass < 8; pass++) {
+    let moved = false
+    for (const c of cards) {
+      if (c.kind === 'income' || c.id === 'pay') continue
+      const ins = links.filter((l) => l.to === c.id).map((l) => (colOf.get(l.from) ?? 0) + 1)
+      const src = c.source && byId.has(c.source) ? (colOf.get(c.source) ?? 0) + 1 : 2
+      const want = Math.min(8, Math.max(src, ...ins))
+      if (want !== colOf.get(c.id)) { colOf.set(c.id, want); moved = true }
+    }
+    if (!moved) break
+  }
+  for (const c of cards) c.col = colOf.get(c.id)!
+  const byDate = (a: FlowNode, b: FlowNode) => a.col - b.col || ((a.date ?? '') < (b.date ?? '') ? -1 : (a.date ?? '') > (b.date ?? '') ? 1 : 0)
+  return { cards: [...cards].sort(byDate), links }
 }
 
 /**
