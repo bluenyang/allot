@@ -49,6 +49,11 @@ const items = computed(() => g.value.rows.map((r) => r.account))
 const phase = computed(() => phaseAt(store.phases, now))
 const numbers = computed(() => phaseNumbers(store.phases))
 const target = computed(() => g.value.target)
+/**
+ * spec 019 S-37 (W-20): the menu's items already get their money from targets of their own accounts (the move made one
+ * 고정 target per item account): no total is offered then — it would send the same money a second time.
+ */
+const perItem = computed(() => store.targets.filter((x) => x.kind !== props.group && !!x.accountId && items.value.some((a) => a.id === x.accountId)))
 const ratio = computed(() => g.value.mode === 'ratio')
 /** This month's adjustment of the menu's target (S-14) and the value it replaces. */
 const adjust = computed(() => (target.value ? adjustOf(store.monthAdjusts, now, target.value.id) : undefined))
@@ -255,7 +260,11 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', now)))
     @add="openNew" @edit="openEdit" @action="totalOpen = true"
   >
     <template v-if="!target" #notice>
-      <div class="notice" data-testid="no-target">
+      <div v-if="perItem.length" class="notice" data-testid="per-item-targets">
+        <p>{{ t('budget.perItemNote', { cat, n: perItem.length }) }}</p>
+        <RouterLink class="btn sm" to="/flow">{{ t('budget.perItemLink') }}</RouterLink>
+      </div>
+      <div v-else class="notice" data-testid="no-target">
         <p>{{ t('budget.noTargetNote', { cat }) }}</p>
         <button class="btn sm pri" type="button" :disabled="creating || !items.length" @click="createTarget">{{ t('budget.createTarget', { cat }) }}</button>
         <!-- S-34: the total names an item's account, so it waits for the first item -->
