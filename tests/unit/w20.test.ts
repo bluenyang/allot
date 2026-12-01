@@ -339,3 +339,24 @@ test('S-35 (rc2-15e): 생활\'s total line — what the living target sends and 
   const one = st([card('oc-pay', 'regular', { sourceAccountId: 'salary' }, [{ type: 'living', id: 'rent' }])])
   assert.equal(livingSplitAt(one, '2026-11').byTarget, row(one, 't-life'))
 })
+
+test('S-35 (rc2-15f, review rc2-r11 F-1): the 생활 line\'s "보내요" amount is the living target\'s own row that month — 나가는 만큼, 고정, an adjustment, stopped', () => {
+  const life = (t: Partial<AllocationTarget>, over: Partial<AccountState> = {}) =>
+    st([], { targets: TARGETS.map((x) => (x.id === 't-life' ? { ...x, ...t } : x)), phases: [{ ...PH[0]!, amounts: { ...PH[0]!.amounts, 't-life': 300_000 } }], ...over })
+  const payCard = card('oc-pay', 'regular', { sourceAccountId: 'salary' }, [{ type: 'living', id: 'rent' }])
+  const cases: [string, AccountState, number, { id: string; name: string; amount: number }[]][] = [
+    ['나가는 만큼', life({}), 1_000_000, []],
+    ['나가는 만큼, the rent in the pay account\'s card', life({}, { outgoCards: [payCard] }), 400_000, [{ id: 'oc-pay', name: 'oc-pay', amount: 600_000 }]],
+    ['고정 300,000', life({ amountMode: 'amount' }), 300_000, []],
+    ['an adjustment of 800,000 this month', life({}, { monthAdjusts: [{ id: 'a', ym: '2026-11', targetId: 't-life', amount: 800_000 }] }), 800_000, []],
+    ['stopped in 2026-10', life({ stopYm: '2026-10' }), 0, []],
+  ]
+  for (const [tag, s, want, cards] of cases) {
+    const got = livingSplitAt(s, '2026-11')
+    assert.equal(got.byTarget, want, tag)
+    assert.equal(got.byTarget, row(s, 't-life'), `${tag}: the calc's row`)
+    assert.deepEqual(got.cards, cards, tag)
+  }
+  // no living target: nothing is sent by it
+  assert.equal(livingSplitAt(st([], { targets: TARGETS.filter((x) => x.kind !== 'living') }), '2026-11').byTarget, 0)
+})
