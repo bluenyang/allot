@@ -217,11 +217,15 @@ test('S-32…S-36: the map — income cards in column 0 feeding the allotment ca
   assert.equal(at('pay')?.col, 1)
   const into = (id: string) => m.links.filter((l) => l.to === id)
   const sentElsewhere = m.links.filter((l) => l.from.startsWith('in:') && l.to !== 'pay' && !l.to.startsWith('oc:')).reduce((a, l) => a + l.amount, 0)
-  assert.ok(Math.abs(at('pay')!.amount - (3_400_000 - sentElsewhere)) < 1e-6)
+  // rc2-15c (review rc2-r10 F-2): the outgo card on the side income is drawn from it only — not in the pay card, and that
+  // income feeds the allotment cards with what it has left (was: 3,400,000 − sent elsewhere, shares 400,000 / 3,400,000)
+  const sideOut = at('oc:oc-side')!.amount
+  assert.ok(sideOut > 0)
+  assert.ok(Math.abs(at('pay')!.amount - (3_400_000 - sideOut - sentElsewhere)) < 1e-6)
   assert.deepEqual(into('pay').map((l) => l.from).sort(), ['in:salary', 'in:side'])
   assert.ok(Math.abs(into('pay').reduce((a, l) => a + l.amount, 0) - at('pay')!.amount) < 1e-6)
   const share = into('pay').find((l) => l.from === 'in:side')!.amount / at('pay')!.amount
-  assert.ok(Math.abs(share - 400_000 / 3_400_000) < 1e-9, 'each income feeds in proportion to it')
+  assert.ok(Math.abs(share - (400_000 - sideOut) / (3_400_000 - sideOut)) < 1e-9, 'each income feeds in proportion to what it has left')
   // two targets to the living account: one card, their amounts summed, both named in it
   const life = at('ac:life')!
   assert.deepEqual(life.targetIds, ['t-life', 't-life2'])
@@ -297,4 +301,28 @@ test('S-34 (rc2-15c, review rc2-r10 F-1), migration 0064: the 여유 나누기 s
   // with no split rows, the left over with no target stays in the pay account: unallocated is the left over
   const none = overview({ ...data(after), remainderSplit: [] } as Data, '2026-11')
   assert.equal(none.distribution.unallocatedKrw, none.leftOverKrw)
+})
+
+test('S-32/S-35 (rc2-15c, review rc2-r10 F-2): an outgo card on an income card is drawn once — from that income card, not also inside the pay card; every income card sends out what came in', () => {
+  // the reviewer's example: the rent (550,000) in a regular card on the salary's income card, beside a side income
+  const over = (outgoCards: OutgoCard[]) => st(outgoCards, {
+    livingItems: [living('food', 400_000), living('rent', 550_000)],
+    incomes: [{ id: 'side', name: 'Side', cycle: 'monthly', day: 10, amount: 400_000, accountId: null }],
+  })
+  const rent = (src: Partial<OutgoCard>) => [card('oc-rent', 'regular', src, [{ type: 'living', id: 'rent' }])]
+  const onIncome = flowAt(over(rent({ sourceIncome: 'salary' })), '2026-11')
+  const onPay = flowAt(over(rent({ sourceAccountId: 'salary' })), '2026-11')
+  // the numbers stay: the rent is off the left over either way
+  assert.equal(onIncome.totals.rest, onPay.totals.rest)
+  assert.equal(onIncome.dist.payOut, 550_000)
+  const m = onIncome.map
+  const at = (id: string) => m.cards.find((c) => c.id === id)!
+  const out = (id: string) => m.links.filter((l) => l.from === id).reduce((a, l) => a + l.amount, 0)
+  // one ribbon into the rent card, from the salary's income card
+  assert.deepEqual(m.links.filter((l) => l.to === 'oc:oc-rent').map((l) => [l.from, l.amount]), [['in:salary', 550_000]])
+  for (const id of ['in:salary', 'in:side']) assert.ok(Math.abs(out(id) - at(id).amount) < 1, `${id} sends out ${out(id)}, came in ${at(id).amount}`)
+  // the pay card holds what stays in it, the rent not among it (on the pay account it hangs off the pay card and is in it)
+  assert.equal(at('pay').amount, onPay.map.cards.find((c) => c.id === 'pay')!.amount - 550_000)
+  // the allotment cards are the same
+  for (const c of m.cards.filter((x) => x.kind === 'account')) assert.equal(c.amount, onPay.map.cards.find((x) => x.id === c.id)?.amount)
 })

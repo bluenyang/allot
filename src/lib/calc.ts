@@ -2572,15 +2572,28 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
   // the pay card: the account the salary comes into (수입통장), one of the allotment cards (rc2-15b: no hub before them);
   // its amount is what stays in it — set below, once the targets' money is known
   const payCard = add({ ...pay, col: 1 })
-  // the incomes are split together (S-10): every allotment card is fed by the income cards in proportion to them
-  const incomes = cards.filter((c) => c.kind === 'income')
-  const inSum = incomes.reduce((a, c) => a + c.amount, 0)
-  const fromIncomes = (to: string, amount: number, tone: FlowTone) => {
-    if (amount <= 0 || inSum <= 0) return
-    for (const c of incomes) link(c.id, to, (amount * c.amount) / inSum, tone)
-  }
   // the pay card is the account the salary comes into: its account card is the pay card
   const cardOfAccount = (id: string) => (id === f.payAccountId ? 'pay' : `ac:${id}`)
+  // the source card of an outgo card: its account's card, else its income card, else the pay card
+  const outgoFrom = (c: OutgoCard) => c.sourceAccountId && has(c.sourceAccountId) ? cardOfAccount(c.sourceAccountId)
+    : c.sourceIncome && byId.has(`in:${c.sourceIncome}`) ? `in:${c.sourceIncome}` : 'pay'
+  // an outgo card on an income card is drawn once, from that income card (rc2-15c, review rc2-r10 F-2): its money (off
+  // the left over in the calc, S-35) is not also in the pay card, and that income feeds the allotment cards with the rest
+  const onIncome = new Map<string, number>()
+  for (const m of f.outgo) {
+    const from = outgoFrom(m.card)
+    if (from.startsWith('in:')) onIncome.set(from, (onIncome.get(from) ?? 0) + m.amount)
+  }
+  const incomeOut = [...onIncome.values()].reduce((a, x) => a + x, 0)
+  // the incomes are split together (S-10): every allotment card is fed by the income cards in proportion to what each
+  // has left once its own outgo cards are paid
+  const incomes = cards.filter((c) => c.kind === 'income')
+  const availOf = (c: FlowNode) => Math.max(0, c.amount - (onIncome.get(c.id) ?? 0))
+  const inSum = incomes.reduce((a, c) => a + availOf(c), 0)
+  const fromIncomes = (to: string, amount: number, tone: FlowTone) => {
+    if (amount <= 0 || inSum <= 0) return
+    for (const c of incomes) link(c.id, to, (amount * availOf(c)) / inSum, tone)
+  }
   const deposits = new Set((state.outgoCards ?? []).filter((c) => c.kind === 'deposit' && has(c.depositAccountId)).map((c) => c.depositAccountId!))
   const allot = (id: string) => {
     const key = cardOfAccount(id)
@@ -2623,7 +2636,7 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
   for (const c of cards) if ((c.kind === 'account' || c.kind === 'target') && c.amount > 0) fromIncomes(c.id, c.amount, c.tone)
   // what stays in the pay card: what came in less what the targets send to the other cards (the left over, and what
   // leaves the pay account itself — S-31, its outgo cards, the card money off the left over)
-  payCard.amount = Math.max(0, pay.amount - cards.filter((c) => c.kind === 'account' || c.kind === 'target').reduce((a, c) => a + Math.max(0, c.amount), 0))
+  payCard.amount = Math.max(0, pay.amount - incomeOut - cards.filter((c) => c.kind === 'account' || c.kind === 'target').reduce((a, c) => a + Math.max(0, c.amount), 0))
   fromIncomes('pay', payCard.amount, 'in')
   // the regular transfers: a ribbon from one account card to the other (into a deposit card's account: inside that card)
   for (const { transfer: x, at } of f.transfers) {
@@ -2646,9 +2659,7 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
   const inOutgo = (type: OutgoItemType, id: string) => (state.outgoCards ?? []).some((c) => c.kind !== 'deposit' && c.items.some((i) => i.type === type && i.id === id))
   for (const m of f.outgo) {
     const c = m.card
-    let from = 'pay'
-    if (c.sourceAccountId && has(c.sourceAccountId)) from = cardOfAccount(c.sourceAccountId)
-    else if (c.sourceIncome && byId.has(`in:${c.sourceIncome}`)) from = `in:${c.sourceIncome}`
+    const from = outgoFrom(c)
     if (from.startsWith('ac:')) allot(c.sourceAccountId!)
     const tone: FlowTone = c.kind === 'deposit' ? 'saving' : 'spend'
     add({ id: `oc:${c.id}`, col: 2, kind: 'outgo', amount: m.amount, tone, outgoId: c.id, outgoKind: c.kind, name: c.name, date: m.date, accountId: c.kind === 'deposit' ? c.depositAccountId ?? null : null, source: from })
