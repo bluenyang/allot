@@ -288,6 +288,10 @@ interface SingleResource {
   lockName: string
   /** The row to write from the body and the row there is now. */
   full: (input: never, before: Row | null) => Row
+  /** Locks a write takes before its own (in the global order): the tables `afterWrite` changes. */
+  alsoLocks?: string[]
+  /** Same transaction, after the row is written: other rows that follow it (logged in the same change set). */
+  afterWrite?: (q: Db, rec: Recorder, uid: string, written: Row) => Promise<void>
 }
 
 const ONE_ONLY = { living: 'oneLiving', subscriptions: 'oneSubscriptions', remainder: 'oneRemainder', saving: 'oneSaving', invest: 'oneInvest' } as const
@@ -508,13 +512,22 @@ export const RESOURCES = {
   }),
 } satisfies Record<string, ListResource>
 
-const single = <S extends z.ZodType>(table: OwnedTable, schema: S, lockName: string, full: (input: z.infer<S>, before: Row | null) => Row): SingleResource =>
-  ({ kind: 'single', table, schema, lockName, full }) as SingleResource
+const single = <S extends z.ZodType>(table: OwnedTable, schema: S, lockName: string, full: (input: z.infer<S>, before: Row | null) => Row,
+  o: Pick<SingleResource, 'alsoLocks' | 'afterWrite'> = {}): SingleResource =>
+  ({ kind: 'single', table, schema, lockName, full, ...o }) as SingleResource
 
 export const SINGLES = {
   // A key the body leaves out is not in the row, so its saved value stays; the old `dayShift` fills the three rules
   // (spec 018 S-1), also the ones the body sends back as they are saved (review 1 finding 1).
-  settings: single(t.settings, v.settings, 'settings', (input, before) => v.settingsRow(input, before)),
+  // spec 019 S-30 (the user's rule): the account the salary comes into is no target's account — choosing one that targets
+  // point to unlinks them in the same change set (one revert takes both back); the save is never refused for it
+  settings: single(t.settings, v.settings, 'settings', (input, before) => v.settingsRow(input, before), {
+    alsoLocks: ['allocation_target'],
+    afterWrite: async (q, rec, uid, written) => {
+      const pay = written.payAccountId
+      if (typeof pay === 'string') await unlink(q, rec, uid, t.allocationTarget, t.allocationTarget.accountId, pay)
+    },
+  }),
   // A client that does not send the language keeps the saved one (spec 008 S-9).
   preferences: single(t.preference, v.preferences, 'preference', (input, before) => ({
     ...input,
@@ -554,7 +567,7 @@ function locksOf(op: Op): string[] {
   const r = resourceOf(op.resource)
   if (!r) return ['data']
   if (r.kind === 'living') return ['data', 'living']
-  if (r.kind === 'single') return ['data', r.lockName]
+  if (r.kind === 'single') return ['data', r.lockName, ...(r.alsoLocks ?? [])]
   const name = getTableName(r.table)
   return ['data', ...(r.lock ? [name] : []), ...(r.alsoLocks ?? [])]
 }
@@ -614,13 +627,16 @@ async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op:
 }
 
 async function applySingle(q: Db, uid: string, rec: Recorder, r: SingleResource, op: Op): Promise<OpResult> {
-  // The row may not exist yet: lock first, so two first saves cannot both see "no row".
+  // The row may not exist yet: lock first, so two first saves cannot both see "no row". The other tables it changes are
+  // locked before it, in the global order (`LOCK_ORDER`).
+  for (const name of LOCK_ORDER) if (r.alsoLocks?.includes(name)) await lockFor(q, name, uid)
   await lockFor(q, r.lockName, uid)
   const before = await readRow(q, r.table, uid, {})
   const full = r.full(op.data as never, before)
   const written = await q.insert(r.table).values({ userId: uid, ...full } as never)
     .onConflictDoUpdate({ target: r.table.userId, set: full as never }).returning()
   await rec.record(r.table, {}, before ? 'update' : 'insert', before, written[0] as Row)
+  await r.afterWrite?.(q, rec, uid, written[0] as Row)
   const { userId: _id, ...rest } = written[0] as Row
   return { found: true, row: rest }
 }

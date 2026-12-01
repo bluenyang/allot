@@ -220,6 +220,8 @@ export function saveSettings(patch: Partial<Settings> = {}) {
     if (!s.alive()) return
     const saved = await api<Settings>('PUT', '/api/settings', body)
     s.ifCurrent(() => { store.settings = saved })
+    // spec 019 S-30: the server unlinked the targets that pointed at the new pay account; read them as it has them
+    if (saved.payAccountId && store.targets.some((x) => x.accountId === saved.payAccountId)) await loadState()
   })
 }
 

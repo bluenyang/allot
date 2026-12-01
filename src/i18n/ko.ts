@@ -1251,6 +1251,7 @@ export const ko = {
     payAccount: '월급 받는 통장',
     payAccountNone: '정하지 않음(이름 없는 급여 통장)',
     payAccountHint: '정하면 그 통장의 잔액 예상에 분배가 나누는 수입이 모두 들어와요(월급은 월급날, 다른 수입은 제 날짜에, 받은 금액이 있으면 그 값). 분배일에는 다른 통장으로 보내는 돈이 나가요.',
+    payAccountUnlinks: '저장하면 {names}의 연결 통장을 비워요. 월급은 이미 이 통장에 들어오니 이 통장으로 보내는 대상은 둘 수 없어요(같은 변경 묶음이라 되돌리기 한 번에 함께 돌아와요).',
     roundOff: '끄기',
     saveSettings: '저장',
     resetSettings: '되돌리기',

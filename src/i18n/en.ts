@@ -1251,6 +1251,7 @@ export const en = {
     payAccount: 'Account the salary comes into',
     payAccountNone: 'Not named (an unnamed pay account)',
     payAccountHint: 'When named, its projected balance gets every income the distribution splits (the salary on the pay day, the other incomes on their own dates, each what was received if recorded), and sends the money for the other accounts on the transfer day.',
+    payAccountUnlinks: 'Saving unlinks {names} from this account: the salary already comes into it, so no target can send to it (one change set: one revert brings both back).',
     roundOff: 'Off',
     saveSettings: 'Save',
     resetSettings: 'Reset',

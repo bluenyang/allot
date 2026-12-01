@@ -680,6 +680,8 @@ const netPayModel = computed({ get: () => set.value.netPay as number | '', set: 
 // 월급 받는 통장 (spec 019 S-10): '' in the select is none (null), the unnamed pay account as before
 const payAccount = computed({ get: () => set.value.payAccountId ?? '', set: (v: string) => { set.value.payAccountId = v || null } })
 const payAccountOpts = computed(() => [{ value: '', label: t('payroll.payAccountNone') }, ...store.accounts.map((a) => ({ value: a.id, label: a.name }))])
+/** S-30: the targets the chosen pay account would unlink when saved (the server does it in the same change set) — said before saving */
+const payUnlinks = computed(() => (set.value.payAccountId ? store.targets.filter((x) => x.accountId === set.value.payAccountId).map((x) => x.name) : []))
 const ROUND_STD = [10_000, 50_000, 100_000]
 // The stored unit is always an option, also when it is not one of the usual ones (20,000 or 1,000, say).
 const roundOpts = computed(() => {
@@ -866,7 +868,9 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
           <div class="field">
             <label for="st-payacc">{{ t('payroll.payAccount') }}</label>
             <Select id="st-payacc" v-model="payAccount" :options="payAccountOpts" />
-            <span class="hint">{{ t('payroll.payAccountHint') }}</span>
+            <!-- S-30: in the hint's place, so nothing below moves more than a line -->
+            <span v-if="payUnlinks.length" class="hint warnt" data-testid="pay-unlinks">{{ t('payroll.payAccountUnlinks', { names: payUnlinks.map((n) => `'${n}'`).join(', ') }) }}</span>
+            <span v-else class="hint">{{ t('payroll.payAccountHint') }}</span>
           </div>
           <i18n-t keypath="payroll.settingsNote" tag="p" class="hint note"><template #link><RouterLink to="/settings/general">{{ t('payroll.settingsLink') }}</RouterLink></template></i18n-t>
         </div>

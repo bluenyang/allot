@@ -4,6 +4,8 @@
 //   refuse     a target written with the pay account as its account is refused (400, nothing saved) on every write
 //              path: POST and PUT /api/targets, POST /api/batch, and an MCP proposal (propose_changes, which applies
 //              the changes in a transaction it rolls back); a target with another account, or none, is taken as before
+//   settings   choosing as the pay account an account a target points to is taken (never refused) and unlinks that
+//              target in the same change set; one revert brings both back; a save that keeps the pay account unlinks nothing
 // Exit 0 only if every check passed.
 import { arm, cleanupStep, disarm, failures, ok, threw } from './lib/check.mjs'
 
@@ -84,6 +86,21 @@ try {
   const fine = await rpc('propose_changes', { changes: [{ resource: 'targets', action: 'update', id: fixed.json.id, data: { name: 'W19 rent 2', kind: 'fixed', accountId: rent, amountMode: 'amount' } }] })
   ok(!fine.json?.error && fine.json?.result?.isError !== true, 'an MCP proposal with another account is taken as before')
   ok(JSON.stringify(await targets()) === before, 'the targets are as they were')
+
+  // ── settings ──
+  const st1 = (await U('GET', '/api/state')).json
+  const moved = await U('PUT', '/api/settings', { ...st1.settings, payAccountId: rent })
+  ok(moved.status === 200 && moved.json?.payAccountId === rent, `choosing as the pay account an account a target points to is not refused → ${moved.status}`)
+  const after = await targets()
+  ok(after.find((x) => x.id === fixed.json.id)?.accountId === null && after.find((x) => x.id === rest.json.id)?.accountId === null, `that target is unlinked (${JSON.stringify(after.map((x) => [x.name, x.accountId]))})`)
+  const set = (await U('GET', '/api/changes?limit=1')).json?.[0]
+  const tables = (set?.changes ?? []).map((c) => c.tableName).sort()
+  ok(JSON.stringify(tables) === JSON.stringify(['allocation_target', 'settings']), `one change set holds the settings and the unlinked target (${tables})`)
+  const rv = await U('POST', `/api/changes/${set?.id}/revert`)
+  const back = await targets()
+  ok(rv.status === 200 && (await U('GET', '/api/state')).json.settings.payAccountId === salary && back.find((x) => x.id === fixed.json.id)?.accountId === rent, `one revert brings both back → ${rv.status}`)
+  const keep = await U('PUT', '/api/settings', { ...st1.settings, netPay: 3_100_000 })
+  ok(keep.status === 200 && (await targets()).find((x) => x.id === fixed.json.id)?.accountId === rent, 'a settings save that keeps the pay account unlinks nothing')
 } catch (e) {
   mainErr = e
   threw(e)
