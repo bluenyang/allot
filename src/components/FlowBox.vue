@@ -23,6 +23,7 @@ import { addYm, BAR_KEYS, drawnOf, flowAt, groupAt, lastBalance, modeOf, monthMo
 import { offDays } from '../lib/holidays-lazy'
 import { thisYm } from '../lib/month'
 import { kindDetail } from '../lib/labels'
+import { transferIcon } from '../lib/icon-pick'
 import type { AllocationKind } from '../data/types'
 import { accName, barColor, barName, BAR_TONE, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 
@@ -305,7 +306,7 @@ const phaseView = computed(() => {
     <!-- a card -->
     <template v-else-if="node">
       <div class="ph">
-        <span class="tile" :style="{ background: soft(look(node).tone), color: ink(look(node).tone) }" aria-hidden="true"><Icon :name="look(node).icon" :size="20" /></span>
+        <span class="tile" :data-icon="look(node).icon" :style="{ background: soft(look(node).tone), color: ink(look(node).tone) }" aria-hidden="true"><Icon :name="look(node).icon" :size="20" /></span>
         <div class="pht">
           <h2>{{ look(node).title }}</h2>
           <p class="hint">
@@ -336,7 +337,7 @@ const phaseView = computed(() => {
         </InfoSection>
         <InfoSection :title="t('flow.sending')">
           <template #right><b class="num">{{ fmtMoney(flow.totals.sent) }}</b></template>
-          <button v-for="n in sentRows" :key="n.id" class="lrow click" type="button" @click="emit('select', { node: n.id })"><i class="dot" :style="{ background: mark(look(n).tone === 'warn' ? n.tone as Tone : look(n).tone) }"></i><span class="ln">{{ n.name }}<small>{{ t('flow.day', { n: dayOf(n.date) }) }}</small></span><b class="num">{{ fmtMoney(n.amount) }}</b></button>
+          <button v-for="n in sentRows" :key="n.id" class="lrow click" type="button" data-testid="sent-row" :data-name="n.name" @click="emit('select', { node: n.id })"><i class="dot" :style="{ background: mark(look(n).tone === 'warn' ? n.tone as Tone : look(n).tone) }"></i><span class="ln">{{ n.name }}<small>{{ t('flow.day', { n: dayOf(n.date) }) }}</small></span><b class="num">{{ fmtMoney(n.amount) }}</b></button>
           <button v-for="x in payOutSent" :key="`tr:${x.id}`" class="lrow click" type="button" data-testid="pay-sent" @click="emit('select', { node: `tr:${x.id}` })"><i class="dot" :style="{ background: mark('out') }"></i><span class="ln">{{ x.name }}<small>{{ t('flow.day', { n: dayOf(x.date) }) }}</small></span><b class="num">{{ fmtMoney(x.amount) }}</b></button>
           <div class="kv tot"><span>{{ t('flow.leftAfter') }}</span><b class="num">{{ fmtMoney(flow.totals.left) }}</b></div>
         </InfoSection>
@@ -370,14 +371,15 @@ const phaseView = computed(() => {
       <!-- an account (allotment) card (S-34): what it gets, by purpose; what comes from other accounts; its outgo cards -->
       <template v-else-if="allot">
         <InfoSection :title="t('flow.acc.targets')" data-testid="allot-box">
-          <template #right><b class="num">{{ fmtMoney(allot.amount) }}</b></template>
+          <template #right><b class="num">{{ fmtMoney(flow.map.links.filter((l) => l.to === allot!.id).reduce((a, l) => a + l.amount, 0)) }}</b></template>
           <button v-for="r in allotTargets" :key="r.n.id" class="lrow click" type="button" data-testid="allot-target" :data-name="r.n.name" @click="emit('select', { node: r.n.id })">
             <i class="dot" :style="{ background: mark(r.n.tone as Tone) }"></i><span class="ln">{{ r.n.name }}<small>{{ r.label }} · {{ t('flow.day', { n: dayOf(r.n.date) }) }}</small></span><b class="num">{{ fmtMoney(r.n.amount) }}</b>
           </button>
-          <button v-for="x in allotIn" :key="x.transfer.id" class="lrow click" type="button" data-testid="allot-in" @click="emit('editTransfer', x.transfer.id)">
-            <i class="dot" :style="{ background: mark('out') }"></i><span class="ln">{{ x.transfer.name }}<small>{{ t('flow.acc.transfersIn') }} · {{ accName(x.transfer.fromAccountId) }} · {{ t('flow.day', { n: dayOf(x.at.date) }) }}</small></span><b class="num">{{ fmtMoney(x.transfer.amount) }}</b>
+          <button v-for="x in allotIn" :key="x.transfer.id" class="lrow click" type="button" data-testid="allot-in" @click="emit('select', { node: `tr:${x.transfer.id}` })">
+            <!-- a regular transfer's own icon (S-24), else the receiving account's: it is no card of its own since W-20 -->
+            <span class="atile" :data-icon="transferIcon(x.transfer, store.accounts.find((a) => a.id === x.transfer.toAccountId))" :style="{ background: soft('out'), color: ink('out') }" aria-hidden="true"><Icon :name="transferIcon(x.transfer, store.accounts.find((a) => a.id === x.transfer.toAccountId))" :size="16" /></span><span class="ln">{{ x.transfer.name }}<small>{{ t('flow.acc.transfersIn') }} · {{ accName(x.transfer.fromAccountId) }} · {{ t('flow.day', { n: dayOf(x.at.date) }) }}</small></span><b class="num">{{ fmtMoney(x.transfer.amount) }}</b>
           </button>
-          <p v-if="!allot.amount" class="hint" data-testid="own-hint">{{ t('flow.acc.own') }}</p>
+          <p v-if="!flow.map.links.some((l) => l.to === allot!.id)" class="hint" data-testid="own-hint">{{ t('flow.acc.own') }}</p>
           <div class="btns">
             <button class="btn sm" type="button" data-testid="add-outgo" :aria-label="t('flow.acc.addOutgoLabel', { name: look(allot).title })" @click="emit('addOutgo', { accountId: allot.accountId! })"><Icon name="k-plus" :size="16" />{{ t('flow.acc.addOutgo') }}</button>
             <button class="btn sm" type="button" data-testid="add-target-to" :aria-label="t('flow.acc.addTargetLabel', { name: look(allot).title })" @click="emit('addTargetTo', allot.accountId!)"><Icon name="k-plus" :size="16" />{{ t('flow.acc.addTarget') }}</button>

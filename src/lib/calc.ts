@@ -2629,6 +2629,9 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     add({ id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount, tone: 'spend', accountId: x.accountId, date: dates[0], dates, source: from })
     link(from, `sb:${x.accountId ?? ''}`, amount, 'spend')
   }
+  // an account card nothing comes into this month (only its own money goes out): its amount is what leaves it, as up to
+  // W-19 (rc2-11 item 3, '잔액에서')
+  for (const c of cards) if (c.kind === 'account' && !links.some((l) => l.to === c.id)) c.amount = links.filter((l) => l.from === c.id).reduce((a, l) => a + l.amount, 0)
   // the columns: the card it hangs off + 1 (the ribbons into a card; a card with none — an account with only money of its
   // own going out — sits in the allotment column), a few passes so a chain of transfers moves along
   const colOf = new Map<string, number>(cards.map((c) => [c.id, c.kind === 'income' ? 0 : c.id === 'pay' ? 1 : 2]))
