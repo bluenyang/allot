@@ -188,12 +188,12 @@ test('(V-8, S-3) 저축: the target made from the page; amount and ratio split; 
     // no target yet: the page offers to make it — W-20 (spec 019 S-34): it names an item's account, so it waits for the
     // first item (a 0-won one here, so the sums below stay as they were)
     const notice = page.getByTestId('no-target')
-    await expect(notice).toContainText('월급 분배에 저축 합계 대상이 없어요')
-    await expect(notice.getByRole('button', { name: '저축 합계 대상 만들기' })).toBeDisabled()
+    await expect(notice).toContainText('돈의 흐름에 저축 분배 대상이 없어요') // rc2-15b: was '월급 분배에 저축 합계 대상이 없어요'
+    await expect(notice.getByRole('button', { name: '저축 분배 대상 만들기' })).toBeDisabled()
     await expect(notice.getByTestId('no-target-first')).toBeVisible()
     firstItem = (await api(request, 'POST', '/api/accounts', { name: `${MARK}-sv0`, role: '', inflow: '', outflow: '', group: 'saving', amount: 0, ratio: null, from: null })).json.id as string
     await page.reload()
-    await notice.getByRole('button', { name: '저축 합계 대상 만들기' }).click()
+    await notice.getByRole('button', { name: '저축 분배 대상 만들기' }).click()
     await expect(notice).toHaveCount(0)
     const tg = (await state(request)).targets.find((x) => x.kind === 'saving')!
     expect(tg).toMatchObject({ name: '저축', kind: 'saving', accountId: firstItem })
@@ -314,7 +314,7 @@ test('(V-8, S-3, S-5) 투자: the target made from the page; an ISA account by r
     // W-20 (spec 019 S-34): the total names an item's account — a first item (ratio none, so nothing changes below)
     firstItem = (await api(request, 'POST', '/api/accounts', { name: `${MARK}-iv0`, role: '', inflow: '', outflow: '', group: 'invest', amount: 0, ratio: null, from: null })).json.id as string
     await page.reload()
-    await page.getByTestId('no-target').getByRole('button', { name: '투자 합계 대상 만들기' }).click()
+    await page.getByTestId('no-target').getByRole('button', { name: '투자 분배 대상 만들기' }).click()
     await expect(page.getByTestId('no-target')).toHaveCount(0)
     const tg = (await state(request)).targets.find((x) => x.kind === 'invest')!
     expect(tg).toMatchObject({ name: '투자', kind: 'invest', accountId: firstItem })

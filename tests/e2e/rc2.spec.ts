@@ -345,7 +345,7 @@ test('(V-15, S-15) 월별 기록: Living and Investment list this month and the 
   await expect(h).toContainText('월별 이체 기록')
   await expect(h.locator('tbody tr')).toHaveCount(7)
   await expect(h.locator('thead')).toContainText('보낸 금액')
-  if (!st.targets.some((x) => x.kind === 'invest')) await expect(h).toContainText('월급 분배에 투자 합계 대상이 없어 항목 합을 보여요.')
+  if (!st.targets.some((x) => x.kind === 'invest')) await expect(h).toContainText('돈의 흐름에 투자 분배 대상이 없어 항목 합을 보여요.')
 })
 
 // ---------- V-16 현황 링크 · CSV ----------
