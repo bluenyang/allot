@@ -1045,6 +1045,11 @@ test('(rc2-8b) 돈의 흐름\'s cards with 20+ character names and eight-figure 
       // the long names end in '…': the whole name is in the drawn tooltip
       for (const [id, whole] of [[`ac:${a}`, `${MARK} 가${LONG}`], ['pay', `${MARK} 급여${LONG}`]] as const) { // W-20: the account's card (was the target's)
         expect(cards.find((c) => c.id === id)?.cut, `${size.width} ${id} is cut`).toBe(true)
+        // rc2-15b: the card may be off the screen now (the allotment column stacked from the top); a scroll hides the
+        // tooltip (src/lib/tooltip.ts) and the head bar covers the top of the page, so bring the name to the middle of
+        // the screen first and let the scroll event pass, then hover
+        await page.locator(`.dcanvas [data-node="${id}"] .nname`).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
         await page.locator(`.dcanvas [data-node="${id}"] .nname`).hover()
         await expect(page.getByRole('tooltip')).toHaveText(whole)
         await page.mouse.move(0, 0)
