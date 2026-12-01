@@ -116,7 +116,9 @@ const outs = computed(() => {
   }
   for (const x of props.flow.plan.subs) {
     if (x.accountId !== id || !x.amount) continue
-    rows.push({ key: `sb:${id}`, node: `sb:${id}`, name: t('flow.subsNode'), sub: `${datesLabel(x.items.map((i) => i.date), props.flow.period)} · ${t('flow.subsBox.by', { name: targetName(x.carrier) })}`, amount: x.amount, tone: 'spend', ...(mine && x.carrier !== mine ? { apart: true as const } : {}) })
+    // S-31: from the pay account nobody sends them — off the left over, as a card bill nobody sends
+    const who = x.carrier ? t('flow.subsBox.by', { name: targetName(x.carrier) }) : t('flow.bill.apart', { pay: payName.value })
+    rows.push({ key: `sb:${id}`, node: `sb:${id}`, name: t('flow.subsNode'), sub: `${datesLabel(x.items.map((i) => i.date), props.flow.period)} · ${who}`, amount: x.amount, tone: 'spend', ...(mine && x.carrier !== mine ? { apart: true as const } : {}) })
   }
   for (const { transfer: x, at } of props.flow.transfers) {
     if (x.fromAccountId !== id) continue
@@ -391,7 +393,9 @@ const phaseView = computed(() => {
         <InfoSection :title="t('flow.subsBox.title')" data-testid="subs-out">
           <b class="num huge">{{ fmtMoney(node.amount) }}</b>
           <div v-for="(i, n) in subsOut.items" :key="n" class="lrow" data-testid="subs-item"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ i.name }}<small class="num">{{ when(i.date) }}</small></span><b class="num">{{ fmtMoney(i.amount) }}</b></div>
-          <button class="lrow click" type="button" @click="emit('select', { node: `t:${subsOut.carrier}` })"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ t('flow.subsBox.by', { name: targetName(subsOut.carrier) }) }}</span></button>
+          <button v-if="subsOut.carrier" class="lrow click" type="button" @click="emit('select', { node: `t:${subsOut.carrier}` })"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ t('flow.subsBox.by', { name: targetName(subsOut.carrier) }) }}</span></button>
+          <!-- S-31: paid straight from the pay account: off the left over, nobody sends it -->
+          <div v-else class="lrow" data-testid="subs-apart"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ t('flow.bill.apart', { pay: payName }) }}</span></div>
         </InfoSection>
       </template>
 

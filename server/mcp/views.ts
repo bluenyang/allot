@@ -236,6 +236,8 @@ export function overview(d: Data, ym: string) {
       spendingKrw: krw(spend.remainder),
       /** of spendingKrw, the card bills and refills that 나가는 만큼 targets send to their accounts (spec 019 S-26: in those rows' amountKrw, not off the remainder twice) */
       ...(dist.alongCard ? { carriedCardKrw: krw(dist.alongCard) } : {}),
+      /** what leaves the pay account and no target sends — its regular transfers out and the subscriptions paid from it (spec 019 S-31): taken off remainderKrw */
+      ...(dist.payOut ? { payAccountOutKrw: krw(dist.payOut) } : {}),
       /** What stays in the pay account when no target takes the remainder (0 when one does); negative = short. */
       unallocatedKrw: krw(unallocated(dist)),
       livingKrw: dist.living,

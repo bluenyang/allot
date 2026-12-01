@@ -79,8 +79,10 @@ test('column 2: the bills of a paying account after its target, and the month\'s
   const transfers = [xfer('a', 'rent', 'box', 100_000), xfer('b', 'pay', 'stock', 70_000, 3), xfer('c', 'stock', 'rent', 10_000)]
   const s = st({ cards, spendings: [sp], transfers, settings: { ...S, payAccountId: 'pay' } })
   const f = flowAt(s, '2026-12')
-  // the card bill of 01-14 counts in December (the pay before it is 12-25): off the left over
-  assert.equal(f.totals.spend, 50_000)
+  // the card bill of 01-14 counts in December (the pay before it is 12-25): off the left over; S-31 (rc2-13b): the transfer
+  // of 70,000 out of the pay account too — was 50,000
+  assert.equal(f.totals.spend, 120_000)
+  assert.equal(f.totals.payOut, 70_000)
   assert.equal(f.totals.in, f.totals.sent + f.totals.spend + f.totals.rest)
   const col2 = f.nodes.filter((n) => n.col === 2)
   // W-17 (spec 019 S-23): the card bill no target carries goes from the pay account (off the left over), so it is drawn

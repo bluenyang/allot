@@ -3,7 +3,8 @@
 //   in   = what comes in this month (income.total)
 //   send = every target but the remainder (the month's transfers; the subscription target already carries the month's
 //          spendings paid from the subscription account, calc distributionAt)
-//   out  = the month's spendings paid from the salary account or a card (spend.remainder)
+//   out  = the month's spendings paid from the salary account or a card (spend.remainder), and what leaves the salary
+//          account that no target sends — its regular transfers and subscriptions (dist.payOut, spec 019 S-31)
 //   rest = the remainder (dist.remainder), so in − send − out = rest
 //   left = 보내고 남음 = in − send = rest + out
 // Pure: no store, no clock.
@@ -14,7 +15,7 @@ import { drawName, targetDefault } from './icon-pick'
 
 export interface HomeMoney {
   income: { total: number }
-  dist: { rows: { key: string; kind: AllocationKind; amount: number; along?: { card: number } }[]; remainder: number; alongCard?: number }
+  dist: { rows: { key: string; kind: AllocationKind; amount: number; along?: { card: number } }[]; remainder: number; alongCard?: number; payOut?: number }
   spend: { remainder: number; subs: number }
 }
 
@@ -35,7 +36,8 @@ export function homeFigures(m: HomeMoney): HomeFigures {
   const send = m.dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0)
   const rest = m.dist.remainder
   // the card money a target carries (spec 019 S-23) is in `send`; `out` is the rest of the month's spendings
-  const out = m.spend.remainder - (m.dist.alongCard ?? 0)
+  // and what leaves the pay account and no target sends (spec 019 S-31: off the left over too)
+  const out = m.spend.remainder - (m.dist.alongCard ?? 0) + (m.dist.payOut ?? 0)
   return { in: m.income.total, send, out, rest, left: rest + out, subsSpend: m.spend.subs, short: rest < 0 }
 }
 
@@ -80,7 +82,7 @@ export interface BarPart { key: BarKey; value: number }
  * (`flowAt(...).parts`).
  */
 export function homeBar(m: HomeMoney): BarPart[] {
-  const v: Record<BarKey, number> = { living: 0, subscriptions: 0, saving: 0, invest: 0, other: 0, spend: m.spend.remainder - (m.dist.alongCard ?? 0), rest: Math.max(m.dist.remainder, 0) }
+  const v: Record<BarKey, number> = { living: 0, subscriptions: 0, saving: 0, invest: 0, other: 0, spend: m.spend.remainder - (m.dist.alongCard ?? 0) + (m.dist.payOut ?? 0), rest: Math.max(m.dist.remainder, 0) }
   for (const r of m.dist.rows) if (r.kind !== 'remainder' && r.amount > 0) v[barKeyOf(r.kind)] += r.amount
   return BAR_KEYS.map((key) => ({ key, value: v[key] })).filter((p) => p.value > 0)
 }

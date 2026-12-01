@@ -61,10 +61,12 @@ test('F-1: a transfer between two 나가는 만큼 accounts is funded once — w
   assert.equal(row(p5, 't-liv'), 540_000)
   assert.equal(row(p5, 't-subs'), 0)
   assert.equal(rest(p5), 2_480_000 - 40_000 + 20_000)
-  // a transfer out of the pay account that no target sends is not off the left over, so it does not pay anything either
+  // S-31 (rc2-13b, the user's "여유에서 뺌"): a transfer out of the pay account that no target sends is off the left over,
+  // so it pays that much of what leaves the account it goes to — was: off nothing, paying nothing (t-subs 20,000, left
+  // over 2,480,000)
   const loose = st({ transfers: [xf('x-pay', 'salary', 'subs', 40_000)] })
-  assert.equal(row(loose, 't-subs'), 20_000)
-  assert.equal(rest(loose), 2_480_000)
+  assert.equal(row(loose, 't-subs'), 0)
+  assert.equal(rest(loose), 2_480_000 + 20_000 - 40_000)
 })
 
 test('F-1: a transfer in that is more than an account\'s own outgo pays its card money too — off the left over no more, the projection agrees', () => {
@@ -202,6 +204,7 @@ test('rc2-11c F-2: with a 나가는 만큼 target on the pay account, money back
   assert.equal(row(plain, 't-subs'), 20_000)
   assert.equal(rest(plain), 2_480_000)
   assert.deepEqual(flowAt(plain, '2026-11').links.filter((l) => l.to === 'tr:x-back').map((l) => l.from), ['ac:subs'])
-  // and a transfer out of a pay account no target carries stays out of the receiver's amount (rc2-11b, kept)
-  assert.equal(row(st({ accounts: ACCS2, transfers: [xf('x-ps', 'salary', 'subs', 40_000)] }), 't-subs'), 20_000)
+  // and a transfer out of a pay account no target carries pays what leaves the receiver's account (S-31, rc2-13b — it is
+  // off the left over now; was 20,000: kept out of the receiver's amount)
+  assert.equal(row(st({ accounts: ACCS2, transfers: [xf('x-ps', 'salary', 'subs', 40_000)] }), 't-subs'), 0)
 })
