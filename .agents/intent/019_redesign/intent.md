@@ -10,7 +10,8 @@ approvals:
     at: "2026-11-29"
     words: "승인"
     rev: 53e2b1b
-waivers: []
+waivers:
+  - { step: "1차 감사 rc.2 — 2회(cc6147a..42fec40) 뒤 커밋(42fec40..머지 머리)의 감사", words: "고치고 테스트는 필요한 것만, 그리고 감사는 패스할게", at: "2026-12-01", scope: once, note: "같은 말로 S-31·rc2-r8 고침의 시험을 바뀐 곳만으로 좁힘(전체 E2E 건너뜀). 감사 2회의 F-1·F-2 처리는 이 말에 넣지 않음" }
 supersedes: null
 ---
 ## 문제
