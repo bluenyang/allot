@@ -6,9 +6,9 @@
 --     into (else of the salary's income card), where it leaves the money that came in — off the left over as before; the
 --     target goes. One that has stopped by this month just goes. A month adjustment or a future stop month cannot move
 --     with it (the spec's adjustment record lists that).
---  2. a Savings / Investment total target becomes one 고정 target per item account of its menu (its name), with the item's
---     amount of each phase (amount split: the item's phase amount, else its amount; ratio split: the phase's total × the
---     ratio, rounded to 1,000) from the item's start month, and its month adjustments spread as the menu spread them; an
+--  2. a Savings / Investment total target becomes one 저축 / 투자 target per item account of its menu (its name), each
+--     sending its item's month amount (spec 019 S-25, rc2-15b: the menu's amounts keep deciding the split); a ratio split's
+--     total stays with the first, and an amount split's month adjustments are spread as the menu spread them; an
 --     item that is a savings deposit or an installment saving (its kind, or a term with a maturity) gets a deposit outgo
 --     card on the account the salary comes into (else on the salary's income card) too. The total target goes.
 --  3. the first outgo cards, once (only for a user with none yet): per account a regular card with the subscriptions paid
@@ -24,6 +24,7 @@ DECLARE
   saving_split text;
   invest_split text;
   ph_id text;
+  first_tgt text;
   t record;
   a record;
   p record;
@@ -95,26 +96,28 @@ BEGIN
       DELETE FROM "allocation_target" x WHERE x."user_id" = u."id" AND x."id" = t."id";
     END LOOP;
 
-    -- 2. Savings / Investment totals → one 고정 target per item account (and a deposit card for a deposit product)
-    FOR t IN SELECT * FROM "allocation_target" x WHERE x."user_id" = u."id" AND x."kind" IN ('saving', 'invest') ORDER BY x."seq" LOOP
+    -- 2. Savings / Investment totals → one 저축 / 투자 target per item account (spec 019 S-25, rc2-15b: each sends its item's
+    --    month amount, so the menu's amounts keep deciding the split), and a deposit card for a deposit product. A ratio
+    --    split's total (its phase amounts and month adjustments) stays with the first of them, the menu's own target; an
+    --    amount split's month adjustment is spread over the items as the menu spread it, one adjustment per item's target
+    --    (all of it on the first when no item sends that month, as the total got it then). A target on one of its items'
+    --    accounts is one already (the calc lets it send that item and every item with no target of its own): left as it is.
+    FOR t IN SELECT * FROM "allocation_target" x WHERE x."user_id" = u."id" AND x."kind" IN ('saving', 'invest') AND NOT EXISTS (SELECT 1 FROM "bank_account" ib WHERE ib."user_id" = u."id" AND ib."id" = x."account_id" AND ib."group" = x."kind"::text) ORDER BY x."seq" LOOP
       split := CASE WHEN t."kind" = 'saving' THEN coalesce(saving_split, 'amount') ELSE coalesce(invest_split, 'ratio') END;
       DELETE FROM w20_item_target;
+      first_tgt := NULL;
       FOR a IN SELECT * FROM "bank_account" b WHERE b."user_id" = u."id" AND b."group" = t."kind"::text ORDER BY b."seq" LOOP
         tgt := gen_random_uuid()::text;
         INSERT INTO "allocation_target" ("user_id", "id", "name", "kind", "note", "account_id", "amount_mode", "icon", "from_ym", "stop_ym")
-        VALUES (u."id", tgt, a."name", 'fixed', NULL, a."id", 'amount', a."icon", a."from_month", NULL);
+        VALUES (u."id", tgt, a."name", t."kind", NULL, a."id", 'amount', a."icon", NULL, NULL);
         INSERT INTO w20_item_target VALUES (a."id", tgt, 0);
-        FOR p IN SELECT * FROM "phase" ph WHERE ph."user_id" = u."id" LOOP
+        IF first_tgt IS NULL THEN
+          first_tgt := tgt;
           IF split = 'ratio' THEN
-            total := coalesce((SELECT pa."amount" FROM "phase_amount" pa WHERE pa."user_id" = u."id" AND pa."target_id" = t."id" AND pa."phase_id" = p."id"), 0);
-            amt := round(total * coalesce(a."ratio", 0) / 1000) * 1000;
-          ELSE
-            amt := coalesce((SELECT ap."amount" FROM "account_phase_amount" ap WHERE ap."user_id" = u."id" AND ap."account_id" = a."id" AND ap."phase_id" = p."id"), a."amount");
+            INSERT INTO "phase_amount" ("user_id", "phase_id", "target_id", "amount")
+              SELECT u."id", pa."phase_id", tgt, pa."amount" FROM "phase_amount" pa WHERE pa."user_id" = u."id" AND pa."target_id" = t."id";
           END IF;
-          IF amt <> 0 THEN
-            INSERT INTO "phase_amount" ("user_id", "phase_id", "target_id", "amount") VALUES (u."id", p."id", tgt, amt);
-          END IF;
-        END LOOP;
+        END IF;
         IF a."group" = 'saving' AND (
           a."kind" IN ('정기적금', '자유적금', '예금', 'Fixed savings', 'Flexible savings', 'Deposit') OR a."kind" ~ '(적금|예금)'
           OR (a."from_month" IS NOT NULL AND (a."term" ~* '^\s*[1-9][0-9]{0,3}\s*(개월|months?)\s*$' OR a."term" ~ '^\s*[0-9]{4}-(0[1-9]|1[0-2])\s*까지\s*$' OR a."term" ~* '^\s*until\s+[0-9]{4}-(0[1-9]|1[0-2])\s*$'))
@@ -123,41 +126,39 @@ BEGIN
           VALUES (u."id", gen_random_uuid()::text, 'deposit', a."name", hub_acc, CASE WHEN hub_acc IS NULL THEN 'salary' END, a."id");
         END IF;
       END LOOP;
-      -- its month adjustments, as the menu spread them (calc.ts groupAt): a ratio split's is the month's total × each ratio
-      -- rounded to 1,000; an amount split's is spread over the month's item amounts in proportion (the last non-zero item
-      -- takes the rest). An item that sends nothing that month gets 0.
       FOR adj IN SELECT * FROM "month_adjust" m WHERE m."user_id" = u."id" AND m."target_id" = t."id" LOOP
+        CONTINUE WHEN first_tgt IS NULL;
+        IF split = 'ratio' THEN
+          INSERT INTO "month_adjust" ("user_id", "id", "ym", "target_id", "amount", "reason") VALUES (u."id", gen_random_uuid()::text, adj."ym", first_tgt, adj."amount", adj."reason");
+          CONTINUE;
+        END IF;
         UPDATE w20_item_target w SET "amount" = 0;
         FOR a IN SELECT b.* FROM "bank_account" b WHERE b."user_id" = u."id" AND b."group" = t."kind"::text ORDER BY b."seq" LOOP
           IF (a."from_month" IS NULL OR adj."ym" >= a."from_month") AND (a."stop_from" IS NULL OR adj."ym" < a."stop_from") THEN
-            IF split = 'ratio' THEN
-              amt := round(adj."amount"::numeric * coalesce(a."ratio", 0) / 1000) * 1000;
-            ELSE
-              ph_id := NULL;
-              SELECT ph."id" INTO ph_id FROM "phase" ph WHERE ph."user_id" = u."id" AND ph."from_month" <= adj."ym" AND (ph."to_month" IS NULL OR adj."ym" <= ph."to_month") ORDER BY ph."seq" LIMIT 1;
-              amt := CASE WHEN ph_id IS NULL THEN a."amount"
-                ELSE coalesce((SELECT ap."amount" FROM "account_phase_amount" ap WHERE ap."user_id" = u."id" AND ap."account_id" = a."id" AND ap."phase_id" = ph_id), a."amount") END;
-            END IF;
+            ph_id := NULL;
+            SELECT ph."id" INTO ph_id FROM "phase" ph WHERE ph."user_id" = u."id" AND ph."from_month" <= adj."ym" AND (ph."to_month" IS NULL OR adj."ym" <= ph."to_month") ORDER BY ph."seq" LIMIT 1;
+            amt := CASE WHEN ph_id IS NULL THEN a."amount"
+              ELSE coalesce((SELECT ap."amount" FROM "account_phase_amount" ap WHERE ap."user_id" = u."id" AND ap."account_id" = a."id" AND ap."phase_id" = ph_id), a."amount") END;
             UPDATE w20_item_target w SET "amount" = amt WHERE w."account_id" = a."id";
           END IF;
         END LOOP;
-        IF split = 'amount' THEN
-          SELECT coalesce(sum(w."amount"), 0) INTO sum_amt FROM w20_item_target w;
-          IF sum_amt > 0 THEN
-            last_id := NULL;
-            FOR a IN SELECT b."id" FROM "bank_account" b WHERE b."user_id" = u."id" AND b."group" = t."kind"::text ORDER BY b."seq" LOOP
-              IF (SELECT w."amount" FROM w20_item_target w WHERE w."account_id" = a."id") > 0 THEN last_id := a."id"; END IF;
-            END LOOP;
-            given := 0;
-            FOR a IN SELECT b."id" FROM "bank_account" b WHERE b."user_id" = u."id" AND b."group" = t."kind"::text ORDER BY b."seq" LOOP
-              SELECT w."amount" INTO amt FROM w20_item_target w WHERE w."account_id" = a."id";
-              share := CASE WHEN a."id" = last_id OR amt <= 0 THEN 0 ELSE floor(amt * adj."amount" / sum_amt) END;
-              given := given + share;
-              UPDATE w20_item_target w SET "amount" = share WHERE w."account_id" = a."id";
-            END LOOP;
-            UPDATE w20_item_target w SET "amount" = adj."amount" - given WHERE w."account_id" = last_id;
-          END IF;
+        SELECT coalesce(sum(w."amount"), 0) INTO sum_amt FROM w20_item_target w;
+        IF sum_amt <= 0 THEN
+          INSERT INTO "month_adjust" ("user_id", "id", "ym", "target_id", "amount", "reason") VALUES (u."id", gen_random_uuid()::text, adj."ym", first_tgt, adj."amount", adj."reason");
+          CONTINUE;
         END IF;
+        last_id := NULL;
+        FOR a IN SELECT b."id" FROM "bank_account" b WHERE b."user_id" = u."id" AND b."group" = t."kind"::text ORDER BY b."seq" LOOP
+          IF (SELECT w."amount" FROM w20_item_target w WHERE w."account_id" = a."id") > 0 THEN last_id := a."id"; END IF;
+        END LOOP;
+        given := 0;
+        FOR a IN SELECT b."id" FROM "bank_account" b WHERE b."user_id" = u."id" AND b."group" = t."kind"::text ORDER BY b."seq" LOOP
+          SELECT w."amount" INTO amt FROM w20_item_target w WHERE w."account_id" = a."id";
+          share := CASE WHEN a."id" = last_id OR amt <= 0 THEN 0 ELSE floor(amt * adj."amount" / sum_amt) END;
+          given := given + share;
+          UPDATE w20_item_target w SET "amount" = share WHERE w."account_id" = a."id";
+        END LOOP;
+        UPDATE w20_item_target w SET "amount" = adj."amount" - given WHERE w."account_id" = last_id;
         INSERT INTO "month_adjust" ("user_id", "id", "ym", "target_id", "amount", "reason")
           SELECT u."id", gen_random_uuid()::text, adj."ym", w."target_id", w."amount"::integer, adj."reason" FROM w20_item_target w;
       END LOOP;
@@ -201,7 +202,7 @@ BEGIN
     END IF;
 
     SELECT count(*) INTO left_over FROM "allocation_target" x
-      WHERE x."user_id" = u."id" AND (x."kind" IN ('saving', 'invest') OR (x."account_id" IS NULL AND x."amount_mode" = 'amount' AND x."kind" IN ('fixed', 'living', 'subscriptions')));
+      WHERE x."user_id" = u."id" AND ((x."kind" IN ('saving', 'invest') AND NOT EXISTS (SELECT 1 FROM "bank_account" ib WHERE ib."user_id" = u."id" AND ib."id" = x."account_id" AND ib."group" = x."kind"::text)) OR (x."account_id" IS NULL AND x."amount_mode" = 'amount' AND x."kind" IN ('fixed', 'living', 'subscriptions')));
     IF left_over > 0 THEN
       RAISE EXCEPTION 'targets_to_cards: % target(s) of one user were not moved', left_over;
     END IF;

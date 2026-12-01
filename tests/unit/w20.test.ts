@@ -165,12 +165,13 @@ test('S-37, migration 0062: the left over and every balance are the same for thr
     livingItems: [living('food', 300_000), { ...living('rent', 0), amounts: { p1: 500_000 } }],
     targets: [
       before.targets[0]!, before.targets[1]!,
-      { id: 'n-em', name: 'em', kind: 'fixed', accountId: 'em', amountMode: 'amount' },
-      { id: 'n-term', name: 'term', kind: 'fixed', accountId: 'term', amountMode: 'amount', fromYm: '2026-01' },
-      { id: 'n-isa', name: 'isa', kind: 'fixed', accountId: 'isa', amountMode: 'amount' },
-      { id: 'n-stock', name: 'stock', kind: 'fixed', accountId: 'stock', amountMode: 'amount' },
+      // rc2-15b (S-25): 저축 / 투자 targets per item account, each sending its item; the ratio total on the first
+      { id: 'n-em', name: 'em', kind: 'saving', accountId: 'em', amountMode: 'amount' },
+      { id: 'n-term', name: 'term', kind: 'saving', accountId: 'term', amountMode: 'amount' },
+      { id: 'n-isa', name: 'isa', kind: 'invest', accountId: 'isa', amountMode: 'amount' },
+      { id: 'n-stock', name: 'stock', kind: 'invest', accountId: 'stock', amountMode: 'amount' },
     ],
-    phases: [{ id: 'p1', label: '', name: 'one', from: '2020-01', to: null, amounts: { 'n-em': 200_000, 'n-term': 300_000, 'n-isa': 300_000, 'n-stock': 200_000 } }],
+    phases: [{ id: 'p1', label: '', name: 'one', from: '2020-01', to: null, amounts: { 'n-isa': 500_000 } }],
     monthAdjusts: [{ id: 'a1', ym: '2026-12', targetId: 'n-em', amount: 240_000 }, { id: 'a2', ym: '2026-12', targetId: 'n-term', amount: 360_000 },
       { id: 'a3', ym: '2026-12', targetId: 'n-isa', amount: 0 }, { id: 'a4', ym: '2026-12', targetId: 'n-stock', amount: 0 }].filter((x) => x.targetId === 'n-em' || x.targetId === 'n-term'),
     outgoCards: [

@@ -255,10 +255,15 @@ async function migration() {
   ok(!after.targets.some((x) => [tRent, tSave, tInv].includes(x.id)) && !after.targets.some((x) => !x.accountId && x.kind !== 'remainder'),
     `the 고정 target with no account and the two totals are gone (${JSON.stringify(after.targets.map((x) => [x.name, x.kind, x.accountId]))})`)
   const perItem = after.targets.filter((x) => [emerg, term, isa, stock].includes(x.accountId))
-  ok(perItem.length === 4 && perItem.every((x) => x.kind === 'fixed' && x.amountMode === 'amount'), `one 고정 target per item account (${JSON.stringify(names(perItem))})`)
+  // rc2-15b (S-25): labelled 저축 / 투자, each sending its item's amount; the ratio split's total stays with the first (isa)
+  const kindOf = (a) => perItem.find((x) => x.accountId === a)?.kind
+  ok(perItem.length === 4 && [emerg, term].every((a) => kindOf(a) === 'saving') && [isa, stock].every((a) => kindOf(a) === 'invest'), `one 저축 / 투자 target per item account (${JSON.stringify(perItem.map((x) => [x.name, x.kind]))})`)
   const amountOf = (accountId) => after.phases.find((p) => p.id === ph.json.id).amounts[perItem.find((x) => x.accountId === accountId).id]
-  ok(amountOf(emerg) === 200_000 && amountOf(term) === 300_000 && amountOf(isa) === 300_000 && amountOf(stock) === 200_000,
-    `their phase amounts: the item amounts and the ratio shares (${[emerg, term, isa, stock].map(amountOf)})`)
+  ok(amountOf(emerg) === undefined && amountOf(term) === undefined && amountOf(isa) === 500_000 && amountOf(stock) === undefined,
+    `phase amounts: none for the amount split (the items' amounts decide), the ratio total on the first (${[emerg, term, isa, stock].map(amountOf)})`)
+  const dist = calc.monthMoney(after, ym).dist.rows
+  const sent = (a) => dist.find((r) => r.key === perItem.find((x) => x.accountId === a).id)?.amount
+  ok(sent(emerg) === 200_000 && sent(term) === 300_000 && sent(isa) === 300_000 && sent(stock) === 200_000, `each sends its item's month amount (${[emerg, term, isa, stock].map(sent)})`)
   const adjs = after.monthAdjusts.filter((x) => x.ym === next && perItem.some((t) => t.id === x.targetId)).map((x) => [perItem.find((t) => t.id === x.targetId).accountId, x.amount])
   ok(JSON.stringify(adjs.sort()) === JSON.stringify([[emerg, 240_000], [term, 360_000]].sort()), `the Savings month adjustment spread over its items (${JSON.stringify(adjs)})`)
   const rent = after.livingItems.find((x) => x.name === 'W20 rent')
