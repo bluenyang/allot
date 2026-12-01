@@ -15,6 +15,7 @@ import * as t from './db/schema'
 import { lockFor } from './db/scope'
 import { m, issueMessage, MsgError, text, type Msg } from './messages'
 import { out, type ListTable } from './state'
+import { dropUnfitOutgoItems, outgoItemInfo, type OutgoType } from './outgo'
 import * as v from './validation'
 
 type Row = Record<string, unknown>
@@ -166,7 +167,6 @@ async function dropPayAccount(q: Db, rec: Recorder, uid: string, accountId: stri
 }
 
 // ── Outgo cards (spec 019 S-35) ──
-type OutgoType = (typeof v.OUTGO_ITEM_TYPES)[number]
 
 /** Delete, with logs, the outgo-card items that are row `id` of item type `type` (its row goes; no refusal, S-35). */
 async function dropOutgoItems(q: Db, rec: Recorder, uid: string, type: OutgoType, id: string) {
@@ -186,29 +186,6 @@ async function dropOutgoCardsOf(q: Db, rec: Recorder, uid: string, where: { acco
     await deleteChildren(q, rec, uid, oc, c.id)
     await deleteLogged(q, rec, oc, uid, { id: c.id })
   }
-}
-
-/** An item's name and the account it is paid from by its own way of paying (spec 019 S-35); null when it is not the user's. */
-async function outgoItemInfo(q: Db, uid: string, type: OutgoType, id: string): Promise<{ name: string; account: string | null } | null> {
-  const cardAccount = async (cardId: string | null | undefined) => {
-    if (!cardId) return null
-    const [c] = await q.select({ accountId: t.card.accountId }).from(t.card).where(and(eq(t.card.userId, uid), eq(t.card.id, cardId)))
-    return c?.accountId ?? null
-  }
-  if (type === 'subscription') {
-    const [s] = await q.select({ name: t.subscription.name, cardId: t.subscription.cardId, accountId: t.subscription.accountId }).from(t.subscription).where(and(eq(t.subscription.userId, uid), eq(t.subscription.id, id)))
-    return s ? { name: s.name, account: s.cardId ? await cardAccount(s.cardId) : s.accountId ?? null } : null
-  }
-  if (type === 'card') {
-    const [c] = await q.select({ name: t.card.name, accountId: t.card.accountId }).from(t.card).where(and(eq(t.card.userId, uid), eq(t.card.id, id)))
-    return c ? { name: c.name, account: c.accountId ?? null } : null
-  }
-  if (type === 'spending') {
-    const [s] = await q.select({ name: t.spending.name, payBy: t.spending.payBy, cardId: t.spending.cardId }).from(t.spending).where(and(eq(t.spending.userId, uid), eq(t.spending.id, id)))
-    return s ? { name: s.name, account: s.payBy === 'card' ? await cardAccount(s.cardId) : null } : null
-  }
-  const [l] = await q.select({ name: t.livingItem.name }).from(t.livingItem).where(and(eq(t.livingItem.userId, uid), eq(t.livingItem.id, id)))
-  return l ? { name: l.name, account: null } : null
 }
 
 /**
@@ -701,9 +678,14 @@ export async function applyOp(q: Db, uid: string, rec: Recorder, op: Op): Promis
   const r = resourceOf(op.resource)
   if (!r) throw new Error(`unknown resource: ${op.resource}`)
   await lockFor(q, 'data', uid) // first, before any other lock (spec 009 review 2)
-  if (r.kind === 'living') return applyLiving(q, uid, rec, op.data as never)
-  if (r.kind === 'single') return applySingle(q, uid, rec, r, op)
-  return applyList(q, uid, rec, r, op)
+  const res = r.kind === 'living' ? await applyLiving(q, uid, rec, op.data as never)
+    : r.kind === 'single' ? await applySingle(q, uid, rec, r, op)
+    : await applyList(q, uid, rec, r, op)
+  // rc2-15c (review rc2-r10 F-3 b): a write that changes an item's paying account (a subscription's way of paying, a
+  // card's paying account, a card spending's card, the salary's account) takes the item out of an outgo card it no longer
+  // fits, logged in this set — never a refusal, and the card stays savable. The outgo-card write itself is checked.
+  if (op.resource !== 'outgo-cards') await dropUnfitOutgoItems(q, uid, rec)
+  return res
 }
 
 async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op: Op): Promise<OpResult> {

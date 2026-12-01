@@ -13,6 +13,7 @@ import { m, MsgError, type Msg } from './messages'
 import { roundsProblem } from '../src/lib/spending-rules'
 import { asNow, basisAsLeft, isBasisDrop, isPayAccountDrop, plain, same, stillAsLogged, userColumns } from './row-compare'
 import { AMOUNT_KINDS } from './validation'
+import { dropUnfitOutgoItems, outgoItemInfo, type OutgoType } from './outgo'
 
 export type RowKey = Record<string, string>
 export { same, stillAsLogged }
@@ -181,8 +182,8 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
         continue
       }
       // An outgo card (spec 019 S-35) whose account or income is gone since, or an item of one that is in another card now
-      // or whose card did not come back (rc2-15b, the PM's decision): left out the same way, logged as not brought back,
-      // never a refusal of the revert
+      // or whose card did not come back (rc2-15b, the PM's decision) or that is gone itself (rc2-15c, review rc2-r10 F-3 a):
+      // left out the same way, logged as not brought back, never a refusal of the revert
       if ((table === t.outgoCard || table === t.outgoCardItem) && !(await outgoComesBack(q, uid, table, before!))) {
         await rec.record(table, log.rowKey, 'delete', before as Row, null)
         continue
@@ -201,6 +202,10 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
   // or bring back a pay account a target points to; as a settings save does, those targets are unlinked, logged in this
   // revert's set (reverting the revert brings it back). The revert is never refused for it.
   await unlinkPayTargets(q, uid, rec)
+  // rc2-15c (review rc2-r10 F-3 b): a revert may give an item another paying account (a subscription's way of paying, a
+  // card's paying account, the salary's account); as a write does, the item leaves an outgo card it no longer fits, logged
+  // in this revert's set. Never a refusal.
+  await dropUnfitOutgoItems(q, uid, rec)
   await checkRules(q, uid, looseBefore, unpricedBefore)
   if (rec.id) await q.update(t.changeSet).set({ revertedBy: rec.id }).where(and(eq(t.changeSet.userId, uid), eq(t.changeSet.id, id)))
 }
@@ -272,7 +277,8 @@ async function dropOutgoOf(q: Db, uid: string, table: PgTable, id: string | unde
 
 /**
  * Whether a logged outgo card or item can come back now (spec 019 S-35, rc2-15b): a card while the account it hangs off
- * and the deposit account (or the income) exist; an item while its card exists and no other card holds that item.
+ * and the deposit account (or the income) exist; an item while the item itself exists (rc2-15c), its card exists and no
+ * other card holds that item.
  */
 async function outgoComesBack(q: Db, uid: string, table: PgTable, row: Row): Promise<boolean> {
   const accountOk = async (id: unknown) => {
@@ -290,6 +296,7 @@ async function outgoComesBack(q: Db, uid: string, table: PgTable, row: Row): Pro
     return true
   }
   const oi = t.outgoCardItem
+  if (!(await outgoItemInfo(q, uid, row.itemType as OutgoType, String(row.itemId)))) return false
   const [card] = await q.select({ id: t.outgoCard.id }).from(t.outgoCard).where(and(eq(t.outgoCard.userId, uid), eq(t.outgoCard.id, String(row.cardId))))
   if (!card) return false
   const [held] = await q.select({ id: oi.id }).from(oi).where(and(eq(oi.userId, uid), eq(oi.itemType, row.itemType as never), eq(oi.itemId, String(row.itemId)))).limit(1)

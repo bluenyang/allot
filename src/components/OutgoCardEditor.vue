@@ -25,7 +25,7 @@ const blank = (): OutgoCard => ({
   sourceAccountId: props.source?.accountId ?? null, sourceIncome: props.source?.accountId ? null : props.source?.income ?? 'salary', depositAccountId: null,
 })
 const check = (x: OutgoCard) => (!x.name.trim() ? t('flow.ocEd.needName') : x.kind === 'deposit' && !x.depositAccountId ? t('flow.ocEd.needAccount') : null)
-const { item: edit, error, busy, open, close, save, remove } = useEditor('outgoCards', blank, check)
+const { item: edit, error, busy, open, close, save: saveEdit, remove } = useEditor('outgoCards', blank, check)
 open(props.initial ?? undefined)
 watch(edit, (v) => { if (!v) emit('close') })
 const title = props.initial ? t('flow.ocEd.edit') : t('flow.ocEd.add')
@@ -61,7 +61,8 @@ function rowsOf(type: OutgoItemType): Row[] {
     return { type, id: s.id, name: s.name, sub: s.cardId ? (store.cards.find((c) => c.id === s.cardId)?.name ?? '') : s.accountId ? accName(s.accountId) : '', why: why(s.id, own) }
   })
   if (type === 'living') return store.livingItems.map((l) => ({ type, id: l.id, name: l.name, sub: fmtMoney(l.amount), why: why(l.id, null) }))
-  if (type === 'spending') return store.spendings.filter((s) => !s.cancelled).map((s) => {
+  // a cancelled spending is shown while the card holds it (so it is never sent unseen, rc2-15c)
+  if (type === 'spending') return store.spendings.filter((s) => !s.cancelled || x?.items.some((i) => i.type === type && i.id === s.id)).map((s) => {
     const own = s.payBy === 'card' ? cardAccount(s.cardId) : null
     return { type, id: s.id, name: s.name, sub: fmtMoney(s.amount), why: why(s.id, own) }
   })
@@ -73,6 +74,18 @@ function toggle(r: Row) {
   const x = edit.value
   if (!x || r.why) return
   x.items = ticked(r) ? x.items.filter((i) => !(i.type === r.type && i.id === r.id)) : [...x.items, { type: r.type, id: r.id }]
+}
+/**
+ * rc2-15c (review rc2-r10 F-3): the dialog sends only the items it shows — those of the kind's item types that still exist
+ * (an item deleted since, or one of the other kind's types after the kind changed, is not sent); a deposit card has none.
+ */
+function save() {
+  const x = edit.value
+  if (x) {
+    const shown = new Set(groups.value.flatMap((g) => g.rows.map((r) => `${r.type}:${r.id}`)))
+    x.items = x.items.filter((i) => shown.has(`${i.type}:${i.id}`))
+  }
+  return saveEdit()
 }
 const depositOpts = computed(() => [{ value: '', label: t('flow.ocEd.pick') }, ...store.accounts.map((a) => ({ value: a.id, label: a.name }))])
 const depositModel = computed({ get: () => edit.value?.depositAccountId ?? '', set: (v: string) => { edit.value!.depositAccountId = v || null } })

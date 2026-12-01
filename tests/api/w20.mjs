@@ -134,6 +134,48 @@ async function cardsPart() {
   for (const id of [temp, other]) await U('DELETE', `/api/outgo-cards/${id}`)
   await U('DELETE', `/api/subscriptions/${subT}`)
 
+  // ── rc2-15c (review rc2-r10 F-3 a): a revert does not bring back an item that is gone since (logged, not refused) ──
+  const subG = (await U('POST', '/api/subscriptions', subBody('W20 gone sub', {}))).json.id
+  const cG = (await U('POST', '/api/outgo-cards', { kind: 'regular', name: 'W20 gone card', sourceAccountId: bills, items: [{ type: 'subscription', id: subG }] })).json.id
+  ok((await U('PUT', `/api/outgo-cards/${cG}`, { kind: 'regular', name: 'W20 gone card', sourceAccountId: bills, items: [] })).status === 200, 'the item is taken out of its card')
+  const outSet = await lastSet()
+  ok((await U('DELETE', `/api/subscriptions/${subG}`)).status === 204, 'then the subscription is deleted')
+  const backG = await U('POST', `/api/changes/${outSet?.id}/revert`)
+  ok(backG.status === 200 && (await state()).outgoCards.find((c) => c.id === cG)?.items.length === 0, `the revert of taking it out does not bring back the deleted item → ${backG.status} ${backG.json?.error ?? ''}`)
+  ok(((await lastSet())?.changes ?? []).some((c) => c.tableName === 'outgo_card_item' && c.op === 'delete'), '… and logs it as not brought back')
+  const renamed = await U('PUT', `/api/outgo-cards/${cG}`, { kind: 'regular', name: 'W20 gone card 2', sourceAccountId: bills })
+  ok(renamed.status === 200, `the card is still saved as it is → ${renamed.status} ${renamed.json?.error ?? ''}`)
+  await U('DELETE', `/api/outgo-cards/${cG}`)
+
+  // ── rc2-15c (review rc2-r10 F-3 b): an item whose paying account changes leaves the card it no longer fits, in the same set ──
+  const subM = (await U('POST', '/api/subscriptions', subBody('W20 moving sub', { accountId: bills }))).json.id
+  const cM = (await U('POST', '/api/outgo-cards', { kind: 'regular', name: 'W20 moving card', sourceAccountId: bills, items: [{ type: 'subscription', id: subM }] })).json.id
+  const moved = await U('PUT', `/api/subscriptions/${subM}`, subBody('W20 moving sub', { accountId: salary }))
+  const moveSet = await lastSet()
+  ok(moved.status === 200 && (await state()).outgoCards.find((c) => c.id === cM)?.items.length === 0, `a subscription now paid from another account leaves the card → ${moved.status}`)
+  ok((moveSet?.changes ?? []).some((c) => c.tableName === 'outgo_card_item' && c.op === 'delete') && (moveSet?.changes ?? []).some((c) => c.tableName === 'subscription'), 'in the same change set as the subscription')
+  const renamedM = await U('PUT', `/api/outgo-cards/${cM}`, { kind: 'regular', name: 'W20 moving card 2', sourceAccountId: bills })
+  ok(renamedM.status === 200, `the card is saved after it (no refusal for the old item) → ${renamedM.status} ${renamedM.json?.error ?? ''}`)
+  const undoM = await U('POST', `/api/changes/${moveSet?.id}/revert`)
+  const stM = await state()
+  ok(undoM.status === 200 && stM.subscriptions.find((x) => x.id === subM)?.accountId === bills && stM.outgoCards.find((c) => c.id === cM)?.items.length === 1, `one revert brings the account and the item back → ${undoM.status}`)
+  // a credit card's paying account: the card and a subscription paid with it leave a card on the old account
+  const credit2 = (await U('POST', '/api/cards', { name: 'W20 credit 2', last4: '', accountId: card, billingDay: 14 })).json.id
+  const subK = (await U('POST', '/api/subscriptions', subBody('W20 card sub', { cardId: credit2 }))).json.id
+  const cK = (await U('POST', '/api/outgo-cards', { kind: 'general', name: 'W20 card 2 bill', sourceAccountId: card, items: [{ type: 'card', id: credit2 }, { type: 'subscription', id: subK }] })).json.id
+  const repay = await U('PUT', `/api/cards/${credit2}`, { name: 'W20 credit 2', last4: '', accountId: bills, billingDay: 14 })
+  ok(repay.status === 200 && (await state()).outgoCards.find((c) => c.id === cK)?.items.length === 0, `a card now paid from another account takes it and its subscription out of the card → ${repay.status}`)
+  // the salary's account: an income card's item paid from the old one leaves it
+  const subP = (await U('POST', '/api/subscriptions', subBody('W20 pay sub', { accountId: salary }))).json.id
+  const cP = (await U('POST', '/api/outgo-cards', { kind: 'regular', name: 'W20 salary card', sourceIncome: 'salary', items: [{ type: 'subscription', id: subP }] })).json.id
+  const st5 = await state()
+  const payMove = await U('PUT', '/api/settings', { ...st5.settings, payAccountId: bills })
+  ok(payMove.status === 200 && (await state()).outgoCards.find((c) => c.id === cP)?.items.length === 0, `the salary now coming into another account takes the item out of the salary's card → ${payMove.status}`)
+  ok((await U('PUT', '/api/settings', { ...(await state()).settings, payAccountId: salary })).status === 200, 'the salary account back')
+  for (const id of [cM, cK, cP]) await U('DELETE', `/api/outgo-cards/${id}`)
+  for (const id of [subM, subK, subP]) await U('DELETE', `/api/subscriptions/${id}`)
+  await U('DELETE', `/api/cards/${credit2}`)
+
   // ── the user's two rules ──
   const before = JSON.stringify((await state()).outgoCards)
   const taken = await U('POST', '/api/outgo-cards', { kind: 'regular', name: 'W20 again', sourceAccountId: bills, items: [{ type: 'living', id: living }] })
