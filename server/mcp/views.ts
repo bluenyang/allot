@@ -239,7 +239,7 @@ export function overview(d: Data, ym: string) {
       spendingKrw: krw(spend.remainder),
       /** of spendingKrw, the card bills and refills that 나가는 만큼 targets send to their accounts (spec 019 S-26: in those rows' amountKrw, not off the remainder twice) */
       ...(dist.alongCard ? { carriedCardKrw: krw(dist.alongCard) } : {}),
-      /** what leaves the pay account and no target sends — its regular transfers out and the subscriptions paid from it (spec 019 S-31): taken off remainderKrw */
+      /** what leaves the pay account and no target sends — its regular transfers out, the subscriptions paid from it or with a card it pays (spec 019 S-31), and the living items of outgo cards on it or on an income card (S-35): taken off remainderKrw */
       ...(dist.payOut ? { payAccountOutKrw: krw(dist.payOut) } : {}),
       /** What stays in the pay account that nothing places: 0 when a remainder target takes the remainder or the remainder split places it; negative = short. */
       unallocatedKrw: krw(unallocated(dist, d.remainderSplit)),

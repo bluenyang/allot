@@ -25,7 +25,6 @@ const ko = {
   outOfRange: '입력값이 허용 범위를 벗어났어요.',
   // data rules
   phaseOverlap: "'{label} {name}' 구간({from}~{to})과 겹쳐요.",
-  amountsFixedOnly: '구간 금액은 고정 대상에만 넣을 수 있어요.',
   oneLiving: "'생활' 이름표 대상은 하나만 둘 수 있어요.",
   oneSubscriptions: "'구독' 이름표 대상은 하나만 둘 수 있어요.",
   oneRemainder: "'여유 전부' 대상은 하나만 둘 수 있어요.",
@@ -217,7 +216,6 @@ const en: Record<MsgKey, string> = {
   duplicate: 'That item already exists. Only one is allowed.',
   outOfRange: 'A value is outside the allowed range.',
   phaseOverlap: "Overlaps the '{label} {name}' phase ({from} to {to}).",
-  amountsFixedOnly: 'Phase amounts can only be set for fixed targets.',
   oneLiving: "Only one target labelled 'Living' is allowed.",
   oneSubscriptions: "Only one target labelled 'Subscriptions' is allowed.",
   oneRemainder: "Only one 'All left over' target is allowed.",
