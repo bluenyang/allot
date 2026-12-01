@@ -2196,11 +2196,13 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   }
   // `back`: a transfer to the pay account, which the carrier does not send (rc2-10 item 12) — review rc2-r6 F-4 (a)
   const sourceOf = (accountId: string, back = false) => {
+    // S-30: what leaves the account the salary comes into leaves the money that came in (the pay card), never a target —
+    // no money goes into the account it comes from
+    if (accountId === payAccountId) return 'pay'
     const carrier = drawnTarget(plan.carriers.get(accountId))
     if (carrier && !back) return carrier.id
     const n = nodes.find((x) => x.kind === 'target' && !x.kept && x.id !== carrier?.id && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest' && x.amount > 0)
     if (n) return n.id
-    if (accountId === payAccountId) return 'pay'
     return has(accountId) ? ownOf(accountId) : null
   }
   const transfers = transfersIn(state.transfers ?? [], accounts, ym, ctx)
@@ -2211,8 +2213,9 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const money = b.spend + b.refill
     // the card's spendings and refills nobody sends come from the pay account (off the left over); a card with only
     // subscriptions comes from whoever sends them; subscriptions nobody sends are not drawn
-    const from = b.carrier ? drawnTarget(b.carrier)?.id ?? 'pay' : money ? 'pay' : b.subsBy ? drawnTarget(b.subsBy)?.id ?? 'pay' : null
     const amount = money + (b.subsBy ? b.subs : 0)
+    // S-30: a card paid from the account the salary comes into is paid from the pay card, never from a target
+    const from = b.accountId === payAccountId ? 'pay' : b.carrier ? drawnTarget(b.carrier)?.id ?? 'pay' : money ? 'pay' : b.subsBy ? drawnTarget(b.subsBy)?.id ?? 'pay' : null
     if (!from || !amount) continue
     next.push({ from, node: { id: `cd:${b.cardId}`, col: 2, kind: 'card', amount, tone: 'spend', accountId: b.accountId, cardId: b.cardId, date: b.date, ...(b.carrier ? { carrier: b.carrier } : {}) } })
   }
