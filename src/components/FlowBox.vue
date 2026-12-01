@@ -350,7 +350,8 @@ const phaseView = computed(() => {
           <p v-if="!remainderTarget" class="hint">{{ t('payroll.leftoverNote') }}</p>
           <div class="btns">
             <button class="btn sm" type="button" @click="emit('view', 'pay')">{{ t('flow.calc') }}</button>
-            <button v-if="!remainderTarget" class="btn sm" type="button" @click="emit('splitDialog')">{{ t('flow.split') }}</button>
+            <!-- W-20 (S-34): the left over is the pay card's, so its split opens here too (also with a 여유 전부 target) -->
+            <button class="btn sm" type="button" @click="emit('splitDialog')">{{ t('flow.split') }}</button>
           </div>
         </InfoSection>
       </template>
