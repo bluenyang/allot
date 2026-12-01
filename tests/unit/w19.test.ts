@@ -147,6 +147,10 @@ test('S-31: the reviewer\'s case (rc2-r8) — the left over pays what leaves the
   assert.deepEqual(f.links.filter((l) => l.to === 'tr:x-save' || l.to === 'sb:salary').map((l) => [l.from, l.to, l.amount]).sort(), [['pay', 'sb:salary', 13_000], ['pay', 'tr:x-save', 100_000]])
   assert.equal(f.totals.in, f.totals.sent + f.totals.spend + f.totals.rest)
   assert.equal(f.totals.payOut, 113_000)
+  // rc2-13c: the transfer is money sent (보냄, the bar's 기타), the subscription is spending (지출)
+  assert.equal(f.totals.spend, 13_000)
+  assert.equal(f.totals.sent, 500_000 + 100_000)
+  assert.deepEqual([f.parts.other, f.parts.spend], [100_000, 13_000])
 })
 
 test('S-31: a subscription on a card the pay account pays — off the left over as charged, no target sends it, the card drawn from the pay card with it', () => {

@@ -80,9 +80,11 @@ test('column 2: the bills of a paying account after its target, and the month\'s
   const s = st({ cards, spendings: [sp], transfers, settings: { ...S, payAccountId: 'pay' } })
   const f = flowAt(s, '2026-12')
   // the card bill of 01-14 counts in December (the pay before it is 12-25): off the left over; S-31 (rc2-13b): the transfer
-  // of 70,000 out of the pay account too — was 50,000
-  assert.equal(f.totals.spend, 120_000)
+  // of 70,000 out of the pay account is off the left over too, as money sent (보냄, rc2-13c), not spending
+  assert.equal(f.totals.spend, 50_000)
   assert.equal(f.totals.payOut, 70_000)
+  assert.equal(f.totals.sent, f.dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0) + 70_000)
+  assert.equal(f.parts.other - f.nodes.filter((n) => n.kind === 'target' && n.targetKind === 'fixed' && n.amount > 0).reduce((a, n) => a + n.amount, 0), 70_000)
   assert.equal(f.totals.in, f.totals.sent + f.totals.spend + f.totals.rest)
   const col2 = f.nodes.filter((n) => n.col === 2)
   // W-17 (spec 019 S-23): the card bill no target carries goes from the pay account (off the left over), so it is drawn

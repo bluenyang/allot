@@ -521,6 +521,8 @@ export interface Distribution {
   alongCard?: number
   /** what leaves the pay account and no target sends (spec 019 S-31, `outgoPlan().payOut`): off the left over. Left out when 0. */
   payOut?: number
+  /** of `payOut`, its regular transfers out: money sent (보냄), not spending (rc2-13c). Left out when 0. */
+  payOutSent?: number
 }
 
 /**
@@ -620,6 +622,8 @@ export interface SubsOut {
 /** What leaves the account the salary comes into in a month (spec 019 S-31): off that month's left over, no target sends it. */
 export interface PayOut {
   total: number
+  /** of `total`, the regular transfers out: money sent to another account (보냄, rc2-13c), not spending */
+  sent: number
   /** its regular transfers out (kind 'transfer'), the subscriptions paid straight from it and those on the cards it pays (kind 'sub') */
   items: { kind: 'transfer' | 'sub'; id: string; name: string; amount: number; date: string; cardId?: string }[]
 }
@@ -706,8 +710,13 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
   // S-30 can still have a target carrying it; then that target sends it, as up to now.
   const payAcc = has(state.settings.payAccountId) ? state.settings.payAccountId : null
   const payFree = payAcc !== null && !carriers.has(payAcc)
-  const payOut: PayOut = { total: 0, items: [] }
-  const toPayOut = (i: PayOut['items'][number]) => { if (!i.amount) return; payOut.items.push(i); payOut.total += i.amount }
+  const payOut: PayOut = { total: 0, sent: 0, items: [] }
+  const toPayOut = (i: PayOut['items'][number]) => {
+    if (!i.amount) return
+    payOut.items.push(i)
+    payOut.total += i.amount
+    if (i.kind === 'transfer') payOut.sent += i.amount
+  }
 
   // the subscriptions, by the target that sends their money
   const groups = new Map<string, Subscription[]>()
@@ -881,6 +890,7 @@ export function distributionAt(
   outgo: Readonly<Record<string, number>> = {},
   parts?: Readonly<Record<string, Pick<TargetOutgo, 'own' | 'card' | 'cover'>>>,
   payOut = 0,
+  payOutSent = 0,
 ): Distribution {
   const phase = phaseAt(phases, ym)
   // one month's amount of a target, in place of its phase amount (spec 013 S-14)
@@ -945,6 +955,7 @@ export function distributionAt(
     // only when a target carries some, so a month without it is the same object as up to rc.2
     ...(alongCard ? { alongCard } : {}),
     ...(payOut ? { payOut } : {}),
+    ...(payOutSent ? { payOutSent } : {}),
   }
 }
 
@@ -2046,7 +2057,7 @@ export function monthMoney(state: MonthState, ym: string, opt: { pay?: number; p
   const plan = outgoPlan(phases === state.phases ? state : { ...state, phases }, ym, ctx, spend)
   const dist = distributionAt(
     ym, opt.pay ?? income.total, phases, state.targets, state.livingItems ?? state.living,
-    state.subscriptions, state.planChanges, s, spend.remainder, spend.subs, state.accounts ?? [], state.monthAdjusts ?? [], ctx, spend.byAccount, {}, plan.byTarget, plan.payOut.total,
+    state.subscriptions, state.planChanges, s, spend.remainder, spend.subs, state.accounts ?? [], state.monthAdjusts ?? [], ctx, spend.byAccount, {}, plan.byTarget, plan.payOut.total, plan.payOut.sent,
   )
   return { transfer, dist, spend, income }
 }
@@ -2314,12 +2325,15 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const stop = [t.stopYm, accStop].filter((x): x is string => !!x && ym >= x).sort()[0]
     if (stop && (ym > addYm(stop, 1) || !has(t.accountId))) n.gone = true
   }
-  const sent = dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0)
+  // 보냄: the targets but the remainder, and the regular transfers out of the pay account (S-31, rc2-13c: money sent to
+  // another account, in the send colour — the bar's 기타)
+  const sent = dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0) + (dist.payOutSent ?? 0)
   // the bar by label (rc2-10 item 3, S-25): each target's whole amount under its label — the card money a target sends
   // (S-26) is in it — and 지출 the month's spendings no target sends (`totals.spend`)
-  // 지출 also holds what leaves the pay account and no target sends (S-31: off the left over, `dist.payOut`)
-  const spent = spend.remainder - (dist.alongCard ?? 0) + (dist.payOut ?? 0)
-  const parts: BarParts = { living: 0, subscriptions: 0, saving: 0, invest: 0, other: 0, spend: spent, rest: Math.max(0, dist.remainder) }
+  // 지출 also holds the subscriptions paid from the pay account that no target sends (S-31: off the left over); its
+  // regular transfers out are 보냄 (above, rc2-13c)
+  const spent = spend.remainder - (dist.alongCard ?? 0) + (dist.payOut ?? 0) - (dist.payOutSent ?? 0)
+  const parts: BarParts = { living: 0, subscriptions: 0, saving: 0, invest: 0, other: dist.payOutSent ?? 0, spend: spent, rest: Math.max(0, dist.remainder) }
   for (const n of nodes) {
     if (n.kind !== 'target' || !n.targetKind || n.targetKind === 'remainder' || n.amount <= 0) continue
     parts[barKeyOf(n.targetKind)] += n.amount

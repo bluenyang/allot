@@ -44,8 +44,8 @@ export function useHome(ym: Ref<string>) {
   const plan = computed(() => outgoPlan(store, ym.value, ctxOf(store), spend.value))
   /** The spendings 빠짐 counts (rc2-11 item 1): off the left over, but the card money a target sends — their sum is `fig.out`. */
   const outs = computed(() => outItems(spend.value.items, plan.value.cards, store.targets))
-  /** What leaves the pay account and no target sends (spec 019 S-31): in 빠짐 too, so its count and list hold them. */
-  const payOuts = computed(() => plan.value.payOut.items)
+  /** The subscriptions paid from the pay account that no target sends (spec 019 S-31): in 빠짐 too, so its count and list hold them. */
+  const payOuts = computed(() => plan.value.payOut.items.filter((i) => i.kind === 'sub'))
   /** A 나가는 만큼 line in short (S-26): its subscriptions, cards, transfers and living items, each sum not 0. */
   const outgoLine = (o: TargetOutgo | undefined) => {
     const sum = (kinds: string[]) => (o?.items ?? []).filter((i) => kinds.includes(i.kind)).reduce((a, i) => a + i.amount, 0)
@@ -71,7 +71,10 @@ export function useHome(ym: Ref<string>) {
       : r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind)
     const added = r.kind === 'subscriptions' && fig.value.subsSpend > 0 ? ` · ${t('dashboard.home.subsAdded', { amount: fmtMoney(fig.value.subsSpend) })}` : ''
     return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: rowTone(r, store.targets, store.accounts), icon: iconOf(r.key, r.kind), sub: base + added, to: outPath(r.kind, ym.value) }
-  }))
+  }).concat(plan.value.payOut.items.filter((i) => i.kind === 'transfer').map((i): SendRow => ({
+    // S-31, rc2-13c: a regular transfer out of the pay account is money sent (기타, the send colour), on its own date
+    key: `po-${i.id}`, name: i.name, kind: 'fixed', amount: i.amount, tone: 'out', icon: 'swap', sub: t('dashboard.home.payOutSent', { date: mdShort(i.date) }), to: outPath('fixed', ym.value),
+  }))))
 
   /** The basis pill: every line received, the salary not yet, or some other line not yet. */
   const basis = computed(() =>

@@ -48,7 +48,7 @@ const outRows = computed(() => h.outs.value.map((o) => ({
   key: `${o.spending.id}-${o.round.no}-${o.kind}`, name: o.spending.name, amount: o.amount,
   sub: [roundSuffix(o.spending, o.round) || t('dashboard.spendOne'), mdShort(o.round.date)].join(' · '),
 })))
-/** What leaves the pay account and no target sends (spec 019 S-31): its regular transfers and subscriptions, off 여유 too. */
+/** The subscriptions paid from the pay account that no target sends (spec 019 S-31): off 여유 too (its transfers are 보냄). */
 const payOutRows = computed(() => h.payOuts.value.map((o, i) => ({ key: `po-${o.kind}-${o.id}-${i}`, name: o.name, amount: o.amount, sub: t('dashboard.home.payOutSub', { date: mdShort(o.date) }) })))
 </script>
 

@@ -121,7 +121,9 @@ const payName = computed(() => payNameOf(flow.value))
 
 // ---------- KPIs and the bar ----------
 const inCount = computed(() => flow.value.income.rows.filter((r) => r.used !== 0).length + flow.value.income.extras.length)
-const outCount = computed(() => flow.value.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount > 0).length)
+// 보냄 · n곳: the targets with money and the regular transfers out of the pay account (S-31, rc2-13c: money sent)
+const outCount = computed(() => flow.value.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount > 0).length
+  + flow.value.plan.payOut.items.filter((i) => i.kind === 'transfer').length)
 /** A part of a 돈의 흐름 bar (by label, rc2-10 item 3): the legend shows its amount in 만 and its share (kit NextFlow `.klegend`), the tooltip the whole won. */
 const catPart = (k: BarKey, value: number): RatioPart => ({ label: barName(k), amount: manLegend(value), value, tone: BAR_TONE[k], color: barColor(k), tip: t('flow.barTip', { name: barName(k), amount: fmtMoney(value) }) })
 const barParts = computed<RatioPart[]>(() => BAR_KEYS.map((k) => catPart(k, flow.value.parts[k])))
