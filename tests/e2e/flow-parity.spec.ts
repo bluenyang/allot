@@ -181,11 +181,17 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
   })
 
   test('(S-12 row 1, 통장 연결) 대상: name, kind, account and memo in the big dialog; 통장 고르기 links one target; 통장 연결 (all) on the 통장·카드 tab', async ({ page, request }) => {
+    test.slow() // W-20: two more account deletes and reloads (S-34) than before
     const acc = await api(request, 'POST', '/api/accounts', ACC(`${MARK} tgacc`))
     expect(acc.status).toBe(201)
     const accId = acc.json.id as string
+    // W-20 (spec 019 S-34): a target is saved with an account; one loses it only when its account is deleted (never
+    // refused) — so the test links it to a throwaway account and deletes that account to get an unlinked target
+    const gone = async (n: string) => (await api(request, 'POST', '/api/accounts', ACC(`${MARK} ${n}`))).json.id as string
     const name = `${MARK} target`
     try {
+      const temp1 = await gone('tgtemp1')
+      const temp2 = await gone('tgtemp2') // made now, so the screen's list has it (the store is read on the page load)
       await flow(page)
       await page.getByTestId('add-target').click()
       const add = sheet(page, '분배 대상 추가')
@@ -193,14 +199,17 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
       // W-18 (S-25, S-26): the label 기타 and the mode 고정 (a new target's) — was the kind '구간별 고정'
       await choose(add.locator('#tg-kind'), { label: '기타' })
       await expect(add.getByTestId('target-mode').getByRole('button', { name: '고정', exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await choose(add.locator('#tg-acc'), temp1)
       await add.locator('#tg-note').fill('t-memo')
       await saveSheet(page, '분배 대상 추가')
       let tg = (await state(request)).targets.find((x) => x.name === name)!
-      expect(tg).toMatchObject({ kind: 'fixed', note: 't-memo', accountId: null })
-      // no account and no amount yet: money kept in the pay account with nothing this month (spec 019 S-17, S-18) — no
-      // card and no 할 일; its box (from 이번 달에 없음) has 통장 고르기
+      expect(tg).toMatchObject({ kind: 'fixed', note: 't-memo', accountId: temp1 })
+      expect((await api(request, 'DELETE', `/api/accounts/${temp1}`)).status).toBe(204)
+      expect((await state(request)).targets.find((x) => x.id === tg.id)!.accountId).toBeNull()
+      // no account and no amount yet: nothing this month (spec 019 S-17) — no card and no 할 일; its box (from 이번 달에
+      // 없음) has 통장 고르기
       await reflow(page)
-      await expect(node(page, name)).toHaveCount(0)
+      await expect(page.locator(`.dcanvas [data-node="t:${tg.id}"]`)).toHaveCount(0)
       await expect(box(page).getByTestId('todo-unlinked').filter({ hasText: name })).toHaveCount(0)
       await openTarget(page, name)
       await box(page).getByRole('button', { name: '통장 고르기' }).click()
@@ -215,17 +224,22 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
       await expect(box(page)).toContainText(`${MARK} tgacc`)
       await expect(box(page)).toContainText('기타 · 고정') // W-18: was '구간별 고정'
       await expect(box(page)).toContainText('t-memo')
-      // the big dialog reads every field back; the account goes back to none there
+      // the big dialog reads every field back; '연결 안 함' cannot be chosen (S-34: was saved as no account)
       await editTarget(page, name)
       const ed = sheet(page, '분배 대상 수정')
       await expect(ed.locator('#tg-name')).toHaveValue(name)
       await expect(ed.locator('#tg-kind')).toHaveText('기타') // W-18: was '구간별 고정'
       await expect(ed.getByTestId('target-mode').getByRole('button', { name: '고정', exact: true })).toHaveAttribute('aria-pressed', 'true')
       await expect(ed.locator('#tg-acc')).toHaveText(`${MARK} tgacc`)
-      await choose(ed.locator('#tg-acc'), { label: '연결 안 함' })
+      await ed.locator('#tg-acc').click()
+      await expect(page.locator('.sel-o[data-disabled]').filter({ hasText: '연결 안 함' })).toHaveCount(1)
+      await page.keyboard.press('Escape')
+      await choose(ed.locator('#tg-acc'), temp2)
       await saveSheet(page, '분배 대상 수정')
+      expect((await api(request, 'DELETE', `/api/accounts/${temp2}`)).status).toBe(204)
       expect((await state(request)).targets.find((x) => x.id === tg.id)!.accountId).toBeNull()
       // 통장 연결 (every target at once) on the 통장·카드 tab
+      await reflow(page)
       await page.getByRole('tab', { name: '통장·카드' }).click()
       await page.getByTestId('unlinked-targets').getByRole('button', { name: '통장 연결' }).click()
       const lk = sheet(page, '통장 연결')
@@ -237,6 +251,7 @@ test.describe.serial('W-9 every input of 월급 분배 at its place on 돈의 �
       expect((await state(request)).targets.some((x) => x.id === tg.id)).toBe(false)
     } finally {
       for (const x of (await state(request)).targets.filter((t) => t.name === name)) await api(request, 'DELETE', `/api/targets/${x.id}`)
+      for (const a of (await state(request)).accounts.filter((x) => x.name.startsWith(`${MARK} tgtemp`))) await api(request, 'DELETE', `/api/accounts/${a.id}`)
       await api(request, 'DELETE', `/api/accounts/${accId}`)
     }
   })
@@ -505,7 +520,9 @@ test.describe.serial('W-13 the reshaped editors keep every value (S-15, S-17, S-
     const ids: string[] = []
     try {
       for (const p of open) expect((await api(request, 'PUT', `/api/phases/${p.id}`, { ...p, to: '2092-12' })).status).toBe(200)
-      for (const n of ['a', 'b']) ids.push((await api(request, 'POST', '/api/targets', { name: `${MARK} t17${n}`, kind: 'fixed' })).json.id)
+      // spec 019 S-34 (W-20): a target is linked to an account
+      const toAcc = st.accounts.find((a) => a.id !== st.settings.payAccountId)?.id
+      for (const n of ['a', 'b']) ids.push((await api(request, 'POST', '/api/targets', { name: `${MARK} t17${n}`, kind: 'fixed', accountId: toAcc })).json.id)
       // 'a' has an amount in the phase, 'b' none; 'b' then gets one through 이 구간에 넣기
       const ph = await api(request, 'POST', '/api/phases', { label: '', name: phaseName, from: '2093-04', to: null, amounts: { [ids[0]!]: 40_000 }, note: '' })
       expect(ph.status).toBe(201)
@@ -591,7 +608,9 @@ test('(rc2-12) 390: the target dialog\'s start and stop months are reached by sc
     const open = async () => {
       await page.goto('/flow')
       await page.locator('.plist [data-node="pay"]').first().waitFor()
-      await page.locator(`.plist [data-node="t:${tg.json.id}"]`).click()
+      // W-20: the target is in its account's row; that row's box lists it (the target's own box has its 고치기)
+      await page.locator(`.plist [data-node="ac:${acc.json.id}"]`).click()
+      await page.locator(`[data-testid="allot-target"][data-name="${name}"]`).locator('visible=true').click()
       await page.getByRole('button', { name: `${name} 고치기`, exact: true }).locator('visible=true').click()
       return sheet(page, '분배 대상 수정')
     }
@@ -646,8 +665,10 @@ test.describe.serial('W-19 no money into the account it comes from', () => {
 
   test('(1) a regular transfer moved to leave the pay account is drawn from the pay card, not from a target', async ({ page, request }) => {
     await flow(page)
-    await expect(page.locator(`.ribbons path[data-link="t:${tg}>tr:${xf}"]`)).toHaveCount(1) // it leaves the hub's 나가는 만큼 target
-    await page.locator(`.dcanvas [data-node="tr:${xf}"]`).click()
+    // W-20: a ribbon from the hub's account card to the saving account's card (was: from the hub's target to a transfer card)
+    await expect(page.locator(`.ribbons path[data-link="ac:${acc.hub}>ac:${acc.save}"]`)).toHaveCount(1)
+    await page.locator(`.dcanvas [data-node="ac:${acc.save}"]`).click()
+    await box(page).getByTestId('allot-in').filter({ hasText: `${MARK} w19 적금` }).click()
     await box(page).getByRole('button', { name: new RegExp(`${MARK} w19 적금 고치기$`) }).click()
     const ed = sheet(page, /정기 이체/)
     await choose(ed.locator('#tr-from'), acc.salary)
@@ -655,8 +676,8 @@ test.describe.serial('W-19 no money into the account it comes from', () => {
     await expect(ed).toHaveCount(0)
     expect((await state(request)).transfers.find((x) => x.id === xf)?.fromAccountId).toBe(acc.salary)
     await reflow(page)
-    await expect(page.locator(`.ribbons path[data-link="pay>tr:${xf}"]`)).toHaveCount(1)
-    await expect(page.locator(`.ribbons path[data-link$=">tr:${xf}"]`)).toHaveCount(1)
+    await expect(page.locator(`.ribbons path[data-link="pay>ac:${acc.save}"]`)).toHaveCount(1)
+    await expect(page.locator(`.ribbons path[data-link="ac:${acc.hub}>ac:${acc.save}"]`)).toHaveCount(0)
   })
 
   test('(2) the target dialog shows the pay account as a row that cannot be chosen, and says why', async ({ page }) => {

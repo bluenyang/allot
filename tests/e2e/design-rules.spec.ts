@@ -245,7 +245,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
       if (size.width === 390) {
         // a card's box is a bottom sheet; nothing cut in it either
-        await page.locator('.plist [data-node^="t:"]').first().click()
+        await page.locator('.plist [data-node^="ac:"]').first().click() // W-20: an account card (the targets are in it)
         const sh = page.getByRole('dialog')
         await expect(sh).toBeVisible()
         expect(await flowCut(page)).toEqual([])
@@ -261,8 +261,10 @@ for (const theme of ['light', 'dark'] as const) {
 test('(V-6 d; S-3, S-11) 돈의 흐름: the box\'s icon buttons have a name and a drawn tooltip (hover and focus), Escape hides it; ribbons and the bar\'s parts have tooltips', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/flow')
-  const n = page.locator('.dcanvas [data-node^="t:"]').first()
+  const n = page.locator('.dcanvas [data-node^="ac:"]').first() // W-20: an account card (the targets are in it)
   await n.click()
+  // a target's box (its pencil and the close button): from the account card's list
+  await page.getByTestId('flow-box').getByTestId('allot-target').first().click()
   const tip = page.getByRole('tooltip')
   const box = page.getByTestId('flow-box')
   for (const b of await box.locator('.ph button').all()) {
@@ -471,17 +473,18 @@ test.describe('V-8 canvas parity', () => {
       await page.locator('.plist [data-node="pay"]').waitFor()
       await setTheme(page, theme)
       const line = await tok(page, 'border-strong')
-      const one = page.locator('.plist .prow1:not(.sub)').first()
+      // W-20: the rows say how far in they are (`d1`, `d2`; was prow1 / prow1.sub), the top rows `d0`
+      const one = page.locator('.plist .prow.d1').first()
       expect(await cssOf(one, 'background-image')).toBe(`linear-gradient(${line}, ${line})`)
       expect(await cssOf(one, 'background-position')).toBe('23px 0px')
       expect(await cssOf(one, 'padding-left')).toBe('40px')
-      const two = page.locator('.plist .prow1.sub')
+      const two = page.locator('.plist .prow.d2')
       if (await two.count()) {
         expect(await cssOf(two.first(), 'background-position')).toBe('23px 0px, 47px 0px')
         expect(await cssOf(two.first(), 'padding-left')).toBe('64px')
       }
       // (c4) the top row's 여유 is in its colour, as the desktop's salary card
-      const rest = page.locator('.plist .prow0 .nrest')
+      const rest = page.locator('.plist [data-node="pay"] .nrest')
       const bad = (await rest.getAttribute('class'))!.includes('bad')
       expect(await cssOf(rest, 'color')).toBe(await tok(page, bad ? 'warn-text' : 'rest-text'))
     })
@@ -496,10 +499,10 @@ test.describe('V-8 canvas parity', () => {
       const pay = page.locator('.dcanvas [data-node="pay"]')
       expect(await cssOf(pay, 'border-top-color')).toBe(await tok(page, 'node-pay-line'))
       for (const n of await page.locator('.dcanvas .node').all()) expect(await cssOf(n, 'box-shadow')).toBe('none')
-      const other = page.locator('.dcanvas .node.k-target:not(.dashed):not(.on)').first()
+      const other = page.locator('.dcanvas .node.k-account:not(.dashed):not(.on)').first() // W-20: an account card (was a target's)
       expect(await cssOf(other, 'border-top-color')).toBe(await tok(page, 'border-strong'))
       // W-18 (S-27): a bill is a card's own card (k-card) or the subscriptions of an account (k-subs) — was k-payout
-      const bill = page.locator('.dcanvas .node.k-card:not(.on), .dcanvas .node.k-subs:not(.on)')
+      const bill = page.locator('.dcanvas .node.k-card:not(.on), .dcanvas .node.k-subs:not(.on), .dcanvas .node.k-outgo:not(.on)') // W-20: an outgo card too
       if (await bill.count()) {
         expect(await cssOf(bill.first(), 'background-color')).toBe(await tok(page, 'node-bill-bg'))
         expect(await cssOf(bill.first(), 'border-top-color')).toBe(await tok(page, 'node-bill-line'))
@@ -1021,10 +1024,10 @@ test('(rc2-8b) 돈의 흐름\'s cards with 20+ character names and eight-figure 
       await page.setViewportSize(size)
       await page.goto('/flow')
       await page.locator('[data-node="pay"]').first().waitFor()
-      await expect(page.locator(`.dcanvas [data-node="t:${tg}"] .namt`)).toHaveText('₩12,345,678')
+      await expect(page.locator(`.dcanvas [data-node="ac:${a}"] .namt`)).toHaveText('₩12,345,678') // W-20: the target is in its account's card
       const cards = await page.locator('.dcanvas .node').evaluateAll((els) => els.map((el) => {
         const r = el.getBoundingClientRect()
-        const inside = [...el.querySelectorAll<HTMLElement>('.namt, .nrest, .nkept')].map((x) => {
+        const inside = [...el.querySelectorAll<HTMLElement>('.namt, .nrest')].map((x) => {
           const q = x.getBoundingClientRect()
           return { text: x.textContent, ok: q.left >= r.left + 1 && q.right <= r.right - 1 && q.top >= r.top + 1 && q.bottom <= r.bottom - 1 && x.scrollWidth <= x.clientWidth + 1 }
         })
@@ -1040,7 +1043,7 @@ test('(rc2-8b) 돈의 흐름\'s cards with 20+ character names and eight-figure 
       }
       expect(bad, `${size.width}`).toEqual([])
       // the long names end in '…': the whole name is in the drawn tooltip
-      for (const [id, whole] of [[`t:${tg}`, tName], ['pay', `${MARK} 급여${LONG}`]] as const) {
+      for (const [id, whole] of [[`ac:${a}`, `${MARK} 가${LONG}`], ['pay', `${MARK} 급여${LONG}`]] as const) { // W-20: the account's card (was the target's)
         expect(cards.find((c) => c.id === id)?.cut, `${size.width} ${id} is cut`).toBe(true)
         await page.locator(`.dcanvas [data-node="${id}"] .nname`).hover()
         await expect(page.getByRole('tooltip')).toHaveText(whole)

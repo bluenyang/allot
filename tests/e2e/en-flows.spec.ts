@@ -113,7 +113,9 @@ test('pay split: delete the remainder target, the leftover stays in the pay acco
     const prefs = ((await mine('GET', '/api/state')).json as State).preferences
     expect((await mine('PUT', '/api/preferences', { ...prefs, language: 'en' })).status).toBe(200)
     const remName = `${M}-rest`
-    expect((await mine('POST', '/api/targets', { name: remName, kind: 'remainder', note: '' })).status).toBe(201)
+    // spec 019 S-34 (W-20): a target is linked to an account
+    const remAcc = (await mine('POST', '/api/accounts', { name: `${M}-rest-acc`, role: '', inflow: '', outflow: '' })).json as { id: string }
+    expect((await mine('POST', '/api/targets', { name: remName, kind: 'remainder', note: '', accountId: remAcc.id })).status).toBe(201)
     expect((await mine('POST', '/api/remainder-split', { name: `${M}-split`, code: 'R', ratio: 0.5 })).status).toBe(201)
     const seeded = (await mine('GET', '/api/state')).json as State
     expect(seeded.targets.some((x) => x.kind === 'remainder' && x.name === remName)).toBe(true)

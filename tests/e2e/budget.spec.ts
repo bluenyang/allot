@@ -180,21 +180,27 @@ test('(V-8, S-3) 저축: the target made from the page; amount and ratio split; 
   const fixedAmt = phase0!.amounts[fixed!.id]!
   const made: string[] = []
   let targetId = ''
+  let firstItem = '' // W-20 (S-34): the total names an item's account
   try {
     if (st0.settings.savingSplit !== 'amount') expect((await api(request, 'PUT', '/api/settings', { ...st0.settings, savingSplit: 'amount' })).status).toBe(200)
     await page.goto('/saving')
     await expect(page.locator('header.ph h1')).toHaveText('저축')
-    // no target yet: the page offers to make it
+    // no target yet: the page offers to make it — W-20 (spec 019 S-34): it names an item's account, so it waits for the
+    // first item (a 0-won one here, so the sums below stay as they were)
     const notice = page.getByTestId('no-target')
     await expect(notice).toContainText('월급 분배에 저축 합계 대상이 없어요')
+    await expect(notice.getByRole('button', { name: '저축 합계 대상 만들기' })).toBeDisabled()
+    await expect(notice.getByTestId('no-target-first')).toBeVisible()
+    firstItem = (await api(request, 'POST', '/api/accounts', { name: `${MARK}-sv0`, role: '', inflow: '', outflow: '', group: 'saving', amount: 0, ratio: null, from: null })).json.id as string
+    await page.reload()
     await notice.getByRole('button', { name: '저축 합계 대상 만들기' }).click()
     await expect(notice).toHaveCount(0)
     const tg = (await state(request)).targets.find((x) => x.kind === 'saving')!
-    expect(tg).toMatchObject({ name: '저축', kind: 'saving', accountId: null })
+    expect(tg).toMatchObject({ name: '저축', kind: 'saving', accountId: firstItem })
     targetId = tg.id
     // the made target carries the run mark from here on, so an interrupted run leaves nothing cleanup.mjs misses
     const tname = `${MARK}-sv`
-    expect((await api(request, 'PUT', `/api/targets/${targetId}`, { name: tname, kind: 'saving', note: '', accountId: null })).status).toBe(200)
+    expect((await api(request, 'PUT', `/api/targets/${targetId}`, { name: tname, kind: 'saving', note: '', accountId: firstItem })).status).toBe(200)
 
     // an item through the page's editor (amount split)
     await page.getByRole('button', { name: '상품 추가' }).first().click()
@@ -282,6 +288,7 @@ test('(V-8, S-3) 저축: the target made from the page; amount and ratio split; 
     const p = now.phases.find((x) => x.id === phase0!.id)
     if (p) await api(request, 'PUT', `/api/phases/${p.id}`, { label: phase0!.label, name: phase0!.name, from: phase0!.from, to: phase0!.to, amounts: phase0!.amounts, note: phase0!.note ?? '' })
     if (targetId) await api(request, 'DELETE', `/api/targets/${targetId}`)
+    if (firstItem) await api(request, 'DELETE', `/api/accounts/${firstItem}`)
     await api(request, 'PUT', '/api/settings', st0.settings)
     const after = await state(request)
     expect(after.accounts.filter((x) => made.includes(x.id)), 'the items are removed').toHaveLength(0)
@@ -299,17 +306,21 @@ test('(V-8, S-3, S-5) 투자: the target made from the page; an ISA account by r
   expect(st0.targets.some((x) => x.kind === 'invest'), 'the test account has no 투자 합계 target yet (one per user)').toBe(false)
   const made: string[] = []
   let targetId = ''
+  let firstItem = '' // W-20 (S-34): the total names an item's account
   try {
     if ((st0.settings.investSplit ?? 'ratio') !== 'ratio') expect((await api(request, 'PUT', '/api/settings', { ...st0.settings, investSplit: 'ratio' })).status).toBe(200)
     await page.goto('/invest')
     await expect(page.locator('header.ph h1')).toHaveText('투자')
+    // W-20 (spec 019 S-34): the total names an item's account — a first item (ratio none, so nothing changes below)
+    firstItem = (await api(request, 'POST', '/api/accounts', { name: `${MARK}-iv0`, role: '', inflow: '', outflow: '', group: 'invest', amount: 0, ratio: null, from: null })).json.id as string
+    await page.reload()
     await page.getByTestId('no-target').getByRole('button', { name: '투자 합계 대상 만들기' }).click()
     await expect(page.getByTestId('no-target')).toHaveCount(0)
     const tg = (await state(request)).targets.find((x) => x.kind === 'invest')!
-    expect(tg).toMatchObject({ name: '투자', kind: 'invest', accountId: null })
+    expect(tg).toMatchObject({ name: '투자', kind: 'invest', accountId: firstItem })
     targetId = tg.id
     const tname = `${MARK}-iv`
-    expect((await api(request, 'PUT', `/api/targets/${targetId}`, { name: tname, kind: 'invest', note: '', accountId: null })).status).toBe(200)
+    expect((await api(request, 'PUT', `/api/targets/${targetId}`, { name: tname, kind: 'invest', note: '', accountId: firstItem })).status).toBe(200)
     await page.reload()
     await expect(page.getByRole('group', { name: '나누는 방식' }).getByRole('button', { name: '비율로' })).toHaveAttribute('aria-pressed', 'true')
 
@@ -339,6 +350,7 @@ test('(V-8, S-3, S-5) 투자: the target made from the page; an ISA account by r
     const p = (await state(request)).phases.find((x) => x.id === phase0!.id)
     if (p) await api(request, 'PUT', `/api/phases/${p.id}`, { label: phase0!.label, name: phase0!.name, from: phase0!.from, to: phase0!.to, amounts: phase0!.amounts, note: phase0!.note ?? '' })
     if (targetId) await api(request, 'DELETE', `/api/targets/${targetId}`)
+    if (firstItem) await api(request, 'DELETE', `/api/accounts/${firstItem}`)
     await api(request, 'PUT', '/api/settings', st0.settings)
     const after = await state(request)
     expect(after.accounts.filter((x) => made.includes(x.id))).toHaveLength(0)
@@ -440,9 +452,17 @@ test('(V-9, S-5, S-11) the account editor: the four old text fields come back ex
 test('(V-9, S-5, S-6) a balance record → the 12-month forecast; the unlinked warning and 통장 연결 → transfers in the forecast', async ({ page, request }) => {
   const st0 = await state(request)
   const ym = thisYm()
-  const fixed = st0.targets.find((x) => x.kind === 'fixed' && !x.accountId && phaseAt(st0.phases, ym)?.amounts[x.id])
-  expect(fixed, 'an unlinked fixed target with an amount this month (seed)').toBeTruthy()
-  const per = phaseAt(st0.phases, ym)!.amounts[fixed!.id]!
+  // W-20 (spec 019 S-34): a target is saved with an account; one loses it only when its account is deleted — so the test
+  // makes a fixed target with an amount this month on a throwaway account and deletes that account (the seed's has one)
+  const ph = phaseAt(st0.phases, ym)!
+  const temp = (await api(request, 'POST', '/api/accounts', { name: `${MARK}-fctemp`, role: '', inflow: '', outflow: '' })).json as Row
+  const tgR = await api(request, 'POST', '/api/targets', { name: `${MARK}-fct`, kind: 'fixed', accountId: temp.id, amountMode: 'amount' })
+  expect(tgR.status).toBe(201)
+  const fixed = tgR.json as Row & { name: string; kind: string; note?: string; accountId?: string | null }
+  const { id: phId, ...phBody } = ph
+  expect((await api(request, 'PUT', `/api/phases/${phId}`, { ...phBody, amounts: { ...ph.amounts, [fixed.id]: 70_000 } })).status).toBe(200)
+  expect((await api(request, 'DELETE', `/api/accounts/${temp.id}`)).status).toBe(204)
+  const per = 70_000
   const made = await api(request, 'POST', '/api/accounts', { name: `${MARK}-fc`, role: '', inflow: '', outflow: '' })
   expect(made.status).toBe(201)
   const acc = made.json as Row
@@ -467,16 +487,16 @@ test('(V-9, S-5, S-6) a balance record → the 12-month forecast; the unlinked w
     expect(f0.map((r) => r.end), 'nothing comes in while no target sends to it').toEqual(Array(12).fill(500_000))
     await d.getByText('닫기', { exact: true }).click()
 
-    // rc2-7b (spec 019 S-18): a fixed target with no account is money kept in the pay account, so the unlinked warning
-    // does not name it (it did before); 통장 연결 still lists every target and links it to this account
+    // W-20 (spec 019 S-34): a fixed target with no account needs one, so the unlinked warning names it (rc2-7b had made it
+    // 남김, unnamed); 통장 연결 links it to this account
     const warn = page.getByTestId('unlinked-targets')
-    await expect(warn).not.toContainText(fixed!.name)
+    await expect(warn).toContainText(fixed!.name)
     await warn.getByRole('button', { name: '통장 연결' }).click()
     const lk = sheet(page, '통장 연결')
     await choose(lk.locator(`#lk-${fixed!.id}`), acc.id)
     await saveSheet(page, '통장 연결')
     expect((await state(request)).targets.find((x) => x.id === fixed!.id)?.accountId).toBe(acc.id)
-    await expect(page.getByTestId('unlinked-targets')).not.toContainText(fixed!.name)
+    await expect(page.getByTestId('unlinked-targets').filter({ hasText: fixed!.name })).toHaveCount(0)
 
     await page.getByTestId('accounts-table').locator('tbody tr').filter({ hasText: acc.name }).locator('td').first().click()
     await expect(d).toContainText(`받는 분배 대상 · ${fixed!.name}`)
@@ -487,13 +507,13 @@ test('(V-9, S-5, S-6) a balance record → the 12-month forecast; the unlinked w
     }
     await d.getByText('닫기', { exact: true }).click()
   } finally {
-    const t = (await state(request)).targets.find((x) => x.id === fixed!.id)
-    if (t) await api(request, 'PUT', `/api/targets/${t.id}`, { name: fixed!.name, kind: fixed!.kind, note: fixed!.note ?? '', accountId: fixed!.accountId ?? null })
+    await api(request, 'DELETE', `/api/targets/${fixed.id}`)
+    await api(request, 'PUT', `/api/phases/${phId}`, phBody)
     await api(request, 'DELETE', `/api/accounts/${acc.id}`)
     const after = await state(request)
     expect(after.accounts.some((x) => x.id === acc.id)).toBe(false)
     expect(after.balances.some((x) => x.accountId === acc.id), 'its balance record went with it').toBe(false)
-    expect(after.targets.find((x) => x.id === fixed!.id)?.accountId ?? null).toBe(fixed!.accountId ?? null)
+    expect(after.targets.some((x) => x.id === fixed.id)).toBe(false)
   }
 })
 
@@ -654,15 +674,16 @@ test('(V-10, S-7) a goal reached: the card on 대기 중인 변경 → 멈추기
   let accId = ''
   try {
     if (st0.settings.savingSplit !== 'amount') expect((await api(request, 'PUT', '/api/settings', { ...st0.settings, savingSplit: 'amount' })).status).toBe(200)
+    const a = await api(request, 'POST', '/api/accounts', { name: `${MARK}-goal`, role: '', inflow: '', outflow: '', group: 'saving', amount: 50_000, goal: 1_000_000, from: null })
+    expect(a.status).toBe(201)
+    accId = (a.json as Row).id
     if (madeTarget) {
-      const t = await api(request, 'POST', '/api/targets', { name: `${MARK}-gt`, kind: 'saving', accountId: null })
+      // spec 019 S-34 (W-20): a target is linked to an account — the saving total to its item's account
+      const t = await api(request, 'POST', '/api/targets', { name: `${MARK}-gt`, kind: 'saving', accountId: accId })
       expect(t.status).toBe(201)
       targetId = (t.json as Row).id
     }
     const tname = madeTarget ? `${MARK}-gt` : st0.targets.find((x) => x.id === targetId)!.name
-    const a = await api(request, 'POST', '/api/accounts', { name: `${MARK}-goal`, role: '', inflow: '', outflow: '', group: 'saving', amount: 50_000, goal: 1_000_000, from: null })
-    expect(a.status).toBe(201)
-    accId = (a.json as Row).id
     const aname = `${MARK}-goal`
     // a record at the goal already: the goal month is the record's month (this month)
     expect((await api(request, 'POST', '/api/balances', { accountId: accId, date: `${ym}-01`, amount: 1_200_000, note: MARK })).status).toBe(201)

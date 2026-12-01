@@ -196,7 +196,8 @@ export async function makeW18Data(request: APIRequestContext, base: string, mark
     const trip = await call('POST', '/api/targets', { name: `${mark} 여행`, kind: 'fixed', accountId: acc.trip, amountMode: 'amount' })
     tg.trip = trip.id
     made.unshift(['/api/targets', trip.id])
-    made.unshift(['/api/targets', (await call('POST', '/api/targets', { name: `${mark} 저축`, kind: 'saving' })).id])
+    // spec 019 S-34 (W-20): a target is linked to an account — the saving total to the saving item's account
+    made.unshift(['/api/targets', (await call('POST', '/api/targets', { name: `${mark} 저축`, kind: 'saving', accountId: acc.save })).id])
     { const { id, ...body } = seedLive; await call('PUT', `/api/targets/${id}`, { ...body, accountId: acc.live, amountMode: 'outgo' }) }
     { const { id, ...body } = seedSubs; await call('PUT', `/api/targets/${id}`, { ...body, accountId: acc.subs, amountMode: 'outgo' }) }
     await call('PUT', `/api/phases/${seedId}`, { ...seedBody, amounts: { ...seedPhase.amounts, [trip.id]: 200_000, [seedSubs.id]: 50_000 } })

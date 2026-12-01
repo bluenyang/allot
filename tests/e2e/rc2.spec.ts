@@ -82,7 +82,8 @@ async function savingTarget(request: APIRequestContext, st: State) {
   const had = st.targets.find((x) => x.kind === 'saving')
   if (had) return { id: had.id, name: had.name, made: false }
   const name = `${MARK}-svt`
-  const r = await api(request, 'POST', '/api/targets', { name, kind: 'saving', accountId: null })
+  // spec 019 S-34 (W-20): a target is linked to an account (one that is not the pay account)
+  const r = await api(request, 'POST', '/api/targets', { name, kind: 'saving', accountId: st.accounts.find((a) => a.id !== st.settings.payAccountId)?.id })
   expect(r.status).toBe(201)
   return { id: (r.json as Row).id, name, made: true }
 }

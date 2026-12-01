@@ -9,7 +9,8 @@
 //   (2) a target's sending account changes to the hub: last month exactly as it was, one regular transfer per phase with
 //       that phase's amount from this month, one change set; one revert in the history brings it all back
 //   (3) the saving target with nothing this month is on neither the map nor 현황, and is under '이번 달에 없음'
-//   (4) the money kept in the salary account is merged into the left over: the left over grows by that much
+//   (4) W-20 (S-34, no 남김): the target that pointed at the salary account is a dashed card with a to-do (was: merged
+//       into the left over with '여유로 합치기', gone with S-18)
 //   (5) an account's icon changes, and the map and 현황 draw it
 //   (7) the regular transfer, phase, target and account dialogs do not scroll
 //   (8) the box stays below the head bar when the page scrolls
@@ -18,6 +19,8 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { MARK as RUN, choose, fillMonth, sheet } from './helpers'
 import { box, editTarget } from './flow-helpers'
 import { makeTaskData, makeW18Data, type TaskData, type W18Data } from './flow-tasks-data'
+import { makeW20Data, type W20Data } from './w20-data'
+import { mkdirSync } from 'node:fs'
 
 const THROWAWAY = ['http://127.0.0.1:15174', 'http://127.0.0.1:15184']
 if (!THROWAWAY.includes(process.env.BASE ?? '')) throw new Error(`flow-tasks.spec runs only against ${THROWAWAY.join(' or ')} (BASE=${process.env.BASE ?? 'unset'})`)
@@ -39,6 +42,13 @@ async function openFlow(page: Page) {
   await page.goto('/flow')
   await page.locator('[data-node="pay"]').first().waitFor()
 }
+/** W-20 (S-34): a target is in its account's card; `tcard` is that card, `openTg` opens the target's box from it. */
+const tcard = (page: Page, accountId: string) => card(page, `ac:${accountId}`)
+async function openTg(page: Page, accountId: string, name: string) {
+  await tcard(page, accountId).click()
+  await box(page).locator(`[data-testid="allot-target"][data-name="${name}"]`).click()
+  await expect(box(page).getByRole('heading', { name, exact: true })).toBeVisible()
+}
 /** The dialog's body has nothing to scroll (S-20). */
 async function noScroll(page: Page, what: string) {
   const m = await page.locator('.modal').last().evaluate((el) => { const b = el.querySelector('.body') as HTMLElement; return { s: b.scrollHeight, c: b.clientHeight } })
@@ -53,7 +63,8 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
 
   test('(1) another account → the housing account, made from the map; (6) 나가는 만큼 = what leaves that account', async ({ page, request }) => {
     await openFlow(page)
-    const hub = card(page, `t:${d.tg.hub}`)
+    // W-20 (S-34): the hub's target is in the hub account's card (one card per account)
+    const hub = card(page, `ac:${d.acc.hub}`)
     // only the subscription paid from the hub leaves it yet (13,000; the subscription transfer goes to no account, so
     // 나가는 만큼 brings it — rc2-7c, review rc2-r4 F-5)
     await expect(hub).toContainText(won(13_000))
@@ -69,11 +80,14 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     await expect(ed).toHaveCount(0)
     const x = (await state(request)).transfers.find((t) => t.name === `${MARK} 청약 넣기`)
     expect(x).toMatchObject({ fromAccountId: d.acc.hub, toAccountId: d.acc.house, amount: 100_000, day: 27, fromYm: d.ym })
-    // on the map: the transfer after the hub's card, and the hub's card gets what leaves it (6)
-    await expect(card(page, `tr:${x!.id}`)).toContainText(d.names.acc.house)
+    // on the map: a ribbon from the hub's card to the housing account's card (W-20, S-34; was a transfer card), and the
+    // hub's card gets what leaves it (6)
+    await expect(page.locator(`[data-link="ac:${d.acc.hub}>ac:${d.acc.house}"]`)).toHaveCount(1)
+    await expect(card(page, `ac:${d.acc.house}`)).toContainText(won(100_000))
     await expect(hub).toContainText(won(113_000))
     await hub.click()
     await expect(box(page)).toContainText('나가는 만큼')
+    await box(page).locator(`[data-testid="allot-target"][data-name="${d.names.tg.hub}"]`).click()
     await expect(box(page).locator('.kv.tot').filter({ hasText: '남는 돈' })).toContainText(won(0))
   })
 
@@ -82,15 +96,15 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     const look = async (ym: string) => {
       await page.goto(`/flow?ym=${ym}`)
       await page.locator('[data-node="pay"]').first().waitFor()
-      return { rest: await restOf(), trip: (await card(page, `t:${d.tg.trip}`).count()) ? await card(page, `t:${d.tg.trip}`).locator('.namt').innerText() : null }
+      return { rest: await restOf(), trip: (await tcard(page, d.acc.trip).count()) ? await tcard(page, d.acc.trip).locator('.namt').innerText() : null }
     }
     const prevBefore = await look(d.prevYm)
     expect(prevBefore.trip).toBe(won(150_000))
     const before = await state(request)
     await openFlow(page)
-    const trip = card(page, `t:${d.tg.trip}`)
+    const trip = tcard(page, d.acc.trip)
     await expect(trip).toContainText(won(150_000))
-    await trip.click()
+    await openTg(page, d.acc.trip, d.names.tg.trip)
     await box(page).getByTestId('change-from').click()
     const ed = sheet(page, `${d.names.tg.trip} · 보내는 통장 바꾸기`)
     await choose(ed.locator('#ch-from'), d.acc.hub)
@@ -108,15 +122,18 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
       { from: d.acc.hub, to: d.acc.trip, amount: 150_000, fromYm: d.ym, stopYm: d.nextYm },
       { from: d.acc.hub, to: d.acc.trip, amount: 100_000, fromYm: d.nextYm, stopYm: null },
     ])
-    // this month: no target card, the transfer from the hub with this phase's amount; the hub's 나가는 만큼 grows with it
-    await expect(trip).toHaveCount(0)
-    await expect(card(page, `tr:${xs[0]!.id}`)).toContainText(won(150_000))
-    await expect(card(page, `t:${d.tg.hub}`)).toContainText(won(263_000))
+    // this month: the trip account gets the transfer from the hub with this phase's amount (W-20: a ribbon from the hub's
+    // card, no target in it); the hub's 나가는 만큼 grows with it
+    await expect(page.locator(`[data-link="ac:${d.acc.hub}>ac:${d.acc.trip}"]`)).toHaveCount(1)
+    await expect(trip).toContainText(won(150_000))
+    await trip.click()
+    await expect(box(page).getByTestId('allot-target')).toHaveCount(0)
+    await expect(tcard(page, d.acc.hub)).toContainText(won(263_000))
     // last month exactly as it was; next month the next phase's amount
     expect(await look(d.prevYm)).toEqual(prevBefore)
     await page.goto(`/flow?ym=${d.nextYm}`)
-    await expect(card(page, `tr:${xs[1]!.id}`)).toContainText(won(100_000))
-    await expect(card(page, `t:${d.tg.trip}`)).toHaveCount(0)
+    await expect(page.locator(`[data-link="ac:${d.acc.hub}>ac:${d.acc.trip}"]`)).toHaveCount(1)
+    await expect(tcard(page, d.acc.trip)).toContainText(won(100_000))
     // one revert in the history
     await page.goto('/history')
     const first = page.getByRole('list', { name: '변경 목록' }).getByRole('listitem').first()
@@ -128,7 +145,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     expect(after.transfers.some((t) => t.name === d.names.tg.trip)).toBe(false)
     for (const p of before.phases) expect(after.phases.find((x) => x.id === p.id)!.amounts).toEqual(p.amounts)
     await openFlow(page)
-    await expect(card(page, `t:${d.tg.trip}`)).toContainText(won(150_000))
+    await expect(tcard(page, d.acc.trip)).toContainText(won(150_000))
   })
 
   test('(2b) a regular transfer moves back to the pay account: last month as it was, a fixed target with its amount in every phase from this month; one revert', async ({ page, request }) => {
@@ -139,7 +156,9 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     const before = await state(request)
     const x = before.transfers.find((t) => t.name === `${MARK} 청약 넣기`)!
     await openFlow(page)
-    await card(page, `tr:${x.id}`).click()
+    // W-20: the transfer is a ribbon into the housing account's card; its box opens from that card's list
+    await tcard(page, d.acc.house).click()
+    await box(page).getByTestId('allot-in').filter({ hasText: x.name }).click()
     await box(page).getByTestId('change-from').click()
     const ed = sheet(page, `${x.name} · 보내는 통장 바꾸기`)
     await choose(ed.locator('#ch-from'), 'pay')
@@ -153,11 +172,12 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     expect(mid.phases.find((p) => p.id === d.phase.now)!.amounts[tg.id]).toBe(100_000)
     expect(mid.phases.find((p) => p.id === d.phase.next)!.amounts[tg.id]).toBe(100_000)
     await openFlow(page)
-    await expect(card(page, `t:${tg.id}`)).toContainText(won(100_000))
+    await expect(tcard(page, d.acc.house)).toContainText(won(100_000))
+    await expect(page.locator(`[data-link="pay>ac:${d.acc.house}"]`)).toHaveCount(1)
     await page.goto(`/flow?ym=${d.prevYm}`)
     await page.locator('[data-node="pay"]').first().waitFor()
     expect(await restOf(), 'last month\'s left over as it was').toBe(prevRest)
-    await expect(card(page, `t:${tg.id}`)).toHaveCount(0)
+    await expect(tcard(page, d.acc.house)).toHaveCount(0)
     await page.goto('/history')
     const first = page.getByRole('list', { name: '변경 목록' }).getByRole('listitem').first()
     await first.getByRole('button', { name: '되돌리기', exact: true }).click()
@@ -182,7 +202,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
       }
       const before = await state(request)
       await openFlow(page)
-      await card(page, `t:${d.tg.trip}`).click()
+      await openTg(page, d.acc.trip, d.names.tg.trip)
       await box(page).getByTestId('change-from').click()
       const ed = sheet(page, `${d.names.tg.trip} · 보내는 통장 바꾸기`)
       await choose(ed.locator('#ch-from'), d.acc.hub)
@@ -214,7 +234,8 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
 
   test('(3) the saving target with nothing this month is on neither the map nor 현황, and is under 이번 달에 없음', async ({ page }) => {
     await openFlow(page)
-    await expect(card(page, `t:${d.tg.save}`)).toHaveCount(0)
+    // W-20: the saving account's card (its target is in it) is not on the map this month
+    await expect(card(page, `ac:${d.acc.save}`)).toHaveCount(0)
     const fold = box(page).getByTestId('absent')
     await expect(fold).toContainText('이번 달에 없음')
     await fold.getByTestId('absent-toggle').click()
@@ -226,7 +247,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     await sheet(page, '분배 대상 수정').getByRole('button', { name: '취소', exact: true }).click()
     // next month (its phase has an amount) it is on the map
     await page.goto(`/flow?ym=${d.nextYm}`)
-    await expect(card(page, `t:${d.tg.save}`)).toContainText(won(300_000))
+    await expect(card(page, `ac:${d.acc.save}`)).toContainText(won(300_000))
     // 현황 of this month lists no row for it
     await page.goto('/')
     await page.getByRole('tab', { name: '이번 달' }).waitFor()
@@ -234,27 +255,16 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     await expect(page.locator('.srow').filter({ hasText: d.names.tg.save })).toHaveCount(0)
   })
 
-  test('(4) the money kept in the salary account merges into the left over from this month; last month stays as it was', async ({ page, request }) => {
-    const restOf = async () => Number((await page.getByTestId('kpi-rest').locator('.num').first().innerText()).replace(/[^\d−-]/g, '').replace('−', '-'))
-    await page.goto(`/flow?ym=${d.prevYm}`)
-    await page.locator('[data-node="pay"]').first().waitFor()
-    const prevRest = await restOf()
+  test('(4) W-20 (S-34, no 남김): the target that pointed at the salary account has no account now — a dashed card, a to-do to pick one; nothing is 남김', async ({ page }) => {
     await openFlow(page)
-    const rest = await restOf()
-    // it is not a card of its own: the pay card holds it
-    await expect(card(page, `t:${d.tg.keep}`)).toHaveCount(0)
-    await expect(card(page, 'pay').getByTestId('kept-line')).toBeVisible()
-    await card(page, 'pay').click()
-    const row = box(page).getByTestId('kept-row').filter({ hasText: d.names.tg.keep })
-    await expect(row).toContainText(won(300_000))
-    await row.getByRole('button', { name: `${d.names.tg.keep} 여유로 합치기` }).click()
-    await page.getByRole('alertdialog').getByRole('button', { name: '합치기', exact: true }).click()
-    await expect.poll(restOf).toBe(rest + 300_000)
-    // rc2-7c (review rc2-r4 F-1): the target stops at this month instead of going
-    expect((await state(request)).targets.find((t) => t.id === d.tg.keep)).toMatchObject({ stopYm: d.ym })
-    await page.goto(`/flow?ym=${d.prevYm}`)
-    await page.locator('[data-node="pay"]').first().waitFor()
-    expect(await restOf(), 'last month\'s left over as it was').toBe(prevRest)
+    const keep = card(page, `t:${d.tg.keep}`)
+    await expect(keep).toHaveClass(/dashed/)
+    await expect(keep).toContainText(won(300_000))
+    await expect(card(page, 'pay')).not.toContainText('남김')
+    await expect(box(page).getByTestId('todo-unlinked').filter({ hasText: d.names.tg.keep })).toHaveCount(1)
+    await keep.click()
+    await expect(box(page).getByRole('button', { name: '통장 고르기' })).toBeVisible()
+    await expect(box(page)).not.toContainText('여유로 합치기')
   })
 
   test('(5) an account\'s icon changes, and the map and 현황 draw it', async ({ page, request }) => {
@@ -271,7 +281,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     expect((await state(request)).accounts.find((a) => a.id === d.acc.rent)?.icon).toBe('home')
     await expect(page.getByTestId('accounts-table').locator('tr').filter({ hasText: d.names.acc.rent }).locator('[data-icon]')).toHaveAttribute('data-icon', 'k-home')
     await openFlow(page)
-    await expect(card(page, `t:${d.tg.rent}`).locator('.ntile')).toHaveAttribute('data-icon', 'k-home')
+    await expect(tcard(page, d.acc.rent).locator('.ntile')).toHaveAttribute('data-icon', 'k-home') // W-20: the account's own card
     await page.goto('/')
     await page.getByRole('tab', { name: '이번 달' }).waitFor()
     await expect(page.locator('.srow').filter({ hasText: d.names.tg.rent }).locator('.tile')).toHaveAttribute('data-icon', 'k-home')
@@ -289,7 +299,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     await noScroll(page, '구간')
     await page.keyboard.press('Escape')
     await openFlow(page)
-    await card(page, `t:${d.tg.rent}`).click()
+    await openTg(page, d.acc.rent, d.names.tg.rent)
     await box(page).getByRole('button', { name: `${d.names.tg.rent} 고치기` }).click()
     await page.locator('.modal').waitFor()
     await noScroll(page, '분배 대상')
@@ -316,7 +326,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
 
   test('(8) the box stays below the head bar when the page scrolls', async ({ page }) => {
     await openFlow(page)
-    await card(page, `t:${d.tg.hub}`).click()
+    await tcard(page, d.acc.hub).click()
     for (const y of [300, 700, 1400]) {
       await page.evaluate((v) => window.scrollTo(0, v), y)
       await page.waitForTimeout(100)
@@ -334,7 +344,8 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
 //   (b) 'card bill' ticked on the target: its amount = fee + card bill, the left over the same
 //   (c) 'regular transfers' ticked too: + the transfer, the left over lower by it
 //   (d) both unticked (the card bill through the box's choice, the transfers in the dialog): back to (a)
-//   (e) a regular transfer gets an icon in its dialog; the map draws it; its other values stay as saved
+//   (e) a regular transfer gets an icon in its dialog; the receiving account's box draws it (W-20: was its own map card);
+//       its other values stay as saved
 //   (f) rc2-8d: the card bill's box names the card and its paying account, and changes that account in place; the card
 //       bill moves to the new account's card, and back
 test.describe.serial('W-17 a transfer\'s icon; a card bill\'s paying account changed in place', () => {
@@ -395,8 +406,10 @@ test.describe.serial('W-17 a transfer\'s icon; a card bill\'s paying account cha
   test('(e) a regular transfer gets an icon in its dialog; the map draws it; everything else it had stays', async ({ page, request }) => {
     const before = (await state(request)).transfers.find((x) => x.id === xfer)!
     await openFlow(page)
-    await expect(card(page, `tr:${xfer}`).locator('.ntile')).toHaveAttribute('data-icon', 'wallet') // the receiving account's (a plain one: a wallet) until it has its own
-    await card(page, `tr:${xfer}`).click()
+    // W-20 (S-34): a transfer is a ribbon into the receiving account's card; that card's box draws its icon
+    const row = async () => { await tcard(page, e.acc.save).click(); return box(page).getByTestId('allot-in').filter({ hasText: `${e.mark} 적금 넣기` }).locator('[data-icon]') }
+    await expect(await row()).toHaveAttribute('data-icon', 'wallet') // the receiving account's (a plain one: a wallet) until it has its own
+    await box(page).getByTestId('allot-in').filter({ hasText: `${e.mark} 적금 넣기` }).click()
     await box(page).getByRole('button', { name: /고치기$/ }).first().click()
     const ed = sheet(page, '정기 이체 수정')
     await noScroll(page, '정기 이체 (아이콘)')
@@ -407,10 +420,10 @@ test.describe.serial('W-17 a transfer\'s icon; a card bill\'s paying account cha
     const after = (await state(request)).transfers.find((x) => x.id === xfer) as typeof before & { icon?: string; note?: string; shift?: string }
     expect(after).toMatchObject({ ...before, icon: 'plane' })
     expect(after).toMatchObject({ amount: 100_000, day: 20, shift: 'after', note: 'memo-e', fromYm: e.ym, stopYm: null })
-    await expect(card(page, `tr:${xfer}`).locator('.ntile')).toHaveAttribute('data-icon', 'plane')
+    await expect(await row()).toHaveAttribute('data-icon', 'plane')
     await page.reload()
     await page.locator('[data-node="pay"]').first().waitFor()
-    await expect(card(page, `tr:${xfer}`).locator('.ntile')).toHaveAttribute('data-icon', 'plane')
+    await expect(await row()).toHaveAttribute('data-icon', 'plane')
   })
 
   test('(f) the card bill\'s box names the card and where it is paid from, and changes that account in place; the card bill moves, and back', async ({ page, request }) => {
@@ -458,7 +471,7 @@ for (const day of [7, 25]) {
     const amountOf = async (page: Page, id: string) => Number((await card(page, id).locator('.namt').innerText()).replace(/[^\d]/g, ''))
     const wonOf = (text: string) => Number(text.replace(/[^\d]/g, ''))
     const editSubs = async (page: Page) => {
-      await card(page, `t:${e.tg.subs}`).click()
+      await openTg(page, e.acc.subs, e.names.subsTarget)
       await box(page).getByRole('button', { name: /고치기$/ }).first().click()
       return sheet(page, '분배 대상 수정')
     }
@@ -470,9 +483,9 @@ for (const day of [7, 25]) {
     let rest0 = 0
     test('(a) 나가는 만큼 = what leaves the account: its subscriptions, the card\'s bill, the transfer — each listed with its date, summed', async ({ page }) => {
       await openFlow(page)
-      outgo = await amountOf(page, `t:${e.tg.subs}`)
+      outgo = await amountOf(page, `ac:${e.acc.subs}`) // W-20: the target is in its account's card (the only one there)
       rest0 = await restOf(page)
-      await card(page, `t:${e.tg.subs}`).click()
+      await openTg(page, e.acc.subs, e.names.subsTarget)
       const parts = box(page).getByTestId('outgo-part')
       const row = (name: string) => parts.filter({ hasText: name })
       await expect(row(e.names.video).locator('dd')).toHaveText(won(13_000))
@@ -502,9 +515,11 @@ for (const day of [7, 25]) {
       await ed.getByRole('button', { name: '저장', exact: true }).click()
       await expect(ed).toHaveCount(0)
       expect((await state(request)).targets.find((x) => x.id === e.tg.subs)).toMatchObject({ kind: 'subscriptions', amountMode: 'amount' })
-      await expect(card(page, `t:${e.tg.subs}`).locator('.namt')).toHaveText(won(50_000))
+      await expect(tcard(page, e.acc.subs).locator('.namt')).toHaveText(won(50_000))
       expect(await restOf(page)).toBe(rest0 + outgo - 123_000 - 50_000)
-      await expect(card(page, `cd:${e.card}`)).toContainText(won(123_000)) // only the spending: nobody sends the subscription on the card now
+      // W-20 (S-32): the card's card is its whole bill — the spending and the subscription charged on it (up to W-19 the
+      // subscription nobody sends was left out: 123,000)
+      await expect(card(page, `cd:${e.card}`)).toContainText(won(123_000 + 10_900))
       expect(await card(page, `cd:${e.card}`).count()).toBe(1)
     })
 
@@ -515,7 +530,7 @@ for (const day of [7, 25]) {
       await ed.getByRole('button', { name: '저장', exact: true }).click()
       await expect(ed).toHaveCount(0)
       expect((await state(request)).targets.find((x) => x.id === e.tg.subs)).toMatchObject({ kind: 'fixed', amountMode: 'amount' })
-      await expect(card(page, `t:${e.tg.subs}`).locator('.namt')).toHaveText(won(50_000))
+      await expect(tcard(page, e.acc.subs).locator('.namt')).toHaveText(won(50_000))
       expect((await state(request)).phases.find((p) => p.id === e.phase)!.amounts[e.tg.subs]).toBe(50_000)
       ed = await editSubs(page)
       await choose(ed.locator('#tg-kind'), { label: '구독' })
@@ -523,7 +538,7 @@ for (const day of [7, 25]) {
       await ed.getByRole('button', { name: '저장', exact: true }).click()
       await expect(ed).toHaveCount(0)
       expect((await state(request)).targets.find((x) => x.id === e.tg.subs)).toMatchObject({ kind: 'subscriptions', amountMode: 'outgo' })
-      await expect(card(page, `t:${e.tg.subs}`).locator('.namt')).toHaveText(won(outgo))
+      await expect(tcard(page, e.acc.subs).locator('.namt')).toHaveText(won(outgo))
       expect(await restOf(page)).toBe(rest0)
     })
 
@@ -535,12 +550,12 @@ for (const day of [7, 25]) {
       expect(e.nextYm > e.ym).toBe(true)
       await expect(c.locator('.nbadge')).toHaveText(`다음 달 ${day}일`)
       await expect(c.locator('.namt')).toHaveText(won(123_000 + 10_900))
-      // after the target it leaves with, in date order: the subscriptions of the 3rd, the transfer of the 27th, the card
+      // right of the account it leaves, in date order: the subscriptions of the 3rd, then the card (next month's day);
+      // W-20: the transfer of the 27th is a ribbon to the saving account's card (was a card of its own between them)
       const order = await page.locator('.dcanvas .node').evaluateAll((els) => els.map((x) => ({ id: (x as HTMLElement).dataset.node!, top: x.getBoundingClientRect().top, left: x.getBoundingClientRect().left })))
-      const col2 = order.filter((x) => x.id.startsWith('sb:') || x.id.startsWith('tr:') || x.id.startsWith('cd:')).sort((a, b) => a.top - b.top).map((x) => x.id)
-      expect(col2.indexOf(`sb:${e.acc.subs}`)).toBeLessThan(col2.indexOf(`tr:${e.xfer}`))
-      expect(col2.indexOf(`tr:${e.xfer}`)).toBeLessThan(col2.indexOf(`cd:${e.card}`))
-      await expect(card(page, `tr:${e.xfer}`).locator('.nbadge')).toHaveText('27일')
+      const col2 = order.filter((x) => x.id.startsWith('sb:') || x.id.startsWith('cd:')).sort((a, b) => a.top - b.top).map((x) => x.id)
+      expect(col2.indexOf(`sb:${e.acc.subs}`)).toBeLessThan(col2.indexOf(`cd:${e.card}`))
+      await expect(page.locator(`[data-link="ac:${e.acc.subs}>ac:${e.acc.save}"]`)).toHaveCount(1)
       await c.click()
       await expect(box(page).getByTestId('bill-date')).toHaveText(`결제일 다음 달 ${day}일`)
       await expect(box(page).getByTestId('bill-carrier')).toContainText(e.names.subsTarget)
@@ -553,7 +568,7 @@ for (const day of [7, 25]) {
       await openFlow(page)
       await expect(page.locator('[data-along]')).toHaveCount(0)
       for (const t of await page.locator('.dcanvas .node .namt').allInnerTexts()) expect(t, 'a card of ₩0 on the map').not.toBe(won(0))
-      await card(page, `t:${e.tg.subs}`).click()
+      await openTg(page, e.acc.subs, e.names.subsTarget)
       for (const t of await box(page).getByTestId('outgo-part').locator('dd').allInnerTexts()) expect(t, 'a 0-won part').not.toBe(won(0))
       for (const t of await box(page).getByTestId('out-row').locator('b.num').allInnerTexts()) expect(t, 'a 0-won outgoing row').not.toBe(won(0))
       const ed = await editSubs(page)
@@ -636,7 +651,7 @@ for (const day of [7, 25]) {
         await expect(page.getByRole('tooltip')).toContainText(`${e.names.video} 3일`)
         await expect(page.getByRole('tooltip')).toContainText(`${e.mark} 뉴스 5일`)
         // the box of the subscriptions account says the same days
-        await card(page, `t:${e.tg.subs}`).click()
+        await tcard(page, e.acc.subs).click()
         await expect(box(page).getByTestId('out-row').filter({ hasText: '구독료' })).toContainText('3·5일')
       } finally {
         await request.fetch(`/api/subscriptions/${news}`, { method: 'DELETE', headers: { origin: base() } })
@@ -662,7 +677,9 @@ for (const day of [7, 25]) {
 
     test('(4) one target, one icon: the subscriptions and trip targets look the same on the map and on 현황', async ({ page }) => {
       await openFlow(page)
-      const onMap = { subs: await card(page, `t:${e.tg.subs}`).locator('.ntile').getAttribute('data-icon'), trip: await card(page, `t:${e.tg.trip}`).locator('.ntile').getAttribute('data-icon') }
+      // W-20: a target is in its account's card; its box draws the target's icon (`.tile` of the box head)
+      const iconOf = async (acc: string, name: string) => { await openTg(page, acc, name); return box(page).locator('.ph .tile').first().getAttribute('data-icon') }
+      const onMap = { subs: await iconOf(e.acc.subs, e.names.subsTarget), trip: await iconOf(e.acc.trip, `${e.mark} 여행`) }
       expect(onMap.subs).toBe('repeat') // no icon of its own or of its account: the 구독 label's
       await page.goto('/')
       await expect(page.locator('.srow').filter({ hasText: e.names.subsTarget }).locator('.tile')).toHaveAttribute('data-icon', onMap.subs!)
@@ -675,7 +692,9 @@ for (const day of [7, 25]) {
       const field = (ed: ReturnType<typeof sheet>, id: string) => ed.locator('.field').filter({ has: page.locator(`label[for="${id}"]`) }).locator('.mpbox')
       await openFlow(page)
       // the regular transfer: this month's start says nothing; a start last month does — the buttons stay where they were
-      await card(page, `tr:${e.xfer}`).click()
+      // W-20: the transfer is a ribbon into the saving account's card; its box opens from that card's list
+      await tcard(page, e.acc.save).click()
+      await box(page).getByTestId('allot-in').filter({ hasText: e.names.xfer }).click()
       await box(page).getByRole('button', { name: /고치기$/ }).first().click()
       let ed = sheet(page, '정기 이체 수정')
       await expect(ed.getByTestId('past-warn')).toHaveCount(0)
@@ -687,7 +706,7 @@ for (const day of [7, 25]) {
       await expect(ed.getByRole('button', { name: '저장', exact: true })).toBeEnabled()
       await ed.getByRole('button', { name: '취소', exact: true }).click()
       // the target: a start month last month
-      await card(page, `t:${e.tg.trip}`).click()
+      await openTg(page, e.acc.trip, `${e.mark} 여행`)
       await box(page).getByRole('button', { name: /고치기$/ }).first().click()
       ed = sheet(page, '분배 대상 수정')
       await expect(ed.getByTestId('past-warn')).toHaveCount(0)
@@ -716,7 +735,7 @@ for (const day of [7, 25]) {
       const made: string[] = []
       try {
         await openFlow(page)
-        await card(page, `t:${e.tg.subs}`).click()
+        await openTg(page, e.acc.subs, e.names.subsTarget)
         await box(page).getByTestId('change-from').click()
         const ed = sheet(page, `${tg.name} · 보내는 통장 바꾸기`)
         await choose(ed.locator('#ch-from'), e.acc.live)
@@ -730,7 +749,8 @@ for (const day of [7, 25]) {
         expect(xs[0]).toMatchObject({ amount: 50_000, fromYm: e.ym })
         expect(after.targets.find((x) => x.id === e.tg.subs)).toMatchObject({ kind: 'subscriptions', amountMode: 'amount', stopYm: e.ym })
         await openFlow(page)
-        await expect(card(page, `tr:${xs[0]!.id}`)).toContainText(won(50_000))
+        // W-20: a ribbon from the living account's card into the subscriptions account's card (was a transfer card)
+        await expect(page.locator(`[data-link="ac:${e.acc.live}>ac:${e.acc.subs}"]`)).toHaveCount(1)
       } finally {
         for (const id of made) await request.fetch(`/api/transfers/${id}`, { method: 'DELETE', headers: { origin: base() } })
       }
@@ -774,17 +794,20 @@ for (const day of [7, 25]) {
         await openFlow(page)
         const own = card(page, `ac:${e.acc.subs}`)
         await expect(own.locator('.nname')).toHaveText(e.names.subs)
-        await expect(own.locator('.namt')).toHaveText(won(100_000))
+        // W-20 (S-32): what leaves it — the transfer (100,000) and the card's bill that hangs off it (was the transfer only)
+        await expect(own.locator('.namt')).toHaveText(won(100_000 + 123_000 + 10_900))
         await expect(own.getByTestId('node-badge')).toHaveText('잔액에서')
-        await expect(card(page, `t:${e.tg.subs}`)).toHaveCount(0) // under '이번 달에 없음', not drawn with a ribbon
+        await expect(page.locator(`[data-link="pay>ac:${e.acc.subs}"]`)).toHaveCount(0) // the stopped target sends nothing: no ribbon into it
         await own.click()
         await expect(box(page).getByTestId('own-hint')).toBeVisible()
         await expect(box(page).getByTestId('out-row').filter({ hasText: e.names.save })).toContainText(won(100_000))
-        // the phone list: the transfer follows the account it leaves
+        // the phone list: the same tree as the map (W-20) — the subscriptions account and the saving account (which the
+        // saving total sends to from the pay card, so it is listed under the pay card) are rows of it
         await page.setViewportSize({ width: 390, height: 844 })
         await openFlow(page)
         const ids = await page.locator('.plist [data-node]').evaluateAll((els) => els.map((x) => (x as HTMLElement).dataset.node!))
-        expect(ids.indexOf(`tr:${e.xfer}`)).toBe(ids.indexOf(`ac:${e.acc.subs}`) + 1)
+        expect(ids).toContain(`ac:${e.acc.subs}`)
+        expect(ids).toContain(`ac:${e.acc.save}`)
         expect(ids).not.toContain(`t:${e.tg.subs}`)
       } finally {
         await putSubs(request, { amountMode: 'outgo', stopYm: null })
@@ -792,3 +815,182 @@ for (const day of [7, 25]) {
     })
   })
 }
+
+// ---------- W-20 (spec 019 S-32…S-37): the map as income, allotment and outgo cards — the user's tasks ----------
+// Made-up data (w20-data.ts): the salary and a side income on another day, a living, a subscriptions and a card account,
+// an emergency fund with two targets, a buffer, an installment saving with a regular transfer; two credit cards with
+// different billing days; subscriptions, living items, a card spending. The outgo cards are made here, through the screen.
+// With W20_SHOTS=<folder> it also writes the screen shots of the tasks there (1519×798 and 390).
+
+const SHOTS = process.env.W20_SHOTS ?? ''
+async function shot(page: Page, name: string) {
+  if (!SHOTS) return
+  mkdirSync(SHOTS, { recursive: true })
+  await page.waitForTimeout(400) // a dialog's fade-in
+  const dialog = await page.locator('.modal').count()
+  await page.screenshot({ path: `${SHOTS}/w20-${name}.png`, fullPage: dialog === 0 })
+}
+const restText = (page: Page) => page.getByTestId('kpi-rest').locator('.num').first().innerText()
+async function addOutgo(page: Page, from: string, kind: string, name: string, items: string[], deposit?: string) {
+  await card(page, from).click()
+  await box(page).getByTestId('add-outgo').first().click()
+  const dlg = sheet(page, '지출 카드 추가')
+  await dlg.locator('#oc-name').fill(name)
+  await dlg.getByTestId('outgo-kind').getByRole('button', { name: kind, exact: true }).click()
+  for (const it of items) await dlg.locator(`[data-testid="outgo-item-pick"][data-name="${it}"]`).click()
+  if (deposit) await choose(dlg.locator('#oc-dep'), deposit)
+  await dlg.getByRole('button', { name: '저장' }).click()
+  await expect(dlg).toHaveCount(0)
+}
+const outgoId = async (request: APIRequestContext, name: string) => {
+  const st = (await (await request.fetch('/api/state', { headers: { origin: test.info().project.use.baseURL! } })).json()) as { outgoCards: { id: string; name: string }[] }
+  return st.outgoCards.find((c) => c.name === name)?.id ?? ''
+}
+
+let w: W20Data
+test.describe.serial('W-20 the map of income, allotment and outgo cards', () => {
+  test.beforeAll(async ({ request }) => { w = await makeW20Data(request, test.info().project.use.baseURL!, `${MARK}-w20`, { cards: false }) })
+  test.afterAll(async ({ request }) => { await w?.drop(request) })
+  test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1519, height: 798 }) })
+
+  let rest = ''
+  test('(a) the incomes are cards of column 1, each on its own day, into the salary account', async ({ page }) => {
+    await openFlow(page)
+    rest = await restText(page)
+    const salary = card(page, 'in:salary')
+    const side = card(page, `in:${w.ids.side}`)
+    await expect(salary).toHaveAttribute('data-col', '0')
+    await expect(side).toHaveAttribute('data-col', '0')
+    await expect(salary).toContainText('25일')
+    await expect(side).toContainText('10일')
+    await expect(side).toContainText(won(400_000))
+    await expect(page.locator('[data-link="in:salary>pay"]')).toHaveCount(1)
+    await expect(page.locator(`[data-link="in:${w.ids.side}>pay"]`)).toHaveCount(1)
+    await expect(card(page, 'pay')).toHaveAttribute('data-col', '1')
+    await shot(page, 'a-flow-1519')
+  })
+
+  test('(b) two targets to one account are one card; its box splits them by purpose', async ({ page }) => {
+    await openFlow(page)
+    const emg = card(page, `ac:${w.acc.emg}`)
+    await expect(emg).toContainText(won(400_000))
+    await expect(page.locator(`.dcanvas [data-node="t:${w.ids.tgEmg}"]`)).toHaveCount(0)
+    await emg.click()
+    const rows = box(page).getByTestId('allot-target')
+    await expect(rows).toHaveCount(2)
+    await expect(rows.filter({ hasText: w.names.tgEmg })).toContainText(won(300_000))
+    await expect(rows.filter({ hasText: w.names.tgGift })).toContainText(won(100_000))
+    await shot(page, 'b-allot-box')
+  })
+
+  test('(c) a regular outgo card on the subscriptions account with two subscriptions; the same subscription cannot go in another card', async ({ page, request }) => {
+    await openFlow(page)
+    await addOutgo(page, `ac:${w.acc.subs}`, '정기지출', `${w.mark} 구독 묶음`, [w.names.music, w.names.news])
+    const id = await outgoId(request, `${w.mark} 구독 묶음`)
+    const oc = card(page, `oc:${id}`)
+    await expect(oc).toContainText(won(18_000))
+    await expect(page.locator(`[data-link="ac:${w.acc.subs}>oc:${id}"]`)).toHaveCount(1)
+    expect(Number(await oc.getAttribute('data-col'))).toBe(Number(await card(page, `ac:${w.acc.subs}`).getAttribute('data-col')) + 1)
+    // on the pay card: 뉴스 is in that card already, 음악 is paid from the subscriptions account
+    await card(page, 'pay').click()
+    await box(page).getByTestId('add-outgo').first().click()
+    const dlg = sheet(page, '지출 카드 추가')
+    const news = dlg.locator(`[data-testid="outgo-item-pick"][data-name="${w.names.news}"]`)
+    await expect(news).toBeDisabled()
+    await expect(news).toContainText(`'${w.mark} 구독 묶음'에 들어 있어요`)
+    const music = dlg.locator(`[data-testid="outgo-item-pick"][data-name="${w.names.music}"]`)
+    await expect(music).toBeDisabled()
+    await expect(music).toContainText(`'${w.mark} 구독 묶음'에 들어 있어요`)
+    // 영상 is paid with card A, whose bill the card account pays: only a card of that account takes it
+    const video = dlg.locator(`[data-testid="outgo-item-pick"][data-name="${w.names.video}"]`)
+    await expect(video).toBeDisabled()
+    await expect(video).toContainText(`${w.names.cards}에서 나가요`)
+    await shot(page, 'c-outgo-dialog')
+    await dlg.getByRole('button', { name: '취소' }).click()
+  })
+
+  test('(d) a general card with the two credit cards: each bill with its amount and its own date, from the data', async ({ page, request }) => {
+    await openFlow(page)
+    await addOutgo(page, `ac:${w.acc.cards}`, '일반지출', `${w.mark} 카드 묶음`, [w.names.cardA, w.names.cardB])
+    const id = await outgoId(request, `${w.mark} 카드 묶음`)
+    await card(page, `oc:${id}`).click()
+    const items = box(page).getByTestId('outgo-item')
+    await expect(items).toHaveCount(2)
+    // A: the laptop (600,000) and the video (13,500); B: the cloud (3,300) — each bill on its card's own billing day
+    await expect(items.filter({ hasText: w.names.cardA })).toContainText(won(613_500))
+    await expect(items.filter({ hasText: w.names.cardA })).toContainText(`${w.billing.a}일`)
+    await expect(items.filter({ hasText: w.names.cardB })).toContainText(won(3_300))
+    await expect(items.filter({ hasText: w.names.cardB })).toContainText(`${w.billing.b}일`)
+    await expect(card(page, `oc:${id}`)).toContainText(won(616_800))
+    await shot(page, 'd-general-box')
+  })
+
+  test('(e) a deposit card on the pay account for the saving: what goes into it that month; the saving is no account card then', async ({ page, request }) => {
+    await openFlow(page)
+    await expect(card(page, `ac:${w.acc.save}`)).toContainText(won(300_000))
+    await addOutgo(page, 'pay', '예적금', `${w.mark} 적금 카드`, [], w.acc.save)
+    const id = await outgoId(request, `${w.mark} 적금 카드`)
+    await expect(card(page, `oc:${id}`)).toContainText(won(300_000))
+    await expect(card(page, `ac:${w.acc.save}`)).toHaveCount(0)
+    await card(page, `oc:${id}`).click()
+    await expect(box(page).getByTestId('outgo-item')).toContainText(w.names.xfer)
+    await shot(page, 'e-deposit-box')
+  })
+
+  test('(f) no 남김 anywhere; (h) the left over is the same after the cards', async ({ page }) => {
+    await openFlow(page)
+    expect(await restText(page)).toBe(rest)
+    await expect(page.locator('body')).not.toContainText('남김')
+    await card(page, 'pay').click()
+    await expect(box(page)).not.toContainText('남김')
+    await page.goto('/')
+    await page.getByRole('tab', { name: '이번 달' }).waitFor()
+    await expect(page.locator('body')).not.toContainText('남김')
+  })
+
+  test('(g) a target without an account is refused in the dialog; 연결 안 함 is a row that cannot be chosen', async ({ page }) => {
+    await openFlow(page)
+    await page.getByTestId('add-target').first().click()
+    const dlg = sheet(page, '분배 대상 추가')
+    await dlg.locator('#tg-name').fill(`${w.mark} 통장 없음`)
+    await dlg.locator('#tg-acc').click()
+    await expect(page.locator('.sel-o[data-disabled]').filter({ hasText: '분배 대상은 통장에 연결해야 해요' })).toHaveCount(1)
+    await page.keyboard.press('Escape')
+    await dlg.getByRole('button', { name: '저장' }).click()
+    await expect(dlg.getByRole('alert')).toContainText('받을 통장을 골라 주세요')
+    await dlg.getByRole('button', { name: '취소' }).click()
+  })
+
+  test('the screens at 1519×798 and 390 (shots only with W20_SHOTS)', async ({ page, request }) => {
+    test.skip(!SHOTS, 'no W20_SHOTS')
+    // the rest of the user's month as cards too: the living items on the living account, the rent-like 월세 on the salary
+    // account (where the old 남김 goes, S-37); they go with the data (drop)
+    const base = test.info().project.use.baseURL!
+    for (const body of [
+      { kind: 'regular', name: w.names.ocLive, sourceAccountId: w.acc.live, items: [{ type: 'living', id: w.ids.food }, { type: 'living', id: w.ids.bus }] },
+      { kind: 'regular', name: w.names.ocPay, sourceAccountId: w.acc.salary, items: [{ type: 'living', id: w.ids.rent }] },
+    ]) expect((await request.fetch('/api/outgo-cards', { method: 'POST', data: body, headers: { origin: base } })).status()).toBe(201)
+    await openFlow(page)
+    await shot(page, 'flow-1519')
+    await card(page, 'in:salary').click()
+    await shot(page, 'income-box')
+    await card(page, 'pay').click()
+    await shot(page, 'pay-box')
+    await card(page, `ac:${w.acc.emg}`).click()
+    await shot(page, 'allot-box')
+    await page.getByTestId('add-target').first().click()
+    await shot(page, 'target-dialog')
+    await page.keyboard.press('Escape')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/flow')
+    await page.locator('.plist [data-node="pay"]').waitFor()
+    await shot(page, 'flow-390')
+    await page.goto('/')
+    await page.getByRole('tab', { name: '이번 달' }).waitFor()
+    await shot(page, 'home-390')
+    await page.setViewportSize({ width: 1519, height: 798 })
+    await page.goto('/')
+    await page.getByRole('tab', { name: '이번 달' }).waitFor()
+    await shot(page, 'home-1519')
+  })
+})

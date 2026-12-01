@@ -142,21 +142,26 @@ test('remainder split: add, edit, delete', async ({ page }) => {
   await expect(page.getByRole('row', { name: new RegExp(MARK) })).toHaveCount(0)
 })
 
-test('allocation targets: add a fixed target, give it a phase amount, see it in the distribution, delete', async ({ page }) => {
+test('allocation targets: add a fixed target, give it a phase amount, see it in the distribution, delete', async ({ page, request }) => {
+  // spec 019 S-34 (W-20): a target is saved with an account — a throwaway one of this test
+  const origin = test.info().project.use.baseURL!
+  const acc = await (await request.post('/api/accounts', { data: { name: `${MARK}-tacc`, role: '', inflow: '', outflow: '' }, headers: { origin } })).json() as { id: string }
+  try {
   await flow(page)
   await page.getByTestId('add-target').click()
   const add = sheet(page, '분배 대상 추가')
   await add.locator('#tg-name').fill(MARK) // W-18: by id — '이름' alone also finds the label '이름표'
   // W-18 (S-25, S-26): the kind is the label 기타 with the mode 고정 (a new target's) — was the kind '구간별 고정'
   await choose(add.getByLabel('이름표'), { label: '기타' })
+  await choose(add.locator('#tg-acc'), acc.id)
   await saveSheet(page, '분배 대상 추가')
   await reflow(page)
-  // no account and nothing this month: no card, its box from 이번 달에 없음 (spec 019 S-17, S-18)
+  // nothing this month: no card, its box from 이번 달에 없음 (spec 019 S-17)
   await openTarget(page, MARK)
   await expect(box(page)).toContainText('기타 · 고정') // W-18: was '구간별 고정'
 
   // Give the current phase an amount for it (behind '+ 이 구간에 넣기': it has none there yet); the month's distribution
-  // shows it — kept in the pay account, so in the pay card's box (S-18)
+  // shows it — in the pay card's box (W-20: its account's card holds it)
   await closeBox(page)
   const current = phaseRows(page).filter({ has: page.locator('.pill', { hasText: '지금' }) })
   await editPhase(page, (await current.getAttribute('data-phase'))!)
@@ -172,6 +177,7 @@ test('allocation targets: add a fixed target, give it a phase amount, see it in 
   await sheet(page, '분배 대상 추가').locator('#tg-name').fill(`${MARK}-rem`) // W-18: by id ('이름' also finds '이름표')
   // W-18 (S-25, S-26): the remainder target is the mode 여유 전부 (label 기타) — was the kind 'remainder' in '종류'
   await sheet(page, '분배 대상 추가').getByTestId('target-mode').getByRole('button', { name: '여유 전부', exact: true }).click()
+  await choose(sheet(page, '분배 대상 추가').locator('#tg-acc'), acc.id) // S-34: with an account, so the one-of-a-kind rule answers
   await sheet(page, '분배 대상 추가').getByRole('button', { name: '저장' }).click()
   await expect(sheet(page, '분배 대상 추가').getByRole('alert')).toContainText('하나만')
   await sheet(page, '분배 대상 추가').getByRole('button', { name: '취소' }).click()
@@ -181,6 +187,9 @@ test('allocation targets: add a fixed target, give it a phase amount, see it in 
   await deleteInSheet(page, '분배 대상 수정')
   await reflow(page)
   await expect(page.locator('[data-node]').filter({ hasText: MARK })).toHaveCount(0)
+  } finally {
+    await request.delete(`/api/accounts/${acc.id}`, { headers: { origin } })
+  }
 })
 
 test('phases: overlap is refused, then add, edit, delete', async ({ page }) => {
