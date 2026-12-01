@@ -1000,3 +1000,26 @@ test.describe.serial('W-20 the map of income, allotment and outgo cards', () => 
     await shot(page, 'home-1519')
   })
 })
+
+// rc2-15b: the map at 1519×798 and 390 with names as a user writes them ('급여 통장', '생활비 통장', '비상금 통장', '적금 통장', …),
+// every outgo card made — only with W20_SHOTS, only on the disposable stack (:15184; the data has no run mark)
+test.describe.serial('W-20 the map with real-like names (shots)', () => {
+  let p: W20Data
+  test.skip(!SHOTS || process.env.BASE !== 'http://127.0.0.1:15184', 'W20_SHOTS on the disposable stack only')
+  test.beforeAll(async ({ request }) => { p = await makeW20Data(request, test.info().project.use.baseURL!, `${MARK}-w20p`, { cards: true, plain: true }) })
+  test.afterAll(async ({ request }) => { await p?.drop(request) })
+  test('the map, the boxes and the phone list', async ({ page }) => {
+    await page.setViewportSize({ width: 1519, height: 798 })
+    await openFlow(page)
+    await page.screenshot({ path: `${SHOTS}/w20-real-1519-first.png` })
+    await shot(page, 'real-1519')
+    await card(page, `ac:${p.acc.emg}`).click()
+    await shot(page, 'real-allot-box')
+    await card(page, `oc:${p.ids.ocCards}`).click()
+    await shot(page, 'real-outgo-box')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/flow')
+    await page.locator('.plist [data-node="pay"]').waitFor()
+    await shot(page, 'real-390')
+  })
+})

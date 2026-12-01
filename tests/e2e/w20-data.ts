@@ -26,8 +26,13 @@ export interface W20Data {
 
 const ymOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 
-export async function makeW20Data(request: APIRequestContext, base: string, mark: string, o: { cards?: boolean } = {}): Promise<W20Data> {
+/**
+ * `plain`: names without the mark, as a user would write them (the screen shots of rc2-15b) — only on the throwaway stack
+ * of `disposable.sh` (:15184), which is deleted after the run; `drop` still deletes by id.
+ */
+export async function makeW20Data(request: APIRequestContext, base: string, mark: string, o: { cards?: boolean; plain?: boolean } = {}): Promise<W20Data> {
   const withCards = o.cards ?? true
+  if (o.plain && base !== 'http://127.0.0.1:15184') throw new Error('plain names only on the disposable stack (:15184)')
   let req = request
   const call = async (method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown) => {
     const r = await req.fetch(path, { method, data, headers: { origin: base } })
@@ -46,7 +51,7 @@ export async function makeW20Data(request: APIRequestContext, base: string, mark
   const seedSubs = (st.targets as Row[]).find((x) => x.kind === 'subscriptions')
   const seedLive = (st.targets as Row[]).find((x) => x.kind === 'living')
   if (!seedSubs || !seedLive) throw new Error('the seed has no subscriptions or living target (run scripts/test-server/seed.mjs)')
-  const n = (s: string) => `${mark} ${s}`
+  const n = (s: string) => (o.plain ? s : `${mark} ${s}`)
   const names: W20Data['names'] = {
     salary: n('급여 통장'), live: n('생활비 통장'), subs: n('구독 통장'), cards: n('카드값 통장'), emg: n('비상금 통장'), buffer: n('버퍼 통장'), save: n('적금 통장'),
     side: n('부업'), cardA: n('A카드'), cardB: n('B카드'), music: n('음악'), news: n('뉴스'), video: n('영상'), cloud: n('클라우드'),
@@ -64,7 +69,7 @@ export async function makeW20Data(request: APIRequestContext, base: string, mark
     await tryIt(() => call('PUT', `/api/phases/${seedId}`, seedBody))
     await tryIt(() => call('PUT', '/api/settings', settings))
     const now2 = await call('GET', '/api/state')
-    for (const c of now2.outgoCards as { id: string; name: string }[]) if (c.name.startsWith(mark)) await tryIt(() => call('DELETE', `/api/outgo-cards/${c.id}`))
+    for (const c of now2.outgoCards as { id: string; name: string }[]) if (c.name.startsWith(mark) || (o.plain && Object.values(names).includes(c.name))) await tryIt(() => call('DELETE', `/api/outgo-cards/${c.id}`))
     for (const [p, id] of made) await tryIt(() => call('DELETE', `${p}/${id}`)) // the accounts last
     if (errs.length) throw new Error(`clean-up: ${errs.join(' · ')}`)
   }
