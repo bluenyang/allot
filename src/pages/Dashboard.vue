@@ -330,9 +330,10 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
               <h3>{{ dist.remainderTarget ? t('dashboard.splitName', { name: dist.remainderTarget.name }) : (h.spare.value < 0 ? t('dashboard.short') : t('dashboard.spare')) }}</h3>
               <RouterLink v-if="dist.remainderTarget" class="slink" :to="flowTo(ym)">{{ t('dashboard.manageIn', { name: dist.remainderTarget.name }) }}</RouterLink>
             </div>
-            <template v-if="dist.remainderTarget">
+            <!-- the split is the user's setting: it applies with or without a 여유 전부 target (rc2-15c, review rc2-r10 F-1) -->
+            <template v-if="dist.remainderTarget || h.split.value.length">
               <div v-for="(x, i) in h.split.value" :key="x.id" class="prow"><i class="dot" :style="{ background: markStep('rest', i) }"></i><span class="grow">{{ x.name }}</span><b class="num">{{ fmtMoney(x.amount) }}</b></div>
-              <div v-if="!h.split.value.length" class="prow"><i class="dot" :style="{ background: mark('rest') }"></i><span class="grow">{{ dist.remainderTarget.name }}</span><b class="num">{{ fmtMoney(Math.max(fig.rest, 0)) }}</b></div>
+              <div v-if="!h.split.value.length && dist.remainderTarget" class="prow"><i class="dot" :style="{ background: mark('rest') }"></i><span class="grow">{{ dist.remainderTarget.name }}</span><b class="num">{{ fmtMoney(Math.max(fig.rest, 0)) }}</b></div>
             </template>
             <div v-else class="prow"><i class="dot" :style="{ background: mark(h.spare.value < 0 ? 'warn' : 'rest') }"></i><span class="grow">{{ t('dashboard.inPayAccount') }}</span><b class="num" :style="h.spare.value < 0 ? { color: ink('warn') } : undefined">{{ fmtMoney(Math.abs(h.spare.value)) }}</b></div>
           </section>

@@ -1,7 +1,10 @@
 -- Spec 019 S-34 (W-20 rc2-15b, the PM's decision on the user's model "수입통장을 지정 안 하면 수입의 여유는 수입이 들어가는
 -- 통장에 자동 남김"): a 여유 전부 (remainder) target with no account is the left over staying where the incomes come in —
 -- which is what the left over does with no such target. Every target sends to an account now (S-34), so these targets go;
--- the left over, the split and every balance stay as they were (the left over stays in the pay account either way).
+-- the left over and every balance stay as they were (the left over stays in the pay account either way), and so do the
+-- 여유 나누기 split's amounts: the split is the user's setting and applies with or without a 여유 전부 target (rc2-15c,
+-- review rc2-r10 F-1). One figure moves: with no split rows, the unallocated figure (MCP unallocatedKrw, 현황's pay
+-- account line) was 0 while the target took the left over and is the left over after it (it stays in the pay account).
 -- Per user under forced row-level security as that user (app.user_id), as 0059 and 0063 did. Its logged rows are left as
 -- they are: a change set that touched it reverts no more ('changed later'). Running it again changes nothing.
 DO $$

@@ -450,9 +450,13 @@ export function leftoverAfterTransfer(
   return { transfer, from, to, paid, count: inWindow.length + spent.length, left: transfer - paid }
 }
 
-/** What is left of the pay when no target takes the remainder: the pay minus every target (negative = short). 0 when a remainder target exists. */
-export function unallocated(dist: Pick<Distribution, 'remainder' | 'remainderTarget'>): number {
-  return dist.remainderTarget ? 0 : dist.remainder
+/**
+ * What is left of the pay that nothing places: the pay minus every target (negative = short). 0 when a remainder target
+ * takes it or the user's 여유 나누기 split places it — the split is the user's setting and applies with or without a 여유
+ * 전부 target (rc2-15c, review rc2-r10 F-1: migration 0064 deletes the targets with no account, the split stays).
+ */
+export function unallocated(dist: Pick<Distribution, 'remainder' | 'remainderTarget'>, split: readonly RemainderSplit[] = []): number {
+  return dist.remainderTarget || split.length ? 0 : dist.remainder
 }
 
 // ---------- payroll ----------

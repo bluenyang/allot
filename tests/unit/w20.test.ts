@@ -7,6 +7,7 @@ import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AccountTransfer, AllocationTarget, Card, LivingItem, OutgoCard, Phase, Settings, Spending, Subscription } from '../../src/data/types'
 import { flowAt, monthMoney, monthPlan, outgoCardsAt, outgoSourceOf, projectAccount, ctxOf, type AccountState } from '../../src/lib/calc'
+import { overview, type Data } from '../../server/mcp/views'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10, subRound: 1, payAccountId: 'salary' }
 const acc = (id: string, over: Partial<Account> = {}): Account =>
@@ -277,4 +278,23 @@ test('S-34 (rc2-15b), migration 0064: a 여유 전부 target with no account is 
   const without = st([], { targets: TARGETS })
   for (const ym of ['2026-11', '2026-12', '2027-01']) assert.equal(monthMoney(withRest, ym).dist.remainder, monthMoney(without, ym).dist.remainder)
   assert.deepEqual(balances(withRest), balances(without))
+})
+
+test('S-34 (rc2-15c, review rc2-r10 F-1), migration 0064: the 여유 나누기 split is the user\'s setting — its amounts and the unallocated figure are the same with the released 여유 전부 target with no account and without it', () => {
+  const rest0: AllocationTarget = { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: null }
+  const split = [{ id: 'r1', name: 'Fund A', code: 'A', ratio: 0.6 }, { id: 'r2', name: 'Fund B', code: 'B', ratio: 0.4 }]
+  const data = (s: AccountState) => ({ ...s, events: [], checks: [], debts: [], holidaySets: [], schedules: [], remainderSplit: split }) as unknown as Data
+  const before = st([], { targets: [...TARGETS, rest0] }) // the released shape: 0064 deletes rest0
+  const after = st([], { targets: TARGETS })
+  for (const ym of ['2026-11', '2026-12', '2027-01']) {
+    const a = overview(data(before), ym)
+    const b = overview(data(after), ym)
+    assert.ok(a.remainderSplit.length === 2 && a.remainderSplit.some((x) => x.amountKrw > 0), `${ym}: the split has amounts`)
+    assert.deepEqual(b.remainderSplit, a.remainderSplit, `${ym}: the split's amounts`)
+    assert.equal(b.distribution.unallocatedKrw, a.distribution.unallocatedKrw, `${ym}: unallocated`)
+    assert.equal(b.leftOverKrw, a.leftOverKrw, `${ym}: the left over`)
+  }
+  // with no split rows, the left over with no target stays in the pay account: unallocated is the left over
+  const none = overview({ ...data(after), remainderSplit: [] } as Data, '2026-11')
+  assert.equal(none.distribution.unallocatedKrw, none.leftOverKrw)
 })

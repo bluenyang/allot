@@ -70,7 +70,7 @@ test('(V-7) a stored phase label is not shown, phases are numbered by start mont
   }
 })
 
-test('(V-10) deleting the remainder target: the leftover shows as "급여 통장에 남음", the split rows stay, a revert brings it back', async ({ page, request }) => {
+test('(V-10) deleting the remainder target: the leftover shows as "급여 통장에 남음", the split rows stay and still split it, a revert brings it back', async ({ page, request }) => {
   const st = await state(request)
   const rem = st.targets.find((x) => x.kind === 'remainder')
   test.skip(!rem, 'the account has no remainder target to delete')
@@ -82,12 +82,14 @@ test('(V-10) deleting the remainder target: the leftover shows as "급여 통장
     await expect(page.locator('[data-kind="remainder"]')).toHaveCount(0)
     expect((await state(request)).targets.some((x) => x.kind === 'remainder')).toBe(false)
 
-    // the pay card's box says the left over stays in the pay account; the split dialog says there is nothing to split
+    // the pay card's box says the left over stays in the pay account; the split still applies to it (rc2-15c, review
+    // rc2-r10 F-1: the split is the user's setting, with or without a 여유 전부 target — was '여유 대상이 없어서 나눌 금액이 없어요')
     const pb = await payBox(page)
     await expect(pb).toContainText('남는 돈은 급여 통장에 남아요')
     await openSplit(page)
     const dlg = sheet(page, '여유 나누기')
-    await expect(dlg.getByText('여유 대상이 없어서 나눌 금액이 없어요')).toBeVisible()
+    await expect(dlg.getByText('여유 대상이 없어서 나눌 금액이 없어요')).toHaveCount(0)
+    if (st.remainderSplit.length) for (const t of await dlg.getByTestId('split-table').locator('td.amt').allInnerTexts()) expect(t).toMatch(/^₩[\d,]+$/)
     // the split rows are kept and can still be opened
     expect((await state(request)).remainderSplit.length).toBe(st.remainderSplit.length)
     if (st.remainderSplit.length) {

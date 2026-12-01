@@ -207,7 +207,8 @@ export function overview(d: Data, ym: string) {
   const ctx = basisOf(d, ym)
   // One-off spendings are in the month's transfer and remainder (spec 011 S-5).
   const { dist, transfer: xfer, spend, income } = monthMoney(d, ym, { ctx })
-  const split = dist.remainderTarget ? splitRemainder(dist.remainder, d.remainderSplit) : []
+  // the split is the user's setting: it applies with or without a 여유 전부 target (rc2-15c, review rc2-r10 F-1)
+  const split = splitRemainder(dist.remainder, d.remainderSplit)
   return {
     month: ym,
     /** the dates the month stands for by the user's month basis (spec 018 S-3): the calendar month, a card's usage period or pay date to pay date */
@@ -240,8 +241,8 @@ export function overview(d: Data, ym: string) {
       ...(dist.alongCard ? { carriedCardKrw: krw(dist.alongCard) } : {}),
       /** what leaves the pay account and no target sends — its regular transfers out and the subscriptions paid from it (spec 019 S-31): taken off remainderKrw */
       ...(dist.payOut ? { payAccountOutKrw: krw(dist.payOut) } : {}),
-      /** What stays in the pay account when no target takes the remainder (0 when one does); negative = short. */
-      unallocatedKrw: krw(unallocated(dist)),
+      /** What stays in the pay account that nothing places: 0 when a remainder target takes the remainder or the remainder split places it; negative = short. */
+      unallocatedKrw: krw(unallocated(dist, d.remainderSplit)),
       livingKrw: dist.living,
       subscriptionsKrw: dist.subscriptions,
       /** what goes to each paying account that month, in parts (spec 018 S-6); cardKrw and refillKrw are part of spendingKrw, subscriptionsKrw repeats the subscriptions row */
@@ -613,7 +614,7 @@ export function budget(d: Data, ym: string) {
       amountKrw: krw(t.kind === 'remainder' ? dist.remainder : (got.get(t.id) ?? 0)),
     })),
     remainderKrw: krw(dist.remainder),
-    unallocatedKrw: krw(unallocated(dist)),
+    unallocatedKrw: krw(unallocated(dist, d.remainderSplit)),
     /** the month's adjustments (spec 013 S-14) */
     monthAdjusts: adjustsIn(d, ym),
     /** the savings maturity schedule (spec 013 S-15) */

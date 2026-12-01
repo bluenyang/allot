@@ -1214,7 +1214,6 @@ export const en = {
     openLiving: 'Go to Living',
     openSubs: 'Go to subscriptions',
     openPay: 'Edit take-home',
-    splitNoTarget: 'There is no left-over target, so there is nothing to split. The split items are kept and are used again when a left-over target exists.',
     splitEmpty: 'No split items yet.',
     item: 'Item',
     code: 'Code',

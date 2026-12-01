@@ -1214,7 +1214,6 @@ export const ko = {
     openLiving: '생활로 가기',
     openSubs: '구독으로 가기',
     openPay: '실수령 수정',
-    splitNoTarget: '여유 대상이 없어서 나눌 금액이 없어요. 나누기 항목은 그대로 남아 있고, 여유 대상을 다시 만들면 다시 쓰여요.',
     splitEmpty: '나누기 항목이 없어요.',
     item: '항목',
     code: '코드',

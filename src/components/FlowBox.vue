@@ -160,7 +160,8 @@ const fcMax = computed(() => Math.max(1, ...(forecast.value?.rows ?? []).map((r)
 
 // ---------- the remainder ----------
 const remainderTarget = computed(() => props.flow.dist.remainderTarget)
-const split = computed(() => (remainderTarget.value ? splitRemainder(props.flow.dist.remainder, store.remainderSplit) : []))
+// the split is the user's setting: it applies with or without a 여유 전부 target (rc2-15c, review rc2-r10 F-1)
+const split = computed(() => splitRemainder(props.flow.dist.remainder, store.remainderSplit))
 const ratioSum = computed(() => Math.round(store.remainderSplit.reduce((a, x) => a + x.ratio, 0) * 100))
 
 // ---------- the pay card ----------

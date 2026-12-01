@@ -82,14 +82,15 @@ export function useHome(ym: Ref<string>) {
     : salary.value.received === null ? { tone: 'warn' as Tone, icon: 'clock', text: t('dashboard.home.basisBeforePay') }
     : { tone: 'bal' as Tone, icon: 'clock', text: t('dashboard.home.basisPartly') })
 
-  const split = computed(() => (dist.value.remainderTarget ? splitRemainder(dist.value.remainder, store.remainderSplit) : []))
-  const spare = computed(() => unallocated(dist.value))
+  // the split is the user's setting: it applies with or without a 여유 전부 target (rc2-15c, review rc2-r10 F-1)
+  const split = computed(() => splitRemainder(dist.value.remainder, store.remainderSplit))
+  const spare = computed(() => unallocated(dist.value, store.remainderSplit))
   /** 여유 어디에 둘까: the remainder split, or the remainder target alone, or the pay account. */
   const places = computed(() => {
     const d = dist.value
     const rest = fig.value.rest
-    if (!d.remainderTarget) return [{ key: 'pay', name: t('dashboard.home.payAccount'), sub: t('dashboard.home.noTarget'), amount: Math.max(spare.value, 0) }]
-    if (!split.value.length) return [{ key: d.remainderTarget.id, name: d.remainderTarget.name, sub: t('dashboard.home.allOfIt'), amount: Math.max(rest, 0) }]
+    if (!split.value.length && !d.remainderTarget) return [{ key: 'pay', name: t('dashboard.home.payAccount'), sub: t('dashboard.home.noTarget'), amount: Math.max(spare.value, 0) }]
+    if (!split.value.length && d.remainderTarget) return [{ key: d.remainderTarget.id, name: d.remainderTarget.name, sub: t('dashboard.home.allOfIt'), amount: Math.max(rest, 0) }]
     return split.value.map((x, i, all) => ({
       key: x.id, name: x.name, amount: x.amount,
       sub: i === all.length - 1 ? t('dashboard.home.restOfIt') : t('dashboard.home.ratioOf', { pct: pctOf(x.ratio) }),

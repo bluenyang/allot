@@ -327,7 +327,8 @@ async function saveSplit() {
 const splitList = ref(false)
 const remainderTarget = computed(() => store.targets.find((x) => x.kind === 'remainder') ?? null)
 const remainderName = computed(() => remainderTarget.value?.name ?? t('payroll.remainder'))
-const split = computed(() => (dist.value.remainderTarget ? splitRemainder(dist.value.remainder, store.remainderSplit) : []))
+// the split is the user's setting: it applies with or without a 여유 전부 target (rc2-15c, review rc2-r10 F-1)
+const split = computed(() => splitRemainder(dist.value.remainder, store.remainderSplit))
 const ratioSum = computed(() => Math.round(store.remainderSplit.reduce((a, x) => a + x.ratio, 0) * 100))
 
 // spec 019 S-34 (the user's rule): a target is saved with an account (the server refuses one without)
@@ -979,14 +980,13 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
     </EditSheet>
 
     <EditSheet v-if="splitList" :title="remainderTarget ? t('payroll.splitOf', { name: remainderName }) : t('payroll.splitFallback')" :desc="t('flow.splitLead')" hide-save :cancel-label="t('common.close')" @cancel="splitList = false">
-      <div v-if="!remainderTarget" class="callout warn"><span class="lbl">{{ t('payroll.leftoverName') }}</span><p>{{ t('payroll.splitNoTarget') }}</p></div>
       <div v-if="store.remainderSplit.length" class="tbl" data-testid="split-table">
         <table>
           <thead><tr><th scope="col">{{ t('payroll.item') }}</th><th scope="col">{{ t('payroll.code') }}</th><th scope="col" class="n">{{ t('payroll.ratio') }}</th><th scope="col" class="n">{{ t('payroll.colAmount') }}</th></tr></thead>
           <tbody>
             <tr v-for="s in store.remainderSplit" :key="s.id" class="click" tabindex="0" @click="openSplit(s)" @keydown.enter="openSplit(s)">
               <td><b>{{ s.name }}</b></td><td class="mono hint">{{ s.code }}</td><td class="n">{{ pctOf(s.ratio) }}%</td>
-              <td class="n amt">{{ remainderTarget ? fmtMoney(split.find((x) => x.id === s.id)?.amount ?? 0) : '—' }}</td>
+              <td class="n amt">{{ fmtMoney(split.find((x) => x.id === s.id)?.amount ?? 0) }}</td>
             </tr>
           </tbody>
         </table>
