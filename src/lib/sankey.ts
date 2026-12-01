@@ -118,11 +118,12 @@ export function layoutMap(nodes: readonly MapNode[], links: readonly SankeyLink[
   const nodeH = o.nodeH ?? 84
   const payH = o.payH ?? 112
   const gap = o.gap ?? 16
-  const gapX = o.gapX ?? 44
+  const gapX = o.gapX ?? 32
   const maxRibbon = o.maxRibbon ?? 40
   const cols = Math.max(1, ...nodes.map((n) => n.col + 1))
   const share = Math.floor((o.width - gapX * (cols - 1)) / cols)
-  const nodeW = Math.max(o.minW ?? 132, Math.min(o.maxW ?? 200, share))
+  // never narrower than an eight-figure amount at the smallest size beside the icon (rc2-8b: amounts are never cut)
+  const nodeW = Math.max(o.minW ?? 146, Math.min(o.maxW ?? 200, share))
   const width = Math.max(o.width, cols * nodeW + (cols - 1) * gapX)
   // spread the columns over the width when the cards are at their widest
   const step = cols > 1 ? (width - nodeW) / (cols - 1) : 0
