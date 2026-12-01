@@ -569,3 +569,54 @@ test.describe.serial('W-13 the reshaped editors keep every value (S-15, S-17, S-
     }
   })
 })
+
+// rc2-12 item 4 (rc2-test2 screen 3): on the phone the target dialog is a bottom sheet and its 보내는 시작 달·멈춤 달
+// fields are below its first screen — they must be reached by scrolling the sheet, chosen, saved and read back (S-16).
+test('(rc2-12) 390: the target dialog\'s start and stop months are reached by scrolling the bottom sheet, saved and read back', async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const st0 = await state(request)
+  const now = new Date()
+  const ymOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  const ym = ymOf(now)
+  const stop = ymOf(new Date(now.getFullYear(), now.getMonth() + 3, 1))
+  const ph = st0.phases.find((p) => p.from <= ym && (p.to === null || p.to >= ym))
+  expect(ph, 'a phase covers this month (run scripts/test-server/seed.mjs)').toBeTruthy()
+  const name = `${MARK} 390`
+  const acc = await api(request, 'POST', '/api/accounts', ACC(`${MARK} acc390`))
+  const tg = await api(request, 'POST', '/api/targets', { name, kind: 'fixed', accountId: acc.json.id, amountMode: 'amount' })
+  try {
+    expect(tg.status).toBe(201)
+    const { id: phId, ...phBody } = ph!
+    expect((await api(request, 'PUT', `/api/phases/${phId}`, { ...phBody, amounts: { ...ph!.amounts, [tg.json.id]: 12_345 } })).status).toBe(200)
+    const open = async () => {
+      await page.goto('/flow')
+      await page.locator('.plist [data-node="pay"]').first().waitFor()
+      await page.locator(`.plist [data-node="t:${tg.json.id}"]`).click()
+      await page.getByRole('button', { name: `${name} 고치기`, exact: true }).locator('visible=true').click()
+      return sheet(page, '분배 대상 수정')
+    }
+    let ed = await open()
+    const from = ed.getByRole('group', { name: '보내는 시작 달 (선택)', exact: true })
+    const until = ed.getByRole('group', { name: '멈춤 달 (선택)', exact: true })
+    await expect(from).toHaveCount(1)
+    await expect(until).toHaveCount(1)
+    for (const f of [from, until]) {
+      await f.scrollIntoViewIfNeeded()
+      await expect(f.locator('.mptrig')).toBeInViewport()
+    }
+    await fillMonth(from, ym)
+    await until.scrollIntoViewIfNeeded()
+    await fillMonth(until, stop)
+    await saveSheet(page, '분배 대상 수정')
+    expect((await state(request)).targets.find((x) => x.id === tg.json.id)).toMatchObject({ fromYm: ym, stopYm: stop })
+    // read back on the phone, from the server
+    ed = await open()
+    await until.scrollIntoViewIfNeeded()
+    expect([await readMonth(from), await readMonth(until)]).toEqual([ym, stop])
+    await page.keyboard.press('Escape')
+  } finally {
+    await api(request, 'DELETE', `/api/targets/${tg.json.id}`)
+    if (ph) { const { id: phId, ...phBody } = ph; await api(request, 'PUT', `/api/phases/${phId}`, phBody) }
+    await api(request, 'DELETE', `/api/accounts/${acc.json.id}`)
+  }
+})
