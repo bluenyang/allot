@@ -248,7 +248,10 @@ async function isolationMode() {
       made_.push([path, r.json.id])
       return r.json
     }
-    const thisMonth = new Date().toISOString().slice(0, 7)
+    // this month as the tools read it: in the user's time zone (default Asia/Seoul), not UTC — on the first of a month
+    // before 09:00 in Seoul, UTC still names the month before, and get_schedule (from this month) missed the event (rc2-12)
+    const tz = (await api('GET', '/api/state')).json?.preferences?.timezone
+    const thisMonth = calc0.ymOf(calc0.todayIn(tz))
     const sub = await post('/api/subscriptions', { name: `${marker}-sub`, category: 'tool', plan: `${marker}-plan`, amount: 5000, currency: 'KRW', vat: 0, cycle: 'monthly', status: 'active', nextDate: `${thisMonth}-20`, path: 'direct', verified: false })
     await post('/api/plan-changes', { subId: sub.id, effective: `${thisMonth}-28`, to: { amount: 7000 }, note: `${marker}-change` })
     await post('/api/targets', { name: `${marker}-target`, kind: 'fixed', note: `${marker}-tnote` })
