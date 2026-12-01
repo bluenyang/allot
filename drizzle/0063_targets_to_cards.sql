@@ -4,7 +4,7 @@
 --  1. a target with no account in the 고정 mode (money kept in the pay account, the old 남김) becomes a living item with the
 --     same amounts (its phase amounts; from its start month) in the regular outgo card of the account the salary comes
 --     into (else of the salary's income card), where it leaves the money that came in — off the left over as before; the
---     target goes. One that has stopped by this month just goes. A month adjustment or a future stop month cannot move
+--     target goes. One that has stopped by this month (in the user's time zone) just goes. A month adjustment or a future stop month cannot move
 --     with it (the spec's adjustment record lists that).
 --  2. a Savings / Investment total target becomes one 저축 / 투자 target per item account of its menu (its name), each
 --     sending its item's month amount (spec 019 S-25, rc2-15b: the menu's amounts keep deciding the split); a ratio split's
@@ -46,9 +46,17 @@ DECLARE
   living_acc text;
   subs_acc text;
   card_id text;
-  cur_ym text := to_char(now() AT TIME ZONE 'Asia/Seoul', 'YYYY-MM');
+  -- this month in the user's time zone (preference.timezone; with no row, that column's default, as the app reads it —
+  -- rc2-15c: no time zone written here)
+  cur_ym text;
+  tz text;
+  tz_default text;
+  tz_expr text;
   left_over integer;
 BEGIN
+  SELECT ic."column_default" INTO tz_expr FROM information_schema.columns ic
+    WHERE ic."table_schema" = current_schema() AND ic."table_name" = 'preference' AND ic."column_name" = 'timezone';
+  EXECUTE 'SELECT (' || tz_expr || ')::text' INTO tz_default;
   CREATE TEMP TABLE IF NOT EXISTS w20_item_target (account_id text, target_id text, amount numeric) ON COMMIT DROP;
   CREATE TEMP TABLE IF NOT EXISTS w20_items (item_type text, item_id text, seq bigint) ON COMMIT DROP;
   FOR u IN SELECT "id" FROM "user" LOOP
@@ -57,6 +65,13 @@ BEGIN
     SELECT st."pay_account_id", st."saving_split", st."invest_split" INTO pay_id, saving_split, invest_split FROM "settings" st WHERE st."user_id" = u."id";
     SELECT coalesce(pr."language", 'ko') = 'en' INTO en FROM "preference" pr WHERE pr."user_id" = u."id";
     en := coalesce(en, false);
+    tz := NULL;
+    SELECT pr."timezone" INTO tz FROM "preference" pr WHERE pr."user_id" = u."id";
+    BEGIN
+      cur_ym := to_char(now() AT TIME ZONE coalesce(tz, tz_default), 'YYYY-MM');
+    EXCEPTION WHEN invalid_parameter_value THEN
+      cur_ym := to_char(now() AT TIME ZONE tz_default, 'YYYY-MM'); -- a name this server does not know: the default
+    END;
     hub_acc := NULL;
     IF pay_id IS NOT NULL AND EXISTS (SELECT 1 FROM "bank_account" b WHERE b."user_id" = u."id" AND b."id" = pay_id) THEN
       hub_acc := pay_id;
