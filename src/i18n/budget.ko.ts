@@ -39,6 +39,7 @@ export const budgetKo = {
     editItem: '{name} 수정',
     empty: '아직 항목이 없어요. ‘{add}’로 첫 항목을 만드세요.',
     createTarget: '{cat} 합계 대상 만들기',
+    createTargetFirst: '먼저 항목을 추가해요. 합계 대상은 항목 통장에 연결돼요.',
     noTargetNote: '월급 분배에 {cat} 합계 대상이 없어요. 만들면 항목 합계가 월급 분배의 {cat} 금액이 돼요.',
     targetCreated: '‘{name}’ 분배 대상을 만들었어요',
     adjustedSub: '이번 달만 조정 · 원래 {amount}',

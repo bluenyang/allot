@@ -98,7 +98,11 @@ const creating = ref(false)
 async function createTarget() {
   creating.value = true
   try {
-    const saved = await saveItem('targets', { id: '', name: m('targetName'), kind: props.group, accountId: null })
+    // spec 019 S-34 (W-20): a target is saved with an account — the menu's total names its first item's account (its
+    // money still goes to every item, `groupAt`); with no item yet there is none to name (the button says so)
+    const first = items.value[0]
+    if (!first) return
+    const saved = await saveItem('targets', { id: '', name: m('targetName'), kind: props.group, accountId: first.id })
     showToast(t('budget.targetCreated', { name: saved.name }))
   } catch { /* shown by the store */ } finally {
     creating.value = false
@@ -253,7 +257,9 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', now)))
     <template v-if="!target" #notice>
       <div class="notice" data-testid="no-target">
         <p>{{ t('budget.noTargetNote', { cat }) }}</p>
-        <button class="btn sm pri" type="button" :disabled="creating" @click="createTarget">{{ t('budget.createTarget', { cat }) }}</button>
+        <button class="btn sm pri" type="button" :disabled="creating || !items.length" @click="createTarget">{{ t('budget.createTarget', { cat }) }}</button>
+        <!-- S-34: the total names an item's account, so it waits for the first item -->
+        <small v-if="!items.length" class="hint" data-testid="no-target-first">{{ t('budget.createTargetFirst') }}</small>
       </div>
     </template>
     <template #split>

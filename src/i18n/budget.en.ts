@@ -38,6 +38,7 @@ export const budgetEn: BudgetMessages = {
     editItem: 'Edit {name}',
     empty: 'No items yet. Use ‘{add}’ to make the first one.',
     createTarget: 'Create the {cat} total target',
+    createTargetFirst: 'Add an item first: the total target is linked to an item\'s account.',
     noTargetNote: 'The pay split has no {cat} total target. Once you create it, the items add up to the pay split’s {cat} amount.',
     targetCreated: 'Target ‘{name}’ created',
     adjustedSub: 'Adjusted for this month only · was {amount}',
