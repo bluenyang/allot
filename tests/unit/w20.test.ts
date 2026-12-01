@@ -228,3 +228,34 @@ test('S-32…S-36: the map — income cards in column 0 into the pay card, targe
   // nothing is 남김: no card is kept, and every target with money is drawn in an account card or its own dashed card
   assert.ok(!m.cards.some((c) => c.kept))
 })
+
+// ---- 저축 / 투자 targets per account (spec 019 S-25, rc2-15b: they follow their items) ----
+test('S-25 (rc2-15b): a 저축 target on an item account sends that item; changing the item\'s amount changes the split and the left over', async () => {
+  const { groupAt } = await import('../../src/lib/calc')
+  const accounts = [...ACCS, acc('em', { group: 'saving', amount: 200_000 }), acc('trip', { group: 'saving', amount: 100_000 }), acc('new', { group: 'saving', amount: 50_000 })]
+  const per: AllocationTarget[] = [...TARGETS,
+    { id: 's-em', name: 'em', kind: 'saving', accountId: 'em' },
+    { id: 's-trip', name: 'trip', kind: 'saving', accountId: 'trip' }]
+  const s = st([], { accounts, targets: per, settings: { ...S, savingSplit: 'amount' } })
+  const g = groupAt('saving', accounts, s.phases, per, s.settings, '2026-11')
+  // the item no target of its own covers ('new') goes with the menu's first target
+  assert.deepEqual(g.byTarget, { 's-em': 250_000, 's-trip': 100_000 })
+  assert.equal(row(s, 's-em'), 250_000)
+  assert.equal(row(s, 's-trip'), 100_000)
+  // one target alone (as up to W-20): every item
+  const one = st([], { accounts, targets: [...TARGETS, { id: 's-all', name: 'all', kind: 'saving', accountId: 'em' }], settings: { ...S, savingSplit: 'amount' } })
+  assert.equal(row(one, 's-all'), 350_000)
+  assert.equal(rest(one), rest(s))
+  // the item's amount changes in the 저축 menu: the target and the left over follow
+  const more = st([], { accounts: accounts.map((a) => (a.id === 'trip' ? { ...a, amount: 160_000 } : a)), targets: per, settings: { ...S, savingSplit: 'amount' } })
+  assert.equal(row(more, 's-trip'), 160_000)
+  assert.equal(rest(more), rest(s) - 60_000)
+  // a month adjustment of one target replaces only the items it covers
+  const adj = st([], { accounts, targets: per, settings: { ...S, savingSplit: 'amount' }, monthAdjusts: [{ id: 'a', ym: '2026-11', targetId: 's-trip', amount: 30_000 }] })
+  assert.equal(row(adj, 's-trip'), 30_000)
+  assert.equal(row(adj, 's-em'), 250_000)
+  // the balance: each item's account gets its own amount once (not twice through the target and the item)
+  const bal = [...accounts].map((a) => ({ id: `b-${a.id}`, accountId: a.id, date: '2026-09-30', amount: 1_000_000 }))
+  const sb = st([], { accounts, targets: per, settings: { ...S, savingSplit: 'amount' }, balances: bal })
+  assert.equal(projectAccount(accounts.find((a) => a.id === 'trip')!, sb, new Set(), '2026-11', 1)![0]!.inflow, 100_000)
+})

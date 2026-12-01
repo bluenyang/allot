@@ -956,7 +956,8 @@ export function distributionAt(
   // the card money a transfer into its account pays (review rc2-r6 F-1): not off the left over, not in the target's amount
   const coverOf = (t: AllocationTarget) => (carries(t) ? parts?.[t.id]?.cover ?? 0 : 0)
   const baseOf = (t: AllocationTarget) => {
-    if (t.kind === 'saving' || t.kind === 'invest') return groupValue(groupAt(t.kind, accounts, phases, targets, s, ym, adjusts), adjustOf(t))
+    // a 저축 / 투자 target sends the items it covers (spec 019 S-25, rc2-15b; one target: every item of the menu)
+    if (t.kind === 'saving' || t.kind === 'invest') return groupAt(t.kind, accounts, phases, targets, s, ym, adjusts).byTarget[t.id] ?? 0
     if (!sendKind(t) || !targetLive(t, accounts, ym)) return 0
     const adj = adjustOf(t)
     if (adj) return adj.amount
@@ -1033,7 +1034,7 @@ export const accountSends = (a: Account, ym: string) => (!a.from || ym >= a.from
  * adjustment over the items; S-14, review rc2-1 F-2). The one exception: an amount split whose items send nothing that
  * month has no item to carry an adjustment, so the target gets the adjustment itself.
  */
-export const groupValue = (g: GroupMonth, adjust: MonthAdjust | undefined) => (adjust && g.mode === 'amount' ? adjust.amount : g.sum)
+export const groupValue = (g: GroupMonth, _adjust?: MonthAdjust) => (g.target ? Object.values(g.byTarget).reduce((a, x) => a + x, 0) : g.sum)
 
 /**
  * `total` spread over `amounts` in proportion to them (review rc2-1 F-2): each gets ⌊amount × total ÷ sum⌋ and the last
@@ -1066,6 +1067,12 @@ export interface GroupMonth {
   sum: number
   /** ratio split: the ratios added up (1 = 100%) */
   ratioSum: number
+  /**
+   * What each 저축 / 투자 target of the menu sends (spec 019 S-25, rc2-15b): the items it covers added up — a target on an
+   * item's account covers that item; every item no such target covers goes with the menu's first target (`target`). One
+   * target (as up to W-20) covers every item. By target id.
+   */
+  byTarget: Record<string, number>
 }
 
 /**
@@ -1077,21 +1084,40 @@ export interface GroupMonth {
 export function groupAt(group: BudgetGroup, accounts: Account[], phases: Phase[], targets: AllocationTarget[], s: Pick<Settings, 'savingSplit' | 'investSplit'>, ym: string, adjusts: MonthAdjust[] = []): GroupMonth {
   const phase = phaseAt(phases, ym)
   const mode = splitOf(group, s)
-  const target = targets.find((t) => t.kind === group) ?? null
+  // the menu's targets (spec 019 S-25, rc2-15b: one per item account allowed); the first is the menu's own — its phase
+  // amount is a ratio split's total and it takes the items no other target covers
+  const gTargets = targets.filter((t) => t.kind === group)
+  const target = gTargets[0] ?? null
   const items = accounts.filter((a) => a.group === group)
-  // a ratio split's month adjustment is that month's total (S-14); an amount split's is spread over the month's
-  // items in proportion to their amounts, so every view of the items follows it (review rc2-1 F-2)
-  const adjust = target ? adjusts.find((a) => a.ym === ym && a.targetId === target.id) : undefined
-  const ratioTotal = adjust ? adjust.amount : target && phase ? (phase.amounts[target.id] ?? 0) : 0
+  const coverOf = (a: Account) => gTargets.find((t) => t.accountId === a.id) ?? target
+  const adjustOf = (t: AllocationTarget) => adjusts.find((a) => a.ym === ym && a.targetId === t.id)
+  // a ratio split's month adjustment of the menu's target is that month's total (S-14); any other month adjustment of a
+  // target is spread over the items it covers in proportion to their amounts, so every view of the items follows it
+  // (review rc2-1 F-2)
+  const adjust = target ? adjustOf(target) : undefined
+  const ratioTotal = mode === 'ratio' && adjust ? adjust.amount : target && phase ? (phase.amounts[target.id] ?? 0) : 0
   const amounts = items.map((account) =>
     !accountSends(account, ym) ? 0
     : mode === 'ratio' ? Math.round((ratioTotal * (account.ratio ?? 0)) / 1000) * 1000
     : amountIn(account.amount ?? 0, account.amounts, phase))
-  const spread = adjust && mode === 'amount' ? spreadOver(amounts, adjust.amount) : amounts
+  const spread = [...amounts]
+  const byTarget: Record<string, number> = {}
+  for (const t of gTargets) {
+    const idx = items.map((a, i) => (coverOf(a) === t ? i : -1)).filter((i) => i >= 0)
+    const adj = adjustOf(t)
+    const own = idx.reduce((a, i) => a + amounts[i]!, 0)
+    if (adj && !(mode === 'ratio' && t === target)) {
+      // an amount split's adjustment whose items send nothing that month has no item to carry it: the target gets it itself
+      if (own <= 0) { byTarget[t.id] = adj.amount; continue }
+      const parts = spreadOver(idx.map((i) => amounts[i]!), adj.amount)
+      idx.forEach((i, k) => { spread[i] = parts[k]! })
+    }
+    byTarget[t.id] = idx.reduce((a, i) => a + spread[i]!, 0)
+  }
   const rows = items.map((account, i) => ({ account, amount: spread[i]! }))
   const sum = rows.reduce((a, r) => a + r.amount, 0)
   const ratioSum = Math.round(items.reduce((a, x) => a + (x.ratio ?? 0), 0) * 10_000) / 10_000
-  return { group, mode, target, total: mode === 'ratio' ? ratioTotal : sum, rows, sum, ratioSum }
+  return { group, mode, target, total: mode === 'ratio' ? ratioTotal : sum, rows, sum, ratioSum, byTarget }
 }
 
 /**
@@ -2558,8 +2584,11 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     if (n.amount <= 0 && !(n.targetKind === 'remainder' && has(n.accountId) && !deposits.has(n.accountId))) continue
     // a Savings / Investment total sends to its items' accounts (`groupAt`), whatever account it names
     if (n.targetKind === 'saving' || n.targetKind === 'invest') {
-      for (const r of groupAt(n.targetKind, accounts, state.phases, state.targets, state.settings, ym, state.monthAdjusts ?? []).rows) {
-        if (r.amount <= 0 || deposits.has(r.account.id) || r.account.id === f.payAccountId) continue
+      const g = groupAt(n.targetKind, accounts, state.phases, state.targets, state.settings, ym, state.monthAdjusts ?? [])
+      const gt = state.targets.filter((t) => t.kind === n.targetKind)
+      const covers = (a: Account) => (gt.find((t) => t.accountId === a.id) ?? g.target)?.id === n.targetId
+      for (const r of g.rows) {
+        if (!covers(r.account) || r.amount <= 0 || deposits.has(r.account.id) || r.account.id === f.payAccountId) continue
         const a = allot(r.account.id)
         a.amount += r.amount
         if (!a.targetIds!.includes(n.targetId!)) a.targetIds!.push(n.targetId!)
