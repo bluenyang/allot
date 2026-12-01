@@ -156,6 +156,9 @@ const ratioSum = computed(() => Math.round(store.remainderSplit.reduce((a, x) =>
 const income = computed(() => props.flow.income)
 const kept = computed(() => drawn.value.kept)
 const sentRows = computed(() => props.flow.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount !== 0))
+/** S-31, rc2-13c: what leaves the pay account and no target sends — its regular transfers (보냄) and subscriptions (지출) */
+const payOutSent = computed(() => props.flow.plan.payOut.items.filter((i) => i.kind === 'transfer'))
+const payOutSpent = computed(() => props.flow.plan.payOut.items.filter((i) => i.kind === 'sub'))
 
 // ---------- a card's bill, the subscriptions paid from an account (S-27) ----------
 const bill = computed(() => (node.value?.kind === 'card' ? props.flow.plan.cards.find((b) => b.cardId === node.value!.cardId) ?? null : null))
@@ -211,7 +214,7 @@ const phaseView = computed(() => {
         </div>
       </InfoSection>
       <InfoSection :title="t('flow.schedule')">
-        <div class="srow"><span class="dchip num">{{ t('flow.day', { n: dayOf(flow.transferDate) }) }}</span><span class="sn">{{ t('flow.schedPay', { from: payName, n: sentTo }) }}</span><b class="num">{{ fmtMoney(flow.totals.sent) }}</b></div>
+        <div class="srow"><span class="dchip num">{{ t('flow.day', { n: dayOf(flow.transferDate) }) }}</span><span class="sn">{{ t('flow.schedPay', { from: payName, n: sentTo }) }}</span><b class="num">{{ fmtMoney(flow.totals.sent - (flow.dist.payOutSent ?? 0)) }}</b></div>
         <button v-for="x in flow.transfers" :key="x.transfer.id" class="srow click" type="button" data-testid="sched-transfer" @click="emit('editTransfer', x.transfer.id)">
           <span class="dchip num">{{ t('flow.day', { n: dayOf(x.at.date) }) }}</span><span class="sn">{{ accName(x.transfer.fromAccountId) }} → {{ accName(x.transfer.toAccountId) }}</span><b class="num">{{ fmtMoney(x.transfer.amount) }}</b>
         </button>
@@ -293,6 +296,7 @@ const phaseView = computed(() => {
         <InfoSection :title="t('flow.sending')">
           <template #right><b class="num">{{ fmtMoney(flow.totals.sent) }}</b></template>
           <button v-for="n in sentRows" :key="n.id" class="lrow click" type="button" @click="emit('select', { node: n.id })"><i class="dot" :style="{ background: mark(look(n).tone === 'warn' ? n.tone as Tone : look(n).tone) }"></i><span class="ln">{{ n.name }}<small>{{ t('flow.day', { n: dayOf(n.date) }) }}</small></span><b class="num">{{ fmtMoney(n.amount) }}</b></button>
+          <button v-for="x in payOutSent" :key="`tr:${x.id}`" class="lrow click" type="button" data-testid="pay-sent" @click="emit('select', { node: `tr:${x.id}` })"><i class="dot" :style="{ background: mark('out') }"></i><span class="ln">{{ x.name }}<small>{{ t('flow.day', { n: dayOf(x.date) }) }}</small></span><b class="num">{{ fmtMoney(x.amount) }}</b></button>
           <div class="kv tot"><span>{{ t('flow.leftAfter') }}</span><b class="num">{{ fmtMoney(flow.totals.left) }}</b></div>
         </InfoSection>
         <InfoSection v-if="kept.length" :title="t('flow.kept.section', { name: payName })" data-testid="kept-box">
@@ -304,7 +308,8 @@ const phaseView = computed(() => {
         </InfoSection>
         <InfoSection :title="t('flow.spendMonth')">
           <template #right><RouterLink class="lnk" to="/spend/general">{{ t('flow.spendLink') }} →</RouterLink></template>
-          <p v-if="!flow.spend.items.filter((o) => o.from === 'remainder').length" class="hint">{{ t('flow.spendNone') }}</p>
+          <p v-if="!flow.spend.items.filter((o) => o.from === 'remainder').length && !payOutSpent.length" class="hint">{{ t('flow.spendNone') }}</p>
+          <div v-for="(x, i) in payOutSpent" :key="`po-${i}`" class="lrow" data-testid="pay-spent"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ x.name }}<small>{{ fmtDate(x.date) }}</small></span><b class="num">{{ fmtMoney(x.amount) }}</b></div>
           <div v-for="(o, i) in flow.spend.items.filter((x) => x.from === 'remainder')" :key="i" class="lrow"><i class="dot" :style="{ background: mark('spend') }"></i><span class="ln">{{ o.spending.name }}<small>{{ fmtDate(o.round.date) }}</small></span><b class="num">{{ fmtMoney(o.amount) }}</b></div>
           <div class="kv tot" data-testid="rest-line"><span>{{ t('flow.restEq') }}</span><b class="num" :class="{ bad: flow.totals.rest < 0 }">{{ fmtMoney(flow.totals.rest) }}</b></div>
           <p v-if="!remainderTarget" class="hint">{{ t('payroll.leftoverNote') }}</p>
