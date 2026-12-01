@@ -415,12 +415,12 @@ export const en = {
       invest: 'Sum of the investment accounts',
     },
     allocKind: {
-      living: 'Living total',
-      subscriptions: 'Subscription transfer',
-      fixed: 'Fixed amount',
-      remainder: 'Left over',
-      saving: 'Savings total',
-      invest: 'Investment total',
+      living: 'Living',
+      subscriptions: 'Subscriptions',
+      fixed: 'Other',
+      remainder: 'All left over',
+      saving: 'Savings',
+      invest: 'Investment',
     },
   },
   calendar: {
@@ -1076,12 +1076,12 @@ export const en = {
   },
   payroll: {
     kind: {
-      living: 'Living total',
-      subscriptions: 'Subscription transfer',
-      fixed: 'Fixed per phase',
+      living: 'Living',
+      subscriptions: 'Subscriptions',
+      fixed: 'Other',
       remainder: 'All left over',
-      saving: 'Savings total',
-      invest: 'Investment total',
+      saving: 'Savings',
+      invest: 'Investment',
     },
     kindHint: {
       living: 'The sum of the living items. Add and change them in the Living menu.',

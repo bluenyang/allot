@@ -415,12 +415,12 @@ export const ko = {
       invest: '투자 계좌 금액 합계',
     },
     allocKind: {
-      living: '생활비 합계',
-      subscriptions: '구독 이체액',
-      fixed: '고정 금액',
-      remainder: '여유',
-      saving: '저축 합계',
-      invest: '투자 합계',
+      living: '생활',
+      subscriptions: '구독',
+      fixed: '기타',
+      remainder: '여유 전부',
+      saving: '저축',
+      invest: '투자',
     },
   },
   calendar: {
@@ -1076,12 +1076,12 @@ export const ko = {
   },
   payroll: {
     kind: {
-      living: '생활비 합계',
-      subscriptions: '구독 이체액',
-      fixed: '구간별 고정',
+      living: '생활',
+      subscriptions: '구독',
+      fixed: '기타',
       remainder: '여유 전부',
-      saving: '저축 합계',
-      invest: '투자 합계',
+      saving: '저축',
+      invest: '투자',
     },
     kindHint: {
       living: '생활 항목의 합계예요. 항목은 생활 메뉴에서 추가·수정해요.',
