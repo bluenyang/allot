@@ -1,17 +1,35 @@
 // API check for spec 019 S-30 (0.1.10-rc.2, W-19, the user's rule "이거 같은 통장으로 입출금은 안되게 해봐."): no target
 // sends to the account the salary comes into. Fake data only; U is made here and deleted at the end.
 //   node tests/api/w19.mjs api         (any test server: :15174, or the disposable stack)
+//   bash scripts/test-server/disposable.sh <log> node tests/api/w19.mjs migration   (writes the database directly)
 //   refuse     a target written with the pay account as its account is refused (400, nothing saved) on every write
 //              path: POST and PUT /api/targets, POST /api/batch, and an MCP proposal (propose_changes, which applies
 //              the changes in a transaction it rolls back); a target with another account, or none, is taken as before
 //   settings   choosing as the pay account an account a target points to is taken (never refused) and unlinks that
 //              target in the same change set; one revert brings both back; a save that keeps the pay account unlinks nothing
+//   migration  0059 on data as it was before W-19 (a fixed target and the remainder target linked to the pay account,
+//              written as the user under forced row-level security, their logged rows naming it): the numbers the
+//              screens read (the split, the left over, three months, and every account's projected balance, worked out
+//              from /api/state with src/lib/calc.ts) are the same after; the targets and their logged rows name no
+//              account; a change set logged before the upgrade still reverts; a plain update without an owner writes
+//              nothing
 // Exit 0 only if every check passed.
+import { readFileSync } from 'node:fs'
 import { arm, cleanupStep, disarm, failures, ok, threw } from './lib/check.mjs'
 
 const BASE = process.env.BASE ?? 'http://127.0.0.1:3000'
 const part = process.argv[2] ?? 'api'
-if (!['api'].includes(part)) throw new Error('usage: w19.mjs api')
+if (!['api', 'migration'].includes(part)) throw new Error('usage: w19.mjs api|migration')
+let sql = null
+if (part === 'migration') {
+  const url = new URL(process.env.DATABASE_URL ?? 'postgres://missing')
+  if (url.hostname !== '127.0.0.1' || url.port !== '15183') {
+    console.log('FAIL the migration part writes the database directly: it runs only on the disposable database (127.0.0.1:15183)')
+    process.exit(2)
+  }
+  sql = (await import('postgres')).default(process.env.DATABASE_URL, { max: 1, onnotice: () => {} })
+}
+const MIGRATION = readFileSync(new URL('../../drizzle/0059_target_off_pay_account.sql', import.meta.url), 'utf8')
 
 function client() {
   let cookie = ''
@@ -55,6 +73,23 @@ try {
   const st0 = (await U('GET', '/api/state')).json
   ok((await U('PUT', '/api/settings', { ...st0.settings, netPay: 3_000_000, payAccountId: salary })).status === 200, 'the salary comes into W19 salary')
   const targets = async () => (await U('GET', '/api/state')).json.targets
+  if (part === 'migration') await migration(salary, rent)
+  else await apiPart(salary, rent, targets)
+} catch (e) {
+  mainErr = e
+  threw(e)
+} finally {
+  disarm()
+  for (const u of made) await cleanupStep(`delete ${u.email}`, async () => {
+    const r = await A('DELETE', `/api/admin/users/${u.id}`, { confirmEmail: u.email })
+    ok(r.status === 204, `cleanup: delete ${u.email} → ${r.status}`)
+  })
+  await sql?.end()
+}
+console.log(failures() ? `${failures()} FAILED` : 'all checks passed')
+process.exit(failures() || mainErr ? 1 : 0)
+
+async function apiPart(salary, rent, targets) {
 
   // ── refuse ──
   const rest = await U('POST', '/api/targets', { name: 'W19 rest', kind: 'remainder' })
@@ -101,15 +136,58 @@ try {
   ok(rv.status === 200 && (await U('GET', '/api/state')).json.settings.payAccountId === salary && back.find((x) => x.id === fixed.json.id)?.accountId === rent, `one revert brings both back → ${rv.status}`)
   const keep = await U('PUT', '/api/settings', { ...st1.settings, netPay: 3_100_000 })
   ok(keep.status === 200 && (await targets()).find((x) => x.id === fixed.json.id)?.accountId === rent, 'a settings save that keeps the pay account unlinks nothing')
-} catch (e) {
-  mainErr = e
-  threw(e)
-} finally {
-  disarm()
-  for (const u of made) await cleanupStep(`delete ${u.email}`, async () => {
-    const r = await A('DELETE', `/api/admin/users/${u.id}`, { confirmEmail: u.email })
-    ok(r.status === 204, `cleanup: delete ${u.email} → ${r.status}`)
-  })
 }
-console.log(failures() ? `${failures()} FAILED` : 'all checks passed')
-process.exit(failures() || mainErr ? 1 : 0)
+
+async function migration(salary, rent) {
+  const calc = await import('../../src/lib/calc.ts')
+  const uid = made[0].id
+  const save = (await U('POST', '/api/accounts', { name: 'W19 save', role: '', inflow: '', outflow: '', group: 'saving', amount: 300_000 })).json.id
+  const now = new Date()
+  const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const keep = (await U('POST', '/api/targets', { name: 'W19 keep', kind: 'fixed', accountId: rent, amountMode: 'amount' })).json.id
+  const rentT = (await U('POST', '/api/targets', { name: 'W19 rent', kind: 'fixed', accountId: rent, amountMode: 'amount' })).json.id
+  const rest = (await U('POST', '/api/targets', { name: 'W19 rest', kind: 'remainder', accountId: rent })).json.id
+  const ph = await U('POST', '/api/phases', { label: '', name: 'W19 phase', from: '2020-01', to: null, amounts: { [keep]: 200_000, [rentT]: 700_000 } })
+  const xf = await U('POST', '/api/transfers', { name: 'W19 to save', fromAccountId: salary, toAccountId: save, amount: 100_000, day: 27, fromYm: ym, stopYm: null })
+  const bal = await Promise.all([salary, rent, save].map((a) => U('POST', '/api/balances', { accountId: a, date: `${ym}-01`, amount: 1_000_000, note: '' })))
+  ok(!!keep && !!rentT && !!rest && ph.status === 201 && xf.status === 201 && bal.every((r) => r.status === 201), 'the data: three targets, a phase, a transfer out of the pay account, three balances')
+  // as before W-19: the kept target and the remainder target linked to the pay account, and their logged rows naming it
+  // (written as the user: row-level security is forced, so a write without the owner touches nothing)
+  const [role] = await sql`select rolsuper, rolbypassrls from pg_roles where rolname = current_user`
+  ok(role && !role.rolsuper && !role.rolbypassrls, `the role is no superuser and does not bypass row-level security (${JSON.stringify(role)})`)
+  const blind = await sql`update allocation_target set account_id = ${salary} where id in (${keep}, ${rest})`
+  ok(blind.count === 0, `a plain update without an owner writes ${blind.count} rows (row-level security hides them)`)
+  await sql.begin(async (q) => {
+    await q`select set_config('app.user_id', ${uid}, true)`
+    const w = await q`update allocation_target set account_id = ${salary} where user_id = ${uid} and id in (${keep}, ${rest})`
+    const l = await q`update change_log set after = jsonb_set(after, '{accountId}', to_jsonb(${salary}::text)) where user_id = ${uid} and table_name = 'allocation_target' and after->>'id' in (${keep}, ${rest})`
+    ok(w.count === 2 && l.count === 2, `two targets and their logged rows linked to the pay account (${w.count}, ${l.count})`)
+  })
+  const months = [0, 1, 2].map((k) => calc.addYm(ym, k))
+  const numbers = (st) => ({
+    months: months.map((m) => { const x = calc.monthMoney(st, m); return [m, x.dist.rows.map((r) => [r.key, r.amount]), x.dist.remainder] }),
+    balances: st.accounts.map((a) => [a.name, (calc.projectAccount(a, st, new Set(), ym, 3) ?? []).map((p) => [p.ym, p.inflow, p.outflow, p.end])]),
+  })
+  const before = (await U('GET', '/api/state')).json
+  ok(before.targets.filter((x) => x.accountId === salary).length === 2, 'before: two targets on the pay account')
+  const nBefore = numbers(before)
+  await sql.unsafe(MIGRATION)
+  const after = (await U('GET', '/api/state')).json
+  ok(after.targets.find((x) => x.id === keep)?.accountId === null && after.targets.find((x) => x.id === rest)?.accountId === null && after.targets.find((x) => x.id === rentT)?.accountId === rent,
+    `after: the two are unlinked, the other target keeps its account (${JSON.stringify(after.targets.map((x) => [x.name, x.accountId]))})`)
+  const nAfter = numbers(after)
+  ok(JSON.stringify(nAfter) === JSON.stringify(nBefore), `the split, the left over and every projected balance are the same for three months (${JSON.stringify(nAfter.months.map((m) => [m[0], m[2]]))})`)
+  const logs = await sql.begin(async (q) => {
+    await q`select set_config('app.user_id', ${uid}, true)`
+    return q`select after from change_log where user_id = ${uid} and table_name = 'allocation_target' and after->>'id' in (${keep}, ${rest})`
+  })
+  ok(logs.length === 2 && logs.every((r) => r.after.accountId === null), `their logged rows name no account (${JSON.stringify(logs.map((r) => r.after.accountId))})`)
+  // a change set logged before the upgrade still reverts: the remainder target's create (it has nothing hanging off it)
+  const sets = (await U('GET', '/api/changes?limit=50')).json ?? []
+  const made_ = sets.find((x) => x.changes.some((c) => c.op === 'insert' && c.tableName === 'allocation_target' && c.after?.id === rest))
+  const rv = await U('POST', `/api/changes/${made_?.id}/revert`)
+  ok(rv.status === 200 && !(await U('GET', '/api/state')).json.targets.some((x) => x.id === rest), `the remainder target's create, logged before the upgrade, reverts → ${rv.status}`)
+  const once = JSON.stringify((await U('GET', '/api/state')).json.targets)
+  await sql.unsafe(MIGRATION)
+  ok(JSON.stringify((await U('GET', '/api/state')).json.targets) === once, 'the migration runs again and changes nothing more')
+}
