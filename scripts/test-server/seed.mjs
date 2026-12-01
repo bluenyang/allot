@@ -4,7 +4,8 @@
 // Every row is made up and named "Seed ..."; a row is created only if it is missing, so a second
 // run changes nothing. It never changes or removes a row it did not create (settings and living
 // costs are written only while they are still zero; the Seed phase gets the Seed Fixed target's amount when it has none;
-// the living item 0063 made from the old Seed Fixed target goes).
+// the living item 0063 made from the old Seed Fixed target goes; a living, subscriptions or remainder target with no
+// account gets the seed's account of its kind).
 //   BASE=http://127.0.0.1:15174 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/test-server/seed.mjs
 import { connect, rowName } from './lib.mjs'
 
@@ -53,6 +54,16 @@ for (const [kind, name] of [['living', 'Seed Living'], ['subscriptions', 'Seed S
   const accountId = await accountFor(`${name} account`)
   const r = await create(`target ${name}`, '/api/targets', { name, kind, accountId })
   if (r.json?.id) targets.push({ ...r.json, kind, name })
+}
+
+// rc2-15d: the account's living, subscriptions and remainder targets that have no account (left so by 0063, S-34's dashed
+// cards) get the seed's account of their kind, so the E2E that borrow them and put them back (makeW18Data, makeW20Data)
+// can save them (S-34: a target sends to an account). Only the account link changes.
+for (const t of (st.targets ?? []).filter((x) => !x.accountId && ['living', 'subscriptions', 'remainder'].includes(x.kind))) {
+  const accountId = await accountFor(`Seed ${t.kind[0].toUpperCase()}${t.kind.slice(1)} account`)
+  made++
+  const { id, ...body } = t
+  report(`link the ${t.kind} target ${rowName(t)} to an account`, await api('PUT', `/api/targets/${id}`, { ...body, accountId }), [200])
 }
 
 // rc2-15d: migration 0063 moved the old Seed Fixed target (no account) into a living item 'Seed Fixed' in the pay account's
