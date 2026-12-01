@@ -183,7 +183,7 @@ async function targetsPart() {
   ok(after.length === JSON.parse(before).length + 1 && after.some((x) => x.id === good.json.id && x.name === 'W20 fixed 2'), 'only the target with an account was saved')
 }
 
-// migration 0063 on data as it was before W-20, made with the API where it still takes it and as the user in SQL where
+// migrations 0063 and 0064 on data as it was before W-20, made with the API where it still takes it and as the user in SQL where
 // it no longer does (a target with no account): a 고정 target with no account (the old 남김), a Savings total (amount
 // split: a parking account and an installment saving with a term, with a month adjustment) and an Investment total (ratio
 // split), the living and subscriptions targets, a subscription paid from an account, one with no way of paying, one with
@@ -193,6 +193,7 @@ async function targetsPart() {
 // still reverts; a second run changes nothing.
 async function migration() {
   const MIGRATION = readFileSync(new URL('../../drizzle/0063_targets_to_cards.sql', import.meta.url), 'utf8')
+    + '\n' + readFileSync(new URL('../../drizzle/0064_remainder_off_no_account.sql', import.meta.url), 'utf8')
   const calc = await import('../../src/lib/calc.ts')
   const uid = made[0].id
   const now = new Date()
@@ -215,6 +216,8 @@ async function migration() {
   const tRent = await tg({ name: 'W20 rent', kind: 'fixed', accountId: life, amountMode: 'amount' })
   const tSave = await tg({ name: 'W20 saving', kind: 'saving', accountId: life })
   const tInv = await tg({ name: 'W20 invest', kind: 'invest', accountId: life })
+  // rc2-15b: a 여유 전부 target with no account (0064 deletes it; the left over stays in the pay account either way)
+  const tRest = await tg({ name: 'W20 rest', kind: 'remainder', accountId: life })
   const ph = await U('POST', '/api/phases', { label: '', name: 'W20 phase', from: '2020-01', to: null, amounts: { [tRent]: 500_000, [tInv]: 500_000 } })
   const adj = await U('POST', '/api/month-adjusts', { ym: next, targetId: tSave, amount: 600_000, reason: 'W20 more' })
   const visa = (await U('POST', '/api/cards', { name: 'W20 visa', last4: '', accountId: cardPay, billingDay: 14 })).json.id
@@ -232,8 +235,8 @@ async function migration() {
   ok(role && !role.rolsuper && !role.rolbypassrls, `the role is no superuser and does not bypass row-level security (${JSON.stringify(role)})`)
   await sql.begin(async (q) => {
     await q`select set_config('app.user_id', ${uid}, true)`
-    const w = await q`update allocation_target set account_id = null where user_id = ${uid} and id in (${tRent}, ${tSave}, ${tInv})`
-    ok(w.count === 3, `three targets with no account, as before W-20 (${w.count})`)
+    const w = await q`update allocation_target set account_id = null where user_id = ${uid} and id in (${tRent}, ${tSave}, ${tInv}, ${tRest})`
+    ok(w.count === 4, `four targets with no account, as before W-20 (${w.count})`)
   })
   const months = [0, 1, 2].map((k) => calc.addYm(ym, k))
   const numbers = (st) => ({
@@ -252,8 +255,8 @@ async function migration() {
   if (JSON.stringify(nAfter) !== JSON.stringify(nBefore)) console.log('   before', JSON.stringify(nBefore), '\n   after ', JSON.stringify(nAfter))
   // what S-37 says
   const names = (xs) => xs.map((x) => x.name).sort()
-  ok(!after.targets.some((x) => [tRent, tSave, tInv].includes(x.id)) && !after.targets.some((x) => !x.accountId && x.kind !== 'remainder'),
-    `the 고정 target with no account and the two totals are gone (${JSON.stringify(after.targets.map((x) => [x.name, x.kind, x.accountId]))})`)
+  ok(!after.targets.some((x) => [tRent, tSave, tInv, tRest].includes(x.id)) && !after.targets.some((x) => !x.accountId),
+    `the 고정 target and the 여유 전부 target with no account and the two totals are gone (${JSON.stringify(after.targets.map((x) => [x.name, x.kind, x.accountId]))})`)
   const perItem = after.targets.filter((x) => [emerg, term, isa, stock].includes(x.accountId))
   // rc2-15b (S-25): labelled 저축 / 투자, each sending its item's amount; the ratio split's total stays with the first (isa)
   const kindOf = (a) => perItem.find((x) => x.accountId === a)?.kind

@@ -260,3 +260,11 @@ test('S-25 (rc2-15b): a 저축 target on an item account sends that item; changi
   const sb = st([], { accounts, targets: per, settings: { ...S, savingSplit: 'amount' }, balances: bal })
   assert.equal(projectAccount(accounts.find((a) => a.id === 'trip')!, sb, new Set(), '2026-11', 1)![0]!.inflow, 100_000)
 })
+
+test('S-34 (rc2-15b), migration 0064: a 여유 전부 target with no account is the left over staying in the pay account — without it every number is the same', () => {
+  const rest0: AllocationTarget = { id: 't-rest', name: 'Rest', kind: 'remainder', accountId: null }
+  const withRest = st([], { targets: [...TARGETS, rest0] })
+  const without = st([], { targets: TARGETS })
+  for (const ym of ['2026-11', '2026-12', '2027-01']) assert.equal(monthMoney(withRest, ym).dist.remainder, monthMoney(without, ym).dist.remainder)
+  assert.deepEqual(balances(withRest), balances(without))
+})
