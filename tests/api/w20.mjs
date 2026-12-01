@@ -119,6 +119,21 @@ async function cardsPart() {
   const rv = await U('POST', `/api/changes/${set?.id}/revert`)
   ok(rv.status === 200 && (await state()).outgoCards.find((c) => c.id === reg.json.id)?.items.length === 2, `the revert brings the item back → ${rv.status}`)
 
+  // ── rc2-15b: a revert brings back a card without an item that is in another card now (logged, not refused) ──
+  const subT = (await U('POST', '/api/subscriptions', subBody('W20 temp sub', 5_000, {}))).json.id
+  const temp = (await U('POST', '/api/outgo-cards', { kind: 'regular', name: 'W20 temp', sourceAccountId: bills, items: [{ type: 'subscription', id: subT }] })).json.id
+  ok((await U('DELETE', `/api/outgo-cards/${temp}`)).status === 204, 'a card with an item is deleted')
+  const tempDel = await lastSet()
+  const other = (await U('POST', '/api/outgo-cards', { kind: 'regular', name: 'W20 other', sourceAccountId: bills, items: [{ type: 'subscription', id: subT }] })).json.id
+  const back = await U('POST', `/api/changes/${tempDel?.id}/revert`)
+  const st4 = await state()
+  ok(back.status === 200 && st4.outgoCards.find((c) => c.id === temp)?.items.length === 0 && st4.outgoCards.find((c) => c.id === other)?.items.length === 1,
+    `the revert brings the card back without the item another card holds now → ${back.status} ${back.json?.error ?? ''}`)
+  const backSet = await lastSet()
+  ok((backSet?.changes ?? []).some((c) => c.tableName === 'outgo_card_item' && c.op === 'delete'), 'the item left out is logged in the revert\'s set')
+  for (const id of [temp, other]) await U('DELETE', `/api/outgo-cards/${id}`)
+  await U('DELETE', `/api/subscriptions/${subT}`)
+
   // ── the user's two rules ──
   const before = JSON.stringify((await state()).outgoCards)
   const taken = await U('POST', '/api/outgo-cards', { kind: 'regular', name: 'W20 again', sourceAccountId: bills, items: [{ type: 'living', id: living }] })

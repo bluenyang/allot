@@ -180,6 +180,13 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
         await rec.record(table, log.rowKey, 'delete', before as Row, null)
         continue
       }
+      // An outgo card (spec 019 S-35) whose account or income is gone since, or an item of one that is in another card now
+      // or whose card did not come back (rc2-15b, the PM's decision): left out the same way, logged as not brought back,
+      // never a refusal of the revert
+      if ((table === t.outgoCard || table === t.outgoCardItem) && !(await outgoComesBack(q, uid, table, before!))) {
+        await rec.record(table, log.rowKey, 'delete', before as Row, null)
+        continue
+      }
       const row = { ...userColumns(before!), userId: uid }
       const ins = hasIdentity(table) ? q.insert(table).overridingSystemValue() : q.insert(table)
       const [written] = await ins.values(row as never).returning()
@@ -261,6 +268,32 @@ async function dropOutgoOf(q: Db, uid: string, table: PgTable, id: string | unde
     await q.delete(oc).where(and(eq(oc.userId, uid), eq(oc.id, c.id)))
     await rec.record(oc, { id: c.id }, 'delete', c as Row, null)
   }
+}
+
+/**
+ * Whether a logged outgo card or item can come back now (spec 019 S-35, rc2-15b): a card while the account it hangs off
+ * and the deposit account (or the income) exist; an item while its card exists and no other card holds that item.
+ */
+async function outgoComesBack(q: Db, uid: string, table: PgTable, row: Row): Promise<boolean> {
+  const accountOk = async (id: unknown) => {
+    if (typeof id !== 'string') return true
+    const [a] = await q.select({ id: t.bankAccount.id }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), eq(t.bankAccount.id, id)))
+    return !!a
+  }
+  if (table === t.outgoCard) {
+    if (!(await accountOk(row.sourceAccountId)) || !(await accountOk(row.depositAccountId))) return false
+    const inc = row.sourceIncome
+    if (typeof inc === 'string' && inc !== 'salary') {
+      const [i] = await q.select({ id: t.incomeItem.id }).from(t.incomeItem).where(and(eq(t.incomeItem.userId, uid), eq(t.incomeItem.id, inc)))
+      if (!i) return false
+    }
+    return true
+  }
+  const oi = t.outgoCardItem
+  const [card] = await q.select({ id: t.outgoCard.id }).from(t.outgoCard).where(and(eq(t.outgoCard.userId, uid), eq(t.outgoCard.id, String(row.cardId))))
+  if (!card) return false
+  const [held] = await q.select({ id: oi.id }).from(oi).where(and(eq(oi.userId, uid), eq(oi.itemType, row.itemType as never), eq(oi.itemId, String(row.itemId)))).limit(1)
+  return !held
 }
 
 /** Whether both accounts of a logged regular transfer exist now (its `fromAccountId` and `toAccountId`). */
