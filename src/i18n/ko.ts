@@ -520,7 +520,7 @@ export const ko = {
       laterNote: '{month}에는 {name} {amount}이 더 들어올 예정이에요.',
       writeSalary: '월급 받은 금액',
       writeExtra: '기타 수입',
-      outSubs: '구독 {n}건 {amount}', outCard: '카드 {amount}', outXfer: '정기 이체 {amount}', outLiving: '생활 항목 {amount}',
+      payOutSub: '월급 통장에서 나감 · {date}', outSubs: '구독 {n}건 {amount}', outCard: '카드 {amount}', outXfer: '정기 이체 {amount}', outLiving: '생활 항목 {amount}',
       subsSub: '구독 {n}건 · 월 환산 {amount}',
       subsAdded: '이 달 지출 {amount} 더함',
       noOut: '나갈 돈이 없어요.',

@@ -44,6 +44,8 @@ export function useHome(ym: Ref<string>) {
   const plan = computed(() => outgoPlan(store, ym.value, ctxOf(store), spend.value))
   /** The spendings 빠짐 counts (rc2-11 item 1): off the left over, but the card money a target sends — their sum is `fig.out`. */
   const outs = computed(() => outItems(spend.value.items, plan.value.cards, store.targets))
+  /** What leaves the pay account and no target sends (spec 019 S-31): in 빠짐 too, so its count and list hold them. */
+  const payOuts = computed(() => plan.value.payOut.items)
   /** A 나가는 만큼 line in short (S-26): its subscriptions, cards, transfers and living items, each sum not 0. */
   const outgoLine = (o: TargetOutgo | undefined) => {
     const sum = (kinds: string[]) => (o?.items ?? []).filter((i) => kinds.includes(i.kind)).reduce((a, i) => a + i.amount, 0)
@@ -103,5 +105,5 @@ export function useHome(ym: Ref<string>) {
     return x ? t('dashboard.home.laterNote', { month: monthShort(Number(x.ym.slice(5))), name: x.name, amount: fmtMoney(x.amount) }) : ''
   })
 
-  return { money, dist, income, spend, outs, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn }
+  return { money, dist, income, spend, outs, payOuts, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn }
 }

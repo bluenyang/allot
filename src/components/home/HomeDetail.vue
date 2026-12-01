@@ -48,6 +48,8 @@ const outRows = computed(() => h.outs.value.map((o) => ({
   key: `${o.spending.id}-${o.round.no}-${o.kind}`, name: o.spending.name, amount: o.amount,
   sub: [roundSuffix(o.spending, o.round) || t('dashboard.spendOne'), mdShort(o.round.date)].join(' · '),
 })))
+/** What leaves the pay account and no target sends (spec 019 S-31): its regular transfers and subscriptions, off 여유 too. */
+const payOutRows = computed(() => h.payOuts.value.map((o, i) => ({ key: `po-${o.kind}-${o.id}-${i}`, name: o.name, amount: o.amount, sub: t('dashboard.home.payOutSub', { date: mdShort(o.date) }) })))
 </script>
 
 <template>
@@ -119,7 +121,13 @@ const outRows = computed(() => h.outs.value.map((o) => ({
           <Marker state="est" :name="o.name" :tip="t('dashboard.home.markEst')" />
           <b class="num amt">{{ fmtMoney(o.amount) }}</b>
         </RouterLink>
-        <p v-if="!outRows.length" class="hint">{{ t('dashboard.home.box.noSpend') }}</p>
+        <RouterLink v-for="o in payOutRows" :key="o.key" class="drow" to="/flow" data-testid="payout-row">
+          <span class="tile sm" :style="{ background: soft('spend'), color: ink('spend') }" aria-hidden="true"><Icon name="swap" :size="17" /></span>
+          <span class="dn"><b class="nm">{{ o.name }}</b><small class="hint">{{ o.sub }}</small></span>
+          <Marker state="est" :name="o.name" :tip="t('dashboard.home.markEst')" />
+          <b class="num amt">{{ fmtMoney(o.amount) }}</b>
+        </RouterLink>
+        <p v-if="!outRows.length && !payOutRows.length" class="hint">{{ t('dashboard.home.box.noSpend') }}</p>
       </section>
       <div class="foot">
         <span class="hint grow">{{ fig.subsSpend > 0 ? t('dashboard.home.box.outFootSubs', { amount: fmtMoney(fig.subsSpend) }) : t('dashboard.home.box.outFoot') }}</span>

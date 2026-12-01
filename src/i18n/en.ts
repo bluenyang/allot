@@ -520,7 +520,7 @@ export const en = {
       laterNote: 'In {month}, {name} adds {amount}.',
       writeSalary: 'Salary received',
       writeExtra: 'Other income',
-      outSubs: '{n} subscriptions {amount}', outCard: 'cards {amount}', outXfer: 'transfers {amount}', outLiving: 'living items {amount}',
+      payOutSub: 'Leaves the pay account · {date}', outSubs: '{n} subscriptions {amount}', outCard: 'cards {amount}', outXfer: 'transfers {amount}', outLiving: 'living items {amount}',
       subsSub: '{n} subscriptions · {amount} a month',
       subsAdded: 'this month\'s spending {amount} added',
       noOut: 'Nothing goes out.',
