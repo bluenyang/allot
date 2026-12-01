@@ -620,3 +620,68 @@ test('(rc2-12) 390: the target dialog\'s start and stop months are reached by sc
     await api(request, 'DELETE', `/api/accounts/${acc.json.id}`)
   }
 })
+
+// W-19 (S-30, the user's rule "이거 같은 통장으로 입출금은 안되게 해봐."): no money into the account it comes from, done as
+// the user's tasks at 1519×798 on made-up accounts (the settings are put back at the end).
+test.describe.serial('W-19 no money into the account it comes from', () => {
+  let s0: State['settings']
+  const acc: Record<'salary' | 'hub' | 'save', string> = { salary: '', hub: '', save: '' }
+  let xf = ''
+  let tg = ''
+  test.beforeAll(async ({ request }) => {
+    s0 = (await state(request)).settings
+    for (const k of ['salary', 'hub', 'save'] as const) acc[k] = (await api(request, 'POST', '/api/accounts', ACC(`${MARK} w19 ${k}`))).json.id
+    expect((await api(request, 'PUT', '/api/settings', { ...s0, payAccountId: acc.salary })).status).toBe(200)
+    const ym = new Date().toISOString().slice(0, 7)
+    xf = (await api(request, 'POST', '/api/transfers', { name: `${MARK} w19 적금`, fromAccountId: acc.hub, toAccountId: acc.save, amount: 100_000, day: 27, fromYm: ym, stopYm: null })).json.id
+    tg = (await api(request, 'POST', '/api/targets', { name: `${MARK} w19 hub target`, kind: 'fixed', accountId: acc.hub, amountMode: 'outgo' })).json.id
+  })
+  test.afterAll(async ({ request }) => {
+    await api(request, 'PUT', '/api/settings', { ...s0, payAccountId: s0.payAccountId ?? null })
+    if (xf) await api(request, 'DELETE', `/api/transfers/${xf}`)
+    if (tg) await api(request, 'DELETE', `/api/targets/${tg}`)
+    for (const id of Object.values(acc)) if (id) await api(request, 'DELETE', `/api/accounts/${id}`)
+  })
+  test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1519, height: 798 }) })
+
+  test('(1) a regular transfer moved to leave the pay account is drawn from the pay card, not from a target', async ({ page, request }) => {
+    await flow(page)
+    await expect(page.locator(`.ribbons path[data-link="t:${tg}>tr:${xf}"]`)).toHaveCount(1) // it leaves the hub's 나가는 만큼 target
+    await page.locator(`.dcanvas [data-node="tr:${xf}"]`).click()
+    await box(page).getByRole('button', { name: new RegExp(`${MARK} w19 적금 고치기$`) }).click()
+    const ed = sheet(page, /정기 이체/)
+    await choose(ed.locator('#tr-from'), acc.salary)
+    await ed.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(ed).toHaveCount(0)
+    expect((await state(request)).transfers.find((x) => x.id === xf)?.fromAccountId).toBe(acc.salary)
+    await reflow(page)
+    await expect(page.locator(`.ribbons path[data-link="pay>tr:${xf}"]`)).toHaveCount(1)
+    await expect(page.locator(`.ribbons path[data-link$=">tr:${xf}"]`)).toHaveCount(1)
+  })
+
+  test('(2) the target dialog shows the pay account as a row that cannot be chosen, and says why', async ({ page }) => {
+    await flow(page)
+    await page.getByTestId('add-target').first().click()
+    const add = sheet(page, '분배 대상 추가')
+    await add.locator('#tg-acc').click()
+    const list = page.getByRole('listbox')
+    const pay = list.locator(`[role="option"][data-value="${acc.salary}"]`)
+    await expect(pay).toContainText(`${MARK} w19 salary · 월급이 들어오는 통장이라 고를 수 없어요`)
+    await expect(pay).toHaveAttribute('data-disabled', '')
+    await expect(list.locator(`[role="option"][data-value="${acc.hub}"]`)).not.toHaveAttribute('data-disabled', '')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
+  })
+
+  test('(3) choosing a pay account that a target points to: the form names the target before saving, and the save unlinks it', async ({ page, request }) => {
+    await flow(page, '분배 설정')
+    const form = page.getByRole('form', { name: '분배 설정' })
+    await expect(form.getByTestId('pay-unlinks')).toHaveCount(0)
+    await choose(form.locator('#st-payacc'), acc.hub)
+    await expect(form.getByTestId('pay-unlinks')).toContainText(`'${MARK} w19 hub target'`)
+    await form.getByRole('button', { name: '저장', exact: true }).click()
+    await expect.poll(async () => (await state(request)).settings.payAccountId).toBe(acc.hub)
+    expect((await state(request)).targets.find((x) => x.id === tg)?.accountId).toBe(null)
+    await expect(form.getByTestId('pay-unlinks')).toHaveCount(0) // the store read the unlinked target back
+  })
+})

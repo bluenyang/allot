@@ -746,7 +746,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
           </div>
           <div ref="mapEl" class="dcanvas" :style="{ height: `${layout.height}px` }">
             <svg class="ribbons" role="img" :aria-label="mapAria" :width="layout.width" :height="layout.height" :viewBox="`0 0 ${layout.width} ${layout.height}`">
-              <path v-for="p in layout.paths" :key="`${p.from}>${p.to}`" v-tip="ribbonTip(p.from, p.to, p.amount)" :d="p.d" :fill="mark(toneOfLink(p.to) as Tone)"
+              <path v-for="p in layout.paths" :key="`${p.from}>${p.to}`" v-tip="ribbonTip(p.from, p.to, p.amount)" :d="p.d" :fill="mark(toneOfLink(p.to) as Tone)" :data-link="`${p.from}>${p.to}`"
                 :class="{ hi: chain?.has(`${p.from}>${p.to}`), dim: chain && !chain.has(`${p.from}>${p.to}`), hair: p.width === 0 }" />
             </svg>
             <button v-for="r in layout.rects" :key="r.id" class="node" type="button" :data-node="r.id" :data-kind="nodeOf(r.id).targetKind ?? nodeOf(r.id).kind"
