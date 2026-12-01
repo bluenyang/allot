@@ -1,2 +1,2 @@
 DROP INDEX "allocation_target_single_kind";--> statement-breakpoint
-CREATE UNIQUE INDEX "allocation_target_single_kind" ON "allocation_target" USING btree ("user_id","kind") WHERE "allocation_target"."kind" not in ('fixed', 'saving', 'invest');
+CREATE UNIQUE INDEX "allocation_target_single_kind" ON "allocation_target" USING btree ("user_id","kind") WHERE "allocation_target"."kind" in ('living', 'subscriptions', 'remainder');

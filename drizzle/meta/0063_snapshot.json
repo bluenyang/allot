@@ -1,6 +1,6 @@
 {
-  "id": "8d289acd-fabc-4abe-bbd7-80d6d4f9ac4d",
-  "prevId": "420c2ec4-ca35-40e1-b169-3314c463c25b",
+  "id": "78066452-922c-4b86-9e6e-a451cae2b84b",
+  "prevId": "07470624-f849-4ef7-9cc7-748a79063c77",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -539,7 +539,7 @@
           "isUnique": true,
           "with": {},
           "method": "btree",
-          "where": "\"allocation_target\".\"kind\" not in ('fixed', 'saving', 'invest')",
+          "where": "\"allocation_target\".\"kind\" in ('living', 'subscriptions', 'remainder')",
           "concurrently": false
         }
       },

@@ -1,5 +1,5 @@
 {
-  "id": "420c2ec4-ca35-40e1-b169-3314c463c25b",
+  "id": "07470624-f849-4ef7-9cc7-748a79063c77",
   "prevId": "c74b8088-94cb-4a86-ad36-e4517bd2e571",
   "version": "7",
   "dialect": "postgresql",
@@ -537,7 +537,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"allocation_target\".\"kind\" not in ('fixed', 'saving', 'invest')",
+          "where": "\"allocation_target\".\"kind\" in ('living', 'subscriptions', 'remainder')",
           "concurrently": false,
           "method": "btree",
           "with": {}

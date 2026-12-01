@@ -628,7 +628,9 @@ export const allocationTarget = pgTable('allocation_target', {
   foreignKey({ name: 'allocation_target_account_fk', columns: [t.userId, t.accountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
   // living, subscriptions and remainder exist at most once each, per user; saving and invest once per account since
   // spec 019 rc2-15b (S-25: a 저축 / 투자 target per item account), so they are not in this index any more
-  uniqueIndex('allocation_target_single_kind').on(t.userId, t.kind).where(sql`${t.kind} not in ('fixed', 'saving', 'invest')`),
+  // (named by the enum's first values only: 'saving' and 'invest' were added later, and the migrations run in one
+  // transaction, where a value added in it cannot be used yet)
+  uniqueIndex('allocation_target_single_kind').on(t.userId, t.kind).where(sql`${t.kind} in ('living', 'subscriptions', 'remainder')`),
 ])
 
 /** Fixed amount per phase and target (fixed targets only; checked in the API). */
