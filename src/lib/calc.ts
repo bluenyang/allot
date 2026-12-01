@@ -2501,7 +2501,9 @@ export interface OutgoCardMonth {
  * the rate), a living item its month's amount, a spending the rounds the month counts (`spendingIn`), a credit card that
  * month's bill (`OutgoPlan.cards`: its subscriptions, spendings and refills); a deposit card what goes into its account
  * that month — the regular transfers into it and what the targets and the Savings / Investment items send it. Display
- * only: the left over and the balances are the distribution's (`monthMoney`).
+ * only: the left over and the balances are the distribution's (`monthMoney`). Each won once (rc2-16b): a subscription or
+ * a spending paid with a credit card that is itself an item of an outgo card (this one or another) is in that card's
+ * bill, so it adds nothing of its own.
  */
 export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { plan: OutgoPlan; spend: SpendingMonth; dist: Distribution }): OutgoCardMonth[] {
   const cards = state.outgoCards ?? []
@@ -2511,6 +2513,10 @@ export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { 
   const transferOn = dayIn(ym, state.settings.transferDay, 'transfer', ctx).date
   const living = state.livingItems ? livingAt(state.livingItems, state.phases, ym).rows : []
   const accounts = state.accounts ?? []
+  // the credit cards whose bill an outgo card holds: what is paid with them is in that bill already
+  const billed = new Set(cards.filter((c) => c.kind !== 'deposit').flatMap((c) => c.items.filter((i) => i.type === 'card').map((i) => i.id))
+    .filter((id) => m.plan.cards.some((b) => b.cardId === id)))
+  const inBill = (cardId: string | null | undefined) => !!cardId && billed.has(cardId)
   const partsOf = (c: OutgoCard): OutgoPart[] => {
     if (c.kind === 'deposit') {
       const acc = c.depositAccountId
@@ -2530,7 +2536,7 @@ export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { 
     for (const i of c.items) {
       if (i.type === 'subscription') {
         const sub = state.subscriptions.find((x) => x.id === i.id)
-        if (!sub) continue
+        if (!sub || inBill(sub.cardId)) continue
         for (const d of paymentDates(sub, state.planChanges, parseDate(period.start), parseDate(period.end))) {
           const date = ymd(d)
           const amount = chargeKrw(planOn(sub, state.planChanges, date), s)
@@ -2540,7 +2546,7 @@ export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { 
         const r = living.find((x) => x.item.id === i.id)
         if (r?.amount) out.push({ type: 'living', id: r.item.id, name: r.item.name, amount: r.amount, date: transferOn })
       } else if (i.type === 'spending') {
-        for (const o of m.spend.items) if (o.spending.id === i.id && o.amount) out.push({ type: 'spending', id: o.spending.id, name: o.spending.name, amount: o.amount, date: o.round.date })
+        for (const o of m.spend.items) if (o.spending.id === i.id && o.amount && !(o.spending.payBy === 'card' && inBill(o.spending.cardId))) out.push({ type: 'spending', id: o.spending.id, name: o.spending.name, amount: o.amount, date: o.round.date })
       } else {
         const b = m.plan.cards.find((x) => x.cardId === i.id)
         const name = (state.cards ?? []).find((x) => x.id === i.id)?.name ?? ''

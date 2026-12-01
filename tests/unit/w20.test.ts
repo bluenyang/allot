@@ -360,3 +360,33 @@ test('S-35 (rc2-15f, review rc2-r11 F-1): the 생활 line\'s "보내요" amount 
   // no living target: nothing is sent by it
   assert.equal(livingSplitAt(st([], { targets: TARGETS.filter((x) => x.kind !== 'living') }), '2026-11').byTarget, 0)
 })
+
+test('S-35 (rc2-16b): a spending or a subscription paid with a credit card that is in an outgo card counts once — in that card\'s bill, not again as an item (same card or another)', () => {
+  const months = ['2026-10', '2026-11', '2026-12']
+  const billOf = (s: AccountState, ym: string) => { const b = monthPlan(s, ym, ctxOf(s)).cards.find((x) => x.cardId === 'visa'); return b ? b.subs + b.spend + b.refill : 0 }
+  const amountOf = (s: AccountState, ym: string, id: string) => flowAt(s, ym).outgo.find((m) => m.card.id === id)?.amount ?? 0
+  // the card and its spending in the same card: the card's bill only
+  const same = st([card('oc-gen', 'general', { sourceAccountId: 'card-pay' }, [{ type: 'card', id: 'visa' }, { type: 'spending', id: 'lamp' }])])
+  // the card in one card, its spending and a subscription paid with it in another
+  const two = st([
+    card('oc-gen', 'general', { sourceAccountId: 'card-pay' }, [{ type: 'card', id: 'visa' }]),
+    card('oc-reg', 'regular', { sourceAccountId: 'card-pay' }, [{ type: 'subscription', id: 'video' }]),
+    card('oc-gen2', 'general', { sourceAccountId: 'card-pay' }, [{ type: 'spending', id: 'lamp' }]),
+  ])
+  // the spending alone (its card in no outgo card): it counts as its own item
+  const alone = st([card('oc-gen2', 'general', { sourceAccountId: 'card-pay' }, [{ type: 'spending', id: 'lamp' }])])
+  let seen = 0
+  for (const ym of months) {
+    const bill = billOf(same, ym)
+    seen += bill
+    assert.equal(amountOf(same, ym, 'oc-gen'), bill, `${ym}: the same card holds the bill once`)
+    assert.ok(!flowAt(same, ym).outgo.find((m) => m.card.id === 'oc-gen')!.parts.some((p) => p.type === 'spending'), `${ym}: no spending part beside its card's bill`)
+    assert.equal(amountOf(two, ym, 'oc-gen'), bill, `${ym}: the card's bill`)
+    assert.equal(amountOf(two, ym, 'oc-reg'), 0, `${ym}: the subscription paid with that card adds nothing`)
+    assert.equal(amountOf(two, ym, 'oc-gen2'), 0, `${ym}: the spending paid with that card adds nothing`)
+    // the numbers do not move: the outgo cards are display only
+    assert.equal(rest(two, ym), rest(st(), ym))
+  }
+  assert.ok(seen > 0, 'the card has a bill in one of the months')
+  assert.ok(months.some((ym) => amountOf(alone, ym, 'oc-gen2') > 0), 'with its card in no outgo card, the spending counts as its own item')
+})
