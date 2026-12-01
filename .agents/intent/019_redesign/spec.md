@@ -2,7 +2,8 @@
 intent: "019"
 status: accepted
 approvals:
-  - { role: user, kind: revision, by: BlueNyang, at: "2026-12-01", words: "ㅇㅇ. 아니 애초에 흐름도 자체를 좀 수정하는 게 맞아. 자, 카드 자체가 3종류. 1. 수입 … 2. 분배 … 3. 지출 …", rev: c049012, note: "다섯 번째 화면 확인 뒤 사용자가 흐름도 모델을 직접 정함(원문 전체는 로컬 history 2026-12-01). PM 물음 넷의 답: 'rc.2에 넣음 (Recommended)', '지출·상품으로 풀기 (Recommended)', '자동으로 묶어 둠 (Recommended)', '그 달 들어가는 돈 (Recommended)'. 앞의 '남김' 없애기 제안에 'ㅇㅇ'. → S-32~S-37, W-20 (이 개정의 진행/수정은 따로 받음)" }
+  - { role: user, kind: summary, by: BlueNyang, at: "2026-12-01", words: "진행", rev: 7f3cd2d, note: "S-32~S-37·W-20 개정 요약(새 제한 둘: 통장 없는 대상 저장 거부, 한 항목을 지출 카드 둘에 넣기 거부 — 사용자가 정한 규칙)에 대한 답" }
+  - { role: user, kind: revision, by: BlueNyang, at: "2026-12-01", words: "ㅇㅇ. 아니 애초에 흐름도 자체를 좀 수정하는 게 맞아. 자, 카드 자체가 3종류. 1. 수입 … 2. 분배 … 3. 지출 …", rev: c049012, note: "다섯 번째 화면 확인 뒤 사용자가 흐름도 모델을 직접 정함(원문 전체는 로컬 history 2026-12-01). PM 물음 넷의 답: 'rc.2에 넣음 (Recommended)', '지출·상품으로 풀기 (Recommended)', '자동으로 묶어 둠 (Recommended)', '그 달 들어가는 돈 (Recommended)'. 앞의 '남김' 없애기 제안에 'ㅇㅇ'. → S-32~S-37, W-20" }
   - { role: user, kind: revision, by: BlueNyang, at: "2026-12-01", words: "여유에서 뺌 (Recommended)", rev: 0393918, note: "PM 질문: 급여 통장에서 나가는 정기 이체를 여유에서 뺄까요(지금은 정기 이체가 분배·여유를 바꾸지 않는 W-7 규칙, S-30으로 급여 통장 연결 대상이 없어지면 여유가 그만큼 커 보임). → S-31" }
   - { role: user, kind: revision, by: BlueNyang, at: "2026-12-01", words: "이거 같은 통장으로 입출금은 안되게 해봐.", rev: 8cdbc5c, note: "네 번째 화면 확인(:15173 더미 계정): 목돈 마련 적금의 보내는 통장을 급여 통장으로 옮기자 흐름도에서 그 이체가 급여 통장에 연결된 대상(월세·관리비, 고친 뒤에는 여유 자금) 밑에 붙음. 사용자가 정한 새 제한 → S-30, W-19" }
   - { role: user, kind: post-hoc, by: BlueNyang, at: "2026-12-01", words: "제안대로해봐", rev: 88f526b, note: "구현 커밋 뒤, 머지 전 — 사후 승인. PM이 물은 새 제한 셋(리뷰 rc2-r4 F-4, W-18 뒤 다시 정리): 금액 방식 amountMode는 amount·outgo·remainder 셋만, 대상의 fromYm·stopYm은 YYYY-MM만, POST /api/batch는 1~500건. 같은 답이 1차 감사 F-1~F-3 '이번 건 수용'과 1차 감사 다시 돌리기에도 걸림(한 번에 물음)" }
