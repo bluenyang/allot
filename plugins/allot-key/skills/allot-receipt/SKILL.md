@@ -34,6 +34,17 @@ For a card, use the card's id from `list_accounts` and plan the rounds on that c
 (the first day of its usage period) a purchase is billed on the first billing day after the period that holds it
 ends; without one, on the billing day of the month after the purchase.
 
+## Which outgo card it lands in
+Allot's money flow map groups what goes out in outgo cards (`outgoCards` in `get_allocation`, each with its `kind`,
+`source` and `items`). After the spending, say where it shows: a card spending belongs with the `general` outgo card
+on the account its card is paid from (the card's `accountId` in `list_accounts`). If that card already lists the
+spending's card (`{type: 'card'}`), the spending is part of that card's bill there: nothing to add. If neither the
+spending nor its card is in an outgo card, offer to add the spending (resource `outgo-cards`: update that `general`
+card with its `items` plus `{type: 'spending', id}`, once the spending exists and has its id; or create a `general`
+card with `sourceAccountId` = that account). One item is in one outgo card only, and
+an item with its own paying account only in a card on that account: the server refuses anything else. Propose it only
+if the user wants it.
+
 ## Confirmation
 A proposal changes nothing until the user confirms it: in Allot under Pending changes, or in this conversation
 when your connection confirms in the chat (`apply_proposal` only after they agree). Show the preview before.
