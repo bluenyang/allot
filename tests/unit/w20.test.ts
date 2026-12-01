@@ -138,3 +138,57 @@ test('S-37: a Savings item account also gets what a target linked to it sends (b
   assert.equal(accountMonthIn(saveAcc, linked, '2026-11'), 200_000)
   assert.equal(accountSendIn(saveAcc, linked, '2026-11'), 200_000)
 })
+
+// ---- migration 0062 (S-37): the data before W-20 and the same data moved, by hand as the migration moves it ----
+test('S-37, migration 0062: the left over and every balance are the same for three months after the move', () => {
+  const accounts: Account[] = [acc('salary'), acc('life'), acc('bills'), acc('card-pay'),
+    acc('em', { group: 'saving', kind: 'parking', amount: 200_000 }), acc('term', { group: 'saving', kind: 'fixed', term: '12개월', from: '2026-01', amount: 300_000 }),
+    acc('isa', { group: 'invest', ratio: 0.6 }), acc('stock', { group: 'invest', ratio: 0.4 })]
+  const settings: Settings = { ...S, subRound: 10_000, savingSplit: 'amount', investSplit: 'ratio' }
+  const subs = [sub('music', 11_000, { accountId: 'bills' }), sub('news', 7_000), sub('video', 13_000, { cardId: 'visa' })]
+  const before = st([], {
+    settings, accounts, subscriptions: subs, livingItems: [living('food', 300_000)],
+    targets: [
+      { id: 't-life', name: 'Life', kind: 'living', accountId: 'life', amountMode: 'outgo' },
+      { id: 't-subs', name: 'Subs', kind: 'subscriptions', accountId: 'bills', amountMode: 'outgo' },
+      { id: 't-rent', name: 'Rent', kind: 'fixed', accountId: null, amountMode: 'amount' },
+      { id: 't-save', name: 'Saving', kind: 'saving', accountId: null },
+      { id: 't-inv', name: 'Invest', kind: 'invest', accountId: null },
+    ],
+    phases: [{ id: 'p1', label: '', name: 'one', from: '2020-01', to: null, amounts: { 't-rent': 500_000, 't-inv': 500_000 } }],
+    monthAdjusts: [{ id: 'm1', ym: '2026-12', targetId: 't-save', amount: 600_000 }],
+    transfers: [xf('x-term', 'card-pay', 'term', 50_000)],
+    balances: accounts.map((a) => ({ id: `b-${a.id}`, accountId: a.id, date: '2026-10-31', amount: 1_000_000 })),
+  })
+  const after: AccountState = {
+    ...before,
+    livingItems: [living('food', 300_000), { ...living('rent', 0), amounts: { p1: 500_000 } }],
+    targets: [
+      before.targets[0]!, before.targets[1]!,
+      { id: 'n-em', name: 'em', kind: 'fixed', accountId: 'em', amountMode: 'amount' },
+      { id: 'n-term', name: 'term', kind: 'fixed', accountId: 'term', amountMode: 'amount', fromYm: '2026-01' },
+      { id: 'n-isa', name: 'isa', kind: 'fixed', accountId: 'isa', amountMode: 'amount' },
+      { id: 'n-stock', name: 'stock', kind: 'fixed', accountId: 'stock', amountMode: 'amount' },
+    ],
+    phases: [{ id: 'p1', label: '', name: 'one', from: '2020-01', to: null, amounts: { 'n-em': 200_000, 'n-term': 300_000, 'n-isa': 300_000, 'n-stock': 200_000 } }],
+    monthAdjusts: [{ id: 'a1', ym: '2026-12', targetId: 'n-em', amount: 240_000 }, { id: 'a2', ym: '2026-12', targetId: 'n-term', amount: 360_000 },
+      { id: 'a3', ym: '2026-12', targetId: 'n-isa', amount: 0 }, { id: 'a4', ym: '2026-12', targetId: 'n-stock', amount: 0 }].filter((x) => x.targetId === 'n-em' || x.targetId === 'n-term'),
+    outgoCards: [
+      card('oc-pay', 'regular', { sourceAccountId: 'salary' }, [{ type: 'living', id: 'rent' }]),
+      card('oc-life', 'regular', { sourceAccountId: 'life' }, [{ type: 'living', id: 'food' }]),
+      card('oc-bills', 'regular', { sourceAccountId: 'bills' }, [{ type: 'subscription', id: 'music' }, { type: 'subscription', id: 'news' }]),
+      card('oc-visa', 'general', { sourceAccountId: 'card-pay' }, [{ type: 'card', id: 'visa' }]),
+      card('oc-term', 'deposit', { sourceAccountId: 'salary', depositAccountId: 'term' }),
+    ],
+  }
+  const nums = (s: AccountState) => ({
+    rest: ['2026-11', '2026-12', '2027-01'].map((ym) => monthMoney(s, ym).dist.remainder),
+    balances: accounts.map((a) => [a.id, projectAccount(a, s, new Set(), '2026-11', 3)!.map((p) => [p.inflow, p.outflow, p.end])]),
+  })
+  assert.deepEqual(nums(after), nums(before))
+  // what changes is where it shows: the old 남김 is spending of the pay account now, the totals are each item's own target
+  const b = monthMoney(before, '2026-11').dist
+  const a = monthMoney(after, '2026-11').dist
+  assert.equal(a.payOutLiving, 500_000)
+  assert.equal(b.rows.find((r) => r.key === 't-save')?.amount, a.rows.filter((r) => r.key === 'n-em' || r.key === 'n-term').reduce((x, r) => x + r.amount, 0))
+})
