@@ -275,7 +275,7 @@ if (phase === 'create') {
   await refused('/api/cards', { ...cd, billingDay: 32 }, 'billing day 32')
   await accepted('/api/cards', { ...cd, billingDay: 31 }, 'billing day 31', (j) => j.billingDay === 31)
   await refused('/api/cards', { ...cd, accountId: 'no-such-account' }, 'an account that does not exist')
-  // rc.2 (S-26): an adjustment amount is a whole won of 0 or more; its target is a fixed, Savings or Investment total
+  // rc.2 (S-26): an adjustment amount is a whole won of 0 or more; its target is any but the remainder target (W-18)
   const ad = { ym: '2090-04', targetId: ids.target, amount: 0, reason: '' }
   await accepted('/api/month-adjusts', ad, 'amount 0', (j) => j.amount === 0 && j.ym === '2090-04')
   await refused('/api/month-adjusts', { ...ad, amount: -1 }, 'amount -1')
@@ -285,10 +285,18 @@ if (phase === 'create') {
   await refused('/api/month-adjusts', { ...ad, ym: '2090-13' }, 'ym 2090-13')
   // the reason: S-26 sets no limit on it (review rc2-1 F-4; checked in tests/api/budget-rules.mjs)
   await accepted('/api/month-adjusts', { ...ad, reason: m200 }, 'a reason of 200 characters', (j) => j.reason === m200)
-  for (const kind of ['living', 'subscriptions', 'remainder']) {
+  // spec 019 S-26 since W-18 (A-122): a living or subscriptions target may be 고정, so it takes a month adjustment too
+  // (taking more is no refusal); the remainder target still takes none
+  for (const kind of ['living', 'subscriptions']) {
     const tg = before.json.targets.find((x) => x.kind === kind)
-    if (tg) await refused('/api/month-adjusts', { ...ad, targetId: tg.id }, `a '${kind}' target`)
+    if (!tg) continue
+    const r = await api('POST', '/api/month-adjusts', { ...ad, targetId: tg.id, amount: 3_000 })
+    const back = r.status === 201 ? (await api('GET', '/api/state')).json.monthAdjusts.find((x) => x.id === r.json.id) : null
+    ok(r.status === 201 && back?.targetId === tg.id && back?.amount === 3_000 && back?.ym === '2090-04', `POST /api/month-adjusts with a '${kind}' target → ${r.status} (want 201), read back ${JSON.stringify(back)}`)
+    if (r.status === 201) ok((await api('DELETE', `/api/month-adjusts/${r.json.id}`)).status === 204, 'DELETE that month-adjusts row')
   }
+  const rest = before.json.targets.find((x) => x.kind === 'remainder')
+  if (rest) await refused('/api/month-adjusts', { ...ad, targetId: rest.id }, "a 'remainder' target")
   await refused('/api/month-adjusts', { ...ad, targetId: 'no-such-target' }, 'a target that does not exist')
   // rc.2 (S-26): afterMaturity is free text of up to 200 characters
   await accepted('/api/accounts', { ...ac, group: 'saving', afterMaturity: m200 }, 'afterMaturity of 200 characters', (j) => j.afterMaturity === m200)
