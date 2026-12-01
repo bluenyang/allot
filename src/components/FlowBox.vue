@@ -497,7 +497,7 @@ const phaseView = computed(() => {
           <i class="dot" :style="{ background: mark(r.tone) }"></i><span class="ln">{{ r.name }}<small class="num">{{ r.sub }}</small></span><b class="num" :class="{ apart: r.apart }">{{ fmtMoney(r.amount) }}</b>
         </component>
         <!-- an account whose transfers leave its own balance (rc2-11 item 3) -->
-        <small v-if="node.kind === 'account'" class="hint" data-testid="own-hint">{{ t('flow.ownHint') }}</small>
+        <small v-if="node.kind === 'account' && !node.targetIds" class="hint" data-testid="own-hint">{{ t('flow.ownHint') }}</small>
         <div v-if="node.kind === 'target'" class="kv tot"><span>{{ t('flow.leftHere') }}</span><b class="num" :style="{ color: ink('rest') }">{{ fmtMoney(Math.max(0, node.amount) - outSum) }}</b></div>
       </InfoSection>
       <!-- the outgo cards attached here (S-35) -->
