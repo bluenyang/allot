@@ -2553,7 +2553,9 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
   }
   // the targets: summed by account (S-34)
   for (const n of f.nodes) {
-    if (n.kind !== 'target' || n.amount <= 0 || n.absent) continue
+    if (n.kind !== 'target' || n.absent) continue
+    // the 여유 전부 target with an account keeps its account card also when the left over is 0 or short (it stays reachable)
+    if (n.amount <= 0 && !(n.targetKind === 'remainder' && has(n.accountId) && !deposits.has(n.accountId))) continue
     // a Savings / Investment total sends to its items' accounts (`groupAt`), whatever account it names
     if (n.targetKind === 'saving' || n.targetKind === 'invest') {
       for (const r of groupAt(n.targetKind, accounts, state.phases, state.targets, state.settings, ym, state.monthAdjusts ?? []).rows) {
@@ -2574,7 +2576,7 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     }
     if (deposits.has(n.accountId) || n.accountId === f.payAccountId) continue
     const a = allot(n.accountId)
-    a.amount += n.amount
+    a.amount += Math.max(0, n.amount)
     a.targetIds!.push(n.targetId!)
     a.date = n.date
     a.source = 'pay'
