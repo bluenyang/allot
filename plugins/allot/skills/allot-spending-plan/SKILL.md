@@ -15,8 +15,9 @@ Amounts are whole KRW; dates are the user's time zone.
   `outgo` = 나가는 만큼, what leaves its account that month, `remainder` = 여유 전부. A target sends to an account
   (`accountId`); the account the salary comes into (`payAccount` in `get_allocation`) is never a target's account.
   An older target may still show `accountId` null until the user picks one in the app.
-- What leaves the pay account itself — its regular transfers out, the subscriptions paid from it, its cards' bills —
-  comes off the left over (`distribution.payAccountOutKrw` in `get_overview`).
+- What leaves the pay account itself — its regular transfers out and the subscriptions paid from it — comes off the
+  left over (`distribution.payAccountOutKrw` in `get_overview`), as do the card bills the month counts that no
+  나가는 만큼 target sends (among the month's spendings).
 - Money moves between accounts by regular transfers (`transfers` in `list_accounts`), outside the distribution.
 - The money flow map groups what goes out in outgo cards (`outgoCards` in `get_allocation`): `regular`
   (subscriptions, living items), `general` (one-off spendings, credit cards), `deposit` (a savings account and what

@@ -30,7 +30,7 @@ Amounts are whole KRW; dates are the user's time zone. Allot's projections have 
 ## Proposing
 Only what the user asks for: an account's amount, ratio, goal or term (resource `accounts`, the whole row as
 `list_accounts` shows it), the savings or investment split in the settings (resource `settings`), a target
-or phase amount, a regular transfer from one account to another (resource `transfers`: the two accounts, the
+(it needs the account it sends to, `accountId`, never the account the salary comes into) or a phase amount, a regular transfer from one account to another (resource `transfers`: the two accounts, the
 amount, the day, the first month and, if it ends, the stop month), or a balance record they read in their bank
 app (resource `balances`). Show the preview; the
 user confirms in Allot under Pending changes, or in this conversation when your connection confirms in the chat
