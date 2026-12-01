@@ -1091,7 +1091,7 @@ export const ko = {
       invest: '투자 메뉴의 계좌 금액 합계예요. 비율로 나누면 총액은 각 구간에서 정해요.',
     },
     kindExists: '{kind} (이미 있음)',
-    onePerKind: '생활·구독·저축·투자 이름표와 여유 전부는 하나씩만 둘 수 있어요.',
+    onePerKind: '생활·구독 이름표와 여유 전부는 하나씩만 둘 수 있어요. 저축·투자는 통장마다 둘 수 있어요.',
     colAccount: '연결 통장',
     accountNone: '연결 안 함',
     accountNoneOff: '연결 안 함 · 분배 대상은 통장에 연결해야 해요',

@@ -626,8 +626,9 @@ export const allocationTarget = pgTable('allocation_target', {
   check('allocation_target_amount_mode', sql`${t.amountMode} in ('amount', 'outgo', 'remainder')`),
   check('allocation_target_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   foreignKey({ name: 'allocation_target_account_fk', columns: [t.userId, t.accountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
-  // living, subscriptions, remainder, saving and invest exist at most once each, per user
-  uniqueIndex('allocation_target_single_kind').on(t.userId, t.kind).where(sql`${t.kind} <> 'fixed'`),
+  // living, subscriptions and remainder exist at most once each, per user; saving and invest once per account since
+  // spec 019 rc2-15b (S-25: a 저축 / 투자 target per item account), so they are not in this index any more
+  uniqueIndex('allocation_target_single_kind').on(t.userId, t.kind).where(sql`${t.kind} not in ('fixed', 'saving', 'invest')`),
 ])
 
 /** Fixed amount per phase and target (fixed targets only; checked in the API). */

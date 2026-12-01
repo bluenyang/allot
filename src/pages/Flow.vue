@@ -355,7 +355,8 @@ const labelOfKind = (k: AllocationKind): Label => (k === 'fixed' || k === 'remai
 // the server answers with the rule, as it always did.
 const labelOption = (l: Label) => {
   const name = t(`flow.label.${l}`)
-  return l !== 'other' && store.targets.some((x) => x.kind === l && x.id !== targetEd.item.value?.id) ? t('payroll.kindExists', { kind: name }) : name
+  // 저축·투자 may be on several accounts (spec 019 rc2-15b, S-25): only 생활·구독 are marked
+  return (l === 'living' || l === 'subscriptions') && store.targets.some((x) => x.kind === l && x.id !== targetEd.item.value?.id) ? t('payroll.kindExists', { kind: name }) : name
 }
 const targetLabel = computed({
   get: (): Label => labelOfKind(targetEd.item.value?.kind ?? 'fixed'),

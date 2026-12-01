@@ -10,7 +10,7 @@
 //              refused); the MCP get_allocation lists the cards with their items' names
 //   targets    a target with no account is refused (400 targetNeedsAccount) on POST, on PUT that clears it and in a
 //              batch; a body that leaves accountId out keeps the saved one; other writes are taken as before
-//   migration  0062 on data as it was before W-20 (see the part's own comment)
+//   migration  0063 on data as it was before W-20 (see the part's own comment)
 // Exit 0 only if every check passed.
 import { readFileSync } from 'node:fs'
 import { arm, cleanupStep, disarm, failures, ok, threw } from './lib/check.mjs'
@@ -183,7 +183,7 @@ async function targetsPart() {
   ok(after.length === JSON.parse(before).length + 1 && after.some((x) => x.id === good.json.id && x.name === 'W20 fixed 2'), 'only the target with an account was saved')
 }
 
-// migration 0062 on data as it was before W-20, made with the API where it still takes it and as the user in SQL where
+// migration 0063 on data as it was before W-20, made with the API where it still takes it and as the user in SQL where
 // it no longer does (a target with no account): a 고정 target with no account (the old 남김), a Savings total (amount
 // split: a parking account and an installment saving with a term, with a month adjustment) and an Investment total (ratio
 // split), the living and subscriptions targets, a subscription paid from an account, one with no way of paying, one with
@@ -192,7 +192,7 @@ async function targetsPart() {
 // the outgo cards are what S-37 says; an old change set of a target that went says why it cannot be reverted, another
 // still reverts; a second run changes nothing.
 async function migration() {
-  const MIGRATION = readFileSync(new URL('../../drizzle/0062_targets_to_cards.sql', import.meta.url), 'utf8')
+  const MIGRATION = readFileSync(new URL('../../drizzle/0063_targets_to_cards.sql', import.meta.url), 'utf8')
   const calc = await import('../../src/lib/calc.ts')
   const uid = made[0].id
   const now = new Date()

@@ -319,7 +319,7 @@ if (phase === 'create') {
   await refused('/api/spendings', { ...lumpCard, name: `${MARK}-r2`, payBy: 'salary' }, 'a card on a salary spending')
   await accepted('/api/spendings', { ...lumpCard, name: `${MARK}-r3`, cardId: noAcc.json?.id }, 'a card lump sum on a card without an account', (j) => j.cardId === noAcc.json?.id)
   if (noAcc.status === 201) ok((await api('DELETE', `/api/cards/${noAcc.json.id}`)).status === 204, 'DELETE the card without an account')
-  // the two kinds that exist once per user (S-9)
+  // the two kinds that existed once per user (S-9), once per account since rc2-15b
   for (const kind of ['saving', 'invest']) {
     const had = before.json.targets.find((x) => x.kind === kind)
     let mine = null
@@ -328,8 +328,10 @@ if (phase === 'create') {
       ok(c.status === 201 && c.json?.accountId === ids.acc2, `first '${kind}' target with a linked account → ${c.status} ${c.json?.accountId === ids.acc2 ? '(linked)' : ''}`)
       if (c.status === 201) mine = c.json.id
     }
+    // spec 019 rc2-15b (S-25): a second one is taken (one per account) — was refused (400) up to W-20
     const dup = await api('POST', '/api/targets', { name: `${MARK}-${kind}2`, kind, accountId: ids.acc2 })
-    ok(dup.status === 400, `a second '${kind}' target → ${dup.status} (want 400)`)
+    ok(dup.status === 201, `a second '${kind}' target → ${dup.status} (want 201)`)
+    if (dup.status === 201) ok((await api('DELETE', `/api/targets/${dup.json.id}`)).status === 204, `DELETE the second '${kind}' target`)
     if (mine) ok((await api('DELETE', `/api/targets/${mine}`)).status === 204, `DELETE the '${kind}' target`)
   }
   // Delete rules (S-9, S-13): a card or an account a buffer use pays through cannot go; otherwise a card's

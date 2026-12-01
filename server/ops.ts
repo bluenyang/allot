@@ -391,7 +391,8 @@ interface SingleResource {
   afterWrite?: (q: Db, rec: Recorder, uid: string, written: Row) => Promise<void>
 }
 
-const ONE_ONLY = { living: 'oneLiving', subscriptions: 'oneSubscriptions', remainder: 'oneRemainder', saving: 'oneSaving', invest: 'oneInvest' } as const
+// saving and invest once per account since spec 019 rc2-15b (S-25: a 저축 / 투자 target per item account)
+const ONE_ONLY = { living: 'oneLiving', subscriptions: 'oneSubscriptions', remainder: 'oneRemainder' } as const
 
 const list = <T extends ListTable, S extends z.ZodType>(table: T, schema: S, o: Omit<ListResource, 'kind' | 'table' | 'schema' | 'prepare' | 'check' | 'toRow' | 'afterWrite'> & {
   prepare?: (input: z.infer<S>, before: Row | null) => z.infer<S>
@@ -611,7 +612,7 @@ export const RESOURCES = {
     },
     check: async (q, uid, x, id) => {
       const all = await q.select().from(t.allocationTarget).where(eq(t.allocationTarget.userId, uid))
-      if (x.kind !== 'fixed' && all.some((o) => o.kind === x.kind && o.id !== id)) {
+      if (Object.hasOwn(ONE_ONLY, x.kind) && all.some((o) => o.kind === x.kind && o.id !== id)) {
         return m(ONE_ONLY[x.kind as keyof typeof ONE_ONLY])
       }
       // spec 019 S-30 (the user's rule): no target sends to the account the salary comes into — no money goes into the

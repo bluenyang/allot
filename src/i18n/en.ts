@@ -1091,7 +1091,7 @@ export const en = {
       invest: 'The sum of the Investment menu accounts. With a ratio split, the total is set in each phase.',
     },
     kindExists: '{kind} (already exists)',
-    onePerKind: 'Only one target each may have the labels Living, Subscriptions, Savings and Investment, and only one All the left over.',
+    onePerKind: 'Only one target each may have the labels Living and Subscriptions, and only one All the left over. Savings and Investment: one per account.',
     colAccount: 'Linked account',
     accountNone: 'Not linked',
     accountNoneOff: 'Not linked · a target must be linked to an account',
