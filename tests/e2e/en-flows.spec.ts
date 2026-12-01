@@ -133,7 +133,10 @@ test('pay split: delete the remainder target, the leftover stays in the pay acco
 
     await expect(await payBox(page)).toContainText('what is left stays in the pay account')
     await openSplit(page)
-    await expect(sheet(page, 'Left-over split').getByText('There is no left-over target, so there is nothing to split')).toBeVisible()
+    // rc2-15c (review rc2-r10 F-1): the split still applies with no left-over target (was 'There is no left-over target, so
+    // there is nothing to split')
+    await expect(sheet(page, 'Left-over split').getByText('There is no left-over target, so there is nothing to split')).toHaveCount(0)
+    if (splits) for (const t of await sheet(page, 'Left-over split').getByTestId('split-table').locator('td.amt').allInnerTexts()) expect(t).toMatch(/^₩[\d,]+$/)
     await page.keyboard.press('Escape')
     expect(((await mine('GET', '/api/state')).json as State).remainderSplit.length, 'the split items are kept').toBe(splits)
 

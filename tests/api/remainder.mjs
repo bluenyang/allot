@@ -96,8 +96,10 @@ try {
   let ov = await overview()
   ok(!!ov?.distribution, 'get_overview works without a remainder target')
   // The month has no phase: fixed = 0, so the leftover is 3,000,000 - 700,000.
-  ok(ov?.distribution?.remainderKrw === 2_300_000 && ov?.distribution?.unallocatedKrw === 2_300_000, `get_overview shows the leftover (${ov?.distribution?.remainderKrw} / unallocated ${ov?.distribution?.unallocatedKrw}; want 2300000)`)
-  ok(Array.isArray(ov?.remainderSplit) && ov.remainderSplit.length === 0, 'get_overview splits nothing without a remainder target')
+  // rc2-15c (review rc2-r10 F-1): the split is the user's setting and applies with no remainder target too — its two rows
+  // place the leftover, so nothing is unallocated (was: unallocated 2,300,000 and no split without the target)
+  ok(ov?.distribution?.remainderKrw === 2_300_000 && ov?.distribution?.unallocatedKrw === 0, `get_overview shows the leftover, placed by the split (${ov?.distribution?.remainderKrw} / unallocated ${ov?.distribution?.unallocatedKrw}; want 2300000 / 0)`)
+  ok(Array.isArray(ov?.remainderSplit) && ov.remainderSplit.length === 2 && ov.remainderSplit.reduce((a, x) => a + x.amountKrw, 0) === 2_300_000, `get_overview splits the leftover without a remainder target (${JSON.stringify(ov?.remainderSplit?.map((x) => x.amountKrw))})`)
 
   // Revert the delete from the history: the target comes back.
   const rv = await U('POST', `/api/changes/${delSet.id}/revert`)
