@@ -672,6 +672,25 @@ export function outgoSourceOf(state: Pick<MonthState, 'outgoCards' | 'settings' 
   return card ? outgoCardSource(state, card) : undefined
 }
 
+/**
+ * 생활's total line (spec 019 S-35, rc2-15e): of the month's living items (`livingAt`), what the living target sends — the
+ * items in no outgo card, and those in a card that leaves the living target's own account — and what leaves from each
+ * outgo card of another account (the pay account's, another account's), in the cards' order; cards with nothing this
+ * month are left out.
+ */
+export function livingSplitAt(state: Pick<MonthState, 'livingItems' | 'phases' | 'outgoCards' | 'settings' | 'accounts' | 'targets'>, ym: string): { byTarget: number; cards: { id: string; name: string; amount: number }[] } {
+  const home = state.targets.find((t) => t.kind === 'living')?.accountId ?? null
+  const byCard = new Map<string, number>()
+  let byTarget = 0
+  for (const r of livingAt(state.livingItems ?? [], state.phases, ym).rows) {
+    const card = outgoCardOf(state, 'living', r.item.id)
+    if (!card || (home && outgoCardSource(state, card) === home)) { byTarget += r.amount; continue }
+    byCard.set(card.id, (byCard.get(card.id) ?? 0) + r.amount)
+  }
+  const cards = (state.outgoCards ?? []).filter((c) => (byCard.get(c.id) ?? 0) !== 0).map((c) => ({ id: c.id, name: c.name, amount: byCard.get(c.id)! }))
+  return { byTarget, cards }
+}
+
 /** A card bill: what the month a bill counts in reads (`roundYm`). */
 const CARD_BILL = { how: 'lump', payBy: 'card' } as const
 

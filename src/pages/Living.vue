@@ -14,7 +14,7 @@ import BudgetHistory from '../components/BudgetHistory.vue'
 import { store } from '../lib/store'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { offDays } from '../lib/holidays-lazy'
-import { addYm, bufferGauge, livingAt, nextTransferYm, phaseAt, phaseNumbers, ymd } from '../lib/calc'
+import { addYm, bufferGauge, livingAt, livingSplitAt, nextTransferYm, phaseAt, phaseNumbers, ymd } from '../lib/calc'
 import { monthDatesOf, thisYm } from '../lib/month'
 import { accountLine, baseAmount, itemColor, monthParts, monthPlans, shareOf, type BudgetCell, type BudgetKpi, type BudgetRow } from '../lib/budget-page'
 import type { LivingItem } from '../data/types'
@@ -80,6 +80,15 @@ const rows = computed<BudgetRow[]>(() => lv.value.rows.map(({ item, amount }, i)
     color: itemColor(i), amount,
   }
 }))
+// the total line (rc2-15e, replaces '이 합계가 월급 분배의 생활비 금액이 돼요'): what the living target sends, and what leaves
+// from each outgo card of another account (S-35)
+const status = computed(() => {
+  const x = target.value
+  const sp = livingSplitAt(store, now)
+  const cards = sp.cards.map((c) => t('budget.status.livingCard', { amount: fmtMoney(c.amount), card: c.name }))
+  if (!x) return { msg: [t('budget.status.livingNoTarget'), ...cards].join(' · '), tone: 'warn' as const }
+  return { msg: [t('budget.status.livingBy', { amount: fmtMoney(sp.byTarget), name: x.name }), ...cards].join(' · '), tone: 'muted' as const }
+})
 const bar = computed(() => rows.value.filter((r) => r.amount > 0).map((r) => ({ id: r.id, name: r.name, w: shareOf(r.amount, lv.value.sum), color: r.color, share: fmtMoney(r.amount) })))
 
 // The editor: undefined = closed, null = a new item.
@@ -99,7 +108,7 @@ const plans = computed(() => monthPlans(store, 'living', now))
     :sum-line="t('budget.sumItems', { n: rows.length, amount: fmtMoney(lv.sum) })"
     :cols="{ name: t('budget.living.colName'), amount: t('budget.colAmount'), meta: t('budget.living.colMeta'), prog: t('budget.living.colProg') }"
     :rows="rows" :bar="bar" :gap="0"
-    :total="{ amount: fmtMoney(lv.sum), msg: target ? t('budget.status.living') : t('budget.status.livingNoTarget'), tone: target ? 'muted' : 'warn' }"
+    :total="{ amount: fmtMoney(lv.sum), msg: status.msg, tone: status.tone }"
     :note="t('budget.living.note')"
     v-model:tab="tab" :tabs="tabs"
     @add="editing = null" @edit="openEdit"

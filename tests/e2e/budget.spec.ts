@@ -89,7 +89,8 @@ test('(V-7, S-2) 생활: the three moved items are listed, their sum is the old 
     await expect(row.locator('b.am')).toHaveText(won(itemIn(it, st.phases, ym)))
   }
   await expect(page.locator('.tot b.num')).toHaveText(won(sum))
-  await expect(page.getByTestId('budget-status')).toHaveText('이 합계가 월급 분배의 생활비 금액이 돼요')
+  // rc2-15e: the line says what is true — the living target sends the items (was '이 합계가 월급 분배의 생활비 금액이 돼요')
+  await expect(page.getByTestId('budget-status')).toHaveText(`${won(sum)}은 ${target!.name}이(가) 보내요`)
 
   await simAt(page, ym)
   expect(await simValue(page, target!.name), 'the living target in the month table').toBe(sum)
@@ -103,6 +104,32 @@ test('(V-7, S-2) 생활: the three moved items are listed, their sum is the old 
   await expect(list.locator('.lv-hd b.num')).toHaveText(won(sum))
   await list.getByRole('link', { name: '생활에서 관리 →' }).click()
   await expect(page).toHaveURL(/\/living$/)
+})
+
+test('(rc2-15e, S-35) 생활: a living item in an outgo card of another account — the total line says what the living target sends and what leaves from that card', async ({ page, request }) => {
+  const made: [string, string][] = []
+  const post = async (path: string, data: unknown) => {
+    const r = await api(request, 'POST', path, data)
+    expect(r.status, `${path} ${JSON.stringify(r.json)}`).toBe(201)
+    const id = (r.json as { id: string }).id
+    made.unshift([path, id])
+    return id
+  }
+  try {
+    const acc = await post('/api/accounts', { name: `${MARK} other account`, role: '', inflow: '', outflow: '' })
+    const item = await post('/api/living-items', { name: `${MARK} rent`, kind: '', payMethod: '', amount: 12_345, from: null, code: null, amounts: {} })
+    const cardName = `${MARK} card`
+    await post('/api/outgo-cards', { kind: 'regular', name: cardName, sourceAccountId: acc, items: [{ type: 'living', id: item }] })
+    const st = await state(request)
+    const ym = thisYm()
+    const sum = st.livingItems.reduce((a, x) => a + itemIn(x, st.phases, ym), 0)
+    const target = st.targets.find((x) => x.kind === 'living')!
+    await page.goto('/living')
+    await expect(page.locator('.tot b.num')).toHaveText(won(sum)) // the total: every item
+    await expect(page.getByTestId('budget-status')).toHaveText(`${won(sum - 12_345)}은 ${target.name}이(가) 보내요 · ${won(12_345)}은 ${cardName}에서 나가요`)
+  } finally {
+    for (const [path, id] of made) await api(request, 'DELETE', `${path}/${id}`)
+  }
 })
 
 test('(V-7, S-2, S-4) 생활: an item added, given a phase amount and deleted moves the living value on 월급 분배', async ({ page, request }) => {

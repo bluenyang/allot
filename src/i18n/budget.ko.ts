@@ -51,6 +51,8 @@ export const budgetKo = {
       adjusted: '이번 달만 {amount}로 조정했어요 · 항목에 금액 비례로 나눠요',
       adjustedNoItem: '이번 달만 {amount}로 조정했어요 · 이 달에 보내는 항목이 없어 월급 분배 금액만 바뀌어요',
       living: '이 합계가 월급 분배의 생활비 금액이 돼요',
+      livingBy: '{amount}은 {name}이(가) 보내요',
+      livingCard: '{amount}은 {card}에서 나가요',
       livingNoTarget: '월급 분배에 생활비 합계 대상이 없어 아직 월급 분배에 들어가지 않아요',
       noTarget: '돈의 흐름에 {cat} 분배 대상이 없어 이 항목들은 아직 분배에 들어가지 않아요',
       noPhase: '이번 달 구간이 없어 총액이 0이에요 · 월급 분배에서 구간을 먼저 만드세요',

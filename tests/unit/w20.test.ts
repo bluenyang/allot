@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AccountTransfer, AllocationTarget, Card, LivingItem, OutgoCard, Phase, Settings, Spending, Subscription } from '../../src/data/types'
-import { flowAt, monthMoney, monthPlan, outgoCardsAt, outgoSourceOf, projectAccount, ctxOf, type AccountState } from '../../src/lib/calc'
+import { flowAt, livingSplitAt, monthMoney, monthPlan, outgoCardsAt, outgoSourceOf, projectAccount, ctxOf, type AccountState } from '../../src/lib/calc'
 import { overview, type Data } from '../../server/mcp/views'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10, subRound: 1, payAccountId: 'salary' }
@@ -325,4 +325,17 @@ test('S-32/S-35 (rc2-15c, review rc2-r10 F-2): an outgo card on an income card i
   assert.equal(at('pay').amount, onPay.map.cards.find((c) => c.id === 'pay')!.amount - 550_000)
   // the allotment cards are the same
   for (const c of m.cards.filter((x) => x.kind === 'account')) assert.equal(c.amount, onPay.map.cards.find((x) => x.id === c.id)?.amount)
+})
+
+test('S-35 (rc2-15e): 생활\'s total line — what the living target sends and what leaves from each outgo card of another account', () => {
+  // no card: every item with the living target
+  assert.deepEqual(livingSplitAt(st(), '2026-11'), { byTarget: 1_000_000, cards: [] })
+  // a card on the living target's own account: still the target's
+  assert.deepEqual(livingSplitAt(st([card('oc-life', 'regular', { sourceAccountId: 'life' }, [{ type: 'living', id: 'rent' }])]), '2026-11'), { byTarget: 1_000_000, cards: [] })
+  // a card on the pay account and one of an income card (it leaves the pay account too): each its own line
+  const s = st([card('oc-pay', 'regular', { sourceAccountId: 'salary' }, [{ type: 'living', id: 'rent' }]), card('oc-bills', 'regular', { sourceAccountId: 'bills' }, [{ type: 'living', id: 'food' }])])
+  assert.deepEqual(livingSplitAt(s, '2026-11'), { byTarget: 0, cards: [{ id: 'oc-pay', name: 'oc-pay', amount: 600_000 }, { id: 'oc-bills', name: 'oc-bills', amount: 400_000 }] })
+  // the numbers are the calc's: what the living target sends is its row
+  const one = st([card('oc-pay', 'regular', { sourceAccountId: 'salary' }, [{ type: 'living', id: 'rent' }])])
+  assert.equal(livingSplitAt(one, '2026-11').byTarget, row(one, 't-life'))
 })

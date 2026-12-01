@@ -50,6 +50,8 @@ export const budgetEn: BudgetMessages = {
       adjusted: 'Adjusted to {amount} for this month only · split over the items by their amounts',
       adjustedNoItem: 'Adjusted to {amount} for this month only · no item sends this month, so only the pay split amount changes',
       living: 'This total becomes the living cost amount of the pay split',
+      livingBy: '{amount} is sent by {name}',
+      livingCard: '{amount} leaves from {card}',
       livingNoTarget: 'The pay split has no living cost target, so this is not in the pay split yet',
       noTarget: 'Money flow has no {cat} allotment, so these items are not allotted yet',
       noPhase: 'No phase this month, so the total is 0 · create a phase in the pay split first',
