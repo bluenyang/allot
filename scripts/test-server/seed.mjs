@@ -3,7 +3,7 @@
 // plan change, a phase covering the current month with an amount for the fixed target, a check item.
 // Every row is made up and named "Seed ..."; a row is created only if it is missing, so a second
 // run changes nothing. It never changes or removes a row it did not create (settings and living
-// costs are written only while they are still zero).
+// costs are written only while they are still zero; the Seed phase gets the Seed Fixed target's amount when it has none).
 //   BASE=http://127.0.0.1:15174 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/test-server/seed.mjs
 import { connect, rowName } from './lib.mjs'
 
@@ -69,9 +69,18 @@ if (sub?.id && !has(st.planChanges, 'Seed plan change')) {
 
 // a phase covering the current month (open-ended), with an amount for the fixed target
 const covers = (p) => p.from <= ym && (p.to === null || p.to >= ym)
+const fixed = targets.find((t) => t.name === 'Seed Fixed' && t.kind === 'fixed')
 if (!(st.phases ?? []).some(covers)) {
-  const fixed = targets.find((t) => t.name === 'Seed Fixed' && t.kind === 'fixed')
   await create('phase Seed phase', '/api/phases', { label: 'Seed', name: 'Seed phase', from: '2000-01', to: null, amounts: fixed?.id ? { [fixed.id]: 100_000 } : {} })
+} else {
+  // rc2-15d: the seed's own phase with no amount for the Seed Fixed target (made again after migration 0063 moved the
+  // old one, whose amount went with it) gets it, so the fixed target has money this month again
+  const seedPhase = (st.phases ?? []).find((p) => covers(p) && rowName(p) === 'Seed phase')
+  if (seedPhase && fixed?.id && seedPhase.amounts?.[fixed.id] === undefined) {
+    made++
+    const { id, ...body } = seedPhase
+    report('give the Seed Fixed target its amount in Seed phase', await api('PUT', `/api/phases/${id}`, { ...body, amounts: { ...(seedPhase.amounts ?? {}), [fixed.id]: 100_000 } }), [200])
+  }
 }
 
 // a check item
