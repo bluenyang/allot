@@ -21,7 +21,9 @@ Amounts are whole KRW; dates are the user's time zone.
   target sends (among the month's spendings).
 - Money moves between accounts by regular transfers (`transfers` in `list_accounts`): one out of the pay account
   comes off the left over; one into an account a 나가는 만큼 target sends to lowers that target's amount, never below 0
-  (the money is there already); any other changes neither the left over nor the distribution.
+  (the money is there already); one out of an account a 나가는 만큼 target sends to (to any account but the pay
+  account) raises that target by the amount, and so lowers the left over; any other changes neither the left over
+  nor the distribution.
 - The money flow map groups what goes out in outgo cards (`outgoCards` in `get_allocation`): `regular`
   (subscriptions, living items), `general` (one-off spendings, credit cards), `deposit` (a savings account and what
   goes into it). Each has a source (an account, or an income card: `salary` or an income id) and items; one item is in
