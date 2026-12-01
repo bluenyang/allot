@@ -2694,7 +2694,9 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
   // a card's bill and the subscriptions paid from an account that are in no outgo card: as before, on their account's card
   for (const b of f.plan.cards) {
     if (inOutgo('card', b.cardId)) continue
-    const amount = b.subs + b.spend + b.refill
+    // the bill's spendings and subscriptions that are items of an outgo card are drawn there, not here too: each won
+    // once (rc2-16c, review rc2-r12 F-1, as `sb:` below)
+    const amount = b.items.filter((i) => !(i.kind === 'sub' ? inOutgo('subscription', i.id) : inOutgo('spending', i.id))).reduce((a, i) => a + i.amount, 0)
     if (!amount || deposits.has(b.accountId)) continue
     const from = cardOfAccount(b.accountId)
     if (from !== 'pay') allot(b.accountId)

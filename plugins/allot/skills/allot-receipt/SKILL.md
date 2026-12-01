@@ -38,10 +38,10 @@ ends; without one, on the billing day of the month after the purchase.
 Allot's money flow map groups what goes out in outgo cards (`outgoCards` in `get_allocation`, each with its `kind`,
 `source` and `items`). After the spending, say where it shows: a card spending belongs with the `general` outgo card
 on the account its card is paid from (the card's `accountId` in `list_accounts`). If that card already lists the
-spending's card (`{type: 'card'}`), the spending is part of that card's bill there: nothing to add. If neither the
-spending nor its card is in an outgo card, offer to add the spending (resource `outgo-cards`: update that `general`
-card with its `items` plus `{type: 'spending', id}`, once the spending exists and has its id; or create a `general`
-card with `sourceAccountId` = that account). One item is in one outgo card only, and
+spending's card (`{type: 'card'}`), the spending is part of that card's bill there: nothing to add. If the credit
+card is in no outgo card, offer to add the credit card itself — its whole bill, this spending with it — rather than
+the single spending (resource `outgo-cards`: update that `general` card with its `items` plus `{type: 'card', id}`;
+or create a `general` card with `sourceAccountId` = that account). One item is in one outgo card only, and
 an item with its own paying account only in a card on that account: the server refuses anything else. Propose it only
 if the user wants it.
 

@@ -390,3 +390,32 @@ test('S-35 (rc2-16b): a spending or a subscription paid with a credit card that 
   assert.ok(seen > 0, 'the card has a bill in one of the months')
   assert.ok(months.some((ym) => amountOf(alone, ym, 'oc-gen2') > 0), 'with its card in no outgo card, the spending counts as its own item')
 })
+
+// ---- rc2-16c (review rc2-r12 F-1): the reviewer's example — a credit card in no outgo card, its spending and a subscription in two ----
+test('S-32/S-35 (rc2-16c): a credit card in no outgo card draws only the rest of its bill — its spending and subscription in outgo cards are drawn there; each won once (59,900)', () => {
+  const R12S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10, payAccountId: 'salary', subRound: 1_000 }
+  const accs: Account[] = ['salary', 'live', 'subs'].map((id) => acc(id))
+  const cc: Card = { id: 'cc', name: 'Credit', last4: '', accountId: 'live', billingDay: 14 }
+  const sp: Spending = { id: 'sp', name: 'sp', category: '', bought: '2026-10-01', amount: 300_000, currency: 'KRW', fxRate: null, fxBuffer: null, how: 'split', payBy: 'card', count: 6, fee: 0, interval: 'monthly', cancelled: false, cardId: 'cc',
+    rounds: ['2026-11-14', '2026-12-14', '2027-01-14', '2027-02-14', '2027-03-14', '2027-04-14'].map((date, k) => ({ no: k + 1, date, amount: 50_000, state: 'left' as const, edited: false })) } as Spending
+  const subs = [sub('s1', 10_000, { accountId: 'subs' }), sub('s-cc', 9_900, { cardId: 'cc', nextDate: '2026-11-02' })]
+  const targets: AllocationTarget[] = [{ id: 't-live', name: 'Living', kind: 'living', accountId: 'live', amountMode: 'outgo' }, { id: 't-subs', name: 'Subs', kind: 'subscriptions', accountId: 'subs', amountMode: 'outgo' }]
+  const s = (outgoCards: OutgoCard[]) => st(outgoCards, { settings: R12S, accounts: accs, cards: [cc], spendings: [sp], subscriptions: subs, targets, transfers: [], phases: [{ ...PH[0]!, amounts: {} }],
+    balances: accs.map((a) => ({ id: `b-${a.id}`, accountId: a.id, date: '2026-10-31', amount: 1_000_000 })) })
+  const outOf = (st0: AccountState, id: string) => flowAt(st0, '2026-11').map.links.filter((l) => l.from === id)
+  const sum = (ls: { amount: number }[]) => ls.reduce((a, l) => a + l.amount, 0)
+  const none = s([])
+  const held = s([card('g2', 'general', { sourceAccountId: 'live' }, [{ type: 'spending', id: 'sp' }]), card('r', 'regular', { sourceAccountId: 'live' }, [{ type: 'subscription', id: 's-cc' }])])
+  // with no outgo card: the card's bill alone, 59,900 (the round of 50,000 and the charge of 9,900)
+  assert.deepEqual(outOf(none, 'ac:live').map((l) => [l.to, l.amount]), [['cd:cc', 59_900]])
+  // the spending and the subscription in outgo cards: drawn there, and the bill's card is gone (nothing else on it) — 59,900 once (was 119,800)
+  const links = outOf(held, 'ac:live')
+  assert.equal(sum(links), 59_900)
+  assert.deepEqual(links.map((l) => [l.to, l.amount]).sort(), [['oc:g2', 50_000], ['oc:r', 9_900]])
+  assert.ok(!flowAt(held, '2026-11').map.cards.some((c) => c.id === 'cd:cc'))
+  // only the spending in an outgo card: the bill's card keeps the subscription's 9,900
+  const half = s([card('g2', 'general', { sourceAccountId: 'live' }, [{ type: 'spending', id: 'sp' }])])
+  assert.deepEqual(outOf(half, 'ac:live').map((l) => [l.to, l.amount]).sort(), [['cd:cc', 9_900], ['oc:g2', 50_000]])
+  // the numbers stay
+  assert.equal(rest(held), rest(none))
+})

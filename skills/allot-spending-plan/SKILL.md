@@ -56,9 +56,9 @@ Only the way the user picks:
 - the spending (resource `spendings`: `how` lump, installment or buffer, `payBy` card with the `cardId`, `count`,
   `fee`, and every round, in the shape `list_spendings` shows);
 - if useful, its outgo card: when the card it is paid with is already in an outgo card (`{type: 'card'}`), the
-  spending is part of that bill there and nothing is needed; else it can go in the `general` outgo card on the
-  account its card is paid from (resource `outgo-cards`, update that card with its `items` plus
-  `{type: 'spending', id}`; propose it after the spending exists, since the server gives the id), or a new one
+  spending is part of that bill there and nothing is needed; else offer to add the credit card itself — its whole
+  bill, this spending with it — rather than the single spending, to the `general` outgo card on the account the card
+  is paid from (resource `outgo-cards`, update that card with its `items` plus `{type: 'card', id}`), or to a new one
   (`kind` general, `sourceAccountId` = the card's paying account);
 - or month adjustments (resource `month-adjusts`) for saving up.
 Show the preview; the user confirms in Allot under Pending changes, or in this conversation when your connection
