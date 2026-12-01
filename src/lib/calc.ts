@@ -1105,12 +1105,12 @@ export function itemSent(acc: Account, st: Pick<MonthState, 'phases' | 'targets'
 }
 
 /**
- * A target that wants an account to send its money to (spec 019 S-18, the one rule of the to-do '받을 통장이 없어요', the
- * accounts tab's 'not linked' note and the map's dashed card): living and subscriptions. A fixed target with no account
- * is money kept in the pay account (S-18), the remainder target is the left over, and the Savings / Investment totals
- * go to their items.
+ * A target that wants an account to send its money to (the one rule of the to-do '받을 통장이 없어요', the accounts tab's
+ * 'not linked' note and the map's dashed card): every label that sends — 생활, 구독 and 기타 (spec 019 S-34, W-20: every
+ * target sends to an account; up to W-20 a fixed target with no account was money kept in the pay account, S-18's 남김,
+ * gone). The remainder target is the left over, and the Savings / Investment totals go to their items.
  */
-export const needsAccount = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions'
+export const needsAccount = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions' || t.kind === 'fixed'
 
 /**
  * Does a fixed target send in month `ym` (spec 019 S-16, rc2-7b): from its `fromYm` (none = from the start) until the

@@ -55,8 +55,9 @@ test('every target is a node of column 1, in the user\'s order with the remainde
   assert.deepEqual(col1.map((n) => n.targetId), ['tl', 'tsub', 'tf', 'tx', 'ts', 'tr'])
   // the subscriptions target gets nothing this month and is still there (reachable)
   assert.equal(col1.find((n) => n.targetId === 'tsub')!.amount, 0)
-  // rc2-7b (spec 019 S-18): the fixed target with no account is kept money, not unlinked — was ['tl', 'tx']
-  assert.deepEqual(col1.filter((n) => n.unlinked).map((n) => n.targetId), ['tl'])
+  // W-20 (spec 019 S-34): every target sends to an account — the fixed one with none is unlinked too (rc2-7b had made it
+  // kept money: ['tl'])
+  assert.deepEqual(col1.filter((n) => n.unlinked).map((n) => n.targetId), ['tl', 'tx'])
   assert.equal(col1.find((n) => n.targetId === 'tf')!.accountId, 'rent')
   assert.equal(col1.find((n) => n.targetId === 'tf')!.date, '2026-12-26')
   assert.equal(f.nodes[0]!.date, '2026-12-25')
