@@ -365,8 +365,10 @@ if (phase === 'create') {
     ok(dup.status === 400, `second '${k}' target → ${dup.status} (want 400) ${dup.json?.error ?? ''}`)
   }
   // The remainder target may be deleted and may change kind since spec 010 W-6: tests/api/remainder.mjs checks that.
+  // spec 019 S-26 since W-18 (A-122): a living target may be 고정, so it takes a phase amount (taking more is no refusal)
   const amtOnLiving = await api('PUT', `/api/phases/${ids.phase}`, { label: 'V', name: `${MARK}-2`, from: '2090-01', to: '2090-12', amounts: { [living?.id]: 1 } })
-  ok(amtOnLiving.status === 400, `phase amount on a non-fixed target → ${amtOnLiving.status} (want 400)`)
+  const livingBack = (await api('GET', '/api/state')).json.phases.find((p) => p.id === ids.phase)?.amounts?.[living?.id]
+  ok(amtOnLiving.status === 200 && livingBack === 1, `phase amount on a living target → ${amtOnLiving.status} (want 200), read back ${livingBack}`)
 
   // Race (review #2): a phase write giving target X an amount, against X changing kind away
   // from 'fixed'. Free the 'subscriptions' kind for the test by making that target fixed
@@ -394,10 +396,15 @@ if (phase === 'create') {
     // so success is proven by the sequential write above, not required here.
     ok(targetCodes.every((c) => c === 200), `race: all target kind changes → 200 (${targetCodes.join(',')})`)
     ok(phaseCodes.every((c) => c === 200 || c === 400), `race: phase writes → 200 or 400 only (${phaseCodes.join(',')})`)
+    // Since W-18 (A-122) X may keep an amount as a subscriptions target too, so an amount left on it is fine; what stays
+    // proven: no amount sits on a target that takes none (the remainder target) or on no target, and the fixed target's
+    // amount the writes carried is there.
     const st = (await api('GET', '/api/state')).json
-    const fixedIds = new Set(st.targets.filter((t) => t.kind === 'fixed').map((t) => t.id))
-    const stray = st.phases.flatMap((p) => Object.keys(p.amounts).filter((tid) => !fixedIds.has(tid)))
-    ok(stray.length === 0, `after 15 concurrent phase/target writes no amount sits on a non-fixed target (${stray.length})`)
+    const amountIds = new Set(st.targets.filter((t) => t.kind !== 'remainder').map((t) => t.id))
+    const stray = st.phases.flatMap((p) => Object.keys(p.amounts).filter((tid) => !amountIds.has(tid)))
+    ok(stray.length === 0, `after 15 concurrent phase/target writes no amount sits on a target that takes none (${stray.length})`)
+    const fixedKept = st.phases.find((p) => p.id === ids.phase)?.amounts?.[ids.target]
+    ok(fixedKept === 12_345, `after the race the fixed target keeps its amount (${fixedKept})`)
     const delX = await api('DELETE', `/api/targets/${x.json.id}`)
     const back = await api('PUT', `/api/targets/${subsId}`, { ...subsBody, note: subsBody.note ?? '' })
     ok(delX.status === 204 && back.status === 200 && back.json.kind === 'subscriptions', `race test cleaned up → ${delX.status}, ${back.status} ${back.json?.kind}`)
