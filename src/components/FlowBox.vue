@@ -158,7 +158,7 @@ const kept = computed(() => drawn.value.kept)
 const sentRows = computed(() => props.flow.nodes.filter((n) => n.kind === 'target' && n.targetKind !== 'remainder' && n.amount !== 0))
 /** S-31, rc2-13c: what leaves the pay account and no target sends — its regular transfers (보냄) and subscriptions (지출) */
 const payOutSent = computed(() => props.flow.plan.payOut.items.filter((i) => i.kind === 'transfer'))
-const payOutSpent = computed(() => props.flow.plan.payOut.items.filter((i) => i.kind === 'sub'))
+const payOutSpent = computed(() => props.flow.plan.payOut.items.filter((i) => i.kind !== 'transfer')) // subscriptions, and living items of outgo cards (S-35)
 
 // ---------- a card's bill, the subscriptions paid from an account (S-27) ----------
 const bill = computed(() => (node.value?.kind === 'card' ? props.flow.plan.cards.find((b) => b.cardId === node.value!.cardId) ?? null : null))

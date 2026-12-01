@@ -1,0 +1,125 @@
+// spec 019 S-33…S-35 (W-20): the outgo cards in the month's money. A grouping, except that an item with no account of its
+// own (a living item, a subscription with no way of paying said) leaves from its card's source: the money that came in
+// (off the left over), the 나가는 만큼 target of that account, or nobody. Made-up data, no database.
+//   pnpm test:unit
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { DEFAULT_SETTINGS } from '../../src/data/defaults'
+import type { Account, AccountTransfer, AllocationTarget, Card, LivingItem, OutgoCard, Phase, Settings, Spending, Subscription } from '../../src/data/types'
+import { flowAt, monthMoney, monthPlan, outgoCardsAt, outgoSourceOf, projectAccount, ctxOf, type AccountState } from '../../src/lib/calc'
+
+const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10, subRound: 1, payAccountId: 'salary' }
+const acc = (id: string, over: Partial<Account> = {}): Account =>
+  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+const ACCS: Account[] = [acc('salary'), acc('life'), acc('bills'), acc('card-pay'), acc('term')]
+const PH: Phase[] = [{ id: 'p1', label: '', name: 'one', from: '2026-01', to: null, amounts: { 't-term': 300_000 } }]
+const living = (id: string, amount: number): LivingItem => ({ id, name: id, kind: '', payMethod: '', amount, from: null, code: null, amounts: {} })
+const sub = (id: string, amount: number, pay: Partial<Subscription> = {}): Subscription =>
+  ({ id, name: id, plan: 'p', amount, currency: 'KRW', cycle: 'monthly', vat: 0, status: 'active', category: 'tool', path: 'direct', nextDate: '2026-11-07', verified: false, ...pay }) as Subscription
+const CARD: Card = { id: 'visa', name: 'Visa', last4: '', accountId: 'card-pay', billingDay: 14 }
+const LAMP: Spending = {
+  id: 'lamp', name: 'Lamp', category: '', bought: '2026-10-02', amount: 50_000, currency: 'KRW', fxRate: null, fxBuffer: null, how: 'lump', payBy: 'card', count: 1, fee: 0,
+  interval: null, cancelled: false, cardId: 'visa', rounds: [{ no: 1, date: '2026-11-14', amount: 50_000, state: 'left', edited: false }],
+} as Spending
+const xf = (id: string, from: string, to: string, amount: number, day = 27): AccountTransfer => ({ id, name: id, fromAccountId: from, toAccountId: to, amount, day, fromYm: '2026-01', stopYm: null, shift: 'none' })
+const TARGETS: AllocationTarget[] = [
+  { id: 't-life', name: 'Life', kind: 'living', accountId: 'life', amountMode: 'outgo' },
+  { id: 't-bills', name: 'Bills', kind: 'subscriptions', accountId: 'bills', amountMode: 'outgo' },
+  { id: 't-term', name: 'Term', kind: 'fixed', accountId: 'term', amountMode: 'amount' },
+]
+const st = (outgoCards: OutgoCard[] = [], over: Partial<AccountState> = {}): AccountState => ({
+  settings: S, phases: PH, targets: TARGETS, living: { food: 0, transit: 0, allowance: 0 }, livingItems: [living('food', 400_000), living('rent', 600_000)], monthAdjusts: [],
+  subscriptions: [sub('music', 11_000, { accountId: 'bills' }), sub('news', 7_000), sub('video', 13_000, { cardId: 'visa' })], planChanges: [], spendings: [LAMP], cards: [CARD],
+  accounts: ACCS, transfers: [xf('x-term', 'card-pay', 'term', 50_000)], balances: ACCS.map((a) => ({ id: `b-${a.id}`, accountId: a.id, date: '2026-09-30', amount: 1_000_000 })), outgoCards, ...over,
+})
+const card = (id: string, kind: OutgoCard['kind'], src: Partial<OutgoCard>, items: OutgoCard['items'] = []): OutgoCard => ({ id, kind, name: id, items, ...src })
+const row = (s: AccountState, id: string, ym = '2026-11') => monthMoney(s, ym).dist.rows.find((r) => r.key === id)?.amount ?? 0
+const rest = (s: AccountState, ym = '2026-11') => monthMoney(s, ym).dist.remainder
+const balances = (s: AccountState) => ACCS.map((a) => [a.id, projectAccount(a, s, new Set(), '2026-11', 3)!.map((p) => p.end)])
+
+test('S-35: an item in a card of the account its target already carries changes nothing', () => {
+  const none = st()
+  const grouped = st([card('oc-life', 'regular', { sourceAccountId: 'life' }, [{ type: 'living', id: 'food' }, { type: 'living', id: 'rent' }]),
+    card('oc-bills', 'regular', { sourceAccountId: 'bills' }, [{ type: 'subscription', id: 'music' }, { type: 'subscription', id: 'news' }]),
+    card('oc-visa', 'general', { sourceAccountId: 'card-pay' }, [{ type: 'card', id: 'visa' }, { type: 'spending', id: 'lamp' }])])
+  for (const ym of ['2026-10', '2026-11', '2026-12']) {
+    assert.deepEqual(monthMoney(grouped, ym).dist, monthMoney(none, ym).dist, ym)
+  }
+  assert.deepEqual(balances(grouped), balances(none))
+})
+
+test('S-35: a living item in a card of the pay account (or of an income card) leaves the money that came in: off the left over, not the living target', () => {
+  const none = st()
+  for (const src of [{ sourceAccountId: 'salary' }, { sourceIncome: 'salary' }]) {
+    const s = st([card('oc-pay', 'regular', src, [{ type: 'living', id: 'rent' }])])
+    assert.equal(outgoSourceOf(s, 'living', 'rent'), 'salary')
+    assert.equal(row(s, 't-life'), row(none, 't-life') - 600_000)
+    assert.equal(rest(s), rest(none), 'the left over is the same: the item is off it either way')
+    const m = monthMoney(s, '2026-11')
+    assert.equal(m.dist.payOut, 600_000)
+    assert.equal(m.dist.payOutLiving, 600_000)
+    // the bar: in the living colour, not 지출; in = sent + spend + rest still holds
+    const f = flowAt(s, '2026-11')
+    assert.equal(f.parts.living - flowAt(none, '2026-11').parts.living, 0, 'the living part moves from the target to the pay account: same total')
+    assert.equal(f.totals.in, f.totals.sent + f.totals.spend + f.totals.rest)
+    assert.deepEqual(monthPlan(s, '2026-11', ctxOf(s)).payOut.items.map((i) => [i.kind, i.id, i.amount]), [['living', 'rent', 600_000]])
+  }
+  // no pay account named: an income card's items leave the unnamed pay account, off the left over the same way
+  const noPay = (o: OutgoCard[]) => st(o, { settings: { ...S, payAccountId: null } })
+  const s = noPay([card('oc-in', 'regular', { sourceIncome: 'salary' }, [{ type: 'living', id: 'rent' }])])
+  assert.equal(outgoSourceOf(s, 'living', 'rent'), '')
+  assert.equal(rest(s), rest(noPay([])))
+  assert.equal(row(s, 't-life'), row(noPay([]), 't-life') - 600_000)
+})
+
+test('S-35: an item in a card of an account another 나가는 만큼 target carries goes with that target; of an account nobody carries, with nobody', () => {
+  const none = st()
+  const toBills = st([card('oc-b', 'regular', { sourceAccountId: 'bills' }, [{ type: 'living', id: 'food' }])])
+  assert.equal(row(toBills, 't-bills'), row(none, 't-bills') + 400_000)
+  assert.equal(row(toBills, 't-life'), row(none, 't-life') - 400_000)
+  assert.equal(rest(toBills), rest(none))
+  const toTerm = st([card('oc-t', 'regular', { sourceAccountId: 'term' }, [{ type: 'living', id: 'food' }])])
+  assert.equal(row(toTerm, 't-life'), row(none, 't-life') - 400_000)
+  assert.equal(rest(toTerm), rest(none) + 400_000, 'nobody sends it: it leaves the account\'s own money')
+})
+
+test('S-35: a subscription with no way of paying follows its card; one with its own account is only grouped', () => {
+  const none = st()
+  // 'news' (no way of paying said) goes with the subscriptions target as before; in a card of the pay account it is off the left over at its charge
+  const s = st([card('oc-pay', 'regular', { sourceAccountId: 'salary' }, [{ type: 'subscription', id: 'news' }])])
+  assert.equal(row(s, 't-bills'), row(none, 't-bills') - 7_000)
+  assert.equal(monthMoney(s, '2026-11').dist.payOut, 7_000)
+  assert.equal(rest(s), rest(none))
+  // 'music' paid from bills stays with bills' target wherever its card hangs
+  const g = st([card('oc-pay', 'regular', { sourceAccountId: 'salary' }, [{ type: 'subscription', id: 'music' }])])
+  assert.deepEqual(monthMoney(g, '2026-11').dist, monthMoney(none, '2026-11').dist)
+})
+
+test('S-35: a card\'s month — items as charged, a credit card\'s bill, a deposit card what goes into its account', () => {
+  const s = st([
+    card('oc-r', 'regular', { sourceAccountId: 'bills' }, [{ type: 'subscription', id: 'music' }, { type: 'living', id: 'food' }]),
+    card('oc-g', 'general', { sourceAccountId: 'card-pay' }, [{ type: 'card', id: 'visa' }]),
+    card('oc-d', 'deposit', { sourceAccountId: 'salary', depositAccountId: 'term' }),
+  ])
+  const m = monthMoney(s, '2026-11')
+  const ctx = ctxOf(s)
+  const cards = outgoCardsAt(s, '2026-11', ctx, { plan: monthPlan(s, '2026-11', ctx), spend: m.spend, dist: m.dist })
+  const of = (id: string) => cards.find((c) => c.card.id === id)!
+  assert.equal(of('oc-r').amount, 11_000 + 400_000)
+  assert.deepEqual(of('oc-r').parts.map((p) => [p.type, p.date]), [['subscription', '2026-11-07'], ['living', '2026-11-26']])
+  // the Visa bill November's money pays (pay day 25): the one of 12-14 (`roundYm`; the 11-14 bill with the lamp is October's)
+  const visa = of('oc-g').parts[0]!
+  const bill = monthPlan(s, '2026-11', ctx).cards.find((b) => b.cardId === 'visa')!
+  assert.equal(visa.type, 'card')
+  assert.equal(visa.date, '2026-12-14')
+  assert.equal(of('oc-g').amount, bill.subs + bill.spend + bill.refill)
+  assert.equal(bill.spend, 0)
+  assert.ok(bill.subs >= 13_000)
+  const oct = outgoCardsAt(s, '2026-10', ctx, { plan: monthPlan(s, '2026-10', ctx), spend: monthMoney(s, '2026-10').spend, dist: monthMoney(s, '2026-10').dist })
+  assert.equal(oct.find((c) => c.card.id === 'oc-g')!.parts[0]!.date, '2026-11-14')
+  assert.ok(oct.find((c) => c.card.id === 'oc-g')!.amount >= 50_000)
+  // the deposit card: the fixed target's 300,000 and the regular transfer of 50,000 into term
+  assert.equal(of('oc-d').amount, 350_000)
+  assert.deepEqual(of('oc-d').parts.map((p) => [p.type, p.amount]).sort(), [['target', 300_000], ['transfer', 50_000]])
+  assert.equal(of('oc-d').source, 'salary')
+})

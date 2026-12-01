@@ -16,7 +16,7 @@ import { drawName, targetDefault } from './icon-pick'
 
 export interface HomeMoney {
   income: { total: number }
-  dist: { rows: { key: string; kind: AllocationKind; amount: number; along?: { card: number } }[]; remainder: number; alongCard?: number; payOut?: number; payOutSent?: number }
+  dist: { rows: { key: string; kind: AllocationKind; amount: number; along?: { card: number } }[]; remainder: number; alongCard?: number; payOut?: number; payOutSent?: number; payOutLiving?: number }
   spend: { remainder: number; subs: number }
 }
 
@@ -84,8 +84,10 @@ export interface BarPart { key: BarKey; value: number }
  * (`flowAt(...).parts`).
  */
 export function homeBar(m: HomeMoney): BarPart[] {
-  // the regular transfers out of the pay account are sent money (기타, the send colour); its subscriptions are 지출 (S-31, rc2-13c)
-  const v: Record<BarKey, number> = { living: 0, subscriptions: 0, saving: 0, invest: 0, other: m.dist.payOutSent ?? 0, spend: m.spend.remainder - (m.dist.alongCard ?? 0) + (m.dist.payOut ?? 0) - (m.dist.payOutSent ?? 0), rest: Math.max(m.dist.remainder, 0) }
+  // the regular transfers out of the pay account are sent money (기타, the send colour); its subscriptions are 지출 (S-31, rc2-13c);
+  // the living items of its outgo cards are spending in the living colour (spec 019 S-35), as on 돈의 흐름's bar
+  const living = m.dist.payOutLiving ?? 0
+  const v: Record<BarKey, number> = { living, subscriptions: 0, saving: 0, invest: 0, other: m.dist.payOutSent ?? 0, spend: m.spend.remainder - (m.dist.alongCard ?? 0) + (m.dist.payOut ?? 0) - (m.dist.payOutSent ?? 0) - living, rest: Math.max(m.dist.remainder, 0) }
   for (const r of m.dist.rows) if (r.kind !== 'remainder' && r.amount > 0) v[barKeyOf(r.kind)] += r.amount
   return BAR_KEYS.map((key) => ({ key, value: v[key] })).filter((p) => p.value > 0)
 }

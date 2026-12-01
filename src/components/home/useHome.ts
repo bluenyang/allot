@@ -45,7 +45,7 @@ export function useHome(ym: Ref<string>) {
   /** The spendings 빠짐 counts (rc2-11 item 1): off the left over, but the card money a target sends — their sum is `fig.out`. */
   const outs = computed(() => outItems(spend.value.items, plan.value.cards, store.targets))
   /** The subscriptions paid from the pay account that no target sends (spec 019 S-31): in 빠짐 too, so its count and list hold them. */
-  const payOuts = computed(() => plan.value.payOut.items.filter((i) => i.kind === 'sub'))
+  const payOuts = computed(() => plan.value.payOut.items.filter((i) => i.kind !== 'transfer')) // its subscriptions and the living items of its outgo cards (spec 019 S-35)
   /** A 나가는 만큼 line in short (S-26): its subscriptions, cards, transfers and living items, each sum not 0. */
   const outgoLine = (o: TargetOutgo | undefined) => {
     const sum = (kinds: string[]) => (o?.items ?? []).filter((i) => kinds.includes(i.kind)).reduce((a, i) => a + i.amount, 0)
