@@ -13,7 +13,7 @@ import { enabledSets, holidaysIn } from '../../src/lib/holidays'
 import { buildNotices, type Notice } from '../../src/lib/notices'
 import { search, type SearchKind } from '../../src/lib/search'
 import type {
-  Account, AccountTransfer, AllocationTarget, Balance, BudgetGroup, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, Phase, PlanChange, PlanEvent, RemainderSplit, ScheduleItem, Settings, Spending,
+  Account, AccountTransfer, AllocationTarget, Balance, BudgetGroup, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, OutgoCard, OutgoItemRef, Phase, PlanChange, PlanEvent, RemainderSplit, ScheduleItem, Settings, Spending,
   SubStatus, Subscription,
 } from '../../src/data/types'
 import { maturityOf } from './maturity'
@@ -56,6 +56,8 @@ export interface Data {
   incomeExtras?: IncomeExtra[]
   /** regular transfers between two accounts (spec 019 S-8); absent = none */
   transfers?: AccountTransfer[]
+  /** the outgo cards of the money flow (spec 019 S-35); absent = none */
+  outgoCards?: OutgoCard[]
 }
 
 const krw = (n: number) => Math.round(n)
@@ -450,6 +452,24 @@ export function allocation(d: Data, now?: Date) {
     remainderSplit: d.remainderSplit.map((s) => ({ id: s.id, name: s.name, code: s.code, ratio: s.ratio })),
     accounts: d.accounts.map((a) => ({ id: a.id, name: a.name, role: a.role, inflow: a.inflow, outflow: a.outflow, group: a.group ?? null })),
     debts: d.debts.map((x) => ({ id: x.id, name: x.name, principalKrw: krw(x.principal), rate: x.rate, method: x.method, plan: x.plan })),
+    /** the outgo cards of the money flow (spec 019 S-35), each with what it hangs off and its items, named */
+    outgoCards: (d.outgoCards ?? []).map((c) => outgoCardView(d, c)),
+  }
+}
+
+/** An outgo card (spec 019 S-35) for an AI client: its kind, name, source, deposit account and items, each with its name. */
+function outgoCardView(d: Data, c: OutgoCard) {
+  const accName = (id: string | null | undefined) => (id ? d.accounts.find((a) => a.id === id)?.name ?? null : null)
+  const itemName = (i: OutgoItemRef) => (i.type === 'subscription' ? d.subscriptions.find((x) => x.id === i.id)?.name
+    : i.type === 'living' ? d.livingItems?.find((x) => x.id === i.id)?.name
+    : i.type === 'spending' ? d.spendings?.find((x) => x.id === i.id)?.name
+    : d.cards?.find((x) => x.id === i.id)?.name) ?? null
+  const income = c.sourceIncome ? (c.sourceIncome === 'salary' ? 'salary' : d.incomes?.find((x) => x.id === c.sourceIncome)?.name ?? null) : null
+  return {
+    id: c.id, kind: c.kind, name: c.name, icon: c.icon ?? null,
+    source: c.sourceAccountId ? { accountId: c.sourceAccountId, account: accName(c.sourceAccountId) } : { income: c.sourceIncome ?? null, name: income },
+    ...(c.kind === 'deposit' ? { depositAccountId: c.depositAccountId ?? null, depositAccount: accName(c.depositAccountId) } : {}),
+    items: c.items.map((i) => ({ type: i.type, id: i.id, name: itemName(i) })),
   }
 }
 

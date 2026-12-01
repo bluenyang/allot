@@ -284,6 +284,27 @@ export interface AccountTransfer {
   icon?: string | null
 }
 
+/** What an outgo card holds (spec 019 S-35): a subscription, a living item, a one-off spending or a credit card. */
+export type OutgoItemType = 'subscription' | 'living' | 'spending' | 'card'
+export interface OutgoItemRef { type: OutgoItemType; id: string }
+/**
+ * An outgo card of the money flow (spec 019 S-35): a bundle of what goes out, attached to an income card or an account
+ * card — exactly one of `sourceAccountId` (an account) and `sourceIncome` ('salary' or an income's id). 'regular' (정기지출)
+ * and 'general' (일반지출) hold `items` (one item is in one card only); 'deposit' (예적금) names `depositAccountId` and
+ * shows what goes into that account in the month. A grouping: the money is worked out as before (S-26, S-31), except that
+ * an item with no account of its own (a living item, a subscription with no way of paying) leaves from the card's source.
+ */
+export interface OutgoCard {
+  id: string
+  kind: 'regular' | 'general' | 'deposit'
+  name: string
+  icon?: string | null
+  sourceAccountId?: string | null
+  sourceIncome?: string | null
+  depositAccountId?: string | null
+  items: OutgoItemRef[]
+}
+
 /** One month's amount of a target, in place of its phase amount for that month (spec 013 S-14). */
 export interface MonthAdjust {
   id: string

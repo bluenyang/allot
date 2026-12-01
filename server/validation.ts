@@ -319,6 +319,42 @@ export const transfer = z.object({
   if (x.stopYm != null && x.stopYm <= x.fromYm) ctx.addIssue({ code: 'custom', path: ['stopYm'], message: 'transferStopEarly' satisfies MsgKey })
 })
 
+/**
+ * An outgo card (spec 019 S-35): its kind, a name, an icon (the S-19 rule), exactly one source — an account
+ * (`sourceAccountId`) or an income (`sourceIncome`: 'salary' or an income's id) — and, for a deposit card, the account
+ * it shows (`depositAccountId`). `items` (subscription, living, spending, card): a list the card holds; the same item twice
+ * in one body is one item. A deposit card holds no items (any sent are not kept). Left out of an update: the saved items.
+ * The user's rules (one item in one card, an item with its own paying account only in a card of that account) and that
+ * every id is the user's are checked in the API (`server/ops.ts`).
+ */
+export const OUTGO_ITEM_TYPES = ['subscription', 'living', 'spending', 'card'] as const
+export const outgoCard = z.object({
+  kind: z.enum(['regular', 'general', 'deposit']),
+  name: text.min(1, 'nameReq').max(60),
+  icon: icon.nullable().optional(),
+  sourceAccountId: text.min(1).nullable().optional(),
+  sourceIncome: text.min(1).nullable().optional(),
+  depositAccountId: text.min(1).nullable().optional(),
+  items: z.array(z.object({ type: z.enum(OUTGO_ITEM_TYPES), id: text.min(1) })).optional(),
+}).superRefine((x, ctx) => {
+  if (!x.sourceAccountId === !x.sourceIncome) ctx.addIssue({ code: 'custom', path: ['sourceAccountId'], message: 'outgoOneSource' satisfies MsgKey })
+  if (x.kind === 'deposit' && !x.depositAccountId) ctx.addIssue({ code: 'custom', path: ['depositAccountId'], message: 'outgoDepositAccount' satisfies MsgKey })
+})
+
+/** The items of an outgo card body as they are kept (spec 019 S-35): none for a deposit card, each item once, in order. */
+export function outgoItemsOf(x: { kind: string; items?: { type: string; id: string }[] }): { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string }[] {
+  if (x.kind === 'deposit') return []
+  const seen = new Set<string>()
+  const out: { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string }[] = []
+  for (const i of x.items ?? []) {
+    const k = `${i.type}:${i.id}`
+    if (seen.has(k)) continue
+    seen.add(k)
+    out.push(i as { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string })
+  }
+  return out
+}
+
 export const monthAdjust = z.object({
   ym,
   targetId: text.min(1),

@@ -43,6 +43,11 @@ const ko = {
   // regular transfers (spec 019 S-9)
   transferSameAccount: '보내는 통장과 받는 통장은 서로 달라야 해요.',
   transferStopEarly: '멈춤 달은 시작 달보다 뒤여야 해요.',
+  // outgo cards (spec 019 S-35)
+  outgoOneSource: '지출 카드는 수입 카드나 분배 카드 하나에 붙여야 해요.',
+  outgoDepositAccount: '예적금 카드는 통장을 하나 골라야 해요.',
+  outgoItemTaken: "'{name}'은(는) 이미 '{card}' 지출 카드에 들어 있어요. 한 항목은 지출 카드 하나에만 넣을 수 있어요.",
+  outgoItemAccount: "'{name}'은(는) '{account}' 통장에서 나가요. 그 통장 카드에 붙은 지출 카드에만 넣을 수 있어요.",
   refillOnlyBuffer: '채우기 시작 날짜는 버퍼 사용에만 있어요.',
   accountBufferInUse: '이 통장 버퍼를 쓰는 지출이 있어요. 그 지출을 먼저 바꾸거나 지우세요.',
   cardBufferInUse: '이 카드로 버퍼를 쓰는 지출이 있어요. 그 지출을 먼저 바꾸거나 지우세요.',
@@ -231,6 +236,11 @@ const en: Record<MsgKey, string> = {
   // regular transfers (spec 019 S-9)
   transferSameAccount: 'The account it leaves and the account it goes to must differ.',
   transferStopEarly: 'The stop month must come after the start month.',
+  // outgo cards (spec 019 S-35)
+  outgoOneSource: 'An outgo card is attached to one income card or one account card.',
+  outgoDepositAccount: 'A savings deposit card needs one account.',
+  outgoItemTaken: "'{name}' is already in the outgo card '{card}'. An item can be in one outgo card only.",
+  outgoItemAccount: "'{name}' is paid from the account '{account}'. It can only go in an outgo card attached to that account.",
   refillOnlyBuffer: 'A refill start date belongs only to a buffer use.',
   accountBufferInUse: "A spending uses this account's buffer. Change or delete that spending first.",
   cardBufferInUse: 'A spending uses a buffer through this card. Change or delete that spending first.',

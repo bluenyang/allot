@@ -1362,6 +1362,8 @@ export const ko = {
       income_receipt: '받은 금액',
       income_extra: '기타 수입',
       account_transfer: '정기 이체',
+      outgo_card: '지출 카드',
+      outgo_card_item: '지출 카드 항목',
     },
     op: {
       insert: '추가',

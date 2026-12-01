@@ -351,6 +351,52 @@ export const accountTransfer = pgTable('account_transfer', {
 ])
 
 /**
+ * An outgo card of the money flow (spec 019 S-35, the user's model 2026-12-01): not an account but a bundle of what goes
+ * out, attached to an income card or an account (allotment) card. 'regular' (정기지출: subscriptions, living items) and
+ * 'general' (일반지출: spendings, credit cards) hold items (`outgo_card_item`); 'deposit' (예적금) names one account and
+ * shows what goes into it that month. Its source is exactly one of `source_account_id` (an account) and `source_income`
+ * ('salary' or an income item's id). The API deletes a card whose account or income goes (logged) before the row does.
+ */
+export const outgoCard = pgTable('outgo_card', {
+  userId: owner(),
+  id: text('id').primaryKey(),
+  seq: seq(),
+  kind: text('kind').$type<'regular' | 'general' | 'deposit'>().notNull(),
+  name: text('name').notNull(),
+  icon: text('icon'),
+  sourceAccountId: text('source_account_id'),
+  sourceIncome: text('source_income'),
+  depositAccountId: text('deposit_account_id'),
+}, (t) => [
+  userScoped(t.userId),
+  unique('outgo_card_user_id_id').on(t.userId, t.id),
+  check('outgo_card_kind', sql`${t.kind} in ('regular', 'general', 'deposit')`),
+  check('outgo_card_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
+  check('outgo_card_one_source', sql`(${t.sourceAccountId} is null) <> (${t.sourceIncome} is null)`),
+  check('outgo_card_deposit', sql`(${t.kind} = 'deposit') = (${t.depositAccountId} is not null)`),
+  foreignKey({ name: 'outgo_card_source_fk', columns: [t.userId, t.sourceAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
+  foreignKey({ name: 'outgo_card_deposit_fk', columns: [t.userId, t.depositAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
+])
+
+/**
+ * One item of an outgo card (spec 019 S-35): a subscription, a living item, a spending or a credit card, by type and id.
+ * One item is in one card only (the user's rule): unique per user, type and id. The API removes an item whose row goes.
+ */
+export const outgoCardItem = pgTable('outgo_card_item', {
+  userId: owner(),
+  id: text('id').primaryKey(),
+  seq: seq(),
+  cardId: text('card_id').notNull(),
+  itemType: text('item_type').$type<'subscription' | 'living' | 'spending' | 'card'>().notNull(),
+  itemId: text('item_id').notNull(),
+}, (t) => [
+  userScoped(t.userId),
+  unique('outgo_card_item_one_card').on(t.userId, t.itemType, t.itemId),
+  check('outgo_card_item_type', sql`${t.itemType} in ('subscription', 'living', 'spending', 'card')`),
+  foreignKey({ name: 'outgo_card_item_card_fk', columns: [t.userId, t.cardId], foreignColumns: [outgoCard.userId, outgoCard.id] }).onDelete('cascade'),
+])
+
+/**
  * A regular income (spec 014 S-2): monthly, or yearly in `month`. The salary is not a row: it is the settings'
  * netPay and payDay (S-2). `day` past a month's end means that month's last day (monthDay, as payDay).
  */

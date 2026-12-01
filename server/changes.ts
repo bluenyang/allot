@@ -167,6 +167,9 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
         await dropTransfers(q, uid, log.rowKey.id!, rec)
         await dropPayAccountOf(q, uid, log.rowKey.id!, rec)
       }
+      // spec 019 S-35: as a delete does, the row leaves the outgo card that holds it, and the outgo cards attached to an
+      // account or an income go with it — logged in this revert's set, never a reason to refuse the revert
+      await dropOutgoOf(q, uid, table, log.rowKey.id, rec)
       await q.delete(table).where(whereKey(table, uid, log.rowKey))
       await rec.record(table, log.rowKey, 'delete', current, null)
     } else if (log.op === 'delete') {
@@ -219,6 +222,8 @@ const CHILDREN = new Map<PgTable, [OwnedTable, PgColumn][]>([
   // an account's regular transfers go with it, either side (spec 019 S-9)
   [t.bankAccount, [[t.accountBalance, t.accountBalance.accountId], [t.accountPhaseAmount, t.accountPhaseAmount.accountId], [t.accountTransfer, t.accountTransfer.fromAccountId], [t.accountTransfer, t.accountTransfer.toAccountId]]],
   [t.incomeItem, [[t.incomeReceipt, t.incomeReceipt.itemId]]],
+  // an outgo card's items go with it (spec 019 S-35)
+  [t.outgoCard, [[t.outgoCardItem, t.outgoCardItem.cardId]]],
 ])
 
 export const childrenOf = (table: PgTable) => CHILDREN.get(table) ?? []
@@ -228,6 +233,34 @@ async function dropTransfers(q: Db, uid: string, id: string, rec: Recorder) {
   const tr = t.accountTransfer
   const rows = await q.delete(tr).where(and(eq(tr.userId, uid), or(eq(tr.fromAccountId, id), eq(tr.toAccountId, id)))).returning()
   for (const r of rows) await rec.record(tr, { id: r.id }, 'delete', r as Row, null)
+}
+
+/** The outgo-card item type of a table's rows (spec 019 S-35). */
+const OUTGO_TYPE = new Map<PgTable, string>([[t.subscription, 'subscription'], [t.livingItem, 'living'], [t.spending, 'spending'], [t.card, 'card']])
+
+/**
+ * Row `id` of `table` is going in a revert (spec 019 S-35): its outgo-card items go, and so do the outgo cards attached to
+ * it or showing it (an account) or attached to it (an income), their items first — each logged in `rec`.
+ */
+async function dropOutgoOf(q: Db, uid: string, table: PgTable, id: string | undefined, rec: Recorder) {
+  if (!id) return
+  const oi = t.outgoCardItem
+  const oc = t.outgoCard
+  const type = OUTGO_TYPE.get(table)
+  if (type) {
+    const rows = await q.delete(oi).where(and(eq(oi.userId, uid), eq(oi.itemType, type as never), eq(oi.itemId, id))).returning()
+    for (const r of rows) await rec.record(oi, { id: r.id }, 'delete', r as Row, null)
+    return
+  }
+  const cond = table === t.bankAccount ? or(eq(oc.sourceAccountId, id), eq(oc.depositAccountId, id)) : table === t.incomeItem ? eq(oc.sourceIncome, id) : null
+  if (!cond) return
+  const cards = await q.select().from(oc).where(and(eq(oc.userId, uid), cond))
+  for (const c of cards) {
+    const items = await q.delete(oi).where(and(eq(oi.userId, uid), eq(oi.cardId, c.id))).returning()
+    for (const r of items) await rec.record(oi, { id: r.id }, 'delete', r as Row, null)
+    await q.delete(oc).where(and(eq(oc.userId, uid), eq(oc.id, c.id)))
+    await rec.record(oc, { id: c.id }, 'delete', c as Row, null)
+  }
 }
 
 /** Whether both accounts of a logged regular transfer exist now (its `fromAccountId` and `toAccountId`). */

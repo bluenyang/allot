@@ -4,7 +4,7 @@
 // and kind rules, same change-set records. An operation is { resource, action, id?, data? };
 // `data` is the resource's request body. Call everything here inside asUser(uid, …).
 import { randomUUID } from 'node:crypto'
-import { and, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull, ne, or, sql } from 'drizzle-orm'
 import { getTableName } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
@@ -165,6 +165,103 @@ async function dropPayAccount(q: Db, rec: Recorder, uid: string, accountId: stri
   await rec.record(t.settings, {}, 'update', old, written as Row)
 }
 
+// ── Outgo cards (spec 019 S-35) ──
+type OutgoType = (typeof v.OUTGO_ITEM_TYPES)[number]
+
+/** Delete, with logs, the outgo-card items that are row `id` of item type `type` (its row goes; no refusal, S-35). */
+async function dropOutgoItems(q: Db, rec: Recorder, uid: string, type: OutgoType, id: string) {
+  const oi = t.outgoCardItem
+  const rows = await q.delete(oi).where(and(eq(oi.userId, uid), eq(oi.itemType, type), eq(oi.itemId, id))).returning()
+  for (const r of rows) await rec.record(oi, { id: r.id }, 'delete', r as Row, null)
+}
+
+/** Delete, with logs, the outgo cards attached to account `id` or showing it (a deposit card), and their items first. */
+async function dropOutgoCardsOf(q: Db, rec: Recorder, uid: string, where: { accountId?: string; income?: string }) {
+  const oc = t.outgoCard
+  const cond = where.accountId
+    ? or(eq(oc.sourceAccountId, where.accountId), eq(oc.depositAccountId, where.accountId))
+    : eq(oc.sourceIncome, where.income!)
+  const cards = await q.select({ id: oc.id }).from(oc).where(and(eq(oc.userId, uid), cond))
+  for (const c of cards) {
+    await deleteChildren(q, rec, uid, oc, c.id)
+    await deleteLogged(q, rec, oc, uid, { id: c.id })
+  }
+}
+
+/** An item's name and the account it is paid from by its own way of paying (spec 019 S-35); null when it is not the user's. */
+async function outgoItemInfo(q: Db, uid: string, type: OutgoType, id: string): Promise<{ name: string; account: string | null } | null> {
+  const cardAccount = async (cardId: string | null | undefined) => {
+    if (!cardId) return null
+    const [c] = await q.select({ accountId: t.card.accountId }).from(t.card).where(and(eq(t.card.userId, uid), eq(t.card.id, cardId)))
+    return c?.accountId ?? null
+  }
+  if (type === 'subscription') {
+    const [s] = await q.select({ name: t.subscription.name, cardId: t.subscription.cardId, accountId: t.subscription.accountId }).from(t.subscription).where(and(eq(t.subscription.userId, uid), eq(t.subscription.id, id)))
+    return s ? { name: s.name, account: s.cardId ? await cardAccount(s.cardId) : s.accountId ?? null } : null
+  }
+  if (type === 'card') {
+    const [c] = await q.select({ name: t.card.name, accountId: t.card.accountId }).from(t.card).where(and(eq(t.card.userId, uid), eq(t.card.id, id)))
+    return c ? { name: c.name, account: c.accountId ?? null } : null
+  }
+  if (type === 'spending') {
+    const [s] = await q.select({ name: t.spending.name, payBy: t.spending.payBy, cardId: t.spending.cardId }).from(t.spending).where(and(eq(t.spending.userId, uid), eq(t.spending.id, id)))
+    return s ? { name: s.name, account: s.payBy === 'card' ? await cardAccount(s.cardId) : null } : null
+  }
+  const [l] = await q.select({ name: t.livingItem.name }).from(t.livingItem).where(and(eq(t.livingItem.userId, uid), eq(t.livingItem.id, id)))
+  return l ? { name: l.name, account: null } : null
+}
+
+/**
+ * The rules of an outgo card's write (spec 019 S-35): its income source is the salary or one of the user's incomes; each
+ * item is one of the user's rows (else the same 'not found' as a bad reference), is in no other outgo card (the user's
+ * rule: one item in one card), and — when it has its own paying account (a subscription's card or account, a card's
+ * paying account, a card spending's card) — the card hangs off that account (an income card's account is the one the
+ * salary comes into, where the incomes are split). `items` left out of an update: the saved ones are checked.
+ */
+async function outgoProblem(q: Db, uid: string, x: z.infer<typeof v.outgoCard>, id?: string): Promise<Msg | null> {
+  if (x.sourceIncome && x.sourceIncome !== 'salary') {
+    const [inc] = await q.select({ id: t.incomeItem.id }).from(t.incomeItem).where(and(eq(t.incomeItem.userId, uid), eq(t.incomeItem.id, x.sourceIncome)))
+    if (!inc) return m('fkMissing')
+  }
+  const oi = t.outgoCardItem
+  const items = x.items === undefined && id && x.kind !== 'deposit'
+    ? (await q.select().from(oi).where(and(eq(oi.userId, uid), eq(oi.cardId, id)))).map((r) => ({ type: r.itemType, id: r.itemId }))
+    : v.outgoItemsOf(x)
+  if (!items.length) return null
+  const [s] = await q.select({ pay: t.settings.payAccountId }).from(t.settings).where(eq(t.settings.userId, uid))
+  const source = x.sourceAccountId ?? s?.pay ?? null
+  for (const it of items) {
+    const info = await outgoItemInfo(q, uid, it.type, it.id)
+    if (!info) return m('fkMissing')
+    const [taken] = await q.select({ name: t.outgoCard.name }).from(oi)
+      .innerJoin(t.outgoCard, and(eq(t.outgoCard.userId, oi.userId), eq(t.outgoCard.id, oi.cardId)))
+      .where(and(eq(oi.userId, uid), eq(oi.itemType, it.type), eq(oi.itemId, it.id), id ? ne(oi.cardId, id) : undefined)).limit(1)
+    if (taken) return m('outgoItemTaken', { name: info.name, card: taken.name })
+    if (info.account && info.account !== source) {
+      const [a] = await q.select({ name: t.bankAccount.name }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), eq(t.bankAccount.id, info.account)))
+      return m('outgoItemAccount', { name: info.name, account: a?.name ?? info.account })
+    }
+  }
+  return null
+}
+
+/** Write an outgo card's items (spec 019 S-35): only what differs is written (and logged); left out of an update = kept. */
+async function writeOutgoItems(q: Db, rec: Recorder, uid: string, cardId: string, x: z.infer<typeof v.outgoCard>) {
+  const oi = t.outgoCardItem
+  const have = await q.select().from(oi).where(and(eq(oi.userId, uid), eq(oi.cardId, cardId))).orderBy(oi.seq)
+  if (x.items === undefined && x.kind !== 'deposit') return { items: have.map((r) => ({ type: r.itemType, id: r.itemId })) }
+  const want = v.outgoItemsOf(x)
+  const key = (type: string, id: string) => `${type}:${id}`
+  const wanted = new Set(want.map((i) => key(i.type, i.id)))
+  for (const old of have) if (!wanted.has(key(old.itemType, old.itemId))) await deleteLogged(q, rec, oi, uid, { id: old.id })
+  for (const i of want) {
+    if (have.some((h) => key(h.itemType, h.itemId) === key(i.type, i.id))) continue
+    const [written] = await q.insert(oi).values({ userId: uid, id: randomUUID(), cardId, itemType: i.type, itemId: i.id }).returning()
+    await rec.record(oi, { id: written!.id }, 'insert', null, written as Row)
+  }
+  return { items: want }
+}
+
 /** Is a buffer use paid through `cardIds` (S-8)? */
 async function bufferUses(q: Db, uid: string, cardIds: string[]) {
   if (!cardIds.length) return false
@@ -315,6 +412,8 @@ export const RESOURCES = {
     // S-12): a body with both is refused by the schema; one that names only one with a value clears the other, saved
     // or not (`payRow`, A-37), so the two are never both set.
     toRow: (s) => ({ ...v.payRow(s), vat: s.currency === 'KRW' ? 0 : s.vat, note: s.note || null }),
+    // spec 019 S-35: it leaves the outgo card that holds it (no refusal)
+    onDelete: (q, rec, uid, id) => dropOutgoItems(q, rec, uid, 'subscription', id),
   }),
   'plan-changes': list(t.planChange, v.planChange, {
     check: (q, uid, x) => currencyProblem(q, uid, x.to.currency),
@@ -362,6 +461,8 @@ export const RESOURCES = {
       await unlink(q, rec, uid, t.subscription, t.subscription.accountId, id)
       // the salary's account goes back to the unnamed one (spec 019 S-9); its transfers go as its children
       await dropPayAccount(q, rec, uid, id)
+      // spec 019 S-35: the outgo cards attached to it or showing it go with it (no refusal)
+      await dropOutgoCardsOf(q, rec, uid, { accountId: id })
     },
     // a delete may write the settings row (the salary's account), so a list of operations takes that lock up front
     alsoLocks: ['settings'],
@@ -388,6 +489,8 @@ export const RESOURCES = {
     optional: ['note'],
     keepOmitted: true,
     toRow: (x) => ({ ...x, month: x.cycle === 'yearly' ? x.month ?? null : null, ...(x.note === undefined ? {} : { note: x.note || null }) }),
+    // spec 019 S-35: the outgo cards attached to its income card go with it (no refusal)
+    onDelete: (q, rec, uid, id) => dropOutgoCardsOf(q, rec, uid, { income: id }),
   }),
   'income-receipts': list(t.incomeReceipt, v.incomeReceipt, {
     optional: ['note'],
@@ -413,12 +516,16 @@ export const RESOURCES = {
       // a subscription paid with it goes back to "not said" (spec 018 S-8, S-12)
       await unlink(q, rec, uid, t.subscription, t.subscription.cardId, id)
       await dropBasisCard(q, rec, uid, id)
+      // spec 019 S-35: it leaves the outgo card that holds it (no refusal)
+      await dropOutgoItems(q, rec, uid, 'card', id)
     },
   }),
   'living-items': list(t.livingItem, v.livingItem, {
     optional: ['note'],
     toRow: ({ amounts: _a, ...x }) => ({ ...x, note: x.note || null }),
     afterWrite: (q, rec, uid, id, x) => writeItemAmounts(q, rec, uid, t.livingPhaseAmount, id, x.amounts),
+    // spec 019 S-35: it leaves the outgo card that holds it (no refusal)
+    onDelete: (q, rec, uid, id) => dropOutgoItems(q, rec, uid, 'living', id),
   }),
   // Foreign currencies other than USD (spec 013 S-23, A-35): one row per code; a code that a subscription, a plan change
   // or a spending uses cannot go (delete) or be renamed (update). `auto` left out keeps the saved value.
@@ -443,6 +550,17 @@ export const RESOURCES = {
   transfers: list(t.accountTransfer, v.transfer, {
     optional: ['note'],
     toRow: ({ stopYm, ...x }) => ({ ...x, ...(stopYm === undefined ? {} : { stopYm }), note: x.note || null }),
+  }),
+  // Outgo cards (spec 019 S-35): the rules are `outgoProblem`; the items are written after the card (`writeOutgoItems`). A
+  // deposit card keeps no items, another kind no deposit account.
+  'outgo-cards': list(t.outgoCard, v.outgoCard, {
+    toRow: ({ items: _i, ...x }) => ({
+      ...x, icon: x.icon ?? null,
+      sourceAccountId: x.sourceAccountId ?? null, sourceIncome: x.sourceAccountId ? null : x.sourceIncome ?? null,
+      depositAccountId: x.kind === 'deposit' ? x.depositAccountId ?? null : null,
+    }),
+    check: (q, uid, x, id) => outgoProblem(q, uid, x, id),
+    afterWrite: (q, rec, uid, id, x) => writeOutgoItems(q, rec, uid, id, x),
   }),
   // The user's own monthly dates (spec 013 S-22, A-36).
   schedules: list(t.scheduleItem, v.scheduleItem, {
@@ -477,6 +595,8 @@ export const RESOURCES = {
       return c?.accountId ? null : m('bufferNeedsCard')
     },
     afterWrite: (q, rec, uid, id, x) => writeRounds(q, rec, uid, id, x.rounds),
+    // spec 019 S-35: it leaves the outgo card that holds it (no refusal)
+    onDelete: (q, rec, uid, id) => dropOutgoItems(q, rec, uid, 'spending', id),
   }),
   targets: list(t.allocationTarget, v.target, {
     optional: ['note'],
@@ -550,7 +670,7 @@ export const resourceOf = (name: string): ListResource | SingleResource | Living
     : Object.hasOwn(SINGLES, name) ? SINGLES[name as keyof typeof SINGLES] : undefined)
 
 /** What an AI may change (spec 009 S-2, spec 013 S-10): not debts, holiday sets or display settings. */
-export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras', 'transfers'] as const
+export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras', 'transfers', 'outgo-cards'] as const
 export const AI_SINGLES = ['settings', 'living'] as const
 export type AiResource = (typeof AI_LISTS)[number] | (typeof AI_SINGLES)[number]
 export const AI_RESOURCES: readonly string[] = [...AI_LISTS, ...AI_SINGLES]

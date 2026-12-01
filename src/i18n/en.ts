@@ -1362,6 +1362,8 @@ export const en = {
       income_receipt: 'Money received',
       income_extra: 'Other income',
       account_transfer: 'Regular transfer',
+      outgo_card: 'Outgo card',
+      outgo_card_item: 'Outgo card item',
     },
     op: {
       insert: 'added',

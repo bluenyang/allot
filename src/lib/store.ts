@@ -1,6 +1,6 @@
 import { computed, markRaw, reactive } from 'vue'
 import type {
-  Account, AccountTransfer, AllocationTarget, Balance, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, Phase, PlanChange, PlanEvent, Preferences, Priced,
+  Account, AccountTransfer, AllocationTarget, Balance, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, OutgoCard, Phase, PlanChange, PlanEvent, Preferences, Priced,
   RemainderSplit, ScheduleItem, Settings, MonthAdjust, Spending, Subscription,
 } from '../data/types'
 import { needsHolidays, priced } from './calc'
@@ -41,6 +41,8 @@ export interface State {
   incomeExtras: IncomeExtra[]
   /** Regular transfers between two accounts (spec 019 S-8). */
   transfers: AccountTransfer[]
+  /** The outgo cards of the money flow, each with its items (spec 019 S-35). */
+  outgoCards: OutgoCard[]
   /** Proposals from an AI key that wait for the user (the sidebar badge; spec 009). */
   pendingProposals: number
   /**
@@ -56,7 +58,7 @@ const empty = (): State => ({
   living: { ...DEFAULT_LIVING },
   preferences: { ...DEFAULT_PREFERENCES },
   targets: [], subscriptions: [], planChanges: [], phases: [], events: [], checks: [], accounts: [], debts: [], remainderSplit: [], holidaySets: [], spendings: [],
-  livingItems: [], balances: [], cards: [], monthAdjusts: [], currencies: [], schedules: [], incomes: [], incomeReceipts: [], incomeExtras: [], transfers: [], pendingProposals: 0,
+  livingItems: [], balances: [], cards: [], monthAdjusts: [], currencies: [], schedules: [], incomes: [], incomeReceipts: [], incomeExtras: [], transfers: [], outgoCards: [], pendingProposals: 0,
 })
 
 // Every holiday of the sets that are on, for as long as the holiday code computes them (src/lib/holidays.ts: 1990 to
@@ -138,10 +140,11 @@ export const RESOURCES = {
   incomeReceipts: '/api/income-receipts',
   incomeExtras: '/api/income-extras',
   transfers: '/api/transfers',
+  outgoCards: '/api/outgo-cards',
 } as const
 
 /** Lists whose delete also changes other rows on the server (unlinks, spec 013 S-9, S-13): reload the state after one. */
-const RELOAD_AFTER_DELETE: readonly ListKey[] = ['accounts', 'cards', 'livingItems', 'phases'] // a phase takes its item amounts (review 1 F-6)
+const RELOAD_AFTER_DELETE: readonly ListKey[] = ['accounts', 'cards', 'livingItems', 'phases', 'subscriptions', 'spendings', 'incomes'] // spec 019 S-35: and the outgo cards that hold the row // a phase takes its item amounts (review 1 F-6)
 export type ListKey = keyof typeof RESOURCES
 
 /** Create (no id) or replace an item; returns the saved item. */
