@@ -98,6 +98,28 @@ try {
   ok((await U('DELETE', `/api/targets/${rest.json.id}`)).status === 204, 'the remainder target goes')
   const asRest = await mk({ name: 'W18 rest 3', kind: 'fixed', amountMode: 'remainder' })
   ok(asRest.status === 201 && asRest.json.kind === 'remainder' && asRest.json.amountMode === 'remainder', `여유 전부 saved as the remainder target → ${JSON.stringify(asRest.json)}`)
+  // rc2-12: both ways. The new screen keeps the remainder target (kind and mode remainder) and moves a fixed target into 여유
+  // 전부; an old client sends back what /api/state answered (amountMode 'remainder') with only its kind changed, and the
+  // remainder target moves to that kind with the kind's old meaning, as before W-18.
+  const restId = asRest.json.id
+  const read = async (id) => { const { id: _i, ...b } = (await U('GET', '/api/state')).json.targets.find((x) => x.id === id); return b }
+  const keep = await U('PUT', `/api/targets/${restId}`, { ...(await read(restId)), name: 'W18 rest 3b' })
+  ok(keep.status === 200 && keep.json.kind === 'remainder' && keep.json.amountMode === 'remainder', `the new screen saving the remainder target keeps it → ${JSON.stringify(keep.json)}`)
+  const was = await read(restId)
+  ok(was.kind === 'remainder' && was.amountMode === 'remainder', `/api/state answers the remainder target with amountMode 'remainder' (${JSON.stringify(was)})`)
+  const oldFixed = await U('PUT', `/api/targets/${restId}`, { ...was, kind: 'fixed' })
+  ok(oldFixed.status === 200 && oldFixed.json.kind === 'fixed' && oldFixed.json.amountMode === 'amount', `an old client turning the remainder target fixed gets 고정 → ${oldFixed.status} ${JSON.stringify(oldFixed.json)}`)
+  const afterOld = (await U('GET', '/api/state')).json.targets
+  ok(!afterOld.some((x) => x.kind === 'remainder') && afterOld.find((x) => x.id === restId)?.amountMode === 'amount', '… and /api/state reads it fixed, no remainder target left')
+  const newRest = await U('PUT', `/api/targets/${restId}`, { ...(await read(restId)), amountMode: 'remainder' })
+  ok(newRest.status === 200 && newRest.json.kind === 'remainder' && newRest.json.amountMode === 'remainder', `the new screen's mode change of a fixed target to 여유 전부 makes it the remainder target → ${JSON.stringify(newRest.json)}`)
+  const oldInvest = await U('PUT', `/api/targets/${restId}`, { ...(await read(restId)), kind: 'invest' })
+  ok(oldInvest.status === 200 && oldInvest.json.kind === 'invest' && oldInvest.json.amountMode === 'amount', `an old client turning the remainder target into an invest target gets invest → ${JSON.stringify(oldInvest.json)}`)
+  const newOut = await U('PUT', `/api/targets/${restId}`, { ...(await read(restId)), kind: 'remainder', amountMode: 'remainder' })
+  const newLeave = await U('PUT', `/api/targets/${restId}`, { ...(await read(restId)), kind: 'fixed', amountMode: 'outgo' })
+  ok(newOut.json?.kind === 'remainder' && newLeave.status === 200 && newLeave.json.kind === 'fixed' && newLeave.json.amountMode === 'outgo', `the new screen leaving 여유 전부 for 나가는 만큼 → ${JSON.stringify(newLeave.json)}`)
+  const restBack = await U('PUT', `/api/targets/${restId}`, { ...(await read(restId)), kind: 'remainder', amountMode: 'remainder' })
+  ok(restBack.status === 200 && restBack.json.kind === 'remainder', 'the remainder target is back')
 
   // ── amounts ──
   const ph = await U('POST', '/api/phases', { label: '', name: 'W18 phase', from: NOW, to: null, amounts: { [subs.json.id]: 77_000 } })

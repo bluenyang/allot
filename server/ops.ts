@@ -268,6 +268,8 @@ interface ListResource {
   keepOmitted?: boolean
   /** Locks a list of operations takes up front (in the global order), besides the table's own; a single write takes them where it needs them. */
   alsoLocks?: string[]
+  /** The body as it is checked and written, from the saved row of an update (null for a create); runs before `check`. */
+  prepare?: (input: never, before: Row | null) => unknown
   /** The row written for a body; `before` = the saved row of an update (null for a create). */
   toRow?: (input: never, before: Row | null) => Record<string, unknown>
   /** Same transaction, after the row is written; returns extra fields for the response (e.g. phase amounts). */
@@ -290,7 +292,8 @@ interface SingleResource {
 
 const ONE_ONLY = { living: 'oneLiving', subscriptions: 'oneSubscriptions', remainder: 'oneRemainder', saving: 'oneSaving', invest: 'oneInvest' } as const
 
-const list = <T extends ListTable, S extends z.ZodType>(table: T, schema: S, o: Omit<ListResource, 'kind' | 'table' | 'schema' | 'check' | 'toRow' | 'afterWrite'> & {
+const list = <T extends ListTable, S extends z.ZodType>(table: T, schema: S, o: Omit<ListResource, 'kind' | 'table' | 'schema' | 'prepare' | 'check' | 'toRow' | 'afterWrite'> & {
+  prepare?: (input: z.infer<S>, before: Row | null) => z.infer<S>
   check?: (q: Db, uid: string, input: z.infer<S>, id?: string) => Promise<Msg | null>
   toRow?: (input: z.infer<S>, before: Row | null) => Record<string, unknown>
   afterWrite?: (q: Db, rec: Recorder, uid: string, id: string, input: z.infer<S>) => Promise<Record<string, unknown>>
@@ -474,6 +477,9 @@ export const RESOURCES = {
   targets: list(t.allocationTarget, v.target, {
     optional: ['note'],
     lock: true,
+    // spec 019 S-26: 여유 전부 is the remainder target; an old client moving the remainder target to another kind keeps
+    // that meaning (rc2-12, `targetBody`)
+    prepare: (x, before) => v.targetBody(x, before),
     // spec 019 S-26: the amount mode the body leaves out (`targetMode`); the dropped also-send keys are not columns
     toRow: (x, before) => {
       const { sendsCardBills: _c, sendsTransfers: _t, ...row } = x
@@ -575,7 +581,9 @@ async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op:
     return { found: true }
   }
 
-  const input = op.data as never
+  const input = (r.prepare
+    ? r.prepare(op.data as never, op.action === 'update' ? await readRow(q, owned, uid, { id: op.id! }) : null)
+    : op.data) as never
   const problem = await r.check?.(q, uid, input, op.action === 'update' ? op.id : undefined)
   if (problem) throw new Rejected(problem)
 

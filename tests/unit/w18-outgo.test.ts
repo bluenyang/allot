@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { Account, AccountTransfer, AllocationTarget, Balance, Card, LivingItem, Phase, Settings, Spending, Subscription } from '../../src/data/types'
 import { cardBillIn, ctxOf, flowAt, modeOf, monthMoney, outgoCarriers, projectAccount, type AccountState } from '../../src/lib/calc'
-import { target, targetMode } from '../../server/validation'
+import { target, targetBody, targetMode } from '../../server/validation'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_600_000, payDay: 25, transferDay: 26, billingDay: 14, subRound: 10_000, fxRate: 1_400, fxBuffer: 5, payAccountId: 'salary' }
 const acc = (id: string, over: Partial<Account> = {}): Account =>
@@ -83,10 +83,38 @@ test('S-29, old input: a body that leaves amountMode out gets its kind\'s old me
   assert.equal(targetMode({ kind: 'living', amountMode: 'amount' }, null), 'amount')
   assert.equal(targetMode({ kind: 'remainder', amountMode: 'outgo' }, null), 'remainder')
   // the body: 여유 전부 is the remainder target (saved as kind remainder); the dropped keys are still taken
-  assert.equal(target.parse({ name: 'x', kind: 'fixed', amountMode: 'remainder' }).kind, 'remainder')
+  // (rc2-12: read with the saved row, `targetBody`, where the API writes it — a new target, or a fixed target's mode change)
+  assert.equal(targetBody(target.parse({ name: 'x', kind: 'fixed', amountMode: 'remainder' }), null).kind, 'remainder')
   const old = target.parse({ name: 'x', kind: 'subscriptions', accountId: 'a', sendsCardBills: true, sendsTransfers: false })
   assert.equal(old.kind, 'subscriptions')
   assert.equal(old.amountMode, undefined)
+})
+
+test('rc2-12: 여유 전부 is the remainder target, and an old client moving the remainder target to another kind keeps that meaning', () => {
+  const body = (kind: string, amountMode?: 'amount' | 'outgo' | 'remainder') => target.parse({ name: 'x', kind, ...(amountMode ? { amountMode } : {}) })
+  const REST = { kind: 'remainder', amountMode: 'remainder' }
+  // the new screen: a new 여유 전부 target, a fixed or living target switched to 여유 전부, the remainder target kept
+  assert.deepEqual([body('fixed', 'remainder'), body('living', 'remainder')].map((x) => [targetBody(x, null).kind, targetBody(x, null).amountMode]), [['remainder', 'remainder'], ['remainder', 'remainder']])
+  assert.equal(targetBody(body('fixed', 'remainder'), { kind: 'fixed', amountMode: 'amount' }).kind, 'remainder')
+  assert.equal(targetBody(body('living', 'remainder'), { kind: 'living', amountMode: 'outgo' }).kind, 'remainder')
+  assert.equal(targetBody(body('remainder', 'remainder'), REST).kind, 'remainder')
+  // the new screen leaving 여유 전부: another mode with the kind it picked
+  for (const [kind, mode] of [['fixed', 'amount'], ['fixed', 'outgo'], ['living', 'outgo']] as const) {
+    const x = targetBody(body(kind, mode), REST)
+    assert.deepEqual([x.kind, targetMode(x, REST)], [kind, mode])
+  }
+  // an old client: what /api/state answered (amountMode 'remainder') with only the kind changed — the target moves to that
+  // kind with the mode the kind meant up to rc.2, as before W-18
+  for (const [kind, mode] of [['fixed', 'amount'], ['living', 'outgo'], ['subscriptions', 'outgo'], ['saving', 'amount'], ['invest', 'amount']] as const) {
+    const x = targetBody(body(kind, 'remainder'), REST)
+    assert.equal(x.kind, kind)
+    assert.equal('amountMode' in x, false)
+    assert.equal(targetMode(x, REST), mode)
+  }
+  // a body that names nothing new is left as it is
+  const plain = body('fixed')
+  assert.equal(targetBody(plain, REST), plain)
+  assert.equal(targetBody(plain, null), plain)
 })
 
 test('S-29: accounts that pay nothing but their own subscriptions and living items — the same numbers as 6b36425', () => {

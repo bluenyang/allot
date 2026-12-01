@@ -389,8 +389,8 @@ export const target = z.object({
   // Optional: a client that does not send it keeps the stored link (spec 013 S-5).
   accountId: text.min(1).nullable().optional(),
   // spec 019 S-26: how its amount is found — 'amount' 고정, 'outgo' 나가는 만큼, 'remainder' 여유 전부 (the remainder
-  // target: such a target is saved as kind 'remainder'). Left out: the saved mode while the kind stays, else the mode the
-  // kind meant up to rc.2 (`targetMode` below), so an old client keeps its meaning.
+  // target: such a target is saved as kind 'remainder', `targetBody` below). Left out: the saved mode while the kind
+  // stays, else the mode the kind meant up to rc.2 (`targetMode` below), so an old client keeps its meaning.
   amountMode: z.enum(['amount', 'outgo', 'remainder']).optional(),
   // spec 019 S-19, S-22: left out = the saved icon, null = none
   icon: icon.nullable().optional(),
@@ -402,7 +402,24 @@ export const target = z.object({
   // a 나가는 만큼 target sends what leaves its account (S-26)
   sendsCardBills: z.boolean().optional(),
   sendsTransfers: z.boolean().optional(),
-}).transform((x) => (x.amountMode === 'remainder' && x.kind !== 'remainder' ? { ...x, kind: 'remainder' as const } : x))
+})
+
+/**
+ * The target body as it is written (spec 019 S-26, S-29), from the saved row of an update (null for a create): 여유 전부
+ * is the remainder target, so a body with amountMode 'remainder' is saved as kind remainder — a new target, or a mode
+ * change of a target that is not the remainder target. One exception keeps an old client's meaning (rc2-12): the saved
+ * target IS the remainder target and the body names another kind while amountMode is still the 'remainder' that
+ * `/api/state` answered — a client up to rc.1 that sends back what it read with only its kind changed. Before W-18 that
+ * body moved the target to that kind, so it still does, with the mode the kind meant up to rc.2 (`targetMode`).
+ */
+export function targetBody<X extends { kind: string; amountMode?: 'amount' | 'outgo' | 'remainder' }>(x: X, before: Record<string, unknown> | null): X {
+  if (x.amountMode !== 'remainder' || x.kind === 'remainder') return x
+  if (before?.kind === 'remainder') {
+    const { amountMode: _left, ...rest } = x
+    return rest as X
+  }
+  return { ...x, kind: 'remainder' }
+}
 
 /**
  * Target kinds that may carry phase amounts and month adjustments: every kind but the remainder (spec 013 S-3; spec 019
