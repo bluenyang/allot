@@ -779,7 +779,9 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
                 <span class="ntile" :data-icon="look(nodeOf(r.id)).icon" :style="{ background: soft(look(nodeOf(r.id)).tone), color: ink(look(nodeOf(r.id)).tone) }" aria-hidden="true"><Icon :name="look(nodeOf(r.id)).icon" :size="18" /></span>
                 <span class="nbody">
                   <span class="nhead"><span v-tip="cutNames.has(r.id) ? look(nodeOf(r.id)).title : null" class="nname">{{ look(nodeOf(r.id)).title }}</span><small v-if="badge(nodeOf(r.id))" v-tip="badgeTip(nodeOf(r.id))" class="nbadge num" :class="{ add: !!nodeOf(r.id).addedSpend }" data-testid="node-badge">{{ badge(nodeOf(r.id)) }}</small></span>
-                  <b class="namt num" :class="{ bad: nodeOf(r.id).amount < 0 }" :style="{ fontSize: `${fitPx(19, r, fmtMoney(nodeOf(r.id).amount))}px` }">{{ fmtMoney(nodeOf(r.id).amount) }}</b>
+                  <!-- rc2-15b: the pay card with nothing staying in it (a 여유 전부 target takes the whole left over, nothing leaves
+                       it) shows no amount: no ₩0 card on the map (W-18); its 여유 line stays -->
+                  <b v-if="r.id !== 'pay' || nodeOf(r.id).amount !== 0" class="namt num" :class="{ bad: nodeOf(r.id).amount < 0 }" :style="{ fontSize: `${fitPx(19, r, fmtMoney(nodeOf(r.id).amount))}px` }">{{ fmtMoney(nodeOf(r.id).amount) }}</b>
                   <small v-if="r.id === 'pay'" class="nrest num" :class="{ bad: flow.totals.rest < 0 }" :style="{ fontSize: `${fitPx(12, r, t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }))}px` }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
                 </span>
               </button>
@@ -794,7 +796,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
             <span class="pl"><b>{{ look(row.n).title }}</b>
               <small v-if="row.n.id === 'pay'" class="num nrest" :class="{ bad: flow.totals.rest < 0 }">{{ t('flow.restOn', { amount: fmtMoney(flow.totals.rest) }) }}</small>
               <small v-else>{{ subLine(row.n) }}</small></span>
-            <b class="num pa" :class="{ bad: row.n.amount < 0 }">{{ fmtMoney(row.n.amount) }}</b>
+            <b v-if="row.n.id !== 'pay' || row.n.amount !== 0" class="num pa" :class="{ bad: row.n.amount < 0 }">{{ fmtMoney(row.n.amount) }}</b>
           </button>
           <button class="lnk add padd" type="button" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTargetLabel') }}</button>
         </div>

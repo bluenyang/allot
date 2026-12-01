@@ -1057,7 +1057,9 @@ test('(rc2-8b) 돈의 흐름\'s cards with 20+ character names and eight-figure 
     await page.locator('.plist [data-node="pay"]').waitFor()
     const rows = await page.locator('.plist [data-node]').evaluateAll((els) => els.map((el) => {
       const r = el.getBoundingClientRect()
-      const amt = el.querySelector<HTMLElement>('.pa')!.getBoundingClientRect()
+      const pa = el.querySelector<HTMLElement>('.pa')
+      if (!pa) return { id: el.getAttribute('data-node'), ok: el.getAttribute('data-node') === 'pay' } // rc2-15b: only the pay row with nothing staying has no amount
+      const amt = pa.getBoundingClientRect()
       return { id: el.getAttribute('data-node'), ok: amt.left >= r.left && amt.right <= r.right + 0.5 && amt.top >= r.top && amt.bottom <= r.bottom + 0.5 }
     }))
     for (const x of rows) expect(x.ok, `390 ${x.id}: the amount is whole inside its row`).toBe(true)

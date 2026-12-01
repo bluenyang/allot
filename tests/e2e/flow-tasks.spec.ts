@@ -567,7 +567,8 @@ for (const day of [7, 25]) {
     test('(e) no 0-won part or chip on 돈의 흐름', async ({ page }) => {
       await openFlow(page)
       await expect(page.locator('[data-along]')).toHaveCount(0)
-      for (const t of await page.locator('.dcanvas .node .namt').allInnerTexts()) expect(t, 'a card of ₩0 on the map').not.toBe(won(0))
+      const zero = await page.locator('.dcanvas .node').evaluateAll((els, w0) => els.filter((el) => el.querySelector('.namt')?.textContent?.trim() === w0).map((el) => el.getAttribute('data-node')), won(0))
+      expect(zero, 'a card of ₩0 on the map').toEqual([])
       await openTg(page, e.acc.subs, e.names.subsTarget)
       for (const t of await box(page).getByTestId('outgo-part').locator('dd').allInnerTexts()) expect(t, 'a 0-won part').not.toBe(won(0))
       for (const t of await box(page).getByTestId('out-row').locator('b.num').allInnerTexts()) expect(t, 'a 0-won outgoing row').not.toBe(won(0))
