@@ -105,7 +105,7 @@ export function layoutSankey(nodes: readonly SankeyNode[], links: readonly Sanke
 /**
  * The map of income, allotment and outgo cards (spec 019 S-32): any number of columns, left to right, of one card width
  * (the width shared out, never narrower than `minW`: a map with more columns than fit gets wider and the screen scrolls
- * it). Column 0 is stacked from the top; a card of a later column sits beside the card it hangs off (`source`, else the
+ * it). Columns 0 and 1 (the incomes, the allotment cards) are stacked from the top; a card of a later column sits beside the card it hangs off (`source`, else the
  * first ribbon into it), lower when that place is taken, in the order given (by date, S-27). Ribbons as `layoutSankey`: one scale, stacked over the middle of each card.
  */
 export interface MapNode { id: string; col: number; source?: string }
@@ -116,7 +116,7 @@ export interface MapLayout { rects: MapRect[]; paths: SankeyPath[]; height: numb
 export function layoutMap(nodes: readonly MapNode[], links: readonly SankeyLink[], o: MapOpts): MapLayout {
   const nodeH = o.nodeH ?? 84
   const payH = o.payH ?? 112
-  const gap = o.gap ?? 16
+  const gap = o.gap ?? 12
   const gapX = o.gapX ?? 32
   const maxRibbon = o.maxRibbon ?? 40
   const cols = Math.max(1, ...nodes.map((n) => n.col + 1))
@@ -139,7 +139,8 @@ export function layoutMap(nodes: readonly MapNode[], links: readonly SankeyLink[
     const order = col.map((n, i) => ({ n, i, at: rects.get(sourceOf(n) ?? '')?.y ?? 0 })).sort((a, b) => a.at - b.at || a.i - b.i)
     let bottom = -gap
     for (const { n, at } of order) {
-      const want = at
+      // the second column (the allotment cards, fed by every income) is stacked from the top, as the first
+      const want = c === 1 ? 0 : at
       const y = Math.max(want, bottom + gap)
       rects.set(n.id, { id: n.id, col: c, x: xOf(c), y, w: nodeW, h: hOf(n.id) })
       bottom = y + hOf(n.id)
