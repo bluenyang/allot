@@ -3,7 +3,8 @@
 // plan change, a phase covering the current month with an amount for the fixed target, a check item.
 // Every row is made up and named "Seed ..."; a row is created only if it is missing, so a second
 // run changes nothing. It never changes or removes a row it did not create (settings and living
-// costs are written only while they are still zero; the Seed phase gets the Seed Fixed target's amount when it has none).
+// costs are written only while they are still zero; the Seed phase gets the Seed Fixed target's amount when it has none;
+// the living item 0063 made from the old Seed Fixed target goes).
 //   BASE=http://127.0.0.1:15174 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/test-server/seed.mjs
 import { connect, rowName } from './lib.mjs'
 
@@ -52,6 +53,17 @@ for (const [kind, name] of [['living', 'Seed Living'], ['subscriptions', 'Seed S
   const accountId = await accountFor(`${name} account`)
   const r = await create(`target ${name}`, '/api/targets', { name, kind, accountId })
   if (r.json?.id) targets.push({ ...r.json, kind, name })
+}
+
+// rc2-15d: migration 0063 moved the old Seed Fixed target (no account) into a living item 'Seed Fixed' in the pay account's
+// regular card; the target above sends that money now, so the copy would count it twice (the living sum, 이 달 지출). The
+// copy goes, with a card that held only it. Only rows named after the seed's own target; nothing else is touched.
+for (const it of (st.livingItems ?? []).filter((x) => rowName(x) === 'Seed Fixed')) {
+  for (const c of (st.outgoCards ?? []).filter((c) => c.items?.some((i) => i.type === 'living' && i.id === it.id))) {
+    if (c.items.length === 1) { made++; report(`delete the outgo card ${rowName(c)} that held only the moved Seed Fixed`, await api('DELETE', `/api/outgo-cards/${c.id}`), [204]) }
+  }
+  made++
+  report('delete the living item Seed Fixed that migration 0063 made from the old seed target', await api('DELETE', `/api/living-items/${it.id}`), [204])
 }
 
 // a subscription and a plan change for it
