@@ -1065,7 +1065,7 @@ export const ko = {
     along: { yes: '함께 보냄', no: '보내지 않음' },
     mode: { amount: '고정', outgo: '나가는 만큼', remainder: '여유 전부' },
     tabs: { label: '통장과 설정', accounts: '통장·카드', living: '생활비 구성', settings: '분배 설정' },
-    link: { title: '{name} · 통장 고르기', desc: '{amount}을 받을 통장을 골라요.', none: '연결 안 함', newAccount: '+ 새 통장', newHint: '이름과 은행만 적어요', save: '연결' },
+    link: { title: '{name} · 통장 고르기', desc: '{amount}을 받을 통장을 골라요.', none: '연결 안 함', newAccount: '+ 새 통장', newHint: '이름과 은행만 적어요', save: '연결', isPay: '월급이 들어오는 통장이라 고를 수 없어요' },
   },
   payroll: {
     kind: {
@@ -1088,6 +1088,7 @@ export const ko = {
     onePerKind: '생활·구독·저축·투자 이름표와 여유 전부는 하나씩만 둘 수 있어요.',
     colAccount: '연결 통장',
     accountNone: '연결 안 함',
+    accountIsPay: '{name} · 월급이 들어오는 통장이라 고를 수 없어요',
     unlinked: '연결 안 됨',
     accountHint: '고르면 분배 이체가 이 통장으로 들어가요. 나중에 \'통장 연결\'에서도 바꿀 수 있어요.',
     toItems: '항목 통장으로',

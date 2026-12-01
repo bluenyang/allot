@@ -311,7 +311,11 @@ const targetAccount = computed({
   get: () => targetEd.item.value?.accountId ?? '',
   set: (v: string) => { if (targetEd.item.value) targetEd.item.value.accountId = v || null },
 })
-const accountOpts = computed(() => [{ value: '', label: t('payroll.accountNone') }, ...store.accounts.map((a) => ({ value: a.id, label: a.name }))])
+// S-30: the account the salary comes into is shown, not chosen — no money goes into the account it comes from (the server
+// refuses it too); a disabled row says why
+const accountOpts = computed(() => [{ value: '', label: t('payroll.accountNone') }, ...store.accounts.map((a) => (a.id === payAcc.value
+  ? { value: a.id, label: t('payroll.accountIsPay', { name: a.name }), disabled: true }
+  : { value: a.id, label: a.name }))])
 function editTarget(id: string) { targetEd.open(store.targets.find((x) => x.id === id)) }
 // S-25, S-26 (W-18): two choices — the label (생활·구독·저축·투자·기타; 기타 = a fixed target, the remainder target shows
 // as 기타) and, for 생활·구독·기타, how the amount is found (고정 / 나가는 만큼 / 여유 전부). Every old kind is one of them:
@@ -1015,8 +1019,9 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
 
     <EditSheet v-if="pickFor" :title="t('flow.link.title', { name: pickFor.name })" :desc="t('flow.link.desc', { amount: fmtMoney(linkAmount(pickFor.id)) })" :error="pickErr" :busy="pickBusy" :save-label="t('flow.link.save')" @save="savePick" @cancel="pickFor = null">
       <div class="chs" role="radiogroup" :aria-label="t('flow.account')">
-        <button v-for="a in store.accounts" :key="a.id" class="choice" type="button" role="radio" :aria-checked="pickDraft === a.id ? 'true' : 'false'" @click="pickDraft = a.id">
-          <b>{{ a.name }}</b><small>{{ [bankLine(a), a.role].filter(Boolean).join(' · ') }}</small>
+        <!-- S-30: the account the salary comes into is shown, not chosen, with why -->
+        <button v-for="a in store.accounts" :key="a.id" class="choice" type="button" role="radio" :aria-checked="pickDraft === a.id ? 'true' : 'false'" :disabled="a.id === payAcc" @click="pickDraft = a.id">
+          <b>{{ a.name }}</b><small>{{ a.id === payAcc ? t('flow.link.isPay') : [bankLine(a), a.role].filter(Boolean).join(' · ') }}</small>
         </button>
         <button class="choice" type="button" role="radio" :aria-checked="pickDraft === '' ? 'true' : 'false'" @click="pickDraft = ''"><b>{{ t('flow.link.none') }}</b></button>
         <button class="choice" type="button" @click="linkNewAccount"><b>{{ t('flow.link.newAccount') }}</b><small>{{ t('flow.link.newHint') }}</small></button>
@@ -1185,6 +1190,7 @@ tr.click{cursor:pointer}
 .warnt{font-size:12px;color:var(--warn-text)}
 .chs{display:flex;flex-direction:column;gap:8px}
 .choice{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.choice:disabled{cursor:not-allowed;color:var(--muted)}
 .choice b{font-size:15px}
 .choice small{font-size:12px;color:var(--subtle)}
 .choice[aria-checked="true"]{border:2px solid var(--primary-text);padding:13px 15px;background:var(--primary-tint,var(--surface))}
