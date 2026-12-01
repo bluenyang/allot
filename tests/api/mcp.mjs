@@ -843,12 +843,15 @@ async function writeMode() {
     const ITEM = { name: 'E2E-mcp-item', kind: 'food', payMethod: 'card', amount: 70_000, from: null, note: '', amounts: {} }
     // the accounts, the item and a living total target first (ids are server-assigned), then the card and the savings target that refer to them
     const st0 = await wState()
+    // W-20 (S-34): a target sends to an account — the living target's account is made first (the new ones' ids are not known yet)
+    const livAcc = (await W('POST', '/api/accounts', { name: 'E2E-mcp-living-acc', role: '', inflow: '', outflow: '' })).json?.id
+    if (livAcc) made13.accounts.push(livAcc)
     const livingBefore = mjs.livingAt(st0.livingItems ?? [], st0.phases, ymNow).sum
     const q1 = await tool(kChat.key, 'propose_changes', { note: 's10 accounts', changes: [
       { resource: 'accounts', action: 'create', data: ACC_CMA },
       { resource: 'accounts', action: 'create', data: ACC_PAY },
       { resource: 'living-items', action: 'create', data: ITEM },
-      { resource: 'targets', action: 'create', data: { name: 'E2E-mcp-living', kind: 'living', note: '' } },
+      { resource: 'targets', action: 'create', data: { name: 'E2E-mcp-living', kind: 'living', note: '', accountId: livAcc ?? 'x' } },
     ] })
     ok(!failedCall(q1) && q1.data.preview.rows.filter((r) => r.table === 'bank_account').length === 2 && q1.data.preview.rows.some((r) => r.table === 'living_item'), `propose_changes: two accounts, a living item and a target (${(q1.text ?? '').slice(0, 100)})`)
     const q1m = q1.data?.preview?.months?.[0]
@@ -866,7 +869,7 @@ async function writeMode() {
     ok(!!cma && !!pay && !!it && cma.group === 'saving' && cma.amount === 300_000 && cma.last4 === '1234' && pay.buffer === 1_000_000, 'the accounts and the item are in the data as proposed')
     const q2 = await tool(kChat.key, 'propose_changes', { changes: [
       { resource: 'cards', action: 'create', data: { name: 'E2E-mcp-card', last4: '9876', accountId: pay?.id ?? 'x', billingDay: 12 } },
-      { resource: 'targets', action: 'create', data: { name: 'E2E-mcp-saving', kind: 'saving', accountId: null } },
+      { resource: 'targets', action: 'create', data: { name: 'E2E-mcp-saving', kind: 'saving', accountId: cma?.id ?? 'x' } }, // W-20 (S-34, S-25): on the CMA item account (was no account)
     ] })
     const a2 = failedCall(q2) ? q2 : await tool(kChat.key, 'apply_proposal', { proposalId: q2.data.proposalId })
     ok(!failedCall(a2), `applied: the card paid from the pay account and the savings target (${(q2.text ?? '').slice(0, 100)})`)
