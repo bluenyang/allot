@@ -195,7 +195,7 @@ test('S-37, migration 0062: the left over and every balance are the same for thr
 })
 
 // ---- the map (S-32…S-36) ----
-test('S-32…S-36: the map — income cards in column 0 into the pay card, targets summed by account, outgo cards right of their source, a deposit account only as its card', () => {
+test('S-32…S-36: the map — income cards in column 0 feeding the allotment cards (the pay card among them), targets summed by account, outgo cards right of their source, a deposit account only as its card', () => {
   const s = st([
     card('oc-bills', 'regular', { sourceAccountId: 'bills' }, [{ type: 'subscription', id: 'music' }]),
     card('oc-term', 'deposit', { sourceAccountId: 'salary', depositAccountId: 'term' }),
@@ -211,13 +211,23 @@ test('S-32…S-36: the map — income cards in column 0 into the pay card, targe
   const at = (id: string) => m.cards.find((c) => c.id === id)
   assert.equal(at('in:salary')?.col, 0)
   assert.equal(at('in:side')?.col, 0)
+  // rc2-15b: no hub — the pay card is an allotment card of column 1, fed by the incomes in proportion to them with
+  // what stays in it (what came in less what the targets send to the other cards)
   assert.equal(at('pay')?.col, 1)
-  assert.deepEqual(m.links.filter((l) => l.to === 'pay').map((l) => [l.from, l.amount]).sort(), [['in:salary', 3_000_000], ['in:side', 400_000]])
+  const into = (id: string) => m.links.filter((l) => l.to === id)
+  const sentElsewhere = m.links.filter((l) => l.from.startsWith('in:') && l.to !== 'pay' && !l.to.startsWith('oc:')).reduce((a, l) => a + l.amount, 0)
+  assert.ok(Math.abs(at('pay')!.amount - (3_400_000 - sentElsewhere)) < 1e-6)
+  assert.deepEqual(into('pay').map((l) => l.from).sort(), ['in:salary', 'in:side'])
+  assert.ok(Math.abs(into('pay').reduce((a, l) => a + l.amount, 0) - at('pay')!.amount) < 1e-6)
+  const share = into('pay').find((l) => l.from === 'in:side')!.amount / at('pay')!.amount
+  assert.ok(Math.abs(share - 400_000 / 3_400_000) < 1e-9, 'each income feeds in proportion to it')
   // two targets to the living account: one card, their amounts summed, both named in it
   const life = at('ac:life')!
   assert.deepEqual(life.targetIds, ['t-life', 't-life2'])
   assert.equal(life.amount, monthMoney(s, '2026-11').dist.rows.filter((r) => r.key === 't-life' || r.key === 't-life2').reduce((a, r) => a + r.amount, 0))
-  assert.equal(life.col, 2)
+  assert.equal(life.col, 1)
+  assert.ok(Math.abs(into('ac:life').reduce((a, l) => a + l.amount, 0) - life.amount) < 1e-6)
+  assert.ok(!m.links.some((l) => l.from === 'pay' && l.to === 'ac:life'), 'no ribbon from the pay card to an allotment card')
   // an outgo card is one column right of the card it hangs off (an account, an income card)
   assert.equal(at('oc:oc-bills')?.col, (at('ac:bills')?.col ?? 0) + 1)
   assert.equal(at('oc:oc-side')?.col, 1)

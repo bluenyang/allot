@@ -2565,8 +2565,16 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     add({ id: `in:${r.key}`, col: 0, kind: 'income', amount: r.used, tone: 'in', incomeKey: r.key, ...(r.name ? { name: r.name } : {}), date, accountId: r.key === 'salary' ? f.payAccountId : has(item?.accountId) ? item!.accountId! : null })
   }
   for (const x of f.income.extras) if (x.amount) add({ id: `in:x:${x.id}`, col: 0, kind: 'income', amount: x.amount, tone: 'in', incomeKey: `x:${x.id}`, name: x.name, date: x.date, accountId: null })
-  add({ ...pay, col: 1 })
-  for (const c of cards) if (c.kind === 'income') { c.source = undefined; link(c.id, 'pay', c.amount, 'in') }
+  // the pay card: the account the salary comes into (수입통장), one of the allotment cards (rc2-15b: no hub before them);
+  // its amount is what stays in it — set below, once the targets' money is known
+  const payCard = add({ ...pay, col: 1 })
+  // the incomes are split together (S-10): every allotment card is fed by the income cards in proportion to them
+  const incomes = cards.filter((c) => c.kind === 'income')
+  const inSum = incomes.reduce((a, c) => a + c.amount, 0)
+  const fromIncomes = (to: string, amount: number, tone: FlowTone) => {
+    if (amount <= 0 || inSum <= 0) return
+    for (const c of incomes) link(c.id, to, (amount * c.amount) / inSum, tone)
+  }
   // the pay card is the account the salary comes into: its account card is the pay card
   const cardOfAccount = (id: string) => (id === f.payAccountId ? 'pay' : `ac:${id}`)
   const deposits = new Set((state.outgoCards ?? []).filter((c) => c.kind === 'deposit' && has(c.depositAccountId)).map((c) => c.depositAccountId!))
@@ -2593,14 +2601,13 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
         a.amount += r.amount
         if (!a.targetIds!.includes(n.targetId!)) a.targetIds!.push(n.targetId!)
         a.date = n.date
-        a.source = 'pay'
       }
       continue
     }
     if (!has(n.accountId)) {
       if (n.targetKind === 'remainder') continue // the left over itself: it stays in the pay card
-      add({ ...n, col: 2, unlinked: true, source: 'pay' })
-      link('pay', n.id, n.amount, n.tone)
+      add({ ...n, col: 1, unlinked: true })
+      fromIncomes(n.id, n.amount, n.tone)
       continue
     }
     if (deposits.has(n.accountId) || n.accountId === f.payAccountId) continue
@@ -2608,9 +2615,12 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     a.amount += Math.max(0, n.amount)
     a.targetIds!.push(n.targetId!)
     a.date = n.date
-    a.source = 'pay'
   }
-  for (const c of cards) if (c.kind === 'account' && c.amount > 0) link('pay', c.id, c.amount, c.tone)
+  for (const c of cards) if ((c.kind === 'account' || c.kind === 'target') && c.amount > 0) fromIncomes(c.id, c.amount, c.tone)
+  // what stays in the pay card: what came in less what the targets send to the other cards (the left over, and what
+  // leaves the pay account itself — S-31, its outgo cards, the card money off the left over)
+  payCard.amount = Math.max(0, pay.amount - cards.filter((c) => c.kind === 'account' || c.kind === 'target').reduce((a, c) => a + Math.max(0, c.amount), 0))
+  fromIncomes('pay', payCard.amount, 'in')
   // the regular transfers: a ribbon from one account card to the other (into a deposit card's account: inside that card)
   for (const { transfer: x, at } of f.transfers) {
     if (deposits.has(x.toAccountId)) continue
@@ -2665,13 +2675,13 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
   for (const c of cards) if (c.kind === 'account' && !links.some((l) => l.to === c.id)) c.amount = links.filter((l) => l.from === c.id).reduce((a, l) => a + l.amount, 0)
   // the columns: the card it hangs off + 1 (the ribbons into a card; a card with none — an account with only money of its
   // own going out — sits in the allotment column), a few passes so a chain of transfers moves along
-  const colOf = new Map<string, number>(cards.map((c) => [c.id, c.kind === 'income' ? 0 : c.id === 'pay' ? 1 : 2]))
+  const colOf = new Map<string, number>(cards.map((c) => [c.id, c.kind === 'income' ? 0 : 1]))
   for (let pass = 0; pass < 8; pass++) {
     let moved = false
     for (const c of cards) {
-      if (c.kind === 'income' || c.id === 'pay') continue
+      if (c.kind === 'income') continue
       const ins = links.filter((l) => l.to === c.id).map((l) => (colOf.get(l.from) ?? 0) + 1)
-      const src = c.source && byId.has(c.source) ? (colOf.get(c.source) ?? 0) + 1 : 2
+      const src = c.source && byId.has(c.source) ? (colOf.get(c.source) ?? 0) + 1 : 1
       const want = Math.min(8, Math.max(src, ...ins))
       if (want !== colOf.get(c.id)) { colOf.set(c.id, want); moved = true }
     }

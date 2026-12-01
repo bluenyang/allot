@@ -173,7 +173,7 @@ test.describe.serial('V-10 tasks on 돈의 흐름', () => {
     expect(mid.phases.find((p) => p.id === d.phase.next)!.amounts[tg.id]).toBe(100_000)
     await openFlow(page)
     await expect(tcard(page, d.acc.house)).toContainText(won(100_000))
-    await expect(page.locator(`[data-link="pay>ac:${d.acc.house}"]`)).toHaveCount(1)
+    await expect(page.locator(`[data-link="in:salary>ac:${d.acc.house}"]`)).toHaveCount(1) // rc2-15b: from the income (no hub)
     await page.goto(`/flow?ym=${d.prevYm}`)
     await page.locator('[data-node="pay"]').first().waitFor()
     expect(await restOf(), 'last month\'s left over as it was').toBe(prevRest)
@@ -797,7 +797,7 @@ for (const day of [7, 25]) {
         // W-20 (S-32): what leaves it — the transfer (100,000) and the card's bill that hangs off it (was the transfer only)
         await expect(own.locator('.namt')).toHaveText(won(100_000 + 123_000 + 10_900))
         await expect(own.getByTestId('node-badge')).toHaveText('잔액에서')
-        await expect(page.locator(`[data-link="pay>ac:${e.acc.subs}"]`)).toHaveCount(0) // the stopped target sends nothing: no ribbon into it
+        await expect(page.locator(`[data-link^="in:"][data-link$=">ac:${e.acc.subs}"]`)).toHaveCount(0) // the stopped target sends nothing: no ribbon from an income into it
         await own.click()
         await expect(box(page).getByTestId('own-hint')).toBeVisible()
         await expect(box(page).getByTestId('out-row').filter({ hasText: e.names.save })).toContainText(won(100_000))
@@ -854,7 +854,7 @@ test.describe.serial('W-20 the map of income, allotment and outgo cards', () => 
   test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1519, height: 798 }) })
 
   let rest = ''
-  test('(a) the incomes are cards of column 1, each on its own day, into the salary account', async ({ page }) => {
+  test('(a) the incomes are cards of column 1, each on its own day; they feed the allotment cards of column 2, the salary account among them', async ({ page }) => {
     await openFlow(page)
     rest = await restText(page)
     const salary = card(page, 'in:salary')
@@ -866,7 +866,13 @@ test.describe.serial('W-20 the map of income, allotment and outgo cards', () => 
     await expect(side).toContainText(won(400_000))
     await expect(page.locator('[data-link="in:salary>pay"]')).toHaveCount(1)
     await expect(page.locator(`[data-link="in:${w.ids.side}>pay"]`)).toHaveCount(1)
+    // rc2-15b: no hub — the pay account's card is one of the allotment cards of column 2, and each income feeds every
+    // allotment card (in proportion: the incomes are split together)
     await expect(card(page, 'pay')).toHaveAttribute('data-col', '1')
+    await expect(card(page, `ac:${w.acc.emg}`)).toHaveAttribute('data-col', '1')
+    await expect(page.locator(`[data-link="in:salary>ac:${w.acc.emg}"]`)).toHaveCount(1)
+    await expect(page.locator(`[data-link="in:${w.ids.side}>ac:${w.acc.emg}"]`)).toHaveCount(1)
+    await expect(page.locator(`[data-link="pay>ac:${w.acc.emg}"]`)).toHaveCount(0)
     await shot(page, 'a-flow-1519')
   })
 

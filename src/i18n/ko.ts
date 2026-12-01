@@ -907,6 +907,7 @@ export const ko = {
     barTip: '{name} {amount}',
     cat: { living: '생활', subscriptions: '구독', saving: '저축', invest: '투자', other: '기타', spend: '지출', rest: '여유' },
     colIn: '들어온 돈',
+    colAllot: '분배',
     colOut: '{name}에서 보냄',
     colNext: '그다음 나가는 곳',
     addTarget: '분배 대상',

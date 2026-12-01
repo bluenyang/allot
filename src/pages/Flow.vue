@@ -222,8 +222,9 @@ const phoneRows = computed(() => {
     rows.push({ n, depth: Math.min(3, depth) })
     for (const c of mapCards.value) if (!seen.has(c.id) && mapLinks.value.some((l) => l.from === id && l.to === c.id)) walk(c.id, depth + 1)
   }
-  for (const c of mapCards.value) if (c.kind === 'income') { if (!seen.has(c.id)) { seen.add(c.id); rows.push({ n: c, depth: 0 }) } }
-  walk('pay', 0)
+  // the income cards, then each card of the second column (the allotment cards, the pay card first) with what follows it
+  for (const c of mapCards.value) if (c.kind === 'income') { seen.add(c.id); rows.push({ n: c, depth: 0 }) }
+  for (const c of mapCards.value) if (c.col === 1) walk(c.id, 0)
   for (const c of mapCards.value) if (!seen.has(c.id)) walk(c.id, 1)
   // the income cards' own outgo cards (on an income card, S-35) under their income card
   return rows
@@ -762,7 +763,8 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <div v-if="!phone" class="dmap">
           <div class="dcols" aria-hidden="true" :style="{ '--x1': `${col1X}px`, '--x2': `${col1X + layout.nodeW + 32}px` }">
             <span>{{ t('flow.colIn') }}</span>
-            <span class="c1"><span v-tip="t('flow.colOut', { name: payName })" class="c1t">{{ t('flow.colOut', { name: payName }) }}</span><button class="lnk add" type="button" :aria-label="t('flow.addTargetLabel')" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTarget') }}</button></span>
+            <!-- rc2-15b: the second column is the allotment cards (the pay account among them) -->
+            <span class="c1"><span class="c1t">{{ t('flow.colAllot') }}</span><button class="lnk add" type="button" :aria-label="t('flow.addTargetLabel')" data-testid="add-target" @click="targetEd.open()"><Icon name="k-plus" :size="14" />{{ t('flow.addTarget') }}</button></span>
           </div>
           <div ref="mapEl" class="dscroll">
             <div class="dcanvas" :style="{ height: `${layout.height}px`, width: `${layout.width}px` }">

@@ -106,8 +106,7 @@ export function layoutSankey(nodes: readonly SankeyNode[], links: readonly Sanke
  * The map of income, allotment and outgo cards (spec 019 S-32): any number of columns, left to right, of one card width
  * (the width shared out, never narrower than `minW`: a map with more columns than fit gets wider and the screen scrolls
  * it). Column 0 is stacked from the top; a card of a later column sits beside the card it hangs off (`source`, else the
- * first ribbon into it), lower when that place is taken, in the order given (by date, S-27); the pay card sits beside the
- * middle of column 0. Ribbons as `layoutSankey`: one scale, stacked over the middle of each card.
+ * first ribbon into it), lower when that place is taken, in the order given (by date, S-27). Ribbons as `layoutSankey`: one scale, stacked over the middle of each card.
  */
 export interface MapNode { id: string; col: number; source?: string }
 export interface MapOpts { width: number; nodeH?: number; payH?: number; gap?: number; minW?: number; maxW?: number; gapX?: number; maxRibbon?: number }
@@ -134,14 +133,13 @@ export function layoutMap(nodes: readonly MapNode[], links: readonly SankeyLink[
   // column 0, from the top
   let y0 = 0
   for (const n of nodes.filter((x) => x.col === 0)) { rects.set(n.id, { id: n.id, col: 0, x: xOf(0), y: y0, w: nodeW, h: hOf(n.id) }); y0 += hOf(n.id) + gap }
-  const col0Bottom = Math.max(0, y0 - gap)
   for (let c = 1; c < cols; c++) {
     const col = nodes.filter((x) => x.col === c)
     // beside the card each hangs off, in that card's order down the column, then in the order given
     const order = col.map((n, i) => ({ n, i, at: rects.get(sourceOf(n) ?? '')?.y ?? 0 })).sort((a, b) => a.at - b.at || a.i - b.i)
     let bottom = -gap
     for (const { n, at } of order) {
-      const want = n.id === 'pay' ? Math.max(0, Math.round(col0Bottom / 2 - payH / 2)) : at
+      const want = at
       const y = Math.max(want, bottom + gap)
       rects.set(n.id, { id: n.id, col: c, x: xOf(c), y, w: nodeW, h: hOf(n.id) })
       bottom = y + hOf(n.id)
