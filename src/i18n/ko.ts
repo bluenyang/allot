@@ -522,6 +522,7 @@ export const ko = {
       writeExtra: '기타 수입',
       payOutSent: '월급 통장에서 보내는 정기 이체 · {date}', payOutSub: '월급 통장에서 나감 · {date}', outSubs: '구독 {n}건 {amount}', outCard: '카드 {amount}', outXfer: '정기 이체 {amount}', outLiving: '생활 항목 {amount}',
       subsSub: '구독 {n}건 · 월 환산 {amount}',
+      accountItems: '{name}의 항목 금액',
       subsAdded: '이 달 지출 {amount} 더함',
       noOut: '나갈 돈이 없어요.',
       placeLabel: '여유 어디에 둘까',

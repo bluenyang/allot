@@ -66,9 +66,12 @@ export function useHome(ym: Ref<string>) {
     const tg = store.targets.find((x) => x.id === r.key)
     const mode = tg && sendKind(tg) ? modeOf(tg) : null
     // S-25, S-26: the line says how the amount is found — 나가는 만큼 in parts, 고정 the phase's amount; the label alone no longer does
+    // a 저축 / 투자 target on one of its items' accounts sends that account's items (spec 019 S-25, rc2-16c)
+    const acc = tg?.accountId ? store.accounts.find((a) => a.id === tg.accountId) : undefined
+    const ownItems = (r.kind === 'saving' || r.kind === 'invest') && acc && acc.group === r.kind ? t('dashboard.home.accountItems', { name: acc.name }) : ''
     const base = mode === 'outgo' ? r.detail || outgoLine(plan.value.byTarget[r.key])
       : mode === 'amount' ? r.detail || kindDetail('fixed')
-      : r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || kindDetail(r.kind)
+      : r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || ownItems || kindDetail(r.kind)
     const added = r.kind === 'subscriptions' && fig.value.subsSpend > 0 ? ` · ${t('dashboard.home.subsAdded', { amount: fmtMoney(fig.value.subsSpend) })}` : ''
     return { key: r.key, name: r.name, kind: r.kind, amount: r.amount, tone: rowTone(r, store.targets, store.accounts), icon: iconOf(r.key, r.kind), sub: base + added, to: outPath(r.kind, ym.value) }
   }).concat(plan.value.payOut.items.filter((i) => i.kind === 'transfer').map((i): SendRow => ({

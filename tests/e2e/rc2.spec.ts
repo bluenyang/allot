@@ -415,6 +415,11 @@ test('(V-16, S-17) CSV: the overview month, the 지출 일반 tab and the subscr
     expect(lines[0]).toBe('구분,대상·이름,종류,날짜,금액(원)')
     expect(lines.some((l) => l.startsWith(`분배,${fixed.name},`) && l.endsWith(`,${phase.amounts[fixed.id]}`)), `the fixed target's row:\n${lines.join('\n')}`).toBe(true)
     expect(lines.some((l) => l.startsWith(`지출 회차,${sname},`) && l.endsWith(`,${today},123450`)), 'this month\'s spending round').toBe(true)
+    // rc2-16c: the kind column says how the amount is found, by the amount mode — a 나가는 만큼 target's line starts with 나가는 만큼
+    // (was the label's old meaning, e.g. '생활비 항목 합계')
+    const outgoTg = st.targets.find((x) => (x.kind === 'living' || x.kind === 'subscriptions') && (x as Row & { amountMode?: string }).amountMode === 'outgo')
+    expect(outgoTg, 'a 나가는 만큼 living or subscriptions target (seed)').toBeTruthy()
+    expect(lines.some((l) => l.startsWith(`분배,${outgoTg!.name},나가는 만큼`) || l.startsWith(`분배,${outgoTg!.name},"나가는 만큼`)), `the 나가는 만큼 target's row:\n${lines.join('\n')}`).toBe(true)
 
     // 지출 일반 CSV
     await page.goto('/spend/general')

@@ -522,6 +522,7 @@ export const en = {
       writeExtra: 'Other income',
       payOutSent: 'A regular transfer from the pay account · {date}', payOutSub: 'Leaves the pay account · {date}', outSubs: '{n} subscriptions {amount}', outCard: 'cards {amount}', outXfer: 'transfers {amount}', outLiving: 'living items {amount}',
       subsSub: '{n} subscriptions · {amount} a month',
+      accountItems: 'The items of {name}',
       subsAdded: 'this month\'s spending {amount} added',
       noOut: 'Nothing goes out.',
       placeLabel: 'Where the money left over goes',

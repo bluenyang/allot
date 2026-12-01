@@ -240,7 +240,9 @@ function exportCsv() {
   const d = dist.value
   const xferDay = dates.value.transfer.date
   const rows: CsvCell[][] = [[H('section'), H('name'), H('kind'), H('date'), H('amount')]]
-  for (const r of d.rows) rows.push([H('secDist'), r.name, r.detail || kindDetail(r.kind), xferDay, wonCell(r.amount)])
+  // the kind column says how the amount is found, as the screen's line does (rc2-16c: by the amount mode, not the label)
+  const lineOf = (key: string) => h.sends.value.find((x) => x.key === key)?.sub
+  for (const r of d.rows) rows.push([H('secDist'), r.name, (r.kind === 'remainder' ? '' : lineOf(r.key)) || r.detail || kindDetail(r.kind), xferDay, wonCell(r.amount)])
   const subsTarget = store.targets.find((x) => x.kind === 'subscriptions')?.name ?? t('subscriptions.transferName')
   rows.push([H('secTransfer'), subsTarget, t('calendar.kind.transfer'), xferDay, wonCell(h.xfer.value.transfer)])
   if (d.remainderTarget) {
