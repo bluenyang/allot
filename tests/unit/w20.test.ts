@@ -123,3 +123,18 @@ test('S-35: a card\'s month — items as charged, a credit card\'s bill, a depos
   assert.deepEqual(of('oc-d').parts.map((p) => [p.type, p.amount]).sort(), [['target', 300_000], ['transfer', 50_000]])
   assert.equal(of('oc-d').source, 'salary')
 })
+
+test('S-37: a Savings item account also gets what a target linked to it sends (balance, the month column, a goal)', async () => {
+  const { accountMonthIn } = await import('../../src/lib/accounts')
+  const { accountSendIn } = await import('../../src/lib/goals')
+  const saveAcc = acc('em', { group: 'saving', amount: 100_000 })
+  const bal = [...ACCS, saveAcc].map((a) => ({ id: `b-${a.id}`, accountId: a.id, date: '2026-09-30', amount: 1_000_000 }))
+  const base = st([], { accounts: [...ACCS, saveAcc], balances: bal })
+  const linked = st([], { accounts: [...ACCS, saveAcc], balances: bal, targets: [...TARGETS, { id: 't-em', name: 'Em', kind: 'fixed', accountId: 'em', amountMode: 'amount' }], phases: [{ ...PH[0]!, amounts: { ...PH[0]!.amounts, 't-em': 200_000 } }] })
+  // no saving target: the item gets nothing of its own; the 고정 target's 200,000 comes in
+  const end = (s: AccountState) => projectAccount(saveAcc, s, new Set(), '2026-11', 1)![0]!.inflow
+  assert.equal(end(base), 0)
+  assert.equal(end(linked), 200_000)
+  assert.equal(accountMonthIn(saveAcc, linked, '2026-11'), 200_000)
+  assert.equal(accountSendIn(saveAcc, linked, '2026-11'), 200_000)
+})

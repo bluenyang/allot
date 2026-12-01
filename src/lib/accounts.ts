@@ -39,9 +39,9 @@ export function accountMonthIn(acc: Account, st: AccountState, ym: string, dist?
   const isPay = !!st.settings.payAccountId && st.settings.payAccountId === acc.id
   if (isPay) {
     sum += monthMoney(st, ym, { ctx }).income.total
-  } else if (acc.group) {
-    sum += itemSent(acc, st, ym)
   } else {
+    // a Savings / Investment item: its item amount, and what targets linked to it send (spec 019 S-37), as any account
+    if (acc.group) sum += itemSent(acc, st, ym)
     const d = dist ?? monthMoney(st, ym, { ctx }).dist
     for (const r of d.rows) {
       const t = st.targets.find((x) => x.id === r.key)

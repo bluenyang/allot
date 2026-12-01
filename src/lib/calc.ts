@@ -1376,10 +1376,12 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
   const isPay = !!s.payAccountId && s.payAccountId === acc.id
   if (isPay) {
     moves.push(...payMoves(acc, st, ym, ctx, transfer, here))
-  } else if (acc.group) {
-    const sent = itemSent(acc, st, ym)
-    if (sent) moves.push({ date: transfer, amount: sent })
   } else {
+    // a Savings / Investment item gets its item amount, and — like any account — what the targets linked to it send
+    // (spec 019 S-37: the menus' totals became one 고정 target per item account; up to W-20 such an account read only
+    // its item amount here, while the pay account sent the target's money all the same)
+    const sent = acc.group ? itemSent(acc, st, ym) : 0
+    if (sent) moves.push({ date: transfer, amount: sent })
     const dist = monthMoney(st, ym, { ctx }).dist
     for (const r of dist.rows) {
       const t = st.targets.find((x) => x.id === r.key)

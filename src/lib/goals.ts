@@ -39,9 +39,10 @@ export function goalOffRange(st: Pick<AccountState, 'accounts' | 'balances' | 's
  */
 export function accountSendIn(acc: Account, st: AccountState, ym: string): number {
   const a = st.accounts.find((x) => x.id === acc.id) ?? acc
-  if (a.group) return itemSent(a, st, ym)
+  // a Savings / Investment item: its item amount, and what targets linked to it send (spec 019 S-37), as any account
+  const item = a.group ? itemSent(a, st, ym) : 0
   const linked = new Set(st.targets.filter((t) => sendKind(t) && t.accountId === a.id).map((t) => t.id))
-  return monthMoney(st, ym).dist.rows.filter((r) => linked.has(r.key)).reduce((s, r) => s + r.amount, 0)
+  return item + monthMoney(st, ym).dist.rows.filter((r) => linked.has(r.key)).reduce((s, r) => s + r.amount, 0)
 }
 
 export interface StopPreview {
