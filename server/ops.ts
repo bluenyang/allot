@@ -617,6 +617,9 @@ export const RESOURCES = {
       // spec 019 S-30 (the user's rule): no target sends to the account the salary comes into — no money goes into the
       // account it comes from. A body that leaves accountId out keeps the saved link, so that is the one checked.
       const saved = all.find((o) => o.id === id)?.accountId
+      // spec 019 S-34 (the user's rule "무조건 통장에 연결해야 함"): every target sends to an account — the body's, or the
+      // saved one when the body leaves accountId out
+      if (!(x.accountId === undefined ? saved : x.accountId)) return m('targetNeedsAccount')
       if (x.accountId || saved) {
         const [s] = await q.select({ pay: t.settings.payAccountId }).from(t.settings).where(eq(t.settings.userId, uid))
         if (v.sendsToPayAccount(x.accountId, saved, s?.pay)) return m('targetOnPayAccount')

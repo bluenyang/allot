@@ -1065,7 +1065,7 @@ export const en = {
     along: { yes: 'Sent with it', no: 'Not sent' },
     mode: { amount: 'Fixed', outgo: 'As much as goes out', remainder: 'All the left over' },
     tabs: { label: 'Accounts and settings', accounts: 'Accounts · cards', living: 'Living costs', settings: 'Split settings' },
-    link: { title: '{name} · pick an account', desc: 'Pick the account that receives {amount}.', none: 'Not linked', newAccount: '+ New account', newHint: 'Only a name and a bank', save: 'Link', isPay: 'The salary comes in here, so it cannot be chosen' },
+    link: { title: '{name} · pick an account', desc: 'Pick the account that receives {amount}.', none: 'Not linked', noneOff: 'A target must be linked to an account', newAccount: '+ New account', newHint: 'Only a name and a bank', save: 'Link', isPay: 'The salary comes in here, so it cannot be chosen' },
   },
   payroll: {
     kind: {
@@ -1088,6 +1088,8 @@ export const en = {
     onePerKind: 'Only one target each may have the labels Living, Subscriptions, Savings and Investment, and only one All the left over.',
     colAccount: 'Linked account',
     accountNone: 'Not linked',
+    accountNoneOff: 'Not linked · a target must be linked to an account',
+    needAccount: 'Choose the account it sends to: a target must be linked to an account.',
     accountIsPay: '{name} · the salary comes in here, so it cannot be chosen',
     unlinked: 'Not linked',
     accountHint: 'When picked, the split transfer goes into this account. You can change it later under \'Link accounts\' too.',

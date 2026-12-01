@@ -4,7 +4,7 @@
 //   bash scripts/test-server/disposable.sh <log> node tests/api/w19.mjs migration   (writes the database directly)
 //   refuse     a target written with the pay account as its account is refused (400, nothing saved) on every write
 //              path: POST and PUT /api/targets, POST /api/batch, and an MCP proposal (propose_changes, which applies
-//              the changes in a transaction it rolls back); a target with another account, or none, is taken as before
+//              the changes in a transaction it rolls back); a target with another account is taken as before (none: refused since W-20, S-34)
 //   settings   choosing as the pay account an account a target points to is taken (never refused) and unlinks that
 //              target in the same change set; one revert brings both back; a save that keeps the pay account unlinks nothing
 //   revert     (review rc2-r8 F-1) a revert that would leave a target on the pay account — (a) the revert of a target's
@@ -95,9 +95,10 @@ process.exit(failures() || mainErr ? 1 : 0)
 async function apiPart(salary, rent, targets) {
 
   // ── refuse ──
-  const rest = await U('POST', '/api/targets', { name: 'W19 rest', kind: 'remainder' })
+  const restAcc = (await U('POST', '/api/accounts', { name: 'W19 rest acc', role: '', inflow: '', outflow: '' })).json.id
+  const rest = await U('POST', '/api/targets', { name: 'W19 rest', kind: 'remainder', accountId: restAcc })
   const fixed = await U('POST', '/api/targets', { name: 'W19 rent', kind: 'fixed', accountId: rent, amountMode: 'amount' })
-  ok(rest.status === 201 && fixed.status === 201, `a target with no account and one with another account are taken → ${rest.status} ${fixed.status}`)
+  ok(rest.status === 201 && fixed.status === 201, `the remainder target and a fixed target on another account are taken (spec 019 S-34: no target without an account since W-20) → ${rest.status} ${fixed.status}`)
   const before = JSON.stringify(await targets())
   const postPay = await U('POST', '/api/targets', { name: 'W19 kept', kind: 'fixed', accountId: salary, amountMode: 'amount' })
   ok(postPay.status === 400 && /월급 받는 통장|salary comes into/.test(postPay.json?.error ?? ''), `POST a target on the pay account → ${postPay.status} ${postPay.json?.error ?? ''}`)
@@ -130,7 +131,7 @@ async function apiPart(salary, rent, targets) {
   const moved = await U('PUT', '/api/settings', { ...st1.settings, payAccountId: rent })
   ok(moved.status === 200 && moved.json?.payAccountId === rent, `choosing as the pay account an account a target points to is not refused → ${moved.status}`)
   const after = await targets()
-  ok(after.find((x) => x.id === fixed.json.id)?.accountId === null && after.find((x) => x.id === rest.json.id)?.accountId === null, `that target is unlinked (${JSON.stringify(after.map((x) => [x.name, x.accountId]))})`)
+  ok(after.find((x) => x.id === fixed.json.id)?.accountId === null && after.find((x) => x.id === rest.json.id)?.accountId === restAcc, `that target is unlinked, the other keeps its own account (${JSON.stringify(after.map((x) => [x.name, x.accountId]))})`)
   const set = (await U('GET', '/api/changes?limit=1')).json?.[0]
   const tables = (set?.changes ?? []).map((c) => c.tableName).sort()
   ok(JSON.stringify(tables) === JSON.stringify(['allocation_target', 'settings']), `one change set holds the settings and the unlinked target (${tables})`)
@@ -144,8 +145,9 @@ async function apiPart(salary, rent, targets) {
   const lastSet = async () => (await U('GET', '/api/changes?limit=1')).json?.[0]
   const tgBody = (accountId) => ({ name: 'W19 rent', kind: 'fixed', accountId, amountMode: 'amount' })
   const settingsNow = async () => (await U('GET', '/api/state')).json.settings
-  // (a) the target leaves the account X, X becomes the pay account, then the unlink is reverted
-  ok((await U('PUT', `/api/targets/${fixed.json.id}`, tgBody(null))).status === 200, '(a) the target leaves rent')
+  // (a) the target leaves the account X, X becomes the pay account, then the move is reverted (since W-20 the target
+  // moves to another account: none is refused, spec 019 S-34)
+  ok((await U('PUT', `/api/targets/${fixed.json.id}`, tgBody(restAcc))).status === 200, '(a) the target leaves rent (for another account)')
   const sA = await lastSet()
   ok((await U('PUT', '/api/settings', { ...(await settingsNow()), payAccountId: rent })).status === 200, '(a) rent becomes the pay account (no target on it)')
   const rvA = await U('POST', `/api/changes/${sA?.id}/revert`)

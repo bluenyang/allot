@@ -73,8 +73,9 @@ try {
   const subs = await mk({ name: 'W18 subs', kind: 'subscriptions', accountId: acc })
   const live = await mk({ name: 'W18 living', kind: 'living', accountId: acc2 })
   const fixed = await mk({ name: 'W18 fixed', kind: 'fixed', accountId: acc2 })
-  const rest = await mk({ name: 'W18 rest', kind: 'remainder' })
-  const save = await mk({ name: 'W18 saving', kind: 'saving' })
+  // spec 019 S-34: since W-20 every target is linked to an account (the remainder and saving targets too)
+  const rest = await mk({ name: 'W18 rest', kind: 'remainder', accountId: acc2 })
+  const save = await mk({ name: 'W18 saving', kind: 'saving', accountId: acc2 })
   ok([subs, live, fixed, rest, save].every((r) => r.status === 201), `five targets in the shape before W-18 → ${[subs, live, fixed, rest, save].map((r) => r.status)}`)
   ok(subs.json.amountMode === 'outgo' && live.json.amountMode === 'outgo' && fixed.json.amountMode === 'amount' && rest.json.amountMode === 'remainder' && save.json.amountMode === 'amount',
     `each gets its kind's old meaning: ${[subs, live, fixed, rest, save].map((r) => `${r.json.kind}=${r.json.amountMode}`).join(' ')}`)
@@ -93,10 +94,10 @@ try {
   ok(fixedOut.json?.amountMode === 'outgo' && fixedKeep.json?.amountMode === 'outgo', 'a fixed target in 나가는 만큼 keeps it when the body leaves it out')
   ok((await U('PUT', `/api/targets/${fixed.json.id}`, { name: 'W18 fixed', kind: 'fixed', amountMode: 'nope' })).status === 400, 'an amountMode outside the three refused (as before)')
   // 여유 전부 is the remainder target: a second one is refused by the one-of-a-kind rule, as a second remainder always was
-  const twoRest = await mk({ name: 'W18 rest 2', kind: 'fixed', amountMode: 'remainder' })
+  const twoRest = await mk({ name: 'W18 rest 2', kind: 'fixed', amountMode: 'remainder', accountId: acc2 })
   ok(twoRest.status === 400, `a second 여유 전부 is a second remainder target: refused as before → ${twoRest.status}`)
   ok((await U('DELETE', `/api/targets/${rest.json.id}`)).status === 204, 'the remainder target goes')
-  const asRest = await mk({ name: 'W18 rest 3', kind: 'fixed', amountMode: 'remainder' })
+  const asRest = await mk({ name: 'W18 rest 3', kind: 'fixed', amountMode: 'remainder', accountId: acc2 })
   ok(asRest.status === 201 && asRest.json.kind === 'remainder' && asRest.json.amountMode === 'remainder', `여유 전부 saved as the remainder target → ${JSON.stringify(asRest.json)}`)
   // rc2-12: both ways. The new screen keeps the remainder target (kind and mode remainder) and moves a fixed target into 여유
   // 전부; an old client sends back what /api/state answered (amountMode 'remainder') with only its kind changed, and the

@@ -93,7 +93,9 @@ try {
   ok((await api('GET', '/api/state')).json.cards.find((x) => x.id === c2.json.id)?.accountId === null, 'and the card has no account again')
 
   // spec 013 rev 1 S-26 lists no limit on a month adjustment's reason (review rc2-1 F-4): a long one is taken
-  const fx = await api('POST', '/api/targets', { name: `${MARK}-fx`, kind: 'fixed' })
+  // spec 019 S-34: a target is linked to an account
+  const st0 = (await api('GET', '/api/state')).json
+  const fx = await api('POST', '/api/targets', { name: `${MARK}-fx`, kind: 'fixed', accountId: st0.accounts.find((a) => a.id !== st0.settings.payAccountId)?.id })
   ok(fx.status === 201, `a fixed target → ${fx.status}`)
   made.push(['/api/targets', fx.json.id])
   const long = 'r'.repeat(1000)

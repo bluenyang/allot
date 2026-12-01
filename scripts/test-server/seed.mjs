@@ -1,5 +1,5 @@
 // Idempotent FAKE data for the test account on a throwaway server (:15174, or the disposable API of disposable.sh on :15184; lib.mjs refuses any other), so the E2E
-// find what they assume: settings and living costs, one target of each kind, a subscription with a
+// find what they assume: settings and living costs, one target of each kind (each with an account), a subscription with a
 // plan change, a phase covering the current month with an amount for the fixed target, a check item.
 // Every row is made up and named "Seed ..."; a row is created only if it is missing, so a second
 // run changes nothing. It never changes or removes a row it did not create (settings and living
@@ -35,12 +35,22 @@ if (!st.living || (st.living.food === 0 && st.living.transit === 0 && st.living.
   report('set living costs', await api('PUT', '/api/living', { food: 300_000, transit: 60_000, allowance: 200_000 }), [200])
 }
 
-// targets: one of each kind (the remainder is unique), the fixed one by name
+// targets: one of each kind (the remainder is unique), the fixed one by name; each sends to an account of its own
+// (spec 019 S-34: a target is linked to an account), made here when it is missing
 const targets = [...(st.targets ?? [])]
+const accounts = [...(st.accounts ?? [])]
+const accountFor = async (name) => {
+  const have = accounts.find((a) => rowName(a) === name)
+  if (have) return have.id
+  const r = await create(`account ${name}`, '/api/accounts', { name, role: '', inflow: '', outflow: '' })
+  if (r.json?.id) accounts.push(r.json)
+  return r.json?.id
+}
 for (const [kind, name] of [['living', 'Seed Living'], ['subscriptions', 'Seed Subscriptions'], ['remainder', 'Seed Remainder'], ['fixed', 'Seed Fixed']]) {
   const exists = kind === 'fixed' ? has(targets, name) : targets.some((t) => t.kind === kind)
   if (exists) continue
-  const r = await create(`target ${name}`, '/api/targets', { name, kind })
+  const accountId = await accountFor(`${name} account`)
+  const r = await create(`target ${name}`, '/api/targets', { name, kind, accountId })
   if (r.json?.id) targets.push({ ...r.json, kind, name })
 }
 

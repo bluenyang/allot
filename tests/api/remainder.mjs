@@ -52,9 +52,12 @@ try {
   ok(si.status === 200, `test user sign-in → ${si.status}`)
 
   // A fresh account: living, remainder, a fixed target, two remainder-split rows.
-  const living = await U('POST', '/api/targets', { name: 'Living', kind: 'living' })
-  const rem = await U('POST', '/api/targets', { name: 'Leftover', kind: 'remainder' })
-  const fixed = await U('POST', '/api/targets', { name: 'Fixed', kind: 'fixed' })
+  // spec 019 S-34: each target is linked to an account
+  const accOf = async (name) => (await U('POST', '/api/accounts', { name, role: '', inflow: '', outflow: '' })).json?.id
+  const [aLiving, aRem, aFixed] = [await accOf('Living acc'), await accOf('Leftover acc'), await accOf('Fixed acc')]
+  const living = await U('POST', '/api/targets', { name: 'Living', kind: 'living', accountId: aLiving })
+  const rem = await U('POST', '/api/targets', { name: 'Leftover', kind: 'remainder', accountId: aRem })
+  const fixed = await U('POST', '/api/targets', { name: 'Fixed', kind: 'fixed', accountId: aFixed })
   ok([living, rem, fixed].every((r) => r.status === 201), `three targets created → ${living.status}/${rem.status}/${fixed.status}`)
   const sp1 = await U('POST', '/api/remainder-split', { name: 'Split A', code: 'A', ratio: 0.6 })
   const sp2 = await U('POST', '/api/remainder-split', { name: 'Split B', code: 'B', ratio: 0.4 })
@@ -66,9 +69,9 @@ try {
   ok(lv.status === 200, `living set → ${lv.status}`)
 
   // "One per kind" stays.
-  const dup = await U('POST', '/api/targets', { name: 'Second', kind: 'remainder' })
+  const dup = await U('POST', '/api/targets', { name: 'Second', kind: 'remainder', accountId: aFixed })
   ok(dup.status === 400, `a second remainder target → ${dup.status} (want 400)`)
-  const dupL = await U('POST', '/api/targets', { name: 'Second', kind: 'living' })
+  const dupL = await U('POST', '/api/targets', { name: 'Second', kind: 'living', accountId: aFixed })
   ok(dupL.status === 400, `a second living target → ${dupL.status} (want 400)`)
 
   // Delete the remainder target.

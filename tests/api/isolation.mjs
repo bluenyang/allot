@@ -168,7 +168,9 @@ ok(bSettings.status === 200 && bLiving.status === 200, `B saves its own settings
   // spec 013 rev 1 (rc.2) S-14: A's month adjustment is invisible to B and out of its reach; B cannot adjust A's target.
   const aMade2 = []
   try {
-    const aTgt = await A('POST', '/api/targets', { name: MARK, kind: 'fixed' })
+    // spec 019 S-34: a target is linked to an account
+    const aSt = (await A('GET', '/api/state')).json
+    const aTgt = await A('POST', '/api/targets', { name: MARK, kind: 'fixed', accountId: aSt.accounts.find((a) => a.id !== aSt.settings.payAccountId)?.id })
     if (aTgt.status === 201) aMade2.push(['/api/targets', aTgt.json.id])
     const aAdj = await A('POST', '/api/month-adjusts', { ym: '2090-05', targetId: aTgt.json?.id, amount: 1000, reason: MARK })
     if (aAdj.status === 201) aMade2.push(['/api/month-adjusts', aAdj.json.id])

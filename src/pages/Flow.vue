@@ -306,8 +306,9 @@ const remainderName = computed(() => remainderTarget.value?.name ?? t('payroll.r
 const split = computed(() => (dist.value.remainderTarget ? splitRemainder(dist.value.remainder, store.remainderSplit) : []))
 const ratioSum = computed(() => Math.round(store.remainderSplit.reduce((a, x) => a + x.ratio, 0) * 100))
 
+// spec 019 S-34 (the user's rule): a target is saved with an account (the server refuses one without)
 const targetEd = useEditor('targets', (): AllocationTarget => ({ id: '', name: '', kind: 'fixed', note: '', accountId: null, amountMode: 'amount', icon: null }),
-  (x) => (!x.name.trim() ? t('payroll.needName') : null))
+  (x) => (!x.name.trim() ? t('payroll.needName') : !x.accountId ? t('payroll.needAccount') : null))
 // The linked account: '' in the select is "not linked" (null); a target opened without the key keeps it absent until a pick.
 const targetAccount = computed({
   get: () => targetEd.item.value?.accountId ?? '',
@@ -315,7 +316,8 @@ const targetAccount = computed({
 })
 // S-30: the account the salary comes into is shown, not chosen — no money goes into the account it comes from (the server
 // refuses it too); a disabled row says why
-const accountOpts = computed(() => [{ value: '', label: t('payroll.accountNone') }, ...store.accounts.map((a) => (a.id === payAcc.value
+// S-34: '연결 안 함' stays in the list as a row that cannot be chosen, with why (a target needs an account)
+const accountOpts = computed(() => [{ value: '', label: t('payroll.accountNoneOff'), disabled: true }, ...store.accounts.map((a) => (a.id === payAcc.value
   ? { value: a.id, label: t('payroll.accountIsPay', { name: a.name }), disabled: true }
   : { value: a.id, label: a.name }))])
 function editTarget(id: string) { targetEd.open(store.targets.find((x) => x.id === id)) }
@@ -505,7 +507,9 @@ const linkDraft = ref<Record<string, string>>({})
 const linkErr = ref('')
 const linkBusy = ref(false)
 const linkAmount = (id: string) => flow.value.nodes.find((n) => n.targetId === id)?.amount ?? 0
-const linkOpts = computed(() => [{ value: '', label: t('accounts.link.none') }, ...store.accounts.map((a) => ({ value: a.id, label: a.name }))])
+const linkOpts = computed(() => [{ value: '', label: t('payroll.accountNoneOff'), disabled: true }, ...store.accounts.map((a) => (a.id === payAcc.value
+  ? { value: a.id, label: t('payroll.accountIsPay', { name: a.name }), disabled: true }
+  : { value: a.id, label: a.name }))])
 function openLink() {
   linkDraft.value = Object.fromEntries(store.targets.map((x) => [x.id, x.accountId ?? '']))
   linkErr.value = ''
@@ -917,7 +921,7 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
       <div class="g2">
         <div class="field"><label for="tg-kind">{{ t('flow.labelLabel') }}</label>
           <Select id="tg-kind" v-model="targetLabel" :options="LABELS.map((l) => ({ value: l, label: labelOption(l) }))" data-testid="target-label" /></div>
-        <div class="field"><label for="tg-acc">{{ t('payroll.colAccount') }} <span class="opt">{{ t('common.optional') }}</span></label>
+        <div class="field"><label for="tg-acc">{{ t('payroll.colAccount') }} <span class="star" aria-hidden="true">*</span></label>
           <Select id="tg-acc" v-model="targetAccount" :options="accountOpts" /></div>
       </div>
       <div class="g2">
@@ -1025,7 +1029,8 @@ const shareTxt = (v: number) => shareText(v, livingNow.value.sum)
         <button v-for="a in store.accounts" :key="a.id" class="choice" type="button" role="radio" :aria-checked="pickDraft === a.id ? 'true' : 'false'" :disabled="a.id === payAcc" @click="pickDraft = a.id">
           <b>{{ a.name }}</b><small>{{ a.id === payAcc ? t('flow.link.isPay') : [bankLine(a), a.role].filter(Boolean).join(' · ') }}</small>
         </button>
-        <button class="choice" type="button" role="radio" :aria-checked="pickDraft === '' ? 'true' : 'false'" @click="pickDraft = ''"><b>{{ t('flow.link.none') }}</b></button>
+        <!-- S-34: a target needs an account; '연결 안 함' is shown, not chosen, with why -->
+        <button class="choice" type="button" role="radio" :aria-checked="pickDraft === '' ? 'true' : 'false'" disabled><b>{{ t('flow.link.none') }}</b><small>{{ t('flow.link.noneOff') }}</small></button>
         <button class="choice" type="button" @click="linkNewAccount"><b>{{ t('flow.link.newAccount') }}</b><small>{{ t('flow.link.newHint') }}</small></button>
       </div>
     </EditSheet>
