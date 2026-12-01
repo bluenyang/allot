@@ -9,7 +9,13 @@
 // - a subscription paid from the hub account.
 // The seed's open phase is cut at this month and given these amounts; `drop` puts it and the settings back and deletes
 // every row made here.
+// The settings the numbers depend on are set here and put back by `drop` (rc2-12): the subscription round-up `subRound`
+// (1,000 — a 13,000 subscription is sent as 13,000; another account's round-up of 10,000 would make it 20,000) and the
+// calendar month basis. Nothing here reads a name or an amount of the seed's own rows.
 import type { APIRequestContext } from '@playwright/test'
+
+/** The settings every number of these tasks is written for (the rest of the account's settings stay as they are). */
+export const TASK_SETTINGS = { subRound: 1_000, monthBasis: 'calendar', monthBasisCardId: null } as const
 
 export interface TaskData {
   mark: string
@@ -96,7 +102,7 @@ export async function makeTaskData(request: APIRequestContext, base: string, mar
     await call('PUT', `/api/phases/${seedId}`, { ...seedBody, to: ym, amounts: { ...seedPhase.amounts, ...nowAmounts } })
     const np = await call('POST', '/api/phases', { label: '', name: `${mark} 적금 시작`, from: nextYm, to: null, amounts: { ...seedPhase.amounts, ...nextAmounts }, note: '' })
     nextPhase = np.id
-    await call('PUT', '/api/settings', { ...settings, netPay: 5_000_000, payAccountId: acc.salary })
+    await call('PUT', '/api/settings', { ...settings, ...TASK_SETTINGS, netPay: 5_000_000, payAccountId: acc.salary })
     const s = await call('POST', '/api/subscriptions', {
       name: `${mark} 영상`, plan: '기본', amount: 13_000, currency: 'KRW', vat: 0, cycle: 'monthly', status: 'active', category: 'content',
       nextDate: `${ym}-03`, path: 'direct', verified: false, accountId: acc.hub,
@@ -119,7 +125,8 @@ export interface W18Data {
   ym: string
   nextYm: string
   acc: Record<'salary' | 'live' | 'subs' | 'trip' | 'save', string>
-  names: Record<'salary' | 'live' | 'subs' | 'trip' | 'save' | 'card' | 'xfer' | 'video' | 'music' | 'lamp' | 'income', string>
+  /** `subsTarget` and `liveTarget`: the names the account's subscriptions and living targets have (read, never assumed) */
+  names: Record<'salary' | 'live' | 'subs' | 'trip' | 'save' | 'card' | 'xfer' | 'video' | 'music' | 'lamp' | 'income' | 'subsTarget' | 'liveTarget', string>
   /** the seed's subscriptions and living targets (linked here, put back by `drop`), the trip and saving targets made here */
   tg: Record<'subs' | 'live' | 'trip', string>
   card: string
@@ -160,6 +167,7 @@ export async function makeW18Data(request: APIRequestContext, base: string, mark
   const names = {
     salary: `${mark} 급여 통장`, live: `${mark} 생활 통장`, subs: `${mark} 구독 통장`, trip: `${mark} 여행 통장`, save: `${mark} 적금`,
     card: `${mark} 카드`, xfer: `${mark} 적금 넣기`, video: `${mark} 영상`, music: `${mark} 음악`, lamp: `${mark} 조명`, income: `${mark} 부업`,
+    subsTarget: String(seedSubs.name), liveTarget: String(seedLive.name),
   }
   const made: [string, string][] = []
   const { id: seedId, ...seedBody } = seedPhase
@@ -183,13 +191,13 @@ export async function makeW18Data(request: APIRequestContext, base: string, mark
       acc[k] = r.id
       made.push(['/api/accounts', r.id])
     }
-    await call('PUT', '/api/settings', { ...settings, netPay: 3_800_000, payAccountId: acc.salary, billingShift: 'none', monthBasis: 'calendar', monthBasisCardId: null })
+    await call('PUT', '/api/settings', { ...settings, ...TASK_SETTINGS, netPay: 3_800_000, payAccountId: acc.salary, billingShift: 'none' })
     made.unshift(['/api/incomes', (await call('POST', '/api/incomes', { name: names.income, cycle: 'monthly', day: 10, amount: 400_000, note: '' })).id])
     const trip = await call('POST', '/api/targets', { name: `${mark} 여행`, kind: 'fixed', accountId: acc.trip, amountMode: 'amount' })
     tg.trip = trip.id
     made.unshift(['/api/targets', trip.id])
     made.unshift(['/api/targets', (await call('POST', '/api/targets', { name: `${mark} 저축`, kind: 'saving' })).id])
-    { const { id, ...body } = seedLive; await call('PUT', `/api/targets/${id}`, { ...body, accountId: acc.live }) }
+    { const { id, ...body } = seedLive; await call('PUT', `/api/targets/${id}`, { ...body, accountId: acc.live, amountMode: 'outgo' }) }
     { const { id, ...body } = seedSubs; await call('PUT', `/api/targets/${id}`, { ...body, accountId: acc.subs, amountMode: 'outgo' }) }
     await call('PUT', `/api/phases/${seedId}`, { ...seedBody, amounts: { ...seedPhase.amounts, [trip.id]: 200_000, [seedSubs.id]: 50_000 } })
     card = (await call('POST', '/api/cards', { name: names.card, last4: '', accountId: acc.subs, billingDay, note: '' })).id

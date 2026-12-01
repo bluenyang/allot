@@ -543,7 +543,7 @@ for (const day of [7, 25]) {
       await expect(card(page, `tr:${e.xfer}`).locator('.nbadge')).toHaveText('27일')
       await c.click()
       await expect(box(page).getByTestId('bill-date')).toHaveText(`결제일 다음 달 ${day}일`)
-      await expect(box(page).getByTestId('bill-carrier')).toContainText('Seed Subscriptions')
+      await expect(box(page).getByTestId('bill-carrier')).toContainText(e.names.subsTarget)
       const items = box(page).getByTestId('bill-item')
       await expect(items.filter({ hasText: e.names.lamp })).toContainText(won(123_000))
       await expect(items.filter({ hasText: e.names.music })).toContainText(won(10_900))
@@ -655,7 +655,7 @@ for (const day of [7, 25]) {
       const hl = page.locator('.hcard .klegend > span')
       await expect(hl.filter({ hasText: '구독' })).toHaveCount(1)
       // the row of the subscriptions target names its label
-      const row = page.locator('.srow').filter({ hasText: 'Seed Subscriptions' })
+      const row = page.locator('.srow').filter({ hasText: e.names.subsTarget })
       await expect(row.locator('.sbar small')).toContainText('구독')
       await expect(row.locator('.sbar small')).not.toContainText('지출')
     })
@@ -665,7 +665,7 @@ for (const day of [7, 25]) {
       const onMap = { subs: await card(page, `t:${e.tg.subs}`).locator('.ntile').getAttribute('data-icon'), trip: await card(page, `t:${e.tg.trip}`).locator('.ntile').getAttribute('data-icon') }
       expect(onMap.subs).toBe('repeat') // no icon of its own or of its account: the 구독 label's
       await page.goto('/')
-      await expect(page.locator('.srow').filter({ hasText: 'Seed Subscriptions' }).locator('.tile')).toHaveAttribute('data-icon', onMap.subs!)
+      await expect(page.locator('.srow').filter({ hasText: e.names.subsTarget }).locator('.tile')).toHaveAttribute('data-icon', onMap.subs!)
       await expect(page.locator('.srow').filter({ hasText: `${e.mark} 여행` }).locator('.tile')).toHaveAttribute('data-icon', onMap.trip!)
     })
 
