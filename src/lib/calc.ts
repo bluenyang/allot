@@ -2554,6 +2554,18 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
   // the targets: summed by account (S-34)
   for (const n of f.nodes) {
     if (n.kind !== 'target' || n.amount <= 0 || n.absent) continue
+    // a Savings / Investment total sends to its items' accounts (`groupAt`), whatever account it names
+    if (n.targetKind === 'saving' || n.targetKind === 'invest') {
+      for (const r of groupAt(n.targetKind, accounts, state.phases, state.targets, state.settings, ym, state.monthAdjusts ?? []).rows) {
+        if (r.amount <= 0 || deposits.has(r.account.id) || r.account.id === f.payAccountId) continue
+        const a = allot(r.account.id)
+        a.amount += r.amount
+        if (!a.targetIds!.includes(n.targetId!)) a.targetIds!.push(n.targetId!)
+        a.date = n.date
+        a.source = 'pay'
+      }
+      continue
+    }
     if (!has(n.accountId)) {
       if (n.targetKind === 'remainder') continue // the left over itself: it stays in the pay card
       add({ ...n, col: 2, unlinked: true, source: 'pay' })
