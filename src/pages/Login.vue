@@ -5,6 +5,9 @@ import { onMounted, ref } from 'vue'
 import { authClient } from '../lib/auth-client'
 import { lang, t } from '../i18n'
 import { loadMethods, startSocial, takeErrorFromUrl, type Method } from '../lib/auth-ui'
+import Icon from '../components/ui/Icon.vue'
+import LoginCard from '../components/ui/LoginCard.vue'
+import PasswordInput from '../components/ui/PasswordInput.vue'
 
 /** Opened by a mobile app (#app-login): after signing in, the browser goes back to the app. */
 defineProps<{ appReturn?: boolean }>()
@@ -56,25 +59,21 @@ async function social(id: string) {
 <template>
   <div class="lg">
     <main class="lgm">
-      <section class="lcard" aria-labelledby="l-t">
-        <div class="lbrand"><span class="logo" aria-hidden="true">A</span><span><b>Allot</b><small>{{ t('login.tagline') }}</small></span></div>
-        <div class="lbody">
-          <h1 id="l-t">{{ t('login.title') }}</h1>
-          <p v-if="appReturn" class="lnote">{{ t('login.returnNote') }}</p>
-          <p v-if="methods === null" class="lnote">{{ t('common.loading') }}</p>
-          <form v-if="hasPassword()" style="display:contents" @submit.prevent="submit">
-            <div class="fld"><label class="lbl" for="l-email">{{ t('login.email') }}</label><input id="l-email" v-model="email" class="in" type="email" autocomplete="username" required></div>
-            <div class="fld"><label class="lbl" for="l-pw">{{ t('login.password') }}</label><input id="l-pw" v-model="password" class="in" type="password" autocomplete="current-password" required></div>
-            <button class="btn pri" type="submit" :disabled="busy">{{ busy ? t('login.submitting') : t('login.submit') }}</button>
-          </form>
-          <p v-if="hasPassword() && externals().length" class="lor" aria-hidden="true">{{ t('login.or') }}</p>
-          <div v-if="externals().length" class="lext">
-            <button v-for="m in externals()" :key="m.id" class="btn" type="button" :disabled="busy" @click="social(m.id)">{{ t('login.with', { name: m.name }) }}</button>
-          </div>
-          <p v-if="methods !== null && !methods.length" class="lerr" role="alert"><span>{{ t('login.noMethods') }}</span></p>
-          <p v-if="err" class="lerr" role="alert"><span>{{ err }}</span></p>
+      <LoginCard :title="t('login.title')" :tagline="t('login.tagline')" title-id="l-t">
+        <p v-if="appReturn" class="lnote"><Icon name="phone" />{{ t('login.returnNote') }}</p>
+        <p v-if="methods === null" class="lnote">{{ t('common.loading') }}</p>
+        <form v-if="hasPassword()" style="display:contents" @submit.prevent="submit">
+          <div class="fld"><label class="lbl" for="l-email">{{ t('login.email') }}</label><input id="l-email" v-model="email" class="in" type="email" autocomplete="username" required></div>
+          <div class="fld"><label class="lbl" for="l-pw">{{ t('login.password') }}</label><PasswordInput id="l-pw" v-model="password" autocomplete="current-password" required /></div>
+          <button class="btn pri" type="submit" :disabled="busy"><Icon name="login" />{{ busy ? t('login.submitting') : t('login.submit') }}</button>
+        </form>
+        <p v-if="hasPassword() && externals().length" class="lor" aria-hidden="true">{{ t('login.or') }}</p>
+        <div v-if="externals().length" class="lext">
+          <button v-for="m in externals()" :key="m.id" class="btn" type="button" :disabled="busy" @click="social(m.id)">{{ t('login.with', { name: m.name }) }}</button>
         </div>
-      </section>
+        <p v-if="methods !== null && !methods.length" class="lerr" role="alert"><Icon name="alert" /><span>{{ t('login.noMethods') }}</span></p>
+        <p v-if="err" class="lerr" role="alert"><Icon name="alert" /><span>{{ err }}</span></p>
+      </LoginCard>
     </main>
     <footer class="lfoot">
       <span><b>Allot</b> <span class="mono">v{{ version }}</span> · {{ t('shell.footerTagline') }}</span>
