@@ -1,8 +1,8 @@
 ---
 id: 2026-11-17_review-every-late-commit
 kind: decision
-status: active
-supersedes: 2026-11-16_review-before-pr-even-when-told
+status: superseded
+supersedes: null
 topics: [review, merge, records]
 decisions: [late-commits-get-reviewed]
 symptoms: ["audit: commits after the last review have no review record", "a PR opened right after the user said 'push PR', with unreviewed commits", "audit: a record or release-notes commit 'not reviewed: one line'"]
@@ -18,3 +18,5 @@ approved: { by: user, at: 2026-11-17, words: "k2. 수용" }
 PR을 열기 전과 머지 직전에 `git log <마지막 리뷰 대상 rev>..HEAD`가 비어 있는지 본다. 비어 있지 않으면 그 커밋만 리뷰에 보낸다. 릴리스 노트 PR도 머지 전에 한 번. 사용자에게는 "리뷰를 먼저 받고 PR을 엽니다/머지합니다"라고 한 줄로 알린다.
 ## 바뀌면
 리뷰가 CI(자동 리뷰)로 옮겨 가면 그 결과가 같은 역할을 한다.
+## 대체됨 (2026-12-02, reins 0.4)
+사용자: "0.4 리뷰 기준에 맞춰 0.3 장치를 정리해 줘", "진행해봐". reins 0.4의 `review` 스킬과 `scripts/guard-review.mjs`가 대신한다: PR을 연 뒤 첫 리뷰를 한 번 받고, Important 수정이 기계적으로 증명되면(재현 테스트 통과, 오류 사라짐, grep 결과, 지적한 줄 안의 국소 수정) 다시 리뷰받지 않는다. 증명할 수 없거나 위험 영역(인증·비밀값·마이그레이션·돈·릴리스·가드)을 건드리면 바뀐 부분만 다시 리뷰한다. 머지는 `review:mark --review`(important: 0) 또는 `--proof`로 처리된 머리에서만. 위 '이유'의 세 버전 결함 기록이 위험 경로 목록(`RISK_PATHS`)의 근거다. 앞선 두 항목(2026-11-12_review-after-review-commits, 2026-11-16_review-before-pr-even-when-told)은 지웠다: `git show 981f607:.agents/knowledge/<파일>`.
