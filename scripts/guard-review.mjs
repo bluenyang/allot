@@ -395,9 +395,13 @@ export function decide({ command, branch, headSha, recorded }) {
 // anything irreversible) in this repository: a fix that touches one is reviewed again, never cleared by a proof.
 export const RISK_PATHS = [
   /^drizzle\//, /^server\/db\//, /^server\/auth[^/]*$/, /^server\/crypto\//, /^server\/oauth[^/]*$/, /^server\/app-login\.ts$/,
-  /^server\/(?:account-password|password-[^/]+|api-key-policy|keys|admin[^/]*)\.ts$/, /^server\/(?:outgo|fx-[^/]+)\.ts$/,
+  /^server\/(?:account-password|password-[^/]+|api-key-policy|keys|admin[^/]*|token-crypto)\.ts$/, /^server\/(?:outgo|fx-[^/]+)\.ts$/,
+  // the session gate of /api, every write's rules and records, input validation, deletion; the MCP endpoint (review 1 F-4)
+  /^server\/(?:app|routes|ops|changes|proposals|validation|retention|state)\.ts$/, /^server\/mcp\//,
   /^src\/lib\/calc\.ts$/, /^\.github\//, /^Dockerfile$/, /^docker\//, /^scripts\/(?:guard-|test-server\/)/, /^\.claude\//,
   /^\.agents\/harness\//, /^lefthook\.yml$/, /(?:^|\/)\.env/,
+  // dependency pins, allowed build scripts, the gate and mark scripts (review 1 F-5)
+  /^package\.json$/, /^pnpm-lock\.yaml$/, /^pnpm-workspace\.yaml$/,
 ]
 // The default branch (AGENTS.md: master), local and on origin.
 export const DEFAULT_REFS = ['refs/heads/master', 'refs/remotes/origin/master']
@@ -527,6 +531,8 @@ function selfTest() {
   t('equal allows', decide({ command: 'gh pr merge 1', branch: 'b', headSha: 'aaa', recorded: 'aaa' }), null)
   t('create needs no mark', decide({ command: 'gh pr create --head b', branch: 'b', headSha: 'bbb', recorded: null }), null)
   t('risk paths', riskFiles(['drizzle/0001.sql', 'src/pages/A.vue', 'server/auth.ts', 'src/lib/calc.ts', 'docs/x.md']), ['drizzle/0001.sql', 'server/auth.ts', 'src/lib/calc.ts'])
+  t('risk paths, review 1 F-4/F-5', riskFiles(['server/app.ts', 'server/mcp/index.ts', 'server/mcp/guard.ts', 'server/mcp/limiter.ts', 'server/routes.ts', 'server/docs.ts', 'package.json', 'pnpm-lock.yaml', 'src/pages/B.vue']),
+    ['server/app.ts', 'server/mcp/index.ts', 'server/mcp/guard.ts', 'server/mcp/limiter.ts', 'server/routes.ts', 'package.json', 'pnpm-lock.yaml'])
   t('old record', parseRecord('abc\nreview: r.md\n'), { cleared: 'abc', reviewed: 'abc', review: 'r.md', proof: null })
   t('open record', parseRecord('none\nreviewed: abc\nreview: r.md\n').cleared, null)
   t('different blocks', decide({ command: 'gh pr merge 1', branch: 'b', headSha: 'bbb', recorded: 'aaa' }) !== null, true)

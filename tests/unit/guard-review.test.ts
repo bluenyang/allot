@@ -5,7 +5,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 // @ts-expect-error plain .mjs without types
-import { check, isCandidate, tokenize, decide, recordFile } from '../../scripts/guard-review.mjs'
+import { check, isCandidate, tokenize, decide, recordFile, riskFiles } from '../../scripts/guard-review.mjs'
 import { gitFreeEnv } from './git-env'
 // @ts-expect-error plain .mjs without types
 import { parseShell } from '../../scripts/shell-words.mjs'
@@ -282,6 +282,12 @@ test('decide: no record blocks, equal allows, different names the range', () => 
 })
 test('recordFile: feat/a and feat__a do not collide', () => {
   assert.notEqual(recordFile('/p', 'feat/a'), recordFile('/p', 'feat__a'))
+})
+test('riskFiles: the session gate, the MCP endpoint, the write rules and the dependency files (review 1 F-4, F-5)', () => {
+  const risky = ['server/app.ts', 'server/mcp/index.ts', 'server/mcp/guard.ts', 'server/mcp/limiter.ts', 'server/routes.ts', 'server/ops.ts',
+    'server/validation.ts', 'server/auth.ts', 'drizzle/0001.sql', 'src/lib/calc.ts', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml']
+  const plain = ['server/docs.ts', 'src/pages/A.vue', 'docs/ROADMAP.md', 'tests/e2e/a.spec.ts']
+  assert.deepEqual(riskFiles([...risky, ...plain]), risky)
 })
 
 // base: where the scratch repository goes (default: the system temp dir); tests added in retro 0.1.6 pass a folder under the worktree's .loctx/
