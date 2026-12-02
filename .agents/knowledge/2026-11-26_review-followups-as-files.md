@@ -1,7 +1,7 @@
 ---
 id: 2026-11-26_review-followups-as-files
 kind: decision
-status: active
+status: superseded
 supersedes: null
 topics: [review, delegation, records]
 decisions: [review-followups-as-files]
@@ -18,3 +18,5 @@ approved: { by: user, at: 2026-11-26, words: "후속 리뷰 요청도 파일로 
 review·test·audit 위임 전부. 같은 서브에이전트를 이어 쓸 때도.
 ## 바뀌면
 위임 도구가 보낸 메시지를 스스로 파일로 남기게 되면 다시 본다.
+## 대체됨 (2026-12-02, reins 0.4)
+사용자: "진행해봐"(③ 의견 수용). 감사용 번호 규칙(`<n>-brief.md`, `<n>-followup-<m>.md`)은 내린다. 남는 것은 `implement` 스킬의 "요청과 답을 받은 그대로 `.loctx/reports/<version>/`에 둔다"뿐이다.
