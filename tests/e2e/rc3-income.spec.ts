@@ -194,7 +194,9 @@ test('(R-5) 현황\'s 월급 받은 금액 opens the same actual-amount dialog',
   await page.getByTestId('home-salary').click()
   const d = sheet(page, `월급 · ${monthKo(ym)} 실제 금액`)
   await expect(d).toBeVisible()
-  for (const id of ['#act-amount', '#act-date', '#act-source']) await expect(d.locator(id)).toBeVisible()
+  // the DateField's trigger takes the popover's own id, so the date is found by its labelled group
+  for (const id of ['#act-amount', '#act-source']) await expect(d.locator(id)).toBeVisible()
+  await expect(d.getByRole('group', { name: /^날짜/ })).toBeVisible()
   // the old dialog's fields renamed: 받은 금액 → 실제 금액, 받은 날 → 날짜
   await expect(d.locator('label[for="act-amount"]')).toContainText('실제 금액')
   await expect(d.locator('label[for="act-date"]')).toContainText('날짜')
