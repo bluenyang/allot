@@ -11,7 +11,8 @@ export const GROUPS = [
   { id: 'shell.groupManage', items: ['events', 'pending', 'history'] },
   { id: 'shell.groupAi', items: ['statements', 'assistant'] },
 ] as const satisfies readonly { id: MessageKey; items: readonly string[] }[]
-export const BUDGET = ['income', 'flow', 'spend', 'living', 'saving', 'invest']
+/** The pages with their own entry in the phone's bottom bar; every other page is reached from 더보기. */
+export const TABS: readonly string[] = ['home', 'flow', 'events', 'pending']
 export const GROUP_OF: Record<string, MessageKey> = { home: 'shell.groupOverview', income: 'shell.groupBudget', spend: 'shell.groupBudget', flow: 'shell.groupBudget', living: 'shell.groupBudget', saving: 'shell.groupBudget', invest: 'shell.groupBudget', events: 'shell.groupManage', pending: 'shell.groupManage', history: 'shell.groupManage', statements: 'shell.groupAi', assistant: 'shell.groupAi', settings: 'shell.groupSettings', admin: 'shell.groupSystem', dev: 'shell.groupSystem' }
 /** The address of a menu entry: a tabbed page opens on its first tab. */
 const PATH: Record<string, string> = { home: '/', spend: '/spend/general', settings: '/settings/general' }

@@ -531,7 +531,7 @@ const pw = ref('password')
       </div>
     </div></div>
   </Card>
-  <Card title="휴대폰: 머리 · 아래 막대 · 더보기" desc="아래 막대 5칸 (현황 · 흐름 · 일정 · 대기 · 더보기). 더보기는 아래 시트 (예산 · 관리 · 계정).">
+  <Card title="휴대폰: 머리 · 아래 막대 · 더보기" desc="아래 막대 5칸 (현황 · 흐름 · 일정 · 대기 · 더보기). 화면마다 제 칸에 불, 더보기 시트 안의 화면 (수입 · 생활 · 지출 · 저축 · 투자 · 변경 내역 · 설정 …)이면 더보기에. 더보기는 아래 시트 (예산 · 관리 · 계정).">
     <div class="dbody"><div class="drow" style="align-items:flex-start;gap:20px">
       <div class="pframe is-phone" style="height:680px">
         <PhoneHead title="돈의 흐름"><Button sm kind="pri" icon="plus">보내기</Button></PhoneHead>
