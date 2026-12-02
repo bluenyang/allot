@@ -48,7 +48,9 @@ function follow() {
     else if (a.offsetTop + a.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = a.offsetTop + a.offsetHeight - el.clientHeight
   })
 }
-watch(q, () => { act.value = 0; follow() })
+// the list gets shorter or longer as the search changes: the list is placed again (board `pref` on every render)
+const replace = () => void nextTick(() => { if (open.value && pop.value && trig.value) place(pop.value, trig.value, { minWidth: 280, maxHeight: [200, 380] }) })
+watch(q, () => { act.value = 0; follow(); replace() })
 function move(k: number) { act.value = Math.max(0, Math.min(list.value.length - 1, k)); follow() }
 function qkey(e: KeyboardEvent) {
   const k = e.key
