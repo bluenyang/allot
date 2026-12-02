@@ -1,16 +1,21 @@
 #!/usr/bin/env node
-// Claude Code PreToolUse hook for Bash (audits 0.1.1-0.1.3): refuse `gh pr create` and
-// `gh pr merge` while the branch has commits after its last review mark. Three audits in a row
-// found commits that landed after the review.
+// Claude Code PreToolUse hook for Bash: PR commands only in their canonical forms, and `gh pr merge` only
+// when every Important finding of the branch's review is handled (the review skill of reins 0.4).
+// `gh pr create` needs no mark: the pull request is opened first and reviewed after.
 //
-// Record: .loctx/reviews/<branch>.sha (the branch name percent-encoded), the full SHA of the last
-// reviewed commit. The .loctx is the common one, next to the git common dir (the main checkout's),
-// also when the mark is written from a linked worktree (retro 0.1.7; the rule of
-// scripts/test-server/common.sh). Write it after a review with no open findings:
-//   node scripts/guard-review.mjs --mark --review <file> [<branch> [<sha>]]     (pnpm review:mark)
-// <file> is the review record: it must hold a line `model: <name>`, and when .loctx/delegation.local.md
-// names pl/code-reviewer or pl/doc-reviewer models, <name> must be one of them. The record keeps the
-// SHA on its first line and `review: <file>` on its second.
+// Record: .loctx/reviews/<branch>.sha (the branch name percent-encoded). The .loctx is the common one,
+// next to the git common dir (the main checkout's), also when the mark is written from a linked worktree
+// (the rule of scripts/test-server/common.sh). Its first line is the cleared head — the commit up to which
+// no Important finding is open — or `none`; then `reviewed: <sha>` (what the last review saw),
+// `review: <file>` and, after a proof, `proof: <file>`. A merge is allowed when the cleared head is the
+// pull request's head.
+//   pnpm review:mark --review <file> [<branch> [<sha>]]   after the first review or a re-review. <file> holds
+//       `model: <name>` (one of the pl/code-reviewer or pl/doc-reviewer models when .loctx/delegation.local.md
+//       names them) and `important: <n>`, the Important findings still open; 0 clears the head.
+//   pnpm review:mark --proof <file> [<branch> [<sha>]]    after Important fixes proven mechanically (a
+//       reproduction test that now passes, the error gone, a grep result, a local edit within the flagged
+//       lines). <file> holds a `proof: ...` line per fix. It clears the head without a re-review unless the
+//       commits since the last review touch a risk path (RISK_PATHS): those need the changed part reviewed again.
 //
 // Activate the hook in .claude/settings.json (the user's file; the agent never edits settings):
 //   { "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [
@@ -374,16 +379,27 @@ export function check(command) {
   return { kind, arg, head }
 }
 
-/** Returns the reason a PR command is refused, or null. */
+/** Returns the reason a PR command is refused, or null. `recorded` is the cleared head (null when none). */
 export function decide({ command, branch, headSha, recorded }) {
   const c = check(command)
   if (c.error) return c.error
+  if (c.kind === 'create') return null
   if (recorded && recorded === headSha) return null
   const fix = recorded
-    ? `review the commits ${recorded.slice(0, 12)}..${String(headSha).slice(0, 12)}, then \`pnpm review:mark\``
-    : `review the branch, then \`pnpm review:mark\``
-  return `branch ${branch} has commits after its last review: recorded ${recorded ? recorded : 'none'}, head ${headSha}. ${fix}`
+    ? `the commits ${recorded.slice(0, 12)}..${String(headSha).slice(0, 12)} are not cleared: Important fixes proven mechanically → \`pnpm review:mark --proof <file>\`; otherwise review the changed part → \`pnpm review:mark --review <file>\``
+    : `run the first review and handle its Important findings, then \`pnpm review:mark --review <file>\` (or \`--proof <file>\` after proven fixes)`
+  return `branch ${branch} is not cleared for merge: cleared ${recorded ? recorded : 'none'}, head ${headSha}. ${fix}`
 }
+
+// Risk areas of the review skill (authentication and permissions, secrets, migrations, money and figures,
+// anything irreversible) in this repository: a fix that touches one is reviewed again, never cleared by a proof.
+export const RISK_PATHS = [
+  /^drizzle\//, /^server\/db\//, /^server\/auth[^/]*$/, /^server\/crypto\//, /^server\/oauth[^/]*$/, /^server\/app-login\.ts$/,
+  /^server\/(?:account-password|password-[^/]+|api-key-policy|keys|admin[^/]*)\.ts$/, /^server\/(?:outgo|fx-[^/]+)\.ts$/,
+  /^src\/lib\/calc\.ts$/, /^\.github\//, /^Dockerfile$/, /^docker\//, /^scripts\/(?:guard-|test-server\/)/, /^\.claude\//,
+  /^\.agents\/harness\//, /^lefthook\.yml$/, /(?:^|\/)\.env/,
+]
+export const riskFiles = (files) => files.filter((f) => RISK_PATHS.some((r) => r.test(f)))
 
 export const recordFile = (dir, branch) => join(dir, '.loctx', 'reviews', `${encodeURIComponent(branch)}.sha`)
 
@@ -400,13 +416,22 @@ function projectDir() {
   return process.env.CLAUDE_PROJECT_DIR || git(process.cwd(), 'rev-parse', '--show-toplevel')
 }
 
+/** The record: { cleared, reviewed, review, proof }. A record of the earlier form (one SHA line) is cleared and reviewed at that SHA. */
+export function parseRecord(text) {
+  const lines = String(text ?? '').split('\n')
+  const first = lines[0].trim()
+  const cleared = first && first !== 'none' ? first : null
+  const field = (k) => lines.slice(1).map((l) => l.match(new RegExp(`^${k}:[ \\t]*(\\S.*?)[ \\t]*$`))).find(Boolean)?.[1] ?? null
+  return { cleared, reviewed: field('reviewed') ?? cleared, review: field('review'), proof: field('proof') }
+}
+
 function readRecord(dir, branch) {
-  try { return readFileSync(recordFile(commonRoot(dir), branch), 'utf8').split('\n')[0].trim() || null } catch { return null }
+  try { return parseRecord(readFileSync(recordFile(commonRoot(dir), branch), 'utf8')).cleared } catch { return null }
 }
 
 function fail(msg) { console.error(`guard-review: ${msg}`); process.exit(1) }
 
-const MARK_FORM = 'pnpm review:mark --review <file> [<branch>] [<commit>]'
+const MARK_FORM = 'pnpm review:mark --review <file> | --proof <file> [<branch>] [<commit>]'
 
 /** Models the personal delegation table names for the review roles (pl/code-reviewer, pl/doc-reviewer), or null. */
 export function reviewerModels(text) {
@@ -420,21 +445,32 @@ export function reviewerModels(text) {
 }
 
 function mark(args) {
-  const i = args.indexOf('--review')
-  if (i < 0 || !args[i + 1] || args[i + 1].startsWith('--')) fail(`a review record is required: ${MARK_FORM}`)
-  const review = args[i + 1]
+  const i = args.findIndex((a) => a === '--review' || a === '--proof')
+  if (i < 0 || !args[i + 1] || args[i + 1].startsWith('--')) fail(`a review or proof record is required: ${MARK_FORM}`)
+  const mode = args[i] === '--review' ? 'review' : 'proof'
+  const file = args[i + 1]
   const rest = args.filter((_, k) => k !== i && k !== i + 1)
+  if (rest.some((a) => a.startsWith('--'))) fail(`one of --review or --proof, with its record after it: ${MARK_FORM}`)
   const dir = projectDir()
   const root = commonRoot(dir)
-  const reviewPath = resolve(process.cwd(), review)
-  if (!existsSync(reviewPath) || !statSync(reviewPath).isFile()) fail(`review record ${review} does not exist (${MARK_FORM})`)
-  const models = [...readFileSync(reviewPath, 'utf8').matchAll(/^model:[ \t]*(\S.*?)[ \t]*$/gm)].map((m) => m[1])
-  const model = models.join(', ')
-  if (models.length === 0) fail(`review record ${review} has no \`model: <name>\` line (${MARK_FORM})`)
+  const path = resolve(process.cwd(), file)
+  if (!existsSync(path) || !statSync(path).isFile()) fail(`record ${file} does not exist (${MARK_FORM})`)
+  const text = readFileSync(path, 'utf8')
   let table = null
-  try { table = reviewerModels(readFileSync(join(root, '.loctx', 'delegation.local.md'), 'utf8')) } catch { /* no personal table */ }
-  const unlisted = table ? models.find((m) => !table.includes(m)) : undefined
-  if (unlisted) fail(`review record model ${unlisted} is not a pl/code-reviewer or pl/doc-reviewer model of .loctx/delegation.local.md (${[...new Set(table)].join(', ')})`)
+  let models = []
+  let open = 0
+  if (mode === 'review') {
+    models = [...text.matchAll(/^model:[ \t]*(\S.*?)[ \t]*$/gm)].map((m) => m[1])
+    if (models.length === 0) fail(`review record ${file} has no \`model: <name>\` line (${MARK_FORM})`)
+    try { table = reviewerModels(readFileSync(join(root, '.loctx', 'delegation.local.md'), 'utf8')) } catch { /* no personal table */ }
+    const unlisted = table ? models.find((m) => !table.includes(m)) : undefined
+    if (unlisted) fail(`review record model ${unlisted} is not a pl/code-reviewer or pl/doc-reviewer model of .loctx/delegation.local.md (${[...new Set(table)].join(', ')})`)
+    const counts = [...text.matchAll(/^important:[ \t]*(\d+)[ \t]*$/gm)].map((m) => Number(m[1]))
+    if (counts.length !== 1) fail(`review record ${file} needs one line \`important: <n>\`, the Important findings still open (0 when none)`)
+    open = counts[0]
+  } else if (!/^proof:[ \t]*\S/m.test(text)) {
+    fail(`proof record ${file} has no \`proof: ...\` line (a passing reproduction test, the error gone, a grep result, a local edit within the flagged lines)`)
+  }
   const branch = rest[0] || git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')
   let tip
   try { tip = git(dir, 'rev-parse', '--verify', `refs/heads/${branch}^{commit}`) } catch { fail(`no local branch ${branch}`) }
@@ -443,10 +479,22 @@ function mark(args) {
     try { sha = git(dir, 'rev-parse', '--verify', `${rest[1]}^{commit}`) } catch { fail(`unknown commit ${rest[1]}`) }
     try { git(dir, 'merge-base', '--is-ancestor', sha, tip) } catch { fail(`${sha} is not the tip of ${branch} or one of its ancestors`) }
   }
-  const file = recordFile(root, branch)
+  const out = recordFile(root, branch)
   mkdirSync(join(root, '.loctx', 'reviews'), { recursive: true })
-  writeFileSync(file, `${sha}\nreview: ${review}\n`)
-  console.log(`guard-review: recorded ${sha} for ${branch} (${file}), review ${review} by ${model}`)
+  if (mode === 'review') {
+    writeFileSync(out, `${open === 0 ? sha : 'none'}\nreviewed: ${sha}\nreview: ${file}\n`)
+    console.log(`guard-review: ${open === 0 ? `cleared ${sha}` : `reviewed ${sha} with ${open} Important open, not cleared`} for ${branch} (${out}), review ${file} by ${models.join(', ')}`)
+    return
+  }
+  let prev = null
+  try { prev = parseRecord(readFileSync(out, 'utf8')) } catch { /* no record yet */ }
+  if (!prev?.reviewed) fail(`no review recorded for ${branch}: run the first review and \`pnpm review:mark --review <file>\` first`)
+  try { git(dir, 'merge-base', '--is-ancestor', prev.reviewed, sha) } catch { fail(`${sha} does not descend from the reviewed commit ${prev.reviewed}; review it`) }
+  const changed = git(dir, 'diff', '--name-only', prev.reviewed, sha).split('\n').filter(Boolean)
+  const risky = riskFiles(changed)
+  if (risky.length) fail(`the commits since the review (${prev.reviewed.slice(0, 12)}..${sha.slice(0, 12)}) touch a risk area (${risky.join(', ')}): review the changed part again and \`pnpm review:mark --review <file>\``)
+  writeFileSync(out, `${sha}\nreviewed: ${prev.reviewed}\n${prev.review ? `review: ${prev.review}\n` : ''}proof: ${file}\n`)
+  console.log(`guard-review: cleared ${sha} for ${branch} by proof ${file} (reviewed ${prev.reviewed}; ${changed.length} files since)`)
 }
 
 function selfTest() {
@@ -468,6 +516,10 @@ function selfTest() {
   t('mentions are data', ['echo "gh pr merge 24" > prompt.md', "grep -n '^codex$' f", "python3 - <<'EOF'\nPR 28 merge, create notes\nEOF"].map(cand), [false, false, false])
   t('command words are candidates', ['git push x && gh pr merge 24', 'sh -c "gh pr merge 24"', 'env GH_REPO=o/r gh pr create --head b', "gh pr $'\\155erge' 24"].map(cand), [true, true, true, true])
   t('equal allows', decide({ command: 'gh pr merge 1', branch: 'b', headSha: 'aaa', recorded: 'aaa' }), null)
+  t('create needs no mark', decide({ command: 'gh pr create --head b', branch: 'b', headSha: 'bbb', recorded: null }), null)
+  t('risk paths', riskFiles(['drizzle/0001.sql', 'src/pages/A.vue', 'server/auth.ts', 'src/lib/calc.ts', 'docs/x.md']), ['drizzle/0001.sql', 'server/auth.ts', 'src/lib/calc.ts'])
+  t('old record', parseRecord('abc\nreview: r.md\n'), { cleared: 'abc', reviewed: 'abc', review: 'r.md', proof: null })
+  t('open record', parseRecord('none\nreviewed: abc\nreview: r.md\n').cleared, null)
   t('different blocks', decide({ command: 'gh pr merge 1', branch: 'b', headSha: 'bbb', recorded: 'aaa' }) !== null, true)
   t('reviewer models', reviewerModels('| pl/code-reviewer | openai gpt-x | c |\n| implementer/code | claude y | c |\n| pl/doc-reviewer | claude z | c |'), ['openai gpt-x', 'gpt-x', 'claude z', 'z'])
   t('several models in one cell', reviewerModels('| pl/code-reviewer | openai model-a, openai model-b | c |'), ['openai model-a', 'model-a', 'openai model-b', 'model-b'])

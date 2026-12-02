@@ -275,7 +275,7 @@ test('tokenize: quotes and escapes', () => {
 })
 test('decide: no record blocks, equal allows, different names the range', () => {
   const command = 'gh pr merge 1'
-  assert.match(decide({ command, branch: 'b', headSha: 'aaa', recorded: null }), /recorded none/)
+  assert.match(decide({ command, branch: 'b', headSha: 'aaa', recorded: null }), /cleared none/)
   assert.equal(decide({ command, branch: 'b', headSha: 'aaa', recorded: 'aaa' }), null)
   assert.match(decide({ command, branch: 'b', headSha: 'bbb', recorded: 'aaa' }), /aaa\.\.bbb/)
   assert.match(decide({ command: 'gh -R o/r pr merge 1', branch: 'b', headSha: 'a', recorded: 'a' }), /Allowed forms/)
@@ -311,21 +311,19 @@ function setup(base: string = tmpdir()) {
     sh(dir, 'node', [script], JSON.stringify({ tool_input: command === null ? {} : { command } }), { ...env, ...extra })
   const commit = (n: string) => { writeFileSync(join(dir, 'a'), n); git('commit', '-q', '-am', n); return git('rev-parse', 'HEAD') }
   const review = join(root, 'review.md')
-  writeFileSync(review, '# review\nmodel: gpt-x\nno open findings\n')
+  writeFileSync(review, '# review\nmodel: gpt-x\nimportant: 0\n')
   return { root, dir, env, sh, git, hook, commit, review }
 }
 
-test('create: bare origin, local tip, remote tip and record', () => {
+test('create: needs the pushed branch, not a review mark (reins 0.4: the pull request is opened, then reviewed)', () => {
   const t = setup()
   try {
     const create = 'gh pr create --base master --head feat/x'
     assert.equal(t.hook(create).status, 2) // not on origin
     assert.match(t.hook(create).stderr, /push the branch first/)
     t.git('push', '-q', 'origin', 'feat/x')
-    assert.match(t.hook(create).stderr, /recorded none/)
     const first = t.git('rev-parse', 'HEAD')
-    assert.equal(t.sh(t.dir, 'node', [script, '--mark', '--review', t.review]).status, 0)
-    assert.equal(t.hook(create).status, 0) // reviewed: from here only the named check can block
+    assert.equal(t.hook(create).status, 0) // no mark yet: allowed
     for (const c of [
       'gh pr create --base master --head owner1:feat/x', 'gh pr create --head=feat/x', 'gh pr create -Hfeat/x', 'gh pr create -H feat/x',
       'gh pr create', 'gh -R o/r pr create --head feat/x', 'GH_REPO=o/r gh pr create --head feat/x', '/usr/bin/gh pr create --head feat/x',
@@ -333,16 +331,14 @@ test('create: bare origin, local tip, remote tip and record', () => {
     ]) assert.equal(t.hook(c).status, 2, c)
     assert.equal(t.hook('git push -u origin feat/x').status, 0)
     assert.equal(t.hook(null).status, 0)
-    // local ahead of origin (record = remote tip): only local != remote can block
-    const second = t.commit('2')
+    // local ahead of origin: only local != remote can block
+    t.commit('2')
     const ahead = t.hook(create)
     assert.equal(ahead.status, 2)
     assert.match(ahead.stderr, /differs from origin/)
-    // pushed but not reviewed: the range is named
+    // pushed, not reviewed: still allowed
     t.git('push', '-q', 'origin', 'feat/x')
-    const blocked = t.hook(create)
-    assert.equal(blocked.status, 2)
-    assert.ok(blocked.stderr.includes(`${first.slice(0, 12)}..${second.slice(0, 12)}`), blocked.stderr)
+    assert.equal(t.hook(create).status, 0)
     // reviewed local branch, other branch on origin: head names the branch whose tip is checked
     t.git('branch', 'feat/y', first)
     assert.equal(t.hook('gh pr create --head feat/y').status, 2) // feat/y not on origin
@@ -454,10 +450,13 @@ test('--mark: needs a review record with a model line, matching the delegation t
     assert.throws(() => readFileSync(rec, 'utf8')) // nothing recorded by a refusal
     // no personal table: any model name is accepted; the record is the SHA line, then the review line
     assert.equal(mark('--review', t.review).status, 0)
-    assert.equal(readFileSync(rec, 'utf8'), `${head}\nreview: ${t.review}\n`)
-    assert.equal(t.hook('gh pr create --head feat/x').status, 2) // not on origin: the check still reads the SHA line only
-    t.git('push', '-q', 'origin', 'feat/x')
-    assert.equal(t.hook('gh pr create --head feat/x').status, 0)
+    assert.equal(readFileSync(rec, 'utf8'), `${head}\nreviewed: ${head}\nreview: ${t.review}\n`)
+    // the important line: exactly one, a number
+    const noimp = join(t.root, 'noimp.md')
+    writeFileSync(noimp, 'model: gpt-x\n')
+    assert.match(mark('--review', noimp).stderr, /important: <n>/)
+    writeFileSync(noimp, 'model: gpt-x\nimportant: 0\nimportant: 1\n')
+    assert.equal(mark('--review', noimp).status, 1)
     // a personal table that names reviewers: the model must be one of them
     mkdirSync(join(t.dir, '.loctx'), { recursive: true })
     writeFileSync(join(t.dir, '.loctx', 'delegation.local.md'), '## Delegation\n\n| role | model | how |\n|---|---|---|\n| pl/code-reviewer | openai gpt-y | x |\n| implementer/code | claude gpt-x | x |\n')
@@ -465,24 +464,24 @@ test('--mark: needs a review record with a model line, matching the delegation t
     assert.equal(wrong.status, 1)
     assert.match(wrong.stderr, /gpt-x is not a pl\/code-reviewer/)
     const ok = join(t.root, 'ok.md')
-    writeFileSync(ok, 'model: gpt-y\n')
+    writeFileSync(ok, 'model: gpt-y\nimportant: 0\n')
     assert.equal(mark('--review', ok).status, 0)
-    writeFileSync(ok, 'model: openai gpt-y\n')
+    writeFileSync(ok, 'model: openai gpt-y\nimportant: 0\n')
     assert.equal(mark('--review', ok).status, 0)
     // several models in one cell: each entry counts, with its provider or without
     writeFileSync(join(t.dir, '.loctx', 'delegation.local.md'), '| pl/code-reviewer | openai model-a, openai model-b | x |\n')
     for (const m of ['model-a', 'openai model-a', 'model-b', 'openai model-b']) {
-      writeFileSync(ok, `model: ${m}\n`)
+      writeFileSync(ok, `model: ${m}\nimportant: 0\n`)
       assert.equal(mark('--review', ok).status, 0, m)
     }
-    writeFileSync(ok, 'model: model-c\n')
+    writeFileSync(ok, 'model: model-c\nimportant: 0\n')
     assert.equal(mark('--review', ok).status, 1)
     // every model line counts: a listed one does not cover an unlisted one; the same model twice is fine
-    writeFileSync(ok, 'model: model-a\nmodel: model-c\n')
+    writeFileSync(ok, 'model: model-a\nmodel: model-c\nimportant: 0\n')
     assert.equal(mark('--review', ok).status, 1)
-    writeFileSync(ok, 'model: model-c\nmodel: model-a\n')
+    writeFileSync(ok, 'model: model-c\nmodel: model-a\nimportant: 0\n')
     assert.equal(mark('--review', ok).status, 1)
-    writeFileSync(ok, 'model: model-a\nmodel: openai model-a\n')
+    writeFileSync(ok, 'model: model-a\nmodel: openai model-a\nimportant: 0\n')
     assert.equal(mark('--review', ok).status, 0)
   } finally { rmSync(t.root, { recursive: true, force: true }) }
 })
@@ -525,16 +524,62 @@ test('--mark from a linked worktree writes to and reads from the common .loctx (
     writeFileSync(join(t.dir, '.loctx', 'delegation.local.md'), '| pl/code-reviewer | openai gpt-y | x |\n')
     assert.equal(mark('--review', t.review).status, 1) // gpt-x is not listed there
     const ok = join(t.root, 'ok.md')
-    writeFileSync(ok, 'model: gpt-y\n')
+    writeFileSync(ok, 'model: gpt-y\nimportant: 0\n')
     const r = mark('--review', ok)
     assert.equal(r.status, 0, r.stderr)
     const head = t.sh(wt, 'git', ['rev-parse', 'HEAD'], undefined, inWt).stdout.trim()
     // the worktree's branch, recorded in the main checkout's .loctx and not in the worktree's own
-    assert.equal(readFileSync(recordFile(t.dir, 'feat/w'), 'utf8'), `${head}\nreview: ${ok}\n`)
+    assert.equal(readFileSync(recordFile(t.dir, 'feat/w'), 'utf8'), `${head}\nreviewed: ${head}\nreview: ${ok}\n`)
     assert.throws(() => readFileSync(recordFile(wt, 'feat/w'), 'utf8'))
-    t.git('push', '-q', 'origin', 'feat/w')
-    // the hook finds the mark whether its project dir is the main checkout or the worktree
-    assert.equal(t.hook('gh pr create --head feat/w').status, 0)
-    assert.equal(t.hook('gh pr create --head feat/w', { CLAUDE_PROJECT_DIR: wt }).status, 0)
+    // the merge check finds the mark whether its project dir is the main checkout or the worktree
+    const view = { FAKE_GH_OUT: JSON.stringify({ headRefName: 'feat/w', headRefOid: head, isCrossRepository: false }) }
+    assert.equal(t.hook('gh pr merge 24', view).status, 0)
+    assert.equal(t.hook('gh pr merge 24', { ...view, CLAUDE_PROJECT_DIR: wt }).status, 0)
+  } finally { rmSync(t.root, { recursive: true, force: true }) }
+})
+
+test('review with Important open, then a proof or a re-review clears the head (reins 0.4 review skill)', () => {
+  const t = setup()
+  try {
+    const mark = (...a: string[]) => t.sh(t.dir, 'node', [script, '--mark', ...a])
+    const rec = recordFile(t.dir, 'feat/x')
+    const merge = (sha: string) => t.hook('gh pr merge 24', { FAKE_GH_OUT: JSON.stringify({ headRefName: 'feat/x', headRefOid: sha, isCrossRepository: false }) })
+    const proof = join(t.root, 'proof.md')
+    writeFileSync(proof, 'I-1 fixed\nproof: I-1 — tests/unit/a.test.ts passes (log x)\n')
+    // a proof before any review is refused
+    assert.match(mark('--proof', proof).stderr, /no review recorded/)
+    // first review: one Important open → reviewed, not cleared
+    const reviewed = t.git('rev-parse', 'HEAD')
+    const open = join(t.root, 'open.md')
+    writeFileSync(open, 'model: gpt-x\nimportant: 1\n')
+    assert.equal(mark('--review', open).status, 0)
+    assert.equal(readFileSync(rec, 'utf8'), `none\nreviewed: ${reviewed}\nreview: ${open}\n`)
+    assert.equal(merge(reviewed).status, 2)
+    // the fix, proven mechanically, outside the risk areas: cleared without a re-review
+    const fixed = t.commit('fix')
+    assert.equal(merge(fixed).status, 2)
+    const noproof = join(t.root, 'noproof.md')
+    writeFileSync(noproof, 'fixed it\n')
+    assert.match(mark('--proof', noproof).stderr, /no `proof: \.\.\.` line/)
+    const r = mark('--proof', proof)
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(readFileSync(rec, 'utf8'), `${fixed}\nreviewed: ${reviewed}\nreview: ${open}\nproof: ${proof}\n`)
+    assert.equal(merge(fixed).status, 0)
+    // a later fix that touches a risk area (since the review, not since the proof) needs the changed part reviewed again
+    mkdirSync(join(t.dir, 'drizzle'), { recursive: true })
+    writeFileSync(join(t.dir, 'drizzle', '0001.sql'), 'select 1;')
+    t.git('add', 'drizzle/0001.sql')
+    t.git('commit', '-q', '-m', 'migration fix')
+    const risky = t.git('rev-parse', 'HEAD')
+    const refused = mark('--proof', proof)
+    assert.equal(refused.status, 1)
+    assert.match(refused.stderr, /risk area \(drizzle\/0001\.sql\)/)
+    assert.equal(merge(risky).status, 2)
+    // the re-review with nothing open clears it
+    assert.equal(mark('--review', t.review).status, 0)
+    assert.equal(merge(risky).status, 0)
+    // a record of the earlier form (one SHA line) still reads as cleared at that SHA
+    writeFileSync(rec, `${risky}\nreview: ${t.review}\n`)
+    assert.equal(merge(risky).status, 0)
   } finally { rmSync(t.root, { recursive: true, force: true }) }
 })
