@@ -498,7 +498,8 @@ function mark(args) {
     try { git(dir, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`); git(dir, 'merge-base', '--is-ancestor', prev.reviewed, ref); onDefault = true } catch { /* no such ref, or not merged */ }
     if (onDefault) fail(`the reviewed commit ${prev.reviewed.slice(0, 12)} is already on ${ref}: the record is from an earlier branch named ${branch}; run the first review and \`pnpm review:mark --review <file>\``)
   }
-  const changed = git(dir, 'diff', '--name-only', prev.reviewed, sha).split('\n').filter(Boolean)
+  // both sides of a rename (--no-renames), paths unquoted (-z): review 1 F-3, F-6
+  const changed = git(dir, 'diff', '--name-only', '--no-renames', '-z', prev.reviewed, sha).split('\0').filter(Boolean)
   const risky = riskFiles(changed)
   if (risky.length) fail(`the commits since the review (${prev.reviewed.slice(0, 12)}..${sha.slice(0, 12)}) touch a risk area (${risky.join(', ')}): review the changed part again and \`pnpm review:mark --review <file>\``)
   writeFileSync(out, `${sha}\nreviewed: ${prev.reviewed}\n${prev.review ? `review: ${prev.review}\n` : ''}proof: ${file}\n`)
