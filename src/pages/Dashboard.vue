@@ -38,8 +38,11 @@ import {
   type Proposal,
 } from '../lib/proposals'
 import { localToday } from '../lib/now'
+import type { ActualOf } from '../lib/actuals'
+import { useRouter } from 'vue-router'
 
 const AddRecord = defineAsyncComponent(() => import('../components/AddRecordModal.vue'))
+const ActualDialog = defineAsyncComponent(() => import('../components/ActualDialog.vue'))
 
 // 현황 (spec 019 S-13, S-14; the canvas board NextHome): the head (month, phase, CSV, 기록 추가), four numbers —
 // 들어옴 − 보냄 − 빠짐 = 여유 — with the bar of where the money goes, the underline tabs 이번 달 / AI 제안 / 예정 /
@@ -48,6 +51,7 @@ const AddRecord = defineAsyncComponent(() => import('../components/AddRecordModa
 // 들어옴 box, the 나갈 돈 lines are the 이번 달 rows and the 보냄 box, 여유 어디에 둘까 is the 여유 box, the payments,
 // the leftover after the transfer and the plan changes are on 예정. The money is `monthMoney` (src/lib/home.ts).
 const now = localToday()
+const router = useRouter()
 const ym = computed({ get: () => view.ym, set: (v: string) => { if (v) view.ym = v } })
 const year = computed(() => Number(view.ym.slice(0, 4)))
 const month = computed(() => Number(view.ym.slice(5, 7)))
@@ -218,12 +222,22 @@ function diffRows(p: Proposal) {
 const cardMeta = (p: Proposal) => t('pending.meta', { key: p.keyName, at: when(p.createdAt), summary: summary(p) })
 const wcls = (d: Date) => (d.getDay() === 6 ? 'sat' : d.getDay() === 0 ? 'sun' : '')
 
+// ---------- 월급 받은 금액 (spec 020 R-5): the actual-amount dialog for the salary of the month shown ----------
+// The month's one receipt is changed in it, a new one written when there is none; with several the income page's list
+// holds them (it is where one of them is changed or another added).
+const salaryAct = ref<ActualOf | null>(null)
+const salaryReceipts = computed(() => store.incomeReceipts.filter((r) => r.itemId === null && r.ym === ym.value))
+function openSalary() {
+  if (salaryReceipts.value.length > 1) return void router.push('/income')
+  salaryAct.value = { kind: 'income', itemId: null, ym: ym.value, receipt: salaryReceipts.value[0] ?? null }
+}
+
 // ---------- 할 일 (the info box, S-14 '여유 부족') ----------
 interface Todo { key: string; title: string; sub: string; btn: string; to?: string; go?: () => void }
 const todos = computed<Todo[]>(() => {
   const out: Todo[] = []
   if (h.salary.value.received === null && ym.value <= ymOfDay(ymd(now))) {
-    out.push({ key: 'salary', title: t('dashboard.home.todo.salary'), sub: t('dashboard.home.todo.salarySub', { date: mdShort(dates.value.pay.date) }), btn: t('dashboard.home.todo.write'), to: '/income' })
+    out.push({ key: 'salary', title: t('dashboard.home.todo.salary'), sub: t('dashboard.home.todo.salarySub', { date: mdShort(dates.value.pay.date) }), btn: t('dashboard.home.todo.write'), go: openSalary })
   }
   if (store.pendingProposals > 0) out.push({ key: 'ai', title: t('dashboard.home.todo.ai', { n: store.pendingProposals }), sub: t('dashboard.home.todo.aiSub'), btn: t('dashboard.home.todo.see'), go: () => { tab.value = 'pending' } })
   if (openChecks.value > 0) out.push({ key: 'checks', title: t('dashboard.home.todo.checks', { n: openChecks.value }), sub: store.checks.find((c) => !c.done)!.text, btn: t('dashboard.home.todo.see'), go: () => { tab.value = 'checks' } })
@@ -467,7 +481,7 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
 
     <!-- the info box: shows only (S-6); a chosen number shows what makes it, on a phone in a bottom sheet -->
     <aside v-if="sel && !phone" class="fpanel card hbox" :aria-label="t(boxKey(sel))">
-      <HomeDetail :sel="sel" :ym="ym" @close="sel = ''" />
+      <HomeDetail :sel="sel" :ym="ym" @close="sel = ''" @salary="openSalary" />
     </aside>
     <InfoBox v-else class="hbox" :title="isNow ? t('dashboard.tabMonth') : monthTitle" :label="t('dashboard.home.box.label')">
       <InfoSection :title="t('dashboard.home.todo.title')">
@@ -497,9 +511,10 @@ const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
     </InfoBox>
 
     <Sheet v-if="phone" v-model="sheetOpen" :title="sheetTitle">
-      <HomeDetail v-if="sel" :sel="sel" :ym="ym" sheet @close="sel = ''" />
+      <HomeDetail v-if="sel" :sel="sel" :ym="ym" sheet @close="sel = ''" @salary="openSalary" />
     </Sheet>
     <AddRecord v-if="adding" :start="adding" @close="adding = null" />
+    <ActualDialog v-if="salaryAct" :of="salaryAct" :name="t('dashboard.home.salary')" :when="t('dashboard.home.monthlyOn', { day: store.settings.payDay })" @close="salaryAct = null" />
   </section>
 </template>
 

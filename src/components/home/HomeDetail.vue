@@ -16,7 +16,7 @@ import { flowTo, mdShort, signed, useHome } from './useHome'
 
 export type HomeSel = 'inc' | 'send' | 'out' | 'rest'
 const props = defineProps<{ sel: HomeSel; ym: string; sheet?: boolean }>()
-defineEmits<{ close: [] }>()
+defineEmits<{ close: []; salary: [] }>()
 
 const h = useHome(toRef(props, 'ym'))
 const fig = h.fig
@@ -90,7 +90,8 @@ const payOutRows = computed(() => h.payOuts.value.map((o, i) => ({ key: `po-${o.
       <div class="foot">
         <RouterLink class="btn sm" to="/income"><Icon name="k-plus" :size="16" />{{ t('dashboard.home.writeExtra') }}</RouterLink>
         <span class="sp"></span>
-        <RouterLink class="btn sm" :class="{ pri: h.salary.value.received === null }" to="/income"><Icon name="doc" :size="16" />{{ t('dashboard.home.writeSalary') }}</RouterLink>
+        <!-- spec 020 R-5: the salary's actual-amount dialog (the page holds it); with several receipts the income page's list -->
+        <button class="btn sm" :class="{ pri: h.salary.value.received === null }" type="button" data-testid="home-salary" @click="$emit('salary')"><Icon name="doc" :size="16" />{{ t('dashboard.home.writeSalary') }}</button>
       </div>
     </template>
 
