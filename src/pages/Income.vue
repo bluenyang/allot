@@ -19,6 +19,7 @@ import IncomeEditor from '../components/IncomeEditor.vue'
 import SalaryEditor from '../components/SalaryEditor.vue'
 import ExtraIncomeEditor from '../components/ExtraIncomeEditor.vue'
 import ActualDialog from '../components/ActualDialog.vue'
+import { incomeTab } from '../lib/income-tab'
 import MonthField from '../components/ui/MonthField.vue'
 import KpiRow from '../components/ui/KpiRow.vue'
 import KpiTile from '../components/ui/KpiTile.vue'
@@ -108,7 +109,7 @@ const barParts = computed<RatioPart[]>(() => [
 ])
 
 // ---------- tabs ----------
-const tab = ref<'got' | 'regular' | 'diff'>('got')
+const tab = incomeTab
 const tabs = computed(() => [
   { id: 'got', label: t('income.tabGot') },
   { id: 'regular', label: t('income.tabRegular'), count: store.incomes.length + 1 },
