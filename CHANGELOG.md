@@ -25,7 +25,7 @@ The other screens take the new colours, font, sidebar and dialogs now and their 
   - 0059: targets linked to the salary's account are unlinked. rc.1 had no salary's account, so nothing moves when you
     come from rc.1.
   - 0060–0061: the outgo card tables (row level security forced).
-  - 0062: several Savings or Investment targets may exist, one per account.
+  - 0062: Savings and Investment targets may be any number (one on each item account sends that account's items).
   - 0063, in three steps:
     - A fixed target without an account (money that stayed on the pay account) becomes a living item with the same name
       and phase amounts, in a regular outgo card (정기지출) on the salary's account — on the salary's income card when
@@ -45,6 +45,9 @@ The other screens take the new colours, font, sidebar and dialogs now and their 
   migrated data — except in these cases:
   - A no-account fixed target's one-month adjustments (이 달만 조정) and a stop month still to come are not carried to
     the living item, which has neither: those months change by that amount.
+  - A no-account fixed target that had already stopped is only deleted, so the past months it sent money in (before its
+    stop month) show a left over larger by that amount — on 현황 and 돈의 흐름 for a past month and in a past month's
+    MCP `get_overview`. The balance projection does not change: past months follow the balance records.
   - A one-month adjustment on a Savings or Investment total split by amounts, in a menu where no item has an account,
     has no target to move to and is dropped: that month's left over grows by it.
   - Subscriptions now sent by more than one 나가는 만큼 target (a subscription paid from the living target's account,
@@ -64,7 +67,11 @@ The other screens take the new colours, font, sidebar and dialogs now and their 
 - **API clients**: a target carries `amountMode`, `icon`, `fromYm` and `stopYm`; `/api/state` also carries `transfers`
   and `outgoCards`, and the settings `payAccountId`. A body without the new keys keeps their saved values; without
   `amountMode`, a new target or one whose kind changes takes the old meaning of its kind (생활 and 구독 나가는 만큼,
-  여유 여유 전부, the others 고정). A target body needs an account, or keeps its saved one (New limits).
+  여유 여유 전부, the others 고정). `amountMode: 'remainder'` in a target body makes that target the 여유 전부 target
+  (kind `remainder`) — except that an old client sending a saved remainder target back with only its kind changed moves
+  it to that kind. A target body needs an account, or keeps its saved one (New limits).
+- **MCP `unallocatedKrw`** (`get_overview`, `get_budget`) is 0 whenever the left over has a split (여유 나누기 lines),
+  also with no 여유 전부 target; when 0064 deleted that target and there is no split, it is the whole left over.
 
 ### Added
 - **돈의 흐름** (`/flow`) in place of 월급 분배, drawn as the canvas board:
@@ -83,7 +90,7 @@ The other screens take the new colours, font, sidebar and dialogs now and their 
       items), 일반지출 (spendings and credit cards, a card at that month's bill) and 예적금 (one deposit or installment
       savings account, at what goes into it that month). Tick the items; an item sits in one outgo card. An outgo card
       groups and draws and does not change the numbers, except that an item with no account of its own (a living item,
-      a spending without a card) leaves from where its card hangs.
+      a subscription with no way of paying) leaves from where its card hangs.
     - A ribbon is as thick as its amount and has a tooltip; a chosen card lights the way to it. A target with nothing
       this month is not drawn: it waits under "이번 달에 없음 n" in the box, where you can edit it. On a phone the map
       is an indented list.
@@ -110,7 +117,7 @@ The other screens take the new colours, font, sidebar and dialogs now and their 
   buffer refills of the cards it pays; its regular transfers out; for the living target's account, the living items —
   a regular transfer into it from another account lowers it, never below 0, and a second 나가는 만큼 target on the
   same account gets nothing) or 여유 전부. Savings and Investment targets still send their items' amounts, and there
-  may be one per account. Living and subscriptions targets may now have phase amounts and one-month adjustments;
+  may be any number (one on each item account sends that account's items). Living and subscriptions targets may now have phase amounts and one-month adjustments;
   생활, 구독 and 기타 targets have a first and a stop month (보내는 시작 달, 멈춤 달).
 - **Regular transfers** between two of your accounts (from an account to another, an amount, a day of the month, a
   first month and an optional stop month, the weekend and holiday rule, an icon, a note): out of the sending account and
@@ -186,7 +193,8 @@ Two of them refuse what rc.1 accepted; both are rules the user set.
   then sends nothing); `POST /api/batch` takes 1 to 500 changes.
 - Icons: a name of 1–40 characters (in the plan the user approved on 2026-11-30); a name the kit does not know is kept
   and drawn as the default icon.
-- No longer refused: a second Savings or Investment target (one per account), and phase amounts or one-month
+- No longer refused: a second Savings or Investment target — any number (one on each item account sends that
+  account's items) — and phase amounts or one-month
   adjustments on living and subscriptions targets.
 
 ## 0.1.10-rc.1 — 2026-11-27
