@@ -1,28 +1,26 @@
 ---
 name: release
-description: Cut the rc and, on the user's explicit instruction only, the stable release, as the repository's release setup allows. Use when the version is merged after its first audit.
+description: Writes the release documents for a version — changelog entry, release notes, roadmap state, README status — in a pull request, and tells the person which button or command cuts the release; the person presses it. Run only when a person asks for it.
+disable-model-invocation: true
 ---
 
 # release
 
-## 1. When
-The first audit is done (its findings fixed or accepted by the user) and the work is merged.
+Run this only when a person asks for it. Releasing, rc included, is one of the five things a person does.
 
-## 2. Procedure
-1. Update the release documents (changelog, roadmap state, README status) in the release PR.
-2. Cut the rc the way the repository releases (its workflow, tags). Never stable without the user's explicit instruction.
-3. When a release waits for the user — an approval of the published package, the instruction for stable — report and wait. Do not start the work of another unit meanwhile; stabilising this version is this loop's work.
-4. After the rc, a defect found while checking it is fixed in the same version, then the next rc. A small fix is an adjustment recorded in the spec (`A-n`); one that needs a new work unit changes the spec first and is approved.
+## What to do
+1. Find how the repository releases: its release workflows, tags, changelog and version files,
+   `.agents/harness/install.yaml` (`release:`), the release notes of the last version.
+2. On a branch, write the release documents from the merged work: the changelog entry, the release notes,
+   the state of the version in `docs/ROADMAP.md` (and its other language edition), the README status. Take
+   the content from the completion reports and pull requests, not from memory.
+3. Push the branch and open the pull request. The person merges it.
+4. Tell the person exactly what cuts the release — the workflow and its inputs, the tag, the publish
+   command — and where to check the result. Do not run it: merging, publishing, creating a release and
+   dispatching a workflow are a person's, and the deny rules in `.claude/settings.json` block them.
+5. A defect found in an rc is fixed on a work branch like any other change (`implement`, `review`); the
+   person cuts the next rc.
 
-## 3. Delegation
-Check `.loctx/delegation.local.md` if it exists, otherwise the delegation table in AGENTS.md. If the role group named here has a model, hand it the work with the list of files and decisions it needs and wait for its report; otherwise do it yourself. Read-heavy work (research, large log summaries, review) or urgent parallel work on independent units may go to subagents of your own model. A role never calls another model; it returns to you. Always keep the request sent to another model and its final answer in .loctx/reports/<version>/ as they came, when you get them; they are deleted after the retro. Executor (deployer) does this when switched on, within the same limits.
-
-## 4. Files and lifetime
-- Tags, release notes — on the forge, kept.
-
-## 5. Next
-`audit` (the second audit — after stable, or when the user declares the version closed), then `retro`.
-
-## 6. Stop and ask
-- Stable, force-pushing the default branch or a tag, deleting tags: ask the user every time.
-- A release that waits for the user is not idle time to fill: no intent, spec or code of the next version before this one's retro, unless the user says so (then record a waiver).
+## Never
+- Run `gh pr merge`, `npm publish`, `gh release create`, `gh workflow run`, or push to the default branch.
+- Force-push the default branch or a tag, delete a tag, or rewrite the default branch.

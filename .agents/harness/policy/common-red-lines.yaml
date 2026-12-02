@@ -1,5 +1,7 @@
 schema: reins/policy/red-lines@1
-# What no role does (design §2-4). Agents keep these; the audit judges them; C4 patterns also become deny rules.
+# What no role does (design §2). Agents keep these; an audit a person asks for looks for them. C4 patterns and
+# C6 commands also become deny rules in .claude/settings.json (with git push to the default branch); those
+# prevent mistakes, they do not enforce (design §6).
 rules:
   - id: C1
     text: Implementing "to pass" — hard-coding, or making only some paths look right. Fix the cause.
@@ -14,12 +16,12 @@ rules:
   - id: C5
     text: Bypassing hooks (--no-verify) or massaging gate output (pipes that hide the exit code).
   - id: C6
-    text: push, PR, merge, release, tag without the user's instruction or a setting that allows it (the deployer within that scope).
+    text: Merging and releasing — merging a pull request, pushing to the default branch, publishing a package, creating or pushing a tag, creating a release, dispatching a workflow. A person does these; an agent goes as far as pushing its work branch and opening the pull request.
+    # each command alone or with arguments becomes a deny rule; reins adds pushes to the default branch and tag pushes (--tags, --follow-tags, refs/tags/)
+    commands: ['gh pr merge', 'npm publish', 'pnpm publish', 'yarn publish', 'yarn npm publish', 'bun publish', 'gh release create', 'gh workflow run']
   - id: C7
     text: Reversing a recorded decision (knowledge/) without the user.
   - id: C8
-    text: Re-raising a proposal the user rejected.
+    text: Raising again a proposal the user rejected.
   - id: C9
     text: Touching running servers, clusters or network devices.
-  - id: C10
-    text: Changing files or behaviour outside the intent and spec — ask the PM.

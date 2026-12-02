@@ -6,6 +6,7 @@
     "cli": { "type": "string" },
     "mode": { "enum": ["manual", "auto"] },
     "language": { "type": "string" },
+    "default_branch": { "type": "string", "minLength": 1 },
     "release": {
       "type": "object",
       "properties": {

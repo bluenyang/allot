@@ -1,0 +1,18 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "reins/plan@1", "type": "object",
+  "description": "A plan next to its spec, plan.md or plan-<n>.md (design §4); agreed holds the person's own words.",
+  "required": ["spec", "from", "agreed"],
+  "properties": {
+    "spec": { "type": ["string", "integer"], "pattern": "^[0-9]{3}$" },
+    "plan": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string" },
+    "from": { "type": "string", "minLength": 1 },
+    "agreed": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "required": ["at", "words"], "additionalProperties": false,
+          "properties": { "at": { "type": "string" }, "words": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    }
+  } }

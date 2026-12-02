@@ -1,8 +1,7 @@
 # reins model assignment (design §5) — the user changes it with `reins config`; nothing reads it while you work
 schema: reins/bindings@2
 mode: multi
-audit:
-  required: true
+profile: light
 default:
   vendor: claude
   model: claude-opus-5-5

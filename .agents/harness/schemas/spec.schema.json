@@ -1,8 +1,11 @@
-{ "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "reins/spec@1", "type": "object",
-  "required": ["intent", "status", "approvals"],
+{ "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "reins/spec@2", "type": "object",
+  "description": "A spec under .agents/spec/<NNN>_<slug>/spec.md (design §4): why, R-n, D-n, Q-n, out of scope.",
+  "required": ["id", "slug", "status"],
   "properties": {
-    "intent": { "type": "string", "pattern": "^[0-9]{3}$" },
-    "status": { "enum": ["draft", "reviewed", "accepted", "rejected"] },
-    "approvals": { "$ref": "intent@1#/$defs/approvals" },
-    "summary_for_user": { "type": "string", "maxLength": 600 }
+    "id": { "type": ["string", "integer"], "pattern": "^[0-9]{3}$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "version": { "type": "string" },
+    "status": { "enum": ["draft", "in-progress", "done"] },
+    "intents": { "type": "array", "items": { "type": "string" } },
+    "intent": { "type": "string" }
   } }
