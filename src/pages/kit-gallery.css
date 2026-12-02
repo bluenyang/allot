@@ -125,6 +125,7 @@
 .dsys .is-phone .dlg .ph{padding:16px 18px 12px}
 .dsys .is-phone .dlg .foot{padding:14px 18px}
 .dsys .is-phone .dlg .g2{grid-template-columns:1fr}
+.dsys .is-phone .dlg .g2.keep{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dsys .is-phone .irp + .ira,.dsys .is-phone .irm + .ira{flex:0 0 150px;width:150px}
 .dsys .is-phone .adlg .g2{grid-template-columns:1fr}
 .dsys .is-phone .snav{position:static;flex:none;width:100%;flex-direction:row;overflow-x:auto;padding:4px;scrollbar-width:none}

@@ -115,6 +115,13 @@ const memo = ref('')
 const memoFull = ref('부가세 포함 금액이에요.\n영수증은 메일함에 있어요.')
 const memoOff = ref('관리자가 적은 메모 (못 고침)')
 const memoDlg = ref('')
+// 짝 칸 (.g2.keep): a field that comes and goes beside another keeps the pair two columns on a phone, so nothing moves
+const cyc = ref<'m' | 'y'>('m')
+const CYC = [{ id: 'm', label: '매달' }, { id: 'y', label: '해마다' }] as const
+const dDay = ref('25')
+const D_DAY = Array.from({ length: 31 }, (_, i) => [String(i + 1), `${i + 1}일`] as const)
+const dMon = ref('12')
+const D_MON = Array.from({ length: 12 }, (_, i) => [String(i + 1), `${i + 1}월`] as const)
 // pickers
 const ddPay = ref<'all' | 'card' | 'salary' | 'hub'>('all')
 const DD_PAY = [['all', '전체'], ['card', '카드'], ['salary', '급여 통장'], ['hub', '△△은행 통장']] as const
@@ -515,11 +522,16 @@ const pw = ref('password')
         <Dialog v-if="dlgP" title="통장 고치기" :width="520" @close="dlgP = false">
           <Field v-slot="{ id }" label="이름"><input :id="id" class="in" type="text" value="생활비 통장"></Field>
           <Field v-slot="{ id, lid }" label="받는 통장" as-button><Dropdown :id="id" v-model="ddAcct" :options="DD_ACCT" title="받는 통장" full :labelledby="lid" /></Field>
+          <Field label="주기" as-button><Seg v-model="cyc" :items="CYC" label="주기" /></Field>
+          <div class="g2 keep">
+            <Field v-slot="{ id, lid }" label="들어오는 날" as-button><Dropdown :id="id" v-model="dDay" :options="D_DAY" title="들어오는 날" full :labelledby="lid" /></Field>
+            <Field v-if="cyc === 'y'" v-slot="{ id, lid }" label="들어오는 달" as-button><Dropdown :id="id" v-model="dMon" :options="D_MON" title="들어오는 달" full :labelledby="lid" /></Field>
+          </div>
           <Field v-slot="{ id }" label="메모" opt><TextArea :id="id" v-model="memoDlg" placeholder="예: 월급날 자동이체" /></Field>
           <template #foot><span class="sp" /><Button sm @click="dlgP = false">취소</Button><Button sm kind="pri" @click="dlgP = false">저장</Button></template>
         </Dialog>
       </div>
-      <p class="dnote" style="flex:1;min-width:200px">휴대폰 (760px 이하)에서 .dlgbg는 화면 아래에 붙고 (align-items: flex-end), .dlg는 폭 100% · 위 모서리만 둥글게. 내용이 길면 시트 안에서 내려가요.</p>
+      <p class="dnote" style="flex:1;min-width:200px">휴대폰 (760px 이하)에서 .dlgbg는 화면 아래에 붙고 (align-items: flex-end), .dlg는 폭 100% · 위 모서리만 둥글게. 내용이 길면 시트 안에서 내려가요. 휴대폰에서 두 칸 줄 (.g2)은 한 칸씩이지만, 한쪽이 나타났다 사라지는 짝 (.g2.keep: 해마다를 고르면 날 옆에 달)은 두 칸 그대로라 아래 칸과 저장 버튼이 움직이지 않아요. 주기를 바꿔 보세요.</p>
     </div></div>
   </Card>
   <Card title="예상 / 확인됨 표시와 차이 줄" desc="금액마다 같은 표시 하나. 자리 폭 64px이라 예상 ↔ 확인됨이 바뀌어도 옆이 안 움직여요. 금액 칸은 140px.">

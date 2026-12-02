@@ -531,3 +531,26 @@ test('the memo is a default field in every dialog: always shown, several lines, 
     for (const x of await mine()) await api(request, 'DELETE', `/api/incomes/${x.id}`)
   }
 })
+
+test('on a phone, choosing 해마다 moves nothing: the month comes beside the day, the fields under it and the save button stay', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openIncome(page)
+  await page.getByRole('button', { name: '수입 추가' }).first().click()
+  const d = dialog(page, '수입 추가')
+  const at = async () => Promise.all([
+    d.getByRole('button', { name: '해마다', exact: true }),
+    d.getByRole('button', { name: /^들어오는 날 / }),
+    d.getByLabel('예상 금액'),
+    d.getByLabel('메모'),
+    d.getByRole('button', { name: '저장', exact: true }),
+  ].map(async (l) => { const b = (await l.boundingBox())!; return [Math.round(b.x), Math.round(b.y)] }))
+  const before = await at()
+  await d.getByRole('button', { name: '해마다', exact: true }).click()
+  await expect(d.getByRole('button', { name: /^들어오는 달 / })).toBeVisible()
+  expect(await at()).toEqual(before)
+  const day = (await d.getByRole('button', { name: /^들어오는 날 / }).boundingBox())!
+  const mon = (await d.getByRole('button', { name: /^들어오는 달 / }).boundingBox())!
+  expect(Math.round(mon.y), 'the month beside the day').toBe(Math.round(day.y))
+  await expect(d.getByRole('button', { name: '저장', exact: true })).toBeInViewport()
+  await d.getByRole('button', { name: '취소', exact: true }).click()
+})

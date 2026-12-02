@@ -81,8 +81,9 @@ async function confirmDelete() {
       <span class="lbl" id="inc-cycle-l">{{ t('income.editor.cycle') }} <HelpButton :text="t('income.editor.cycleTip')" /></span>
       <Seg v-model="cycle" :items="CYCLES" labelledby="inc-cycle-l" />
     </div>
-    <div class="g2">
-      <!-- the day first: choosing 해마다 adds the month beside it, the day never moves -->
+    <!-- the day first: choosing 해마다 adds the month beside it; the pair stays two columns on a phone too (.g2.keep), so
+         neither the day nor anything under it (the amount, the save button) moves -->
+    <div class="g2 keep">
       <Field v-slot="{ id, lid }" :label="t('income.editor.day')" :hint="t('income.editor.dayHint')" as-button>
         <Dropdown :id="id" v-model="day" :options="dayOpts" :title="t('income.editor.day')" full :labelledby="lid" data-testid="inc-day" />
       </Field>
