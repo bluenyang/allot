@@ -767,8 +767,9 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
   const first = parseDate(period.start)
   const last = parseDate(period.end)
   const cardOf = (id: string | null | undefined) => (id ? cards.find((c) => c.id === id) : undefined)
-  // what was really charged for a subscription's charge, by the month whose period holds the charge (spec 020 D-1)
-  const subActual = (subId: string, charged: string) => actualFor(state.actuals, { subject: 'sub', subId, ym: ymOfDate(charged, ctx) })?.amount
+  // what was really charged for a subscription's charge: its share of the actual of the month whose period holds the
+  // charge (spec 020 D-1, review 1 F-2: the month's charges together are the actual, `subChargeActual`)
+  const subActual = (sub: Subscription, charged: string) => subChargeActual(state, sub, charged, ctx, s)
   // where a subscription leaves: the paying account of its card, or its account; null = not said (or gone)
   const leaves = (sub: Subscription): string | null => (sub.cardId ? (has(cardOf(sub.cardId)?.accountId) ? cardOf(sub.cardId)!.accountId! : null) : has(sub.accountId) ? sub.accountId : null)
   const chargeOn = (sub: Subscription, from: Date, to: Date) => paymentDates(sub, state.planChanges, from, to).map((d) => ymd(d))
@@ -879,7 +880,7 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
         const bill = cardBillDate(charged, card, state.settings, ctx.off)
         if (roundYm(CARD_BILL, { date: bill }, ctx) !== ym) continue
         const amount = chargeKrw(planOn(sub, state.planChanges, charged), s)
-        const actual = subActual(sub.id, charged)
+        const actual = subActual(sub, charged)
         if (amount) items.push({ kind: 'sub', id: sub.id, name: sub.name, amount, date: charged, ...(actual !== undefined ? { actual } : {}) })
       }
     }
@@ -923,7 +924,7 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     for (const charged of chargeOn(sub, first, last)) {
       const amount = chargeKrw(planOn(sub, state.planChanges, charged), s)
       if (!amount) continue
-      const actual = subActual(sub.id, charged)
+      const actual = subActual(sub, charged)
       // spec 020 Q-7: paid straight from the pay account, what was really charged is off the left over
       if (fromPay) toPayOut({ kind: 'sub', id: sub.id, name: sub.name, amount: actual ?? amount, date: charged, ...(actual !== undefined ? { expected: amount } : {}) })
       const key = acc ?? ''
@@ -1614,8 +1615,9 @@ function subCharges(acc: Account, st: AccountState, ym: string, off: ReadonlySet
       const date = card ? cardBillDate(charged, card, st.settings, off) : charged
       if (date < period.start || date > period.end) continue
       // what was really charged for that month, when written down (spec 020 D-3): the transfer stays at the expected
-      // amount, so the difference stays in (or comes out of) this account
-      const actual = actualFor(st.actuals, { subject: 'sub', subId: base.id, ym: ymOfDate(charged, ctx) })?.amount
+      // amount, so the difference stays in (or comes out of) this account; the charge's share of the month's actual
+      // (review 1 F-2, `subChargeActual`)
+      const actual = subChargeActual(st, base, charged, ctx, s)
       const amount = actual ?? chargeKrw(planOn(base, st.planChanges, charged), s)
       if (amount) moves.push({ date, amount: -amount })
     }
@@ -2027,6 +2029,33 @@ export function roundActual(actuals: readonly ActualAmount[] | undefined, spendi
   if (!actuals?.length) return undefined
   if (spending.how === 'lump') return actualFor(actuals, { subject: 'spend', spendingId: spending.id }) ?? actualFor(actuals, { subject: 'round', spendingId: spending.id, roundNo: round.no })
   return actualFor(actuals, { subject: 'round', spendingId: spending.id, roundNo: round.no })
+}
+
+/**
+ * What was really charged for one charge (`charged`) of subscription `sub` (spec 020 D-1, review 1 F-2). The actual is the
+ * month's total for that subscription — the month whose period holds the charge, as the line (`monthActuals`) counts it:
+ * expected = the sum of the month's charges. A month's period can hold two charges (a pay-basis month of 33 days), so the
+ * actual is shared out over the month's charges by their expected amounts (scaled: each gets actual × its expected / the
+ * month's expected sum, rounded; the last charge with an expected amount takes the rest), and the month's charges together
+ * are the actual — the difference counts once. With an expected sum of 0 the last charge takes it all. undefined when
+ * nothing was written down for that month.
+ */
+export function subChargeActual(state: Pick<MonthState, 'actuals' | 'planChanges' | 'settings' | 'currencies'>, sub: Subscription, charged: string, ctx: MonthCtx, s: Priced = priced(state.settings, state.currencies)): number | undefined {
+  const ym = ymOfDate(charged, ctx)
+  const total = actualFor(state.actuals, { subject: 'sub', subId: sub.id, ym })?.amount
+  if (total === undefined) return undefined
+  const period = periodOf(ym, ctx)
+  const dates = paymentDates(sub, state.planChanges, parseDate(period.start), parseDate(period.end)).map((d) => ymd(d))
+  const at = dates.indexOf(charged)
+  if (dates.length < 2 || at < 0) return total
+  const expected = dates.map((d) => chargeKrw(planOn(sub, state.planChanges, d), s))
+  const sum = expected.reduce((x, y) => x + y, 0)
+  let rest = expected.length - 1
+  while (rest > 0 && !expected[rest]) rest--
+  if (!sum) return at === rest ? total : 0
+  const share = (i: number) => Math.round((total * expected[i]!) / sum)
+  if (at !== rest) return share(at)
+  return total - expected.reduce((x, _, i) => (i === rest ? x : x + share(i)), 0)
 }
 
 /**

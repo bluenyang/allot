@@ -370,3 +370,39 @@ test('a foreign charge\'s date field says the date is the day in the user\'s tim
     store.preferences.timezone = tz
   }
 })
+
+test('a month\'s period with two charges: the actual is the month\'s total, its difference counted once (D-1, review 1 F-2)', async () => {
+  // pay basis, pay day moved before a weekend: November runs 2026-10-23 → 2026-11-24 (33 days), so a monthly charge on
+  // the 23rd falls in it twice
+  const two = { ...SUBS[0]!, id: 's-23', name: 'Sub s-23', amount: 10_000, nextDate: '2026-10-23', accountId: 'subs' }
+  // the subscription account's balance written down before both charges, so the projection moves by both
+  const balances = state().balances.map((b) => (b.accountId === 'subs' ? { ...b, date: '2026-10-01' } : b))
+  const over = (actuals: ActualAmount[] = []) => ({ settings: { ...state().settings, monthBasis: 'pay' as const, payShift: 'before' as const }, subscriptions: [...SUBS, two], balances, actuals })
+  const row = (amount: number) => [a({ subject: 'sub', subId: 's-23', ym: '2026-11', amount })]
+  const plain = state(over())
+  assert.deepEqual(calc.periodOf('2026-11', ctxOf(plain)), { ym: '2026-11', start: '2026-10-23', end: '2026-11-24' })
+  const subsEnds = (st: ReturnType<typeof state>) => projectAccount(ACCOUNTS.find((x) => x.id === 'subs')!, st, none, '2026-10', 4)!.map((p) => p.end)
+  const overviewPays = async (actuals: ActualAmount[]) => {
+    const { d, overview } = await data(over(actuals))
+    return overview(d, '2026-11').payments.filter((p) => p.subscriptionId === 's-23').map((p) => [p.date, p.expectedKrw, p.actualKrw, p.diffKrw])
+  }
+  // the actual equals the month's expected sum (two charges of 10,000): nothing moves anywhere
+  const same = state(over(row(20_000)))
+  const line = monthActuals(same, '2026-11').subs.find((x) => x.sub.id === 's-23')!
+  assert.deepEqual([line.dates, line.expected, line.actual, line.diff], [['2026-10-23', '2026-11-23'], 20_000, 20_000, 0])
+  assert.deepEqual(flowAt(same, '2026-11').actualDiff, {})
+  assert.deepEqual(monthActuals(same, '2026-11').accounts, {})
+  assert.deepEqual(subsEnds(same), subsEnds(plain))
+  assert.deepEqual(await overviewPays(row(20_000)), [['2026-10-23', 10_000, 10_000, 0], ['2026-11-23', 10_000, 10_000, 0]])
+  // 25,000: the line, the money flow, the month's accounts and the balance all count a difference of 5,000, once
+  const more = state(over(row(25_000)))
+  const l2 = monthActuals(more, '2026-11').subs.find((x) => x.sub.id === 's-23')!
+  assert.deepEqual([l2.expected, l2.actual, l2.diff], [20_000, 25_000, 5_000])
+  assert.deepEqual(flowAt(more, '2026-11').actualDiff, { subs: 5_000 })
+  assert.deepEqual(monthActuals(more, '2026-11').accounts, { subs: 5_000 })
+  const moved = subsEnds(more).map((x, i) => x - subsEnds(plain)[i]!)
+  assert.equal(moved.at(-1), -5_000, moved.join(','))
+  // each charge shows its share, scaled by its expected amount; together they are the actual
+  assert.deepEqual(await overviewPays(row(25_000)), [['2026-10-23', 10_000, 12_500, 2_500], ['2026-11-23', 10_000, 12_500, 2_500]])
+  assert.deepEqual(['2026-10-23', '2026-11-23'].map((d) => calc.subChargeActual(more, two, d, ctxOf(more))), [12_500, 12_500])
+})

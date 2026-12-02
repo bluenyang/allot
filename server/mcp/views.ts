@@ -3,7 +3,7 @@
 // so the AI and the screen see the same numbers. No database here: the unit tests run without one.
 // Output is plain JSON: enum values as stored, ISO dates, amounts in KRW as whole numbers.
 import {
-  actualFor, actualLine, monthActuals, roundLine,
+  actualFor, actualLine, monthActuals, roundLine, subChargeActual,
   addYm, billingDayOf, bufferGauge, changesIn, chargeKrw, ctxOf, goalAlerts, goalMonth, groupAt, groupValue, lastBalance, livingAt, monthDatesIn, monthlyKrw, monthMoney, monthOutgo, nextPayment, outgoOf, parseDate,
   periodOf, phaseAt, planAt, planOn, priced, projectAccount, roundYm, shiftOf, spendingIn, spendingKrw, spendState, splitRemainder, transferAt, transfersIn, unallocated, upcomingPayments, yearContribution, ymd, ymOf, ymOfDate,
   type AccountState, type Distribution, type MonthCtx, type MonthDate, type Outgo, type ShiftDate,
@@ -143,8 +143,20 @@ function paymentsIn(d: Data, ym: string, ctx: MonthCtx) {
     .filter((p) => ymOfDate(ymd(p.date), ctx) === ym)
     .map((p) => ({
       date: ymd(p.date), subscriptionId: p.sub.id, name: p.sub.name, plan: p.sub.plan, amountKrw: krw(p.krw), cycle: p.sub.cycle,
-      ...actualView(actualLine(p.krw, actualFor(d.actuals, { subject: 'sub', subId: p.sub.id, ym }))),
+      ...actualView(chargeLine(d, p, ctx)),
     }))
+}
+
+/**
+ * One charge's line: the month's actual is the subscription's total for the month, so a charge shows its share of it
+ * (`subChargeActual`, review 1 F-2) — two charges in one month's period do not each count the whole actual.
+ */
+function chargeLine(d: Data, p: { date: Date; sub: { id: string }; krw: number }, ctx: MonthCtx) {
+  const date = ymd(p.date)
+  const line = actualLine(p.krw, actualFor(d.actuals, { subject: 'sub', subId: p.sub.id, ym: ymOfDate(date, ctx) }))
+  const base = d.subscriptions.find((x) => x.id === p.sub.id)
+  const share = line.actual === null || !base ? undefined : subChargeActual(d, base, date, ctx)
+  return share === undefined ? line : { ...line, actual: share, diff: share - p.krw }
 }
 
 /**
