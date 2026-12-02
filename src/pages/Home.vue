@@ -179,7 +179,8 @@ const restNote = computed(() => {
   if (fig.value.short) return t('dashboard.home.restNoteShort', { amount: amt })
   return dist.value.remainderTarget ? t('dashboard.home.restNoteTo', { amount: amt, name: dist.value.remainderTarget.name }) : t('dashboard.home.restNotePay', { amount: amt })
 })
-const splitTitle = computed(() => (dist.value.remainderTarget ? t('dashboard.splitName', { name: dist.value.remainderTarget.name }) : h.spare.value < 0 ? t('dashboard.short') : t('dashboard.spare')))
+/** The card of where this month's 여유 goes (user, 2026-12-03: "{target} 나누기" was unclear); its rows name the targets. */
+const splitTitle = computed(() => (!dist.value.remainderTarget && h.spare.value < 0 ? t('dashboard.short') : t('dashboard.restGoes')))
 const splitRows = computed(() => {
   const d = dist.value
   if (d.remainderTarget || h.split.value.length) {

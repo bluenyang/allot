@@ -564,7 +564,7 @@ export const en = {
     needDetails: 'Enter the details.',
     monthText: '{month} {year}',
     tabAi: 'AI proposals',
-    splitName: '{name} split',
+    restGoes: 'Where the left over goes',
     manageIn: 'Manage in {name} →',
     short: 'Short by',
     spare: 'Left over',

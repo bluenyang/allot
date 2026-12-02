@@ -565,7 +565,7 @@ export const ko = {
     needDetails: '내용을 입력해 주세요.',
     monthText: '{year}년 {month}월',
     tabAi: 'AI 제안',
-    splitName: '{name} 나누기',
+    restGoes: '여유가 가는 곳',
     manageIn: '{name}에서 관리 →',
     short: '모자람',
     spare: '남는 돈',
