@@ -583,3 +583,25 @@ test('review with Important open, then a proof or a re-review clears the head (r
     assert.equal(merge(risky).status, 0)
   } finally { rmSync(t.root, { recursive: true, force: true }) }
 })
+
+test('--proof: a record of an earlier branch of the same name, already merged, clears nothing (review 1 F-2)', () => {
+  const t = setup()
+  try {
+    const mark = (...a: string[]) => t.sh(t.dir, 'node', [script, '--mark', ...a])
+    const proof = join(t.root, 'proof.md')
+    writeFileSync(proof, 'proof: I-1 — test passes\n')
+    assert.equal(mark('--review', t.review).status, 0) // the earlier feat/x, reviewed at its head
+    const old = t.git('rev-parse', 'HEAD')
+    t.git('branch', 'master', old) // merged: master holds the reviewed commit
+    t.commit('new work on a new feat/x')
+    const refused = mark('--proof', proof)
+    assert.equal(refused.status, 1)
+    assert.match(refused.stderr, /already on refs\/heads\/master/)
+    assert.equal(readFileSync(recordFile(t.dir, 'feat/x'), 'utf8').split('\n')[0], old) // unchanged
+    // the same with only origin/master
+    t.git('push', '-q', 'origin', 'master')
+    t.git('branch', '-D', 'master')
+    t.git('fetch', '-q', 'origin')
+    assert.match(mark('--proof', proof).stderr, /already on refs\/remotes\/origin\/master/)
+  } finally { rmSync(t.root, { recursive: true, force: true }) }
+})
