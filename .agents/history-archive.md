@@ -10,3 +10,9 @@ earlier history that also held personal data, so it was not published (intent 00
 - The earlier history is kept only on the maintainer's machine as a git bundle (`allot-before-public-20261110.bundle`).
 - Commit ids quoted in `.agents/intent/`, `.agents/audit/` and `CHANGELOG.md` refer to that earlier history.
 - The tree of the first public commit equals that last earlier tree plus this file.
+
+## Records of the 0.3 flow
+
+The intents (`.agents/intent/001`–`019`) and audits (`.agents/audit/0.1.0`–`0.1.10`) written under the reins 0.3
+flow were removed from the tree after the update to reins 0.4. Their last commit is `981f607`; read them with
+`git show 981f607:<path>`. Spec 019, still in work, moved to `.agents/spec/019_redesign/spec.md`.

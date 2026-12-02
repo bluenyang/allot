@@ -12,7 +12,7 @@ approved: { by: user, at: 2026-11-16, words: "1~5, 8, 9 승격 허가 함." }
 updated: { by: user, at: 2026-11-21, words: "D11. 인용", source: "retro 0.1.4 (audit 0.1.4 intent 010 F-3, supplementary F-1)" }
 updated_2: { by: user, at: 2026-11-22, words: "네가 제안한대로 수용.", source: "retro 0.1.5 (first audit F-2: 478090c, a5f656d, 7344b00; second audit: 6d7d4dc after the acceptance)" }
 updated_3: { by: user, at: 2026-11-25, words: "고침은 하나씩 커밋", source: "retro 0.1.8 (first audit F-3: bf38a5f, df3ac8a, 2bc9a43, 1de031c; 18 commits with worktree: dirty gates, .loctx/history/0.1.8.md; 0.1.7: 14)" }
-updated_4: { by: user, at: 2026-11-26, words: "리뷰 수정과 A-n은 같은 커밋 (추천)", source: "retro 0.1.9 (first audit rc.2 F-2: 1fd4e61; rc.2 F-3: A-5, A-8, A-9 fields after their commits; rc.3 F-2: A-n missing for 050310d, fd3e7da, 5613bb7, 69506b6 — .agents/audit/0.1.9.md)" }
+updated_4: { by: user, at: 2026-11-26, words: "리뷰 수정과 A-n은 같은 커밋 (추천)", source: "retro 0.1.9 (first audit rc.2 F-2: 1fd4e61; rc.2 F-3: A-5, A-8, A-9 fields after their commits; rc.3 F-2: A-n missing for 050310d, fd3e7da, 5613bb7, 69506b6 — 981f607:.agents/audit/0.1.9.md)" }
 ---
 ## 결정
 커밋은 원인별로 나눈다. 리뷰 한 회차가 서로 무관한 결함 N개를 찾으면 커밋도 N개다. 한 작업 단위 안에서도, 다른 단위가 일으킨 문제의 수정(예: 넓어진 사이드바 때문에 꺾인 헤더)은 따로 커밋한다.
