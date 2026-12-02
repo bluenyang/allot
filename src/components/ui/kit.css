@@ -590,6 +590,8 @@ footer{padding:14px 16px!important;flex-direction:column}
 .ki{width:30px;height:30px}
 .kt{flex:1;flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
 .kt b{font-size:17px}
+/* the tile's name keeps its width on the one-line phone tile: a long line beside it wraps, the name never breaks letter by letter */
+.kp .kt > small:first-child{flex:0 0 auto;word-break:keep-all}
 .hero{padding:14px 14px!important}
 .fpanel.sheet{position:fixed;left:0;right:0;bottom:0;z-index:66;max-height:85vh;overflow-y:auto;border:1px solid var(--line-2);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 16px 40px var(--sh-18)}
 .sheetbg{display:block;position:fixed;inset:0;z-index:65;background:var(--scrim)}
