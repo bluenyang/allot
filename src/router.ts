@@ -2,6 +2,7 @@
 // shows the matched page inside <KeepAlive>, keyed by `meta.page` (a page, not a tab, as before).
 import type { Component } from 'vue'
 import { createRouter, createWebHistory, type LocationQuery, type RouteRecordRaw } from 'vue-router'
+import Home from './pages/Home.vue'
 import Rebuilding from './pages/Rebuilding.vue'
 import { fromOldHash, rawHashOf } from './lib/old-hash'
 
@@ -9,12 +10,15 @@ declare module 'vue-router' {
   interface RouteMeta { page?: string; bare?: boolean }
 }
 
-// The UI is being rebuilt from the design system board (0.1.10): every page shows the rebuilding notice until its
-// new screen comes. The addresses, tabs and redirects stay as they were.
+// The UI is being rebuilt from the design system board (0.1.10), in menu order: a page shows the 준비 중 notice until its
+// new screen comes (현황 is rebuilt). The addresses, tabs and redirects stay as they were.
 /** Every page by id. */
-export const PAGES: Record<string, Component> = Object.fromEntries(
-  ['home', 'income', 'spend', 'flow', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'statements', 'assistant', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
-)
+export const PAGES: Record<string, Component> = {
+  ...Object.fromEntries(
+    ['income', 'spend', 'flow', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'statements', 'assistant', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
+  ),
+  home: Home,
+}
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
 const OAuthBlank: Component = { render: () => null }

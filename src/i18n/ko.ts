@@ -634,6 +634,7 @@ export const ko = {
       markGot: '받은 금액을 적었어요',
       leftTransfer: '이체',
       leftPaid: '결제',
+      checkDone: '{name} 확인함',
       checksLeft: '{n}개 남음',
       soon: '곧 나가는 돈',
       soonAux: '7일 안',

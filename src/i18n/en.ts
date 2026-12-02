@@ -633,6 +633,7 @@ export const en = {
       markGot: 'The amount received is written down',
       leftTransfer: 'Transfer',
       leftPaid: 'payments',
+      checkDone: '{name} done',
       checksLeft: '{n} left',
       soon: 'Going out soon',
       soonAux: 'within 7 days',
