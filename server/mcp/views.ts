@@ -289,7 +289,8 @@ export function overview(d: Data, ym: string) {
     spendingRounds: spendRoundsIn(d, ym, ctx),
     /**
      * What the actual amounts written down move this month (spec 020 R-2): leftOverKrw = the left over's change (the
-     * incomes' received minus expected, less the rounds' actual minus expected; already in leftOverKrw above);
+     * incomes' received minus expected, less the rounds' actual minus expected and those of the subscriptions charged
+     * from the pay account, which no transfer fills (Q-7); already in leftOverKrw above);
      * accounts = actual minus expected by the account it leaves (subscription charges, rounds paid from the
      * subscription account) — the transfer sends the expected amount, so that much less stays in the account.
      */

@@ -610,6 +610,11 @@ export interface BillItem {
    * (what is sent for it); the difference is the account's (`actualDiffs`).
    */
   actual?: number
+  /**
+   * A subscription charge that leaves the account the salary comes into, which no transfer fills (spec 019 S-31): its
+   * actual is off the left over (`payOut`), like a spending paid from the salary account (spec 020 Q-7), not the account's.
+   */
+  offPay?: true
 }
 
 /**
@@ -644,7 +649,7 @@ export interface PayOut {
    * (kind 'sub'), and the living items of an outgo card attached to it or to an income card (kind 'living', spec 019 S-35;
    * on the transfer date)
    */
-  items: { kind: 'transfer' | 'sub' | 'living'; id: string; name: string; amount: number; date: string; cardId?: string }[]
+  items: { kind: 'transfer' | 'sub' | 'living'; id: string; name: string; amount: number; date: string; cardId?: string; expected?: number }[]
 }
 
 export interface OutgoPlan {
@@ -883,7 +888,14 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     if (!bill.subs && !bill.spend && !bill.refill) continue
     const by = carriers.get(card.accountId)
     // S-31: the subscriptions on a card the pay account pays come off the left over, each charge as billed
-    if (payFree && card.accountId === payAcc) for (const i of items) if (i.kind === 'sub') toPayOut({ kind: 'sub', id: i.id, name: i.name, amount: i.amount, date: i.date, cardId: card.id })
+    // spec 020 Q-7: what was really charged comes off the left over (no transfer fills the pay account)
+    if (payFree && card.accountId === payAcc) {
+      for (const i of items) {
+        if (i.kind !== 'sub') continue
+        if (i.actual !== undefined) i.offPay = true
+        toPayOut({ kind: 'sub', id: i.id, name: i.name, amount: i.actual ?? i.amount, date: i.date, cardId: card.id, ...(i.actual !== undefined ? { expected: i.amount } : {}) })
+      }
+    }
     if (bill.subs && !(payFree && card.accountId === payAcc) && (by ?? subsHome)) bill.subsBy = by ?? subsHome
     if (by) {
       bill.carrier = by
@@ -911,13 +923,14 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     for (const charged of chargeOn(sub, first, last)) {
       const amount = chargeKrw(planOn(sub, state.planChanges, charged), s)
       if (!amount) continue
-      if (fromPay) toPayOut({ kind: 'sub', id: sub.id, name: sub.name, amount, date: charged })
+      const actual = subActual(sub.id, charged)
+      // spec 020 Q-7: paid straight from the pay account, what was really charged is off the left over
+      if (fromPay) toPayOut({ kind: 'sub', id: sub.id, name: sub.name, amount: actual ?? amount, date: charged, ...(actual !== undefined ? { expected: amount } : {}) })
       const key = acc ?? ''
       const out = direct.get(key) ?? { accountId: acc, ...(by ? { carrier: by } : {}), amount: 0, date: charged, items: [] }
       out.amount += amount
       if (charged < out.date) out.date = charged
-      const actual = subActual(sub.id, charged)
-      out.items.push({ kind: 'sub', id: sub.id, name: sub.name, amount, date: charged, ...(actual !== undefined ? { actual } : {}) })
+      out.items.push({ kind: 'sub', id: sub.id, name: sub.name, amount, date: charged, ...(actual !== undefined ? { actual } : {}), ...(actual !== undefined && fromPay ? { offPay: true as const } : {}) })
       direct.set(key, out)
     }
   }
@@ -2038,7 +2051,11 @@ export const incomeActualLine = (line: Pick<IncomeLine, 'expected' | 'received'>
   line.received === null ? { expected: line.expected, actual: null, diff: 0, confirmed: false } : { expected: line.expected, actual: line.received, diff: line.received - line.expected, confirmed: true }
 
 /** A subscription's month: its charges in the month's period and the expected sum (in KRW at the rate, no buffer), with its line. */
-export interface SubActual extends ActualLine { sub: Subscription; ym: string; dates: string[] }
+export interface SubActual extends ActualLine {
+  sub: Subscription; ym: string; dates: string[]
+  /** charged from the account the salary comes into, which no transfer fills (`subOffPay`): its difference is the left over's (Q-7) */
+  offPay: boolean
+}
 /** A round of the month (`monthOutgo`) with its line; `from` says where a difference goes (D-3). */
 export interface RoundActual extends ActualLine { spending: Spending; round: SpendingRound; ym: string; from: 'remainder' | 'subs'; accountId: string | null }
 
@@ -2050,6 +2067,10 @@ export interface RoundActual extends ActualLine { spending: Spending; round: Spe
  * over); `accounts` is actual − expected by the account it leaves (the subscription charges of the month's period —
  * a card's: its paying account — and the rounds paid from the subscription account), which the transfer does not
  * follow (D-3): that much less stays in the account. Accounts with no difference are left out.
+ * A subscription charged from the account the salary comes into, which no transfer fills (`subOffPay`), moves the left
+ * over instead, like a spending paid from that account (spec 020 Q-7). `leftOver` and `accounts` are read from the
+ * month's plan (`outgoPlan`, `actualDiffs`), so they are what the distribution and the money flow count: a card's
+ * charge by the month of its bill.
  */
 export function monthActuals(state: MonthState, ym: string, ctx: MonthCtx = ctxOf(state)) {
   const s = priced(state.settings, state.currencies)
@@ -2059,7 +2080,7 @@ export function monthActuals(state: MonthState, ym: string, ctx: MonthCtx = ctxO
     const dates = paymentDates(sub, state.planChanges, parseDate(period.start), parseDate(period.end)).map((d) => ymd(d))
     if (!dates.length) continue
     const expected = dates.reduce((a, d) => a + chargeKrw(planOn(sub, state.planChanges, d), s), 0)
-    subs.push({ ...actualLine(expected, actualFor(state.actuals, { subject: 'sub', subId: sub.id, ym })), sub, ym, dates })
+    subs.push({ ...actualLine(expected, actualFor(state.actuals, { subject: 'sub', subId: sub.id, ym })), sub, ym, dates, offPay: subOffPay(state, sub, ym) })
   }
   const rounds: RoundActual[] = monthOutgo(state, ym, ctx).map((o) => ({
     ...actualLine(o.round.amount, roundActual(state.actuals, o.spending, o.round), o.round.state === 'paid'),
@@ -2067,13 +2088,33 @@ export function monthActuals(state: MonthState, ym: string, ctx: MonthCtx = ctxO
   }))
   const income = incomeAt(state, ym, ctx)
   const incomes = income.rows.map((r) => ({ ...incomeActualLine(r), key: r.key, name: r.name }))
-  const leftOver = incomes.reduce((a, l) => a + l.diff, 0) - rounds.filter((r) => r.from === 'remainder').reduce((a, r) => a + r.diff, 0)
-  const accounts: Record<string, number> = {}
-  const add = (acc: string | null | undefined, d: number) => { if (acc && d) accounts[acc] = (accounts[acc] ?? 0) + d }
-  const cards = state.cards ?? []
-  for (const x of subs) add(x.sub.cardId ? cards.find((c) => c.id === x.sub.cardId)?.accountId : x.sub.accountId, x.diff)
-  for (const r of rounds) if (r.from === 'subs') add(r.accountId, r.diff)
+  const spend = spendingIn(state.spendings ?? [], ym, ctx, state)
+  const plan = outgoPlan(state, ym, ctx, spend)
+  // Q-7: the subscriptions charged from the pay account count what was really charged (`payOut`)
+  const offPay = plan.payOut.items.reduce((a, i) => a + (i.kind === 'sub' && i.expected !== undefined ? i.amount - i.expected : 0), 0)
+  const leftOver = incomes.reduce((a, l) => a + l.diff, 0) - rounds.filter((r) => r.from === 'remainder').reduce((a, r) => a + r.diff, 0) - offPay
+  const accounts = actualDiffs(plan, spend)
   return { ym, subs, rounds, incomes, leftOver, accounts }
+}
+
+/**
+ * Whether subscription `sub` is charged from the account the salary comes into while no transfer fills it (spec 019
+ * S-31, the same rule as `outgoPlan`'s `payOut`): straight from it, with a card it pays, or — with no way of paying said —
+ * in an outgo card of it or of an income card. Its actual difference is then the left over's (spec 020 Q-7); any other
+ * subscription's stays in the account it leaves (D-3).
+ */
+export function subOffPay(state: MonthState, sub: Pick<Subscription, 'id' | 'cardId' | 'accountId'>, ym: string): boolean {
+  const accounts = state.accounts ?? []
+  const has = (id: string | null | undefined): id is string => !!id && accounts.some((a) => a.id === id)
+  const payAcc = has(state.settings.payAccountId) ? state.settings.payAccountId : null
+  const payFree = payAcc !== null && !outgoCarriers(state.targets, accounts, ym).has(payAcc)
+  if (sub.cardId) {
+    const acc = (state.cards ?? []).find((c) => c.id === sub.cardId)?.accountId
+    return payFree && has(acc) && acc === payAcc
+  }
+  if (has(sub.accountId)) return payFree && sub.accountId === payAcc
+  const inCard = outgoSourceOf(state, 'subscription', sub.id)
+  return inCard === '' || (inCard !== undefined && payFree && inCard === payAcc)
 }
 
 /**
@@ -2084,8 +2125,8 @@ export function monthActuals(state: MonthState, ym: string, ctx: MonthCtx = ctxO
 export function actualDiffs(plan: Pick<OutgoPlan, 'cards' | 'subs'>, spend: Pick<SpendingMonth, 'items'>): Record<string, number> {
   const out: Record<string, number> = {}
   const add = (acc: string | null | undefined, d: number) => { if (acc && d) out[acc] = (out[acc] ?? 0) + d }
-  for (const b of plan.cards) for (const i of b.items) if (i.kind === 'sub' && i.actual !== undefined) add(b.accountId, i.actual - i.amount)
-  for (const x of plan.subs) for (const i of x.items) if (i.actual !== undefined) add(x.accountId, i.actual - i.amount)
+  for (const b of plan.cards) for (const i of b.items) if (i.kind === 'sub' && i.actual !== undefined && !i.offPay) add(b.accountId, i.actual - i.amount)
+  for (const x of plan.subs) for (const i of x.items) if (i.actual !== undefined && !i.offPay) add(x.accountId, i.actual - i.amount)
   for (const o of spend.items) if (o.from === 'subs' && o.actual !== undefined) add(o.accountId, o.actual - o.amount)
   return out
 }

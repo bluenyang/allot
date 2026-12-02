@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import type { ActualAmount } from '../../src/data/types'
 import * as calc from '../../src/lib/calc'
 import { actualFor, actualLine, flowAt, incomeActualLine, monthActuals, monthMoney, outgoOf, ctxOf, projectAccount, roundActual, roundLine } from '../../src/lib/calc'
-import { ACCOUNTS, MONTHS, numbersOf, SPENDINGS, state, type CalcLike } from './fixtures/actuals-month'
+import { ACCOUNTS, CARDS, MONTHS, numbersOf, SPENDINGS, SUBS, state, type CalcLike } from './fixtures/actuals-month'
 import * as v from '../../server/validation'
 
 // server/ops.ts reads the database module: a URL that is never connected to (as tests/unit/api-docs.test.ts)
@@ -101,6 +101,41 @@ test('a subscription\'s actual moves only the account it leaves: not the transfe
   assert.deepEqual([line.expected, line.actual, line.diff, line.confirmed], [17_000, 17_600, 600, true])
   assert.deepEqual(m.accounts, { subs: 600 })
   assert.equal(m.leftOver, 50_000) // the salary's receipt only: the subscription does not move the left over
+})
+
+test('a subscription charged from the salary account (no transfer fills it): its difference is the left over\'s (Q-7)', () => {
+  // one paid straight from the pay account, one with a card the pay account pays
+  const payCard = { id: 'c-pay', name: 'Pay card', last4: '', accountId: 'pay', billingDay: 14 }
+  const direct = { ...SUBS[0]!, id: 's-pay', name: 'Sub s-pay', amount: 12_000, nextDate: '2026-11-07', accountId: 'pay' }
+  const onCard = { ...SUBS[0]!, id: 's-paycard', name: 'Sub s-paycard', amount: 8_000, nextDate: '2026-11-08', accountId: null, cardId: 'c-pay' }
+  const base = (actuals: ActualAmount[] = []) => state({ subscriptions: [...SUBS, direct, onCard], cards: [...CARDS, payCard], actuals })
+  // an actual equal to the expected one: every number as with none
+  assert.deepEqual(numbersOf(C, base([a({ subject: 'sub', subId: 's-pay', ym: '2026-11', amount: 12_000 }), a({ subject: 'sub', subId: 's-paycard', ym: '2026-11', amount: 8_000 })])), numbersOf(C, base()))
+  const st = base([a({ subject: 'sub', subId: 's-pay', ym: '2026-11', amount: 12_500 }), a({ subject: 'sub', subId: 's-paycard', ym: '2026-11', amount: 7_700 })])
+  const plain = base()
+  // the left over pays the difference: 500 more on the direct one in November, 300 less on the card one in its bill's month
+  const moved = MONTHS.map((ym) => remainderOf(st, ym) - remainderOf(plain, ym))
+  assert.ok(moved[1]! <= -500 + 300 && moved[1]! >= -500, moved.join(','))
+  assert.equal(moved.reduce((x, y) => x + y, 0), -500 + 300, moved.join(','))
+  // no transfer changes, and the money flow keeps no difference on the pay account (it is the left over's)
+  for (const ym of MONTHS) {
+    assert.equal(transferOf(st, ym), transferOf(plain, ym), ym)
+    assert.equal(flowAt(st, ym).actualDiff.pay, undefined, ym)
+  }
+  // the month's lines say where it goes, and the left over's change is the distribution's
+  const m = monthActuals(st, '2026-11')
+  const line = m.subs.find((x) => x.sub.id === 's-pay')!
+  assert.deepEqual([line.expected, line.actual, line.diff, line.offPay], [12_000, 12_500, 500, true])
+  assert.equal(m.subs.find((x) => x.sub.id === 's-acc')!.offPay, false)
+  assert.equal(m.accounts.pay, undefined)
+  for (const ym of MONTHS) {
+    const plainM = monthActuals(plain, ym)
+    assert.equal(monthActuals(st, ym).leftOver - plainM.leftOver, remainderOf(st, ym) - remainderOf(plain, ym), ym)
+  }
+  // a subscription charged from an account a transfer fills keeps its difference there (D-3, unchanged)
+  const subs = state({ actuals: [a({ subject: 'sub', subId: 's-acc', ym: '2026-11', amount: 17_600 })] })
+  assert.equal(remainderOf(subs, '2026-11'), BEFORE.months[1].remainder)
+  assert.deepEqual(flowAt(subs, '2026-11').actualDiff, { subs: 600 })
 })
 
 test('a card subscription\'s actual leaves the card\'s paying account on the bill date (D-3)', () => {
