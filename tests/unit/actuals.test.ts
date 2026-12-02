@@ -325,3 +325,34 @@ test('a target\'s 남는 돈 on the money flow takes the actual difference of it
   // no target: no 남는 돈
   assert.equal(leftHere(plain.f, plain.f.nodes.find((x) => x.kind === 'pay')!), null)
 })
+
+test('the dialog\'s figures: expected amount, where a difference goes and what changes, before → after (R-3, D-3, Q-7)', async () => {
+  const { effectOf, expectedOf, goesTo, withAmount } = await import('../../src/lib/actuals')
+  type St = Parameters<typeof effectOf>[2]
+  const st = state() as unknown as St
+  const sAcc = SUBS.find((x) => x.id === 's-acc')!
+  // a subscription paid from an account a transfer fills: that account's 남는 돈, the left over stays
+  const sub = { kind: 'sub' as const, sub: sAcc, ym: '2026-11' }
+  assert.equal(expectedOf(sub, st), 17_000)
+  assert.deepEqual(goesTo(sub, st), { kind: 'account', accountId: 'subs' })
+  const e = effectOf(sub, 17_600, st)
+  assert.equal(e.kind, 'account')
+  if (e.kind === 'account') {
+    assert.equal(e.diff, 600)
+    assert.equal(e.before! - e.after!, 600)
+  }
+  assert.equal(monthMoney(withAmount(sub, 17_600, st), '2026-11').dist.remainder, BEFORE.months[1].remainder)
+  // the salary (a receipt of 3,250,000 is there): replacing it moves the left over by the change
+  const rc = { id: 'rc1', itemId: null, ym: '2026-11', amount: 3_250_000, date: '2026-11-25' }
+  const sal = { kind: 'income' as const, itemId: null, ym: '2026-11', receipt: rc }
+  assert.equal(expectedOf(sal, st), 3_200_000)
+  const l = effectOf(sal, 3_200_000, st)
+  assert.deepEqual(l.kind === 'left' && [l.ym, l.before - l.after], ['2026-11', 50_000])
+  // back to 예상 (null): as with no receipt
+  assert.equal(effectOf(sal, null, st).kind === 'left' && (effectOf(sal, null, st) as { after: number }).after, remainderOf(state({ incomeReceipts: [] }), '2026-11'))
+  // an installment round off the left over: the month that counts it (December for round 2)
+  const inst = SPENDINGS.find((x) => x.id === 'sp-inst')!
+  const r2 = { kind: 'round' as const, spending: inst, round: inst.rounds[1]! }
+  const rr = effectOf(r2, 201_000, st)
+  assert.deepEqual(rr.kind === 'left' && [rr.ym, rr.after - rr.before], ['2026-11', -1_000])
+})
