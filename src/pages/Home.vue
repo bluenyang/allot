@@ -125,7 +125,25 @@ const kpis = computed(() => {
       lines: [t('dashboard.home.kpi.left', { amount: fmtMoney(f.left) }), t('dashboard.home.kpi.spent', { amount: f.out ? `−${fmtMoney(f.out)}` : fmtMoney(0) })], link: more('rest') },
   ]
 })
-const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: h.bar.value.map((p) => `${p.label} ${fmtMoney(p.value)}`).join(', ') || '—' }))
+/**
+ * The bar of where the money goes, in the four amounts' colours only (user, 2026-12-03: too many colours): 보냄 · 빠짐 ·
+ * 여유, the same amounts as the tiles. The labels inside 보냄 (생활 · 구독 · 저축 · 투자 · 기타) are words and numbers in its
+ * tooltip and in the 이번 달 list, not colours of their own.
+ */
+const bar = computed(() => {
+  const f = fig.value
+  const kinds = new Map<string, number>()
+  for (const o of h.sends.value) { const k = barName(barKeyOf(o.kind)); kinds.set(k, (kinds.get(k) ?? 0) + o.amount) }
+  const tip = [...kinds].filter(([, v]) => v > 0).map(([k, v]) => `${k} ${fmtMoney(v)}`).join('\n')
+  return [
+    { label: t('dashboard.home.kpi.send'), value: f.send, color: mark('out'), tip },
+    { label: t('dashboard.home.kpi.out'), value: f.out, color: mark('spend') },
+    { label: t('dashboard.home.kpi.rest'), value: Math.max(f.rest, 0), color: mark('rest') },
+  ].filter((p) => p.value > 0)
+})
+const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: bar.value.map((p) => `${p.label} ${fmtMoney(p.value)}`).join(', ') || '—' }))
+/** The one soft tone of 보냄 the 이번 달 rows draw their bars in (no colour per label). */
+const SEND_SOFT = 'color-mix(in srgb, var(--send) 50%, var(--card))'
 
 // phone: the chosen number opens as a bottom sheet (kit `.fpanel.sheet`)
 const phoneMq = window.matchMedia('(max-width: 760px)')
@@ -209,7 +227,8 @@ const soon = computed(() => h.pays.value.filter((p) => p.dday <= 7))
 const payName = (p: DuePay) => (p.kind === 'sub' ? p.sub.name : p.spending.name)
 const paySub = (p: DuePay) => (p.kind === 'sub' ? p.sub.plan || '—' : roundSuffix(p.spending, p.round) || t('dashboard.spendOne'))
 const payOf = (p: DuePay): ActualOf => (p.kind === 'sub' ? { kind: 'sub', sub: p.sub, ym: ymOfDay(ymd(p.date)) } : { kind: 'round', spending: p.spending, round: p.round })
-const evTone = (state: string): Tone => (state === 'doing' ? 'in' : 'bal')
+/** An event's dot: neutral (a colour there would mean money in or out); one in progress darker. */
+const evDot = (state: string) => (state === 'doing' ? NONE.ink : NONE.mark)
 
 // ---------- the actual-amount dialog (spec 020 R-3, R-5) ----------
 interface ActOpen { of: ActualOf; name: string; when?: string }
@@ -387,7 +406,7 @@ async function saveAdd() {
           <Kpi v-for="k in kpis" :key="k.k" :data-kpi="k.k" :icon="k.icon" :tone="k.tone" :label="k.label" :value="k.value" :lines="k.lines" :link="k.link" />
         </KpiRow>
       </div>
-      <RatioBar v-if="h.bar.value.length" :parts="h.bar.value" :label="barLabel" />
+      <RatioBar v-if="bar.length" :parts="bar" :label="barLabel" />
       <p v-else class="hint" style="margin:0">{{ t('dashboard.home.noOut') }}</p>
     </HeroCard>
 
@@ -404,8 +423,8 @@ async function saveAdd() {
               <span style="flex-grow:1" />
               <SmallLink :to="flowTo(ym)">{{ t('shell.pages.flow') }}</SmallLink>
             </template>
-            <ListRow v-for="o in h.sends.value" :key="o.key" :data-kind="o.kind" :icon="o.icon" :tone="o.tone" :name="o.name" :sub="o.sub"
-              :progress="{ value: share(o.amount), color: mark(o.tone) }" :side="[`${pct(o.amount)} · ${barName(barKeyOf(o.kind))}`]"
+            <ListRow v-for="o in h.sends.value" :key="o.key" :data-kind="o.kind" :icon="o.icon" tone="out" :name="o.name" :sub="o.sub"
+              :progress="{ value: share(o.amount), color: SEND_SOFT }" :side="[`${pct(o.amount)} · ${barName(barKeyOf(o.kind))}`]"
               :amount="fmtMoney(o.amount)" :unit="t('dashboard.home.monthly')" @pick="router.push(o.to)" />
             <EmptyState v-if="!h.sends.value.length" :title="t('dashboard.home.noOut')" />
             <template #foot>
@@ -421,7 +440,7 @@ async function saveAdd() {
           </Card>
           <Card :title="t('dashboard.trend')" :desc="t('dashboard.trendAux')">
             <div class="sec" style="border-bottom:0">
-              <MiniBars :bars="trendBars" :label="trendLabel" width="100%" />
+              <MiniBars :bars="trendBars" :label="trendLabel" width="100%" current="var(--c-none-ink)" />
               <Note v-if="trendChange">{{ trendChange.plan ? t('dashboard.trendNote', { date: trendChange.when, name: trendChange.name, plan: trendChange.plan }) : t('dashboard.trendNotePrice', { date: trendChange.when, name: trendChange.name }) }}
                 · <b class="num">{{ signed(trendChange.delta) }}{{ t('dashboard.perMonth') }}</b></Note>
             </div>
@@ -493,7 +512,7 @@ async function saveAdd() {
             </PanelSection>
             <PanelSection :title="t('dashboard.upcomingEvents')">
               <template #right><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></template>
-              <div><PanelRow v-for="e in nextEvents" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="mark(evTone(e.state))" amount="" /></div>
+              <div><PanelRow v-for="e in nextEvents" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="evDot(e.state)" amount="" /></div>
               <span v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</span>
             </PanelSection>
             <div class="foot">
@@ -542,7 +561,7 @@ async function saveAdd() {
           <!-- 보내는 돈 -->
           <PanelSection v-else-if="box === 'send'" :title="t('dashboard.home.box.sendHint', { date: mdShort(dates.transfer.date) })">
             <b class="num" style="font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--send-ink)">{{ fmtMoney(fig.send) }}</b>
-            <div><PanelRow v-for="o in h.sends.value" plain :key="o.key" :name="o.name" :sub="o.sub" :dot="mark(o.tone)" :amount="fmtMoney(o.amount)" /></div>
+            <div><PanelRow v-for="o in h.sends.value" plain :key="o.key" :name="o.name" :sub="o.sub" :dot="mark('out')" :amount="fmtMoney(o.amount)" /></div>
             <span v-if="!h.sends.value.length" class="hint">{{ t('dashboard.home.noOut') }}</span>
           </PanelSection>
           <!-- 이 달 지출 -->
@@ -601,7 +620,7 @@ async function saveAdd() {
         </PanelSection>
         <PanelSection :title="t('dashboard.upcomingEvents')">
           <template #right><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></template>
-          <div><PanelRow v-for="e in nextEvents.slice(0, 4)" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="mark(evTone(e.state))" amount="" /></div>
+          <div><PanelRow v-for="e in nextEvents.slice(0, 4)" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="evDot(e.state)" amount="" /></div>
           <span v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</span>
         </PanelSection>
       </InfoPanel>

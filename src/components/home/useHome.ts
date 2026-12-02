@@ -7,7 +7,7 @@ import {
   addYm, cardBillsIn, ctxOf, leftoverAfterTransfer, modeOf, monthMoney, needsHolidays, outgoPlan, parseDate, paysAfter31, sendKind,
   splitRemainder, unallocated, upcomingPayments, ymd, type TargetOutgo,
 } from '../../lib/calc'
-import { homeBar, homeFigures, KIND_ICON, outItems, rowTone } from '../../lib/home'
+import { homeFigures, KIND_ICON, outItems, rowTone } from '../../lib/home'
 import { duePays, planChangeDelta, subsTrend } from '../../lib/home-lists'
 import { targetIconOf } from '../../lib/icon-pick'
 import { monthBasis, monthDatesOf, periodOfYm, ymOfDay } from '../../lib/month'
@@ -17,11 +17,10 @@ import { fmtMoney } from '../../lib/display'
 import { monthShort } from '../../lib/format'
 import { offDays } from '../../lib/holidays-lazy'
 import { downloadCsv, wonCell, type CsvCell } from '../../lib/csv'
-import { BAR_TONE, barName } from '../../lib/flow-look'
 import { t, type MessageKey } from '../../i18n'
 import type { AllocationKind } from '../../data/types'
 import { ICONS, type IconName } from '../ui/icons'
-import { mark, type Tone } from '../ui/tone'
+import type { Tone } from '../ui/tone'
 
 /** Where each target is managed (S-13: every 나갈 돈 line goes to its menu; /pay became /flow, spec 019 S-12). */
 export const OUT_PATH: Record<AllocationKind, string> = {
@@ -128,9 +127,6 @@ export function useHome(ym: Ref<string>, now: Date) {
     return x ? t('dashboard.home.laterNote', { month: monthShort(Number(x.ym.slice(5))), name: x.name, amount: fmtMoney(x.amount) }) : ''
   })
 
-  /** The bar by label (rc2-10 item 3, spec 019 S-25): the same parts and names as 돈의 흐름's, in the meaning colours. */
-  const bar = computed(() => homeBar(money.value).map((p) => ({ label: barName(p.key), value: p.value, color: mark(BAR_TONE[p.key]) })))
-
   // ---------- payments (예정 and 곧 나가는 돈) ----------
   const pays = computed(() => duePays(store.subscriptions, store.planChanges, pricedSettings(), store.spendings, now, 31))
   const later = computed(() => paysAfter31(store.subscriptions, store.planChanges, pricedSettings(), now))
@@ -184,7 +180,7 @@ export function useHome(ym: Ref<string>, now: Date) {
   }
 
   return {
-    money, dist, income, spend, outs, payOuts, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn, bar,
+    money, dist, income, spend, outs, payOuts, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn,
     pays, later, nearest, cardBills, left, trend, changeDelta, exportCsv,
   }
 }
