@@ -428,6 +428,8 @@ div.mini{display:flex;align-items:flex-end;gap:3px;height:74px}
 .mk .mkc{display:none;width:15px;height:15px;color:var(--in);stroke-width:2.6}
 .mk.ok .mkc{display:inline-block}
 .mkd{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* A list row's difference line wraps inside its fixed amount column, never ends in … (the user's rule: nothing cut off). */
+.ira .mkd{white-space:normal;overflow:visible;text-overflow:clip;text-align:right}
 .irp + .ira,.irm + .ira{flex:0 0 140px;width:140px;min-width:0}
 .mkd b{color:var(--label);font-weight:700}
 .mkr{color:var(--ink-3)}
