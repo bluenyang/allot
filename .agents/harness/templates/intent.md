@@ -1,28 +1,17 @@
 ---
-id: "000"
 slug: example
-version: 0.0.0
-status: draft
-origin: user
-approvals: []
-waivers: []
-supersedes: null
+date: 0000-00-00
+status: idea
 ---
-## 문제
+## 아이디어
 —
-## 바라는 결과
+## 왜
 —
-## 계획
+## 무엇을, 어떻게, 결국 어떻게 되어야 하나
 —
-## 영향 범위
+## 조사한 것
 —
-## 제약
+## 다른 안
 —
-## 열린 질문
-—
-## 질의서 기록
-—
-### 에이전트가 정한 것
-—
-## 하지 않을 것
+## 질문과 답
 —

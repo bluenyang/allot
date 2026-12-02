@@ -1,28 +1,34 @@
 ---
 name: spec
-description: Turn an approved intent into spec.md — interpretation, design, work units and checks — and get the user's 진행 or 수정 on its summary. Use when an intent is approved and has no accepted spec yet.
+description: Writes a spec under .agents/spec/ from one or more adopted intents — a head with why, the requirements and the rejected alternatives, then requirements R-n, basic design D-n and the questions for the person — proposing design directions and asking instead of deciding alone. Use when the person wants something built.
 ---
 
 # spec
 
-## 1. When
-The intent is approved and has no accepted spec.
+A spec says what is to be built and why. It is committed, so it is how the team learns what was agreed.
 
-## 2. Procedure
-1. Write `spec.md` from `.agents/harness/templates/spec.md`: interpretation (S-n, each naming the intent sentence it comes from), design, **work units** (W-n — each can be reverted on its own without taking other work with it; its commits pass the gates), **checks** (V-n — what to run, the expected result, how a fail looks), concerns, out of scope.
-2. Review it against the user's own words, the intent and the product boundary (pl/plan-reviewer and pl/qa-plan-reviewer if switched on; else review it yourself and say so).
-3. Write `summary_for_user` (3–5 lines) and show it. Wait for 진행 or 수정 — every time, no auto-accept.
-4. On 진행: add `{ role: user, by, at, words, rev, kind: summary }` to `approvals:`, set `status: accepted`, commit.
-5. After acceptance the spec may still move while the work goes on. A work unit added, dropped or rescoped comes back here: change the spec, show the summary, wait for 진행 or 수정. A smaller adjustment is recorded by `implement` under the spec's adjustment record (`A-n`) without stopping. When you revise the spec, read both roadmaps and the review records of the version being revised (`docs/ROADMAP.md`, `.loctx/ROADMAP.local.md`, the reviews under `.loctx/reports/<version>/`) and say in the revision that it does not contradict them, or where it does.
+If `references/procedure.md` sits next to this file, read it for the step-by-step procedure.
 
-## 3. Delegation
-Check `.loctx/delegation.local.md` if it exists, otherwise the delegation table in AGENTS.md. If the role group named here has a model, hand it the work with the list of files and decisions it needs and wait for its report; otherwise do it yourself. Read-heavy work (research, large log summaries, review) or urgent parallel work on independent units may go to subagents of your own model. A role never calls another model; it returns to you. Always keep the request sent to another model and its final answer in .loctx/reports/<version>/ as they came, when you get them; they are deleted after the retro. Planner (spec-writer, qa-designer) does steps 1 when switched on.
+## What to do
+1. Gather the intents the work comes from (`.loctx/intent/`, `status: adopted`) and `docs/ROADMAP.md`.
+   Combine those that belong together; leave out what does not belong to this work and say so.
+2. Read what the work touches: the code, the specs and plans before it, `.agents/knowledge/`, and the
+   decisions in history. A requirement that reverses a recorded decision is named as such.
+3. Write `.agents/spec/<NNN>_<slug>/spec.md` (the next free number) from
+   `.agents/harness/templates/spec.md`, in the language of documents the person reads:
+   - the head: why (the problem, in the person's words), the rejected alternatives and why each was left;
+   - requirements `R-n`: what must hold when the work is done, each one checkable;
+   - basic design `D-n`: the decisions the plans build on — data shapes, boundaries, names;
+   - questions `Q-n`: what only the person can decide, each with the options and your proposal;
+   - out of scope.
+4. Where the design has a real choice, propose a direction with its reason and ask. Write the person's
+   answer under its `Q-n` with their words and the date.
+5. Show the person a short summary (five lines or so) and the open questions. Commit the spec with
+   `status: draft`; it becomes `in-progress` when a plan is agreed and `done` when the work is finished.
 
-## 4. Files and lifetime
-- `spec.md` — committed, kept.
-
-## 5. Next
-`implement`.
-
-## 6. Stop and ask
-- The spec needs something the intent does not say: go back to the user (and `intent`).
+## Keep in mind
+- A spec has no work units, checkboxes, approvals or adjustment records. How the work is cut and checked
+  belongs to the plans (`plan`); where the work departed from a plan goes into the completion report.
+- A reviewer may check the spec against the intents and the person's words before you show it
+  (`pl/plan-reviewer` in the delegation table, if it has a model).
+- When the person changes the direction, change the spec and say what changed.
