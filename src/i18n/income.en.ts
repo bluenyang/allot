@@ -13,6 +13,7 @@ export const incomeEn: IncomeMessages = {
     expected: 'Expected in {month}',
     regularN: '{n} regular incomes',
     received: 'Received',
+    waitingShort: '{n} still expected',
     waiting: '{n} not in yet: counted at the expected amount',
     gotAll: '{n} regular received',
     extrasN: '{n} other',

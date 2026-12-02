@@ -153,7 +153,7 @@ const KPIS3 = [
   { icon: 'wallet', tone: 'warn', label: '여유', value: won(-278250), parts: [`보내고 남음 ${won(-20000)}`, `이 달 지출 ${won(-258250)}`] as const },
 ] as const
 const KPIS4 = [
-  { icon: 'in', tone: 'in', label: '들어옴', value: won(3200000), lines: ['월급 25일 · 1곳', ''] },
+  { icon: 'in', tone: 'in', label: '들어옴', value: won(3200000), lines: [{ text: '월급 25일 · 1곳', tip: '월급은 25일에 급여 통장으로 들어와요. 주말·공휴일이면 그 앞 평일로 앞당겨요.' }, ''] },
   { icon: 'out', tone: 'out', label: '− 보냄', value: won(3220000), lines: ['26일 · 5곳', ''] },
   { icon: 'receipt', tone: 'spend', label: '− 빠짐', value: won(258250), lines: ['이 달 지출 2건', ''] },
   { icon: 'wallet', tone: 'warn', label: '= 여유', value: won(-278250), lines: [`보내고 남음 ${won(-20000)}`, `이 달 지출 ${won(-258250)}`], link: { label: '조정 →', to: '/flow' } },
@@ -416,7 +416,7 @@ const pw = ref('password')
     <RatioBar :parts="RATIO" label="이 달 나가는 돈의 용도" />
     <p class="dnote">주인공 카드 (.hero): 화면 이름 + 달 고르기 + 머리 버튼, KPI 3칸 (들어옴 · 보냄 · 여유), 비율 막대 + 범례. 막대 칸엔 글자가 없고, 올리거나 Tab으로 오면 말풍선. 값은 돈의 흐름 2026년 11월과 같아요.</p>
   </HeroCard>
-  <Card title="KPI 4칸 (식)" desc="현황의 들어옴 − 보냄 − 빠짐 = 여유. 4칸이면 아이콘이 이름 줄로 올라가고, 금액은 잘리지 않아요.">
+  <Card title="KPI 4칸 (식)" desc="현황의 들어옴 − 보냄 − 빠짐 = 여유. 4칸이면 아이콘이 이름 줄로 올라가고, 금액은 잘리지 않아요. 아래 줄은 짧게 (12 · 600, 모든 칸 같음). 긴 설명은 점선 밑줄 줄의 말풍선 (들어옴 칸: 올리거나 Tab).">
     <div class="dbody"><KpiRow :n="4"><Kpi v-for="k in KPIS4" :key="k.label" :icon="k.icon" :tone="k.tone" :label="k.label" :value="k.value" :lines="k.lines" :link="'link' in k ? k.link : undefined" /></KpiRow></div>
   </Card>
   <Card title="작은 막대 · 흐름 띠" desc="작은 막대 (.kcol): 지금 달 = 브랜드, 앞으로 = 중립. 흐름 띠: 굵기 = 금액, 색 = 가는 곳의 용도, 올리면 그 띠만 진하게 + 말풍선.">

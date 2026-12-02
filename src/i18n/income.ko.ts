@@ -14,6 +14,7 @@ export const incomeKo = {
     expected: '{month} 예상',
     regularN: '정기 수입 {n}건',
     received: '받은 돈',
+    waitingShort: '{n}건 아직 예상',
     waiting: '{n}건은 아직 안 들어와 예상 금액으로 계산해요',
     gotAll: '정기 {n}건 받음',
     extrasN: '기타 {n}건',

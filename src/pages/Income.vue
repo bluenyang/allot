@@ -92,11 +92,13 @@ const cycleText = (i: Pick<IncomeItem, 'cycle' | 'month' | 'day'>) => (i.cycle =
 const salaryName = computed(() => t('income.salary'))
 
 // ---------- the three numbers and the bar ----------
+/** The 받은 돈 tile's line: short, as the other tiles' lines; the full sentence is its tooltip. */
 const receivedNote = computed(() => {
   const f = fig.value
   const ex = f.extras ? t('income.extrasN', { n: f.extras }) : ''
-  const head = f.waiting ? t('income.waiting', { n: f.waiting }) : t('income.gotAll', { n: f.confirmed })
-  return [head, ex].filter(Boolean).join(' · ')
+  const text = [f.waiting ? t('income.waitingShort', { n: f.waiting }) : t('income.gotAll', { n: f.confirmed }), ex].filter(Boolean).join(' · ')
+  const tip = [f.waiting ? t('income.waiting', { n: f.waiting }) : t('income.gotAll', { n: f.confirmed }), ex].filter(Boolean).join(' · ')
+  return f.waiting ? { text, tip } : text
 })
 const bar = computed(() => [
   { label: t('income.barGot'), value: fig.value.got, color: mark('in') },

@@ -340,6 +340,10 @@ button.lrow:hover{background:var(--soft)}
 .wk .kp{position:relative;min-width:0}
 .wk .kt{flex:1;min-width:0}
 .wk .ks{display:block;min-height:18px;font-size:12px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* a tile's line is the same small line in every KPI row (3-up and 4-up); one with a tooltip is underlined dotted */
+.kp .ks{font-size:12px;font-weight:600;line-height:1.5;color:var(--ink-3)}
+.kp .ks.tipd{align-self:flex-start;cursor:help;text-decoration:underline dotted;text-underline-offset:3px;border-radius:2px;outline:none}
+.kp .ks.tipd:focus-visible{box-shadow:0 0 0 2px var(--ink)}
 .wk.n4 .kp{display:block;position:relative;padding:10px 12px}
 .wk.n4 .ki{position:absolute;top:8px;left:10px;width:24px;height:24px}
 .wk.n4 .ki .ic{width:14px;height:14px}
