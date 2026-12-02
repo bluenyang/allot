@@ -1,54 +1,156 @@
 # Changelog
 
-## 0.1.10-rc.2 — unreleased
+## 0.1.10-rc.2 — 2026-12-02
 
-The new design, first part: the design foundation for every screen, 현황 and 돈의 흐름 (which replaces 월급 분배) drawn
-as the canvas boards, regular transfers between accounts and the account the salary comes into. Spec 019
-(`.agents/intent/019_redesign/spec.md`). The other screens take the new colours, font, sidebar and dialogs now and
-their new layout in rc.3–rc.5. No number changes until you add a regular transfer or choose the salary's account: the
-left over, the allocation and the balance projections are as in rc.1.
+The new design, first part, and the money flow as you split it: the design foundation for every screen, 현황 and
+돈의 흐름 (which replaces 월급 분배), regular transfers between accounts, the account the salary comes into, and a new
+shape for the allocation — the map has income, allotment and outgo cards, and each target is a label with one amount
+mode. Spec 019 (`.agents/intent/019_redesign/spec.md`). Released as a prerelease after the merge (PR #77, merged on the
+user's word: "머지 (Recommended)"); it is the second of the five stages of 0.1.10. The version carries a hyphen, so the
+image is `ghcr.io/bluenyang/allot:0.1.10-rc.2` and `latest` does not move. Migrations 0050–0064 run at start (below).
+The other screens take the new colours, font, sidebar and dialogs now and their new layout in rc.3–rc.5.
 
 ### Upgrading from 0.1.10-rc.1
-- Migrations add the regular transfer table (with row level security forced, as on the other tables) and the
-  salary's account on the settings. Nothing is moved; nothing that was accepted before is refused.
+- **Back up the database first.** Migrations 0058, 0063 and 0064 rewrite and delete allocation targets. Going back to
+  rc.1 needs the backup taken before the upgrade.
+- What the migrations do:
+  - 0050–0052: the regular transfer table (row level security forced, as on the other tables) and the salary's account
+    on the settings (empty).
+  - 0053–0055: an icon on accounts, targets and regular transfers, an amount mode on targets, and a first and a stop
+    month on targets — all empty or as before.
+  - 0056–0058: a target's kind becomes its label, and its amount mode is set from the kind it had: 생활 and 구독 →
+    나가는 만큼, 여유 → 여유 전부, 저축 and 투자 → 고정 (they still send their items' amounts), other fixed targets →
+    고정. The change history's target rows take the same shape, so a change set from before the upgrade still compares
+    and reverts.
+  - 0059: targets linked to the salary's account are unlinked. rc.1 had no salary's account, so nothing moves when you
+    come from rc.1.
+  - 0060–0061: the outgo card tables (row level security forced).
+  - 0062: Savings and Investment targets may be any number (one on each item account sends that account's items).
+  - 0063, in three steps:
+    - A fixed target without an account (money that stayed on the pay account) becomes a living item with the same name
+      and phase amounts, in a regular outgo card (정기지출) on the salary's account — on the salary's income card when
+      no account is chosen. It still leaves the salary's money and comes off the left over, as before. The target and
+      its amounts are deleted; one that has already stopped is only deleted.
+    - A Savings or Investment total target becomes one target per account of that menu's items, named and drawn after
+      the account, each sending its items' amount for the month: the menu's items still decide the amounts. A deposit
+      or installment savings product also gets a deposit outgo card (예적금) for its account, and the map draws that
+      account only there.
+    - For a user with no outgo card yet: one regular outgo card per account (the subscriptions paid from it; its living
+      items when the living target sends to it; the subscriptions without a way of paying when the subscriptions target
+      sends to it) and one general outgo card (일반지출) per credit card with a paying account, attached to that
+      account. The names follow your language.
+  - 0064: a remainder target without an account is deleted. The left over stays where the income comes in, and the
+    split of the left over (여유 나누기) still applies to it.
+- **The numbers stay the same** — the left over and every account's balance projection, checked over three months on
+  migrated data — except in these cases:
+  - A no-account fixed target's one-month adjustments (이 달만 조정) and a stop month still to come are not carried to
+    the living item, which has neither: those months change by that amount.
+  - A no-account fixed target that had already stopped is only deleted, so the past months it sent money in (before its
+    stop month) show a left over larger by that amount — on 현황 and 돈의 흐름 for a past month and in a past month's
+    MCP `get_overview`. The balance projection does not change: past months follow the balance records.
+  - A one-month adjustment on a Savings or Investment total split by amounts, in a menu where no item has an account,
+    has no target to move to and is dropped: that month's left over grows by it.
+  - Subscriptions now sent by more than one 나가는 만큼 target (a subscription paid from the living target's account,
+    or with a card that account pays) are rounded up once per target. Their sum can be up to (targets − 1) × the
+    rounding unit higher, and the left over that much lower; the extra stays in that account's projection.
+  - A 나가는 만큼 target whose account pays a card's bills shows that card money in its amount (it is all that leaves the
+    account). The left over is the same: that money already came off it.
+  - With no split of the left over, 현황's row for the money kept on the pay account reads "급여 통장에 남음" instead of
+    the deleted remainder target's name.
+- **Living and subscriptions targets without an account** stay: they send as before, show as dashed cards with
+  "통장 고르기" and as a task, and need an account the next time they are saved (New limits).
+- **Reverting** a change set from before the upgrade that wrote a target the migrations moved or deleted (a no-account
+  fixed target, a Savings or Investment total, a no-account remainder target) is refused: "이후에 바뀐 항목이 있어 되돌릴 수
+  없어요". Other change sets revert as before.
 - **Links and bookmarks**: `/pay` opens 돈의 흐름 (`/flow`); `/pay?tab=accounts` opens its 통장·카드 tab, `?tab=sim`
   and `?tab=phases` open the map. Other query keys are kept.
+- **API clients**: a target carries `amountMode`, `icon`, `fromYm` and `stopYm`; `/api/state` also carries `transfers`
+  and `outgoCards`, and the settings `payAccountId`. A body without the new keys keeps their saved values; without
+  `amountMode`, a new target or one whose kind changes takes the old meaning of its kind (생활 and 구독 나가는 만큼,
+  여유 여유 전부, the others 고정). `amountMode: 'remainder'` in a target body makes that target the 여유 전부 target
+  (kind `remainder`) — except that an old client sending a saved remainder target back with only its kind changed moves
+  it to that kind. A target body needs an account, or keeps its saved one (New limits).
+- **MCP `unallocatedKrw`** (`get_overview`, `get_budget`) is 0 whenever the left over has a split (여유 나누기 lines),
+  also with no 여유 전부 target; when 0064 deleted that target and there is no split, it is the whole left over.
 
 ### Added
-- **Regular transfers** between two of your accounts (from an account to another, an amount, a day of the month, a
-  first month and an optional stop month, the weekend and holiday rule, a note): out of the sending account and into
-  the receiving one on that day in the balance projections, the month's money in, goal months and the yearly
-  contribution. The left over and the allocation do not change (it is money moving between your accounts). In the
-  account sheet, the schedule calendar, the change history, the API (`/api/transfers`) and MCP (`list_accounts`,
-  `get_schedule`, `propose_changes`).
-- **The salary's account** (분배 설정): every income the allocation splits comes into it in its projection — the
-  salary on pay day, the other incomes on their own dates — and the allocation leaves it on the transfer day. Empty is the unnamed pay account, as before.
-- **현황**, drawn as the canvas board: the month field, the phase, CSV and 기록 추가 in the first card; four numbers —
-  들어옴 − 보냄 − 빠짐 = 여유 — with 보내고 남음 and 이 달 지출 under 여유, and the bar of where the money goes (생활,
-  지출, 저축, 투자, 여유). Each number is a button: the info box (a bottom sheet on a phone) shows what makes it — the
-  income lines with expected, received and the difference; the transfers; the month's spendings; where 여유 goes. Tabs
-  이번 달 (the transfer lines with their share, the 여유 split, the six-month trend), AI 제안, 예정 (payments in 31 days
-  and after, plan changes, what the transfer leaves, the schedule, 결제 추가, 달력) and 확인할 것. The info box shows
-  할 일 (the salary to write down, AI proposals, items to check, and **여유 부족** when the left over is below zero),
-  곧 나가는 돈 (7 days) and 다가오는 일정. Every item of the old 현황 is kept.
 - **돈의 흐름** (`/flow`) in place of 월급 분배, drawn as the canvas board:
   - The head: the month field (the months a phase starts are marked "N단계"), the period, the phase, the take-home
-    "임시 값" pill while you try one, "+ 통장" and "+ 보내기" (a regular transfer).
+    "임시 값" pill while you try one, "+ 통장" and "+ 보내기".
   - Three numbers — 들어옴, 보냄 and 여유 with 보내고 남음 and 이 달 지출 under it — and the bar of where the money goes.
-  - The ribbon map: the salary's account, then every allocation target in your order (the remainder last; a target
-    without an account is a dashed card with "통장 고르기"), then where the money goes next (each paying account's
-    bills and the month's regular transfers). A ribbon is as thick as its amount and has a tooltip; a chosen card
-    lights the way from the start to it. On a phone the map is a list.
-  - The info box shows what a chosen card holds: a target's amount, how it is worked out, 조정 and 계산 보기, its
-    items, what leaves it and what stays, the balance projection; the salary's account holds the month's simulation
-    (실수령 수정, 계산 보기, 여유 나누기); a bills card the transfer to that account; a phase its amounts against the
-    phase before. By default: 할 일 (targets without an account, 여유 부족), the transfer dates and the phases with
-    "구간 추가". On a phone it opens as a bottom sheet.
+  - **The map has three kinds of card**, each column after the card it hangs off, in date order within a column. Every
+    date comes from your data: the pay and transfer days, each card's billing day and usage period, the subscriptions'
+    charge dates and the transfer days, each with its weekend and holiday rule; a bill paid next month says so.
+    - *Income cards*, in the first column: the salary and each income of the month, at what was received or else what
+      is expected. They are edited on the income screen.
+    - *Allotment cards*: one per account the targets send to — several targets to one account are summed on its card
+      and split by purpose in the box — and the card of the salary's account, where the left over stays. A regular
+      transfer between two accounts is a ribbon from one card to the next.
+    - *Outgo cards*: groups of what leaves, attached to an income or allotment card — 정기지출 (subscriptions, living
+      items), 일반지출 (spendings and credit cards, a card at that month's bill) and 예적금 (one deposit or installment
+      savings account, at what goes into it that month). Tick the items; an item sits in one outgo card. An outgo card
+      groups and draws and does not change the numbers, except that an item with no account of its own (a living item,
+      a subscription with no way of paying) leaves from where its card hangs.
+    - A ribbon is as thick as its amount and has a tooltip; a chosen card lights the way to it. A target with nothing
+      this month is not drawn: it waits under "이번 달에 없음 n" in the box, where you can edit it. On a phone the map
+      is an indented list.
+  - The info box shows the chosen card: an income (expected and received, the account it comes into); an allotment
+    card's targets by purpose, with how each amount is worked out (a 나가는 만큼 amount in its parts), what other
+    accounts send in, "+ 지출" and "+ 분배"; an outgo card's items with their amounts and dates; a phase against the one
+    before. By default: 할 일 (targets without an account, 여유 부족), the transfer dates and the phases with "구간 추가".
+    It stays under the header while you scroll; on a phone it opens as a bottom sheet.
+  - **Send from any account**: "+ 보내기" on any account card. From the salary's account it makes a target, from another
+    account a regular transfer.
+  - **Change a send's source** (보내는 통장 바꾸기): a target becomes regular transfers from another account, or a
+    transfer becomes a fixed target, from the month you are looking at. Past months and each phase's amounts stay; the
+    dialog shows what is made, what happens to the old line and how the left over moves; it is one change set with one
+    revert. A 나가는 만큼 target cannot move this way (its amount changes every month), and the dialog says why.
   - Every editor of the old page opens as a big dialog from there (target, phase, 여유 나누기, take-home, 조정, 계산 보기,
-    통장 연결, accounts, cards, regular transfers).
+    통장 연결, accounts, cards, regular transfers, outgo cards). On a PC, short fields sit two to a row, so these
+    dialogs need no scrolling on a 1519×798 screen.
   - Under the map, the tabs 통장·카드 (the accounts and cards tables), 생활비 구성 and 분배 설정 (take-home, rounding
     unit, 월급 받는 통장).
   - 현황's links to 돈의 흐름 open it on the month 현황 shows; the menu opens it on this month.
+- **A target is a label and one amount mode.** The kind is only a label — 생활, 구독, 저축, 투자, 기타 — for its colour
+  and group. The amount comes from one mode: 고정 (the phase's amount), 나가는 만큼 (what leaves its account that month:
+  the subscriptions paid from it or with a card it pays, with the round-up and the currency buffer; the spendings and
+  buffer refills of the cards it pays; its regular transfers out; for the living target's account, the living items —
+  a regular transfer into it from another account lowers it, never below 0, and a second 나가는 만큼 target on the
+  same account gets nothing) or 여유 전부. Savings and Investment targets still send their items' amounts, and there
+  may be any number (one on each item account sends that account's items). Living and subscriptions targets may now have phase amounts and one-month adjustments;
+  생활, 구독 and 기타 targets have a first and a stop month (보내는 시작 달, 멈춤 달).
+- **Regular transfers** between two of your accounts (from an account to another, an amount, a day of the month, a
+  first month and an optional stop month, the weekend and holiday rule, an icon, a note): out of the sending account and
+  into the receiving one on that day in the balance projections, the month's money in, goal months and the yearly
+  contribution. One out of the salary's account comes off the left over and counts under 보냄; one into or out of an
+  account a 나가는 만큼 target sends to lowers or raises that target; any other changes neither the left over nor the
+  allocation. In the account sheet, the schedule calendar, the change history, the API (`/api/transfers`) and MCP.
+- **The salary's account** (분배 설정 › 월급 받는 통장): every income the allocation splits comes into it in its
+  projection — the salary on pay day, the other incomes on their own dates — and the allocation leaves it on the
+  transfer day. **What leaves it comes off the left over**: its regular transfers out, the subscriptions paid from it,
+  the bills of the cards it pays and the living items in outgo cards attached to it; no target sends them. Choosing an
+  account that targets send to unlinks them in the same change set, and the settings say so before you save. Empty is
+  the unnamed pay account, as before.
+- **Icons** for accounts, targets and regular transfers, picked from the kit's icons in their dialogs (empty is the
+  kind's icon; a transfer's is the receiving account's). The map, 현황 and the accounts table use them.
+- **현황**, drawn as the canvas board: the month field, the phase, CSV and 기록 추가 in the first card; four numbers —
+  들어옴 − 보냄 − 빠짐 = 여유 — with 보내고 남음 and 이 달 지출 under 여유, and the bar of where the money goes (생활,
+  지출, 저축, 투자, 여유). Each number is a button: the info box (a bottom sheet on a phone) shows what makes it — the
+  income lines with expected, received and the difference; the transfers; the month's spendings and what leaves the
+  salary's account; where 여유 goes. Tabs 이번 달 (the transfer lines with their share, the 여유 split, the six-month
+  trend), AI 제안, 예정 (payments in 31 days and after, plan changes, what the transfer leaves, the schedule, 결제 추가,
+  달력) and 확인할 것. The info box shows 할 일 (the salary to write down, AI proposals, items to check, and **여유 부족**
+  when the left over is below zero), 곧 나가는 돈 (7 days) and 다가오는 일정. Targets with nothing this month are left
+  out. Every item of the old 현황 is kept.
+- **The agent skills and the MCP text** follow this model: labels and amount modes, a target's account (never the
+  salary's account), what leaves the salary's account coming off the left over, outgo cards, and balances as your
+  records plus Allot's projection, not live bank data. The spending-plan skill compares paying at once, card
+  installments, a buffer and saving up first, month by month, and proposes only what you pick; the receipt skill says
+  which outgo card a new spending lands in. MCP: `get_allocation` (amount modes, icons, first and stop months, the
+  salary's account, the outgo cards with their items), `list_accounts` (icons, regular transfers), `get_overview`
+  (`payAccountOutKrw`, the parts of a 나가는 만큼 amount), `get_schedule`, and `propose_changes` for the resources
+  `transfers` and `outgo-cards`. API: `/api/outgo-cards`, and `POST /api/batch` — several changes of targets, regular
+  transfers and phases as one change set.
 
 ### Changed
 - **Design**: the 0.1.10 kit — one colour per meaning on every screen (들어옴 green, 보냄 blue, 지출 orange, 여유
@@ -57,17 +159,43 @@ left over, the allocation and the balance projections are as in rc.1.
   titles, drawn month and date fields, big dialogs (a bottom sheet on a phone), the canvas sidebar and phone bar.
   Dark mode follows the canvas dark board.
 - **The left over** is shown in two parts — 보내고 남음 (what the transfers leave) and 이 달 지출 (the month's
-  spendings from the salary account and cards) — with the warning colour when it is below zero. A spending paid from
-  the subscription account shows on the subscription line as "이 달 지출 ₩… 더함". The calculation is the same as in
-  rc.1.
+  spendings from the salary's account and cards, and what leaves the salary's account) — with the warning colour when
+  it is below zero.
+- **남김 is gone.** Money that stays on the salary's account is the left over: there is no 남김 line, box or
+  "여유로 합치기" any more.
+- The Savings and Investment screens speak of 돈의 흐름's targets; where a menu's items already have their own targets
+  they say so and link to 돈의 흐름 instead of offering a total target. The Living screen's total line says which target
+  sends it and what leaves from other accounts' outgo cards.
+- The old kind words (생활비 합계, 구독 이체액, …) are replaced in the app's text, and the summary CSV describes each
+  target by its amount mode, as the screen does.
 - The header bar of 현황 shows the path (개요 / 현황); the month is chosen in the page's first card.
 
-### New limits (on the new fields only)
-- A regular transfer: a whole amount of at least ₩1, a day from 1 to 31 (a month without that day uses its last day),
-  two different accounts of yours, a first month, a stop month after the first month or empty, a name of 1–60
-  characters, a note of at most 500.
-- The salary's account: one of your accounts or empty. Deleting the account empties it; deleting an account deletes
+### New limits
+Two of them refuse what rc.1 accepted; both are rules the user set.
+- **Every target needs an account** (the user: "무조건 통장에 연결해야 함"; spec approved 2026-12-01): saving a target
+  without one is refused with 400 — from the screen, the API, a batch and an AI proposal. Deleting a target, the unlink
+  when you choose the salary's account, and reverts are not refused.
+- **A target cannot send to the salary's account** (the user: "이거 같은 통장으로 입출금은 안되게 해봐.", 2026-12-01):
+  400 on every write path.
+- **Outgo cards** (the user's rules, spec approved 2026-12-01): an item sits in one outgo card only, and an item with
+  its own paying account (a subscription's card or account, a card's paying account, a card spending's card) only in a
+  card attached to that account — an income card counts as the salary's account. A card is one of the three kinds,
+  attached to exactly one account or income; a deposit card names its account; every id must be yours. Its name is 1–60
+  characters (asked after it was built; the user: "이대로 (Recommended)", 2026-12-02).
+- **Regular transfers** (approved with the spec, "진행", 2026-11-29): a whole amount of at least ₩1, a day from 1 to 31
+  (a month without that day uses its last day), two different accounts of yours, a first month, a stop month after the
+  first month or empty, a name of 1–60 characters, a note of at most 500. The amount is at most ₩2,147,483,647 (asked
+  after it was built; the user: "…만약 넘는 경우에는 거부하게 해.", 2026-11-29).
+- **The salary's account**: one of your accounts or empty. Deleting the account empties it; deleting an account deletes
   its regular transfers (the delete question says how many).
+- Asked after they were built (the user: "제안대로해봐", 2026-12-01): `amountMode` is `amount`, `outgo` or `remainder`;
+  a target's `fromYm` and `stopYm` are `YYYY-MM` or empty (a stop month before the first is not refused — the target
+  then sends nothing); `POST /api/batch` takes 1 to 500 changes.
+- Icons: a name of 1–40 characters (in the plan the user approved on 2026-11-30); a name the kit does not know is kept
+  and drawn as the default icon.
+- No longer refused: a second Savings or Investment target — any number (one on each item account sends that
+  account's items) — and phase amounts or one-month
+  adjustments on living and subscriptions targets.
 
 ## 0.1.10-rc.1 — 2026-11-27
 
