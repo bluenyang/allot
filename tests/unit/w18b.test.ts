@@ -12,7 +12,6 @@ import { datesLabel, look } from '../../src/lib/flow-look'
 import { accountSendIn } from '../../src/lib/goals'
 import { targetIconOf } from '../../src/lib/icon-pick'
 import { KIND_ICON } from '../../src/lib/home'
-import { readFileSync } from 'node:fs'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 10 }
 const card = (id: string, billingDay: number | null, over: Partial<Card> = {}): Card => ({ id, name: `Card ${id}`, last4: '', accountId: null, billingDay, ...over })
@@ -112,10 +111,6 @@ test('item 4: one target, one icon — its own, else its account\'s, else its la
     store.targets = keep.targets
     store.accounts = keep.accounts
   }
-  // 현황's rows use the same function (no second copy of the rule)
-  const home = readFileSync(new URL('../../src/components/home/useHome.ts', import.meta.url), 'utf8')
-  assert.match(home, /targetIconOf\(tg, store\.accounts\)/)
-  assert.doesNotMatch(home, /ownIcon\(/)
 })
 
 test('item 9: one rule for a share — above 0 and under 1% \'1% 미만\', else the whole percent; a set ratio is written as set', async () => {
@@ -132,8 +127,6 @@ test('item 9: one rule for a share — above 0 and under 1% \'1% 미만\', else 
   // the ratio a user set for a place of the left over: as set, the same on 현황 and 돈의 흐름
   assert.equal(pctOf(0.3333), 33.33)
   assert.equal(pctOf(0.004), 0.4)
-  const home = readFileSync(new URL('../../src/components/home/useHome.ts', import.meta.url), 'utf8')
-  assert.match(home, /ratioOf', \{ pct: pctOf\(x\.ratio\) \}/)
 })
 
 test('item 10: a stopped target is under 이번 달에 없음 in the month it stopped and the next only, and never once its account is gone', () => {

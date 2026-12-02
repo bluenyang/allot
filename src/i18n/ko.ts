@@ -103,6 +103,7 @@ export const ko = {
     retry: '다시 시도',
   },
   shell: {
+    rebuilding: '이 화면은 디자인 시스템에 맞춰 새로 만들고 있어요.',
     tagline: '개인 재무 원장',
     foldOpen: '사이드바 펼치기',
     foldClose: '사이드바 접기',

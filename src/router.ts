@@ -1,38 +1,20 @@
 // Routes (spec 012 S-1): history addresses with the names the hash addresses had. The shell (App.vue)
 // shows the matched page inside <KeepAlive>, keyed by `meta.page` (a page, not a tab, as before).
-import { defineAsyncComponent, type AsyncComponentLoader, type Component } from 'vue'
+import type { Component } from 'vue'
 import { createRouter, createWebHistory, type LocationQuery, type RouteRecordRaw } from 'vue-router'
-import PageLoadError from './components/PageLoadError.vue'
-import Dashboard from './pages/Dashboard.vue'
-import { loadSpendingMessages } from './i18n/spending'
+import Rebuilding from './pages/Rebuilding.vue'
 import { fromOldHash, rawHashOf } from './lib/old-hash'
 
 declare module 'vue-router' {
   interface RouteMeta { page?: string }
 }
 
-// A page loaded on first open; if its code cannot be downloaded, say so and offer a reload. Kept as an
-// async component (not a lazy route), so a failed download shows PageLoadError instead of failing the
-// navigation (spec 012 S-4, spec 010 A-24).
-const lazyPage = (loader: AsyncComponentLoader) =>
-  defineAsyncComponent({ loader, errorComponent: PageLoadError, delay: 200 })
-
-/** Every page by id. Only the dashboard is in the first chunk (spec 010 V-1, A-24). */
-export const PAGES: Record<string, Component> = {
-  home: Dashboard,
-  income: lazyPage(() => import('./pages/Income.vue')), // spec 014 S-2–S-4
-  spend: lazyPage(() => loadSpendingMessages().then(() => import('./pages/Spending.vue'))),
-  flow: lazyPage(() => import('./pages/Flow.vue')), // spec 019 S-11: 돈의 흐름 in place of 월급 분배
-  living: lazyPage(() => import('./pages/Living.vue')),
-  saving: lazyPage(() => import('./pages/Saving.vue')),
-  invest: lazyPage(() => import('./pages/Invest.vue')),
-  events: lazyPage(() => import('./pages/Timeline.vue')),
-  pending: lazyPage(() => import('./pages/Pending.vue')),
-  history: lazyPage(() => import('./pages/History.vue')),
-  settings: lazyPage(() => import('./pages/Settings.vue')),
-  admin: lazyPage(() => import('./pages/Admin.vue')),
-  dev: lazyPage(() => import('./pages/Dev.vue')), // no menu entry: reached by its address only
-}
+// The UI is being rebuilt from the design system board (0.1.10): every page shows the rebuilding notice until its
+// new screen comes. The addresses, tabs and redirects stay as they were.
+/** Every page by id. */
+export const PAGES: Record<string, Component> = Object.fromEntries(
+  ['home', 'income', 'spend', 'flow', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
+)
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
 const OAuthBlank: Component = { render: () => null }

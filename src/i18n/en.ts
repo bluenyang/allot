@@ -103,6 +103,7 @@ export const en = {
     retry: 'Try again',
   },
   shell: {
+    rebuilding: 'This screen is being rebuilt to the design system.',
     tagline: 'Personal finance ledger',
     foldOpen: 'Expand sidebar',
     foldClose: 'Collapse sidebar',

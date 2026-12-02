@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Sign-in (the board's login card, NextSystem 틀 · 화면 부품 > 로그인 카드): email and password, the sign-in methods
+// the server offers, and the error. The logic is the one the old screen had (spec 006, spec 013 A-37).
 import { onMounted, ref } from 'vue'
 import { authClient } from '../lib/auth-client'
 import { lang, t } from '../i18n'
@@ -53,57 +55,30 @@ async function social(id: string) {
 
 <template>
   <div class="lg">
-    <main class="login">
+    <main class="lgm">
       <section class="lcard" aria-labelledby="l-t">
-        <div class="brand"><span class="logo" aria-hidden="true">A</span><span class="bn"><b>Allot</b><small>{{ t('login.tagline') }}</small></span></div>
-        <div class="pbody">
+        <div class="lbrand"><span class="logo" aria-hidden="true">A</span><span><b>Allot</b><small>{{ t('login.tagline') }}</small></span></div>
+        <div class="lbody">
           <h1 id="l-t">{{ t('login.title') }}</h1>
-          <p v-if="appReturn" class="note">{{ t('login.returnNote') }}</p>
-          <p v-if="methods === null" class="note">{{ t('common.loading') }}</p>
-          <form v-if="hasPassword()" class="pw" @submit.prevent="submit">
-            <div class="field"><label for="l-email">{{ t('login.email') }}</label><input id="l-email" v-model="email" class="in" type="email" autocomplete="username" required></div>
-            <div class="field"><label for="l-pw">{{ t('login.password') }}</label><input id="l-pw" v-model="password" class="in" type="password" autocomplete="current-password" required></div>
+          <p v-if="appReturn" class="lnote">{{ t('login.returnNote') }}</p>
+          <p v-if="methods === null" class="lnote">{{ t('common.loading') }}</p>
+          <form v-if="hasPassword()" style="display:contents" @submit.prevent="submit">
+            <div class="fld"><label class="lbl" for="l-email">{{ t('login.email') }}</label><input id="l-email" v-model="email" class="in" type="email" autocomplete="username" required></div>
+            <div class="fld"><label class="lbl" for="l-pw">{{ t('login.password') }}</label><input id="l-pw" v-model="password" class="in" type="password" autocomplete="current-password" required></div>
             <button class="btn pri" type="submit" :disabled="busy">{{ busy ? t('login.submitting') : t('login.submit') }}</button>
           </form>
-          <p v-if="hasPassword() && externals().length" class="or" aria-hidden="true">{{ t('login.or') }}</p>
-          <div v-if="externals().length" class="ext">
+          <p v-if="hasPassword() && externals().length" class="lor" aria-hidden="true">{{ t('login.or') }}</p>
+          <div v-if="externals().length" class="lext">
             <button v-for="m in externals()" :key="m.id" class="btn" type="button" :disabled="busy" @click="social(m.id)">{{ t('login.with', { name: m.name }) }}</button>
           </div>
-          <p v-if="methods !== null && !methods.length" class="err">{{ t('login.noMethods') }}</p>
-          <p v-if="err" class="err" role="alert">{{ err }}</p>
+          <p v-if="methods !== null && !methods.length" class="lerr" role="alert"><span>{{ t('login.noMethods') }}</span></p>
+          <p v-if="err" class="lerr" role="alert"><span>{{ err }}</span></p>
         </div>
       </section>
     </main>
-    <footer class="foot-bar">
-      <div class="fl"><b>Allot</b><span class="mono">v{{ version }}</span><span aria-hidden="true">·</span><span>{{ t('shell.footerTagline') }}</span></div>
-      <div>{{ t('shell.dataNote') }}</div>
+    <footer class="lfoot">
+      <span><b>Allot</b> <span class="mono">v{{ version }}</span> · {{ t('shell.footerTagline') }}</span>
+      <span>{{ t('shell.dataNote') }}</span>
     </footer>
   </div>
 </template>
-
-<style scoped>
-.lg{min-height:100vh;display:flex;flex-direction:column}
-.login{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 16px}
-.lcard{width:400px;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pop);overflow:hidden;box-shadow:var(--shadow-login)}
-.brand{display:flex;align-items:center;gap:10px;padding:20px 24px 16px;border-bottom:1px solid var(--border)}
-.bn{display:flex;flex-direction:column}
-.bn b{font-weight:700;font-size:17px}
-.bn small{font-size:11px;color:var(--subtle)}
-.pbody{padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px}
-h1{margin:0;font-size:18px;font-weight:700}
-.pw,.ext{display:flex;flex-direction:column;gap:16px}
-.ext{gap:12px}
-.field{gap:0}
-.field label{font-size:13px;margin-bottom:6px}
-.lcard .in{height:44px;font-size:14px;padding:0 12px}
-.lcard .btn{height:44px;width:100%}
-.or{margin:0;text-align:center;font-size:12px;color:var(--muted)}
-.err{margin:0;color:var(--neg-text);font-size:13px}
-.note{margin:0;font-size:13px;color:var(--muted)}
-.foot-bar{padding:16px 32px;flex-direction:row;align-items:center}
-@media (max-width:760px){
-  .login{padding:24px 16px;align-items:flex-start}
-  .lcard{margin-top:48px}
-  .foot-bar{flex-direction:column;align-items:flex-start;padding:14px 16px}
-}
-</style>
