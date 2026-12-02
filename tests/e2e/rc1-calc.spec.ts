@@ -518,7 +518,15 @@ async function askMonth(page: Page, g: Locator, option: string, want: { before: 
 const amountOf = async (l: Locator) => Number(((await l.textContent()) ?? '').replace(/[^\d]/g, ''))
 /** What comes in this month, as the home's 3초 card shows it. */
 const homeIn = (page: Page) => page.locator('[data-kpi="inc"] .kt b')
-const headerMonth = (page: Page) => page.locator('header.topbar .monthnav .ml')
+/** 수입's month (spec 020 R-5: its head card's month field and the period beside the phase chip, was the shell bar's) */
+async function incomeMonth(page: Page, name: string, span: string) {
+  await expect.poll(() => readMonth(page.getByRole('group', { name: '달 선택' }))).toBe(name.replace('.', '-'))
+  await expect(page.getByTestId('income-period')).toHaveText(span)
+}
+/** 수입's 받은 돈 number (its second KPI tile, spec 020 R-5; was the summary strip's `sum-total`) */
+const incomeGot = (page: Page) => page.locator('[data-kpi="received"] .kt b')
+/** One of 수입's tabs (spec 020 R-5): 받은 돈, 정기 수입, 예상과의 차이 */
+const incomeTab = (page: Page, name: string) => page.getByRole('tab', { name: new RegExp(`^${name}`) }).click()
 /**
  * 현황's month (spec 019 S-13: the month field and the period line of its first card, in place of the header bar's
  * month): `name` is "YYYY.MM", `span` the period shown beside it (none on the calendar basis; null: not checked).
@@ -582,9 +590,9 @@ test.describe.serial('W-4 the month basis', () => {
       // the money that came in on a day outside the period is not this month's any more
       expect(await amountOf(homeIn(page))).toBe(calIn - 5_000)
       await menu(page, '수입')
-      await expect(headerMonth(page)).toHaveText(`${payName.replace('.', '. ')} · ${c.span}`)
-      await expect(page.getByTestId('sum-total')).toHaveText(/\d/)
-      expect(await amountOf(page.getByTestId('sum-total'))).toBe(calIn - 5_000)
+      await incomeMonth(page, payName, c.span)
+      await expect(incomeGot(page)).toHaveText(/\d/)
+      expect(await amountOf(incomeGot(page))).toBe(calIn - 5_000)
       await expect(page.getByText(name)).toHaveCount(0)
       // 돈의 흐름 (was 월급 분배 › 월별 시뮬레이션): this month of the basis in the head, with its period
       await menu(page, '돈의 흐름')
@@ -622,7 +630,7 @@ test.describe.serial('W-4 the month basis', () => {
       expect(await amountOf(homeIn(page))).toBe(calIn)
       await menu(page, '수입')
       await expect(page.getByText(name).first()).toBeVisible()
-      expect(await amountOf(page.getByTestId('sum-total'))).toBe(calIn)
+      expect(await amountOf(incomeGot(page))).toBe(calIn)
     } finally {
       if (extra) await api(request, 'DELETE', `/api/income-extras/${extra}`)
       expect((await api(request, 'PUT', '/api/settings', s0)).status).toBe(200)
@@ -865,6 +873,7 @@ test.describe.serial('W-4 the month basis', () => {
     const dlg = page.getByRole('alertdialog')
     const saved = async () => { const x = (await state(request)).settings; return [Number(x.netPay), x.payDay] }
     async function open() {
+      await incomeTab(page, '정기 수입')
       await page.getByTestId('reg-salary').getByRole('button', { name: '월급 고치기' }).click()
       return sheet(page, '월급')
     }
@@ -944,8 +953,9 @@ test.describe.serial('W-4 the month basis', () => {
       await page.goto('/income')
       await expect(page.locator('header.ph h1')).toHaveText('수입')
       // the page opens on this month (T): the income is not one of its lines, and the list says it comes in T + 1
-      await expect(page.getByTestId('income-month').getByRole('heading', { level: 2 })).toHaveText(`${t.getMonth() + 1}월`)
+      await expect(page.getByTestId('income-month').getByRole('heading', { level: 2 })).toHaveText(`${t.getMonth() + 1}월 받은 돈`)
       await expect(page.getByTestId('income-month')).not.toContainText(name)
+      await incomeTab(page, '정기 수입')
       await expect(page.getByTestId(`reg-${id}`)).toContainText(word(after))
       await expect(page.getByTestId(`reg-${id}`)).not.toContainText(word(t))
 
@@ -954,7 +964,8 @@ test.describe.serial('W-4 the month basis', () => {
       expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 25, payShift: 'none', monthBasis: 'calendar', monthBasisCardId: null })).status).toBe(200)
       await page.goto('/income')
       await expect(page.locator('header.ph h1')).toHaveText('수입')
-      await expect(page.getByTestId('income-month').getByRole('heading', { level: 2 })).toHaveText(`${now.getMonth() + 1}월`)
+      await expect(page.getByTestId('income-month').getByRole('heading', { level: 2 })).toHaveText(`${now.getMonth() + 1}월 받은 돈`)
+      await incomeTab(page, '정기 수입')
       await expect(page.getByTestId(`reg-${id}`)).toContainText(word(t))
     } finally {
       await api(request, 'DELETE', `/api/incomes/${id}`)

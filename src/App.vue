@@ -4,7 +4,6 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { SIDE, sideFolded, sideWidth, setSideWidth, toggleSide } from './lib/sidebar'
 import Icon from './components/Icon.vue'
 import { vTip } from './lib/tooltip'
-import MonthPeriod from './components/MonthPeriod.vue'
 import MoreSheet from './components/MoreSheet.vue'
 import NoticeBell from './components/NoticeBell.vue'
 import SearchDialog from './components/SearchDialog.vue'
@@ -15,10 +14,8 @@ import { status, store } from './lib/store'
 import { toast, hideToast } from './lib/toast'
 import { view } from './lib/view'
 import { monthKey, thisMonthKey } from './lib/month'
-import { addYm, phaseAt, ymLabel } from './lib/calc'
 import { authClient } from './lib/auth-client'
 import { t, type MessageKey } from './i18n'
-import { phaseTag } from './lib/labels'
 import { goalCount } from './lib/goals'
 
 // Shell (spec 010 S-4; spec 019 S-7: the canvas's menu icons and names, drawn tooltips in place of `title`, the
@@ -64,7 +61,6 @@ const crumbPage = computed(() => (route.value.page === 'settings'
   ? t(`settings.tabs.${['general', 'theme', 'ai', 'security'].includes(route.value.sub) ? route.value.sub : 'general'}` as MessageKey)
   : label(route.value.page)))
 const spendTab = computed(() => t(`spending.tabs.${route.value.sub}` as MessageKey))
-const phase = computed(() => phaseAt(store.phases, view.ym))
 // A kept page worked out "this month" when it was made. When the user changes what a month is (spec 018 S-3) the pages
 // are made again on their next visit, so none shows the month of the old basis; the settings page, where the change
 // is made, stays as it is. The same when this month itself becomes another one under the same basis — the holiday dates
@@ -199,13 +195,7 @@ const onGripKey = (e: KeyboardEvent) => {
         <NoticeBell />
       </div>
       <header class="topbar">
-        <div v-if="route.page === 'income'" class="monthnav">
-          <button v-tip="t('shell.prevMonth')" class="btn icon" type="button" :aria-label="t('shell.prevMonth')" @click="view.ym = addYm(view.ym, -1)"><Icon name="prev" :stroke="2" /></button>
-          <span class="ml">{{ ymLabel(view.ym).replace('.', '. ') }}<MonthPeriod :ym="view.ym" /></span>
-          <button v-tip="t('shell.nextMonth')" class="btn icon" type="button" :aria-label="t('shell.nextMonth')" @click="view.ym = addYm(view.ym, 1)"><Icon name="next" :stroke="2" /></button>
-          <span class="phasebadge">{{ phase ? phaseTag(store.phases, phase) : t('shell.outOfPhase') }}</span>
-        </div>
-        <nav v-else class="crumbs" :aria-label="t('shell.here')">
+        <nav class="crumbs" :aria-label="t('shell.here')">
           <template v-if="route.page === 'settings'"><b>{{ label('settings') }}</b><span aria-hidden="true">/</span><span>{{ crumbPage }}</span></template>
           <template v-else-if="route.page === 'spend'"><span>{{ t(GROUP_OF.spend!) }}</span><span aria-hidden="true">/</span><b>{{ crumbPage }}</b><span aria-hidden="true">/</span><span>{{ spendTab }}</span></template>
           <template v-else><span>{{ t(GROUP_OF[route.page]!) }}</span><span aria-hidden="true">/</span><b>{{ crumbPage }}</b></template>
@@ -271,11 +261,6 @@ const onGripKey = (e: KeyboardEvent) => {
 }
 .crumbs{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--subtle)}
 .crumbs b{color:var(--text);font-weight:700}
-.monthnav{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}
-.monthnav .btn{width:32px;height:30px;color:var(--text);flex:none;border-color:var(--border-strong)}
-.monthnav .btn svg{width:16px;height:16px}
-.monthnav .ml{font-weight:700;padding:0 10px;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
-.phasebadge{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-left:8px;font-size:12px;color:var(--muted);padding:2px 8px;border:1px solid var(--border);border-radius:var(--r-badge);background:var(--surface-2)}
 /* search box (spec 013 S-19) */
 .search{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 10px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface-2);flex:0 20 320px;min-width:0;max-width:100%;color:var(--subtle);overflow:hidden}
 .search:hover{background:var(--surface-2);color:var(--text-2);border-color:var(--border-strong)}

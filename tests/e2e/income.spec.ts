@@ -1,4 +1,6 @@
-// spec 014 W-3 (V-6): the income page. A regular income added, edited (monthly → yearly) and deleted with its receipts;
+// spec 014 W-3 (V-6): the income page (spec 020 R-5: the canvas NextIncome layout — the numbers in the head card's
+// tiles, the month's table under the 받은 돈 tab, the regular incomes under 정기 수입, a receipt written in the
+// actual-amount dialog). A regular income added, edited (monthly → yearly) and deleted with its receipts;
 // two receipts for the salary in the shown month add up and give the difference; an income that came in once adds to
 // the month and to its 여유; the salary's expected amount is Payroll's 월 실수령 and an edit on either side shows on the
 // other, the old value saved and read back. Every row made here carries the run mark (or is listed by id) and is removed
@@ -22,7 +24,7 @@ type State = { settings: Settings; incomes: Income[]; incomeReceipts: Receipt[];
 const state = async (request: APIRequestContext) => (await api(request, 'GET', '/api/state')).json as State
 
 const won = (n: number) => `${n < 0 ? '−' : ''}₩${Math.abs(n).toLocaleString('en-US')}`
-const signed = (n: number) => `${n > 0 ? '+' : ''}${won(n)}`
+const signed = (n: number) => (n === 0 ? '±₩0' : `${n > 0 ? '+' : ''}${won(n)}`)
 const digits = (s: string) => {
   const n = Number(s.replace(/[^\d]/g, ''))
   return /[−-]/.test(s) ? -n : n
@@ -38,6 +40,11 @@ async function homeLeftOver(page: Page) {
   await page.goto('/')
   return digits(await page.locator('[data-kpi="rest"] .kt b').innerText())
 }
+
+/** A number of the head card's tiles (spec 020 R-5): expected, received, diff (was the summary strip's sum-*). */
+const kpi = (page: Page, k: 'expected' | 'received' | 'diff') => page.locator(`[data-kpi="${k}"] .kt b`)
+/** One of the page's tabs (spec 020 R-5): 받은 돈, 정기 수입, 예상과의 차이. */
+const tab = (page: Page, name: string) => page.getByRole('tab', { name: new RegExp(`^${name}`) }).click()
 
 async function openIncome(page: Page) {
   await page.goto('/income')
@@ -58,7 +65,7 @@ test('(V-6, S-2) a regular income: added, edited to yearly, deleted with its rec
   const mine = async () => (await state(request)).incomes.filter((x) => x.name.startsWith(name))
   try {
     await openIncome(page)
-    const exp0 = digits(await page.getByTestId('sum-expected').innerText())
+    const exp0 = digits(await kpi(page, 'expected').innerText())
 
     await page.getByRole('button', { name: '수입 추가' }).first().click()
     const s = sheet(page, '수입 추가')
@@ -72,7 +79,8 @@ test('(V-6, S-2) a regular income: added, edited to yearly, deleted with its rec
     await expect(row).toContainText(name)
     await expect(row).toContainText('매달 10일')
     await expect(row.getByTestId('received')).toHaveText('—')
-    await expect(page.getByTestId('sum-expected')).toHaveText(won(exp0 + 150_000))
+    await expect(kpi(page, 'expected')).toHaveText(won(exp0 + 150_000))
+    await tab(page, '정기 수입')
     await expect(page.getByTestId(`reg-${made!.id}`)).toContainText('₩150,000')
 
     // monthly → yearly in another month: it leaves this month's table and the list says when it comes next
@@ -87,8 +95,11 @@ test('(V-6, S-2) a regular income: added, edited to yearly, deleted with its rec
     await saveSheet(page, title)
     const [edited] = await mine()
     expect(edited).toMatchObject({ cycle: 'yearly', month: Number(other.slice(5, 7)), day: 10, amount: 1_000_000 })
+    await tab(page, '받은 돈')
+    await expect(page.getByTestId('income-month')).toBeVisible()
     await expect(row).toHaveCount(0)
-    await expect(page.getByTestId('sum-expected')).toHaveText(won(exp0))
+    await expect(kpi(page, 'expected')).toHaveText(won(exp0))
+    await tab(page, '정기 수입')
     const reg = page.getByTestId(`reg-${made!.id}`)
     await expect(reg).toContainText('해마다')
     await expect(reg).toContainText(`다음: ${other.slice(0, 4)}년 ${monthKo(other)}`)
@@ -97,6 +108,7 @@ test('(V-6, S-2) a regular income: added, edited to yearly, deleted with its rec
     expect((await api(request, 'POST', '/api/income-receipts', { itemId: made!.id, ym: other, amount: 900_000, date: null, note: MARK })).status).toBe(201)
     await page.reload()
     await expect(page.locator('header.ph h1')).toHaveText('수입')
+    await tab(page, '정기 수입')
     await page.getByRole('button', { name: `${name} 고치기` }).click()
     await sheet(page, title).getByRole('button', { name: '삭제' }).click()
     await expect(page.getByRole('alertdialog')).toContainText('받은 금액 1건도 같이 지워져요')
@@ -120,12 +132,14 @@ test('(V-6, S-3) two receipts for the salary in the shown month add up; the row,
   const pay = st.settings.netPay
   const r1 = Math.floor(pay / 2)
   const r2 = pay - r1 + 30_000
+  // the list of the month's receipts keeps its title; one receipt is written in the actual-amount dialog (spec 020 R-3)
   const title = `월급 · ${monthKo(ym)} 받은 금액`
+  const dlg = `월급 · ${monthKo(ym)} 실제 금액`
   const made = async () => (await state(request)).incomeReceipts.filter((r) => !before.has(r.id))
   try {
     const home0 = await homeLeftOver(page)
     await openIncome(page)
-    const total0 = digits(await page.getByTestId('sum-total').innerText())
+    const total0 = digits(await kpi(page, 'received').innerText())
     const used0 = had ? sum0 : pay
     const row = page.getByTestId('inc-row-salary')
     await expect(row).toContainText('월급')
@@ -133,26 +147,26 @@ test('(V-6, S-3) two receipts for the salary in the shown month add up; the row,
 
     // the first: with none yet the row's button writes one; with some it opens their list, which adds one
     await row.getByRole('button').click()
-    if (had) await sheet(page, title).getByRole('button', { name: '+ 추가' }).click()
-    await sheet(page, title).locator('#rc-amount').fill(String(r1))
+    if (had) await sheet(page, title).getByRole('button', { name: '추가', exact: true }).click()
+    await sheet(page, dlg).locator('#act-amount').fill(String(r1))
+    await saveSheet(page, dlg)
     if (had) {
-      // saved from the list, the sheet goes back to the list (same title): close it there
-      await sheet(page, title).getByRole('button', { name: '저장', exact: true }).click()
+      // saved from the list, the dialog goes back to the list: close it there
       await expect(page.getByTestId('receipt-list')).toBeVisible()
       await sheet(page, title).getByRole('button', { name: '닫기' }).last().click()
-    } else await saveSheet(page, title)
+    }
     await expect(row.getByTestId('received')).toHaveText(won(sum0 + r1))
 
     // the second: the row now opens the list; the editor's difference counts the first one too
     await row.getByRole('button').click()
     const list = page.getByTestId('receipt-list')
     await expect(list.locator('li')).toHaveCount((had ? st.incomeReceipts.filter((r) => r.itemId === null && r.ym === ym).length : 0) + 1)
-    await sheet(page, title).getByRole('button', { name: '+ 추가' }).click()
-    const e = sheet(page, title)
-    await e.locator('#rc-amount').fill(String(r2))
-    await expect(e.getByTestId('receipt-diff')).toContainText(signed(sum0 + r1 + r2 - pay))
-    // saved from the list, the sheet goes back to the list (same title), so it does not close
-    await e.getByRole('button', { name: '저장', exact: true }).click()
+    await sheet(page, title).getByRole('button', { name: '추가', exact: true }).click()
+    const e = sheet(page, dlg)
+    await e.locator('#act-amount').fill(String(r2))
+    await expect(e.getByTestId('actual-vs')).toContainText(`예상보다 ${signed(sum0 + r1 + r2 - pay)}`)
+    // saved from the list, the dialog goes back to the list
+    await saveSheet(page, dlg)
     // back on the list, with both
     await expect(page.getByTestId('receipt-list').locator('li')).toHaveCount((had ? st.incomeReceipts.filter((r) => r.itemId === null && r.ym === ym).length : 0) + 2)
     await expect(sheet(page, title)).toContainText(`합계 ${won(sum0 + r1 + r2)}`)
@@ -164,7 +178,7 @@ test('(V-6, S-3) two receipts for the salary in the shown month add up; the row,
     const sum = sum0 + r1 + r2
     await expect(row.getByTestId('received')).toHaveText(won(sum))
     await expect(row.getByTestId('diff')).toHaveText(signed(sum - pay))
-    await expect(page.getByTestId('sum-total')).toHaveText(won(total0 - used0 + sum))
+    await expect(kpi(page, 'received')).toHaveText(won(total0 - used0 + sum))
     await expect(page.getByTestId('inc-total')).toContainText(won(total0 - used0 + sum))
     expect(await homeLeftOver(page), 'the home\'s 여유 moves by what was received less what was counted before').toBe(home0 + sum - used0)
   } finally {
@@ -179,11 +193,11 @@ test('(V-6, S-4) other income: written for today, it adds to the month and to it
   try {
     const home0 = await homeLeftOver(page)
     await openIncome(page)
-    const total0 = digits(await page.getByTestId('sum-total').innerText())
+    const total0 = digits(await kpi(page, 'received').innerText())
     const left0 = await leftOver(page)
     expect(left0, 'the income page names the home\'s 여유').toBe(home0)
 
-    await page.getByRole('button', { name: '+ 기타 수입' }).first().click()
+    await page.getByRole('button', { name: '기타 수입', exact: true }).first().click()
     const s = sheet(page, '기타 수입 적기')
     await s.locator('#ex-name').fill(name)
     await s.locator('#ex-amount').fill('45000')
@@ -193,7 +207,7 @@ test('(V-6, S-4) other income: written for today, it adds to the month and to it
     const row = page.getByTestId(`inc-extra-${made!.id}`)
     await expect(row).toContainText(name)
     await expect(row).toContainText('기타')
-    await expect(page.getByTestId('sum-total')).toHaveText(won(total0 + 45_000))
+    await expect(kpi(page, 'received')).toHaveText(won(total0 + 45_000))
     expect(await leftOver(page), 'the month\'s 여유 grows by it').toBe(left0 + 45_000)
     expect(await homeLeftOver(page), 'the home\'s 여유 grows by it').toBe(home0 + 45_000)
     await openIncome(page)
@@ -204,12 +218,12 @@ test('(V-6, S-4) other income: written for today, it adds to the month and to it
     await e.locator('#ex-amount').fill('46000')
     await saveSheet(page, '기타 수입 수정')
     expect((await mine())[0]).toMatchObject({ amount: 46_000 })
-    await expect(page.getByTestId('sum-total')).toHaveText(won(total0 + 46_000))
+    await expect(kpi(page, 'received')).toHaveText(won(total0 + 46_000))
 
     await row.getByRole('button', { name: `${name} 고치기` }).click()
     await deleteInSheet(page, '기타 수입 수정')
     expect(await mine()).toHaveLength(0)
-    await expect(page.getByTestId('sum-total')).toHaveText(won(total0))
+    await expect(kpi(page, 'received')).toHaveText(won(total0))
     expect(await leftOver(page)).toBe(left0)
   } finally {
     for (const x of await mine()) await api(request, 'DELETE', `/api/income-extras/${x.id}`)
@@ -222,9 +236,11 @@ test('(V-6, S-2) the salary\'s expected amount is Payroll\'s 월 실수령: an e
   const p0 = st.settings.netPay
   const day0 = st.settings.payDay
   const salaryReg = () => page.getByTestId('reg-salary')
+  const regular = () => tab(page, '정기 수입')
   const payForm = () => page.getByRole('form', { name: '분배 설정' })
   try {
     await openIncome(page)
+    await regular()
     await expect(salaryReg()).toContainText(won(p0))
     await expect(salaryReg()).toContainText(`매달 ${day0}일`)
 
@@ -236,6 +252,7 @@ test('(V-6, S-2) the salary\'s expected amount is Payroll\'s 월 실수령: an e
     await expect(payForm().getByRole('status')).toHaveText('저장했어요.')
     expect((await state(request)).settings.netPay).toBe(p0 + 11_000)
     await menu(page, '수입')
+    await regular()
     await expect(salaryReg()).toContainText(won(p0 + 11_000))
 
     // an edit on the income page shows on Payroll; the day is kept as it was
@@ -252,11 +269,13 @@ test('(V-6, S-2) the salary\'s expected amount is Payroll\'s 월 실수령: an e
 
     // the old value, saved from the income page, is read back the same on both
     await menu(page, '수입')
+    await regular()
     await salaryReg().getByRole('button', { name: '월급 고치기' }).click()
     await sheet(page, '월급').locator('#sal-amount').fill(String(p0))
     await saveSheet(page, '월급')
     expect((await state(request)).settings).toMatchObject({ netPay: p0, payDay: day0 })
     await expect(salaryReg()).toContainText(won(p0))
+    await tab(page, '받은 돈')
     await expect(page.getByTestId('inc-row-salary')).toContainText(won(p0))
     await flow(page, '분배 설정')
     await expect(page.locator('#st-pay')).toHaveValue(p0.toLocaleString('en-US'))
