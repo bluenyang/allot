@@ -64,8 +64,7 @@
 .dsys .demo-box{flex:0 1 400px!important}
 .dsys .tile.lg{width:44px;height:44px;border-radius:12px}
 /* the phone frames: the kit phone rules inside .is-phone */
-.dsys .is-phone /* 휴대폰 */
-.side,.dsys .is-phone .dhead,.dsys .is-phone .dmap,.dsys .is-phone .grip,.dsys .is-phone .fold,.dsys .is-phone .kbd{display:none!important}
+.dsys .is-phone .side,.dsys .is-phone .dhead,.dsys .is-phone .dmap,.dsys .is-phone .grip,.dsys .is-phone .fold,.dsys .is-phone .kbd{display:none!important}
 .dsys .is-phone .mbar{display:flex}
 .dsys .is-phone .mnav{display:grid}
 .dsys .is-phone main{padding:16px!important;gap:16px!important}
