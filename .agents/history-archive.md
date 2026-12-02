@@ -8,7 +8,7 @@ earlier history that also held personal data, so it was not published (intent 00
 
 - Last commit of the earlier history: `20e247cf40db929551d199d749da9d0eea567ece` (tree `ca4c205540c8d6e160fa732be8317ca470d6abd6`).
 - The earlier history is kept only on the maintainer's machine as a git bundle (`allot-before-public-20261110.bundle`).
-- Commit ids quoted in `.agents/intent/`, `.agents/audit/` and `CHANGELOG.md` refer to that earlier history.
+- Commit ids quoted in the records of `.agents/intent/` and `.agents/audit/` (at `981f607`, see below) and in `CHANGELOG.md` refer to that earlier history.
 - The tree of the first public commit equals that last earlier tree plus this file.
 
 ## Records of the 0.3 flow
