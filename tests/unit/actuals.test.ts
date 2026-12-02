@@ -314,3 +314,14 @@ test('the proposal preview words an actual amount: what it is for, and the left 
   const sub = incomeLine({ table: 'actual_amount', op: 'insert', before: null, after: { subject: 'sub', subId: 's-acc', ym: '2026-11', amount: 17_600, source: 'receipt' } }, d, d)!
   assert.match(sub, /subscription "Sub s-acc" in 2026-11: 17,600 KRW \(receipt\); the transfer and the left over stay/)
 })
+
+test('a target\'s 남는 돈 on the money flow takes the actual difference of its account off (D-3)', async () => {
+  const { leftHere } = await import('../../src/lib/flow-look')
+  const subsNode = (st: ReturnType<typeof state>) => { const f = flowAt(st, '2026-11'); return { f, n: f.nodes.find((x) => x.kind === 'target' && x.accountId === 'subs')! } }
+  const plain = subsNode(state())
+  const paid = subsNode(state({ actuals: [a({ subject: 'sub', subId: 's-acc', ym: '2026-11', amount: 17_600 })] }))
+  assert.equal(paid.n.amount, plain.n.amount) // the transfer stays
+  assert.equal(leftHere(paid.f, paid.n)! - leftHere(plain.f, plain.n)!, -600)
+  // no target: no 남는 돈
+  assert.equal(leftHere(plain.f, plain.f.nodes.find((x) => x.kind === 'pay')!), null)
+})

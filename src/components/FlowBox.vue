@@ -25,7 +25,7 @@ import { thisYm } from '../lib/month'
 import { kindDetail } from '../lib/labels'
 import { transferIcon } from '../lib/icon-pick'
 import type { AllocationKind } from '../data/types'
-import { accName, barColor, barName, BAR_TONE, dateLabel, datesLabel, dayOf, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
+import { accName, accountOuts, barColor, barName, BAR_TONE, dateLabel, datesLabel, dayOf, leftHere, look as lookOf, payNameOf, type FlowPick } from '../lib/flow-look'
 
 const props = defineProps<{ flow: Flow; pick: FlowPick; pay: number; payTried: boolean; phone?: boolean }>()
 const emit = defineEmits<{
@@ -114,35 +114,27 @@ const outs = computed(() => {
   const id = node.value?.kind === 'pay' ? props.flow.payAccountId : node.value?.accountId
   if (!id || node.value?.kind === 'transfer' || node.value?.kind === 'card' || node.value?.kind === 'subs') return []
   const mine = node.value?.kind === 'target' ? node.value.targetId : undefined
-  const rows: { key: string; name: string; sub: string; amount: number; tone: Tone; transferId?: string; apart?: true; node?: string }[] = []
-  // what is in an outgo card is listed with that card (S-35): only the bills and subscriptions in none are listed here
-  const loose = (key: string) => props.flow.map.cards.find((c) => c.id === key)
-  for (const b of props.flow.plan.cards) {
-    if (b.accountId !== id || !loose(`cd:${b.cardId}`)) continue
-    const amount = b.subs + b.spend + b.refill
-    if (!amount) continue
-    const who = b.carrier ? t('flow.bill.by', { name: targetName(b.carrier) }) : t('flow.bill.apart', { pay: payName.value })
-    rows.push({ key: `cd:${b.cardId}`, node: `cd:${b.cardId}`, name: store.cards.find((c) => c.id === b.cardId)?.name ?? '—', sub: `${when(b.date)} · ${who}`, amount, tone: 'spend', ...(mine && b.carrier !== mine ? { apart: true as const } : {}) })
-  }
-  for (const x of props.flow.plan.subs) {
-    const mapped = loose(`sb:${x.accountId ?? ''}`)
-    if (x.accountId !== id || !mapped) continue
-    // S-31: from the pay account nobody sends them — off the left over, as a card bill nobody sends
-    const who = x.carrier ? t('flow.subsBox.by', { name: targetName(x.carrier) }) : t('flow.bill.apart', { pay: payName.value })
-    rows.push({ key: `sb:${id}`, node: `sb:${id}`, name: t('flow.subsNode'), sub: `${datesLabel(mapped.dates ?? [], props.flow.period)} · ${who}`, amount: mapped.amount, tone: 'spend', ...(mine && x.carrier !== mine ? { apart: true as const } : {}) })
-  }
-  for (const { transfer: x, at } of props.flow.transfers) {
-    if (x.fromAccountId !== id) continue
-    rows.push({ key: x.id, name: x.name, sub: t('flow.transferOut', { to: accName(x.toAccountId), day: dayOf(at.date) }), amount: x.amount, tone: 'out', transferId: x.id })
-  }
-  return rows
+  return accountOuts(props.flow, id, mine).map((r) => {
+    if (r.kind === 'card') {
+      const who = r.carrier ? t('flow.bill.by', { name: targetName(r.carrier) }) : t('flow.bill.apart', { pay: payName.value })
+      return { ...r, name: store.cards.find((c) => c.id === r.cardId)?.name ?? '—', sub: `${when(r.date)} · ${who}`, tone: 'spend' as Tone }
+    }
+    if (r.kind === 'subs') {
+      // S-31: from the pay account nobody sends them — off the left over, as a card bill nobody sends
+      const who = r.carrier ? t('flow.subsBox.by', { name: targetName(r.carrier) }) : t('flow.bill.apart', { pay: payName.value })
+      return { ...r, name: t('flow.subsNode'), sub: `${datesLabel(r.dates ?? [], props.flow.period)} · ${who}`, tone: 'spend' as Tone }
+    }
+    const x = props.flow.transfers.find((v) => v.transfer.id === r.transferId)!.transfer
+    return { ...r, name: x.name, sub: t('flow.transferOut', { to: accName(x.toAccountId), day: dayOf(r.date) }), tone: 'out' as Tone }
+  })
 })
-const outSum = computed(() => outs.value.reduce((a, r) => a + (r.apart ? 0 : r.amount), 0))
 /**
  * What was really paid minus what was expected from the account (spec 020 D-3, `flow.actualDiff`): the transfer sends the
  * expected amount, so that much less (more, when negative) stays in it. 0 with no actual written down.
  */
 const actualOut = computed(() => (node.value?.accountId ? props.flow.actualDiff[node.value.accountId] ?? 0 : 0))
+/** 남는 돈 of a target (`leftHere`: what it sends less what leaves with it, less the actual amounts' difference) */
+const left = computed(() => (node.value ? leftHere(props.flow, node.value) ?? 0 : 0))
 // the balance forecast of the card's account: six months from the month looked at, from its last record
 const forecastId = computed(() => {
   const n = node.value
@@ -504,7 +496,7 @@ const phaseView = computed(() => {
         </component>
         <!-- an account whose transfers leave its own balance (rc2-11 item 3) -->
         <small v-if="node.kind === 'account' && !node.targetIds" class="hint" data-testid="own-hint">{{ t('flow.ownHint') }}</small>
-        <div v-if="node.kind === 'target'" class="kv tot"><span>{{ t('flow.leftHere') }}</span><b class="num" :style="{ color: ink('rest') }" data-testid="left-here">{{ fmtMoney(Math.max(0, node.amount) - outSum - actualOut) }}</b></div>
+        <div v-if="node.kind === 'target'" class="kv tot"><span>{{ t('flow.leftHere') }}</span><b class="num" :style="{ color: ink('rest') }" data-testid="left-here">{{ fmtMoney(left) }}</b></div>
         <small v-if="node.kind === 'target' && actualOut" class="hint num" data-testid="left-actual">{{ t(actualOut > 0 ? 'flow.leftActualMore' : 'flow.leftActualLess', { amount: fmtMoney(Math.abs(actualOut)) }) }}</small>
       </InfoSection>
       <!-- the outgo cards attached here (S-35) -->
