@@ -25,7 +25,19 @@ test('the hero: title, month, basis, dates, 들어옴 − 보냄 − 빠짐 = �
   const [i, s, o, r] = [await n('inc'), await n('send'), await n('out'), await n('rest')]
   expect(i - s - o).toBe(r)
   await expect(kpi(page, 'rest')).toContainText(`보내고 남음 ₩${(i - s).toLocaleString('ko-KR')}`)
-  await expect(h.getByRole('group', { name: /들어온 돈 나눔/ })).toBeVisible()
+  const bar = h.getByRole('group', { name: /들어온 돈 나눔/ })
+  await expect(bar).toBeVisible()
+  // the bar has the tiles' parts only (user, 2026-12-03: fewer colours): 보냄 · 빠짐 · 여유, in that order; the labels
+  // inside 보냄 are lines of its tooltip
+  const parts = await bar.getByRole('img').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))
+  expect(parts.length).toBeGreaterThan(0)
+  expect(parts.length).toBeLessThanOrEqual(3)
+  const names = parts.map((x) => x.split(' ')[0])
+  expect(['보냄', '빠짐', '여유'].filter((x) => names.includes(x))).toEqual(names)
+  if (s > 0) {
+    expect(parts[0]).toContain(`보냄 ₩${s.toLocaleString('ko-KR')}`)
+    expect(parts[0]).toMatch(/\n(생활|구독|저축|투자|기타) ₩/)
+  }
   // CSV downloads the month's summary
   const dl = page.waitForEvent('download')
   await h.getByRole('button', { name: 'CSV' }).click()
@@ -56,6 +68,8 @@ test('이번 달 rows open their menu; the tabs show their lists', async ({ page
   const rows = page.getByRole('list', { name: '이번 달' }).getByRole('listitem')
   expect(await rows.count()).toBeGreaterThan(0)
   await expect(page.getByTestId('rest-note')).toContainText('여유')
+  // the 여유 card says where the 여유 goes (it was "<target> 나누기")
+  await expect(page.getByRole('heading', { name: /^(여유가 가는 곳|모자람)$/ })).toBeVisible()
   await page.getByRole('tab', { name: /^예정/ }).click()
   await expect(page.getByRole('list', { name: '결제 예정' })).toBeVisible()
   await expect(page.getByTestId('left-after')).toBeVisible()
@@ -77,7 +91,18 @@ test('월급 받은 금액: the dialog saves the actual amount and puts it back 
   await page.getByTestId('home-salary').click()
   const dlg = page.getByRole('dialog', { name: /실제 금액 넣기 · 월급/ })
   await expect(dlg).toBeVisible()
+  // as before the rebuild: the source starts at 직접 입력, an empty amount is refused with the old message
+  await expect(dlg.getByText('직접 입력', { exact: true })).toBeVisible()
+  let posts = 0
+  const count = (r: { method(): string; url(): string }) => { if (r.method() === 'POST' && r.url().includes('/api/income-receipts')) posts++ }
+  page.on('request', count)
+  await dlg.locator('input').first().fill('')
+  await dlg.getByRole('button', { name: '저장', exact: true }).click()
+  await expect(dlg.getByRole('alert')).toHaveText('금액을 적어 주세요')
+  expect(posts).toBe(0)
+  page.off('request', count)
   await dlg.locator('input').first().fill('1234567')
+  await expect(dlg.getByRole('alert')).toHaveCount(0)
   await expect(dlg.getByText('무엇이 바뀌나')).toBeVisible()
   const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/api/income-receipts'))
   await dlg.getByRole('button', { name: '저장', exact: true }).click()
@@ -88,7 +113,8 @@ test('월급 받은 금액: the dialog saves the actual amount and puts it back 
   // back to 예상
   await page.getByTestId('home-salary').click()
   const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/income-receipts'))
-  await page.getByRole('dialog').getByRole('button', { name: '예상으로 되돌리기' }).click()
+  // the salary's revert reads 아직 안 들어옴, as before the rebuild
+  await page.getByRole('dialog').getByRole('button', { name: '아직 안 들어옴' }).click()
   expect((await gone).ok()).toBe(true)
   await expect(salary.getByText('예상')).toBeVisible()
 })
@@ -135,6 +161,8 @@ test('phone (390): no horizontal scroll, one KPI per line, the number opens as a
   await open(page)
   const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }))
   expect(o.sw).toBeLessThanOrEqual(o.cw)
+  // titles break between words, never inside one ("나누 / 기")
+  expect(await page.locator('.ch h2').first().evaluate((e) => getComputedStyle(e).wordBreak)).toBe('keep-all')
   const boxes = await Promise.all((['inc', 'send'] as const).map((k) => kpi(page, k).boundingBox()))
   expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height - 1)
   await kpi(page, 'rest').getByRole('link', { name: /자세히/ }).click()
