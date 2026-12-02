@@ -399,6 +399,8 @@ export const RISK_PATHS = [
   /^src\/lib\/calc\.ts$/, /^\.github\//, /^Dockerfile$/, /^docker\//, /^scripts\/(?:guard-|test-server\/)/, /^\.claude\//,
   /^\.agents\/harness\//, /^lefthook\.yml$/, /(?:^|\/)\.env/,
 ]
+// The default branch (AGENTS.md: master), local and on origin.
+export const DEFAULT_REFS = ['refs/heads/master', 'refs/remotes/origin/master']
 export const riskFiles = (files) => files.filter((f) => RISK_PATHS.some((r) => r.test(f)))
 
 export const recordFile = (dir, branch) => join(dir, '.loctx', 'reviews', `${encodeURIComponent(branch)}.sha`)
@@ -490,6 +492,12 @@ function mark(args) {
   try { prev = parseRecord(readFileSync(out, 'utf8')) } catch { /* no record yet */ }
   if (!prev?.reviewed) fail(`no review recorded for ${branch}: run the first review and \`pnpm review:mark --review <file>\` first`)
   try { git(dir, 'merge-base', '--is-ancestor', prev.reviewed, sha) } catch { fail(`${sha} does not descend from the reviewed commit ${prev.reviewed}; review it`) }
+  // a record left by an earlier branch of the same name: its reviewed commit is already on the default branch (review 1 F-2)
+  for (const ref of DEFAULT_REFS) {
+    let onDefault = false
+    try { git(dir, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`); git(dir, 'merge-base', '--is-ancestor', prev.reviewed, ref); onDefault = true } catch { /* no such ref, or not merged */ }
+    if (onDefault) fail(`the reviewed commit ${prev.reviewed.slice(0, 12)} is already on ${ref}: the record is from an earlier branch named ${branch}; run the first review and \`pnpm review:mark --review <file>\``)
+  }
   const changed = git(dir, 'diff', '--name-only', prev.reviewed, sha).split('\n').filter(Boolean)
   const risky = riskFiles(changed)
   if (risky.length) fail(`the commits since the review (${prev.reviewed.slice(0, 12)}..${sha.slice(0, 12)}) touch a risk area (${risky.join(', ')}): review the changed part again and \`pnpm review:mark --review <file>\``)
