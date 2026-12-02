@@ -966,6 +966,8 @@ export const ko = {
     outgoing: '나가는 돈',
     none: '없음',
     leftHere: '남는 돈',
+    leftActualMore: '실제로 낸 금액이 예상보다 {amount} 많아 그만큼 덜 남아요 · 이체액은 그대로예요',
+    leftActualLess: '실제로 낸 금액이 예상보다 {amount} 적어 그만큼 더 남아요 · 이체액은 그대로예요',
     forecast: '잔액 예상',
     forecastLast: '마지막 기록 {date} · {amount}',
     forecastNone: '잔액 기록이 없어서 예상할 수 없어요. 통장 보기에서 잔액을 적어요.',

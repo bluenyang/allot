@@ -138,6 +138,11 @@ const outs = computed(() => {
   return rows
 })
 const outSum = computed(() => outs.value.reduce((a, r) => a + (r.apart ? 0 : r.amount), 0))
+/**
+ * What was really paid minus what was expected from the account (spec 020 D-3, `flow.actualDiff`): the transfer sends the
+ * expected amount, so that much less (more, when negative) stays in it. 0 with no actual written down.
+ */
+const actualOut = computed(() => (node.value?.accountId ? props.flow.actualDiff[node.value.accountId] ?? 0 : 0))
 // the balance forecast of the card's account: six months from the month looked at, from its last record
 const forecastId = computed(() => {
   const n = node.value
@@ -499,7 +504,8 @@ const phaseView = computed(() => {
         </component>
         <!-- an account whose transfers leave its own balance (rc2-11 item 3) -->
         <small v-if="node.kind === 'account' && !node.targetIds" class="hint" data-testid="own-hint">{{ t('flow.ownHint') }}</small>
-        <div v-if="node.kind === 'target'" class="kv tot"><span>{{ t('flow.leftHere') }}</span><b class="num" :style="{ color: ink('rest') }">{{ fmtMoney(Math.max(0, node.amount) - outSum) }}</b></div>
+        <div v-if="node.kind === 'target'" class="kv tot"><span>{{ t('flow.leftHere') }}</span><b class="num" :style="{ color: ink('rest') }" data-testid="left-here">{{ fmtMoney(Math.max(0, node.amount) - outSum - actualOut) }}</b></div>
+        <small v-if="node.kind === 'target' && actualOut" class="hint num" data-testid="left-actual">{{ t(actualOut > 0 ? 'flow.leftActualMore' : 'flow.leftActualLess', { amount: fmtMoney(Math.abs(actualOut)) }) }}</small>
       </InfoSection>
       <!-- the outgo cards attached here (S-35) -->
       <InfoSection v-if="attached.length || node.kind === 'pay'" :title="t('flow.oc.items')" data-testid="attached">

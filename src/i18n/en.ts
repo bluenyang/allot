@@ -966,6 +966,8 @@ export const en = {
     outgoing: 'Goes out',
     none: 'None',
     leftHere: 'Stays',
+    leftActualMore: 'What was really paid is {amount} more than expected, so that much less stays · the transfer stays the same',
+    leftActualLess: 'What was really paid is {amount} less than expected, so that much more stays · the transfer stays the same',
     forecast: 'Balance forecast',
     forecastLast: 'Last record {date} · {amount}',
     forecastNone: 'No balance record, so no forecast. Write a balance in the account view.',
