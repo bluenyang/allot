@@ -1,0 +1,65 @@
+// 0.1.10 UI rebuild (수입): what the old income page worked out inline, now pure functions in src/lib/income-page.ts —
+// the confirmed and still-expected sums with their counts, the receipts of a line and their last date, the six months of
+// the difference, the day a new 기타 수입 starts on. Synthetic data, no database.
+//   pnpm test:unit
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { DEFAULT_SETTINGS } from '../../src/data/defaults'
+import type { IncomeExtra, IncomeItem, IncomeReceipt, Settings } from '../../src/data/types'
+import { incomeAt, type MonthState } from '../../src/lib/calc'
+import { incomeFigures, incomeHistory, lastDate, newExtraDate, receiptsOf } from '../../src/lib/income-page'
+
+const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25 }
+const item = (over: Partial<IncomeItem>): IncomeItem => ({ id: 'i1', name: 'Side', cycle: 'monthly', month: null, day: 10, amount: 200_000, accountId: null, ...over })
+let n = 0
+const rc = (over: Partial<IncomeReceipt>): IncomeReceipt => ({ id: `r${++n}`, itemId: null, ym: '2026-11', amount: 0, date: null, ...over })
+const ex = (over: Partial<IncomeExtra>): IncomeExtra => ({ id: `x${++n}`, date: '2026-11-05', name: 'Once', amount: 0, ...over })
+const st = (over: Partial<MonthState> = {}) => ({ settings: S, incomes: [], incomeReceipts: [], incomeExtras: [], cards: [], ...over }) as unknown as MonthState
+
+test('incomeFigures: confirmed = received + once-only, still expected = lines not received; the counts', () => {
+  const s = st({
+    incomes: [item({ id: 'a' }), item({ id: 'b', amount: 50_000 }), item({ id: 'y', cycle: 'yearly', month: 3, day: 1, amount: 900_000 })],
+    // two receipts for the salary add up; one for `a`
+    incomeReceipts: [rc({ amount: 1_000_000 }), rc({ amount: 2_100_000 }), rc({ itemId: 'a', amount: 180_000 })],
+    incomeExtras: [ex({ amount: 45_000 })],
+  })
+  const at = incomeAt(s, '2026-11')
+  const f = incomeFigures(at)
+  assert.equal(f.got, 3_100_000 + 180_000 + 45_000)
+  assert.equal(f.est, 50_000, 'only b is still expected')
+  assert.equal(f.regular, 3, 'salary, a, b (the yearly one is of March)')
+  assert.equal(f.confirmed, 2)
+  assert.equal(f.waiting, 1)
+  assert.equal(f.extras, 1)
+  // confirmed + still expected is what the month counts
+  assert.equal(f.got + f.est, at.total)
+})
+
+test('incomeFigures: a line with nothing expected and nothing received is not waiting', () => {
+  const f = incomeFigures(incomeAt(st({ settings: { ...S, netPay: 0 } }), '2026-11'))
+  assert.deepEqual([f.got, f.est, f.regular, f.confirmed, f.waiting], [0, 0, 0, 0, 0])
+})
+
+test('receiptsOf and lastDate: one line in one month; the latest date written, null when none has one', () => {
+  const s = { incomeReceipts: [rc({ amount: 1, date: '2026-11-25' }), rc({ amount: 2, date: null }), rc({ amount: 3, date: '2026-11-27' }), rc({ itemId: 'a', amount: 4, date: '2026-11-30' }), rc({ ym: '2026-10', amount: 5 })] }
+  const mine = receiptsOf(s, null, '2026-11')
+  assert.deepEqual(mine.map((r) => r.amount), [1, 2, 3])
+  assert.equal(lastDate(mine), '2026-11-27')
+  assert.equal(lastDate(receiptsOf(s, null, '2026-10')), null)
+  assert.deepEqual(receiptsOf({}, null, '2026-11'), [])
+})
+
+test('incomeHistory: six months ending at the month, each incomeAt\'s expected, total and difference', () => {
+  const s = st({ incomeReceipts: [rc({ ym: '2026-09', amount: 2_900_000 }), rc({ ym: '2026-11', amount: 3_050_000 })] })
+  const h = incomeHistory(s, '2026-11')
+  assert.deepEqual(h.map((x) => x.ym), ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'])
+  assert.deepEqual(h.map((x) => x.diff), [0, 0, 0, -100_000, 0, 50_000])
+  for (const x of h) assert.deepEqual([x.expected, x.total, x.diff], [incomeAt(s, x.ym).expected, incomeAt(s, x.ym).total, incomeAt(s, x.ym).diff])
+  // across a year
+  assert.deepEqual(incomeHistory(s, '2027-02', 3).map((x) => x.ym), ['2026-12', '2027-01', '2027-02'])
+})
+
+test('newExtraDate: today in this month, else the first day of the month\'s period', () => {
+  assert.equal(newExtraDate('2026-11', '2026-11', '2026-11-14', '2026-11-01'), '2026-11-14')
+  assert.equal(newExtraDate('2026-12', '2026-11', '2026-11-14', '2026-11-25'), '2026-11-25')
+})
