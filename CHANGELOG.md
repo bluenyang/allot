@@ -5,7 +5,7 @@
 The new design, first part, and the money flow as you split it: the design foundation for every screen, 현황 and
 돈의 흐름 (which replaces 월급 분배), regular transfers between accounts, the account the salary comes into, and a new
 shape for the allocation — the map has income, allotment and outgo cards, and each target is a label with one amount
-mode. Spec 019 (`.agents/intent/019_redesign/spec.md`). Released as a prerelease after the merge (PR #77, merged on the
+mode. Spec 019 (`.agents/spec/019_redesign/spec.md`). Released as a prerelease after the merge (PR #77, merged on the
 user's word: "머지 (Recommended)"); it is the second of the five stages of 0.1.10. The version carries a hyphen, so the
 image is `ghcr.io/bluenyang/allot:0.1.10-rc.2` and `latest` does not move. Migrations 0050–0064 run at start (below).
 The other screens take the new colours, font, sidebar and dialogs now and their new layout in rc.3–rc.5.
@@ -201,7 +201,7 @@ Two of them refuse what rc.1 accepted; both are rules the user set.
 
 The calculation fixes found in real use: a weekend and holiday rule for each date, a card's usage period, what a month
 is, the month a card bill counts in, charges at the plan in force on their date, and how a subscription is paid. Spec
-018 (`.agents/intent/018_real-use-fixes/spec.md`). Released as a prerelease after the merge (PR #74, merged on the
+018 (`981f607:.agents/intent/018_real-use-fixes/spec.md`). Released as a prerelease after the merge (PR #74, merged on the
 user's word: "머지는 해도 될 것 같아."); it is the first of the five stages of 0.1.10. The version carries a hyphen, so the image is
 `ghcr.io/bluenyang/allot:0.1.10-rc.1` and `latest` does not move. Migrations 0044–0049 run at start: three rule columns
 on the settings and one on each own monthly date (0044), a copy of the old rule into them (0045), the drop of
@@ -322,7 +322,7 @@ rc.1 to rc.3 and the real-app checks (V-9) were not reported before it. Migratio
 ## 0.1.9-rc.3 — 2026-11-26
 
 How to connect each AI app, inside the app. Released as a prerelease after the merge (PR #70, merged by the user:
-"머지 완료"); the image is `ghcr.io/bluenyang/allot:0.1.9-rc.3` and `latest` does not move. Spec 017 (`.agents/intent/017_rc3-app-connect-guide/spec.md`). No migration.
+"머지 완료"); the image is `ghcr.io/bluenyang/allot:0.1.9-rc.3` and `latest` does not move. Spec 017 (`981f607:.agents/intent/017_rc3-app-connect-guide/spec.md`). No migration.
 
 ### Added
 - **Connect an app** (Settings › AI & integrations): nine apps — Claude Code (plugin with OAuth, plugin with an API key),
@@ -340,7 +340,7 @@ How to connect each AI app, inside the app. Released as a prerelease after the m
 The bell's marks follow the account, and accounts that sign in externally can add a password. Released as a prerelease
 after the merge (PR #68, merged by the user: "머지 함"); the image is `ghcr.io/bluenyang/allot:0.1.9-rc.2` and `latest`
 does not move. Spec 016
-(`.agents/intent/016_rc2-account-and-notices/spec.md`). Migrations 0042 and 0043 add `notice_mark` with forced row-level
+(`981f607:.agents/intent/016_rc2-account-and-notices/spec.md`). Migrations 0042 and 0043 add `notice_mark` with forced row-level
 security.
 
 ### Added
@@ -356,7 +356,7 @@ security.
 AI connections: Allot becomes the OAuth authorization server of its own MCP endpoint, and the repository is a plugin
 marketplace with seven skills. Released as a prerelease after the merge (PR #66, merged by the user: "머지함"). The version
 carries a hyphen, so the image is `ghcr.io/bluenyang/allot:0.1.9-rc.1` and `latest` does not move. Licensed under the GNU
-AGPL v3.0 or later from this version (`LICENSE`). Spec 015 (`.agents/intent/015_ai-connection/spec.md`). Migrations 0039–0041 add the
+AGPL v3.0 or later from this version (`LICENSE`). Spec 015 (`981f607:.agents/intent/015_ai-connection/spec.md`). Migrations 0039–0041 add the
 OAuth tables (Better Auth's oauth-provider, jwt and cimd schemas), `oauth_app_use`, `mcp_proposal.source_kind`
 (existing proposals: `api_key`), the `oauth` app setting and the change-history actor `oauth_app`. Nothing an API key,
 a tool or `/api/mcp` accepted before is refused.
@@ -390,7 +390,7 @@ start.
 ## 0.1.8-rc.1 — 2026-11-25
 
 Three-second screens and income, released as a prerelease after the merge (PR #59; the user: "머지하고 rc까지").
-The version carries a hyphen, so the image is `ghcr.io/bluenyang/allot:0.1.8-rc.1` and `latest` does not move. Spec 014 (`.agents/intent/014_three-second-income/spec.md`). Migrations 0037 and 0038
+The version carries a hyphen, so the image is `ghcr.io/bluenyang/allot:0.1.8-rc.1` and `latest` does not move. Spec 014 (`981f607:.agents/intent/014_three-second-income/spec.md`). Migrations 0037 and 0038
 add three tables (regular incomes, money received, money that came in once) with forced row-level security; no stored
 value moves: the salary stays the settings' take-home pay on the pay day.
 
@@ -422,14 +422,14 @@ marks it a prerelease and does not move the `latest` image tag: use `ghcr.io/blu
 
 The budget menus, account management and every feature that was "coming soon" except the AI ones, each with MCP tools.
 The same code as 0.1.7-rc.3: 0.1.7-rc.1 (the budget core), 0.1.7-rc.2 (budget and screen features) and 0.1.7-rc.3
-(settings and security) below together are this release. Spec 013 (`.agents/intent/013_budget-and-soon/spec.md`).
+(settings and security) below together are this release. Spec 013 (`981f607:.agents/intent/013_budget-and-soon/spec.md`).
 Released on the user's instruction ("정식 릴리스") after the screen checks on the staging stack (V-12, V-22, user:
 "확인했음, 릴리스"). Migrations 0028 to 0036 run at start; reverting a change set saved before 0.1.7 for the old living
 costs table is refused (A-2).
 
 ## 0.1.7-rc.3 — 2026-11-23
 
-Settings and security features that were "coming soon". Spec 013 revision 1 (`.agents/intent/013_budget-and-soon/spec.md`, S-22 to S-26, A-35 to A-45). Migrations 0034, 0035 and 0036 (the time zone preference, a table for one's own monthly dates, a table of foreign currencies, the automatic refresh columns of the settings, a table of failed sign-ins; the currency of subscriptions, plan changes and spendings becomes a three-letter code — the stored `KRW` and `USD` values are unchanged).
+Settings and security features that were "coming soon". Spec 013 revision 1 (`981f607:.agents/intent/013_budget-and-soon/spec.md`, S-22 to S-26, A-35 to A-45). Migrations 0034, 0035 and 0036 (the time zone preference, a table for one's own monthly dates, a table of foreign currencies, the automatic refresh columns of the settings, a table of failed sign-ins; the currency of subscriptions, plan changes and spendings becomes a three-letter code — the stored `KRW` and `USD` values are unchanged).
 
 ### Added
 - **Time zone** (Settings › General): any IANA time zone, shown with its UTC offset (default Asia/Seoul). "Today" and "this month" on every screen, and in the MCP tools and proposals, follow it.
@@ -458,7 +458,7 @@ Connected apps (OAuth) come with 0.1.12 (MCP over OAuth); statements, the AI ass
 
 ## 0.1.7-rc.2 — 2026-11-23
 
-Budget and screen features that were "coming soon". Spec 013 revision 1 (`.agents/intent/013_budget-and-soon/spec.md`, S-14 to S-21). Migrations 0032 and 0033 (a table for one month's adjustments, a column for where a savings product's money goes at maturity, the subscription category "other").
+Budget and screen features that were "coming soon". Spec 013 revision 1 (`981f607:.agents/intent/013_budget-and-soon/spec.md`, S-14 to S-21). Migrations 0032 and 0033 (a table for one month's adjustments, a column for where a savings product's money goes at maturity, the subscription category "other").
 
 ### Added
 - **This month only** (이번 달만 조정): on the Salary allocation simulation, a fixed, Savings total or Investment total row can be adjusted for one month (quick ±5만 / ±10만, an optional reason), or to the end of its phase as before; "조정 되돌리기" removes it. A ratio-split total's adjustment is that month's total, split by the ratios; an amount-split one is spread over that month's items in proportion. The Savings and Investment "총액 수정" offers the same "이번 달만". One adjustment per month and target.
@@ -483,7 +483,7 @@ Time zone, extra base schedules, a list of currencies and automatic exchange rat
 
 ## 0.1.7-rc.1 — 2026-11-23
 
-The budget core: Living, Savings and Investment menus, accounts with balances, goals and limits, cards, and paying a card purchase from an account's buffer, with MCP tools. Intent 013 (`.agents/intent/013_budget-and-soon/`). The database gains five tables and new columns (migrations 0028 to 0031); the old living row becomes living items.
+The budget core: Living, Savings and Investment menus, accounts with balances, goals and limits, cards, and paying a card purchase from an account's buffer, with MCP tools. Intent 013 (`981f607:.agents/intent/013_budget-and-soon/`). The database gains five tables and new columns (migrations 0028 to 0031); the old living row becomes living items.
 
 ### Added
 - **Living** (`/living`): a list of living-cost items (category, usual payment method, monthly amount, from month, an amount per phase, memo). Their sum is the value of the Living total target. The Salary allocation page shows them read-only with a link to Living.
@@ -507,7 +507,7 @@ The budget core: Living, Savings and Investment menus, accounts with balances, g
 
 Released without a release candidate, on the user's instruction ("rc.1 없이 stable"). The stable image `ghcr.io/bluenyang/allot:0.1.6` was checked on the test server after the release (spec 012 V-8): the server's answers for eight addresses (the app pages, the API, `/healthz`, `/api/mcp` and the session check) were recorded, and `tests/e2e/router.spec.ts` passed 42 of 42.
 
-Addresses without `#`. Intent 012 (`.agents/intent/012_router/`). No database or API change.
+Addresses without `#`. Intent 012 (`981f607:.agents/intent/012_router/`). No database or API change.
 
 ### Changed
 - **Addresses**: the app uses history addresses with the names the hash addresses had: `/` (overview), `/pay`, `/spend/general`, `/spend/inst`, `/spend/subs`, `/events`, `/pending`, `/history`, `/settings/general`, `/settings/theme`, `/settings/ai`, `/settings/security`, `/admin` and `/dev`. `/home` opens `/`; `/spend` and `/settings` without a tab, or with an unknown one, open the first tab; an unknown address opens `/`. Addresses are case-sensitive (`/PAY` opens `/`, `/spend/SUBS` opens the first tab). Routing uses vue-router 4.6.5.
@@ -522,7 +522,7 @@ Same code as 0.1.5-rc.1, checked on the test server (spec 011 V-10). 0.1.5 bring
 
 ## 0.1.5-rc.1 — 2026-11-22
 
-One-off spending, and the Subscriptions menu becomes Spending. Intent 011 (`.agents/intent/011_one-off-spending/`). The database gains two tables and one column (migrations 0025 to 0027).
+One-off spending, and the Subscriptions menu becomes Spending. Intent 011 (`981f607:.agents/intent/011_one-off-spending/`). The database gains two tables and one column (migrations 0025 to 0027).
 
 ### Added
 - **Spending menu** (지출, in the Budget group): the former Subscriptions menu, with three tabs, General (일반), Installments (할부) and Subscriptions (구독), on `#spend/general`, `#spend/inst` and `#spend/subs`. The Subscriptions tab is the old page, unchanged (list, views, plan changes, transfer calculation, add, edit, delete). The old `#subs` and `#subs?add` addresses still work: `#subs` shows the Subscriptions tab and `#subs?add` opens the add dialog.
@@ -558,7 +558,7 @@ Fixes from checking 0.1.4-rc.2 on the test server (spec 010 W-12). No server or 
 
 ## 0.1.4-rc.2 — 2026-11-20
 
-Redesign of every screen and a design system. Intent 010 (`.agents/intent/010_canvas-redesign/`). Server changes: the remainder target is no longer fixed, and the MCP views use the same payment schedule as the screens (both below); the database schema is unchanged.
+Redesign of every screen and a design system. Intent 010 (`981f607:.agents/intent/010_canvas-redesign/`). Server changes: the remainder target is no longer fixed, and the MCP views use the same payment schedule as the screens (both below); the database schema is unchanged.
 
 ### Added
 - Design system: `DESIGN.md` (tokens, dark palette rules, components, wording and "coming soon" rules) and `docs/design/foundations.html` / `foundations-dark.html` (static, no scripts). The dark palette is derived from the same tokens, including from a user-chosen colour, with a contrast check.
@@ -597,7 +597,7 @@ Redesign of every screen and a design system. Intent 010 (`.agents/intent/010_ca
 
 ## 0.1.4-rc.1 — 2026-11-18
 
-MCP write through proposals. Intent 009 (`.agents/intent/009_mcp-write/`).
+MCP write through proposals. Intent 009 (`981f607:.agents/intent/009_mcp-write/`).
 
 ### Added
 - Write scope for API keys, chosen when the key is created (`write`, with `confirm`): it cannot be changed afterwards, make a new key instead. A key without it sees no write tools. A write key never changes keys, logins or admin settings.
@@ -618,7 +618,7 @@ Same code as 0.1.3-rc.1, checked on the test server.
 
 ## 0.1.3-rc.1 — 2026-11-16
 
-Read-only MCP endpoint, API keys, and a Korean/English interface. Intent 008 (`.agents/intent/008_mcp-read-language/`).
+Read-only MCP endpoint, API keys, and a Korean/English interface. Intent 008 (`981f607:.agents/intent/008_mcp-read-language/`).
 
 ### Added
 - MCP read endpoint at `POST /api/mcp` (Streamable HTTP, stateless) with six read-only tools: `get_overview`, `list_subscriptions`, `list_plan_changes`, `get_allocation`, `get_schedule`, `list_changes`. Each runs as the key's owner, under the same row-level security as the app. No tool changes data. See the README for how to connect a client.
@@ -655,7 +655,7 @@ Layout changes asked for after rc.1 (spec 007 S-20, S-21).
 
 ## 0.1.2-rc.1 — 2026-11-16
 
-Login and admin. Intent 006 (`.agents/intent/006_login-admin/`). Redesign and display settings, intent 007 (`.agents/intent/007_redesign/`).
+Login and admin. Intent 006 (`981f607:.agents/intent/006_login-admin/`). Redesign and display settings, intent 007 (`981f607:.agents/intent/007_redesign/`).
 
 ### Upgrading from 0.1.1
 - **`ALLOT_MASTER_KEY` is required**: 32 random bytes in base64 (`openssl rand -base64 32`). Without it the app does not start and says why. Keep it apart from database backups.
@@ -695,7 +695,7 @@ Stable. Same application code as 0.1.1-rc.1; adds the env-file guard (`scripts/g
 
 ## 0.1.1-rc.1 — 2026-11-11
 
-Security foundation. Intent 005 (`.agents/intent/005_security-foundation/`). The screens and the distribution stay the same.
+Security foundation. Intent 005 (`981f607:.agents/intent/005_security-foundation/`). The screens and the distribution stay the same.
 
 ### Added
 - Every row has an owner (`user_id`); existing data goes to the existing account on upgrade (migration 0006 refuses when that is ambiguous). References between tables only reach rows of the same user.
@@ -710,7 +710,7 @@ Security foundation. Intent 005 (`.agents/intent/005_security-foundation/`). The
 
 ## 0.1.0 — 2026-11-11
 
-First stable release. Intent 004 (`.agents/intent/004_release-image/`).
+First stable release. Intent 004 (`981f607:.agents/intent/004_release-image/`).
 
 ### Added
 - Production image `ghcr.io/bluenyang/allot` (linux/amd64): one Node process serves the built front end and the API, applies migrations on start; `docker/compose.prod.yaml` example with an external PostgreSQL 16.
@@ -722,7 +722,7 @@ First stable release. Intent 004 (`.agents/intent/004_release-image/`).
 
 ## 0.1.0-rc.3 — 2026-11-10
 
-Intent 003 (`.agents/intent/003_public-cleanup/`). Prepares the repository for a public origin.
+Intent 003 (`981f607:.agents/intent/003_public-cleanup/`). Prepares the repository for a public origin.
 
 ### Changed
 - Allocation is data, not code: **allocation targets** (name + kind: living total / subscription transfer / fixed per phase / remainder), per-phase amounts per fixed target, and a **remainder split** (was the hard-wired split of the rest). Setting "subscription transfer rounding" (`subRound`).
@@ -735,7 +735,7 @@ Intent 003 (`.agents/intent/003_public-cleanup/`). Prepares the repository for a
 
 ## 0.1.0-rc.2 — 2026-11-10
 
-Intent 002 (`.agents/intent/002_rename-allot/`).
+Intent 002 (`981f607:.agents/intent/002_rename-allot/`).
 
 ### Changed
 - The product is now **Allot**: logo letter A, sidebar, mobile header, login, page title, package name, compose projects `allot` / `allot-dev`, client-IP header `x-allot-client-ip`.
@@ -749,7 +749,7 @@ Intent 002 (`.agents/intent/002_rename-allot/`).
 
 ## 0.1.0-rc.1 — 2026-11-10
 
-Intent 001 (`.agents/intent/001_persistence-login-docker/`). Audit: `.agents/audit/0.1.0.md`.
+Intent 001 (`981f607:.agents/intent/001_persistence-login-docker/`). Audit: `981f607:.agents/audit/0.1.0.md`.
 
 ### Added
 - PostgreSQL storage for every item through a Hono API and Drizzle ORM; migrations in `drizzle/`, applied on api start.

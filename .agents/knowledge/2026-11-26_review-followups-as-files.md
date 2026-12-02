@@ -7,7 +7,7 @@ topics: [review, delegation, records]
 decisions: [review-followups-as-files]
 symptoms: ["audit: a review request is not kept as a file", "a brief reconstructed from the conversation after the audit"]
 applies_to: all
-source: retro 0.1.9 (first audit rc.3 F-3: review 2 sent as messages only; first audit rc.1 F-4: briefs 2–6 reconstructed — .agents/audit/0.1.9.md; 0.1.2 audit)
+source: retro 0.1.9 (first audit rc.3 F-3: review 2 sent as messages only; first audit rc.1 F-4: briefs 2–6 reconstructed — 981f607:.agents/audit/0.1.9.md; 0.1.2 audit)
 approved: { by: user, at: 2026-11-26, words: "후속 리뷰 요청도 파일로 (추천)" }
 ---
 ## 결정

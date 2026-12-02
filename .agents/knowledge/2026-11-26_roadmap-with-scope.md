@@ -7,7 +7,7 @@ topics: [roadmap, intent, audit]
 decisions: [roadmap-with-scope]
 symptoms: ["audit: the settled scope is not in docs/ROADMAP.md", "an rc added to a version that the public roadmap does not mention"]
 applies_to: all
-source: retro 0.1.9 (first audit rc.2 F-1, rc.3 F-1 — .agents/audit/0.1.9.md; earlier roadmap findings in .agents/audit/0.1.0.md … 0.1.6.md)
+source: retro 0.1.9 (first audit rc.2 F-1, rc.3 F-1 — 981f607:.agents/audit/0.1.9.md; earlier roadmap findings in 981f607:.agents/audit/0.1.0.md … 0.1.6.md)
 approved: { by: user, at: 2026-11-26, words: "로드맵 규칙 (추천)" }
 ---
 ## 결정
