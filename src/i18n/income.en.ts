@@ -22,7 +22,6 @@ export const incomeEn: IncomeMessages = {
     monthLabel: 'Received in {month}',
     monthHint: 'Until it comes in, the expected amount counts',
     colItem: 'Item',
-    colMonth: 'Month',
     colExpected: 'Expected',
     colReceived: 'Received',
     colDiff: 'Difference',
@@ -44,6 +43,7 @@ export const incomeEn: IncomeMessages = {
     historyTitle: 'Difference from expected',
     historyHint: 'Last 6 months',
     historyLabel: 'Received minus expected by month: {list}',
+    histTip: '{ym} · expected {expected} · received {total} · difference {diff}',
     historyNote: 'The difference only changes that month\'s left over. The living, subscription, savings and investment transfers stay the same.',
     foot: 'Saved to the change history',
     note: 'Memo',
@@ -64,7 +64,6 @@ export const incomeEn: IncomeMessages = {
     footHint: 'Money that came in once adds to the left over of the month it came in · several amounts received add up',
     histUp: 'More than expected',
     histDown: 'Less than expected',
-    histTip: '{month} {amount}',
     box: {
       title: 'Coming in in {month}',
       days: 'Days it comes in',

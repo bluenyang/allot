@@ -23,7 +23,6 @@ export const incomeKo = {
     monthLabel: '{month} 받은 돈',
     monthHint: '받기 전에는 예상 금액으로 계산해요',
     colItem: '항목',
-    colMonth: '달',
     colExpected: '예상',
     colReceived: '받은 금액',
     colDiff: '차이',
@@ -45,6 +44,7 @@ export const incomeKo = {
     historyTitle: '예상과의 차이',
     historyHint: '지난 6개월',
     historyLabel: '달마다 받은 돈과 예상의 차이: {list}',
+    histTip: '{ym} · 예상 {expected} · 받은 돈 {total} · 차이 {diff}',
     historyNote: '차이는 그달 여유에만 더하거나 빼요. 생활·구독·저축·투자 이체액은 바뀌지 않아요.',
     foot: '저장하면 변경 내역에 남아요',
     note: '메모',
@@ -65,7 +65,6 @@ export const incomeKo = {
     footHint: '한 번 들어온 돈은 받은 날의 달 여유에 더해요 · 받은 금액이 여러 번이면 합해요',
     histUp: '예상보다 많이 받음',
     histDown: '예상보다 적게 받음',
-    histTip: '{month} {amount}',
     box: {
       title: '{month} 들어오는 돈',
       days: '들어오는 날',

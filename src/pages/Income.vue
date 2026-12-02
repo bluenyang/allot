@@ -6,14 +6,14 @@
 // lines from incomeAt (the salary on its pay day, that month's regular incomes, then the money that came in once), each
 // with its 예상/확인됨 mark and a receipt button (none yet: the actual-amount dialog; some: the list of that month's
 // receipts, where each one is changed or another added — several a month add up); 정기 수입 — the salary and the
-// regular incomes, each with its editor; 예상과의 차이 — the last six months. The info box on the right only shows: the
+// regular incomes, each with its editor; 예상과의 차이 — the last six months as two-sided bars. The info box on the right only shows: the
 // days money comes in, the difference that goes to 여유, next month's expected amount. Every input opens in a dialog.
 import { computed, ref } from 'vue'
 import ActualDialog from '../components/ui/ActualDialog.vue'
 import Button from '../components/ui/Button.vue'
 import Card from '../components/ui/Card.vue'
-import DataTable from '../components/ui/DataTable.vue'
 import Dialog from '../components/ui/Dialog.vue'
+import DiffBars, { type DiffBar } from '../components/ui/DiffBars.vue'
 import HeroCard from '../components/ui/HeroCard.vue'
 import InfoPanel from '../components/ui/InfoPanel.vue'
 import Kpi from '../components/ui/Kpi.vue'
@@ -40,7 +40,7 @@ import { deleteItem, saveItem, store } from '../lib/store'
 import { view } from '../lib/view'
 import { accName } from '../lib/flow-look'
 import { fmtDate, fmtMoney } from '../lib/display'
-import { monthLong, weekdayShort } from '../lib/format'
+import { manLegend, monthLong, monthShort, weekdayShort } from '../lib/format'
 import { showToast } from '../lib/toast'
 import { localToday } from '../lib/now'
 import { effectOf, expectedOf, type ActualOf } from '../lib/actuals'
@@ -147,17 +147,16 @@ const regular = computed(() => store.incomes.map((i) => ({
   sub: [cycleText(i), accountName(i.accountId), i.cycle === 'yearly' ? t('income.next', { ym: ymText(nextYm(i)) }) : ''].filter(Boolean).join(' · '),
 })))
 
-// ---------- the last six months ----------
-const HIST_COLS = computed(() => [
-  { key: 'month' as const, label: t('income.colMonth') },
-  { key: 'expected' as const, label: t('income.colExpected'), right: true },
-  { key: 'total' as const, label: t('income.colReceived'), right: true },
-  { key: 'diff' as const, label: t('income.colDiff'), right: true },
-])
-const hist = computed(() => incomeHistory(store, ym.value).map((h) => ({
-  ym: h.ym, d: h.diff, now: h.ym === ym.value,
-  month: ymText(h.ym), expected: fmtMoney(h.expected), total: fmtMoney(h.total), diff: signed(h.diff),
+// ---------- the last six months: two-sided bars (more / less than expected), each month's numbers in its tooltip ----------
+const hist = computed<DiffBar[]>(() => incomeHistory(store, ym.value).map((h) => ({
+  label: monthShort(Number(h.ym.slice(5, 7))),
+  value: h.diff,
+  current: h.ym === ym.value,
+  short: h.diff === 0 ? '0' : (h.diff > 0 ? '+' : '−') + manLegend(Math.abs(h.diff)),
+  tip: t('income.histTip', { ym: ymText(h.ym), expected: fmtMoney(h.expected), total: fmtMoney(h.total), diff: signed(h.diff) }),
 })))
+const histUp = computed(() => ({ label: t('income.histUp'), color: mark('rest') }))
+const histDown = computed(() => ({ label: t('income.histDown'), color: mark('warn') }))
 
 // ---------- the info box ----------
 const days = computed(() => [...rows.value].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)))
@@ -299,13 +298,8 @@ function clearAct() {
         <!-- 예상과의 차이: the last six months -->
         <Card v-if="tab === 'diff'" :title="t('income.historyTitle')" :desc="t('income.historyHint')" data-testid="income-history">
           <div class="sec" style="border-bottom:0">
-            <DataTable :columns="HIST_COLS" :rows="hist" row-key="ym" :aria-label="t('income.historyLabel', { list: hist.map((h) => `${h.month} ${h.diff}`).join(', ') })">
-              <template #cell="{ row, col }">
-                <span v-if="col === 'diff'" :style="{ color: diffInk(row.d), fontWeight: 700 }">{{ row.diff }}</span>
-                <b v-else-if="row.now">{{ row[col] }}</b>
-                <template v-else>{{ row[col] }}</template>
-              </template>
-            </DataTable>
+            <DiffBars :bars="hist" :up="histUp" :down="histDown" :side="72" data-testid="income-history-bars"
+              :label="t('income.historyLabel', { list: hist.map((h) => `${h.label} ${h.short}`).join(', ') })" />
             <Note>{{ t('income.historyNote') }}</Note>
           </div>
         </Card>

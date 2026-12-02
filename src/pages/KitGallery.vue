@@ -22,6 +22,7 @@ import CopyRow from '../components/ui/CopyRow.vue'
 import DangerBox from '../components/ui/DangerBox.vue'
 import DataTable from '../components/ui/DataTable.vue'
 import DateField from '../components/ui/DateField.vue'
+import DiffBars from '../components/ui/DiffBars.vue'
 import Dialog from '../components/ui/Dialog.vue'
 import DropZone from '../components/ui/DropZone.vue'
 import Dropdown from '../components/ui/Dropdown.vue'
@@ -162,6 +163,10 @@ const RATIO = [{ label: '생활', value: 890000, color: markColour('living') }, 
 const BAL = [['11월', 315000], ['12월', 320000], ['1월', 325000], ['2월', 330000], ['3월', 335000], ['4월', 340000]] as const
 const FULL = ['2026년 11월', '2026년 12월', '2027년 1월', '2027년 2월', '2027년 3월', '2027년 4월']
 const bars = BAL.map(([l, v], i) => ({ label: l, value: v, current: i === 0, tip: `${FULL[i]} 예상 ${won(v)}` }))
+// 위아래 막대: more / less than expected, a month with no difference, this month bold
+const DIFF = [['6월', 0], ['7월', 120000], ['8월', -45000], ['9월', 20000], ['10월', -180000], ['11월', 115000]] as const
+const DFULL = ['2026년 6월', '2026년 7월', '2026년 8월', '2026년 9월', '2026년 10월', '2026년 11월']
+const dbars = DIFF.map(([l, v], i) => ({ label: l, value: v, current: i === 5, short: v === 0 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v) / 10000}만`, tip: `${DFULL[i]} · 예상 ${won(3350000)} · 받은 돈 ${won(3350000 + v)} · 차이 ${sgn(v)}` }))
 const NODES: FlowNode[] = [
   { key: 'sal', x: 0, y: 150, w: 150, h: 96, name: '급여 통장 · 25일', amount: won(3200000), big: true },
   { key: 'liv', x: 250, y: 20, w: 196, h: 60, name: '생활비 통장', amount: won(890000), icon: 'wallet', tone: 'living' },
@@ -418,6 +423,11 @@ const pw = ref('password')
   </HeroCard>
   <Card title="KPI 4칸 (식)" desc="현황의 들어옴 − 보냄 − 빠짐 = 여유. 4칸이면 아이콘이 이름 줄로 올라가고, 금액은 잘리지 않아요. 아래 줄은 짧게 (12 · 600, 모든 칸 같음). 긴 설명은 점선 밑줄 줄의 말풍선 (들어옴 칸: 올리거나 Tab).">
     <div class="dbody"><KpiRow :n="4"><Kpi v-for="k in KPIS4" :key="k.label" :icon="k.icon" :tone="k.tone" :label="k.label" :value="k.value" :lines="k.lines" :link="'link' in k ? k.link : undefined" /></KpiRow></div>
+  </Card>
+  <Card title="위아래 막대" desc="예상과의 차이처럼 +/− 값 (.dbars). 가운데 선에서 많으면 위, 적으면 아래. 막대 모양·폭·간격은 작은 막대와 같고, 색은 뜻 (화면이 정함: 수입은 여유 · 경고), 범례 아래. 막대 끝에 짧은 금액, 올리거나 Tab = 말풍선 (전체 금액). 차이 없는 달은 선 위 짧은 회색 표시.">
+    <div class="dbody">
+      <div style="max-width:520px"><DiffBars :bars="dbars" label="받은 돈과 예상의 차이, 6달" :up="{ label: '예상보다 많이 받음', color: markColour('rest') }" :down="{ label: '예상보다 적게 받음', color: markColour('warn') }" /></div>
+    </div>
   </Card>
   <Card title="작은 막대 · 흐름 띠" desc="작은 막대 (.kcol): 지금 달 = 브랜드, 앞으로 = 중립. 흐름 띠: 굵기 = 금액, 색 = 가는 곳의 용도, 올리면 그 띠만 진하게 + 말풍선.">
     <div class="dbody">

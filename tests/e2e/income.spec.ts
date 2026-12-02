@@ -110,12 +110,22 @@ test('the hero, the bar, the three tabs and the info box; the numbers add up', a
   await expect(page.getByTestId('reg-salary')).toContainText(won(st.settings.netPay))
   await expect(page.getByTestId('reg-salary').getByRole('button', { name: '월급 고치기' })).toBeVisible()
   await expect(page.getByTestId('income-month')).toHaveCount(0)
-  // 예상과의 차이: six months, this one last
+  // 예상과의 차이: six two-sided bars, this month last; each bar's tooltip has its month's numbers, the legend names the colours
   await tab(page, '예상과의 차이')
   const hist = page.getByTestId('income-history')
-  await expect(hist.locator('tbody tr')).toHaveCount(6)
-  await expect(hist.locator('tbody tr').last()).toContainText(`${thisYm().slice(0, 4)}년 ${monthKo(thisYm())}`)
-  await expect(hist.locator('tbody tr').last()).toContainText(signed(got - exp))
+  const bars = hist.locator('.dbcol')
+  await expect(bars).toHaveCount(6)
+  await expect(hist.locator('.klegend')).toHaveText(/예상보다 많이 받음\s*예상보다 적게 받음/)
+  const last = bars.last()
+  await expect(last).toHaveClass(/now/)
+  await expect(last.locator('.dbm')).toHaveText(monthKo(thisYm()))
+  const want = `${thisYm().slice(0, 4)}년 ${monthKo(thisYm())} · 예상 ${won(exp)} · 받은 돈 ${won(got)} · 차이 ${signed(got - exp)}`
+  await expect(last).toHaveAttribute('aria-label', want)
+  await last.hover()
+  await expect(page.getByRole('tooltip')).toHaveText(want)
+  // a bar above the line for more, below for less
+  const side = got - exp > 0 ? '.dbup > i' : got - exp < 0 ? '.dbdn > i' : '.dbax > i'
+  await expect(last.locator(side)).toHaveCount(1)
   // the tab stays when the page is left and opened again
   await page.getByRole('link', { name: /^현황/ }).first().click()
   await page.getByTestId('home').waitFor()
