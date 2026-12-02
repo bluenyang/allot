@@ -48,10 +48,10 @@ if (failures()) {
   process.exit(1)
 }
 
+const state = async () => (await A('GET', '/api/state')).json
 arm()
 try {
   const post = (c, path, body) => c('POST', path, body).then((r) => track(c, path, r))
-  const state = async () => (await A('GET', '/api/state')).json
   const round = (no, date, amount) => ({ no, date, amount, state: 'left', edited: false })
   const spending = (over) => ({
     name: MARK, category: 'other', bought: '2090-01-10', amount: 50000, currency: 'KRW', fxRate: null, fxBuffer: null,
@@ -130,7 +130,7 @@ try {
   ok(delSp.status === 204, `delete the split spending → ${delSp.status}`)
   ok(!(await state()).actuals.some((x) => x.spendingId === split.json.id), "the spending's actual went with it")
   const set2 = (await A('GET', '/api/changes?limit=1')).json[0]
-  ok(set2.changes.some((c) => c.table === 'actual_amount' && c.op === 'delete'), 'the change set logs the actual\'s delete')
+  ok(set2.changes.some((c) => c.tableName === 'actual_amount' && c.op === 'delete'), 'the change set logs the actual\'s delete')
   const rv2 = await A('POST', `/api/changes/${set2.id}/revert`)
   ok(rv2.status === 200, `revert the spending's delete → ${rv2.status}`)
   const st3 = await state()
