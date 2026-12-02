@@ -17,19 +17,30 @@ const stepView = computed(() => (props.steps ?? []).map((label, i) => {
   return { label, cur: k === cur, fg: k <= cur ? (k === cur ? 'var(--ink)' : 'var(--brand)') : 'var(--ink-3)', bg: k < cur ? 'var(--brand-bg)' : k === cur ? 'var(--brand)' : 'var(--pale)',
     nfg: k < cur ? 'var(--brand)' : k === cur ? 'var(--on-brand)' : 'var(--ink-3)', mark: k < cur ? '✓' : String(k), bar: k <= cur ? 'var(--brand)' : 'var(--line)' }
 }))
+// Esc closes the topmost dialog wherever the focus is (a field's own popover takes its Esc first: preventDefault)
+const STACK: HTMLElement[] = ((globalThis as { __dlgStack?: HTMLElement[] }).__dlgStack ??= [])
 function key(e: KeyboardEvent) {
-  if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); emit('close') }
+  if (e.key !== 'Escape' || e.defaultPrevented || STACK[STACK.length - 1] !== box.value) return
+  e.preventDefault()
+  emit('close')
 }
 onMounted(async () => {
   back = document.activeElement as HTMLElement | null
+  if (box.value) STACK.push(box.value)
+  document.addEventListener('keydown', key)
   await nextTick()
   box.value?.querySelector<HTMLElement>('input, textarea, button.ddtrig, button.dptrig, .foot .btn.pri')?.focus()
 })
-onBeforeUnmount(() => back?.focus?.())
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', key)
+  const i = box.value ? STACK.indexOf(box.value) : -1
+  if (i >= 0) STACK.splice(i, 1)
+  back?.focus?.()
+})
 </script>
 
 <template>
-  <div class="dlgbg" @click.self="emit('close')" @keydown="key">
+  <div class="dlgbg" @click.self="emit('close')">
     <section ref="box" class="dlg" role="dialog" aria-modal="true" :aria-label="title" :style="{ width: `${width ?? 600}px` }">
       <div :class="['ph', { top: steps }]">
         <div style="flex:1;min-width:0"><b style="display:block;font-size:16px;padding:4px 0 0">{{ title }}</b><span v-if="hint" class="hint" style="display:block;margin-top:4px">{{ hint }}</span></div>
