@@ -436,7 +436,9 @@ export function spendingList(d: Data, now: Date, filter: SpendFilter = {}) {
   const list = month
     ? byStatus.filter((r) => { const sp = all.find((x) => x.id === r.id)!; return sp.rounds.some((x) => x.state !== 'merged' && roundYm(sp, x, ctx!) === month) })
     : byStatus
-  const m = month ? spendingIn(all, month, ctx!) : null
+  // with the cards, targets and actuals, as get_overview's month (`monthMoney`): a round's actual is what it counts
+  // (spec 020 D-3, review 1 F-3)
+  const m = month ? spendingIn(all, month, ctx!, d) : null
   return {
     ...(month ? { month, period: periodView(month, ctx!), monthTotals: { subscriptionAccountKrw: krw(m!.subs), remainderKrw: krw(m!.remainder) } } : {}),
     spendings: list,
