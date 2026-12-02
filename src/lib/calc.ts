@@ -2261,7 +2261,8 @@ export interface MonthState {
   /**
    * What was really paid (spec 020 D-1): a round's actual takes the place of its amount in the left over (a round paid
    * from the subscription account: only in that account's balance), a subscription charge's only in the balance of the
-   * account it leaves. Missing or empty = every number as before.
+   * account it leaves — but in the left over when that is the account the salary comes into, which no transfer fills
+   * (Q-7, `subOffPay`). Missing or empty = every number as before.
    */
   actuals?: ActualAmount[]
   /**

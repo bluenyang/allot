@@ -26,8 +26,10 @@ spending rounds, the incomes. For each one the user can tell you (from the card 
 actual amount instead of ticking anything: resource `actuals` (`subject` `sub` with `subId` and `ym`, `spend` with
 `spendingId` for a lump sum, or `round` with `spendingId` and `roundNo`; `amount` in KRW, `date`, `source`
 `receipt` when read off something the user shows you, else `agent`), and for an income resource `income-receipts`.
-A spending round's difference moves the left over (여유); a subscription charge's — and a round paid from the
-subscription account — only what stays in that account (the transfer was sent at the expected amount). Say which.
+A spending round's difference moves the left over (여유), and so does a subscription charge's when it is charged
+from the account the salary comes into (straight or with a card that account pays; no transfer fills it). Any other
+subscription charge's — and a round paid from the subscription account — moves only what stays in that account (the
+transfer was sent at the expected amount). Say which; the proposal's preview names it.
 A subscription's receipt check (`receiptVerified`, 금액·VAT 확인함) is the plan's one-time check: leave it.
 
 ## Other spending of the month

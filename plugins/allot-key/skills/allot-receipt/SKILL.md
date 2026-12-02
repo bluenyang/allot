@@ -26,9 +26,12 @@ written down), `amount` = the KRW really charged (a foreign charge as billed in 
 `source` `receipt`, and a `note` if useful. The line then reads 확인됨 (confirmed) instead of 예상 (expected).
 One actual per subscription and month: proposing one again for the same month changes it.
 - the amount matches: say so; the actual equals the expected amount and nothing else moves.
-- the amount differs: say by how much. The subscription transfer was sent at the expected amount, so the difference
-  only changes what stays in the account the subscription is paid from (its projected balance in `list_accounts`),
-  never the left over (여유). Ask whether the plan changed; if it did, also propose a plan change from the date it
+- the amount differs: say by how much. Where the difference goes depends on the account it is charged from (its
+  `accountId`, or its card's paying account): the account the salary comes into (`payAccount` in `get_allocation`) is
+  not filled by a transfer, so there the difference moves the left over (여유) — a card's charge in the month of its
+  bill; from any other account, the subscription transfer was sent at the expected amount, so the difference only
+  changes what stays in that account (its projected balance in `list_accounts`), not the left over. The proposal's
+  preview says which. Ask whether the plan changed; if it did, also propose a plan change from the date it
   started (resource `plan-changes`: `subId` = the subscription's id, `effective`, `to` = only the changed plan fields, `note`).
 
 Do not propose an update of the subscription row for this: an update sends the whole stored row, and

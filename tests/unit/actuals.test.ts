@@ -406,3 +406,32 @@ test('a month\'s period with two charges: the actual is the month\'s total, its 
   assert.deepEqual(await overviewPays(row(25_000)), [['2026-10-23', 10_000, 12_500, 2_500], ['2026-11-23', 10_000, 12_500, 2_500]])
   assert.deepEqual(['2026-10-23', '2026-11-23'].map((d) => calc.subChargeActual(more, two, d, ctxOf(more))), [12_500, 12_500])
 })
+
+test('the proposal preview: a subscription charged from the salary account moves the left over, and says so (Q-7, review 1 F-1)', async () => {
+  const { incomeLine } = await import('../../server/preview')
+  const payCard = { id: 'c-pay', name: 'Pay card', last4: '', accountId: 'pay', billingDay: 14 }
+  const direct = { ...SUBS[0]!, id: 's-pay', name: 'Sub s-pay', amount: 12_000, nextDate: '2026-11-07', accountId: 'pay' }
+  const onCard = { ...SUBS[0]!, id: 's-paycard', name: 'Sub s-paycard', amount: 8_000, nextDate: '2026-11-08', accountId: null, cardId: 'c-pay' }
+  const over = (actuals: ActualAmount[] = []) => ({ subscriptions: [...SUBS, direct, onCard], cards: [...CARDS, payCard], actuals })
+  const { d } = await data(over())
+  const lineOf = async (subId: string, amount: number) => {
+    const row = { subject: 'sub', subId, ym: '2026-11', amount, source: 'receipt' }
+    const { d: after } = await data(over([a({ subject: 'sub', subId, ym: '2026-11', amount })]))
+    return { line: incomeLine({ table: 'actual_amount', op: 'insert', before: null, after: row }, d, after)!, after }
+  }
+  const remainder = (x: typeof d, ym: string) => Math.round(monthMoney(x, ym).dist.remainder).toLocaleString('en-US')
+  // paid straight from the pay account: November's left over, 500 less
+  const p = await lineOf('s-pay', 12_500)
+  assert.match(p.line, /^New actual amount for subscription "Sub s-pay" in 2026-11: 12,500 KRW \(receipt\); the transfer stays, the difference is the left over's \(it is charged from the account the salary comes into\): left over of 2026-11: /)
+  assert.ok(p.line.includes(`${remainder(d, '2026-11')} KRW → ${remainder(p.after, '2026-11')} KRW`), p.line)
+  assert.equal(monthMoney(p.after, '2026-11').dist.remainder - monthMoney(d, '2026-11').dist.remainder, -500)
+  assert.doesNotMatch(p.line, /left over stay/)
+  // with a card the pay account pays: the left over of the month of the card's bill (the same month the calc counts it in)
+  const c = await lineOf('s-paycard', 7_700)
+  const billed = MONTHS.filter((ym) => monthMoney(c.after, ym).dist.remainder !== monthMoney(d, ym).dist.remainder)
+  assert.equal(billed.length, 1, billed.join(','))
+  assert.ok(c.line.includes(`left over of ${billed[0]}: ${remainder(d, billed[0]!)} KRW → ${remainder(c.after, billed[0]!)} KRW`), c.line)
+  // a subscription charged from an account a transfer fills: the left over stays (D-3)
+  const s = await lineOf('s-acc', 17_600)
+  assert.match(s.line, /; the transfer and the left over stay, only what stays in the account it is paid from changes\.$/)
+})

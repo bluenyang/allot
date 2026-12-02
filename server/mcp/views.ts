@@ -3,7 +3,7 @@
 // so the AI and the screen see the same numbers. No database here: the unit tests run without one.
 // Output is plain JSON: enum values as stored, ISO dates, amounts in KRW as whole numbers.
 import {
-  actualFor, actualLine, monthActuals, roundLine, subChargeActual,
+  actualFor, actualLine, monthActuals, monthPlan, roundLine, subChargeActual,
   addYm, billingDayOf, bufferGauge, changesIn, chargeKrw, ctxOf, goalAlerts, goalMonth, groupAt, groupValue, lastBalance, livingAt, monthDatesIn, monthlyKrw, monthMoney, monthOutgo, nextPayment, outgoOf, parseDate,
   periodOf, phaseAt, planAt, planOn, priced, projectAccount, roundYm, shiftOf, spendingIn, spendingKrw, spendState, splitRemainder, transferAt, transfersIn, unallocated, upcomingPayments, yearContribution, ymd, ymOf, ymOfDate,
   type AccountState, type Distribution, type MonthCtx, type MonthDate, type Outgo, type ShiftDate,
@@ -88,6 +88,23 @@ export function monthOfDate(d: Data, date: string): string {
 export const thisMonth = (d: Data, now: Date): string => monthOfDate(d, ymd(now))
 /** The month's money (calc monthMoney) by the user's basis, with the holidays the month needs. */
 export const moneyOf = (d: Data, ym: string) => monthMoney(d, ym, { ctx: basisOf(d, ym) })
+
+/**
+ * The months whose left over counts subscription `subId`'s charges of month `ym` (spec 020 Q-7, review 1 F-1): the ones
+ * where the month's plan takes them off the left over (`payOut`: charged straight from the account the salary comes
+ * into, or with a card it pays, while no transfer fills it — a card's charge in the month of its bill). Empty for any
+ * other subscription: its difference stays in the account it leaves (D-3). The months `ym` .. `ym` + 3 are looked at,
+ * as a bill comes at most a usage period and a billing cycle after its charge.
+ */
+export function subLeftOverMonths(d: Data, subId: string, ym: string): string[] {
+  const out: string[] = []
+  for (let m = ym; m <= addYm(ym, 3); m = addYm(m, 1)) {
+    const ctx = basisOf(d, addYm(m, -1), addYm(m, 1))
+    const items = monthPlan(d, m, ctx).payOut.items
+    if (items.some((i) => i.kind === 'sub' && i.id === subId && ymOfDate(i.date, ctx) === ym)) out.push(m)
+  }
+  return out
+}
 
 /**
  * The month that counts round `no` of spending `spendingId` (calc `roundYm`; spec 018 S-5), by the user's month basis;
