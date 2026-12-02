@@ -1,16 +1,16 @@
 <script setup lang="ts">
 // 비율 막대 (board .kbar/.klegend): parts of a whole as one bar, no text inside the bar; the legend below (name, 만 amount,
-// share); each part's tooltip on hover or Tab (name, amount, share).
+// share); each part's tooltip on hover or Tab (name, amount, share, then the part's own `tip` lines when given).
 import { computed } from 'vue'
 import { won } from './num'
 import { manLegend, shareText } from '../../lib/format'
 import { vTip } from '../../lib/tooltip'
 
-const props = defineProps<{ parts: readonly { label: string; value: number; color: string }[]; label: string }>()
+const props = defineProps<{ parts: readonly { label: string; value: number; color: string; tip?: string }[]; label: string }>()
 const total = computed(() => props.parts.reduce((a, p) => a + Math.max(0, p.value), 0))
 const segs = computed(() => props.parts.map((p) => {
   const pct = shareText(p.value, total.value)
-  return { ...p, w: total.value ? `${((p.value / total.value) * 100).toFixed(1)}%` : '0%', amt: manLegend(p.value), pct, tip: `${p.label} ${won(p.value)} · ${pct}` }
+  return { ...p, w: total.value ? `${((p.value / total.value) * 100).toFixed(1)}%` : '0%', amt: manLegend(p.value), pct, tip: `${p.label} ${won(p.value)} · ${pct}${p.tip ? `\n${p.tip}` : ''}` }
 }))
 </script>
 
