@@ -212,3 +212,70 @@ test('an income receipt\'s source: optional, kept when sent, not written when le
   assert.equal('source' in toRow(v.incomeReceipt.parse(body) as never, null), false)
   assert.equal(toRow(v.incomeReceipt.parse({ ...body, source: 'receipt' }) as never, null).source, 'receipt')
 })
+
+// ---------- the MCP read tools and the proposal preview (R-6) ----------
+const data = async (over: Parameters<typeof state>[0] = {}) => {
+  const { overview, incomeView, subscriptionList, spendingList } = await import('../../server/mcp/views')
+  const d = { ...state(over), events: [], checks: [], debts: [], remainderSplit: [], holidaySets: [], preferences: { timezone: 'Asia/Seoul' } }
+  return { d, overview, incomeView, subscriptionList, spendingList }
+}
+
+test('get_overview: each payment and round with expected, actual and difference; what the actuals move (R-6)', async () => {
+  const rec = a({ subject: 'sub', subId: 's-acc', ym: '2026-11', amount: 17_600, source: 'agent', date: '2026-11-03' })
+  const { d, overview } = await data({ actuals: [rec, a({ subject: 'spend', spendingId: 'sp-lump', amount: 100_500 })] })
+  const o = overview(d, '2026-11')
+  const pay = o.payments.find((p) => p.subscriptionId === 's-acc')!
+  assert.deepEqual([pay.amountKrw, pay.expectedKrw, pay.actualKrw, pay.diffKrw, pay.confirmed], [17_000, 17_000, 17_600, 600, true])
+  assert.deepEqual(pay.actual, { id: rec.id, source: 'agent', date: '2026-11-03' })
+  const usd = o.payments.find((p) => p.subscriptionId === 's-usd')!
+  assert.deepEqual([usd.actualKrw, usd.confirmed], [null, false])
+  const lump = o.spendingRounds.find((r) => r.spendingId === 'sp-lump')!
+  assert.deepEqual([lump.amountKrw, lump.expectedKrw, lump.actualKrw, lump.diffKrw, lump.confirmed], [100_000, 100_000, 100_500, 500, true])
+  assert.equal(o.leftOverKrw, BEFORE.months[1].remainder - 500)
+  assert.equal(o.actuals.leftOverKrw, 50_000 - 500)
+  assert.deepEqual(o.actuals.accounts, [{ accountId: 'subs', account: 'subs', diffKrw: 600 }])
+  // with none: every line expected but the paid round and the salary's receipt; the numbers are the same as before
+  const { d: d0 } = await data()
+  const o0 = overview(d0, '2026-11')
+  assert.equal(o0.leftOverKrw, BEFORE.months[1].remainder)
+  assert.ok(o0.payments.every((p) => !p.confirmed && p.actualKrw === null && p.diffKrw === 0))
+})
+
+test('get_income: confirmed per line and the receipts\' source (R-6, D-2)', async () => {
+  const { d, incomeView } = await data({ incomeReceipts: [{ id: 'rc1', itemId: null, ym: '2026-11', amount: 3_250_000, date: '2026-11-25', source: 'receipt' }] })
+  const g = incomeView(d, '2026-11')
+  assert.deepEqual(g.incomes.map((r) => [r.incomeId, r.expectedKrw, r.receivedKrw, r.diffKrw, r.confirmed]), [[null, 3_200_000, 3_250_000, 50_000, true], ['i-side', 200_000, null, 0, false]])
+  assert.equal(g.incomes[0]!.receipts[0]!.source, 'receipt')
+})
+
+test('list_subscriptions: this month\'s charge with expected and actual; receiptVerified stays the plan\'s check (R-6, Q-1 a)', async () => {
+  const { d, subscriptionList } = await data({ actuals: [a({ subject: 'sub', subId: 's-usd', ym: '2026-11', amount: 31_000 })] })
+  const list = subscriptionList(d, new Date(2026, 10, 18))
+  assert.equal(list.month, '2026-11')
+  const usd = list.subscriptions.find((x) => x.id === 's-usd')!
+  assert.deepEqual(usd.thisMonth && [usd.thisMonth.dates, usd.thisMonth.expectedKrw, usd.thisMonth.actualKrw, usd.thisMonth.diffKrw, usd.thisMonth.confirmed], [['2026-11-10'], 30_360, 31_000, 640, true])
+  assert.equal(usd.receiptVerified, false)
+  // a yearly subscription not charged this month, a cancelled one
+  assert.equal(list.subscriptions.find((x) => x.id === 's-year')!.thisMonth, null)
+  assert.equal(list.subscriptions.find((x) => x.id === 's-gone')!.thisMonth, null)
+})
+
+test('list_spendings: every round with expected, actual and confirmed — a paid one at its amount (R-6, D-4)', async () => {
+  const { d, spendingList } = await data({ actuals: [a({ subject: 'round', spendingId: 'sp-inst', roundNo: 2, amount: 199_000, source: 'receipt' })] })
+  const inst = spendingList(d, new Date(2026, 10, 18)).spendings.find((x) => x.id === 'sp-inst')!
+  assert.deepEqual(inst.rounds.map((r) => [r.round, r.amountKrw, r.actualKrw, r.diffKrw, r.confirmed]), [[1, 200_000, 200_000, 0, true], [2, 200_000, 199_000, -1_000, true], [3, 200_000, null, 0, false]])
+  assert.equal(inst.rounds[1]!.actual?.source, 'receipt')
+  assert.equal(inst.rounds[0]!.actual, undefined) // confirmed by its paid state, nothing written down
+})
+
+test('the proposal preview words an actual amount: what it is for, and the left over of the month a round counts in (R-6)', async () => {
+  const { incomeLine } = await import('../../server/preview')
+  const { d } = await data()
+  const row = { subject: 'spend', spendingId: 'sp-lump', subId: null, roundNo: null, ym: null, amount: 100_500, date: '2026-12-14', source: 'agent', note: null }
+  const { d: after } = await data({ actuals: [a({ subject: 'spend', spendingId: 'sp-lump', amount: 100_500 })] })
+  const line = incomeLine({ table: 'actual_amount', op: 'insert', before: null, after: row }, d, after)!
+  assert.match(line, /^New actual amount for spending "Spend sp-lump": 100,500 KRW on 2026-12-14 \(agent\); left over of 2026-11: /)
+  assert.ok(line.includes(`${BEFORE.months[1].remainder.toLocaleString('en-US')} KRW → ${(BEFORE.months[1].remainder - 500).toLocaleString('en-US')} KRW`), line)
+  const sub = incomeLine({ table: 'actual_amount', op: 'insert', before: null, after: { subject: 'sub', subId: 's-acc', ym: '2026-11', amount: 17_600, source: 'receipt' } }, d, d)!
+  assert.match(sub, /subscription "Sub s-acc" in 2026-11: 17,600 KRW \(receipt\); the transfer and the left over stay/)
+})

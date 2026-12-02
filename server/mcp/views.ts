@@ -3,6 +3,7 @@
 // so the AI and the screen see the same numbers. No database here: the unit tests run without one.
 // Output is plain JSON: enum values as stored, ISO dates, amounts in KRW as whole numbers.
 import {
+  actualFor, actualLine, monthActuals, roundLine,
   addYm, billingDayOf, bufferGauge, changesIn, chargeKrw, ctxOf, goalAlerts, goalMonth, groupAt, groupValue, lastBalance, livingAt, monthDatesIn, monthlyKrw, monthMoney, monthOutgo, nextPayment, outgoOf, parseDate,
   periodOf, phaseAt, planAt, planOn, priced, projectAccount, roundYm, shiftOf, spendingIn, spendingKrw, spendState, splitRemainder, transferAt, transfersIn, unallocated, upcomingPayments, yearContribution, ymd, ymOf, ymOfDate,
   type AccountState, type Distribution, type MonthCtx, type MonthDate, type Outgo, type ShiftDate,
@@ -13,7 +14,7 @@ import { enabledSets, holidaysIn } from '../../src/lib/holidays'
 import { buildNotices, type Notice } from '../../src/lib/notices'
 import { search, type SearchKind } from '../../src/lib/search'
 import type {
-  Account, AccountTransfer, AllocationTarget, Balance, BudgetGroup, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, OutgoCard, OutgoItemRef, Phase, PlanChange, PlanEvent, RemainderSplit, ScheduleItem, Settings, Spending,
+  ActualAmount, Account, AccountTransfer, AllocationTarget, Balance, BudgetGroup, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, OutgoCard, OutgoItemRef, Phase, PlanChange, PlanEvent, RemainderSplit, ScheduleItem, Settings, Spending,
   SubStatus, Subscription,
 } from '../../src/data/types'
 import { maturityOf } from './maturity'
@@ -58,6 +59,8 @@ export interface Data {
   transfers?: AccountTransfer[]
   /** the outgo cards of the money flow (spec 019 S-35); absent = none */
   outgoCards?: OutgoCard[]
+  /** what was really paid (spec 020 D-1); absent = none */
+  actuals?: ActualAmount[]
 }
 
 const krw = (n: number) => Math.round(n)
@@ -86,6 +89,18 @@ export const thisMonth = (d: Data, now: Date): string => monthOfDate(d, ymd(now)
 /** The month's money (calc monthMoney) by the user's basis, with the holidays the month needs. */
 export const moneyOf = (d: Data, ym: string) => monthMoney(d, ym, { ctx: basisOf(d, ym) })
 
+/**
+ * The month that counts round `no` of spending `spendingId` (calc `roundYm`; spec 018 S-5), by the user's month basis;
+ * null when the spending or the round is not there.
+ */
+export function roundMonth(d: Data, spendingId: string, no: number): string | null {
+  const sp = (d.spendings ?? []).find((x) => x.id === spendingId)
+  const r = sp?.rounds.find((x) => x.no === no)
+  if (!sp || !r) return null
+  const m = r.date.slice(0, 7)
+  return roundYm(sp, r, basisOf(d, addYm(m, -1), addYm(m, 1)))
+}
+
 /** The settings' pay account (spec 019 S-10) by id and name; null when none is named (or it is gone). */
 const payAccountView = (d: Data) => {
   const a = d.settings.payAccountId ? d.accounts.find((x) => x.id === d.settings.payAccountId) : undefined
@@ -110,13 +125,26 @@ function datesOf(d: Data, ym: string, ctx: MonthCtx) {
   return { pay: one('pay'), transfer: one('transfer'), billing: one('billing') }
 }
 
-/** Charges falling in month `ym`: the ones dated in its period. */
+/**
+ * Expected, actual and their difference (spec 020 R-6): `actualKrw` null and `confirmed` false while nothing was written
+ * down (예상); once confirmed, the row written down (source, date, note) as `actual` — a paid round with none is confirmed
+ * at its amount (D-4) and has no row.
+ */
+const actualView = (line: ReturnType<typeof actualLine>) => ({
+  expectedKrw: krw(line.expected), actualKrw: line.actual === null ? null : krw(line.actual), diffKrw: krw(line.diff), confirmed: line.confirmed,
+  ...(line.record ? { actual: { id: line.record.id, source: line.record.source, date: line.record.date ?? null, ...(line.record.note ? { note: line.record.note } : {}) } } : {}),
+})
+
+/** Charges falling in month `ym`: the ones dated in its period, each with what was really charged for that month (spec 020). */
 function paymentsIn(d: Data, ym: string, ctx: MonthCtx) {
   const { start, end } = periodOf(ym, ctx)
   const days = Math.round((parseDate(end).getTime() - parseDate(start).getTime()) / 86_400_000)
   return upcomingPayments(d.subscriptions, d.planChanges, priced(d.settings, d.currencies), parseDate(start), days)
     .filter((p) => ymOfDate(ymd(p.date), ctx) === ym)
-    .map((p) => ({ date: ymd(p.date), subscriptionId: p.sub.id, name: p.sub.name, plan: p.sub.plan, amountKrw: krw(p.krw), cycle: p.sub.cycle }))
+    .map((p) => ({
+      date: ymd(p.date), subscriptionId: p.sub.id, name: p.sub.name, plan: p.sub.plan, amountKrw: krw(p.krw), cycle: p.sub.cycle,
+      ...actualView(actualLine(p.krw, actualFor(d.actuals, { subject: 'sub', subId: p.sub.id, ym }))),
+    }))
 }
 
 /**
@@ -124,7 +152,7 @@ function paymentsIn(d: Data, ym: string, ctx: MonthCtx) {
  * ones too, cancelled and merged ones not. `of` is the round count of the plan; a round after it (an early payoff's)
  * has `payoff: true`.
  */
-function roundsView(items: readonly Outgo[]) {
+function roundsView(d: Data, items: readonly Outgo[]) {
   return [...items]
     .sort((a, b) => (a.round.date < b.round.date ? -1 : a.round.date > b.round.date ? 1 : a.spending.name.localeCompare(b.spending.name) || a.round.no - b.round.no))
     .map(({ spending: sp, round, ym }) => ({
@@ -132,6 +160,8 @@ function roundsView(items: readonly Outgo[]) {
       round: round.no, of: sp.count, ...(round.no > sp.count ? { payoff: true } : {}), amountKrw: krw(round.amount), state: round.state,
       /** the month whose remainder or transfer takes the round (spec 018 S-5) */
       countsIn: ym,
+      // spec 020: expected = the round's amount; the actual counts in the left over (a round paid from the subscription account: in that account only)
+      ...actualView(roundLine(d, sp, round)),
     }))
 }
 /**
@@ -147,9 +177,9 @@ const payoutsView = (d: Data, dist: Distribution) => dist.payouts.map((p) => ({
  * The rounds month `ym` counts: the ones its transfer and remainder take (calc `monthOutgo`). A card bill counts in the
  * month of the pay before it (spec 018 S-5, A-14, A-32), so its date may lie after the month's period.
  */
-const spendRoundsIn = (d: Data, ym: string, ctx: MonthCtx) => roundsView(monthOutgo(d, ym, ctx))
+const spendRoundsIn = (d: Data, ym: string, ctx: MonthCtx) => roundsView(d, monthOutgo(d, ym, ctx))
 /** The rounds dated in the period of month `ym`, whichever month counts them: what a schedule lists next to the charges of those dates. */
-const spendRoundsDated = (d: Data, ym: string, ctx: MonthCtx) => roundsView(outgoOf(d, ctx).filter((o) => ymOfDate(o.round.date, ctx) === ym))
+const spendRoundsDated = (d: Data, ym: string, ctx: MonthCtx) => roundsView(d, outgoOf(d, ctx).filter((o) => ymOfDate(o.round.date, ctx) === ym))
 
 const changeView = (c: PlanChange, d: Data) => ({
   id: c.id,
@@ -257,7 +287,24 @@ export function overview(d: Data, ym: string) {
     monthAdjusts: adjustsIn(d, ym),
     payments: paymentsIn(d, ym, ctx),
     spendingRounds: spendRoundsIn(d, ym, ctx),
+    /**
+     * What the actual amounts written down move this month (spec 020 R-2): leftOverKrw = the left over's change (the
+     * incomes' received minus expected, less the rounds' actual minus expected; already in leftOverKrw above);
+     * accounts = actual minus expected by the account it leaves (subscription charges, rounds paid from the
+     * subscription account) — the transfer sends the expected amount, so that much less stays in the account.
+     */
+    actuals: actualsSummary(d, ym, ctx),
     planChanges: changesIn(d.planChanges, ym, ctx).map((c) => changeView(c, d)),
+  }
+}
+
+function actualsSummary(d: Data, ym: string, ctx: MonthCtx) {
+  const m = monthActuals(d, ym, ctx)
+  return {
+    leftOverKrw: krw(m.leftOver),
+    accounts: Object.entries(m.accounts).map(([accountId, diff]) => ({ accountId, account: d.accounts.find((a) => a.id === accountId)?.name ?? null, diffKrw: krw(diff) })),
+    confirmed: m.subs.filter((x) => x.confirmed).length + m.rounds.filter((x) => x.confirmed).length + m.incomes.filter((x) => x.confirmed).length,
+    expected: m.subs.filter((x) => !x.confirmed).length + m.rounds.filter((x) => !x.confirmed).length + m.incomes.filter((x) => !x.confirmed).length,
   }
 }
 
@@ -297,8 +344,10 @@ export function incomeView(d: Data, ym: string) {
         /** what the month counts: received, else expected */
         countedKrw: krw(r.used),
         diffKrw: krw(r.diff),
+        /** spec 020: something received is written down (확인됨); else the month counts the expected amount (예상) */
+        confirmed: r.received !== null,
         receipts: receipts.filter((x) => x.itemId === itemId).map((x) => ({
-          id: x.id, amountKrw: krw(x.amount), date: x.date ?? null, ...(x.note ? { note: x.note } : {}),
+          id: x.id, amountKrw: krw(x.amount), date: x.date ?? null, source: x.source ?? 'manual', ...(x.note ? { note: x.note } : {}),
         })),
         ...(item?.note ? { note: item.note } : {}),
       }
@@ -359,6 +408,8 @@ export function spendingList(d: Data, now: Date, filter: SpendFilter = {}) {
       rounds: [...sp.rounds].sort((a, b) => a.no - b.no).map((r) => ({
         round: r.no, date: r.date, amountKrw: krw(r.amount), state: r.state, edited: r.edited,
         countsIn: r.state === 'merged' || (sp.cancelled && r.state === 'left') ? null : roundYm(sp, r, every),
+        // spec 020: expected = amountKrw; the actual written down for the round (a lump sum: for the spending)
+        ...actualView(roundLine(d, sp, r)),
       })),
     }
   })
@@ -384,8 +435,10 @@ export function subscriptionList(d: Data, now: Date, status?: SubStatus) {
   const ctx = basisOf(d, ymOf(now))
   const ym = ymOfDate(ymd(now), ctx)
   const s = priced(d.settings, d.currencies)
+  const charged = monthActuals(d, ym, ctx).subs
   const rows = d.subscriptions.map((base) => {
     const p = planAt(base, d.planChanges, ym, ctx)
+    const month = charged.find((x) => x.sub.id === base.id)
     // A charge goes by the plan in force on its own date (spec 018 S-7), the row by the month's plan. The next payment
     // is the next charge that will really be made, whatever the row's status is (review 4 finding 2, A-36): a
     // cancellation dated later this month leaves the charges before its date, and a cancelled plan that comes back
@@ -418,6 +471,9 @@ export function subscriptionList(d: Data, now: Date, status?: SubStatus) {
       accountId: base.accountId ?? null,
       account: base.accountId ? d.accounts.find((a) => a.id === base.accountId)?.name ?? null : null,
       receiptVerified: base.verified,
+      // spec 020 R-6: this month's charge — expected (the charges dated in the period, in KRW at the rate) and what was
+      // really charged, written down for this month; null when it is not charged this month
+      thisMonth: month ? { dates: month.dates, ...actualView(month) } : null,
       ...(base.note ? { note: base.note } : {}),
     }
   })

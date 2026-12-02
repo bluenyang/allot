@@ -622,7 +622,9 @@ test('get_income: the salary with its receipts, a monthly and a yearly income, t
   ])
   const salary = g.incomes[0]!
   assert.equal(salary.day, 25)
-  assert.deepEqual(salary.receipts, [{ id: 'rc1', amountKrw: 3_000_000, date: '2026-11-25' }, { id: 'rc2', amountKrw: 100_000, date: null, note: 'late part' }])
+  // a receipt saved before spec 020 has no source: it reads as manual (D-2)
+  assert.deepEqual(salary.receipts, [{ id: 'rc1', amountKrw: 3_000_000, date: '2026-11-25', source: 'manual' }, { id: 'rc2', amountKrw: 100_000, date: null, source: 'manual', note: 'late part' }])
+  assert.deepEqual(g.incomes.map((r) => r.confirmed), [true, false])
   assert.deepEqual(g.incomes[1]!.receipts, []) // October's receipt is October's
   assert.equal(g.incomes[1]!.accountId, 'a1')
   assert.deepEqual(g.extras, [{ id: 'x1', date: '2026-11-03', name: 'E2E-refund', amountKrw: 50_000 }])
