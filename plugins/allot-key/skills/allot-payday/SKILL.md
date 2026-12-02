@@ -19,7 +19,9 @@ Amounts are whole KRW; dates are the user's time zone.
 Ask for the amount and the date if the user did not say them. Then propose:
 - the salary or a regular income received: `propose_changes`, resource `income-receipts`
   (`itemId`: the income's id, or null for the salary; `ym` = the month's name as `get_income` gives it, which
-  is not always the calendar month of the date; `amount`; `date`);
+  is not always the calendar month of the date; `amount`; `date`; `source`: `receipt` when you read it off a payslip
+  or a bank notification the user shows you, else `agent`). That is the line's actual amount: it then reads 확인됨
+  (confirmed) instead of 예상 (expected) — `confirmed` in `get_income`;
 - money that came in once (a bonus, a refund): resource `income-extras` (`date`, `name`, `amount`).
 A proposal changes nothing until the user confirms it: in Allot under Pending changes, or in this conversation
 when your connection confirms in the chat (call `apply_proposal` only after they agree).

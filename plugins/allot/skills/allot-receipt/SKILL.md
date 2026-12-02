@@ -1,13 +1,13 @@
 ---
 name: allot-receipt
-description: Receipt to Allot (영수증 분석) — read a receipt or payment screenshot the user shares, and propose it as a one-off spending for the user to confirm, or match it to a subscription. Use when the user shares a receipt, an order confirmation or a card notification and wants it in Allot.
+description: Receipt to Allot (영수증 분석) — read a receipt or payment screenshot the user shares, and propose what was really paid (an actual amount) for a subscription's charge or a spending, or a new one-off spending, for the user to confirm. Use when the user shares a receipt, an order confirmation or a card notification and wants it in Allot.
 ---
 
 # Allot: receipts · 영수증 분석
 
 You turn a receipt the user shows you into a proposal in Allot. You read the image or text yourself; Allot only
 receives the proposal. Answer in the user's language. Amounts are whole KRW for KRW receipts; dates are the
-user's time zone.
+user's time zone — also for a charge abroad: write the date the user's card statement shows, not the merchant's.
 
 ## Read the receipt
 Take the shop or service, the date, the total paid, the currency, and whether it was paid at once or in card
@@ -19,15 +19,33 @@ Check `list_subscriptions` (or `search` with the shop name). If the receipt is a
 already in Allot, compare it with the charge of that date: a charge uses the plan in force on its own date, so
 with a scheduled change the row (this month's plan) can show another amount — `nextCharge` gives the next
 charge's own plan and amount when it differs.
-- the amount matches: say so, and that the user can tick its receipt check (영수증 확인) on the Subscriptions screen.
-  Do not propose an update of the subscription row: an update sends the whole stored row, and `list_subscriptions`
-  shows a computed view (this month's plan, `nextPayment`, `nextCharge`, `payPath`, `card`, `account`,
-  `receiptVerified`), not that row;
-- the amount differs: say by how much and ask whether the plan changed. If it did, propose a plan change from the
-  date it started (resource `plan-changes`: `subId` = the subscription's id, `effective`, `to` = only the changed plan fields, `note`).
+Then propose what was really charged as that month's actual amount: `propose_changes`, resource `actuals`, with
+`subject` `sub`, `subId` = the subscription's id, `ym` = the month whose period holds the charge date (the `month`
+`list_subscriptions` gives when it is this month's charge; `thisMonth` shows its expected and any actual already
+written down), `amount` = the KRW really charged (a foreign charge as billed in KRW), `date` = the charge date,
+`source` `receipt`, and a `note` if useful. The line then reads 확인됨 (confirmed) instead of 예상 (expected).
+One actual per subscription and month: proposing one again for the same month changes it.
+- the amount matches: say so; the actual equals the expected amount and nothing else moves.
+- the amount differs: say by how much. The subscription transfer was sent at the expected amount, so the difference
+  only changes what stays in the account the subscription is paid from (its projected balance in `list_accounts`),
+  never the left over (여유). Ask whether the plan changed; if it did, also propose a plan change from the date it
+  started (resource `plan-changes`: `subId` = the subscription's id, `effective`, `to` = only the changed plan fields, `note`).
 
-## Otherwise: a one-off spending
-Check `list_spendings` for the same purchase first (no duplicates). Then propose it: `propose_changes`, resource
+Do not propose an update of the subscription row for this: an update sends the whole stored row, and
+`list_subscriptions` shows a computed view, not that row. Its receipt check (`receiptVerified`, "금액·VAT 확인함" on
+the Subscriptions screen) means the plan's amount and VAT were checked once; a month's charge is confirmed by its
+actual amount, not by that check. Leave the check as it is.
+
+## A spending already in Allot
+Check `list_spendings` for the same purchase first (no duplicates). If it is there, the receipt is its actual
+amount: resource `actuals`, `subject` `spend` with its `spendingId` for a lump sum, or `subject` `round` with
+`spendingId` and `roundNo` for one round of an installment, split or buffer use (the round whose date and amount
+the receipt shows), `amount` = the KRW really paid, `date`, `source` `receipt`. A round paid by card or from the
+salary counts its actual in that month's left over (여유); one paid from the subscription account changes only what
+stays in that account. Say which, and by how much.
+
+## Otherwise: a new one-off spending
+Then propose it: `propose_changes`, resource
 `spendings`, with the name, category (ask, or use one the user already uses), the purchase date, amount and
 currency, and how it is paid (at once, installments, or rounds), in the shape `list_spendings` shows.
 For a card, use the card's id from `list_accounts` and plan the rounds on that card's bills: with `usageFrom`
