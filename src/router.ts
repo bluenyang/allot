@@ -55,6 +55,9 @@ export const routes: RouteRecordRaw[] = [
   // routes only keep these addresses (and their signed query) from the redirect below.
   { path: '/oauth/login', component: OAuthBlank },
   { path: '/oauth/consent', component: OAuthBlank },
+  // the kit gallery (0.1.10 UI rebuild): every kit part next to the design system board; signed-in users only (the app is
+  // shown only after sign-in), not in the menu, without the shell
+  { path: '/_kit', component: () => import('./pages/KitGallery.vue'), meta: { page: 'kit', bare: true } },
   // an unknown address shows the overview, as an unknown hash did
   { path: '/:rest(.*)*', redirect: keepQuery('/') },
 ]
