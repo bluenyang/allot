@@ -3,7 +3,7 @@ spec: "020"
 plan: 2
 title: 지출 화면, 버퍼 사용 표시, 다음 결제일 알림, 색 고르기
 from: R-3, R-4, R-7, R-9, R-10, D-5, D-6
-agreed: null
+agreed: { at: "2026-12-02", words: "진행해." }
 ---
 # plan 2 — 지출 화면과 나머지 (PR 2, plan 1 머지 뒤)
 

@@ -2,7 +2,7 @@
 id: "020"
 slug: expected-confirmed
 version: 0.1.10-rc.3
-status: draft
+status: in-progress
 intents: ["2026-11-29_redesign"]
 ---
 # 0.1.10-rc.3 — 예상/확인됨, 지출·수입 화면

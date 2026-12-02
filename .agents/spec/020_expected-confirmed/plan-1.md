@@ -3,7 +3,7 @@ spec: "020"
 plan: 1
 title: 실제 금액(저장·계산·API·MCP·스킬)과 수입 화면
 from: R-1, R-2, R-3, R-5, R-6, R-8, R-11, D-1, D-2, D-3, D-4
-agreed: null
+agreed: { at: "2026-12-02", words: "진행해." }
 ---
 # plan 1 — 실제 금액과 수입 화면 (PR 1)
 
