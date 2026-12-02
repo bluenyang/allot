@@ -76,3 +76,44 @@ export function datesLabel(dates: readonly string[] | undefined, period: { start
 export const BAR_TONE: Record<BarKey, Tone> = { living: 'living', subscriptions: 'spend', saving: 'saving', invest: 'invest', other: 'out', spend: 'spend', rest: 'rest' }
 export const barColor = (k: BarKey): string | undefined => (k === 'spend' ? 'var(--spend-mute)' : undefined)
 export const barName = (k: BarKey) => t(`flow.cat.${k}`)
+
+/**
+ * What leaves account `id` in the flow's month as a box lists it (S-26, S-27): each card's bill not in an outgo card
+ * (`cd:` node, its date and carrier), the subscriptions paid straight from it (`sb:` node, their dates and carrier), its
+ * regular transfers out. `apart` (when `mine`, the target looked at, is given): money that does not come with that
+ * target's amount — a bill or subscriptions another target or the left over sends.
+ */
+export interface AccountOut { key: string; kind: 'card' | 'subs' | 'transfer'; amount: number; node?: string; cardId?: string; carrier?: string; date?: string; dates?: string[]; transferId?: string; apart?: true }
+export function accountOuts(flow: Pick<Flow, 'plan' | 'map' | 'transfers'>, id: string, mine?: string): AccountOut[] {
+  const rows: AccountOut[] = []
+  // what is in an outgo card is listed with that card (S-35): only the bills and subscriptions in none are listed here
+  const loose = (key: string) => flow.map.cards.find((c) => c.id === key)
+  for (const b of flow.plan.cards) {
+    if (b.accountId !== id || !loose(`cd:${b.cardId}`)) continue
+    const amount = b.subs + b.spend + b.refill
+    if (!amount) continue
+    rows.push({ key: `cd:${b.cardId}`, kind: 'card', node: `cd:${b.cardId}`, cardId: b.cardId, amount, date: b.date, ...(b.carrier ? { carrier: b.carrier } : {}), ...(mine && b.carrier !== mine ? { apart: true as const } : {}) })
+  }
+  for (const x of flow.plan.subs) {
+    const mapped = loose(`sb:${x.accountId ?? ''}`)
+    if (x.accountId !== id || !mapped) continue
+    rows.push({ key: `sb:${id}`, kind: 'subs', node: `sb:${id}`, amount: mapped.amount, dates: mapped.dates ?? [], ...(x.carrier ? { carrier: x.carrier } : {}), ...(mine && x.carrier !== mine ? { apart: true as const } : {}) })
+  }
+  for (const { transfer: x, at } of flow.transfers) {
+    if (x.fromAccountId !== id) continue
+    rows.push({ key: x.id, kind: 'transfer', amount: x.amount, date: at.date, transferId: x.id })
+  }
+  return rows
+}
+
+/**
+ * 남는 돈 of a target's box (S-26): what the target sends its account less what leaves it with that amount
+ * (`accountOuts`, not the money sent apart), less what was really paid over the expected amounts from the account
+ * (spec 020 D-3, `flow.actualDiff`: the transfer sends the expected amount). Null for a card that is no target.
+ */
+export function leftHere(flow: Pick<Flow, 'plan' | 'map' | 'transfers' | 'actualDiff'>, node: Pick<FlowNode, 'kind' | 'amount' | 'accountId' | 'targetId'>): number | null {
+  if (node.kind !== 'target') return null
+  if (!node.accountId) return Math.max(0, node.amount)
+  const out = accountOuts(flow, node.accountId, node.targetId).reduce((a, r) => a + (r.apart ? 0 : r.amount), 0)
+  return Math.max(0, node.amount) - out - (flow.actualDiff[node.accountId] ?? 0)
+}

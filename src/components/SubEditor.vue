@@ -21,6 +21,7 @@ import { wonText } from '../lib/format'
 import type { Category, PlanChange, Subscription } from '../data/types'
 import Select from './Select.vue'
 import DateField from './ui/DateField.vue'
+import { foreignDateHint } from '../lib/now'
 
 const props = defineProps<{ initial: Subscription | null; /** The page's 기준 월, for the "전환 적용 중" note. */ ym: string }>()
 const emit = defineEmits<{ close: []; editChange: [c: PlanChange] }>()
@@ -204,6 +205,8 @@ async function confirmDelete() { await remove() }
           <div class="field">
             <label for="e-next">{{ t('subscriptions.nextDate') }}</label>
             <DateField id="e-next" v-model="edit.nextDate" :aria-label="t('subscriptions.nextDate')" />
+            <!-- spec 020 R-8: a foreign charge's date is the user's time zone's -->
+            <span v-if="edit.currency !== 'KRW'" class="hint" data-testid="foreign-date">{{ foreignDateHint() }}</span>
           </div>
         </div>
         <div class="two">

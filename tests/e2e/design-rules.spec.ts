@@ -159,9 +159,9 @@ test('(V-6 d; S-7) the shell: no browser title; its icon buttons and the folded 
 test('(V-6 d; S-3, S-4, S-5, S-7) the header month steps, the month card\'s year steps and the bottom sheet\'s close show drawn tooltips (review rc2-r1 F-4)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const tip = page.getByRole('tooltip')
-  // the header's month steps (on 수입)
+  // the month field's steps on 수입's head card (spec 020 R-5: the month moved there from the shell bar)
   await page.goto('/income')
-  const nav = page.locator('header.topbar .monthnav')
+  const nav = page.getByRole('group', { name: '달 선택' })
   await nav.waitFor()
   for (const name of ['이전 달', '다음 달']) {
     await nav.getByRole('button', { name }).hover()
@@ -803,7 +803,8 @@ test.describe('V-8 canvas parity', () => {
     }
   })
 
-  test('(rc2-6e) 수입\'s month heads: the shell bar\'s month steps (calendar and pay basis, every month of a year) and the phone bar\'s steps with a 30-character phase name never move', async ({ page, request }) => {
+  // spec 020 R-5: 수입's month is the head card's month field now (was the shell bar's ‹ › and the phone's own bar)
+  test('(rc2-6e) 수입\'s month head: the month field\'s steps (calendar and pay basis, every month of a year; on a phone with a 30-character phase name) never move', async ({ page, request }) => {
     const origin = new URL(test.info().project.use.baseURL!).origin
     type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
     const st = await (await request.get('/api/state')).json()
@@ -815,31 +816,31 @@ test.describe('V-8 canvas parity', () => {
     try {
       for (const basis of ['calendar', 'pay'] as const) {
         if (basis === 'pay') expect((await request.put('/api/settings', { data: { ...s0, monthBasis: 'pay', payDay: 25, payShift: 'none' }, headers: { origin } })).status()).toBe(200)
-        // desktop: the shell bar's ‹ › around the month (and its period with a pay basis)
+        // desktop: the month field's ‹ › (and the period beside the phase chip with a pay basis)
         await page.setViewportSize({ width: 1440, height: 900 })
         await page.goto('/income')
-        await page.locator('.topbar .monthnav').waitFor()
+        await page.locator('.iph .mpbox').waitFor()
         await page.evaluate(() => document.fonts.ready)
-        const at0 = await xy('.topbar .monthnav .btn')
+        const at0 = await xy('.iph .mpbox button')
         for (let i = 0; i < 13; i++) {
-          await page.locator('.topbar .monthnav .btn').last().click()
-          expect(await xy('.topbar .monthnav .btn'), `${basis}: step ${i + 1}`).toEqual(at0)
+          await page.locator('.iph .mpbox').getByRole('button', { name: '다음 달' }).click()
+          expect(await xy('.iph .mpbox button'), `${basis}: step ${i + 1}`).toEqual(at0)
         }
       }
-      // phone: the page's own month bar, a long phase name on every phase
+      // phone: the same field, a long phase name on every phase
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto('/income')
-      await page.locator('.mnav').waitFor()
+      await page.locator('.iph .mpbox').waitFor()
       await page.evaluate(() => document.fonts.ready)
-      const p0 = await xy('.mnav .btn')
+      const p0 = await xy('.iph .mpbox button')
       for (const p of phases) expect((await put(p, LONG)).status()).toBe(200)
       await page.reload()
-      await page.locator('.mnav').waitFor()
+      await page.locator('.iph .mpbox').waitFor()
       await page.evaluate(() => document.fonts.ready)
-      expect(await xy('.mnav .btn'), 'phone: a long phase name').toEqual(p0)
+      expect(await xy('.iph .mpbox button'), 'phone: a long phase name').toEqual(p0)
       for (let i = 0; i < 3; i++) {
-        await page.locator('.mnav .btn').last().click()
-        expect(await xy('.mnav .btn'), `phone: step ${i + 1}`).toEqual(p0)
+        await page.locator('.iph .mpbox').getByRole('button', { name: '다음 달' }).click()
+        expect(await xy('.iph .mpbox button'), `phone: step ${i + 1}`).toEqual(p0)
       }
     } finally {
       for (const p of phases) await put(p, p.name)

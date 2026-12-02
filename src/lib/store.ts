@@ -1,6 +1,6 @@
 import { computed, markRaw, reactive } from 'vue'
 import type {
-  Account, AccountTransfer, AllocationTarget, Balance, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, OutgoCard, Phase, PlanChange, PlanEvent, Preferences, Priced,
+  ActualAmount, Account, AccountTransfer, AllocationTarget, Balance, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, OutgoCard, Phase, PlanChange, PlanEvent, Preferences, Priced,
   RemainderSplit, ScheduleItem, Settings, MonthAdjust, Spending, Subscription,
 } from '../data/types'
 import { needsHolidays, priced } from './calc'
@@ -43,6 +43,8 @@ export interface State {
   transfers: AccountTransfer[]
   /** The outgo cards of the money flow, each with its items (spec 019 S-35). */
   outgoCards: OutgoCard[]
+  /** What was really paid, in place of the expected amounts (spec 020 D-1). */
+  actuals: ActualAmount[]
   /** Proposals from an AI key that wait for the user (the sidebar badge; spec 009). */
   pendingProposals: number
   /**
@@ -58,7 +60,7 @@ const empty = (): State => ({
   living: { ...DEFAULT_LIVING },
   preferences: { ...DEFAULT_PREFERENCES },
   targets: [], subscriptions: [], planChanges: [], phases: [], events: [], checks: [], accounts: [], debts: [], remainderSplit: [], holidaySets: [], spendings: [],
-  livingItems: [], balances: [], cards: [], monthAdjusts: [], currencies: [], schedules: [], incomes: [], incomeReceipts: [], incomeExtras: [], transfers: [], outgoCards: [], pendingProposals: 0,
+  livingItems: [], balances: [], cards: [], monthAdjusts: [], currencies: [], schedules: [], incomes: [], incomeReceipts: [], incomeExtras: [], transfers: [], outgoCards: [], actuals: [], pendingProposals: 0,
 })
 
 // Every holiday of the sets that are on, for as long as the holiday code computes them (src/lib/holidays.ts: 1990 to
@@ -141,6 +143,7 @@ export const RESOURCES = {
   incomeExtras: '/api/income-extras',
   transfers: '/api/transfers',
   outgoCards: '/api/outgo-cards',
+  actuals: '/api/actuals',
 } as const
 
 /** Lists whose delete also changes other rows on the server (unlinks, spec 013 S-9, S-13): reload the state after one. */
@@ -162,6 +165,11 @@ async function putItem<K extends ListKey>(s: Scope, key: K, item: State[K][numbe
     const i = list.findIndex((x) => x.id === saved.id)
     if (i >= 0) list[i] = saved
     else list.push(saved)
+    // spec 020 D-1: an actual amount moved onto another one's key is saved over that one, and its own row goes
+    if (key === 'actuals' && id && saved.id !== id) {
+      const j = list.findIndex((x) => x.id === id)
+      if (j >= 0) list.splice(j, 1)
+    }
     // Mirrors the server: a target whose kind takes no phase amounts loses them (spec 013 S-3) — only the remainder
     // target since W-18 (spec 019 S-25: a living or subscriptions target may be 고정; server/validation.ts AMOUNT_KINDS)
     if (key === 'targets' && (saved as { kind?: string }).kind === 'remainder') {
@@ -276,8 +284,8 @@ export const pricedSettings = (): Priced => priced(store.settings, store.currenc
 
 /** Everything the app holds, for the JSON view in the 개발 tab. */
 export function exportJson(): string {
-  const { settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras, transfers, outgoCards } = store
-  return JSON.stringify({ settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras, transfers, outgoCards }, null, 2)
+  const { settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras, transfers, outgoCards, actuals } = store
+  return JSON.stringify({ settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras, transfers, outgoCards, actuals }, null, 2)
 }
 
 export const subName = (id: string) => store.subscriptions.find((s) => s.id === id)?.name ?? id

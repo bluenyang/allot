@@ -225,6 +225,20 @@ test('list_spendings: status and month filters', () => {
   assert.deepEqual(spendingList(data, NOW).spendings, [])
 })
 
+test('list_spendings month totals count a round\'s actual, as get_overview does (spec 020 D-3, review 1 F-3)', () => {
+  // the card installment's round December counts (round 3, billed 01-14 after the pay of 12-25) was really 98,000; the
+  // lump sum from the subscription account 51,000
+  const st: Data = { ...withSp, actuals: [
+    { id: 'a1', subject: 'round', spendingId: 'i1', roundNo: 3, amount: 98_000, source: 'manual' },
+    { id: 'a2', subject: 'spend', spendingId: 'l1', amount: 51_000, source: 'manual' },
+  ] }
+  const m = spendingList(st, NOW, { month: '2026-12' }).monthTotals!
+  const o = overview(st, '2026-12')
+  assert.equal(m.remainderKrw, o.distribution.spendingKrw)
+  assert.equal(m.subscriptionAccountKrw, o.subscriptionTransfer.spendingKrw)
+  assert.deepEqual(m, { subscriptionAccountKrw: 50_000, remainderKrw: 98_000 }) // the transfer sends the round's amount (D-3)
+})
+
 test('list_spendings: a payoff round and a merged round are told apart', () => {
   const paid: Spending = { ...inst, rounds: [rnd(1, '2026-11-14', 100_000, 'paid'), rnd(2, '2026-12-14', 100_000, 'merged'), rnd(3, '2027-01-14', 100_000, 'merged'), rnd(4, '2026-11-20', 200_000)] }
   const x = spendingList({ ...data, spendings: [paid] }, NOW).spendings[0]!
@@ -622,7 +636,9 @@ test('get_income: the salary with its receipts, a monthly and a yearly income, t
   ])
   const salary = g.incomes[0]!
   assert.equal(salary.day, 25)
-  assert.deepEqual(salary.receipts, [{ id: 'rc1', amountKrw: 3_000_000, date: '2026-11-25' }, { id: 'rc2', amountKrw: 100_000, date: null, note: 'late part' }])
+  // a receipt saved before spec 020 has no source: it reads as manual (D-2)
+  assert.deepEqual(salary.receipts, [{ id: 'rc1', amountKrw: 3_000_000, date: '2026-11-25', source: 'manual' }, { id: 'rc2', amountKrw: 100_000, date: null, source: 'manual', note: 'late part' }])
+  assert.deepEqual(g.incomes.map((r) => r.confirmed), [true, false])
   assert.deepEqual(g.incomes[1]!.receipts, []) // October's receipt is October's
   assert.equal(g.incomes[1]!.accountId, 'a1')
   assert.deepEqual(g.extras, [{ id: 'x1', date: '2026-11-03', name: 'E2E-refund', amountKrw: 50_000 }])

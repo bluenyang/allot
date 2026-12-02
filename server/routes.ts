@@ -114,6 +114,7 @@ for (const [path, resource] of [
   ['/incomes', 'incomes'], ['/income-receipts', 'income-receipts'], ['/income-extras', 'income-extras'], // spec 014
   ['/transfers', 'transfers'], // spec 019 S-8
   ['/outgo-cards', 'outgo-cards'], // spec 019 S-35
+  ['/actuals', 'actuals'], // spec 020 D-1
 ] as const) crud(routes, path, resource)
 // A list of operations as one change set (spec 019 S-15, S-16): a target and the regular transfer it becomes, a new target
 // with its phase amount. `$new:<n>` names the row operation n created. Answers { rows } (null for a delete).
