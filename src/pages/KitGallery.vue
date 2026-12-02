@@ -73,6 +73,8 @@ import type { IconName } from '../components/ui/icons'
 import { markOf, type Actual } from '../components/ui/mark'
 import { sgn, won } from '../components/ui/num'
 import { mark as markColour } from '../components/ui/tone'
+import { dayShort } from '../components/ui/dates'
+import { monthDay } from '../lib/calc'
 
 // ── the board's section list (snav), kept in the address (?sec=) so a screenshot can open one
 const SECS = [['color', '색', 'palette'], ['type', '글자 · 숫자', 'type'], ['icons', '아이콘', 'apps'], ['controls', '버튼 · 입력', 'sliders'], ['pickers', '고르기 칸', 'calendar'],
@@ -136,10 +138,11 @@ const band = (m: string): MonthBand | undefined => {
   return { color: no === 2 ? 'var(--brand)' : 'var(--c-none)', note: st ? `${no}단계` : undefined, noteColor: no === 2 ? 'var(--brand)' : 'var(--ink-2)', aria: no === 2 ? '2단계 적금 증액' : '1단계 기본 분배' }
 }
 const dt = ref('2026-11-25')
+// the board's date shift helper is the app's monthDay (src/lib/calc.ts): a pay day on a weekend moves to the day before
 const shiftNote = computed(() => {
   if (!dt.value) return '날짜를 고르면 주말·공휴일 옮김을 보여 줘요'
-  const d = new Date(`${dt.value}T00:00:00Z`).getUTCDay()
-  return d === 0 || d === 6 ? '월급날이면 앞당겨요 (주말·공휴일)' : '평일이라 그대로예요'
+  const m = monthDay(dt.value.slice(0, 7), Number(dt.value.slice(8, 10)), 'before', new Set())
+  return m.shifted ? `월급날이면 ${dayShort(m.date, 'ko')}로 앞당겨요 (주말·공휴일)` : '평일이라 그대로예요'
 })
 const hex = ref('#14705A')
 const ico = ref<IconName>('utensils')
@@ -187,7 +190,7 @@ const sel = computed(() => ROWS.find((r) => r.key === selRow.value)!)
 const selMark = computed(() => rowMark(sel.value))
 const BOX = computed(() => [
   { name: '통신비', sub: '11/20 · 생활비 통장', dot: markColour('spend'), amount: won(33000), mark: markOf(33000, null, { name: '통신비' }) },
-  { name: '인터넷', sub: '11/22 · 생활비 통장', dot: markColour('spend'), amount: won(12000), mark: markOf(12000, { amt: 12100, date: '2026-11-22', src: 'receipt' }, { name: '인터넷' }) },
+  { name: '인터넷', sub: '11/22 · 생활비 통장', dot: markColour('spend'), amount: won(12000), mark: markOf(12000, { amt: 12100, date: '2026-11-22', src: 'receipt' }, { name: '인터넷' }), off: true },
   { name: '주택청약', sub: '27일 · 이체', dot: markColour('saving'), amount: won(100000) },
 ])
 const TBL = [{ a: '생활비 통장', b: won(890000), c: won(890000), d: '±₩0', fg: 'var(--ink-3)' }, { a: '△△은행 통장', b: won(260000), c: won(330000), d: sgn(70000), fg: 'var(--out-ink)' }, { a: '적금', b: won(400000), c: won(400000), d: '±₩0', fg: 'var(--ink-3)' }]
@@ -393,7 +396,7 @@ const pw = ref('password')
       <div class="drow" style="align-items:flex-start"><span class="dcap">입력용 달 칸</span><MonthPicker v-model="ym3" :now="NOW" field clearable placeholder="시작 달 고르기" group="시작 달" /></div>
       <div class="drow" style="align-items:flex-start"><span class="dcap">날짜 칸</span><div style="flex:1;min-width:0;max-width:320px;display:flex;flex-direction:column;gap:6px">
         <Field v-slot="{ id, lid }" label="결제일" as-button><DateField :id="id" v-model="dt" :labelledby="lid" :today="TODAY" clearable /></Field><span class="hint num">{{ shiftNote }}</span></div></div>
-      <p class="dnote">날짜 칸: 칸에서 Enter·Space = 펼침 (고른 날에 초점), 날짜 사이는 Tab, Esc = 닫고 칸으로. 일요일 경고 글자, 토요일 보냄 글자.</p>
+      <p class="dnote">날짜 칸: 칸에서 Enter·Space = 펼침 (고른 날에 초점), 날짜 사이는 Tab, Esc = 닫고 칸으로. 일요일 경고 글자, 토요일 보냄 글자. 날짜 옮김 도우미 _shift(날짜, −1 앞당김 | +1 미룸)이 주말·공휴일을 건너뛰어요.</p>
     </div>
   </Card>
   <Card title="색 고르기 · 아이콘 고르기" desc="색: 프리셋 + HEX (맞는 값이면 바로 적용). 아이콘: 지금 아이콘 + 바꾸기 → 39개 격자 (radiogroup).">
@@ -445,7 +448,7 @@ const pw = ref('password')
         <small class="hint">{{ sel.s1 }}</small><small class="hint">{{ sel.s2 }}</small>
       </PanelSection>
       <PanelSection title="이번 주 결제"><template #right><small class="hint">3건</small></template>
-        <div><PanelRow v-for="r in BOX" :key="r.name" :name="r.name" :sub="r.sub" :dot="r.dot" :amount="r.amount" :mark="r.mark" /></div>
+        <div><PanelRow v-for="r in BOX" :key="r.name" :name="r.name" :sub="r.sub" :dot="r.dot" :amount="r.amount" :mark="r.mark" :receipt-off="'off' in r && r.off" /></div>
       </PanelSection>
       <PanelSection title="요약"><KvTiles :items="[{ k: '이 달 결제', v: won(258250), x: '2건' }, { k: '다음 결제', v: '11/20', x: '통신비' }]" /></PanelSection>
       <template #foot><span class="hint" style="flex:1">보여 주기만 · 입력은 창에서</span><SmallLink to="/spend">지출</SmallLink></template>
