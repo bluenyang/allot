@@ -14,7 +14,7 @@ import MoneyInput from './MoneyInput.vue'
 import Note from './Note.vue'
 import ResultBox from './ResultBox.vue'
 import SumLine from './SumLine.vue'
-import TextInput from './TextInput.vue'
+import TextArea from './TextArea.vue'
 import type { Actual } from './mark'
 import { won } from './num'
 import { t } from '../../i18n'
@@ -64,7 +64,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
         <Field v-slot="{ id, lid }" label="날짜" hint="결제한 날 · 영수증의 날짜" as-button><DateField :id="id" v-model="date" :labelledby="lid" :today="today" clearable /></Field>
       </div>
       <Field v-slot="{ id, lid }" label="출처" hint="영수증 분석 · 직접 입력 · 에이전트가 넣은 값" as-button><Dropdown :id="id" v-model="src" :options="SRC" title="출처" full :labelledby="lid" /></Field>
-      <Field v-slot="{ id }" label="메모" opt><TextInput :id="id" v-model="memo" :rows="2" placeholder="예: 부가세 포함 · 환율 차이" /></Field>
+      <Field v-slot="{ id }" label="메모" opt><TextArea :id="id" v-model="memo" placeholder="예: 부가세 포함 · 환율 차이" /></Field>
       <ResultBox v-if="eff" :label="eff.k" :value="eff.v" :color="eff.fg" :hint="eff.sub" />
       <Note v-if="error" warn role="alert">{{ error }}</Note>
     </div>

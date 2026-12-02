@@ -430,6 +430,9 @@ div.mini{display:flex;align-items:flex-end;gap:3px;height:74px}
 .dlg .fld{gap:8px}
 .dlg .fld .lbl,.fld .lbl{margin:0}
 .dlg .fld .hint{margin:0;line-height:1.45}
+/* 여러 줄 입력칸 (TextArea): the input's look, two lines at least, taller by its corner */
+.in.ta{height:auto;min-height:64px;padding:8px 10px;line-height:1.5;resize:vertical}
+.in.ta:disabled{opacity:.6;cursor:not-allowed;resize:none}
 .dlg textarea.in{height:auto;min-height:84px;padding:10px 12px;line-height:1.5;resize:vertical}
 .dlg .seg{display:flex;width:100%;padding:3px}
 .dlg .seg button{flex:1 1 0;min-width:0;justify-content:center;padding:0 8px}

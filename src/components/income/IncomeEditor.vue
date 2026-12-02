@@ -13,6 +13,7 @@ import HelpButton from '../ui/HelpButton.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
 import Note from '../ui/Note.vue'
 import Seg from '../ui/Seg.vue'
+import TextArea from '../ui/TextArea.vue'
 import TextInput from '../ui/TextInput.vue'
 import { t } from '../../i18n'
 import { useEditor } from '../../lib/useEditor'
@@ -93,7 +94,7 @@ async function confirmDelete() {
     <Field v-slot="{ id, lid }" :label="t('income.editor.account')" opt as-button>
       <Dropdown :id="id" v-model="account" :options="accountOpts" :title="t('income.editor.account')" full :labelledby="lid" data-testid="inc-account" />
     </Field>
-    <Field v-slot="{ id }" :label="t('income.note')" opt><TextInput :id="id" v-model="note" :rows="2" :placeholder="t('income.notePh')" data-testid="inc-note" /></Field>
+    <Field v-slot="{ id }" :label="t('income.note')" opt><TextArea :id="id" v-model="note" :placeholder="t('income.notePh')" data-testid="inc-note" /></Field>
     <DangerBox v-if="!isNew" :title="t('income.editor.deleteHead')" :text="t('income.editor.deleteText')">
       <Button sm kind="bad" icon="trash" @click="askDel = true">{{ t('common.delete') }}</Button>
     </DangerBox>

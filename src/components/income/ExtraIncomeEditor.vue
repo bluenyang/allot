@@ -9,6 +9,7 @@ import Dialog from '../ui/Dialog.vue'
 import Field from '../ui/Field.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
 import Note from '../ui/Note.vue'
+import TextArea from '../ui/TextArea.vue'
 import TextInput from '../ui/TextInput.vue'
 import { t } from '../../i18n'
 import { useEditor } from '../../lib/useEditor'
@@ -47,7 +48,7 @@ async function remove() {
     <Field v-slot="{ id, lid }" :label="t('income.extra.date')" req as-button><DateField :id="id" v-model="edit.date" :labelledby="lid" :today="today" data-testid="ex-date" /></Field>
     <Field v-slot="{ id }" :label="t('income.extra.name')" req><TextInput :id="id" v-model="edit.name" autocomplete="off" :placeholder="t('income.extra.namePh')" data-testid="ex-name" /></Field>
     <Field v-slot="{ id }" :label="t('income.extra.amount')" req><MoneyInput :id="id" v-model="amount" data-testid="ex-amount" /></Field>
-    <Field v-slot="{ id }" :label="t('income.note')" opt><TextInput :id="id" v-model="note" :rows="2" :placeholder="t('income.notePh')" data-testid="ex-note" /></Field>
+    <Field v-slot="{ id }" :label="t('income.note')" opt><TextArea :id="id" v-model="note" :placeholder="t('income.notePh')" data-testid="ex-note" /></Field>
     <Note v-if="ed.error.value" warn role="alert">{{ ed.error.value }}</Note>
     <template #foot>
       <Button v-if="edit.id" sm kind="bad" icon="trash" @click="asking = true">{{ t('common.delete') }}</Button>

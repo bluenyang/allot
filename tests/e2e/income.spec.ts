@@ -483,3 +483,51 @@ test('(A-47) a yearly income\'s "다음" is the month whose period holds its dat
     await api(request, 'PUT', '/api/preferences', prefs)
   }
 })
+
+test('the memo is a default field in every dialog: always shown, several lines, saved and read back as typed', async ({ page, request }) => {
+  const name = `${MARK}-memo`
+  const memo = `${MARK} first line\nsecond line`
+  const mine = async () => (await state(request)).incomes.filter((x) => x.name === name)
+  const isArea = (l: Locator) => l.evaluate((e) => e.tagName === 'TEXTAREA')
+  try {
+    await openIncome(page)
+    // 수입 추가: the memo is a textarea from the start, no "+ 메모" to open first
+    await page.getByRole('button', { name: '수입 추가' }).first().click()
+    let d = dialog(page, '수입 추가')
+    await expect(d.getByLabel('메모')).toBeVisible()
+    expect(await isArea(d.getByLabel('메모'))).toBe(true)
+    await d.getByLabel('이름').fill(name)
+    await d.getByLabel('예상 금액').fill('10000')
+    await d.getByLabel('메모').fill(memo)
+    await d.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(d).toBeHidden()
+    const [made] = await mine()
+    expect(made!.note).toBe(memo)
+    await tab(page, '정기 수입')
+    await page.getByRole('button', { name: `${name} 고치기` }).click()
+    d = dialog(page, `수입 수정 · ${name}`)
+    await expect(d.getByLabel('메모')).toHaveValue(memo)
+    await d.getByRole('button', { name: '취소', exact: true }).click()
+    await tab(page, '받은 돈')
+
+    // the actual-amount dialog
+    await row(page, made!.id).getByRole('button', { name: `${name} 실제 금액 넣기` }).click()
+    d = dialog(page, `실제 금액 넣기 · ${name}`)
+    expect(await isArea(d.getByLabel('메모'))).toBe(true)
+    await d.getByLabel('메모').fill(memo)
+    await d.getByRole('button', { name: '저장', exact: true }).click()
+    await expect(d).toBeHidden()
+    const rc = (await state(request)).incomeReceipts.filter((r) => r.itemId === made!.id)
+    expect(rc.map((r) => r.note)).toEqual([memo])
+
+    // 기타 수입
+    await page.getByRole('button', { name: '기타 수입', exact: true }).first().click()
+    d = dialog(page, '기타 수입 적기')
+    await expect(d.getByLabel('메모')).toBeVisible()
+    expect(await isArea(d.getByLabel('메모'))).toBe(true)
+    await d.getByRole('button', { name: '취소', exact: true }).click()
+    await expect(d).toBeHidden()
+  } finally {
+    for (const x of await mine()) await api(request, 'DELETE', `/api/incomes/${x.id}`)
+  }
+})

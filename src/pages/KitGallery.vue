@@ -63,6 +63,7 @@ import SumLine from '../components/ui/SumLine.vue'
 import Switch from '../components/ui/Switch.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import TextButton from '../components/ui/TextButton.vue'
+import TextArea from '../components/ui/TextArea.vue'
 import TextInput from '../components/ui/TextInput.vue'
 import TodoBox from '../components/ui/TodoBox.vue'
 import Toast from '../components/ui/Toast.vue'
@@ -111,6 +112,9 @@ const sw3 = ref(true)
 const nm = ref('')
 const money = ref<number | null>(890000)
 const memo = ref('')
+const memoFull = ref('부가세 포함 금액이에요.\n영수증은 메일함에 있어요.')
+const memoOff = ref('관리자가 적은 메모 (못 고침)')
+const memoDlg = ref('')
 // pickers
 const ddPay = ref<'all' | 'card' | 'salary' | 'hub'>('all')
 const DD_PAY = [['all', '전체'], ['card', '카드'], ['salary', '급여 통장'], ['hub', '△△은행 통장']] as const
@@ -370,9 +374,14 @@ const pw = ref('password')
       <div class="dgrid2">
         <Field v-slot="{ id, hid }" label="이름" req hint="목록·흐름도에 보이는 이름"><TextInput :id="id" v-model="nm" placeholder="예: 생활비 통장" :describedby="hid" :invalid="nm.length > 0 && !nm.trim()" /></Field>
         <Field v-slot="{ id, hid }" label="금액" req hint="원 단위 그대로 · 쉼표는 저절로"><MoneyInput :id="id" v-model="money" :describedby="hid" /></Field>
-        <Field v-slot="{ id }" label="메모" opt><TextInput :id="id" v-model="memo" :rows="2" placeholder="예: 부가세 포함" /></Field>
+        <Field v-slot="{ id }" label="메모" opt><TextArea :id="id" v-model="memo" placeholder="예: 부가세 포함" /></Field>
         <Field label="기준 통화" hint="바꿀 수 없는 값은 읽기 칸" as-button><ReadValue>KRW · 대한민국 원 (₩)</ReadValue></Field>
       </div>
+      <div class="dgrid2">
+        <Field v-slot="{ id }" label="메모 (적은 것)" opt><TextArea :id="id" v-model="memoFull" /></Field>
+        <Field v-slot="{ id }" label="메모 (못 고침)" opt><TextArea :id="id" v-model="memoOff" disabled /></Field>
+      </div>
+      <p class="dnote">여러 줄 입력칸 (TextArea, .in.ta): 메모는 모든 고치기 창의 기본 칸 — 늘 보이고 여러 줄. 입력칸과 같은 테두리·바탕·초점, 두 줄 높이 (창 안 84px), 오른쪽 아래 모서리로 늘려요. 길이 제한은 따로 없고 API가 정해요.</p>
       <CopyRow value="https://allot.example.com/mcp" label="MCP 주소 복사" what="MCP 주소" />
     </div>
   </Card>
@@ -506,6 +515,7 @@ const pw = ref('password')
         <Dialog v-if="dlgP" title="통장 고치기" :width="520" @close="dlgP = false">
           <Field v-slot="{ id }" label="이름"><input :id="id" class="in" type="text" value="생활비 통장"></Field>
           <Field v-slot="{ id, lid }" label="받는 통장" as-button><Dropdown :id="id" v-model="ddAcct" :options="DD_ACCT" title="받는 통장" full :labelledby="lid" /></Field>
+          <Field v-slot="{ id }" label="메모" opt><TextArea :id="id" v-model="memoDlg" placeholder="예: 월급날 자동이체" /></Field>
           <template #foot><span class="sp" /><Button sm @click="dlgP = false">취소</Button><Button sm kind="pri" @click="dlgP = false">저장</Button></template>
         </Dialog>
       </div>
@@ -604,6 +614,7 @@ const pw = ref('password')
         </div>
         <Field label="내는 방법" as-button><ChoiceCards v-model="cho" :items="CHOICES" label="내는 방법" /></Field>
         <Field label="반복" as-button><Seg v-model="segU" :items="SEG_U" label="반복" /></Field>
+        <Field v-slot="{ id }" label="메모" opt><TextArea :id="id" v-model="memoDlg" placeholder="예: 부가세 포함" /></Field>
       </template>
       <template v-if="step === 3">
         <SumLine name="겨울 외투" sub="생활비 통장" :value="won(money ?? 0)" />
