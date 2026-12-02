@@ -34,7 +34,8 @@ const label = computed(() => {
   if (props.sm) return monthShortNum(model.value)
   return monthFull(model.value, lang.value) + (model.value === props.now && !props.field ? ` · ${t('kit.now')}` : '')
 })
-const atNow = computed(() => model.value === props.now)
+// faint on this month, and on an empty field (it shows this month's place)
+const atNow = computed(() => shown.value === props.now)
 const cells = computed(() => Array.from({ length: 12 }, (_, i) => {
   const ym = `${String(year.value).padStart(4, '0')}-${String(i + 1).padStart(2, '0')}`
   const b = props.field ? undefined : props.band?.(ym)
@@ -81,7 +82,7 @@ function esc(e: KeyboardEvent) {
       <button class="mpstep" type="button" :aria-label="t('kit.prevMonth')" @click="go(addMonths(shown, -1))"><Icon name="chev-l" :size="16" /></button>
       <button ref="trig" class="mptrig" type="button" aria-haspopup="dialog" :aria-expanded="open ? 'true' : 'false'" @click="toggle"><Icon name="calendar" :size="16" /><span>{{ label }}</span><Icon name="chev-d" :size="14" /></button>
       <button class="mpstep" type="button" :aria-label="t('kit.nextMonth')" @click="go(addMonths(shown, 1))"><Icon name="chev-r" :size="16" /></button>
-      <button v-tip="t('kit.thisMonth')" class="mpstep mphome" type="button" :aria-label="t('kit.thisMonth')" :aria-disabled="atNow ? 'true' : 'false'" @click="atNow || go(now)"><Icon name="undo" :size="16" /></button>
+      <button v-tip="t('kit.thisMonth')" class="mpstep mphome" type="button" :aria-label="t('kit.thisMonth')" :aria-disabled="atNow ? 'true' : 'false'" @click="go(now)"><Icon name="undo" :size="16" /></button>
     </span>
     <template v-if="open">
       <span class="mpbg" @click="open = false" />
