@@ -13,7 +13,7 @@ declare module 'vue-router' {
 // new screen comes. The addresses, tabs and redirects stay as they were.
 /** Every page by id. */
 export const PAGES: Record<string, Component> = Object.fromEntries(
-  ['home', 'income', 'spend', 'flow', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
+  ['home', 'income', 'spend', 'flow', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'statements', 'assistant', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
 )
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
@@ -48,6 +48,9 @@ export const routes: RouteRecordRaw[] = [
   page('events'),
   page('pending'),
   page('history'),
+  // the board's AI group (0.1.10 UI rebuild): no feature behind them yet, so the 준비 중 page
+  page('statements'),
+  page('assistant'),
   ...tabbed('settings', 'general|theme|ai|security', 'general'),
   page('admin'),
   page('dev'),

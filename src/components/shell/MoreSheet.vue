@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 더보기 (board 휴대폰: 더보기): a sheet from the bottom — the budget screens as tiles, then 변경 내역, 설정, 관리 and
+// 더보기 (board 휴대폰: 더보기): a sheet from the bottom — the budget screens as tiles, then 변경 내역, 명세서 분석, AI 어시스턴트, 설정, 관리 and
 // sign-out (in the warning ink). The backdrop and Esc close it; focus goes in and back to the 더보기 button.
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -28,7 +28,7 @@ const TILE = 'display:flex;flex-direction:column;align-items:center;gap:6px;padd
             <span style="width:40px;height:40px;border-radius:8px;background:var(--brand-bg);color:var(--brand);display:grid;place-items:center"><Icon :name="ICON[id]!" :size="20" /></span>{{ pageName(id) }}</RouterLink>
         </div>
       </div>
-      <RouterLink v-for="id in ['history', 'settings', ...(admin ? ['admin'] : [])]" :key="id" :to="pathOf(id)" :style="LINK" @click="emit('close')">{{ pageName(id) }}</RouterLink>
+      <RouterLink v-for="id in ['history', 'statements', 'assistant', 'settings', ...(admin ? ['admin'] : [])]" :key="id" :to="pathOf(id)" :style="LINK" @click="emit('close')">{{ pageName(id) }}</RouterLink>
       <button type="button" :style="`${LINK};width:100%;margin-top:6px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--warn-ink);font:inherit;font-weight:600;cursor:pointer`" @click="emit('logout')">{{ t('shell.logout') }}</button>
     </section>
   </div>
