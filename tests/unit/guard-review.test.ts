@@ -285,7 +285,9 @@ test('recordFile: feat/a and feat__a do not collide', () => {
 })
 test('riskFiles: the session gate, the MCP endpoint, the write rules and the dependency files (review 1 F-4, F-5)', () => {
   const risky = ['server/app.ts', 'server/mcp/index.ts', 'server/mcp/guard.ts', 'server/mcp/limiter.ts', 'server/routes.ts', 'server/ops.ts',
-    'server/validation.ts', 'server/auth.ts', 'drizzle/0001.sql', 'src/lib/calc.ts', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml']
+    'server/validation.ts', 'server/auth.ts', 'drizzle/0001.sql', 'src/lib/calc.ts', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml',
+    // review 2 R2-1, R2-2
+    'server/index.ts', 'server/providers.ts', 'server/preview.ts', 'scripts/shell-words.mjs']
   const plain = ['server/docs.ts', 'src/pages/A.vue', 'docs/ROADMAP.md', 'tests/e2e/a.spec.ts']
   assert.deepEqual(riskFiles([...risky, ...plain]), risky)
 })

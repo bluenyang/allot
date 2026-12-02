@@ -398,6 +398,9 @@ export const RISK_PATHS = [
   /^server\/(?:account-password|password-[^/]+|api-key-policy|keys|admin[^/]*|token-crypto)\.ts$/, /^server\/(?:outgo|fx-[^/]+)\.ts$/,
   // the session gate of /api, every write's rules and records, input validation, deletion; the MCP endpoint (review 1 F-4)
   /^server\/(?:app|routes|ops|changes|proposals|validation|retention|state)\.ts$/, /^server\/mcp\//,
+  // the start-up gate (master key, migrations, admin, key policy, RLS check), OIDC token checks, the figures a
+  // proposal shows before it is confirmed, and the shell parser both guards depend on (review 2 R2-1, R2-2)
+  /^server\/(?:index|providers|preview)\.ts$/, /^scripts\/shell-words\.mjs$/,
   /^src\/lib\/calc\.ts$/, /^\.github\//, /^Dockerfile$/, /^docker\//, /^scripts\/(?:guard-|test-server\/)/, /^\.claude\//,
   /^\.agents\/harness\//, /^lefthook\.yml$/, /(?:^|\/)\.env/,
   // dependency pins, allowed build scripts, the gate and mark scripts (review 1 F-5)
