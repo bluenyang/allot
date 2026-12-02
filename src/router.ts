@@ -6,7 +6,7 @@ import Rebuilding from './pages/Rebuilding.vue'
 import { fromOldHash, rawHashOf } from './lib/old-hash'
 
 declare module 'vue-router' {
-  interface RouteMeta { page?: string }
+  interface RouteMeta { page?: string; bare?: boolean }
 }
 
 // The UI is being rebuilt from the design system board (0.1.10): every page shows the rebuilding notice until its
