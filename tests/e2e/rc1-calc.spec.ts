@@ -525,8 +525,6 @@ async function incomeMonth(page: Page, name: string, span: string) {
 }
 /** 수입's 받은 돈 number (its second KPI tile, spec 020 R-5; was the summary strip's `sum-total`) */
 const incomeGot = (page: Page) => page.locator('[data-kpi="received"] .kt b')
-/** One of 수입's tabs (spec 020 R-5): 받은 돈, 정기 수입, 예상과의 차이 */
-const incomeTab = (page: Page, name: string) => page.getByRole('tab', { name: new RegExp(`^${name}`) }).click()
 /**
  * 현황's month (spec 019 S-13: the month field and the period line of its first card, in place of the header bar's
  * month): `name` is "YYYY.MM", `span` the period shown beside it (none on the calendar basis; null: not checked).
@@ -865,114 +863,8 @@ test.describe.serial('W-4 the month basis', () => {
     }
   })
 
-  // Review 6 finding 1 (A-46): the fourth save that moves a pay month's dates — the pay day in 수입 › 월급 고치기.
-  test('(S-4, A-46) 수입 › 월급: under a pay basis a changed pay day is asked first; cancelled, nothing is saved and the form stays as typed; the amount alone, and any save under the calendar basis, is not asked', async ({ page, request }) => {
-    const s0 = (await state(request)).settings
-    const prefs = ((await api(request, 'GET', '/api/state')).json as { preferences: Record<string, unknown> }).preferences
-    const pay0 = Number(s0.netPay)
-    const dlg = page.getByRole('alertdialog')
-    const saved = async () => { const x = (await state(request)).settings; return [Number(x.netPay), x.payDay] }
-    async function open() {
-      await incomeTab(page, '정기 수입')
-      await page.getByTestId('reg-salary').getByRole('button', { name: '월급 고치기' }).click()
-      return sheet(page, '월급')
-    }
-    try {
-      expect((await api(request, 'PUT', '/api/preferences', { ...prefs, dateFormat: 'iso', language: 'ko' })).status).toBe(200)
-      // ── a pay basis: pay day 10, no rule
-      expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 10, transferDay: 11, billingDay: 14, payShift: 'none', monthBasis: 'pay', monthBasisCardId: null, monthNaming: 'auto' })).status).toBe(200)
-      await page.goto('/income')
-      await expect(page.locator('header.ph h1')).toHaveText('수입')
-      // the amount alone leaves the months as they are: saved without a question
-      let e = await open()
-      await expect(e.locator('#sal-day')).toHaveText('10일')
-      await e.locator('#sal-amount').fill(String(pay0 + 1_000))
-      await saveSheet(page, '월급')
-      await expect(dlg).toHaveCount(0)
-      expect(await saved()).toEqual([pay0 + 1_000, 10])
-      // the pay day: asked; cancelled, nothing is saved, the editor is still open with what was typed
-      e = await open()
-      await e.locator('#sal-amount').fill(String(pay0 + 2_000))
-      await choose(e.locator('#sal-day'), '20')
-      await e.getByRole('button', { name: '저장', exact: true }).click()
-      await expect(dlg.getByRole('heading', { name: '달의 기준을 바꿀까요?' })).toBeVisible()
-      await expect(dlg.getByText('달 이름은 그대로이고, 그 달이 가리키는 날짜가 바뀌어요.')).toBeVisible()
-      await expect(dlg.getByTestId('month-before')).toHaveText(/^\d{4}\.\d{2} · \d{2}-10~\d{2}-09$/)
-      await expect(dlg.getByTestId('month-after')).toHaveText(/^\d{4}\.\d{2} · \d{2}-20~\d{2}-19$/)
-      await dlg.getByRole('button', { name: '취소', exact: true }).click()
-      await expect(dlg).toBeHidden()
-      expect(await saved()).toEqual([pay0 + 1_000, 10])
-      await expect(e).toBeVisible()
-      await expect(e.locator('#sal-amount')).toHaveValue((pay0 + 2_000).toLocaleString('en-US'))
-      await expect(e.locator('#sal-day')).toHaveText('20일')
-      // confirmed: both values are saved with the one request and the editor closes
-      await e.getByRole('button', { name: '저장', exact: true }).click()
-      await expect(dlg.getByTestId('month-before')).toHaveText(/-10~\d{2}-09$/)
-      await expect(dlg.getByTestId('month-after')).toHaveText(/-20~\d{2}-19$/)
-      const put = page.waitForResponse((r) => r.request().method() === 'PUT' && new URL(r.url()).pathname === '/api/settings')
-      await dlg.getByRole('button', { name: '바꾸기', exact: true }).click()
-      expect((await put).ok()).toBe(true)
-      await expect(dlg).toBeHidden()
-      await expect(e).toBeHidden()
-      expect(await saved()).toEqual([pay0 + 2_000, 20])
-      await expect(page.getByTestId('reg-salary')).toContainText('매달 20일')
-
-      // ── the calendar basis: the pay day is no part of a month, so it is saved as before, without a question
-      expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 20, payShift: 'none', monthBasis: 'calendar', monthBasisCardId: null })).status).toBe(200)
-      await page.goto('/income')
-      await expect(page.locator('header.ph h1')).toHaveText('수입')
-      e = await open()
-      await choose(e.locator('#sal-day'), '10')
-      await saveSheet(page, '월급')
-      await expect(dlg).toHaveCount(0)
-      expect(await saved()).toEqual([pay0, 10])
-      await expect(page.getByTestId('reg-salary')).toContainText('매달 10일')
-    } finally {
-      expect((await api(request, 'PUT', '/api/settings', s0)).status).toBe(200)
-      await api(request, 'PUT', '/api/preferences', prefs)
-    }
-  })
-
-  // Review 6 finding 3 (A-47): the list of regular incomes names the month that really counts a yearly income next.
-  test('(S-4, A-28, A-47) 수입: a yearly income\'s "다음" is the month whose period holds its date — under a pay basis of the 25th an income of the 28th comes in the month after the one of its number; the calendar basis says the month of its number, as before', async ({ page, request }) => {
-    const s0 = (await state(request)).settings
-    const prefs = ((await api(request, 'GET', '/api/state')).json as { preferences: Record<string, unknown> }).preferences
-    // Pay day 25, never moved, a month named by its end: "this month" T is the calendar month from the 1st to the 24th
-    // and the next one from the 25th. An income on the 28th of T's month number lies in the period named T + 1.
-    const now = seoulToday()
-    const t = new Date(now.getFullYear(), now.getMonth() + (now.getDate() >= 25 ? 1 : 0), 1)
-    const after = new Date(t.getFullYear(), t.getMonth() + 1, 1)
-    const word = (d: Date) => `다음: ${d.getFullYear()}년 ${d.getMonth() + 1}월`
-    const name = `${MARK}-yearly`
-    const made = await api(request, 'POST', '/api/incomes', { name, cycle: 'yearly', month: t.getMonth() + 1, day: 28, amount: 400_000, note: '' })
-    expect(made.status).toBe(201)
-    const id = (made.json as { id: string }).id
-    try {
-      expect((await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'ko' })).status).toBe(200)
-      expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 25, payShift: 'none', monthBasis: 'pay', monthBasisCardId: null, monthNaming: 'auto' })).status).toBe(200)
-      await page.goto('/income')
-      await expect(page.locator('header.ph h1')).toHaveText('수입')
-      // the page opens on this month (T): the income is not one of its lines, and the list says it comes in T + 1
-      await expect(page.getByTestId('income-month').getByRole('heading', { level: 2 })).toHaveText(`${t.getMonth() + 1}월 받은 돈`)
-      await expect(page.getByTestId('income-month')).not.toContainText(name)
-      await incomeTab(page, '정기 수입')
-      await expect(page.getByTestId(`reg-${id}`)).toContainText(word(after))
-      await expect(page.getByTestId(`reg-${id}`)).not.toContainText(word(t))
-
-      // the calendar basis, as before: the page opens on today's calendar month, and the income's next month is the
-      // month of its number — this one, or the next one when today is the 25th or later
-      expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 25, payShift: 'none', monthBasis: 'calendar', monthBasisCardId: null })).status).toBe(200)
-      await page.goto('/income')
-      await expect(page.locator('header.ph h1')).toHaveText('수입')
-      await expect(page.getByTestId('income-month').getByRole('heading', { level: 2 })).toHaveText(`${now.getMonth() + 1}월 받은 돈`)
-      await incomeTab(page, '정기 수입')
-      await expect(page.getByTestId(`reg-${id}`)).toContainText(word(t))
-    } finally {
-      await api(request, 'DELETE', `/api/incomes/${id}`)
-      expect((await api(request, 'PUT', '/api/settings', s0)).status).toBe(200)
-      await api(request, 'PUT', '/api/preferences', prefs)
-    }
-  })
+  // A-46 (the pay day in 수입 › 월급) and A-47 (a yearly income's "다음") moved to tests/e2e/income.spec.ts with the
+  // rebuilt 수입 screen (0.1.10 UI rebuild).
 
   // Report 13 point 9 (A-41): 월급 분배 is made again when the month basis changes (A-6). Made again under the user's hands
   // — the basis card deleted on its own third tab — it stays on that tab; made again while another page is on screen, it
