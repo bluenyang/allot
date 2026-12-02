@@ -22,6 +22,7 @@ export const incomeKo = {
     monthLabel: '{month} 받은 돈',
     monthHint: '받기 전에는 예상 금액으로 계산해요',
     colItem: '항목',
+    colMonth: '달',
     colExpected: '예상',
     colReceived: '받은 금액',
     colDiff: '차이',

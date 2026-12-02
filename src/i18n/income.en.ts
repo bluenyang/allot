@@ -21,6 +21,7 @@ export const incomeEn: IncomeMessages = {
     monthLabel: 'Received in {month}',
     monthHint: 'Until it comes in, the expected amount counts',
     colItem: 'Item',
+    colMonth: 'Month',
     colExpected: 'Expected',
     colReceived: 'Received',
     colDiff: 'Difference',
