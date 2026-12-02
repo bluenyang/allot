@@ -1117,7 +1117,8 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(page.getByTestId('home-period')).toHaveText(`${us} ·`)
       expect(await fits()).toBe(true)
       await page.goto('/income')
-      await expect(page.getByTestId('month-period-phone')).toHaveText(`${us} ·`)
+      // spec 020 R-5: the month and its period moved from the phone month bar into the page's head card
+      await expect(page.getByTestId('income-period')).toContainText(us)
       expect(await fits()).toBe(true)
       await page.goto('/settings/general')
       await expect(basisCard(page)).toBeVisible()
