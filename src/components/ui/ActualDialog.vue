@@ -1,13 +1,15 @@
 <script setup lang="ts">
 // 실제 금액 넣기 창 (board K-receipt dialog, .adlg): what the expected amount was, the actual amount (and how it differs),
-// the date, where it came from (영수증 · 직접 입력 · 에이전트), a memo, and what this amount changes. 예상으로 되돌리기
-// removes an actual amount that is in.
-import { computed, ref } from 'vue'
+// the date, where it came from (영수증 · 직접 입력 · 에이전트; a new one starts at 직접 입력), a memo, and what this amount
+// changes. 예상으로 되돌리기 ("아직 안 들어옴" for the salary) removes an actual amount that is in. An empty amount is refused
+// with the old message, as the dialog before the rebuild did (it is never saved as ₩0).
+import { computed, ref, watch } from 'vue'
 import DateField from './DateField.vue'
 import Dialog from './Dialog.vue'
 import Dropdown from './Dropdown.vue'
 import Field from './Field.vue'
 import MoneyInput from './MoneyInput.vue'
+import Note from './Note.vue'
 import ResultBox from './ResultBox.vue'
 import SumLine from './SumLine.vue'
 import TextInput from './TextInput.vue'
@@ -21,6 +23,8 @@ const props = defineProps<{
   est: number
   act?: Actual | null
   income?: boolean
+  /** the salary: its revert reads "아직 안 들어옴" */
+  salary?: boolean
   date?: string
   today: string
   effect?: (amt: number) => { k: string; v: string; fg?: string; sub?: string } | null
@@ -28,7 +32,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; save: [act: Actual]; clear: [] }>()
 const amt = ref<number | null>(props.act?.amt ?? props.est)
 const date = ref(props.act?.date ?? props.date ?? '')
-const src = ref<'receipt' | 'manual' | 'agent'>(props.act?.src ?? 'receipt')
+const src = ref<'receipt' | 'manual' | 'agent'>(props.act?.src ?? 'manual')
 const memo = ref(props.act?.memo ?? '')
 const d = computed(() => (amt.value ?? 0) - props.est)
 const bad = computed(() => (props.income ? d.value < 0 : d.value > 0))
@@ -36,6 +40,12 @@ const diffLabel = computed(() => (d.value === 0 ? '예상과 같아요' : `예�
 const dfg = computed(() => (d.value === 0 ? 'var(--ink-3)' : bad.value ? (props.income ? 'var(--warn-ink)' : 'var(--out-ink)') : 'var(--in-ink)'))
 const eff = computed(() => props.effect?.(amt.value ?? 0) ?? null)
 const SRC = [['receipt', '영수증'], ['manual', '직접 입력'], ['agent', '에이전트']] as const
+const error = ref('')
+watch(amt, () => { error.value = '' })
+function save() {
+  if (amt.value === null) return void (error.value = t('actual.needAmount'))
+  emit('save', { amt: amt.value, date: date.value, src: src.value, memo: memo.value.trim() })
+}
 const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} · ${props.name}`)
 </script>
 
@@ -50,12 +60,13 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
       <Field v-slot="{ id, lid }" label="출처" hint="영수증 분석 · 직접 입력 · 에이전트가 넣은 값" as-button><Dropdown :id="id" v-model="src" :options="SRC" title="출처" full :labelledby="lid" /></Field>
       <Field v-slot="{ id }" label="메모" opt><TextInput :id="id" v-model="memo" :rows="2" placeholder="예: 부가세 포함 · 환율 차이" /></Field>
       <ResultBox v-if="eff" :label="eff.k" :value="eff.v" :color="eff.fg" :hint="eff.sub" />
+      <Note v-if="error" warn role="alert">{{ error }}</Note>
     </div>
     <template #foot>
-      <button v-if="act" class="btn sm ghost" type="button" style="color:var(--warn-ink)" @click="emit('clear')">예상으로 되돌리기</button>
+      <button v-if="act" class="btn sm ghost" type="button" style="color:var(--warn-ink)" @click="emit('clear')">{{ salary ? t('actual.notYet') : t('actual.revert') }}</button>
       <span class="hint" style="flex-grow:1">{{ act ? '고친 값은 변경 내역에 남아요' : '저장하면 이 금액으로 계산해요' }}</span>
       <button class="btn sm" type="button" @click="emit('close')">{{ t('common.cancel') }}</button>
-      <button class="btn sm pri" type="button" @click="emit('save', { amt: amt ?? 0, date, src, memo: memo.trim() })">{{ t('common.save') }}</button>
+      <button class="btn sm pri" type="button" @click="save">{{ t('common.save') }}</button>
     </template>
   </Dialog>
 </template>

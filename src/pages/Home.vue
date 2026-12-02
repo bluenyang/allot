@@ -628,7 +628,7 @@ async function saveAdd() {
 
     <!-- 실제 금액 넣기 (spec 020 R-3, R-5) -->
     <ActualDialog v-if="act" :key="JSON.stringify([act.of.kind, act.name])" :name="act.name" :when="act.when" :est="expectedOf(act.of)" :act="actualOf(act.of)"
-      :income="act.of.kind === 'income'" :today="today" :effect="effectLine" @close="act = null" @save="saveAct" @clear="clearAct" />
+      :income="act.of.kind === 'income'" :salary="act.of.kind === 'income' && act.of.itemId === null" :today="today" :effect="effectLine" @close="act = null" @save="saveAct" @clear="clearAct" />
 
     <!-- 기록 추가 -->
     <Dialog v-if="adding" :title="t('shell.addRecord')" :hint="t('addRecord.lead')" @close="adding = false">
