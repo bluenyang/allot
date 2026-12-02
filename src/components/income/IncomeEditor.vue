@@ -81,15 +81,18 @@ async function confirmDelete() {
       <span class="lbl" id="inc-cycle-l">{{ t('income.editor.cycle') }} <HelpButton :text="t('income.editor.cycleTip')" /></span>
       <Seg v-model="cycle" :items="CYCLES" labelledby="inc-cycle-l" />
     </div>
-    <!-- the day first: choosing 해마다 adds the month beside it; the pair stays two columns on a phone too (.g2.keep), so
-         neither the day nor anything under it (the amount, the save button) moves -->
-    <div class="g2 keep">
-      <Field v-slot="{ id, lid }" :label="t('income.editor.day')" :hint="t('income.editor.dayHint')" as-button>
-        <Dropdown :id="id" v-model="day" :options="dayOpts" :title="t('income.editor.day')" full :labelledby="lid" data-testid="inc-day" />
-      </Field>
-      <Field v-if="edit.cycle === 'yearly'" v-slot="{ id, lid }" :label="t('income.editor.month')" as-button>
-        <Dropdown :id="id" v-model="month" :options="monthOpts" :title="t('income.editor.month')" full :labelledby="lid" data-testid="inc-month" />
-      </Field>
+    <!-- the day first: choosing 해마다 adds the month beside it; the pair stays two columns on a phone too (.g2.keep) and
+         the day's hint runs under both, so neither the day nor anything under it (the amount, the save button) moves -->
+    <div class="fld">
+      <div class="g2 keep">
+        <Field v-slot="{ id, lid }" :label="t('income.editor.day')" as-button>
+          <Dropdown :id="id" v-model="day" :options="dayOpts" :title="t('income.editor.day')" full :labelledby="lid" data-testid="inc-day" />
+        </Field>
+        <Field v-if="edit.cycle === 'yearly'" v-slot="{ id, lid }" :label="t('income.editor.month')" as-button>
+          <Dropdown :id="id" v-model="month" :options="monthOpts" :title="t('income.editor.month')" full :labelledby="lid" data-testid="inc-month" />
+        </Field>
+      </div>
+      <span class="hint">{{ t('income.editor.dayHint') }}</span>
     </div>
     <Field v-slot="{ id }" :label="t('income.editor.amount')" req><MoneyInput :id="id" v-model="amount" data-testid="inc-amount" /></Field>
     <Field v-slot="{ id, lid }" :label="t('income.editor.account')" opt as-button>
