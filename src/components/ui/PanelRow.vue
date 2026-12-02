@@ -6,7 +6,8 @@ import Mark from './Mark.vue'
 import type { MarkView } from './mark'
 import { t } from '../../i18n'
 
-defineProps<{ name: string; sub?: string; dot: string; amount: string; mark?: MarkView }>()
+/** `receiptOff`: the row cannot take an actual amount here (faint receipt button) */
+defineProps<{ name: string; sub?: string; dot: string; amount: string; mark?: MarkView; receiptOff?: boolean }>()
 defineEmits<{ receipt: [] }>()
 </script>
 
@@ -16,6 +17,6 @@ defineEmits<{ receipt: [] }>()
     <span class="nm"><span>{{ name }}</span><small v-if="sub" class="hint">{{ sub }}</small></span>
     <Mark v-if="mark" :mark="mark" focusable /><span v-else class="mk0" />
     <span class="am"><b class="num">{{ amount }}</b><small v-if="mark?.hasD" class="mkd num">예상보다 <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small></span>
-    <IconButton v-if="mark" class="mkr" icon="receipt" sm :label="`${name} ${mark.cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')}`" :tip="mark.cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')" @click="$emit('receipt')" /><span v-else class="ib0" />
+    <IconButton v-if="mark" class="mkr" icon="receipt" sm :label="`${name} ${mark.cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')}`" :tip="mark.cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')" :disabled="receiptOff" @click="$emit('receipt')" /><span v-else class="ib0" />
   </div>
 </template>
