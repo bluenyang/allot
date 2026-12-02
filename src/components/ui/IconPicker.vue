@@ -1,0 +1,28 @@
+<script setup lang="ts">
+// 아이콘 고르기 (board 고르기 칸 > 아이콘 고르기): the icon now (a 44px tile in its meaning colours), its name, and 바꾸기,
+// which opens the 39 item icons as a grid (radiogroup; each icon's name is its tooltip). Picking closes the grid.
+import { computed, ref } from 'vue'
+import Icon from './Icon.vue'
+import IconTile from './IconTile.vue'
+import { ITEM_ICONS, type IconName } from './icons'
+import type { Tone } from './tone'
+import { t } from '../../i18n'
+import { vTip } from '../../lib/tooltip'
+
+defineProps<{ tone?: Tone; note?: string }>()
+const model = defineModel<IconName>({ required: true })
+const open = ref(false)
+const name = computed(() => ITEM_ICONS.find((x) => x[0] === model.value)?.[1] ?? model.value)
+</script>
+
+<template>
+  <div class="ipf">
+    <IconTile :icon="model" :tone="tone" />
+    <span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:15px">{{ name }}</b><small class="hint">{{ note ?? t('kit.iconNote') }}</small></span>
+    <button class="btn sm" type="button" :aria-expanded="open ? 'true' : 'false'" :aria-label="t('kit.iconAria', { name })" @click="open = !open"><Icon name="pencil" />{{ t('kit.iconChange') }}</button>
+  </div>
+  <div v-if="open" class="ipgrid" role="radiogroup" :aria-label="t('kit.iconPick')">
+    <button v-for="c in ITEM_ICONS" :key="c[0]" v-tip="c[1]" :class="['ipc', { on: c[0] === model }]" type="button" role="radio" :aria-checked="c[0] === model ? 'true' : 'false'"
+      :aria-label="c[1]" @click="model = c[0]; open = false"><Icon :name="c[0]" /></button>
+  </div>
+</template>

@@ -1,23 +1,12 @@
-// The meaning colours of the 0.1.10 kit (spec 019 S-1): one colour per meaning, everywhere. A part takes a
-// tone name and reads the three tokens of src/style.css: mark (bar, ribbon, dot), -text (text, icon), -soft (pale ground).
+// The meaning colours of the kit (board 색 > 뜻 색): one colour per meaning, everywhere. A part takes a tone and reads
+// three tokens of tokens.css: the mark (bar, ribbon, dot), the ink (text, icon) and the pale ground.
+// Tone names are the app's (src/lib uses them); the tokens are the board's (--in, --send, --out, …).
 export type Tone = 'in' | 'out' | 'spend' | 'rest' | 'warn' | 'living' | 'saving' | 'invest' | 'bal'
 export const TONES: readonly Tone[] = ['in', 'out', 'spend', 'rest', 'warn', 'living', 'saving', 'invest', 'bal']
-export const mark = (t: Tone) => `var(--${t})`
-export const ink = (t: Tone) => `var(--${t}-text)`
-export const soft = (t: Tone) => `var(--${t}-soft)`
-/**
- * The steps of one meaning for the parts of a whole (review rc2-r1 F-5: the places 여유 is split into are all 여유, so
- * they are shades of its colour, never 저축 · 투자 · 생활): step 0 is the mark itself, each next one more of the card's
- * ground mixed in; after five it starts again.
- */
-const STEPS = [100, 72, 52, 36, 24]
-/**
- * The colours of a phase's chip and number by its number (kit NextFlow `BANDC`, NextHome `curPh`): 1 grey, 2 green,
- * 3 slate, then again from grey. A number below 1 (no phase) reads as 1.
- */
-const PHASE = [['fill', 'text-2'], ['primary-soft', 'primary-text'], ['phase3-soft', 'phase3-text']] as const
-export const phaseColors = (no: number) => {
-  const [bg, fg] = PHASE[(Math.max(1, Math.floor(no) || 1) - 1) % PHASE.length]!
-  return { background: `var(--${bg})`, color: `var(--${fg})` }
-}
-export const markStep = (t: Tone, i: number) => (i % STEPS.length === 0 ? mark(t) : `color-mix(in srgb, ${mark(t)} ${STEPS[i % STEPS.length]}%, var(--surface))`)
+/** The board's variable per tone: 보냄 = --send, 지출 = --out (= --c-spend), 생활·저축·투자 = --c-*, 잔액·없음 = --bal. */
+const VAR: Record<Tone, string> = { in: 'in', out: 'send', spend: 'out', rest: 'rest', warn: 'warn', living: 'c-living', saving: 'c-save', invest: 'c-invest', bal: 'bal' }
+export const mark = (t: Tone) => `var(--${VAR[t]})`
+export const ink = (t: Tone) => `var(--${VAR[t]}-ink)`
+export const soft = (t: Tone) => `var(--${VAR[t]}-bg)`
+/** The no-meaning colour (board 잔액 · 없음 row, c-none): a mark #A3ACA7, ink and ground as 잔액. */
+export const NONE = { mark: 'var(--c-none)', ink: 'var(--c-none-ink)', soft: 'var(--c-none-bg)' }
