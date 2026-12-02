@@ -226,10 +226,11 @@ const GONE = new Set(['living'])
 
 /** Rows that reference this one (the cascades the API otherwise handles itself). */
 const CHILDREN = new Map<PgTable, [OwnedTable, PgColumn][]>([
-  [t.subscription, [[t.planChange, t.planChange.subId]]],
+  // what was really paid for it goes with it too (spec 020 D-1)
+  [t.subscription, [[t.planChange, t.planChange.subId], [t.actualAmount, t.actualAmount.subId]]],
   [t.phase, [[t.phaseAmount, t.phaseAmount.phaseId], [t.livingPhaseAmount, t.livingPhaseAmount.phaseId], [t.accountPhaseAmount, t.accountPhaseAmount.phaseId]]],
   [t.allocationTarget, [[t.phaseAmount, t.phaseAmount.targetId], [t.monthAdjust, t.monthAdjust.targetId]]],
-  [t.spending, [[t.spendingRound, t.spendingRound.spendingId]]],
+  [t.spending, [[t.spendingRound, t.spendingRound.spendingId], [t.actualAmount, t.actualAmount.spendingId]]],
   [t.livingItem, [[t.livingPhaseAmount, t.livingPhaseAmount.itemId]]],
   // an account's regular transfers go with it, either side (spec 019 S-9)
   [t.bankAccount, [[t.accountBalance, t.accountBalance.accountId], [t.accountPhaseAmount, t.accountPhaseAmount.accountId], [t.accountTransfer, t.accountTransfer.fromAccountId], [t.accountTransfer, t.accountTransfer.toAccountId]]],
