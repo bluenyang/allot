@@ -584,6 +584,31 @@ test('review with Important open, then a proof or a re-review clears the head (r
   } finally { rmSync(t.root, { recursive: true, force: true }) }
 })
 
+test('--proof: a file moved out of a risk path, or with a quoted name, still counts (review 1 F-3, F-6)', () => {
+  const t = setup()
+  try {
+    const mark = (...a: string[]) => t.sh(t.dir, 'node', [script, '--mark', ...a])
+    const proof = join(t.root, 'proof.md')
+    writeFileSync(proof, 'proof: I-1 — test passes\n')
+    mkdirSync(join(t.dir, 'server'), { recursive: true })
+    writeFileSync(join(t.dir, 'server', 'auth.ts'), 'export const a = 1\n'.repeat(20))
+    t.git('add', 'server/auth.ts'); t.git('commit', '-q', '-m', 'auth')
+    const open = join(t.root, 'open.md')
+    writeFileSync(open, 'model: gpt-x\nimportant: 1\n')
+    assert.equal(mark('--review', open).status, 0)
+    t.git('mv', 'server/auth.ts', 'server/session-helpers.ts'); t.git('commit', '-q', '-m', 'move')
+    const moved = mark('--proof', proof)
+    assert.equal(moved.status, 1)
+    assert.match(moved.stderr, /risk area \(server\/auth\.ts\)/)
+    // a non-ASCII name under a risk folder is not hidden by git's path quoting
+    assert.equal(mark('--review', open).status, 0)
+    mkdirSync(join(t.dir, 'drizzle'), { recursive: true })
+    writeFileSync(join(t.dir, 'drizzle', 'ä.sql'), 'select 1;')
+    t.git('add', 'drizzle'); t.git('commit', '-q', '-m', 'quoted')
+    assert.match(mark('--proof', proof).stderr, /risk area \(drizzle\/ä\.sql\)/)
+  } finally { rmSync(t.root, { recursive: true, force: true }) }
+})
+
 test('--proof: a record of an earlier branch of the same name, already merged, clears nothing (review 1 F-2)', () => {
   const t = setup()
   try {
