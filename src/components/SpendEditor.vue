@@ -27,7 +27,7 @@ import { store } from '../lib/store'
 import { roundYmOf } from '../lib/month'
 import { useEditor } from '../lib/useEditor'
 import type { Card, Currency, PayBy, Spending, SpendingRound, SpendHow, SpendInterval } from '../data/types'
-import { localToday } from '../lib/now'
+import { foreignDateHint, localToday } from '../lib/now'
 
 const props = defineProps<{ initial: Spending | null; /** which tab asked for a new one: decides how it starts (일시불 or 카드 할부) */ start?: 'general' | 'inst' }>()
 const emit = defineEmits<{ close: [] }>()
@@ -405,6 +405,8 @@ async function confirmDelete() { await remove() }
         <div class="field">
           <div class="lrow"><label for="sp-bought">{{ t('spending.ed.bought') }}</label><Tip :text="t('spending.ed.boughtTip')" /></div>
           <DateField id="sp-bought" v-model="bought" :aria-label="t('spending.ed.bought')" />
+          <!-- spec 020 R-8: a foreign charge's date is the user's time zone's -->
+          <span v-if="foreign" class="hint" data-testid="foreign-date">{{ foreignDateHint() }}</span>
         </div>
         <template v-if="foreign">
           <div class="field">

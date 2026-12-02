@@ -83,6 +83,7 @@ export const ko = {
     markEst: '아직 실제 금액이 없어 예상값으로 계산해요',
   },
   ui: {
+    foreignDate: '해외 통화 결제는 내 시간대({zone})의 날짜로 적어요. 현지 날짜와 하루 다를 수 있어요',
     mark: { est: '예상', ok: '확인됨', off: '취소', noneLong: '이 달엔 결제가 없어요' },
   },
   holiday: {

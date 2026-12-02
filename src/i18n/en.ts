@@ -83,6 +83,7 @@ export const en = {
     markEst: 'No actual amount yet: the expected one counts',
   },
   ui: {
+    foreignDate: 'A charge in a foreign currency goes in as the date in your time zone ({zone}); it may be a day off the local date',
     mark: { est: 'Expected', ok: 'Confirmed', off: 'Cancelled', noneLong: 'No payment this month' },
   },
   holiday: {

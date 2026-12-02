@@ -356,3 +356,17 @@ test('the dialog\'s figures: expected amount, where a difference goes and what c
   const rr = effectOf(r2, 201_000, st)
   assert.deepEqual(rr.kind === 'left' && [rr.ym, rr.after - rr.before], ['2026-11', -1_000])
 })
+
+test('a foreign charge\'s date field says the date is the day in the user\'s time zone (R-8)', async () => {
+  const { foreignDateHint } = await import('../../src/lib/now')
+  const { store } = await import('../../src/lib/store')
+  const tz = store.preferences.timezone
+  try {
+    store.preferences.timezone = 'America/New_York'
+    assert.match(foreignDateHint(), /America\/New_York \(UTC-0[45]:00\)/)
+    store.preferences.timezone = ''
+    assert.match(foreignDateHint(), /Asia\/Seoul \(UTC\+09:00\)/)
+  } finally {
+    store.preferences.timezone = tz
+  }
+})
