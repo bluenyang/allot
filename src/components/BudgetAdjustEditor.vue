@@ -133,6 +133,8 @@ function revert() {
     <div class="field">
       <label for="ad-amount">{{ props.total ? t('budget.total.value') : start.total ? t('budget.adjust.amountTotal', { cat }) : t('budget.adjust.amount') }}<span class="star" aria-hidden="true">*</span></label>
       <MoneyInput id="ad-amount" v-model="draft" />
+      <!-- spec 019 S-23 (review rc2-r5 F-1): what it also sends is beside its own amount, not in it -->
+      <span v-if="preview.parts" class="hint" data-testid="adjust-along">{{ t('budget.adjust.alongLine', { parts: wonText(preview.parts), total: wonText(value + (preview.parts ?? 0)) }) }}</span>
       <span v-if="start.total" class="hint">{{ t('budget.adjust.totalHint', { cat }) }}</span>
       <div v-if="!props.total" class="chips">
         <button v-for="d in QUICK" :key="d" type="button" class="chip" @click="bump(d)">{{ quickLabel(d) }}</button>
@@ -143,7 +145,7 @@ function revert() {
       <Seg v-model="scope" :options="scopes" labelledby="ad-scope-l" />
       <span class="hint">{{ scopeHint }}</span>
       <span v-if="onlyMonth" class="hint">{{ t(onlyMonth === 'amountSplit' ? 'budget.adjust.onlyMonthAmount' : 'budget.adjust.onlyMonthNoPhase') }}
-        <RouterLink v-if="onlyMonth === 'noPhase' && props.total" to="/pay" @click="emit('close')">{{ t('budget.total.goPay') }}</RouterLink></span>
+        <RouterLink v-if="onlyMonth === 'noPhase' && props.total" to="/flow" @click="emit('close')">{{ t('budget.total.goPay') }}</RouterLink></span>
     </div>
     <div v-if="scope === 'month' && reasonOpen" class="field">
       <label for="ad-reason">{{ t('budget.adjust.reason') }} <span class="opt">{{ t('common.optional') }}</span></label>

@@ -9,7 +9,7 @@ import { useEditor } from '../lib/useEditor'
 import { monthLong } from '../lib/format'
 import { roundYmOf } from '../lib/month'
 import type { RoundState, Spending, SpendingRound } from '../data/types'
-import DateInput from './DateInput.vue'
+import DateField from './ui/DateField.vue'
 import EditSheet from './EditSheet.vue'
 import MoneyInput from './MoneyInput.vue'
 import Seg from './Seg.vue'
@@ -57,7 +57,7 @@ const where = computed(() => {
   <EditSheet v-if="edit" :title="title" :error="error" :busy="busy" :hint="t('spending.inst.round.hint')" @save="saveDraft" @cancel="close">
     <div class="field">
       <label for="rd-date">{{ t('spending.inst.round.date') }}</label>
-      <DateInput id="rd-date" v-model="date" :aria-label="t('spending.inst.round.date')" />
+      <DateField id="rd-date" v-model="date" :aria-label="t('spending.inst.round.date')" />
     </div>
     <div class="field">
       <div class="lrow"><label for="rd-amt">{{ t('spending.inst.round.amount') }}</label><Tip :text="t('spending.inst.round.amountTip')" /></div>

@@ -8,7 +8,7 @@ import { useEditor } from '../lib/useEditor'
 import { fmtMoney } from '../lib/display'
 import { payOffEarly, ymd } from '../lib/calc'
 import type { Spending } from '../data/types'
-import DateInput from './DateInput.vue'
+import DateField from './ui/DateField.vue'
 import EditSheet from './EditSheet.vue'
 import MoneyInput from './MoneyInput.vue'
 import Tip from './Tip.vue'
@@ -40,7 +40,7 @@ const tip = computed(() => t('spending.inst.pay2.amountTip', { n: left.length, s
     <p class="note">{{ t('spending.inst.pay2.note', { n: left.length }) }}</p>
     <div class="field">
       <label for="po-date">{{ t('spending.inst.pay2.date') }}</label>
-      <DateInput id="po-date" v-model="date" :aria-label="t('spending.inst.pay2.date')" />
+      <DateField id="po-date" v-model="date" :aria-label="t('spending.inst.pay2.date')" />
     </div>
     <div class="field">
       <div class="lrow"><label for="po-amt">{{ t('spending.inst.pay2.amount') }}</label><Tip :text="tip" /></div>

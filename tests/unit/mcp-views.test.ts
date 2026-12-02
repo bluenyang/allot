@@ -319,8 +319,9 @@ test('get_budget: living items, the savings and investment menus and every targe
       assert.equal(t.amountKrw, t.kind === 'remainder' ? dist.remainder : (row?.amount ?? 0), `${ym} ${t.targetId}`)
     }
     assert.equal(b.remainderKrw, dist.remainder)
-    // everything adds up to the net pay, less what one-off spendings take off the remainder
-    assert.equal(b.targets.reduce((a, t) => a + t.amountKrw, 0), bd.settings.netPay - monthMoney(bd, ym).spend.remainder)
+    // everything adds up to the net pay, less what one-off spendings take off the remainder — W-18 (S-26): but the card
+    // money a 나가는 만큼 target sends to its account, which is in its amount (was: … - spend.remainder alone)
+    assert.equal(b.targets.reduce((a, t) => a + t.amountKrw, 0), bd.settings.netPay - monthMoney(bd, ym).spend.remainder + (dist.alongCard ?? 0))
   }
   const nov = budget(bd, '2026-11')
   assert.deepEqual(nov.living.items.map((x) => x.monthKrw), [300_000, 0, 30_000])

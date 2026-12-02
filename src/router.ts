@@ -22,7 +22,7 @@ export const PAGES: Record<string, Component> = {
   home: Dashboard,
   income: lazyPage(() => import('./pages/Income.vue')), // spec 014 S-2–S-4
   spend: lazyPage(() => loadSpendingMessages().then(() => import('./pages/Spending.vue'))),
-  pay: lazyPage(() => import('./pages/Payroll.vue')),
+  flow: lazyPage(() => import('./pages/Flow.vue')), // spec 019 S-11: 돈의 흐름 in place of 월급 분배
   living: lazyPage(() => import('./pages/Living.vue')),
   saving: lazyPage(() => import('./pages/Saving.vue')),
   invest: lazyPage(() => import('./pages/Invest.vue')),
@@ -37,6 +37,12 @@ export const PAGES: Record<string, Component> = {
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
 const OAuthBlank: Component = { render: () => null }
 
+/** The query of an old `/pay?tab=…` address on `/flow` (spec 019 S-12). */
+export function payQuery(q: LocationQuery): LocationQuery {
+  const { tab, ...rest } = q
+  const id = Array.isArray(tab) ? tab[0] : tab
+  return id === 'accounts' ? { ...rest, tab: 'accounts' } : rest
+}
 const keepQuery = (path: string) => (to: { query: LocationQuery }) => ({ path, query: to.query })
 const page = (id: string, path = `/${id}`): RouteRecordRaw => ({ path, component: PAGES[id]!, meta: { page: id } })
 const tabbed = (id: string, tabs: string, first: string): RouteRecordRaw[] => [
@@ -49,7 +55,10 @@ export const routes: RouteRecordRaw[] = [
   page('home', '/'),
   { path: '/home', redirect: keepQuery('/') },
   page('income'),
-  page('pay'),
+  page('flow'),
+  // spec 019 S-12: 월급 분배's address comes to 돈의 흐름; its tabs map to the new places (accounts → the 통장·카드 tab;
+  // sim and phases → the map, whose month starts at this month as the simulation's did). Other query keys are kept.
+  { path: '/pay', redirect: (to) => ({ path: '/flow', query: payQuery(to.query) }) },
   page('living'), // spec 013 S-1: the budget pages, no tabs
   page('saving'),
   page('invest'),

@@ -1,0 +1,2 @@
+ALTER TABLE "settings" ADD COLUMN "pay_account_id" text;--> statement-breakpoint
+ALTER TABLE "settings" ADD CONSTRAINT "settings_pay_account_fk" FOREIGN KEY ("user_id","pay_account_id") REFERENCES "public"."bank_account"("user_id","id") ON DELETE no action ON UPDATE no action;

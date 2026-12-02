@@ -64,7 +64,7 @@ test('this month\'s remainder short, as monthMoney works it out', () => {
   const short: AccountState = { ...base, phases: [{ ...base.phases[0]!, amounts: { 't-fix': 3_200_000 } }] }
   assert.ok(monthMoney(short, '2026-11').dist.remainder < 0)
   const n = buildNotices(short, TODAY, none, pending).filter((x) => x.group === 'budget')
-  assert.deepEqual(n.map((x) => [x.kind, x.id, x.path]), [['remainderShort', 'remainder:2026-11', '/pay']])
+  assert.deepEqual(n.map((x) => [x.kind, x.id, x.path]), [['remainderShort', 'remainder:2026-11', '/flow']])
   assert.equal((n[0] as Extract<Notice, { kind: 'remainderShort' }>).remainder, monthMoney(short, '2026-11').dist.remainder)
   assert.equal(buildNotices(base, TODAY, none, pending).filter((x) => x.group === 'budget').length, 0)
 })
@@ -91,7 +91,7 @@ test('a buffer short: buffer uses through its cards took more than it holds', ()
   const short = st(500_000)
   assert.deepEqual(bufferGauge(short.accounts[0]!, short, TODAY), { buffer: 500_000, used: 600_000, left: -100_000 })
   const n = buildNotices(short, TODAY, none, pending).filter((x) => x.kind === 'bufferShort') as Extract<Notice, { kind: 'bufferShort' }>[]
-  assert.deepEqual(n.map((x) => [x.id, x.buffer, x.used, x.left, x.path]), [['buffer:liv', 500_000, 600_000, -100_000, '/pay']])
+  assert.deepEqual(n.map((x) => [x.id, x.buffer, x.used, x.left, x.path]), [['buffer:liv', 500_000, 600_000, -100_000, '/flow']])
   assert.equal(buildNotices(st(600_000), TODAY, none, pending).some((x) => x.kind === 'bufferShort'), false, 'exactly enough is not short')
 })
 

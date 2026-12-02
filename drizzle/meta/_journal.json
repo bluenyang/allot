@@ -351,6 +351,111 @@
       "when": 1795741364651,
       "tag": "0049_subscription_pay",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795922956354,
+      "tag": "0050_account_transfer",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795922957301,
+      "tag": "0051_force_rls_account_transfer",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795924292967,
+      "tag": "0052_settings_pay_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795971791087,
+      "tag": "0053_icon_amount_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795979142842,
+      "tag": "0054_target_months",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796010623331,
+      "tag": "0055_transfer_icon",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796011134873,
+      "tag": "0056_target_sends_along",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796046739495,
+      "tag": "0057_target_mode_labels",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796046756751,
+      "tag": "0058_target_mode_from_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796102166308,
+      "tag": "0059_target_off_pay_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796125719428,
+      "tag": "0060_outgo_card",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796125723992,
+      "tag": "0061_force_rls_outgo_card",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796134491485,
+      "tag": "0062_several_saving_targets",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796134492497,
+      "tag": "0063_targets_to_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796134807047,
+      "tag": "0064_remainder_off_no_account",
+      "breakpoints": true
     }
   ]
 }

@@ -4,15 +4,16 @@
 // Output is plain JSON: enum values as stored, ISO dates, amounts in KRW as whole numbers.
 import {
   addYm, billingDayOf, bufferGauge, changesIn, chargeKrw, ctxOf, goalAlerts, goalMonth, groupAt, groupValue, lastBalance, livingAt, monthDatesIn, monthlyKrw, monthMoney, monthOutgo, nextPayment, outgoOf, parseDate,
-  periodOf, phaseAt, planAt, planOn, priced, projectAccount, roundYm, shiftOf, spendingIn, spendingKrw, spendState, splitRemainder, transferAt, unallocated, upcomingPayments, yearContribution, ymd, ymOf, ymOfDate,
+  periodOf, phaseAt, planAt, planOn, priced, projectAccount, roundYm, shiftOf, spendingIn, spendingKrw, spendState, splitRemainder, transferAt, transfersIn, unallocated, upcomingPayments, yearContribution, ymd, ymOf, ymOfDate,
   type AccountState, type Distribution, type MonthCtx, type MonthDate, type Outgo, type ShiftDate,
   maturityAlerts, maturityAmount,
+  modeOf,
 } from '../../src/lib/calc'
 import { enabledSets, holidaysIn } from '../../src/lib/holidays'
 import { buildNotices, type Notice } from '../../src/lib/notices'
 import { search, type SearchKind } from '../../src/lib/search'
 import type {
-  Account, AllocationTarget, Balance, BudgetGroup, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, Phase, PlanChange, PlanEvent, RemainderSplit, ScheduleItem, Settings, Spending,
+  Account, AccountTransfer, AllocationTarget, Balance, BudgetGroup, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, OutgoCard, OutgoItemRef, Phase, PlanChange, PlanEvent, RemainderSplit, ScheduleItem, Settings, Spending,
   SubStatus, Subscription,
 } from '../../src/data/types'
 import { maturityOf } from './maturity'
@@ -53,6 +54,10 @@ export interface Data {
   incomes?: IncomeItem[]
   incomeReceipts?: IncomeReceipt[]
   incomeExtras?: IncomeExtra[]
+  /** regular transfers between two accounts (spec 019 S-8); absent = none */
+  transfers?: AccountTransfer[]
+  /** the outgo cards of the money flow (spec 019 S-35); absent = none */
+  outgoCards?: OutgoCard[]
 }
 
 const krw = (n: number) => Math.round(n)
@@ -81,6 +86,18 @@ export const thisMonth = (d: Data, now: Date): string => monthOfDate(d, ymd(now)
 /** The month's money (calc monthMoney) by the user's basis, with the holidays the month needs. */
 export const moneyOf = (d: Data, ym: string) => monthMoney(d, ym, { ctx: basisOf(d, ym) })
 
+/** The settings' pay account (spec 019 S-10) by id and name; null when none is named (or it is gone). */
+const payAccountView = (d: Data) => {
+  const a = d.settings.payAccountId ? d.accounts.find((x) => x.id === d.settings.payAccountId) : undefined
+  return a ? { id: a.id, name: a.name } : null
+}
+/** A regular transfer as the tools show it (spec 019 S-8): both accounts by id and name. */
+const transferView = (d: Data, x: AccountTransfer) => ({
+  id: x.id, name: x.name,
+  fromAccountId: x.fromAccountId, fromAccount: d.accounts.find((a) => a.id === x.fromAccountId)?.name ?? null,
+  toAccountId: x.toAccountId, toAccount: d.accounts.find((a) => a.id === x.toAccountId)?.name ?? null,
+  amountKrw: krw(x.amount), day: x.day, fromYm: x.fromYm, stopYm: x.stopYm, shift: x.shift ?? 'none', ...(x.note ? { note: x.note } : {}), ...(x.icon ? { icon: x.icon } : {}),
+})
 const dateOf = (m: MonthDate) => ({ date: m.date, nominal: m.nominal, shifted: m.shifted, ...(m.unresolved ? { unresolved: true } : {}) })
 /**
  * The three dates of a month, each with its own weekend and holiday rule (`shift`, spec 018 S-1) next to what the rule did
@@ -190,7 +207,8 @@ export function overview(d: Data, ym: string) {
   const ctx = basisOf(d, ym)
   // One-off spendings are in the month's transfer and remainder (spec 011 S-5).
   const { dist, transfer: xfer, spend, income } = monthMoney(d, ym, { ctx })
-  const split = dist.remainderTarget ? splitRemainder(dist.remainder, d.remainderSplit) : []
+  // the split is the user's setting: it applies with or without a 여유 전부 target (rc2-15c, review rc2-r10 F-1)
+  const split = splitRemainder(dist.remainder, d.remainderSplit)
   return {
     month: ym,
     /** the dates the month stands for by the user's month basis (spec 018 S-3): the calendar month, a card's usage period or pay date to pay date */
@@ -214,12 +232,17 @@ export function overview(d: Data, ym: string) {
     },
     distribution: {
       phase: dist.phase ? { id: dist.phase.id, label: dist.phase.label, name: dist.phase.name, from: dist.phase.from, to: dist.phase.to } : null,
-      rows: dist.rows.map((r) => ({ targetId: r.key, name: r.name, kind: r.kind, amountKrw: krw(r.amount) })),
+      // a 나가는 만큼 target that sends its account's card money (spec 019 S-26): its amount in parts
+      rows: dist.rows.map((r) => ({ targetId: r.key, name: r.name, kind: r.kind, amountKrw: krw(r.amount), ...(r.along ? { ownKrw: krw(r.along.base), cardKrw: krw(r.along.card) } : {}) })),
       remainderKrw: krw(dist.remainder),
       /** one-off spendings (salary, card) taken off the remainder that month, included in remainderKrw */
       spendingKrw: krw(spend.remainder),
-      /** What stays in the pay account when no target takes the remainder (0 when one does); negative = short. */
-      unallocatedKrw: krw(unallocated(dist)),
+      /** of spendingKrw, the card bills and refills that 나가는 만큼 targets send to their accounts (spec 019 S-26: in those rows' amountKrw, not off the remainder twice) */
+      ...(dist.alongCard ? { carriedCardKrw: krw(dist.alongCard) } : {}),
+      /** what leaves the pay account and no target sends — its regular transfers out, the subscriptions paid from it or with a card it pays (spec 019 S-31), and the living items of outgo cards on it or on an income card (S-35): taken off remainderKrw */
+      ...(dist.payOut ? { payAccountOutKrw: krw(dist.payOut) } : {}),
+      /** What stays in the pay account that nothing places: 0 when a remainder target takes the remainder or the remainder split places it; negative = short. */
+      unallocatedKrw: krw(unallocated(dist, d.remainderSplit)),
       livingKrw: dist.living,
       subscriptionsKrw: dist.subscriptions,
       /** what goes to each paying account that month, in parts (spec 018 S-6); cardKrw and refillKrw are part of spendingKrw, subscriptionsKrw repeats the subscriptions row */
@@ -419,8 +442,10 @@ export function allocation(d: Data, now?: Date) {
   const ctx = month ? basisOf(d, month) : null
   return {
     ...(month && ctx ? { payouts: { month, period: periodView(month, ctx), accounts: payoutsView(d, monthMoney(d, month, { ctx }).dist) } } : {}),
+    /** the account the salary comes into (spec 019 S-10); null = the unnamed pay account */
+    payAccount: payAccountView(d),
     living: d.living,
-    targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null })),
+    targets: d.targets.map((t) => ({ id: t.id, name: t.name, kind: t.kind, ...(t.note ? { note: t.note } : {}), accountId: t.accountId ?? null, amountMode: modeOf(t), icon: t.icon ?? null, fromYm: t.fromYm ?? null, stopYm: t.stopYm ?? null })),
     phases: d.phases.map((p) => ({
       id: p.id, label: p.label, name: p.name, from: p.from, to: p.to, ...(p.note ? { note: p.note } : {}),
       amounts: Object.entries(p.amounts).map(([targetId, amount]) => ({ targetId, amountKrw: krw(amount) })),
@@ -428,6 +453,24 @@ export function allocation(d: Data, now?: Date) {
     remainderSplit: d.remainderSplit.map((s) => ({ id: s.id, name: s.name, code: s.code, ratio: s.ratio })),
     accounts: d.accounts.map((a) => ({ id: a.id, name: a.name, role: a.role, inflow: a.inflow, outflow: a.outflow, group: a.group ?? null })),
     debts: d.debts.map((x) => ({ id: x.id, name: x.name, principalKrw: krw(x.principal), rate: x.rate, method: x.method, plan: x.plan })),
+    /** the outgo cards of the money flow (spec 019 S-35), each with what it hangs off and its items, named */
+    outgoCards: (d.outgoCards ?? []).map((c) => outgoCardView(d, c)),
+  }
+}
+
+/** An outgo card (spec 019 S-35) for an AI client: its kind, name, source, deposit account and items, each with its name. */
+function outgoCardView(d: Data, c: OutgoCard) {
+  const accName = (id: string | null | undefined) => (id ? d.accounts.find((a) => a.id === id)?.name ?? null : null)
+  const itemName = (i: OutgoItemRef) => (i.type === 'subscription' ? d.subscriptions.find((x) => x.id === i.id)?.name
+    : i.type === 'living' ? d.livingItems?.find((x) => x.id === i.id)?.name
+    : i.type === 'spending' ? d.spendings?.find((x) => x.id === i.id)?.name
+    : d.cards?.find((x) => x.id === i.id)?.name) ?? null
+  const income = c.sourceIncome ? (c.sourceIncome === 'salary' ? 'salary' : d.incomes?.find((x) => x.id === c.sourceIncome)?.name ?? null) : null
+  return {
+    id: c.id, kind: c.kind, name: c.name, icon: c.icon ?? null,
+    source: c.sourceAccountId ? { accountId: c.sourceAccountId, account: accName(c.sourceAccountId) } : { income: c.sourceIncome ?? null, name: income },
+    ...(c.kind === 'deposit' ? { depositAccountId: c.depositAccountId ?? null, depositAccount: accName(c.depositAccountId) } : {}),
+    items: c.items.map((i) => ({ type: i.type, id: i.id, name: itemName(i) })),
   }
 }
 
@@ -456,6 +499,8 @@ export function schedule(d: Data, from: string, months: number) {
         id: item.id, name: item.name, day: item.day, ...dateOf(at), shift: item.shift ?? 'none', accountId: item.accountId, direction: item.direction, ...(item.note ? { note: item.note } : {}),
       })),
       payments: paymentsIn(d, ym, ctx),
+      // the regular transfers between two accounts that month (spec 019 S-8), each on its date (its own weekend and holiday rule)
+      transfers: transfersIn(d.transfers ?? [], d.accounts, ym, ctx).map(({ transfer, at }) => ({ ...transferView(d, transfer), ...dateOf(at) })),
       // a schedule is dates: the rounds dated in the period, like the charges (the month that counts a card bill is the overview's)
       spendingRounds: spendRoundsDated(d, ym, ctx),
       planChanges: changesIn(d.planChanges, ym, ctx).map((c) => changeView(c, d)),
@@ -565,11 +610,11 @@ export function budget(d: Data, ym: string) {
     invest: groupView(d, 'invest', ym),
     /** every target with what it gets that month (the remainder target: the remainder; negative = short) */
     targets: d.targets.map((t) => ({
-      targetId: t.id, name: t.name, kind: t.kind, accountId: t.accountId ?? null,
+      targetId: t.id, name: t.name, kind: t.kind, accountId: t.accountId ?? null, amountMode: modeOf(t),
       amountKrw: krw(t.kind === 'remainder' ? dist.remainder : (got.get(t.id) ?? 0)),
     })),
     remainderKrw: krw(dist.remainder),
-    unallocatedKrw: krw(unallocated(dist)),
+    unallocatedKrw: krw(unallocated(dist, d.remainderSplit)),
     /** the month's adjustments (spec 013 S-14) */
     monthAdjusts: adjustsIn(d, ym),
     /** the savings maturity schedule (spec 013 S-15) */
@@ -640,6 +685,7 @@ export function accountList(d: Data, now: Date, months = 12) {
         goalAck: a.goalAck ?? null,
         annualLimitKrw: limit,
         ...(a.note ? { note: a.note } : {}),
+        icon: a.icon ?? null,
         balances: recs.map((b) => ({ id: b.id, date: b.date, amountKrw: krw(b.amount), depositKrw: b.deposit ?? null, ...(b.note ? { note: b.note } : {}) })),
         lastBalance: last ? { date: last.date, amountKrw: krw(last.amount) } : null,
         /** null without a balance record */
@@ -656,9 +702,14 @@ export function accountList(d: Data, now: Date, months = 12) {
         buffer: { bufferKrw: krw(gauge.buffer), usedKrw: krw(gauge.used), leftKrw: krw(gauge.left) },
         targets: d.targets.filter((t) => t.accountId === a.id).map((t) => ({ id: t.id, name: t.name, kind: t.kind })),
         cards: st.cards.filter((c) => c.accountId === a.id).map((c) => ({ id: c.id, name: c.name, last4: c.last4, effectiveBillingDay: billingDayOf(c, d.settings) })),
+        /** the regular transfers it sends (out) and gets (in) (spec 019 S-8); the projection moves them */
+        transfers: (d.transfers ?? []).filter((x) => x.fromAccountId === a.id || x.toAccountId === a.id)
+          .map((x) => ({ direction: x.fromAccountId === a.id ? 'out' as const : 'in' as const, ...transferView(d, x) })),
       }
     }),
     cards: st.cards.map(cardOut),
+    /** every regular transfer between two accounts (spec 019 S-8) */
+    transfers: (d.transfers ?? []).map((x) => transferView(d, x)),
   }
 }
 

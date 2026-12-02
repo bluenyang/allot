@@ -1,21 +1,39 @@
-/* Allot design system v1 (spec 007 S-1; dark = neutral grey, S-16; values from the canvas Foundations, spec 010 S-2): neutral grounds, primary green for action and selection,
+/* Allot design system v2 (spec 019 S-1: values from the 0.1.10 kit; v1 spec 007 S-1; dark = neutral grey, S-16; values from the canvas Foundations, spec 010 S-2): neutral grounds, primary green for action and selection,
    accent orange for signals only, small corners, tables and lines. Token names follow the canvas.
    The two dark blocks must stay identical (tests/contrast.mjs reads all three blocks). */
 :root{
+  /* the desktop head bar's height (App.vue `.topbar`): a sticky info box stops under it (spec 019 S-21) */
+  --topbar-h: 61px;
   --bg:#F5F6F5; --surface:#FFFFFF; --surface-2:#F9FAF9; --fill:#EEF0EF; --divider:#EEF0EF; --input:#FFFFFF; --ava:#E9ECEA;
   --border:#E2E5E3; --border-strong:#CBD0CD;
   --text:#16201B; --text-2:#2F3A35; --muted:#47534D; --subtle:#5F6B65;
   --primary:#14705A; --primary-soft:#E8F1EF; --primary-mid:#7EB0A4; --primary-text:#14705A; --primary-ink:#FFFFFF;
   --primary-hover:#105B49; --primary-tint:#F4F8F7; --primary-line:#D0E2DE; --sel:var(--primary-soft);
   --accent:#E0670E; --accent-soft:#FBEDE2; --accent-line:#F3C29F; --accent-text:#9D480A; --accent-ink:#16201B;
-  --neg:#C0362C; --neg-soft:#FBEAE8; --neg-text:#A8322A; --neg-line:#E8BDB8;
+  --neg:#D93A3A; --neg-soft:#FDECEA; --neg-text:#B42318; --neg-line:#E8BDB8;
   --info:#2E6B9E; --info-soft:#E8F0F7; --info-text:#245580;
   --sat:#1F5FA8; --sun:#C0362C; --up:#B4245D; --up-soft:#F8E7EE;
   --c1:#14705A; --c2:#B2581A; --c3:#2A6FA8; --c4:#8A6C10; --c5:#18797A; --c6:#7458B8; --c7:#A3ACA7;
   --av-ink:#FFFFFF;
   --scroll:#CBD0CD; --scroll-hover:#A3ACA7; --backdrop:rgba(16,24,20,.45);
   --shadow-pop:0 16px 40px rgba(16,24,20,.18); --shadow-1:0 1px 2px rgba(16,24,20,.12); --shadow-login:0 16px 40px rgba(16,24,20,.08);
-  --f-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  /* 0.1.10 kit (spec 019 S-1): one colour per meaning — mark (bar, ribbon, dot) · -text (text, icon) · -soft (pale bg). Not themed. */
+  --in:#1E9E6A; --in-text:#0B6B47; --in-soft:#E3F4EC;
+  --out:#2A78D6; --out-text:#1D5AA6; --out-soft:#E5EEFA;
+  --spend:#E8642E; --spend-text:#A8441A; --spend-soft:#FCEBE3; --spend-mute:#F2A27E;
+  --rest:#6A55DB; --rest-text:#4C3BB8; --rest-soft:#EEEBFC;
+  --warn:#D93A3A; --warn-text:#B42318; --warn-soft:#FDECEA; --warn-line:#F4C7C3;
+  --living:#0A8FA3; --living-text:#076B7A; --living-soft:#E0F2F5;
+  --saving:#B93E8C; --saving-text:#962E70; --saving-soft:#F8E8F2;
+  --invest:#B98400; --invest-text:#7A5700; --invest-soft:#F8EFD3;
+  --bal:#7A8681; --bal-text:#47534D; --bal-soft:#EEF0EF; --none:#A3ACA7;
+  /* the third phase's chip (kit NextFlow BANDC: 1 grey = --fill/--text-2, 2 green = --primary-soft/--primary-text, 3 slate) */
+  --phase3-soft:#E4E8EF; --phase3-text:#33415C;
+  /* 돈의 흐름's map cards (kit dark/table.md 'salary node border', 'pay node border', 'pay node bg') */
+  --node-pay-line:#A9C9BF; --node-bill-line:#F1D5C7; --node-bill-bg:#FFFAF7;
+  --panel:#FBFCFB; --off:#8A948F; --ib-hover:#E9ECEA; --ib-active:#DDE2DF; --tip-bg:#16201B; --tip-ink:#FFFFFF;
+  --shadow-tip:0 4px 14px rgba(16,24,20,.22); --shadow-menu:0 12px 32px rgba(16,24,20,.16); --shadow-toast:0 12px 32px rgba(16,24,20,.25); --shadow-hero:0 1px 2px rgba(16,24,20,.05),0 4px 14px rgba(16,24,20,.05);
+  --f-ui:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --r-tag:2px; --r-badge:3px; --r-ctl:4px; --r-card:6px; --r-pop:10px; --row-pad:11px;
   color-scheme:light;
@@ -27,10 +45,23 @@
   --primary:#2FBC9A; --primary-soft:#1B322E; --primary-mid:#247260; --primary-text:#2FBC9A; --primary-ink:#0C0D0E;
   --primary-hover:#63CDB3; --primary-tint:var(--surface-2); --primary-line:var(--border); --sel:var(--fill);
   --accent:#ED7B26; --accent-soft:#39281C; --accent-line:#77451F; --accent-text:#ED7B26; --accent-ink:#16201B;
-  --neg:#E5675C; --neg-soft:#2A1C1B; --neg-text:#F08C82; --neg-line:#6B2E2A;
+  --neg:#DE4048; --neg-soft:#361E1C; --neg-text:#F08C82; --neg-line:#6B2E2A;
   --info:#6FA8DC; --info-soft:#1B232D; --info-text:#6FA8DC;
   --sat:#6FA8DC; --sun:#F08C82; --up:#F07FA8; --up-soft:#2B1E24;
   --c1:#5CCBA3; --c2:#F0A066; --c3:#6CB0EA; --c4:#E2C461; --c5:#58C3BB; --c6:#B39AF2; --c7:#5A5E64;
+  --in:#2AAA74; --in-text:#5FD3A2; --in-soft:#15291F;
+  --out:#4A8BE3; --out-text:#86B6F2; --out-soft:#172234;
+  --spend:#E06A32; --spend-text:#F7A07A; --spend-soft:#2E1D16; --spend-mute:#9E5D40;
+  --rest:#9479EE; --rest-text:#B2A6F7; --rest-soft:#221E38;
+  --warn:#DE4048; --warn-text:#F08C82; --warn-soft:#361E1C; --warn-line:#5A2D2A;
+  --living:#18A5B9; --living-text:#5CCBDB; --living-soft:#12282C;
+  --saving:#D45CB2; --saving-text:#EC93CA; --saving-soft:#2D1A26;
+  --invest:#BA8C10; --invest-text:#E3BC55; --invest-soft:#29230F;
+  --bal:#959AA1; --bal-text:#A0A3A8; --bal-soft:#232528; --none:#5A5E64;
+  --phase3-soft:#1F2633; --phase3-text:#A9B7D6;
+  --node-pay-line:#2F5C50; --node-bill-line:#5A3A2C; --node-bill-bg:#251E19;
+  --panel:#141517; --off:#8E939A; --ib-hover:#2B2D31; --ib-active:#34363B; --tip-bg:#34363B; --tip-ink:#ECEDEE;
+  --shadow-tip:0 4px 14px rgba(0,0,0,.48); --shadow-menu:0 12px 32px rgba(0,0,0,.35); --shadow-toast:0 12px 32px rgba(0,0,0,.55); --shadow-hero:0 1px 2px rgba(0,0,0,.11),0 4px 14px rgba(0,0,0,.11);
   --av-ink:#0F1011;
   --scroll:#3A3D42; --scroll-hover:#5A5E64; --backdrop:rgba(0,0,0,.61);
   --shadow-pop:0 16px 40px rgba(0,0,0,.40); --shadow-1:0 1px 2px rgba(0,0,0,.26); --shadow-login:0 16px 40px rgba(0,0,0,.18);
@@ -42,10 +73,23 @@
   --primary:#2FBC9A; --primary-soft:#1B322E; --primary-mid:#247260; --primary-text:#2FBC9A; --primary-ink:#0C0D0E;
   --primary-hover:#63CDB3; --primary-tint:var(--surface-2); --primary-line:var(--border); --sel:var(--fill);
   --accent:#ED7B26; --accent-soft:#39281C; --accent-line:#77451F; --accent-text:#ED7B26; --accent-ink:#16201B;
-  --neg:#E5675C; --neg-soft:#2A1C1B; --neg-text:#F08C82; --neg-line:#6B2E2A;
+  --neg:#DE4048; --neg-soft:#361E1C; --neg-text:#F08C82; --neg-line:#6B2E2A;
   --info:#6FA8DC; --info-soft:#1B232D; --info-text:#6FA8DC;
   --sat:#6FA8DC; --sun:#F08C82; --up:#F07FA8; --up-soft:#2B1E24;
   --c1:#5CCBA3; --c2:#F0A066; --c3:#6CB0EA; --c4:#E2C461; --c5:#58C3BB; --c6:#B39AF2; --c7:#5A5E64;
+  --in:#2AAA74; --in-text:#5FD3A2; --in-soft:#15291F;
+  --out:#4A8BE3; --out-text:#86B6F2; --out-soft:#172234;
+  --spend:#E06A32; --spend-text:#F7A07A; --spend-soft:#2E1D16; --spend-mute:#9E5D40;
+  --rest:#9479EE; --rest-text:#B2A6F7; --rest-soft:#221E38;
+  --warn:#DE4048; --warn-text:#F08C82; --warn-soft:#361E1C; --warn-line:#5A2D2A;
+  --living:#18A5B9; --living-text:#5CCBDB; --living-soft:#12282C;
+  --saving:#D45CB2; --saving-text:#EC93CA; --saving-soft:#2D1A26;
+  --invest:#BA8C10; --invest-text:#E3BC55; --invest-soft:#29230F;
+  --bal:#959AA1; --bal-text:#A0A3A8; --bal-soft:#232528; --none:#5A5E64;
+  --phase3-soft:#1F2633; --phase3-text:#A9B7D6;
+  --node-pay-line:#2F5C50; --node-bill-line:#5A3A2C; --node-bill-bg:#251E19;
+  --panel:#141517; --off:#8E939A; --ib-hover:#2B2D31; --ib-active:#34363B; --tip-bg:#34363B; --tip-ink:#ECEDEE;
+  --shadow-tip:0 4px 14px rgba(0,0,0,.48); --shadow-menu:0 12px 32px rgba(0,0,0,.35); --shadow-toast:0 12px 32px rgba(0,0,0,.55); --shadow-hero:0 1px 2px rgba(0,0,0,.11),0 4px 14px rgba(0,0,0,.11);
   --av-ink:#0F1011;
   --scroll:#3A3D42; --scroll-hover:#5A5E64; --backdrop:rgba(0,0,0,.61);
   --shadow-pop:0 16px 40px rgba(0,0,0,.40); --shadow-1:0 1px 2px rgba(0,0,0,.26); --shadow-login:0 16px 40px rgba(0,0,0,.18);
@@ -61,7 +105,7 @@
 [role="tablist"],.seg{scrollbar-width:none}
 [role="tablist"]::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-ui);font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-ui);font-size:14px;line-height:1.5;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
 a{color:var(--primary-text)}
 a:hover{color:var(--primary-hover);text-decoration-thickness:2px}
@@ -73,6 +117,7 @@ button,input,select,textarea{font:inherit}
 .muted{color:var(--muted)}
 .subtle{color:var(--subtle)}
 .small{font-size:12px}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ---------- shell ---------- */
 .app{min-height:100%}
@@ -89,7 +134,7 @@ button,input,select,textarea{font:inherit}
 .botnav .mi{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:6px 0;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--subtle);font-size:11px;font-weight:600;text-decoration:none;cursor:pointer}
 .botnav .mi svg{width:18px;height:18px}
 .botnav .mi[aria-current="true"],.botnav .mi.on{color:var(--primary-text);background:var(--sel)}
-.botnav .mi .b{position:absolute;top:1px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:10px;display:grid;place-items:center}
+.botnav .mi .b{position:absolute;top:1px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warn);color:#FFFFFF;font-size:10px;display:grid;place-items:center}
 
 /* sidebar entries: a link, or `Soon` (inert, no route) */
 .side .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid var(--border)}
@@ -106,7 +151,7 @@ button,input,select,textarea{font:inherit}
 
 .is-soon:hover{background:none;color:var(--subtle)}
 .side .ncount{font-size:11px;font-weight:600;padding:0 6px;border-radius:var(--r-badge);background:var(--fill);color:var(--muted);font-variant-numeric:tabular-nums}
-.side .ncount.badge{background:var(--accent-soft);color:var(--accent-text)}
+.side .ncount.badge{background:var(--warn-soft);color:var(--warn-text)}
 .side .lower{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--border);padding-top:12px}
 .side .lower nav{display:grid;gap:2px}
 .side .who{display:flex;align-items:center;gap:10px;padding:10px 10px 0}
@@ -128,7 +173,7 @@ button,input,select,textarea{font:inherit}
 .folded .side .grp{gap:4px;justify-items:center}
 .folded .side .grp + .grp::before{content:"";width:28px;height:1px;background:var(--border);margin:6px 0 8px;justify-self:center}
 .folded .side .ni{width:44px;height:40px;min-height:40px;justify-content:center;padding:0;gap:0}
-.folded .side .ncount.badge{position:absolute;top:6px;right:6px;width:8px;height:8px;padding:0;border-radius:50%;background:var(--accent);border:2px solid var(--surface);font-size:0;color:transparent;overflow:hidden}
+.folded .side .ncount.badge{position:absolute;top:6px;right:6px;width:8px;height:8px;padding:0;border-radius:50%;background:var(--warn);border:2px solid var(--surface);font-size:0;color:transparent;overflow:hidden}
 .folded .side .lower{align-items:center;gap:4px;padding-top:10px}
 .folded .side .lower nav{gap:4px}
 .folded .side .who{flex-direction:column;padding:10px 0 0;gap:4px}
@@ -171,11 +216,12 @@ h2,h3{font-size:15px;font-weight:600;margin:0 0 12px}
 .tabarrow i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface);border:1px solid var(--border-strong);box-shadow:var(--shadow-1)}
 .tabarrow svg{width:16px;height:16px}
 .subtabs::-webkit-scrollbar{display:none}
-.subtabs button{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:var(--r-ctl) var(--r-ctl) 0 0;background:transparent;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
+.subtabs button{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;font-size:15px;border:0;border-radius:var(--r-ctl) var(--r-ctl) 0 0;background:transparent;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
 .subtabs button svg{width:16px;height:16px}
 .subtabs button:hover{color:var(--text)}
 .subtabs button[aria-selected="true"]{background:var(--sel);color:var(--primary-text);box-shadow:inset 0 -2px 0 var(--primary-text)}
-.subtabs .cnt{font-size:11px;font-weight:600;padding:0 6px;border-radius:var(--r-badge);background:var(--fill);color:var(--muted)}
+/* the count's slot is fixed (rc2-10 item 6; kit `segc` count `.c`, min 2ch): figures of one width, at least two of them, so a count that changes moves no tab */
+.subtabs .cnt{display:inline-block;min-width:2ch;box-sizing:content-box;text-align:center;font-variant-numeric:tabular-nums;font-size:11px;font-weight:600;padding:0 6px;border-radius:var(--r-badge);background:var(--fill);color:var(--muted)}
 .subtabs .cnt.acc{background:var(--accent-soft);color:var(--accent-text)}
 
 /* ---------- cards ---------- */
@@ -269,66 +315,36 @@ td.n{font-weight:600}
 .in{height:36px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--input);color:var(--text);width:100%;min-width:0}
 textarea.in{height:auto;padding:8px 10px;min-height:72px;resize:vertical}
 .in:disabled{background:var(--surface-2);color:var(--subtle)}
-/* Select.vue (spec 010 S-13): a button looking like .in, and its list on Reka's Select */
-button.in.sel-t{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:8px;font:inherit;text-align:left;cursor:pointer}
-.sel-t .sel-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Select.vue (spec 010 S-13; look of the 0.1.10 kit dropdown `.dd.full`, spec 019 S-4): a button looking like .in, and its list on Reka's Select.
+   The list floats (never pushes); the chosen option is ticked and on the brand's pale ground. */
+button.in.sel-t{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-right:8px;font:inherit;text-align:left;cursor:pointer}
+.sel-t .sel-v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sel-t .sel-v.ph{color:var(--subtle)}
-.sel-t .sel-i{flex:none;display:grid;color:var(--muted)}
+.sel-t .sel-i{flex:none;display:grid;color:var(--subtle);transition:transform .12s ease}
 .sel-t .sel-i svg{width:16px;height:16px}
+.sel-t[data-state="open"] .sel-i{transform:rotate(180deg)}
 .sel-t:disabled{cursor:not-allowed}
-button.in.sel-t.fsel,.fbar button.in.sel-t{width:auto;height:34px;font-size:13px}
-.sel-t[data-state="open"]{border-color:var(--primary-text)}
-.sel-pop{z-index:60;min-width:var(--reka-select-trigger-width);max-width:calc(100vw - 16px);max-height:min(320px,var(--reka-select-content-available-height));overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);color:var(--text);box-shadow:var(--shadow-pop)}
-.sel-vp{padding:4px;overflow-y:auto}
-.sel-o{position:relative;display:flex;align-items:center;min-height:36px;padding:0 32px 0 10px;border-radius:var(--r-ctl);font-size:14px;cursor:pointer;user-select:none;outline:none}
+button.in.sel-t.fsel,.fbar button.in.sel-t{width:auto;height:34px;font-size:13px;border-radius:8px}
+.sel-t:hover:not(:disabled),.sel-t[data-state="open"]{border-color:var(--primary-text)}
+.sel-pop{z-index:60;min-width:max(180px,var(--reka-select-trigger-width));max-width:calc(100vw - 16px);max-height:min(320px,var(--reka-select-content-available-height));overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-pop);background:var(--surface);color:var(--text);box-shadow:var(--shadow-menu)}
+.sel-vp{padding:6px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.sel-o{position:relative;display:flex;align-items:center;min-height:38px;padding:0 34px 0 10px;border-radius:6px;font-size:14px;cursor:pointer;user-select:none;outline:none;white-space:nowrap}
 .sel-o[data-highlighted]{background:var(--fill)}
-.sel-o[data-state="checked"]{color:var(--primary-text);font-weight:600}
-.sel-o[data-disabled]{color:var(--subtle);cursor:not-allowed}
+.sel-o[data-state="checked"]{color:var(--primary-text);font-weight:700;background:var(--primary-soft)}
+/* a disabled row says why (S-30 the pay account; a card's buffer): its words wrap, never cut at a phone's width */
+.sel-o[data-disabled]{color:var(--subtle);cursor:not-allowed;white-space:normal;padding-top:8px;padding-bottom:8px}
 .sel-ck{position:absolute;right:10px;display:grid;color:var(--primary-text)}
 .sel-ck svg{width:16px;height:16px}
+/* the scroll arrows lie over the list's ends instead of taking a row: Reka mounts the up arrow only once the list is
+   scrolled, and as a row it pushed every option down by its height right then — a click aimed at an option could land
+   on the one above it (rc2-7b: rc1-calc.spec.ts:255 picked day 11 for 12 under load) */
+.sel-pop{position:relative}
+.sel-pop > .sel-sc{position:absolute;left:0;right:0;z-index:1;background:var(--surface)}
+.sel-pop > .sel-sc:first-child{top:0;border-radius:var(--r-pop) var(--r-pop) 0 0}
+.sel-pop > .sel-sc:last-child{bottom:0;border-radius:0 0 var(--r-pop) var(--r-pop)}
 .sel-sc{display:grid;place-items:center;height:22px;color:var(--muted)}
 .sel-sc svg{width:16px;height:16px}
 @media (max-width:760px){.sel-o{min-height:44px}}
-/* date and month fields (DateInput, MonthInput; spec 010 S-14): a field that looks like .in with the calendar button inside, and a calendar card like the Select list */
-.dpi{min-width:0}
-.dpf{display:flex;align-items:center;gap:2px;padding:0 4px 0 10px}
-.dpf:focus-within,.dpf:has([data-state="open"]){border-color:var(--primary-text)}
-.dpf[data-invalid]{border-color:var(--neg)}
-.dpf.off{background:var(--surface-2);color:var(--subtle)}
-.dp-seg{display:flex;align-items:center;flex:1;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dp-lit{color:var(--subtle);padding:0 1px}
-.dp-part{padding:2px 2px;border-radius:3px;outline:none;caret-color:transparent}
-.dp-part:focus{background:var(--sel);color:var(--primary-text)}
-.dp-part[data-placeholder]{color:var(--subtle)}
-.dp-txt{flex:1;min-width:0;height:100%;border:0;padding:0;background:transparent;color:inherit;font:inherit;outline:none}
-.dp-txt::placeholder{color:var(--subtle)}
-.dp-b{flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--muted);cursor:pointer}
-.dp-b:hover:not(:disabled){background:var(--fill);color:var(--text)}
-.dp-b:disabled{cursor:not-allowed}
-.dp-b svg{width:16px;height:16px}
-.dpf[data-disabled] .dp-b{cursor:not-allowed}
-.dp-pop{z-index:60;max-width:calc(100vw - 16px);padding:10px;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);color:var(--text);box-shadow:var(--shadow-pop);outline:none}
-.dp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.dp-t{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.dp-n{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--muted);cursor:pointer}
-.dp-n:hover:not([data-disabled]){background:var(--fill);color:var(--text)}
-.dp-n[data-disabled]{opacity:.4;cursor:not-allowed}
-.dp-n svg{width:16px;height:16px}
-.dp-g{border-collapse:collapse;user-select:none}
-.dp-w{width:36px;height:28px;padding:0;font-size:12px;font-weight:600;color:var(--subtle);text-align:center}
-.dp-w.sat{color:var(--sat)} .dp-w.sun{color:var(--sun)}
-.dp-c{padding:1px;text-align:center}
-.dp-d{display:grid;place-items:center;width:34px;height:34px;margin:0 auto;border-radius:var(--r-ctl);font-size:13px;font-variant-numeric:tabular-nums;color:var(--text);cursor:pointer;outline:none}
-.dp-d.sat{color:var(--sat)} .dp-d.sun{color:var(--sun)}
-.dp-d:hover:not([data-selected]):not([data-disabled]){background:var(--fill)}
-.dp-d[data-today]{box-shadow:inset 0 0 0 1px var(--primary-text);font-weight:600}
-.dp-d[data-outside-view]{opacity:.4}
-.dp-d[data-disabled],.dp-d[data-unavailable]{opacity:.3;cursor:not-allowed}
-.dp-d[data-focused]:not([data-selected]){background:var(--fill)}
-.dp-d:focus-visible{box-shadow:0 0 0 2px var(--primary-text)}
-.dp-d[data-selected]{background:var(--primary);color:var(--primary-ink);font-weight:600}
-.dp-m{width:72px;height:38px;font-size:14px}
-@media (max-width:760px){.dp-d{width:40px;height:40px}.dp-w{width:42px}.dp-m{width:78px;height:44px}.dp-b,.dp-n{width:36px;height:36px}}
 .in:focus{border-color:var(--primary-text)}
 .in[aria-invalid="true"]{border-color:var(--neg)}
 input.in[type=number],input.in.num{font-variant-numeric:tabular-nums}
@@ -354,7 +370,7 @@ input.in[type=number],input.in.num{font-variant-numeric:tabular-nums}
 .seg{display:inline-flex;width:fit-content;padding:2px;gap:2px;border-radius:5px;background:var(--fill);max-width:100%;overflow-x:auto}
 .seg.block{display:flex;width:100%}
 .seg.block button{flex:1 1 0;min-width:0}
-.seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border:0;border-radius:4px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:4px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
 .seg button:hover:not(:disabled){color:var(--text)}
 .seg button:disabled{opacity:.5;cursor:not-allowed}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-1)}
@@ -461,6 +477,14 @@ pre code{background:none;padding:0;font-size:inherit}
 .dlg .seg button{height:38px;padding:0 14px}
 .dlg .chip{height:36px;padding:0 14px}
 .dlg .money .in{height:44px}
+/* the big dialog of the editors (EditSheet, ConfirmDialog; spec 019 S-5, kit `.dlg`): 15px text, 44px inputs, larger choices */
+.modal.dlg,.cdlg.dlg{font-size:15px}
+.modal .field label,.modal .lbl,.modal .flabel{font-size:13px}
+.modal .hint{font-size:13px}
+.modal .in{font-size:15px}
+.modal .btn.sm:not(.icon){height:40px;padding:0 16px;font-size:14px}
+.modal .seg button{height:40px;font-size:14px}
+.modal .chip{height:38px;padding:0 16px;font-size:14px}
 /* dialogs (EditSheet, ConfirmDialog, Sheet; spec 010 S-13): the dimmed layer behind a Reka Dialog */
 /* one layer per modal (overlay and content together), so a modal opened later covers an earlier one completely */
 .dlg-layer{position:fixed;inset:0;z-index:50}

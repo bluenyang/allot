@@ -12,7 +12,7 @@
 import { computed, ref, watch } from 'vue'
 import { t } from '../i18n'
 import ConfirmDialog from './ConfirmDialog.vue'
-import DateInput from './DateInput.vue'
+import DateField from './ui/DateField.vue'
 import EditSheet from './EditSheet.vue'
 import MoneyInput from './MoneyInput.vue'
 import Select from './Select.vue'
@@ -404,7 +404,7 @@ async function confirmDelete() { await remove() }
         </div>
         <div class="field">
           <div class="lrow"><label for="sp-bought">{{ t('spending.ed.bought') }}</label><Tip :text="t('spending.ed.boughtTip')" /></div>
-          <DateInput id="sp-bought" v-model="bought" :aria-label="t('spending.ed.bought')" />
+          <DateField id="sp-bought" v-model="bought" :aria-label="t('spending.ed.bought')" />
         </div>
         <template v-if="foreign">
           <div class="field">
@@ -439,7 +439,7 @@ async function confirmDelete() { await remove() }
             <Select v-if="bufCards.length" id="sp-bcard" v-model="cardId" :options="bufOpts" :placeholder="t('spending.ed.bufPick')" />
             <div v-else class="callout" data-testid="sp-nocard">
               <p>{{ t('spending.ed.bufNoCard') }}</p>
-              <RouterLink class="lnk" to="/pay">{{ t('spending.ed.bufToCards') }}</RouterLink>
+              <RouterLink class="lnk" to="/flow?tab=accounts">{{ t('spending.ed.bufToCards') }}</RouterLink>
             </div>
           </div>
         </template>
@@ -475,7 +475,7 @@ async function confirmDelete() { await remove() }
         <template v-if="isBuf">
           <div class="field">
             <div class="lrow"><label for="sp-refill">{{ t('spending.ed.refillFrom') }}</label><Tip :text="t('spending.ed.refillTip', { date: md(billDate) })" /></div>
-            <DateInput id="sp-refill" v-model="refill" :aria-label="t('spending.ed.refillFrom')" />
+            <DateField id="sp-refill" v-model="refill" :aria-label="t('spending.ed.refillFrom')" />
           </div>
           <div v-if="gauge" class="bufbox" :class="{ short: gauge.short > 0 }" data-testid="sp-gauge">
             <div class="plan-h"><span>{{ t('spending.ed.gaugeUse', { buffer: fmtMoney(gauge.buffer), use: fmtMoney(gauge.use) }) }}</span><span>{{ t('spending.ed.gaugeLeft') }} <b class="num">{{ gauge.left < 0 ? '−' : '' }}{{ fmtMoney(Math.abs(gauge.left)) }}</b></span></div>
@@ -487,12 +487,12 @@ async function confirmDelete() { await remove() }
         <template v-else-if="customRound">
           <div v-for="(d, i) in customDates" :key="i" class="field">
             <label :for="`sp-d${i}`">{{ t('spending.ed.roundDate', { no: i + 1 }) }}</label>
-            <DateInput :id="`sp-d${i}`" :model-value="d" :aria-label="t('spending.ed.roundDate', { no: i + 1 })" @update:model-value="(v: string) => (customDates[i] = v)" />
+            <DateField :id="`sp-d${i}`" :model-value="d" :aria-label="t('spending.ed.roundDate', { no: i + 1 })" @update:model-value="(v: string) => (customDates[i] = v)" />
           </div>
         </template>
         <div v-else class="field">
           <label for="sp-first">{{ firstLabel }}</label>
-          <DateInput id="sp-first" v-model="first" :aria-label="firstLabel" />
+          <DateField id="sp-first" v-model="first" :aria-label="firstLabel" />
         </div>
       </template>
 

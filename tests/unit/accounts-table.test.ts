@@ -60,6 +60,7 @@ test('this month into an account: the buffer refills of the month through its ca
 
 test('unlinked targets: not the remainder or the Savings / Investment totals; a link to a gone account counts as none', () => {
   const st = state()
+  // W-20 (spec 019 S-34): a fixed target whose account is gone needs one again, a to-do (rc2-7b had made it 남김: ['tu'])
   assert.deepEqual(unlinkedTargets(T, st.accounts).map((x) => x.id), ['tg', 'tu'])
   assert.deepEqual(targetsOf(T, 'life').map((x) => x.id), ['tl', 'tf'])
 })

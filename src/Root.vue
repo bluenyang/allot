@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import App from './App.vue'
+import Tooltip from './components/ui/Tooltip.vue'
 import Login from './pages/Login.vue'
 import OAuthConsent from './pages/OAuthConsent.vue'
 import { authClient, lastRetryAfter } from './lib/auth-client'
@@ -94,6 +95,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
     <p v-else class="muted">{{ t('boot.data') }}</p>
     <button v-if="status.error" class="btn" type="button" @click="loadState">{{ t('boot.retry') }}</button>
   </div>
+  <Tooltip />
 </template>
 
 <style scoped>

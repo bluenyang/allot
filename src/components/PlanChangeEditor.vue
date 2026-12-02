@@ -17,7 +17,7 @@ import { fmtMoney } from '../lib/display'
 import { addYm, monthlyKrw, monthMoney, num, planAt } from '../lib/calc'
 import type { Plan, PlanChange, Subscription } from '../data/types'
 import Select from './Select.vue'
-import DateInput from './DateInput.vue'
+import DateField from './ui/DateField.vue'
 import { localToday } from '../lib/now'
 import { monthBasis, periodOfYm, thisYm, ymOfDay } from '../lib/month'
 
@@ -137,7 +137,7 @@ function canAdvance(from: number) {
         </div>
         <div class="field">
           <label for="c-eff">{{ t('subscriptions.effective') }}</label>
-          <DateInput id="c-eff" v-model="effective" :disabled="undated" :aria-label="t('subscriptions.effective')" />
+          <DateField id="c-eff" v-model="effective" :disabled="undated" :aria-label="t('subscriptions.effective')" />
           <label class="undated" for="c-undated"><input id="c-undated" type="checkbox" :checked="undated" @change="toggleUndated(($event.target as HTMLInputElement).checked)">{{ t('subscriptions.noDate') }}</label>
           <span class="hint">{{ undated ? t('subscriptions.dateHintUndated') : t('subscriptions.dateHintDated') }}</span>
         </div>

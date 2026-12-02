@@ -8,13 +8,13 @@ import Seg from '../components/Seg.vue'
 import Icon from '../components/Icon.vue'
 import { pricedSettings, store } from '../lib/store'
 import { fmtDate, fmtMoney } from '../lib/display'
-import { monthShort, wonText } from '../lib/format'
+import { monthShort, shareText, wonText } from '../lib/format'
 import { CATEGORY_IDS, catLabel, cycleLabel, pathLabel, statusLabel } from '../lib/labels'
 import { addYm, changesIn, monthlyKrw, monthMoney, nextPayment, num, planAt, planOn, ymd, ymRange } from '../lib/calc'
 import { chargeLabel, fxAmount } from '../lib/currency'
 import type { Category, Plan, PlanChange, Subscription } from '../data/types'
 import Select from '../components/Select.vue'
-import MonthInput from '../components/MonthInput.vue'
+import MonthField from '../components/ui/MonthField.vue'
 import MonthPeriod from '../components/MonthPeriod.vue'
 import { monthBasis, thisYm, ymOfDay } from '../lib/month'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
@@ -206,7 +206,7 @@ const pick = ref(thisYm())
 const shares = computed(() => {
   const x = monthMoney(store, pick.value).transfer
   const total = x.monthlySum + x.yearlyMonthly
-  return x.items.map((i) => ({ id: i.sub.id, name: i.sub.name, plan: i.sub.plan, monthly: i.monthly, pct: total ? Math.round((i.monthly / total) * 100) : 0 }))
+  return x.items.map((i) => ({ id: i.sub.id, name: i.sub.name, plan: i.sub.plan, monthly: i.monthly, pct: shareText(i.monthly, total) }))
 })
 
 // ---------- calc ----------
@@ -266,7 +266,7 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
             <label class="fsearch"><Icon name="search" /><input v-model="q" type="search" :aria-label="t('subscriptions.searchLabel')" :placeholder="t('subscriptions.searchPh')"></label>
             <Select v-model="cat" class="fsel" :aria-label="t('subscriptions.category')" :options="[{ value: '', label: t('subscriptions.allCategories') }, ...CATS.map((k) => ({ value: k, label: catLabel(k) }))]" />
             <Select v-model="path" class="fsel" :aria-label="t('subscriptions.path')" :options="[{ value: '', label: t('subscriptions.allPaths') }, ...PATH_IDS.map((k) => ({ value: k, label: pathLabel(k) }))]" />
-            <label class="fmonth">{{ t('subscriptions.baseMonth') }}<MonthInput v-model="ym" /></label><MonthPeriod :ym="ym" />
+            <span class="fmonth">{{ t('subscriptions.baseMonth') }}<MonthField v-model="ym" size="sm" :aria-label="t('subscriptions.baseMonth')" /></span><MonthPeriod :ym="ym" />
             <span class="hint count">{{ t('subscriptions.count', { n: shown.length }) }}</span>
           </div>
 
@@ -313,9 +313,9 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
         <!-- 전환 미리보기 -->
         <template v-else-if="tab === 'preview'">
           <div class="frow">
-            <label class="fmonth">{{ t('subscriptions.compareMonth') }}<MonthInput v-model="from" /></label>
+            <span class="fmonth">{{ t('subscriptions.compareMonth') }}<MonthField v-model="from" size="sm" :aria-label="t('subscriptions.compareMonth')" /></span>
             <span aria-hidden="true">→</span>
-            <MonthInput v-model="to" class="fm2" :aria-label="t('subscriptions.afterMonth')" />
+            <MonthField v-model="to" size="sm" class="fm2" :aria-label="t('subscriptions.afterMonth')" />
           </div>
           <div class="tbl">
             <table>
@@ -364,7 +364,7 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
           <p class="foot">{{ t('subscriptions.calcFoot') }}</p>
           <div class="frow chartbar">
             <h2 class="sec">{{ t('subscriptions.needed12') }} <small class="hint">{{ t('subscriptions.clickBar') }}</small></h2>
-            <label class="fmonth">{{ t('subscriptions.startMonth') }}<MonthInput v-model="chartFrom" /></label>
+            <span class="fmonth">{{ t('subscriptions.startMonth') }}<MonthField v-model="chartFrom" size="sm" :aria-label="t('subscriptions.startMonth')" /></span>
           </div>
           <div class="chartwrap"><TransferChart :points="series" :selected="pick" @pick="(m) => (pick = m)" /></div>
           <div class="tbl share">
@@ -372,7 +372,7 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
               <caption class="sr">{{ t('subscriptions.shareTitle', { ym: `${pick.slice(0, 4)}.${pick.slice(5, 7)}` }) }}</caption>
               <thead><tr><th scope="col">{{ t('subscriptions.colService') }}</th><th scope="col">{{ t('subscriptions.colPlan') }}</th><th scope="col" class="n">{{ t('subscriptions.colMonthly') }}</th><th scope="col" class="n">{{ t('subscriptions.colShare') }}</th></tr></thead>
               <tbody>
-                <tr v-for="i in shares" :key="i.id"><td>{{ i.name }}</td><td class="hint">{{ i.plan }}</td><td class="n">{{ fmtMoney(i.monthly) }}</td><td class="n hint">{{ i.pct }}%</td></tr>
+                <tr v-for="i in shares" :key="i.id"><td>{{ i.name }}</td><td class="hint">{{ i.plan }}</td><td class="n">{{ fmtMoney(i.monthly) }}</td><td class="n hint">{{ i.pct }}</td></tr>
               </tbody>
             </table>
           </div>
@@ -403,9 +403,7 @@ const calcs = computed(() => [ym.value, addYm(ym.value, 1)].map((m, i) => {
 .frow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
 .frow.end{justify-content:flex-end}
 .vr{width:1px;height:24px;background:var(--border)}
-.fmonth{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.fmonth .dpi,.fm2{width:150px}
-.fmonth :deep(.in),.fm2 :deep(.in){height:34px;font-size:13px}
+.fmonth{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;font-size:13px;color:var(--muted)}
 .count{margin-left:auto}
 .fsearch{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);flex:1 1 180px;max-width:260px;color:var(--subtle);background:var(--input)}
 .fsearch:focus-within{border-color:var(--primary-text)}

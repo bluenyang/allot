@@ -10,7 +10,8 @@
 // It changes the settings, so it runs only on a throwaway server: the test server (:15174) or the API of
 // scripts/test-server/disposable.sh (:15184, started with STATIC_DIR=dist so it serves the built screens).
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
-import { MARK as RUN, choose, fillDate, menu, readDate, saveSheet, sheet } from './helpers'
+import { MARK as RUN, choose, fillDate, menu, readDate, saveSheet, sheet, readMonth } from './helpers'
+import { flow, flowMonth, node } from './flow-helpers'
 
 const THROWAWAY = ['http://127.0.0.1:15174', 'http://127.0.0.1:15184']
 if (!THROWAWAY.includes(process.env.BASE ?? '')) throw new Error(`rc1-calc.spec runs only against ${THROWAWAY.join(' or ')} (BASE=${process.env.BASE ?? 'unset'})`)
@@ -241,13 +242,13 @@ const kst = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' })
 const ymAdd = (ym: string, n: number) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7)
 const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`
 async function cardsTable(page: Page) {
-  await page.goto('/pay')
-  await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
+  await page.goto('/flow')
+  await page.getByRole('tab', { name: '통장·카드' }).click()
   await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
   return page.getByTestId('cards-table')
 }
-/** The third tab of 월급 분배, where the accounts and the cards are. */
-const accountsTab = (page: Page) => page.getByRole('tab', { name: '통장·생활비·설정', exact: true })
+/** The tab of 돈의 흐름 where the accounts and the cards are (spec 019 S-12; was 월급 분배's third tab). */
+const accountsTab = (page: Page) => page.getByRole('tab', { name: '통장·카드', exact: true })
 const cardOf = async (request: APIRequestContext, id: string) => (await state(request)).cards.find((c) => c.id === id)
 
 test.describe.serial('W-2 the card\'s usage period', () => {
@@ -444,7 +445,7 @@ test.describe.serial('W-2 the card\'s usage period', () => {
       // English
       expect((await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'en' })).status).toBe(200)
       await page.reload()
-      await page.getByRole('tab', { name: 'Accounts, living costs, settings' }).click()
+      await page.getByRole('tab', { name: 'Accounts · cards' }).click()
       const enRow = page.getByTestId('cards-table').locator('tbody tr').filter({ hasText: name })
       await expect(enRow.getByTestId('card-usage')).toHaveText('Used day 12 to 11')
       await enRow.click()
@@ -516,8 +517,18 @@ async function askMonth(page: Page, g: Locator, option: string, want: { before: 
 }
 const amountOf = async (l: Locator) => Number(((await l.textContent()) ?? '').replace(/[^\d]/g, ''))
 /** What comes in this month, as the home's 3초 card shows it. */
-const homeIn = (page: Page) => page.locator('section.hero .eqc').first().locator('.num.big')
+const homeIn = (page: Page) => page.locator('[data-kpi="inc"] .kt b')
 const headerMonth = (page: Page) => page.locator('header.topbar .monthnav .ml')
+/**
+ * 현황's month (spec 019 S-13: the month field and the period line of its first card, in place of the header bar's
+ * month): `name` is "YYYY.MM", `span` the period shown beside it (none on the calendar basis; null: not checked).
+ */
+async function homeMonth(page: Page, name: string, span?: string | null) {
+  await expect.poll(() => readMonth(page.getByRole('group', { name: '현황 달' }))).toBe(name.replace('.', '-'))
+  if (span === null) return
+  if (span) await expect(page.getByTestId('home-period')).toHaveText(`${span} ·`)
+  else await expect(page.getByTestId('home-period')).toHaveCount(0)
+}
 
 test.describe.serial('W-4 the month basis', () => {
   test('(S-3, S-4, V-6) the basis is changed after a confirmation that shows this month before and after; the month shows its period and the numbers follow; the calendar puts the screens back', async ({ page, request }) => {
@@ -538,7 +549,7 @@ test.describe.serial('W-4 the month basis', () => {
 
       // ── the calendar basis: the month's name alone, as before ──
       await page.goto('/')
-      await expect(headerMonth(page)).toHaveText(c.calendarName.replace('.', '. '))
+      await homeMonth(page, c.calendarName)
       await expect(page.getByTestId('month-period')).toHaveCount(0)
       await expect(page.getByTestId('home-period')).toHaveCount(0)
       const calIn = await amountOf(homeIn(page))
@@ -566,7 +577,7 @@ test.describe.serial('W-4 the month basis', () => {
 
       // ── the screens: the month with its period, and the money of that period ──
       await menu(page, '현황')
-      await expect(headerMonth(page)).toHaveText(`${payName.replace('.', '. ')} · ${c.span}`)
+      await homeMonth(page, payName, c.span)
       await expect(page.getByTestId('home-period')).toHaveText(`${c.span} ·`)
       // the money that came in on a day outside the period is not this month's any more
       expect(await amountOf(homeIn(page))).toBe(calIn - 5_000)
@@ -575,10 +586,10 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(page.getByTestId('sum-total')).toHaveText(/\d/)
       expect(await amountOf(page.getByTestId('sum-total'))).toBe(calIn - 5_000)
       await expect(page.getByText(name)).toHaveCount(0)
-      // 월급 분배 › 월별 시뮬레이션: this month of the basis, with its period
-      await menu(page, '월급 분배')
-      await page.getByRole('tab', { name: '월별 시뮬레이션' }).click()
-      await expect(page.getByRole('heading', { name: new RegExp(`^${payName.replace('.', '\\.')} `) })).toContainText(c.span)
+      // 돈의 흐름 (was 월급 분배 › 월별 시뮬레이션): this month of the basis in the head, with its period
+      await menu(page, '돈의 흐름')
+      expect(await readMonth(flowMonth(page))).toBe(payName.replace('.', '-'))
+      await expect(page.locator('.fh').getByTestId('month-period')).toContainText(c.span)
       // 지출: the month's reflection names the same month and period
       await menu(page, '지출')
       await expect(page.locator('#ms-t')).toContainText(`${payName.replace('.', '. ')}`)
@@ -592,7 +603,7 @@ test.describe.serial('W-4 the month basis', () => {
       await pressed(namingSeg(page), other.word)
       await expect(page.getByTestId('month-preview')).toHaveText(`이번 달: ${other.name} · ${c.span}`)
       await menu(page, '현황')
-      await expect(headerMonth(page)).toHaveText(`${other.name.replace('.', '. ')} · ${c.span}`)
+      await homeMonth(page, other.name, c.span)
       // the saved value is read back after a reload
       await page.goto('/settings/general')
       await pressed(basisSeg(page), '월급')
@@ -605,7 +616,7 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(namingSeg(page)).toHaveCount(0)
       await expect(page.getByTestId('month-preview')).toHaveText(`이번 달: ${c.calendar}`)
       await menu(page, '현황')
-      await expect(headerMonth(page)).toHaveText(c.calendarName.replace('.', '. '))
+      await homeMonth(page, c.calendarName)
       await expect(page.getByTestId('month-period')).toHaveCount(0)
       await expect(page.getByTestId('home-period')).toHaveCount(0)
       expect(await amountOf(homeIn(page))).toBe(calIn)
@@ -666,7 +677,7 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(page.getByTestId('month-preview')).toHaveText(`이번 달: ${cardName} · ${c.span}`)
       await expect(page.locator('#g-mcard')).toContainText(`이용 기간 ${from}일부터`)
       await menu(page, '현황')
-      await expect(headerMonth(page)).toHaveText(`${cardName.replace('.', '. ')} · ${c.span}`)
+      await homeMonth(page, cardName, c.span)
 
       // the basis card is deleted: the basis is the calendar month again (spec 018 S-12)
       expect((await api(request, 'DELETE', `/api/cards/${card.id}`)).status).toBe(204)
@@ -976,10 +987,10 @@ test.describe.serial('W-4 the month basis', () => {
     try {
       expect((await api(request, 'PUT', '/api/preferences', { ...prefs, dateFormat: 'iso', language: 'ko' })).status).toBe(200)
       expect((await api(request, 'PUT', '/api/settings', { ...s0, monthBasis: 'calendar', monthBasisCardId: null, monthNaming: 'auto' })).status).toBe(200)
-      // the page of the calendar basis, left on its second tab: it is kept while the app stays open
-      await page.goto('/pay')
-      await tabOf('월별 시뮬레이션').click()
-      await expect(tabOf('월별 시뮬레이션')).toHaveAttribute('aria-selected', 'true')
+      // the page of the calendar basis, left on its third tab: it is kept while the app stays open
+      await page.goto('/flow')
+      await tabOf('분배 설정').click()
+      await expect(tabOf('분배 설정')).toHaveAttribute('aria-selected', 'true')
       // the basis becomes this run's card, in the settings (no page load from here on)
       await menu(page, '설정')
       await basisSeg(page).getByRole('button', { name: '카드 집계', exact: true }).click()
@@ -990,9 +1001,9 @@ test.describe.serial('W-4 the month basis', () => {
       }
       expect((await state(request)).settings).toMatchObject({ monthBasis: 'card', monthBasisCardId: card.id })
       // made again while the settings were on screen: the first tab, as before
-      await menu(page, '월급 분배')
-      await expect(tabOf('구간')).toHaveAttribute('aria-selected', 'true')
-      // the third tab; the basis card is deleted there, so the calendar month is back and with it the page kept above
+      await menu(page, '돈의 흐름')
+      await expect(tabOf('통장·카드')).toHaveAttribute('aria-selected', 'true')
+      // the cards' tab (the first one now); the basis card is deleted there, so the calendar month is back and with it the page kept above
       await accountsTab(page).click()
       const row = () => page.getByTestId('cards-table').locator('tbody tr').filter({ hasText: name })
       await row().click()
@@ -1007,14 +1018,14 @@ test.describe.serial('W-4 the month basis', () => {
       expect((await state(request)).settings).toMatchObject({ monthBasis: 'calendar', monthBasisCardId: null })
       // the tab the user was on, not the first one and not the one the kept page was left on
       await expect(accountsTab(page)).toHaveAttribute('aria-selected', 'true')
-      await expect(tabOf('월별 시뮬레이션')).toHaveAttribute('aria-selected', 'false')
+      await expect(tabOf('분배 설정')).toHaveAttribute('aria-selected', 'false')
       await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
       await expect(row()).toHaveCount(0)
       // a tab picked afterwards is the page's own again: leaving and coming back keeps it (KeepAlive, as before)
-      await tabOf('구간').click()
+      await tabOf('생활비 구성').click()
       await menu(page, '현황')
-      await menu(page, '월급 분배')
-      await expect(tabOf('구간')).toHaveAttribute('aria-selected', 'true')
+      await menu(page, '돈의 흐름')
+      await expect(tabOf('생활비 구성')).toHaveAttribute('aria-selected', 'true')
     } finally {
       if (!gone) await api(request, 'DELETE', `/api/cards/${card.id}`)
       expect((await api(request, 'PUT', '/api/settings', s0)).status).toBe(200)
@@ -1038,16 +1049,18 @@ test.describe.serial('W-4 the month basis', () => {
       expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 1, payShift: 'none', monthBasis: 'pay', monthBasisCardId: null, monthNaming: 'end' })).status).toBe(200)
       // this month by the basis is the next calendar month's name
       await page.goto('/')
-      await expect(headerMonth(page)).toContainText(named.replace('-', '. '))
+      await homeMonth(page, named.replace('-', '.'), null)
       // a new event: the calendar month of today, where the events' calendar puts it
       await page.goto('/events')
       await page.getByRole('button', { name: '이벤트 추가' }).click()
       const ev = sheet(page, '이벤트 추가')
-      await expect(ev.getByRole('textbox', { name: '월', exact: true })).toHaveValue(calendar)
+      expect(await readMonth(ev.getByRole('group', { name: '월', exact: true }))).toBe(calendar)
+      // its month field's '지금' is that calendar month too (A-81)
+      await expect(ev.getByRole('group', { name: '월', exact: true }).locator('.mptrig')).toContainText('· 지금')
       await ev.getByRole('button', { name: '취소', exact: true }).click()
       // the forecast: twelve months from this month, each with its dates (the 1st to the last day of the month before its name)
-      await page.goto('/pay')
-      await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
+      await page.goto('/flow')
+      await page.getByRole('tab', { name: '통장·카드' }).click()
       await page.getByTestId('accounts-table').locator('tbody tr', { hasText: accName }).click()
       const rows = sheet(page, accName).getByTestId('account-forecast').locator('tbody tr')
       await expect(rows).toHaveCount(12)
@@ -1057,18 +1070,20 @@ test.describe.serial('W-4 the month basis', () => {
       await expect(rows.first().locator('td').first()).toContainText(named.replace('-', '.'))
       await expect(periods.first()).toHaveText(`${p2(now.getMonth() + 1)}-01~${p2(now.getMonth() + 1)}-${p2(last)}`)
       await page.setViewportSize({ width: 390, height: 844 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scrolling on a phone').toBe(true)
+      // 돈의 흐름 behind the sheet turns its map into the phone list on the width's media change, a moment after the
+      // resize: wait for it rather than read the width at once (it failed so in a whole-file run, at 1450dd7 too)
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), { message: 'no sideways scrolling on a phone' }).toBe(true)
       await page.setViewportSize({ width: 1440, height: 900 })
       // the calendar basis: the table is as it was, and a new event still starts on the calendar month
       expect((await api(request, 'PUT', '/api/settings', { ...s0, monthBasis: 'calendar', monthBasisCardId: null })).status).toBe(200)
-      await page.goto('/pay')
-      await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
+      await page.goto('/flow')
+      await page.getByRole('tab', { name: '통장·카드' }).click()
       await page.getByTestId('accounts-table').locator('tbody tr', { hasText: accName }).click()
       await expect(sheet(page, accName).getByTestId('account-forecast').locator('tbody tr')).toHaveCount(12)
       await expect(sheet(page, accName).getByTestId('forecast-period')).toHaveCount(0)
       await page.goto('/events')
       await page.getByRole('button', { name: '이벤트 추가' }).click()
-      await expect(sheet(page, '이벤트 추가').getByRole('textbox', { name: '월', exact: true })).toHaveValue(calendar)
+      expect(await readMonth(sheet(page, '이벤트 추가').getByRole('group', { name: '월', exact: true }))).toBe(calendar)
     } finally {
       await api(request, 'DELETE', `/api/accounts/${acc.id}`)
       expect((await api(request, 'PUT', '/api/settings', s0)).status).toBe(200)
@@ -1088,7 +1103,7 @@ test.describe.serial('W-4 the month basis', () => {
       // the period in the user's date format (MM/DD)
       const us = c.span.replace(/-/g, '/')
       await page.goto('/')
-      await expect(page.getByTestId('month-period-phone')).toHaveText(`${us} ·`)
+      await expect(page.getByTestId('home-period')).toHaveText(`${us} ·`)
       expect(await fits()).toBe(true)
       await page.goto('/income')
       await expect(page.getByTestId('month-period-phone')).toHaveText(`${us} ·`)
@@ -1154,9 +1169,13 @@ function billCase() {
 const stripOut = (page: Page) => page.getByTestId('strip-out')
 const payout = (page: Page, account: string) => page.getByTestId('payouts').locator(`li[data-account="${account}"]`)
 const part = (page: Page, account: string, key: 'subscriptions' | 'card' | 'refill' | 'total') => payout(page, account).locator(`[data-part="${key}"] dd`)
-async function simTab(page: Page) {
-  await page.goto('/pay?tab=sim')
-  await expect(page.getByRole('tab', { name: '월별 시뮬레이션' })).toHaveAttribute('aria-selected', 'true')
+/** 돈의 흐름 with the paying account's bills open in the box (was: 월급 분배 › 월별 시뮬레이션's 대금 계좌 이체 block). */
+async function simTab(page: Page, account: string) {
+  await flow(page)
+  // W-17 (spec 019 S-23): an account's card bills are their own card '{통장} 카드 대금' (was '{통장} 대금')
+  // W-18 (S-27): a card's bill is the card's own card, named by the card ('{name}-card' of the account '{name}-acc'); its
+  // box keeps the account's 대금 계좌 이체 block (was the card '{통장} 카드 대금')
+  await node(page, new RegExp(`^${account.replace(/-acc$/, '-card').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)).click()
 }
 /** The account sheet's forecast rows: month, in, out, end. */
 async function forecastOf(page: Page, title: string) {
@@ -1238,8 +1257,8 @@ test.describe.serial('W-5 the month a card bill counts in and the paying account
       await expect(dates.first()).toContainText(c.first)
       await expect(page.locator('table.rt tbody td.dt[data-paid-in]')).toHaveCount(0)
 
-      // ── 월급 분배 › 월별 시뮬레이션 › 대금 계좌 이체 ──
-      await simTab(page)
+      // ── 돈의 흐름: the paying account's card › 대금 계좌 이체 (was 월급 분배 › 월별 시뮬레이션) ──
+      await simTab(page, accName)
       await expect(page.getByTestId('payouts').getByRole('heading', { name: '대금 계좌 이체', exact: true })).toBeVisible()
       await expect(payout(page, accName)).toHaveCount(1)
       expect(await amountOf(part(page, accName, 'card'))).toBe(CARD)
@@ -1249,7 +1268,7 @@ test.describe.serial('W-5 the month a card bill counts in and the paying account
       // no subscription goes to this account: that row is left out
       await expect(part(page, accName, 'subscriptions')).toHaveCount(0)
       // next month counts the installment's second bill only
-      const monthNav = page.getByRole('group', { name: '달 선택', exact: true })
+      const monthNav = flowMonth(page)
       await monthNav.getByRole('button', { name: '다음 달', exact: true }).click()
       await expect(part(page, accName, 'total')).toHaveText(/30,000/)
       expect(await amountOf(part(page, accName, 'card'))).toBe(30_000)
@@ -1259,7 +1278,7 @@ test.describe.serial('W-5 the month a card bill counts in and the paying account
       expect(await amountOf(part(page, accName, 'total'))).toBe(TOTAL)
 
       // ── the accounts table and the account sheet: the same money comes into the paying account this month ──
-      await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
+      await page.getByRole('tab', { name: '통장·카드' }).click()
       const accRow = page.getByTestId('accounts-table').locator('tbody tr', { hasText: accName })
       expect(await amountOf(accRow.locator('td.amt'))).toBe(TOTAL)
       await accRow.click()
@@ -1281,7 +1300,7 @@ test.describe.serial('W-5 the month a card bill counts in and the paying account
       const lump = (await state(request)).spendings.find((x) => x.id === lumpId)!
       const moved = await api(request, 'PUT', `/api/spendings/${lumpId}`, { ...lump, id: undefined, rounds: [{ ...lump.rounds[0]!, date: c.next2 }] })
       expect(moved.status, JSON.stringify(moved.json)).toBe(200)
-      await simTab(page)
+      await simTab(page, accName)
       expect(await amountOf(part(page, accName, 'card'))).toBe(30_000)
       expect(await amountOf(part(page, accName, 'total'))).toBe(30_000 + REFILL)
       await page.goto('/spend/general')
@@ -1328,7 +1347,7 @@ test.describe.serial('W-5 the month a card bill counts in and the paying account
       await post('/api/spendings', body('buf', { how: 'buffer', refillFrom: c.first }, c.first, 20_000))
 
       await page.setViewportSize({ width: 390, height: 844 })
-      await simTab(page)
+      await simTab(page, accName)
       await expect(payout(page, accName)).toBeVisible()
       expect(await amountOf(part(page, accName, 'total'))).toBe(1_254_000)
       const box = (await page.getByTestId('payouts').boundingBox())!
@@ -1345,7 +1364,7 @@ test.describe.serial('W-5 the month a card bill counts in and the paying account
       await page.goto('/spend/general')
       await expect(page.locator('ul.mlist li', { hasText: `${name}-lump` })).toContainText(`Paid from ${c.en}'s allocation`)
       expect(await fits()).toBe(true)
-      await page.goto('/pay?tab=sim')
+      await simTab(page, accName)
       await expect(page.getByTestId('payouts').getByRole('heading', { name: 'Transfers to paying accounts', exact: true })).toBeVisible()
       await expect(payout(page, accName).locator('dt')).toHaveText(['Card spending', 'Buffer refill', 'Total'])
       await expect(page.getByTestId('payouts')).toContainText('already off the left over above')
@@ -1384,6 +1403,7 @@ test.describe.serial('W-6 a charge uses the plan in force on its own date', () =
       await change(await sub(endName, '기본요금', 7_000), { status: 'cancelled' })
 
       await page.goto('/')
+      await page.getByRole('tab', { name: /예정/ }).click()
       const rows = (name: string) => page.locator('section.paycard ul.pays > li').filter({ hasText: name })
       // today's charge is the old plan's; the one a month on (inside the 31 days) is the new plan's
       await expect(rows(upName)).toHaveCount(2)
@@ -1522,8 +1542,8 @@ test.describe.serial('W-7 how a subscription is paid', () => {
     await saveSheet(page, `구독 수정 · ${name}`)
   }
   async function forecast(page: Page, account: string) {
-    await page.goto('/pay')
-    await page.getByRole('tab', { name: '통장·생활비·설정' }).click()
+    await page.goto('/flow')
+    await page.getByRole('tab', { name: '통장·카드' }).click()
     await page.getByTestId('accounts-table').locator('tbody tr', { hasText: account }).click()
     return forecastOf(page, account)
   }

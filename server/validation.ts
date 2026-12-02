@@ -53,6 +53,9 @@ export const settings = z.object({
   monthBasis: monthBasis.optional(),
   monthBasisCardId: text.min(1).nullable().optional(),
   monthNaming: monthNaming.optional(),
+  // The account the salary comes into (spec 019 S-9, S-10): one of the user's accounts (checked by the foreign key) or
+  // null. Optional: a body without it (every client before rc.2) keeps the saved value.
+  payAccountId: text.min(1).nullable().optional(),
   // The same for the split of the Savings and Investment menus (spec 013 S-3).
   savingSplit: z.enum(['amount', 'ratio']).optional(),
   investSplit: z.enum(['amount', 'ratio']).optional(),
@@ -232,6 +235,29 @@ export const planEvent = z.object({
   state: z.enum(['done', 'doing', 'todo']),
 })
 
+/**
+ * The icon of an account or a target (spec 019 S-19, S-22 — the one limit the user approved: 1..40 characters). A name
+ * outside the kit's list is kept and drawn as the default icon; it is not refused.
+ */
+const icon = z.string().trim().min(1).max(40)
+
+/**
+ * A screen's list of operations, applied as one change set (spec 019 S-15, S-16, `POST /api/batch`): 1..500 of them;
+ * each one's data is checked with its resource's schema when it runs. 500 (was 20, the size of an AI proposal; review
+ * rc2-r4 F-3): 보내는 통장 바꾸기 makes one transfer per run of months with one amount, so a target with many adjusted
+ * months needs about two operations per adjusted month — 500 holds some 240 of them. The cap itself is a limit the PM is
+ * asking the user about (review rc2-r4 F-4 c).
+ */
+export const BATCH_MAX = 500
+export const batch = z.object({
+  ops: z.array(z.object({
+    resource: z.string().min(1),
+    action: z.enum(['create', 'update', 'delete']),
+    id: z.string().min(1).optional(),
+    data: z.unknown().optional(),
+  })).min(1).max(BATCH_MAX),
+})
+
 export const checkItem = z.object({ text: text.min(1), done: z.boolean() })
 
 // The fields up to 0.1.6 stay as they were (name, role, inflow, outflow); the rest are optional, so a
@@ -258,6 +284,7 @@ export const account = z.object({
   afterMaturity: z.string().trim().max(200).optional(),
   note: memo,
   amounts: phaseAmounts.optional(),
+  icon: icon.nullable().optional(),
 }).superRefine((x, ctx) => {
   // Only a Savings / Investment item carries a monthly amount, a ratio or phase amounts.
   if (x.group === null || x.group === undefined) {
@@ -266,6 +293,67 @@ export const account = z.object({
     }
   }
 })
+
+/**
+ * A regular transfer between two accounts (spec 019 S-8, S-9 — the limits the user approved with the spec): a whole KRW
+ * amount of 1 or more, a day 1..31, two different accounts (that both are the user's is checked by the foreign keys), a
+ * start month, a stop month after it or none (null or left out), a name of 1..60 characters and a memo of up to 500.
+ */
+export const transfer = z.object({
+  name: text.min(1, 'nameReq').max(60),
+  fromAccountId: text.min(1),
+  toAccountId: text.min(1),
+  amount: z.number().int().min(1).max(INT_MAX, 'amountTooBig'),
+  day,
+  fromYm: ym,
+  // left out of a create = null = no end, of an update = the saved stop month (review rc2-r2 F-4, rc2-f1 N-1: S-9 names
+  // no stop month as "비움", so a body without the key passes)
+  stopYm: ym.nullable().optional(),
+  // left out = 'none' for a new one, the saved rule on an update
+  shift: dayShift.optional(),
+  note: z.string().trim().max(500).nullable().optional(),
+  // spec 019 S-24 (the S-19 rule, S-22's one limit): left out = the saved icon, null = none
+  icon: icon.nullable().optional(),
+}).superRefine((x, ctx) => {
+  if (x.fromAccountId === x.toAccountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'transferSameAccount' satisfies MsgKey })
+  if (x.stopYm != null && x.stopYm <= x.fromYm) ctx.addIssue({ code: 'custom', path: ['stopYm'], message: 'transferStopEarly' satisfies MsgKey })
+})
+
+/**
+ * An outgo card (spec 019 S-35): its kind, a name, an icon (the S-19 rule), exactly one source — an account
+ * (`sourceAccountId`) or an income (`sourceIncome`: 'salary' or an income's id) — and, for a deposit card, the account
+ * it shows (`depositAccountId`). `items` (subscription, living, spending, card): a list the card holds; the same item twice
+ * in one body is one item. A deposit card holds no items (any sent are not kept). Left out of an update: the saved items.
+ * The user's rules (one item in one card, an item with its own paying account only in a card of that account) and that
+ * every id is the user's are checked in the API (`server/ops.ts`).
+ */
+export const OUTGO_ITEM_TYPES = ['subscription', 'living', 'spending', 'card'] as const
+export const outgoCard = z.object({
+  kind: z.enum(['regular', 'general', 'deposit']),
+  name: text.min(1, 'nameReq').max(60),
+  icon: icon.nullable().optional(),
+  sourceAccountId: text.min(1).nullable().optional(),
+  sourceIncome: text.min(1).nullable().optional(),
+  depositAccountId: text.min(1).nullable().optional(),
+  items: z.array(z.object({ type: z.enum(OUTGO_ITEM_TYPES), id: text.min(1) })).optional(),
+}).superRefine((x, ctx) => {
+  if (!x.sourceAccountId === !x.sourceIncome) ctx.addIssue({ code: 'custom', path: ['sourceAccountId'], message: 'outgoOneSource' satisfies MsgKey })
+  if (x.kind === 'deposit' && !x.depositAccountId) ctx.addIssue({ code: 'custom', path: ['depositAccountId'], message: 'outgoDepositAccount' satisfies MsgKey })
+})
+
+/** The items of an outgo card body as they are kept (spec 019 S-35): none for a deposit card, each item once, in order. */
+export function outgoItemsOf(x: { kind: string; items?: { type: string; id: string }[] }): { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string }[] {
+  if (x.kind === 'deposit') return []
+  const seen = new Set<string>()
+  const out: { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string }[] = []
+  for (const i of x.items ?? []) {
+    const k = `${i.type}:${i.id}`
+    if (seen.has(k)) continue
+    seen.add(k)
+    out.push(i as { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string })
+  }
+  return out
+}
 
 export const monthAdjust = z.object({
   ym,
@@ -331,11 +419,71 @@ export const remainderSplit = z.object({ name: text.min(1), code: z.string(), ra
 
 export const target = z.object({
   name: text.min(1, 'nameReq'),
+  // spec 019 S-25: the label (생활·구독·저축·투자, 기타 = fixed; the remainder target shows as 기타)
   kind: z.enum(['living', 'subscriptions', 'fixed', 'remainder', 'saving', 'invest']),
   note: optText,
   // Optional: a client that does not send it keeps the stored link (spec 013 S-5).
   accountId: text.min(1).nullable().optional(),
+  // spec 019 S-26: how its amount is found — 'amount' 고정, 'outgo' 나가는 만큼, 'remainder' 여유 전부 (the remainder
+  // target: such a target is saved as kind 'remainder', `targetBody` below). Left out: the saved mode while the kind
+  // stays, else the mode the kind meant up to rc.2 (`targetMode` below), so an old client keeps its meaning.
+  amountMode: z.enum(['amount', 'outgo', 'remainder']).optional(),
+  // spec 019 S-19, S-22: left out = the saved icon, null = none
+  icon: icon.nullable().optional(),
+  // spec 019 S-16 (rc2-7b): the months a target sends in; left out = the saved ones, null = no bound. A stop month
+  // on or before the start month is not refused: the target then sends nothing.
+  fromYm: ym.nullable().optional(),
+  stopYm: ym.nullable().optional(),
+  // spec 019 S-23 up to W-18: what it also sent to its account. Still taken (an old client sends them) and not kept:
+  // a 나가는 만큼 target sends what leaves its account (S-26)
+  sendsCardBills: z.boolean().optional(),
+  sendsTransfers: z.boolean().optional(),
 })
+
+/**
+ * The target body as it is written (spec 019 S-26, S-29), from the saved row of an update (null for a create): 여유 전부
+ * is the remainder target, so a body with amountMode 'remainder' is saved as kind remainder — a new target, or a mode
+ * change of a target that is not the remainder target. One exception keeps an old client's meaning (rc2-12): the saved
+ * target IS the remainder target and the body names another kind while amountMode is still the 'remainder' that
+ * `/api/state` answered — a client up to rc.1 that sends back what it read with only its kind changed. Before W-18 that
+ * body moved the target to that kind, so it still does, with the mode the kind meant up to rc.2 (`targetMode`).
+ */
+export function targetBody<X extends { kind: string; amountMode?: 'amount' | 'outgo' | 'remainder' }>(x: X, before: Record<string, unknown> | null): X {
+  if (x.amountMode !== 'remainder' || x.kind === 'remainder') return x
+  if (before?.kind === 'remainder') {
+    const { amountMode: _left, ...rest } = x
+    return rest as X
+  }
+  return { ...x, kind: 'remainder' }
+}
+
+/**
+ * Would a target body send to the account the salary comes into (spec 019 S-30, the user's rule: no money into the
+ * account it comes from)? `accountId` left out (undefined) keeps the saved link `saved`, so that is the one compared.
+ */
+export function sendsToPayAccount(accountId: string | null | undefined, saved: string | null | undefined, payAccountId: string | null | undefined): boolean {
+  const a = accountId === undefined ? (saved ?? null) : accountId
+  return !!a && a === payAccountId
+}
+
+/**
+ * Target kinds that may carry phase amounts and month adjustments: every kind but the remainder (spec 013 S-3; spec 019
+ * S-25: a living or subscriptions target may be 고정, so its label no longer keeps it from an amount).
+ */
+export const AMOUNT_KINDS = ['fixed', 'saving', 'invest', 'living', 'subscriptions'] as const
+
+/**
+ * The amount mode a target body is saved with (spec 019 S-26, S-29): the one it names; else, while its kind stays, the
+ * saved one; else the mode its kind meant up to rc.2 — living and subscriptions 'outgo', the remainder 'remainder', the
+ * others 'amount' (migration 0058's mapping). The remainder target is always 'remainder'.
+ */
+export function targetMode(x: { kind: string; amountMode?: 'amount' | 'outgo' | 'remainder' }, before: Record<string, unknown> | null): 'amount' | 'outgo' | 'remainder' {
+  if (x.kind === 'remainder') return 'remainder'
+  if (x.amountMode && x.amountMode !== 'remainder') return x.amountMode
+  const saved = before?.amountMode
+  if (before && before.kind === x.kind && (saved === 'amount' || saved === 'outgo')) return saved
+  return x.kind === 'living' || x.kind === 'subscriptions' ? 'outgo' : 'amount'
+}
 
 // ── One-off spending (spec 011 S-2, S-4, S-6) ──
 export const spendHow = z.enum(['lump', 'installment', 'split', 'buffer'])

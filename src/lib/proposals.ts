@@ -243,9 +243,12 @@ export function worded(field: string, v: unknown, row?: Record<string, unknown> 
     case 'vat': return `${String(v)}%`
     case 'targetId': return targetName(String(v))
     case 'cardId': case 'monthBasisCardId': return cardLabel(String(v))
-    case 'accountId': return accountLabel(String(v))
+    case 'accountId': case 'fromAccountId': case 'toAccountId': return accountLabel(String(v))
+    case 'amountMode': return v === 'amount' || v === 'outgo' || v === 'remainder' ? t(`flow.mode.${v}`) : String(v)
+    case 'fromYm': case 'stopYm': return typeof v === 'string' && /^\d{4}-\d{2}$/.test(v) ? monthLabel(v) : String(v)
     case 'ym': return typeof v === 'string' && /^\d{4}-\d{2}$/.test(v) ? monthLabel(v) : String(v)
     case 'verified': return v ? t('pending.verifiedYes') : t('pending.verifiedNo')
+    case 'sendsCardBills': case 'sendsTransfers': return v ? t('flow.along.yes') : t('flow.along.no')
     case 'done': return v ? t('pending.doneYes') : t('pending.doneNo')
     case 'nextDate': case 'effective': return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDate(v) : String(v)
     default: return typeof v === 'object' ? JSON.stringify(v) : String(v)

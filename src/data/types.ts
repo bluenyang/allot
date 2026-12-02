@@ -66,6 +66,8 @@ export interface Settings {
   monthBasisCardId?: string | null
   /** Which calendar month a period is named after: the one it starts in, the one it ends in, or by its first day. */
   monthNaming?: MonthNaming
+  /** The account the salary comes into (spec 019 S-10); null or missing = the unnamed pay account, as before. */
+  payAccountId?: string | null
   /** How the Savings and Investment menus split their total (spec 013 S-3). */
   savingSplit?: SplitMode // default 'amount'
   investSplit?: SplitMode // default 'ratio'
@@ -180,7 +182,24 @@ export interface AllocationTarget {
   note?: string
   /** The account its money goes to (spec 013 S-5). */
   accountId?: string | null
+  /**
+   * How its amount is found (spec 019 S-26; the kind is only its label, S-25): 'amount' = the phase's amount, 'outgo' =
+   * what leaves its account that month (`outgoPlan` in calc.ts), 'remainder' = the left over (kind 'remainder'). Left
+   * out = what its kind meant up to rc.2 (`modeOf`). Savings / Investment take their items' sum.
+   */
+  amountMode?: TargetAmountMode
+  /** A kit icon name (spec 019 S-19); null or left out = the default of its kind. */
+  icon?: string | null
+  /** A fixed target sends from this month (null or left out = from the start; spec 019 S-16, rc2-7b) */
+  fromYm?: string | null
+  /** … until the month before this one (null or left out = no end) */
+  stopYm?: string | null
 }
+/**
+ * How a target's amount is found (spec 019 S-26): 'amount' = 고정 (the phase's amount), 'outgo' = 나가는 만큼 (what leaves
+ * its account that month), 'remainder' = 여유 전부 (the remainder target). `modeOf` in calc.ts reads a target without one.
+ */
+export type TargetAmountMode = 'amount' | 'outgo' | 'remainder'
 
 /** 구간. 고정 대상(kind 'fixed')별 금액을 가진다. */
 export interface Phase {
@@ -241,6 +260,49 @@ export interface Account {
   afterMaturity?: string
   note?: string
   amounts?: Record<string, number>
+  /** A kit icon name (spec 019 S-19); null or left out = the default of its kind. */
+  icon?: string | null
+}
+
+/**
+ * A regular transfer between two accounts (spec 019 S-8): `amount` leaves `fromAccountId` and comes into `toAccountId`
+ * on day `day` of every month named `fromYm` or later, before `stopYm` (that month and later: nothing; null = no end).
+ * A day past a month's end is its last day; `shift` is its weekend and holiday rule. Not part of the left over.
+ */
+export interface AccountTransfer {
+  id: string
+  name: string
+  fromAccountId: string
+  toAccountId: string
+  amount: number
+  day: number
+  fromYm: string // YYYY-MM
+  stopYm: string | null // YYYY-MM
+  shift: DayShift
+  note?: string
+  /** A kit icon name (spec 019 S-24, the S-19 rule); null or left out = the receiving account's icon, else the default. */
+  icon?: string | null
+}
+
+/** What an outgo card holds (spec 019 S-35): a subscription, a living item, a one-off spending or a credit card. */
+export type OutgoItemType = 'subscription' | 'living' | 'spending' | 'card'
+export interface OutgoItemRef { type: OutgoItemType; id: string }
+/**
+ * An outgo card of the money flow (spec 019 S-35): a bundle of what goes out, attached to an income card or an account
+ * card — exactly one of `sourceAccountId` (an account) and `sourceIncome` ('salary' or an income's id). 'regular' (정기지출)
+ * and 'general' (일반지출) hold `items` (one item is in one card only); 'deposit' (예적금) names `depositAccountId` and
+ * shows what goes into that account in the month. A grouping: the money is worked out as before (S-26, S-31), except that
+ * an item with no account of its own (a living item, a subscription with no way of paying) leaves from the card's source.
+ */
+export interface OutgoCard {
+  id: string
+  kind: 'regular' | 'general' | 'deposit'
+  name: string
+  icon?: string | null
+  sourceAccountId?: string | null
+  sourceIncome?: string | null
+  depositAccountId?: string | null
+  items: OutgoItemRef[]
 }
 
 /** One month's amount of a target, in place of its phase amount for that month (spec 013 S-14). */

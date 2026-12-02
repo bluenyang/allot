@@ -121,7 +121,9 @@ const living = (await state()).targets.find((x) => x.kind === 'living')
 if (living) {
   const delLiving = await api('DELETE', `/api/targets/${living.id}`)
   const delSet = (await latest()).id
-  const other = await api('POST', '/api/targets', { name: `${MARK}-living`, kind: 'living' })
+  // spec 019 S-34: a target is linked to an account (the living target's own, else one that is not the pay account)
+  const st0 = await state()
+  const other = await api('POST', '/api/targets', { name: `${MARK}-living`, kind: 'living', accountId: living.accountId ?? st0.accounts.find((a) => a.id !== st0.settings.payAccountId)?.id })
   const twoLiving = await api('POST', `/api/changes/${delSet}/revert`)
   ok(delLiving.status === 204 && other.status === 201 && twoLiving.status === 400, `(k) revert into a second living target → ${twoLiving.status} (want 400)`)
   await api('DELETE', `/api/targets/${other.json.id}`)

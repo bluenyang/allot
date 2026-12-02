@@ -11,7 +11,9 @@ import * as t from './db/schema'
 import { lockFor } from './db/scope'
 import { m, MsgError, type Msg } from './messages'
 import { roundsProblem } from '../src/lib/spending-rules'
-import { asNow, basisAsLeft, isBasisDrop, plain, same, stillAsLogged, userColumns } from './row-compare'
+import { asNow, basisAsLeft, isBasisDrop, isPayAccountDrop, plain, same, stillAsLogged, userColumns } from './row-compare'
+import { AMOUNT_KINDS } from './validation'
+import { dropUnfitOutgoItems, outgoItemInfo, type OutgoType } from './outgo'
 
 export type RowKey = Record<string, string>
 export { same, stillAsLogged }
@@ -142,6 +144,15 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       }
       continue
     }
+    // The settings row of an account's delete (spec 019 S-9): only the salary's account counts. The account is back
+    // already (its delete is logged after this row); the salary goes back to it while nobody has named another since.
+    if (isPayAccountDrop(log, logs)) {
+      if (current && (current.payAccountId ?? null) === null) {
+        const [written] = await q.update(table).set({ payAccountId: before!.payAccountId } as never).where(whereKey(table, uid, log.rowKey)).returning()
+        await rec.record(table, log.rowKey, 'update', current, written as Row)
+      }
+      continue
+    }
     if (!stillAsLogged(current, expected)) {
       throw new Conflict(m('changeLater'), log.tableName, log.rowKey)
     }
@@ -150,9 +161,33 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       if (await hasChildren(q, uid, table, log.rowKey)) {
         throw new Conflict(m('changeChild'), log.tableName, log.rowKey)
       }
+      // An account's regular transfers made after it go with it, and the settings let go of it as the salary's account,
+      // as when the account is deleted (spec 019 S-9): logged in this revert's set, so reverting the revert brings them
+      // back. Neither stops the revert (no new refusal).
+      if (table === t.bankAccount) {
+        await dropTransfers(q, uid, log.rowKey.id!, rec)
+        await dropPayAccountOf(q, uid, log.rowKey.id!, rec)
+      }
+      // spec 019 S-35: as a delete does, the row leaves the outgo card that holds it, and the outgo cards attached to an
+      // account or an income go with it — logged in this revert's set, never a reason to refuse the revert
+      await dropOutgoOf(q, uid, table, log.rowKey.id, rec)
       await q.delete(table).where(whereKey(table, uid, log.rowKey))
       await rec.record(table, log.rowKey, 'delete', current, null)
     } else if (log.op === 'delete') {
+      // A regular transfer whose other account is gone since (deleted later; review rc2-r2 F-2): it cannot come back,
+      // and its absence must not refuse the revert (no new refusal). It is left out, and this revert's set logs it as
+      // not brought back (a delete of the logged row), so reverting the revert tries it again.
+      if (table === t.accountTransfer && !(await bothAccounts(q, uid, before!))) {
+        await rec.record(table, log.rowKey, 'delete', before as Row, null)
+        continue
+      }
+      // An outgo card (spec 019 S-35) whose account or income is gone since, or an item of one that is in another card now
+      // or whose card did not come back (rc2-15b, the PM's decision) or that is gone itself (rc2-15c, review rc2-r10 F-3 a):
+      // left out the same way, logged as not brought back, never a refusal of the revert
+      if ((table === t.outgoCard || table === t.outgoCardItem) && !(await outgoComesBack(q, uid, table, before!))) {
+        await rec.record(table, log.rowKey, 'delete', before as Row, null)
+        continue
+      }
       const row = { ...userColumns(before!), userId: uid }
       const ins = hasIdentity(table) ? q.insert(table).overridingSystemValue() : q.insert(table)
       const [written] = await ins.values(row as never).returning()
@@ -163,6 +198,14 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       await rec.record(table, log.rowKey, 'update', current, written as Row)
     }
   }
+  // spec 019 S-30 (review rc2-r8 F-1): a revert may write back a target's link to an account that is the pay account now,
+  // or bring back a pay account a target points to; as a settings save does, those targets are unlinked, logged in this
+  // revert's set (reverting the revert brings it back). The revert is never refused for it.
+  await unlinkPayTargets(q, uid, rec)
+  // rc2-15c (review rc2-r10 F-3 b): a revert may give an item another paying account (a subscription's way of paying, a
+  // card's paying account, the salary's account); as a write does, the item leaves an outgo card it no longer fits, logged
+  // in this revert's set. Never a refusal.
+  await dropUnfitOutgoItems(q, uid, rec)
   await checkRules(q, uid, looseBefore, unpricedBefore)
   if (rec.id) await q.update(t.changeSet).set({ revertedBy: rec.id }).where(and(eq(t.changeSet.userId, uid), eq(t.changeSet.id, id)))
 }
@@ -188,14 +231,110 @@ const CHILDREN = new Map<PgTable, [OwnedTable, PgColumn][]>([
   [t.allocationTarget, [[t.phaseAmount, t.phaseAmount.targetId], [t.monthAdjust, t.monthAdjust.targetId]]],
   [t.spending, [[t.spendingRound, t.spendingRound.spendingId]]],
   [t.livingItem, [[t.livingPhaseAmount, t.livingPhaseAmount.itemId]]],
-  [t.bankAccount, [[t.accountBalance, t.accountBalance.accountId], [t.accountPhaseAmount, t.accountPhaseAmount.accountId]]],
+  // an account's regular transfers go with it, either side (spec 019 S-9)
+  [t.bankAccount, [[t.accountBalance, t.accountBalance.accountId], [t.accountPhaseAmount, t.accountPhaseAmount.accountId], [t.accountTransfer, t.accountTransfer.fromAccountId], [t.accountTransfer, t.accountTransfer.toAccountId]]],
   [t.incomeItem, [[t.incomeReceipt, t.incomeReceipt.itemId]]],
+  // an outgo card's items go with it (spec 019 S-35)
+  [t.outgoCard, [[t.outgoCardItem, t.outgoCardItem.cardId]]],
 ])
 
 export const childrenOf = (table: PgTable) => CHILDREN.get(table) ?? []
 
+/** Delete, with logs, the regular transfers that leave or reach account `id` (spec 019 S-9). */
+async function dropTransfers(q: Db, uid: string, id: string, rec: Recorder) {
+  const tr = t.accountTransfer
+  const rows = await q.delete(tr).where(and(eq(tr.userId, uid), or(eq(tr.fromAccountId, id), eq(tr.toAccountId, id)))).returning()
+  for (const r of rows) await rec.record(tr, { id: r.id }, 'delete', r as Row, null)
+}
+
+/** The outgo-card item type of a table's rows (spec 019 S-35). */
+const OUTGO_TYPE = new Map<PgTable, string>([[t.subscription, 'subscription'], [t.livingItem, 'living'], [t.spending, 'spending'], [t.card, 'card']])
+
+/**
+ * Row `id` of `table` is going in a revert (spec 019 S-35): its outgo-card items go, and so do the outgo cards attached to
+ * it or showing it (an account) or attached to it (an income), their items first — each logged in `rec`.
+ */
+async function dropOutgoOf(q: Db, uid: string, table: PgTable, id: string | undefined, rec: Recorder) {
+  if (!id) return
+  const oi = t.outgoCardItem
+  const oc = t.outgoCard
+  const type = OUTGO_TYPE.get(table)
+  if (type) {
+    const rows = await q.delete(oi).where(and(eq(oi.userId, uid), eq(oi.itemType, type as never), eq(oi.itemId, id))).returning()
+    for (const r of rows) await rec.record(oi, { id: r.id }, 'delete', r as Row, null)
+    return
+  }
+  const cond = table === t.bankAccount ? or(eq(oc.sourceAccountId, id), eq(oc.depositAccountId, id)) : table === t.incomeItem ? eq(oc.sourceIncome, id) : null
+  if (!cond) return
+  const cards = await q.select().from(oc).where(and(eq(oc.userId, uid), cond))
+  for (const c of cards) {
+    const items = await q.delete(oi).where(and(eq(oi.userId, uid), eq(oi.cardId, c.id))).returning()
+    for (const r of items) await rec.record(oi, { id: r.id }, 'delete', r as Row, null)
+    await q.delete(oc).where(and(eq(oc.userId, uid), eq(oc.id, c.id)))
+    await rec.record(oc, { id: c.id }, 'delete', c as Row, null)
+  }
+}
+
+/**
+ * Whether a logged outgo card or item can come back now (spec 019 S-35, rc2-15b): a card while the account it hangs off
+ * and the deposit account (or the income) exist; an item while the item itself exists (rc2-15c), its card exists and no
+ * other card holds that item.
+ */
+async function outgoComesBack(q: Db, uid: string, table: PgTable, row: Row): Promise<boolean> {
+  const accountOk = async (id: unknown) => {
+    if (typeof id !== 'string') return true
+    const [a] = await q.select({ id: t.bankAccount.id }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), eq(t.bankAccount.id, id)))
+    return !!a
+  }
+  if (table === t.outgoCard) {
+    if (!(await accountOk(row.sourceAccountId)) || !(await accountOk(row.depositAccountId))) return false
+    const inc = row.sourceIncome
+    if (typeof inc === 'string' && inc !== 'salary') {
+      const [i] = await q.select({ id: t.incomeItem.id }).from(t.incomeItem).where(and(eq(t.incomeItem.userId, uid), eq(t.incomeItem.id, inc)))
+      if (!i) return false
+    }
+    return true
+  }
+  const oi = t.outgoCardItem
+  if (!(await outgoItemInfo(q, uid, row.itemType as OutgoType, String(row.itemId)))) return false
+  const [card] = await q.select({ id: t.outgoCard.id }).from(t.outgoCard).where(and(eq(t.outgoCard.userId, uid), eq(t.outgoCard.id, String(row.cardId))))
+  if (!card) return false
+  const [held] = await q.select({ id: oi.id }).from(oi).where(and(eq(oi.userId, uid), eq(oi.itemType, row.itemType as never), eq(oi.itemId, String(row.itemId)))).limit(1)
+  return !held
+}
+
+/** Whether both accounts of a logged regular transfer exist now (its `fromAccountId` and `toAccountId`). */
+async function bothAccounts(q: Db, uid: string, row: Row) {
+  const ids = [row.fromAccountId, row.toAccountId].filter((x): x is string => typeof x === 'string')
+  if (ids.length !== 2) return false
+  const found = await q.select({ id: t.bankAccount.id }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), inArray(t.bankAccount.id, ids)))
+  return new Set(found.map((r) => r.id)).size === new Set(ids).size
+}
+
+/** The settings let go of account `id` as the salary's account (spec 019 S-9), logged; as an account's delete does. */
+/** The targets that point to the account the salary comes into lose that link (spec 019 S-30), with logs. */
+async function unlinkPayTargets(q: Db, uid: string, rec: Recorder) {
+  const settings = await readRow(q, t.settings, uid, {})
+  const pay = settings?.payAccountId
+  if (typeof pay !== 'string') return
+  const rows = await q.select().from(t.allocationTarget).where(and(eq(t.allocationTarget.userId, uid), eq(t.allocationTarget.accountId, pay)))
+  for (const old of rows as Row[]) {
+    const key = { id: String(old.id) }
+    const [written] = await q.update(t.allocationTarget).set({ accountId: null }).where(whereKey(t.allocationTarget, uid, key)).returning()
+    await rec.record(t.allocationTarget, key, 'update', old, written as Row)
+  }
+}
+
+async function dropPayAccountOf(q: Db, uid: string, id: string, rec: Recorder) {
+  const current = await readRow(q, t.settings, uid, {})
+  if (!current || current.payAccountId !== id) return
+  const [written] = await q.update(t.settings).set({ payAccountId: null }).where(whereKey(t.settings, uid, {})).returning()
+  await rec.record(t.settings, {}, 'update', current, written as Row)
+}
+
 async function hasChildren(q: Db, uid: string, table: PgTable, key: RowKey) {
   for (const [child, fk] of [...childrenOf(table), ...(LINKS.get(table) ?? [])]) {
+    if (child === t.accountTransfer) continue // they go with the account (dropTransfers), never a conflict
     const [hit] = await q.select({ n: sql<number>`1` }).from(child as never).where(and(eq(child.userId, uid), eq(fk, key.id!))).limit(1)
     if (hit) return true
   }
@@ -253,7 +392,7 @@ async function checkRules(q: Db, uid: string, looseBefore: ReadonlyMap<string, s
   if (amounts.length) {
     const ids = [...new Set(amounts.map((a) => a.targetId))]
     const fixed = await q.select({ id: t.allocationTarget.id }).from(t.allocationTarget)
-      .where(and(eq(t.allocationTarget.userId, uid), inArray(t.allocationTarget.id, ids), inArray(t.allocationTarget.kind, ['fixed', 'saving', 'invest'])))
+      .where(and(eq(t.allocationTarget.userId, uid), inArray(t.allocationTarget.id, ids), inArray(t.allocationTarget.kind, [...AMOUNT_KINDS])))
     if (fixed.length !== ids.length) throw new RuleBroken(m('revertAmounts'))
   }
   // A month adjustment keeps a fixed, saving or invest target, as a save does (spec 013 S-14, S-26; review rc2-1 F-8,
@@ -262,7 +401,7 @@ async function checkRules(q: Db, uid: string, looseBefore: ReadonlyMap<string, s
   if (adjusts.length) {
     const ids = [...new Set(adjusts.map((a) => a.targetId))]
     const ok = await q.select({ id: t.allocationTarget.id }).from(t.allocationTarget)
-      .where(and(eq(t.allocationTarget.userId, uid), inArray(t.allocationTarget.id, ids), inArray(t.allocationTarget.kind, ['fixed', 'saving', 'invest'])))
+      .where(and(eq(t.allocationTarget.userId, uid), inArray(t.allocationTarget.id, ids), inArray(t.allocationTarget.kind, [...AMOUNT_KINDS])))
     if (ok.length !== ids.length) throw new RuleBroken(m('revertAdjusts'))
   }
   // Spendings: the same rule a save keeps for the rounds against count and how (src/lib/spending-rules.ts).

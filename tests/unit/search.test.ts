@@ -49,11 +49,11 @@ test('in a kind: a match at the start before one inside, then the list order', (
 
 test('the page of each kind', () => {
   const page = (q: string) => search(st, q).map((h) => [h.id, h.path])
-  assert.deepEqual(page('E2E'), [['p1', '/spend/inst'], ['p2', '/spend/general'], ['a1', '/saving'], ['a2', '/invest'], ['c1', '/pay']])
+  assert.deepEqual(page('E2E'), [['p1', '/spend/inst'], ['p2', '/spend/general'], ['a1', '/saving'], ['a2', '/invest'], ['c1', '/flow?tab=accounts']])
   assert.deepEqual(page('Music'), [['s3', '/spend/subs']])
   assert.deepEqual(page('식비'), [['l1', '/living']])
-  assert.deepEqual(page('Pay acc'), [['a3', '/pay']])
-  assert.deepEqual(page('Emergency'), [['t1', '/pay']])
+  assert.deepEqual(page('Pay acc'), [['a3', '/flow?tab=accounts']])
+  assert.deepEqual(page('Emergency'), [['t1', '/flow']])
   assert.deepEqual(page('정산'), [['e1', '/events']])
   assert.deepEqual(page('bill'), [['k1', '/']])
 })

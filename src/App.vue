@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { SIDE, sideFolded, sideWidth, setSideWidth, toggleSide } from './lib/sidebar'
 import Icon from './components/Icon.vue'
+import { vTip } from './lib/tooltip'
 import MonthPeriod from './components/MonthPeriod.vue'
 import MoreSheet from './components/MoreSheet.vue'
 import NoticeBell from './components/NoticeBell.vue'
@@ -20,15 +21,19 @@ import { t, type MessageKey } from './i18n'
 import { phaseTag } from './lib/labels'
 import { goalCount } from './lib/goals'
 
-// Shell (spec 010 S-4): a grouped sidebar with the user at the bottom, a header bar and a footer on
+// Shell (spec 010 S-4; spec 019 S-7: the canvas's menu icons and names, drawn tooltips in place of `title`, the
+// pending count as a warning badge, a warning dot when folded): a grouped sidebar with the user at the bottom, a header bar and a footer on
 // every page; on a phone a top bar, a bottom bar and a "더보기" sheet. Menu entries for features that
 // do not exist yet are `Soon` (S-3): shown, inert, with no route behind them. The pages and their
 // addresses are in router.ts (spec 012).
 const label = (id: string) => t(`shell.pages.${id}` as MessageKey)
+/** The canvas's menu icons (spec 019 S-7, kit MENU, stroke 1.75). */
+const MENU_ICON: Record<string, string> = { home: 'm-home', income: 'm-income', flow: 'm-flow', living: 'm-living', spend: 'm-spend', saving: 'm-save', invest: 'm-invest', events: 'm-events', pending: 'm-pending', history: 'm-history', statements: 'm-statements', assistant: 'm-assistant', settings: 'm-settings', admin: 'm-admin' }
+const mic = (id: string) => MENU_ICON[id] ?? id
 interface Entry { id: string; soon?: boolean }
 const groups: { id: 'overview' | 'budget' | 'manage' | 'ai'; items: Entry[] }[] = [
   { id: 'overview', items: [{ id: 'home' }] },
-  { id: 'budget', items: [{ id: 'income' }, { id: 'pay' }, { id: 'living' }, { id: 'spend' }, { id: 'saving' }, { id: 'invest' }] },
+  { id: 'budget', items: [{ id: 'income' }, { id: 'flow' }, { id: 'living' }, { id: 'spend' }, { id: 'saving' }, { id: 'invest' }] },
   { id: 'manage', items: [{ id: 'events' }, { id: 'pending' }, { id: 'history' }] },
   { id: 'ai', items: [{ id: 'statements', soon: true }, { id: 'assistant', soon: true }] },
 ]
@@ -54,7 +59,7 @@ const pathOf = (id: string) => PATH[id] ?? `/${id}`
 
 // ── Header bar (spec 010 S-4): where you are (the overview: its month and phase), search (spec 013 S-19) and
 // notifications (S-20). No light/dark switch: the theme is chosen in Settings (D-10).
-const GROUP_OF: Record<string, MessageKey> = { income: 'shell.groupBudget', spend: 'shell.groupBudget', pay: 'shell.groupBudget', living: 'shell.groupBudget', saving: 'shell.groupBudget', invest: 'shell.groupBudget', events: 'shell.groupManage', pending: 'shell.groupManage', history: 'shell.groupManage', admin: 'shell.groupSystem', dev: 'shell.groupSystem' }
+const GROUP_OF: Record<string, MessageKey> = { home: 'shell.groupOverview', income: 'shell.groupBudget', spend: 'shell.groupBudget', flow: 'shell.groupBudget', living: 'shell.groupBudget', saving: 'shell.groupBudget', invest: 'shell.groupBudget', events: 'shell.groupManage', pending: 'shell.groupManage', history: 'shell.groupManage', admin: 'shell.groupSystem', dev: 'shell.groupSystem' }
 const crumbPage = computed(() => (route.value.page === 'settings'
   ? t(`settings.tabs.${['general', 'theme', 'ai', 'security'].includes(route.value.sub) ? route.value.sub : 'general'}` as MessageKey)
   : label(route.value.page)))
@@ -75,10 +80,10 @@ const REPO = 'https://github.com/bluenyang/allot'
 // bar only while something waits there (spec 009 A-7); the budget slot opens the pay split, and
 // stays current on the spending, living, savings and investment pages too (spec 013 S-1), and on income (spec 014 S-9).
 const bottom = computed(() => [
-  { id: 'home', href: '/', icon: 'home', label: t('shell.tabs.home'), on: route.value.page === 'home' },
-  { id: 'budget', href: '/pay', icon: 'pay', label: t('shell.tabs.budget'), on: ['income', 'pay', 'spend', 'living', 'saving', 'invest'].includes(route.value.page) },
-  { id: 'events', href: '/events', icon: 'events', label: t('shell.tabs.events'), on: route.value.page === 'events' },
-  ...(pendingN.value ? [{ id: 'pending', href: '/pending', icon: 'pending', label: t('shell.tabs.pending'), on: route.value.page === 'pending', badge: pendingN.value }] : []),
+  { id: 'home', href: '/', icon: 'm-home', label: t('shell.tabs.home'), on: route.value.page === 'home' },
+  { id: 'budget', href: '/flow', icon: 'm-flow', label: t('shell.tabs.budget'), on: ['income', 'flow', 'spend', 'living', 'saving', 'invest'].includes(route.value.page) },
+  { id: 'events', href: '/events', icon: 'm-events', label: t('shell.tabs.events'), on: route.value.page === 'events' },
+  ...(pendingN.value ? [{ id: 'pending', href: '/pending', icon: 'm-pending', label: t('shell.tabs.pending'), on: route.value.page === 'pending', badge: pendingN.value }] : []),
 ])
 const moreOpen = ref(false)
 const moreOn = computed(() => ['history', 'settings', 'admin', 'dev'].includes(route.value.page))
@@ -152,16 +157,16 @@ const onGripKey = (e: KeyboardEvent) => {
     <aside id="side" ref="side" class="side">
       <div class="brand">
         <span class="logo" aria-hidden="true">A</span><span class="bn"><b>Allot</b><small>{{ t('shell.tagline') }}</small></span>
-        <button class="fold" type="button" :aria-label="sideFolded ? t('shell.foldOpen') : t('shell.foldClose')" :title="sideFolded ? t('shell.foldOpen') : t('shell.foldClose')"
-          :aria-expanded="!sideFolded" aria-controls="side" @click="toggleSide"><Icon name="panel" /></button>
+        <button class="fold" type="button" v-tip="sideFolded ? t('shell.foldOpen') : t('shell.foldClose')" :aria-label="sideFolded ? t('shell.foldOpen') : t('shell.foldClose')"
+          :aria-expanded="!sideFolded" aria-controls="side" @click="toggleSide"><Icon name="m-fold" /></button>
       </div>
       <nav :aria-label="t('shell.menu')" class="groups">
         <div v-for="g in groups" :key="g.id" class="grp">
           <span class="glabel">{{ t(GROUP_LABEL[g.id]) }}</span>
           <template v-for="it in g.items" :key="it.id">
-            <Soon v-if="it.soon" tag="div" class="ni" :title="sideFolded ? soonName(label(it.id)) : undefined"><Icon :name="it.id" /><span class="grow lbl">{{ label(it.id) }}</span></Soon>
-            <RouterLink v-else class="ni" :to="pathOf(it.id)" :aria-current="route.page === it.id ? 'true' : 'false'" :title="sideFolded ? label(it.id) : undefined">
-              <Icon :name="it.id" /><span class="grow lbl">{{ label(it.id) }}</span>
+            <Soon v-if="it.soon" v-tip="sideFolded ? soonName(label(it.id)) : undefined" tag="div" class="ni"><Icon :name="mic(it.id)" /><span class="grow lbl">{{ label(it.id) }}</span></Soon>
+            <RouterLink v-else v-tip="sideFolded ? label(it.id) : undefined" class="ni" :to="pathOf(it.id)" :aria-current="route.page === it.id ? 'true' : 'false'">
+              <Icon :name="mic(it.id)" /><span class="grow lbl">{{ label(it.id) }}</span>
               <span v-if="it.id === 'pending' && pendingN" class="ncount badge" :aria-label="t('shell.pendingN', { n: pendingN })">{{ pendingN }}</span>
             </RouterLink>
           </template>
@@ -169,20 +174,20 @@ const onGripKey = (e: KeyboardEvent) => {
       </nav>
       <div class="lower">
         <nav :aria-label="t('shell.settingsMenu')">
-          <RouterLink v-for="id in lower" :key="id" class="ni" :to="pathOf(id)" :aria-current="route.page === id ? 'true' : 'false'" :title="sideFolded ? label(id) : undefined"><Icon :name="id" /><span class="lbl">{{ label(id) }}</span></RouterLink>
+          <RouterLink v-for="id in lower" :key="id" v-tip="sideFolded ? label(id) : undefined" class="ni" :to="pathOf(id)" :aria-current="route.page === id ? 'true' : 'false'"><Icon :name="mic(id)" /><span class="lbl">{{ label(id) }}</span></RouterLink>
         </nav>
         <div class="who">
           <template v-if="me">
             <span class="ava" aria-hidden="true">{{ (me.name || me.email).slice(0, 1) }}</span>
             <span class="wn"><b>{{ me.name || me.email }}</b><small>{{ me.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }}</small></span>
           </template>
-          <button class="lo" type="button" :aria-label="t('shell.logout')" :title="t('shell.logout')" @click="logout"><Icon name="logout" :stroke="1.9" /></button>
+          <button v-tip="t('shell.logout')" class="lo" type="button" :aria-label="t('shell.logout')" @click="logout"><Icon name="m-logout" /></button>
         </div>
       </div>
     </aside>
     <!-- On the sidebar's border line, outside its scroll box so the knob can straddle it (S-20) -->
     <div v-if="!sideFolded" class="grip" role="separator" aria-orientation="vertical" :aria-label="t('shell.sideWidth')" aria-controls="side" tabindex="0"
-      :aria-valuemin="SIDE.min" :aria-valuemax="SIDE.max" :aria-valuenow="sideWidth" :title="t('shell.sideWidthHint')"
+      v-tip="t('shell.sideWidthHint')" :aria-valuemin="SIDE.min" :aria-valuemax="SIDE.max" :aria-valuenow="sideWidth"
       @pointerdown="onGripDown" @pointermove="onGripMove" @pointerup="onGripUp" @pointercancel="onGripUp" @lostpointercapture="onGripUp" @keydown="onGripKey" @dblclick="setSideWidth(SIDE.default)"><span class="knob" aria-hidden="true"></span></div>
 
     <div class="col">
@@ -190,14 +195,14 @@ const onGripKey = (e: KeyboardEvent) => {
         <span class="logo" aria-hidden="true">A</span>
         <b>{{ label(route.page) }}</b>
         <span class="sp"></span>
-        <button class="tb" type="button" :aria-label="t('shell.search')" :title="t('shell.search')" aria-haspopup="dialog" @click="searchOpen = true"><Icon name="search" :stroke="2" /></button>
+        <button v-tip="t('shell.search')" class="tb" type="button" :aria-label="t('shell.search')" aria-haspopup="dialog" @click="searchOpen = true"><Icon name="search" :stroke="2" /></button>
         <NoticeBell />
       </div>
       <header class="topbar">
-        <div v-if="route.page === 'home' || route.page === 'income'" class="monthnav">
-          <button class="btn icon" type="button" :aria-label="t('shell.prevMonth')" @click="view.ym = addYm(view.ym, -1)"><Icon name="prev" :stroke="2" /></button>
+        <div v-if="route.page === 'income'" class="monthnav">
+          <button v-tip="t('shell.prevMonth')" class="btn icon" type="button" :aria-label="t('shell.prevMonth')" @click="view.ym = addYm(view.ym, -1)"><Icon name="prev" :stroke="2" /></button>
           <span class="ml">{{ ymLabel(view.ym).replace('.', '. ') }}<MonthPeriod :ym="view.ym" /></span>
-          <button class="btn icon" type="button" :aria-label="t('shell.nextMonth')" @click="view.ym = addYm(view.ym, 1)"><Icon name="next" :stroke="2" /></button>
+          <button v-tip="t('shell.nextMonth')" class="btn icon" type="button" :aria-label="t('shell.nextMonth')" @click="view.ym = addYm(view.ym, 1)"><Icon name="next" :stroke="2" /></button>
           <span class="phasebadge">{{ phase ? phaseTag(store.phases, phase) : t('shell.outOfPhase') }}</span>
         </div>
         <nav v-else class="crumbs" :aria-label="t('shell.here')">
@@ -232,7 +237,7 @@ const onGripKey = (e: KeyboardEvent) => {
       <RouterLink v-for="it in bottom" :key="it.id" class="mi" :to="it.href" :aria-current="it.on ? 'true' : 'false'">
         <Icon :name="it.icon" />{{ it.label }}<span v-if="it.badge" class="b" :aria-label="t('shell.pendingN', { n: it.badge })">{{ it.badge }}</span>
       </RouterLink>
-      <button class="mi" :class="{ on: moreOn }" type="button" aria-haspopup="dialog" :aria-expanded="moreOpen" @click="moreOpen = true"><Icon name="more" />{{ t('shell.tabs.more') }}</button>
+      <button class="mi" :class="{ on: moreOn }" type="button" aria-haspopup="dialog" :aria-expanded="moreOpen" @click="moreOpen = true"><Icon name="m-more" />{{ t('shell.tabs.more') }}</button>
     </nav>
     <MoreSheet v-model="moreOpen" :name="me?.name ?? ''" :email="me?.email ?? ''" :admin="isAdmin" :pending="pendingN" @logout="logout" />
     <SearchDialog v-model="searchOpen" :admin="isAdmin" />
@@ -262,7 +267,7 @@ const onGripKey = (e: KeyboardEvent) => {
 .topbar{display:none}
 .topbar .sp,.mbar .sp{flex:1}
 @media (min-width:761px){
-  .topbar{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding:12px var(--col-pad);min-height:61px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
+  .topbar{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding:12px var(--col-pad);min-height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
 }
 .crumbs{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--subtle)}
 .crumbs b{color:var(--text);font-weight:700}

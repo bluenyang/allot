@@ -250,7 +250,8 @@ function receiptClosed() {
 .mnav{display:none;align-items:center;gap:8px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pop)}
 .mn-c{flex:1;text-align:center;line-height:1.3}
 .mn-c b{display:block;font-size:17px}
-.mnav .btn{width:44px;height:44px;flex:none;color:var(--muted)}
+/* the ‹ › keep the bar's top row: a long phase name that wraps the middle text to more lines grows the bar downwards only (A-80) */
+.mnav .btn{width:44px;height:44px;flex:none;align-self:flex-start;color:var(--muted)}
 .mnav .btn svg{width:20px;height:20px}
 .ph :deep(.sub){max-width:640px}
 .plus{color:var(--primary-text)}

@@ -4,7 +4,7 @@
 // and kind rules, same change-set records. An operation is { resource, action, id?, data? };
 // `data` is the resource's request body. Call everything here inside asUser(uid, …).
 import { randomUUID } from 'node:crypto'
-import { and, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull, ne, or, sql } from 'drizzle-orm'
 import { getTableName } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
@@ -15,6 +15,7 @@ import * as t from './db/schema'
 import { lockFor } from './db/scope'
 import { m, issueMessage, MsgError, text, type Msg } from './messages'
 import { out, type ListTable } from './state'
+import { dropUnfitOutgoItems, outgoItemInfo, type OutgoType } from './outgo'
 import * as v from './validation'
 
 type Row = Record<string, unknown>
@@ -61,8 +62,9 @@ async function deleteChildren(q: Db, rec: Recorder, uid: string, table: PgTable,
   }
 }
 
-/** Target kinds that may carry phase amounts: fixed, and the Savings / Investment totals (spec 013 S-3). */
-export const AMOUNT_KINDS = ['fixed', 'saving', 'invest'] as const
+/** Target kinds that may carry phase amounts and month adjustments (`validation.ts`). */
+export const AMOUNT_KINDS = v.AMOUNT_KINDS
+
 
 /**
  * Replace a phase's amounts; only fixed, saving and invest targets may carry one.
@@ -150,6 +152,91 @@ async function dropBasisCard(q: Db, rec: Recorder, uid: string, cardId: string) 
     .set({ monthBasisCardId: null, ...(old.monthBasis === 'card' ? { monthBasis: 'calendar' as const } : {}) })
     .where(whereKey(t.settings, uid, {})).returning()
   await rec.record(t.settings, {}, 'update', old, written as Row)
+}
+
+/**
+ * The account `accountId` is going: the settings let go of it as the account the salary comes into (spec 019 S-9), with
+ * a log, so the foreign key never refuses an account's delete. The settings lock is held, as for any write of that row.
+ */
+async function dropPayAccount(q: Db, rec: Recorder, uid: string, accountId: string) {
+  await lockFor(q, 'settings', uid)
+  const old = await readRow(q, t.settings, uid, {})
+  if (!old || old.payAccountId !== accountId) return
+  const [written] = await q.update(t.settings).set({ payAccountId: null }).where(whereKey(t.settings, uid, {})).returning()
+  await rec.record(t.settings, {}, 'update', old, written as Row)
+}
+
+// ── Outgo cards (spec 019 S-35) ──
+
+/** Delete, with logs, the outgo-card items that are row `id` of item type `type` (its row goes; no refusal, S-35). */
+async function dropOutgoItems(q: Db, rec: Recorder, uid: string, type: OutgoType, id: string) {
+  const oi = t.outgoCardItem
+  const rows = await q.delete(oi).where(and(eq(oi.userId, uid), eq(oi.itemType, type), eq(oi.itemId, id))).returning()
+  for (const r of rows) await rec.record(oi, { id: r.id }, 'delete', r as Row, null)
+}
+
+/** Delete, with logs, the outgo cards attached to account `id` or showing it (a deposit card), and their items first. */
+async function dropOutgoCardsOf(q: Db, rec: Recorder, uid: string, where: { accountId?: string; income?: string }) {
+  const oc = t.outgoCard
+  const cond = where.accountId
+    ? or(eq(oc.sourceAccountId, where.accountId), eq(oc.depositAccountId, where.accountId))
+    : eq(oc.sourceIncome, where.income!)
+  const cards = await q.select({ id: oc.id }).from(oc).where(and(eq(oc.userId, uid), cond))
+  for (const c of cards) {
+    await deleteChildren(q, rec, uid, oc, c.id)
+    await deleteLogged(q, rec, oc, uid, { id: c.id })
+  }
+}
+
+/**
+ * The rules of an outgo card's write (spec 019 S-35): its income source is the salary or one of the user's incomes; each
+ * item is one of the user's rows (else the same 'not found' as a bad reference), is in no other outgo card (the user's
+ * rule: one item in one card), and — when it has its own paying account (a subscription's card or account, a card's
+ * paying account, a card spending's card) — the card hangs off that account (an income card's account is the one the
+ * salary comes into, where the incomes are split). `items` left out of an update: the saved ones are checked.
+ */
+async function outgoProblem(q: Db, uid: string, x: z.infer<typeof v.outgoCard>, id?: string): Promise<Msg | null> {
+  if (x.sourceIncome && x.sourceIncome !== 'salary') {
+    const [inc] = await q.select({ id: t.incomeItem.id }).from(t.incomeItem).where(and(eq(t.incomeItem.userId, uid), eq(t.incomeItem.id, x.sourceIncome)))
+    if (!inc) return m('fkMissing')
+  }
+  const oi = t.outgoCardItem
+  const items = x.items === undefined && id && x.kind !== 'deposit'
+    ? (await q.select().from(oi).where(and(eq(oi.userId, uid), eq(oi.cardId, id)))).map((r) => ({ type: r.itemType, id: r.itemId }))
+    : v.outgoItemsOf(x)
+  if (!items.length) return null
+  const [s] = await q.select({ pay: t.settings.payAccountId }).from(t.settings).where(eq(t.settings.userId, uid))
+  const source = x.sourceAccountId ?? s?.pay ?? null
+  for (const it of items) {
+    const info = await outgoItemInfo(q, uid, it.type, it.id)
+    if (!info) return m('fkMissing')
+    const [taken] = await q.select({ name: t.outgoCard.name }).from(oi)
+      .innerJoin(t.outgoCard, and(eq(t.outgoCard.userId, oi.userId), eq(t.outgoCard.id, oi.cardId)))
+      .where(and(eq(oi.userId, uid), eq(oi.itemType, it.type), eq(oi.itemId, it.id), id ? ne(oi.cardId, id) : undefined)).limit(1)
+    if (taken) return m('outgoItemTaken', { name: info.name, card: taken.name })
+    if (info.account && info.account !== source) {
+      const [a] = await q.select({ name: t.bankAccount.name }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), eq(t.bankAccount.id, info.account)))
+      return m('outgoItemAccount', { name: info.name, account: a?.name ?? info.account })
+    }
+  }
+  return null
+}
+
+/** Write an outgo card's items (spec 019 S-35): only what differs is written (and logged); left out of an update = kept. */
+async function writeOutgoItems(q: Db, rec: Recorder, uid: string, cardId: string, x: z.infer<typeof v.outgoCard>) {
+  const oi = t.outgoCardItem
+  const have = await q.select().from(oi).where(and(eq(oi.userId, uid), eq(oi.cardId, cardId))).orderBy(oi.seq)
+  if (x.items === undefined && x.kind !== 'deposit') return { items: have.map((r) => ({ type: r.itemType, id: r.itemId })) }
+  const want = v.outgoItemsOf(x)
+  const key = (type: string, id: string) => `${type}:${id}`
+  const wanted = new Set(want.map((i) => key(i.type, i.id)))
+  for (const old of have) if (!wanted.has(key(old.itemType, old.itemId))) await deleteLogged(q, rec, oi, uid, { id: old.id })
+  for (const i of want) {
+    if (have.some((h) => key(h.itemType, h.itemId) === key(i.type, i.id))) continue
+    const [written] = await q.insert(oi).values({ userId: uid, id: randomUUID(), cardId, itemType: i.type, itemId: i.id }).returning()
+    await rec.record(oi, { id: written!.id }, 'insert', null, written as Row)
+  }
+  return { items: want }
 }
 
 /** Is a buffer use paid through `cardIds` (S-8)? */
@@ -255,7 +342,10 @@ interface ListResource {
   keepOmitted?: boolean
   /** Locks a list of operations takes up front (in the global order), besides the table's own; a single write takes them where it needs them. */
   alsoLocks?: string[]
-  toRow?: (input: never) => Record<string, unknown>
+  /** The body as it is checked and written, from the saved row of an update (null for a create); runs before `check`. */
+  prepare?: (input: never, before: Row | null) => unknown
+  /** The row written for a body; `before` = the saved row of an update (null for a create). */
+  toRow?: (input: never, before: Row | null) => Record<string, unknown>
   /** Same transaction, after the row is written; returns extra fields for the response (e.g. phase amounts). */
   afterWrite?: (q: Db, rec: Recorder, uid: string, id: string, input: never) => Promise<Record<string, unknown>>
   /** Same transaction (and lock) as the delete; a message refuses it with 400. */
@@ -272,13 +362,19 @@ interface SingleResource {
   lockName: string
   /** The row to write from the body and the row there is now. */
   full: (input: never, before: Row | null) => Row
+  /** Locks a write takes before its own (in the global order): the tables `afterWrite` changes. */
+  alsoLocks?: string[]
+  /** Same transaction, after the row is written: other rows that follow it (logged in the same change set). */
+  afterWrite?: (q: Db, rec: Recorder, uid: string, written: Row) => Promise<void>
 }
 
-const ONE_ONLY = { living: 'oneLiving', subscriptions: 'oneSubscriptions', remainder: 'oneRemainder', saving: 'oneSaving', invest: 'oneInvest' } as const
+// saving and invest once per account since spec 019 rc2-15b (S-25: a 저축 / 투자 target per item account)
+const ONE_ONLY = { living: 'oneLiving', subscriptions: 'oneSubscriptions', remainder: 'oneRemainder' } as const
 
-const list = <T extends ListTable, S extends z.ZodType>(table: T, schema: S, o: Omit<ListResource, 'kind' | 'table' | 'schema' | 'check' | 'toRow' | 'afterWrite'> & {
+const list = <T extends ListTable, S extends z.ZodType>(table: T, schema: S, o: Omit<ListResource, 'kind' | 'table' | 'schema' | 'prepare' | 'check' | 'toRow' | 'afterWrite'> & {
+  prepare?: (input: z.infer<S>, before: Row | null) => z.infer<S>
   check?: (q: Db, uid: string, input: z.infer<S>, id?: string) => Promise<Msg | null>
-  toRow?: (input: z.infer<S>) => Record<string, unknown>
+  toRow?: (input: z.infer<S>, before: Row | null) => Record<string, unknown>
   afterWrite?: (q: Db, rec: Recorder, uid: string, id: string, input: z.infer<S>) => Promise<Record<string, unknown>>
 } = {}): ListResource => ({ kind: 'list', table, schema, ...o } as ListResource)
 
@@ -294,6 +390,8 @@ export const RESOURCES = {
     // S-12): a body with both is refused by the schema; one that names only one with a value clears the other, saved
     // or not (`payRow`, A-37), so the two are never both set.
     toRow: (s) => ({ ...v.payRow(s), vat: s.currency === 'KRW' ? 0 : s.vat, note: s.note || null }),
+    // spec 019 S-35: it leaves the outgo card that holds it (no refusal)
+    onDelete: (q, rec, uid, id) => dropOutgoItems(q, rec, uid, 'subscription', id),
   }),
   'plan-changes': list(t.planChange, v.planChange, {
     check: (q, uid, x) => currencyProblem(q, uid, x.to.currency),
@@ -339,7 +437,13 @@ export const RESOURCES = {
       await unlink(q, rec, uid, t.incomeItem, t.incomeItem.accountId, id)
       // a subscription paid from it goes back to "not said" (spec 018 S-8, S-12)
       await unlink(q, rec, uid, t.subscription, t.subscription.accountId, id)
+      // the salary's account goes back to the unnamed one (spec 019 S-9); its transfers go as its children
+      await dropPayAccount(q, rec, uid, id)
+      // spec 019 S-35: the outgo cards attached to it or showing it go with it (no refusal)
+      await dropOutgoCardsOf(q, rec, uid, { accountId: id })
     },
+    // a delete may write the settings row (the salary's account), so a list of operations takes that lock up front
+    alsoLocks: ['settings'],
   }),
   // One month's amount of a target (spec 013 S-14): fixed, saving and invest targets only. The check holds the
   // allocation_target lock (as writeAmounts), so a target cannot change kind between the check and the write; a list of
@@ -363,6 +467,8 @@ export const RESOURCES = {
     optional: ['note'],
     keepOmitted: true,
     toRow: (x) => ({ ...x, month: x.cycle === 'yearly' ? x.month ?? null : null, ...(x.note === undefined ? {} : { note: x.note || null }) }),
+    // spec 019 S-35: the outgo cards attached to its income card go with it (no refusal)
+    onDelete: (q, rec, uid, id) => dropOutgoCardsOf(q, rec, uid, { income: id }),
   }),
   'income-receipts': list(t.incomeReceipt, v.incomeReceipt, {
     optional: ['note'],
@@ -388,12 +494,16 @@ export const RESOURCES = {
       // a subscription paid with it goes back to "not said" (spec 018 S-8, S-12)
       await unlink(q, rec, uid, t.subscription, t.subscription.cardId, id)
       await dropBasisCard(q, rec, uid, id)
+      // spec 019 S-35: it leaves the outgo card that holds it (no refusal)
+      await dropOutgoItems(q, rec, uid, 'card', id)
     },
   }),
   'living-items': list(t.livingItem, v.livingItem, {
     optional: ['note'],
     toRow: ({ amounts: _a, ...x }) => ({ ...x, note: x.note || null }),
     afterWrite: (q, rec, uid, id, x) => writeItemAmounts(q, rec, uid, t.livingPhaseAmount, id, x.amounts),
+    // spec 019 S-35: it leaves the outgo card that holds it (no refusal)
+    onDelete: (q, rec, uid, id) => dropOutgoItems(q, rec, uid, 'living', id),
   }),
   // Foreign currencies other than USD (spec 013 S-23, A-35): one row per code; a code that a subscription, a plan change
   // or a spending uses cannot go (delete) or be renamed (update). `auto` left out keeps the saved value.
@@ -411,6 +521,24 @@ export const RESOURCES = {
         .where(and(eq(t.foreignCurrency.userId, uid), eq(t.foreignCurrency.id, id)))
       return old && (await currencyUsed(q, uid, old.code)) ? m('currencyInUse', { code: old.code }) : null
     },
+  }),
+  // Regular transfers between two accounts (spec 019 S-8, S-9): both accounts are the user's (the foreign keys refuse an
+  // id that is not); `shift` and `stopYm` left out of an update keep the saved values (neither is in `optional`, so the
+  // written row lacks the key); left out of a create they are 'none' and null, no end (review rc2-r2 F-4, rc2-f1 N-1).
+  transfers: list(t.accountTransfer, v.transfer, {
+    optional: ['note'],
+    toRow: ({ stopYm, ...x }) => ({ ...x, ...(stopYm === undefined ? {} : { stopYm }), note: x.note || null }),
+  }),
+  // Outgo cards (spec 019 S-35): the rules are `outgoProblem`; the items are written after the card (`writeOutgoItems`). A
+  // deposit card keeps no items, another kind no deposit account.
+  'outgo-cards': list(t.outgoCard, v.outgoCard, {
+    toRow: ({ items: _i, ...x }) => ({
+      ...x, icon: x.icon ?? null,
+      sourceAccountId: x.sourceAccountId ?? null, sourceIncome: x.sourceAccountId ? null : x.sourceIncome ?? null,
+      depositAccountId: x.kind === 'deposit' ? x.depositAccountId ?? null : null,
+    }),
+    check: (q, uid, x, id) => outgoProblem(q, uid, x, id),
+    afterWrite: (q, rec, uid, id, x) => writeOutgoItems(q, rec, uid, id, x),
   }),
   // The user's own monthly dates (spec 013 S-22, A-36).
   schedules: list(t.scheduleItem, v.scheduleItem, {
@@ -445,19 +573,39 @@ export const RESOURCES = {
       return c?.accountId ? null : m('bufferNeedsCard')
     },
     afterWrite: (q, rec, uid, id, x) => writeRounds(q, rec, uid, id, x.rounds),
+    // spec 019 S-35: it leaves the outgo card that holds it (no refusal)
+    onDelete: (q, rec, uid, id) => dropOutgoItems(q, rec, uid, 'spending', id),
   }),
   targets: list(t.allocationTarget, v.target, {
     optional: ['note'],
     lock: true,
-    toRow: (x) => ({ ...x, note: x.note || null }),
+    // spec 019 S-26: 여유 전부 is the remainder target; an old client moving the remainder target to another kind keeps
+    // that meaning (rc2-12, `targetBody`)
+    prepare: (x, before) => v.targetBody(x, before),
+    // spec 019 S-26: the amount mode the body leaves out (`targetMode`); the dropped also-send keys are not columns
+    toRow: (x, before) => {
+      const { sendsCardBills: _c, sendsTransfers: _t, ...row } = x
+      return { ...row, note: x.note || null, amountMode: v.targetMode(x, before) }
+    },
     check: async (q, uid, x, id) => {
       const all = await q.select().from(t.allocationTarget).where(eq(t.allocationTarget.userId, uid))
-      if (x.kind !== 'fixed' && all.some((o) => o.kind === x.kind && o.id !== id)) {
+      if (Object.hasOwn(ONE_ONLY, x.kind) && all.some((o) => o.kind === x.kind && o.id !== id)) {
         return m(ONE_ONLY[x.kind as keyof typeof ONE_ONLY])
+      }
+      // spec 019 S-30 (the user's rule): no target sends to the account the salary comes into — no money goes into the
+      // account it comes from. A body that leaves accountId out keeps the saved link, so that is the one checked.
+      const saved = all.find((o) => o.id === id)?.accountId
+      // spec 019 S-34 (the user's rule "무조건 통장에 연결해야 함"): every target sends to an account — the body's, or the
+      // saved one when the body leaves accountId out
+      if (!(x.accountId === undefined ? saved : x.accountId)) return m('targetNeedsAccount')
+      if (x.accountId || saved) {
+        const [s] = await q.select({ pay: t.settings.payAccountId }).from(t.settings).where(eq(t.settings.userId, uid))
+        if (v.sendsToPayAccount(x.accountId, saved, s?.pay)) return m('targetOnPayAccount')
       }
       return null
     },
-    // A target whose kind takes no phase amounts keeps none (fixed, saving and invest keep theirs, S-3).
+    // A target whose kind takes no phase amounts keeps none: only the remainder target (spec 019 S-25 — a living or
+    // subscriptions target may be 고정 now, and changing a label keeps the amounts).
     afterWrite: async (q, rec, uid, id, x) => {
       if (!(AMOUNT_KINDS as readonly string[]).includes(x.kind)) await deleteChildren(q, rec, uid, t.allocationTarget, id)
       return {}
@@ -465,13 +613,22 @@ export const RESOURCES = {
   }),
 } satisfies Record<string, ListResource>
 
-const single = <S extends z.ZodType>(table: OwnedTable, schema: S, lockName: string, full: (input: z.infer<S>, before: Row | null) => Row): SingleResource =>
-  ({ kind: 'single', table, schema, lockName, full }) as SingleResource
+const single = <S extends z.ZodType>(table: OwnedTable, schema: S, lockName: string, full: (input: z.infer<S>, before: Row | null) => Row,
+  o: Pick<SingleResource, 'alsoLocks' | 'afterWrite'> = {}): SingleResource =>
+  ({ kind: 'single', table, schema, lockName, full, ...o }) as SingleResource
 
 export const SINGLES = {
   // A key the body leaves out is not in the row, so its saved value stays; the old `dayShift` fills the three rules
   // (spec 018 S-1), also the ones the body sends back as they are saved (review 1 finding 1).
-  settings: single(t.settings, v.settings, 'settings', (input, before) => v.settingsRow(input, before)),
+  // spec 019 S-30 (the user's rule): the account the salary comes into is no target's account — choosing one that targets
+  // point to unlinks them in the same change set (one revert takes both back); the save is never refused for it
+  settings: single(t.settings, v.settings, 'settings', (input, before) => v.settingsRow(input, before), {
+    alsoLocks: ['allocation_target'],
+    afterWrite: async (q, rec, uid, written) => {
+      const pay = written.payAccountId
+      if (typeof pay === 'string') await unlink(q, rec, uid, t.allocationTarget, t.allocationTarget.accountId, pay)
+    },
+  }),
   // A client that does not send the language keeps the saved one (spec 008 S-9).
   preferences: single(t.preference, v.preferences, 'preference', (input, before) => ({
     ...input,
@@ -494,7 +651,7 @@ export const resourceOf = (name: string): ListResource | SingleResource | Living
     : Object.hasOwn(SINGLES, name) ? SINGLES[name as keyof typeof SINGLES] : undefined)
 
 /** What an AI may change (spec 009 S-2, spec 013 S-10): not debts, holiday sets or display settings. */
-export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras'] as const
+export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras', 'transfers', 'outgo-cards'] as const
 export const AI_SINGLES = ['settings', 'living'] as const
 export type AiResource = (typeof AI_LISTS)[number] | (typeof AI_SINGLES)[number]
 export const AI_RESOURCES: readonly string[] = [...AI_LISTS, ...AI_SINGLES]
@@ -511,7 +668,7 @@ function locksOf(op: Op): string[] {
   const r = resourceOf(op.resource)
   if (!r) return ['data']
   if (r.kind === 'living') return ['data', 'living']
-  if (r.kind === 'single') return ['data', r.lockName]
+  if (r.kind === 'single') return ['data', r.lockName, ...(r.alsoLocks ?? [])]
   const name = getTableName(r.table)
   return ['data', ...(r.lock ? [name] : []), ...(r.alsoLocks ?? [])]
 }
@@ -521,16 +678,21 @@ export async function applyOp(q: Db, uid: string, rec: Recorder, op: Op): Promis
   const r = resourceOf(op.resource)
   if (!r) throw new Error(`unknown resource: ${op.resource}`)
   await lockFor(q, 'data', uid) // first, before any other lock (spec 009 review 2)
-  if (r.kind === 'living') return applyLiving(q, uid, rec, op.data as never)
-  if (r.kind === 'single') return applySingle(q, uid, rec, r, op)
-  return applyList(q, uid, rec, r, op)
+  const res = r.kind === 'living' ? await applyLiving(q, uid, rec, op.data as never)
+    : r.kind === 'single' ? await applySingle(q, uid, rec, r, op)
+    : await applyList(q, uid, rec, r, op)
+  // rc2-15c (review rc2-r10 F-3 b): a write that changes an item's paying account (a subscription's way of paying, a
+  // card's paying account, a card spending's card, the salary's account) takes the item out of an outgo card it no longer
+  // fits, logged in this set — never a refusal, and the card stays savable. The outgo-card write itself is checked.
+  if (op.resource !== 'outgo-cards') await dropUnfitOutgoItems(q, uid, rec)
+  return res
 }
 
 async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op: Op): Promise<OpResult> {
   const table = r.table
   const owned = table as unknown as OwnedTable
   const name = getTableName(table)
-  const toRow = r.toRow ?? ((x: never) => x as Record<string, unknown>)
+  const toRow = r.toRow ?? ((x: never, _before: Row | null) => x as Record<string, unknown>)
   const shape = (row: unknown) => out(row as Record<string, unknown>, r.optional)
   if (r.lock) await lockFor(q, name, uid)
 
@@ -545,12 +707,14 @@ async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op:
     return { found: true }
   }
 
-  const input = op.data as never
+  const input = (r.prepare
+    ? r.prepare(op.data as never, op.action === 'update' ? await readRow(q, owned, uid, { id: op.id! }) : null)
+    : op.data) as never
   const problem = await r.check?.(q, uid, input, op.action === 'update' ? op.id : undefined)
   if (problem) throw new Rejected(problem)
 
   if (op.action === 'create') {
-    const [written] = await q.insert(table).values({ ...toRow(input), id: randomUUID(), userId: uid } as never).returning()
+    const [written] = await q.insert(table).values({ ...toRow(input, null), id: randomUUID(), userId: uid } as never).returning()
     const id = (written as { id: string }).id
     await rec.record(table, { id }, 'insert', null, written as Row)
     const extra = r.afterWrite ? await r.afterWrite(q, rec, uid, id, input) : {}
@@ -562,20 +726,23 @@ async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op:
   const cleared = r.keepOmitted ? {} : Object.fromEntries((r.optional ?? []).map((k) => [k, null]))
   const before = await readRow(q, owned, uid, { id })
   if (!before) return { found: false }
-  const [written] = await q.update(table).set({ ...cleared, ...toRow(input) } as never).where(and(eq(table.userId, uid), eq(table.id, id))).returning()
+  const [written] = await q.update(table).set({ ...cleared, ...toRow(input, before) } as never).where(and(eq(table.userId, uid), eq(table.id, id))).returning()
   await rec.record(table, { id }, 'update', before, written as Row)
   const extra = r.afterWrite ? await r.afterWrite(q, rec, uid, id, input) : {}
   return { found: true, row: { ...shape(written), ...extra } }
 }
 
 async function applySingle(q: Db, uid: string, rec: Recorder, r: SingleResource, op: Op): Promise<OpResult> {
-  // The row may not exist yet: lock first, so two first saves cannot both see "no row".
+  // The row may not exist yet: lock first, so two first saves cannot both see "no row". The other tables it changes are
+  // locked before it, in the global order (`LOCK_ORDER`).
+  for (const name of LOCK_ORDER) if (r.alsoLocks?.includes(name)) await lockFor(q, name, uid)
   await lockFor(q, r.lockName, uid)
   const before = await readRow(q, r.table, uid, {})
   const full = r.full(op.data as never, before)
   const written = await q.insert(r.table).values({ userId: uid, ...full } as never)
     .onConflictDoUpdate({ target: r.table.userId, set: full as never }).returning()
   await rec.record(r.table, {}, before ? 'update' : 'insert', before, written[0] as Row)
+  await r.afterWrite?.(q, rec, uid, written[0] as Row)
   const { userId: _id, ...rest } = written[0] as Row
   return { found: true, row: rest }
 }
@@ -631,6 +798,56 @@ export async function applyOps(q: Db, uid: string, rec: Recorder, ops: Op[]): Pr
       throw e
     }
     if (!res.found) throw new OpRejected(i, m('itemNotFound'))
+    results.push(res)
+  }
+  return results
+}
+
+/** The resources a screen's list of operations may change (`applyBatch`, spec 019 S-15, S-16). */
+export const BATCH_RESOURCES: readonly string[] = ['targets', 'transfers', 'phases']
+
+/** A reference to the row an earlier create of the same list made: `$new:<index of that operation>`. */
+const NEW_REF = /^\$new:(\d+)$/
+
+/**
+ * Apply a screen's list of operations as one change set (spec 019 S-16: a target that becomes a regular transfer, and
+ * back, is one change that one revert takes back; S-15: a new target with its phase amount). Like `applyOps`, in the
+ * caller's transaction with the locks taken first; each operation is checked with its resource's schema just before it
+ * runs, after the references in it are filled in: `$new:<n>` in its `id`, in a field of its data whose name ends in
+ * `Id`, and as a key of its data's `amounts` names the row operation n created (n must come before it).
+ */
+export async function applyBatch(q: Db, uid: string, rec: Recorder, raws: Op[]): Promise<OpResult[]> {
+  const need = new Set(raws.flatMap(locksOf))
+  for (const name of LOCK_ORDER) if (need.has(name)) await lockFor(q, name, uid)
+  const made: (string | undefined)[] = []
+  const results: OpResult[] = []
+  for (const [i, raw] of raws.entries()) {
+    const fill = (v: unknown) => {
+      const ref = typeof v === 'string' ? NEW_REF.exec(v) : null
+      if (!ref) return v
+      const id = made[Number(ref[1])]
+      if (Number(ref[1]) >= i || !id) throw new OpInvalid(i, `${v} names no create before it`)
+      return id
+    }
+    let data = raw.data
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+      data = Object.fromEntries(Object.entries(data as Record<string, unknown>).map(([k, v]) => [k,
+        k.endsWith('Id') ? fill(v)
+        : k === 'amounts' && v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([key, x]) => [fill(key) as string, x]))
+        : v]))
+    }
+    const op = parseOp({ resource: raw.resource, action: raw.action, ...(raw.id !== undefined ? { id: fill(raw.id) as string } : {}), ...(data !== undefined ? { data } : {}) }, i, BATCH_RESOURCES)
+    let res: OpResult
+    try {
+      res = await applyOp(q, uid, rec, op)
+    } catch (e) {
+      if (e instanceof Rejected) throw new OpRejected(i, e.ref)
+      const known = constraintMessage(e)
+      if (known) throw new OpRejected(i, known)
+      throw e
+    }
+    if (!res.found) throw new OpRejected(i, m('itemNotFound'))
+    made[i] = op.action === 'create' ? (res.row as { id?: string } | undefined)?.id : undefined
     results.push(res)
   }
   return results

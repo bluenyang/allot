@@ -20,7 +20,7 @@ import { currencyCodes, fxAmount, rateFor, rateNum } from '../lib/currency'
 import { wonText } from '../lib/format'
 import type { Category, PlanChange, Subscription } from '../data/types'
 import Select from './Select.vue'
-import DateInput from './DateInput.vue'
+import DateField from './ui/DateField.vue'
 
 const props = defineProps<{ initial: Subscription | null; /** The page's 기준 월, for the "전환 적용 중" note. */ ym: string }>()
 const emit = defineEmits<{ close: []; editChange: [c: PlanChange] }>()
@@ -203,7 +203,7 @@ async function confirmDelete() { await remove() }
           </div>
           <div class="field">
             <label for="e-next">{{ t('subscriptions.nextDate') }}</label>
-            <DateInput id="e-next" v-model="edit.nextDate" :aria-label="t('subscriptions.nextDate')" />
+            <DateField id="e-next" v-model="edit.nextDate" :aria-label="t('subscriptions.nextDate')" />
           </div>
         </div>
         <div class="two">

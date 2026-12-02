@@ -1,0 +1,2 @@
+ALTER TABLE "allocation_target" ADD COLUMN "sends_card_bills" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "allocation_target" ADD COLUMN "sends_transfers" boolean DEFAULT false NOT NULL;

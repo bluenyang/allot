@@ -11,7 +11,7 @@ async function api(request: APIRequestContext, method: 'GET' | 'PUT' | 'POST' | 
 }
 const state = async (request: APIRequestContext) => (await api(request, 'GET', '/api/state')).json
 const cssVar = (page: Page, name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim().toUpperCase(), name)
-const ROUTES = ['home', 'spend/subs', 'pay', 'events', 'history', 'settings/general', 'settings/theme', 'settings/security', 'admin', 'dev']
+const ROUTES = ['home', 'spend/subs', 'flow', 'events', 'history', 'settings/general', 'settings/theme', 'settings/security', 'admin', 'dev']
 
 test.describe.configure({ mode: 'serial' })
 
@@ -36,7 +36,7 @@ test('(V-6 a) general settings: date format and amount unit apply, survive a rel
     await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText(/\d{4}\. \d{2}\. 15\./)
     await expect(page.getByRole('row', { name: new RegExp(MARK) })).toContainText('1만원')
     await page.goto('/')
-    await expect(page.getByRole('region', { name: '이번 달 여유' })).toContainText('만원')
+    await expect(page.getByRole('region', { name: '현황 요약' })).toContainText('만원')
   } finally {
     await api(request, 'PUT', '/api/preferences', s0.preferences)
     await api(request, 'DELETE', `/api/subscriptions/${sub.json.id}`)
@@ -120,7 +120,7 @@ test('(V-4 d) the pay day moves to the business day the rules give: month end, y
       await page.clock.setFixedTime(new Date(c.now))
       await page.goto('/')
       await page.reload()
-      const header = page.locator('header.ph')
+      const header = page.locator('.hcard .hsub') // spec 019 S-13: the dates line under 현황's head (was in header.ph)
       await expect(header, `${c.now} ${c.shift}`).toContainText(c.want)
       if (c.shift === 'none') await expect(header).not.toContainText('(앞당김)')
     }
@@ -162,7 +162,7 @@ test('(V-6 e) features that do not exist appear only as disabled "준비 중" en
   const banned = ['명세서 분석', 'AI 어시스턴트', 'AI 분석', '명세서에서 채우기']
   for (const r of ROUTES) {
     await page.goto(`/${r}`)
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
     const text = await page.evaluate(() => {
       const copy = document.body.cloneNode(true) as HTMLElement
       copy.querySelectorAll('[aria-disabled="true"]').forEach((e) => e.remove())
@@ -204,12 +204,12 @@ test('(V-8) every request goes to the app; the calendar code loads only with a c
     if (/fullcalendar|CalendarView|rrule-temporal/.test(u.pathname)) calendarFetches.push(u.pathname)
   })
   await page.goto('/')
-  await page.locator('header.ph h1').waitFor()
+  await page.locator('main h1').first().waitFor()
   await page.waitForLoadState('networkidle')
   expect(calendarFetches, 'nothing of the calendar on the first screen').toEqual([])
   for (const r of ROUTES) {
     await page.goto(`/${r}`)
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
   }
   await page.goto('/events')
   await page.getByRole('region', { name: '이번 달 일정 달력' }).waitFor()
@@ -223,22 +223,22 @@ test.describe('(V-9 a) phone width', () => {
   test('no page scrolls sideways; the bottom bar reaches every main page', async ({ page }) => {
     for (const r of ROUTES) {
       await page.goto(`/${r}`)
-      await page.locator('header.ph h1').waitFor()
+      await page.locator('main h1').first().waitFor()
       await page.waitForTimeout(300)
       const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
       expect(sw, `/${r} scrollWidth`).toBeLessThanOrEqual(iw)
     }
-    // spec 010 S-4: the bar reaches 현황, 예산 (월급 분배), 일정; the rest is in the "더보기" sheet
+    // spec 010 S-4: the bar reaches 현황, 흐름 (돈의 흐름 since spec 019 W-9; 예산 until spec 019 S-7), 일정; the rest is in the "더보기" sheet
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
-    for (const [label, title] of [['현황', /^\d{4}년 \d{1,2}월$/], ['예산', '월급 분배'], ['일정', '일정']] as const) {
+    for (const [label, title] of [['현황', '현황'], ['흐름', '돈의 흐름'], ['일정', '일정']] as const) {
       await bar.getByRole('link', { name: label }).click()
-      await expect(page.locator('header.ph h1')).toHaveText(title)
+      await expect(page.locator('main h1').first()).toHaveText(title)
     }
     const sheet = page.getByRole('dialog', { name: '더보기' })
     for (const [label, title] of [['지출', '지출'], ['변경 내역', '변경 내역'], ['설정', '설정']] as const) {
       await bar.getByRole('button', { name: '더보기' }).click()
       await sheet.getByRole('link', { name: label }).click()
-      await expect(page.locator('header.ph h1')).toHaveText(title)
+      await expect(page.locator('main h1').first()).toHaveText(title)
       await expect(sheet).toBeHidden()
     }
   })
@@ -248,9 +248,10 @@ test.describe('(V-9 a) phone width', () => {
     })
     try {
       await page.goto('/')
-      // the trend card is not drawn on a phone (spec 010 HM-21): look at it on a narrow desktop width
+      // look at the trend on a narrow desktop width (spec 010 HM-21); spec 019 S-13: the bars carry their amounts in
+      // tooltips, so the labels under them are the month names (was the amount labels `.bars .bv`)
       await page.setViewportSize({ width: 800, height: 900 })
-      const labels = page.locator('.bars .bv')
+      const labels = page.locator('.trend .tb small')
       await expect(labels.first()).toBeVisible()
       const boxes = (await labels.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right])))
       for (let i = 1; i < boxes.length; i++) expect(boxes[i]![0], `label ${i} starts after label ${i - 1} ends`).toBeGreaterThanOrEqual(boxes[i - 1]![1])
@@ -283,7 +284,7 @@ test('(V-13 b) a 429 on the session check shows a wait note, not the login form,
     await expect(page.getByLabel('비밀번호')).toHaveCount(0)
     await page.waitForTimeout(1000)
   }
-  await expect(page.locator('header.ph h1')).toHaveText(/^\d{4}년 \d{1,2}월$/, { timeout: 30_000 })
+  await expect(page.locator('main h1').first()).toHaveText('현황', { timeout: 30_000 })
   expect(times.length).toBeGreaterThanOrEqual(3)
   expect(times[1]! - times[0]!, 'the second check waits the 6 s the server gave').toBeGreaterThanOrEqual(5900)
   expect(times[2]! - times[1]!, 'and again').toBeGreaterThanOrEqual(5900)
@@ -345,7 +346,9 @@ test('(V-14 c; spec 013 S-17, S-19, S-20) every page has the header bar; 마지�
   await page.goto('/')
   // 내보내기 was 준비 중 (spec 010 S-3) until rc.1; since spec 013 S-17 it saves the month as CSV (tests/e2e/rc2.spec.ts)
   await expect(page.getByRole('button', { name: '내보내기 (준비 중)' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: '내보내기', exact: true })).not.toHaveAttribute('aria-disabled', 'true')
+  // spec 019 S-13: a download icon and "CSV", named by its tooltip
+  await expect(page.getByRole('button', { name: /요약을 CSV로 내려받기$/ })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /요약을 CSV로 내려받기$/ })).not.toHaveAttribute('aria-disabled', 'true')
   await page.getByRole('button', { name: '기록 추가', exact: true }).click()
   await expect(page.getByRole('form', { name: '기록 추가' })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -353,7 +356,7 @@ test('(V-14 c; spec 013 S-17, S-19, S-20) every page has the header bar; 마지�
   await expect(notice).toContainText('마지막 동기화')
   // the header's search box and bell were `Soon` until rc.1; since spec 013 S-19, S-20 they open the search and the list
   await page.reload()
-  await page.locator('header.ph h1').waitFor()
+  await page.locator('main h1').first().waitFor()
   const head = page.locator('header.topbar')
   for (const name of ['검색 (준비 중)', '알림 (준비 중)']) await expect(head.getByRole('button', { name })).toHaveCount(0)
   await head.getByRole('button', { name: '검색 열기 (Ctrl+K)' }).click()
@@ -380,7 +383,7 @@ test.describe('(V-8, V-9) shell', () => {
     await page.goto('/')
     const side = page.locator('aside.side')
     await expect(side.locator('.glabel')).toHaveText(['개요', '예산', '관리', 'AI'])
-    await expect(side.getByRole('link')).toContainText(['현황', '수입', '월급 분배', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역', '설정'])
+    await expect(side.getByRole('link')).toContainText(['현황', '수입', '돈의 흐름', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역', '설정'])
     await expect(side.getByRole('link', { name: '개발' })).toHaveCount(0)
     page.on('request', (req) => { if (req.url().includes('/api/')) calls.push(req.url()) })
     const before = page.url()
@@ -396,14 +399,14 @@ test.describe('(V-8, V-9) shell', () => {
     expect(page.url(), 'no navigation').toBe(before)
     expect(calls, 'no request').toEqual([])
     await page.goto('/dev')
-    await expect(page.locator('header.ph h1')).toBeVisible()
+    await expect(page.locator('main h1').first()).toBeVisible()
     await expect(page.locator('header.topbar')).toContainText('시스템')
   })
 
   test('(b) the header has no theme button; the content column is in the middle at 1600', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 })
     await page.goto('/')
-    await page.locator('.hero').waitFor()
+    await page.locator('.hcard').waitFor() // 현황's first card (spec 019 S-13; was .hero)
     await expect(page.locator('header.topbar').getByRole('button', { name: /모드/ })).toHaveCount(0)
     const m = await page.evaluate(() => {
       const r = (e: Element) => e.getBoundingClientRect()
@@ -430,25 +433,25 @@ test.describe('(V-8, V-9) shell', () => {
       await route.fulfill({ response: res, json: { ...(await res.json()), pendingProposals: 0 } })
     })
     await page.goto('/')
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
     await expect(bar.getByRole('link', { name: /AI 제안/ })).toHaveCount(0)
     await bar.getByRole('button', { name: '더보기' }).click()
     await page.getByRole('dialog', { name: '더보기' }).getByRole('link', { name: /대기 중인 변경/ }).click()
-    await expect(page.locator('header.ph h1')).toHaveText('대기 중인 변경')
+    await expect(page.locator('main h1').first()).toHaveText('대기 중인 변경')
   })
 
   test('(c) on a phone: top bar, a bar of the entries that exist, and the "더보기" sheet', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
     await expect(page.locator('header.topbar')).toBeHidden()
     await expect(page.locator('.mbar')).toBeVisible()
     // the phone bar's search button opens the search since spec 013 S-19 (it was inert until rc.1)
     await expect(page.locator('.mbar').getByRole('button', { name: '검색', exact: true })).not.toHaveAttribute('aria-disabled', 'true')
     await expect(page.locator('.mbar').getByRole('button', { name: '검색', exact: true })).toHaveAttribute('aria-haspopup', 'dialog')
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
-    await expect(bar.getByRole('link')).toContainText(['현황', '예산', '일정'])
+    await expect(bar.getByRole('link')).toContainText(['현황', '흐름', '일정'])
     const more = bar.getByRole('button', { name: '더보기' })
     await more.click()
     const sheet = page.getByRole('dialog', { name: '더보기' })
@@ -463,7 +466,7 @@ test.describe('(V-8, V-9) shell', () => {
     await expect(sheet).toBeHidden()
     await more.click()
     await sheet.getByRole('link', { name: '설정' }).click()
-    await expect(page.locator('header.ph h1')).toHaveText('설정')
+    await expect(page.locator('main h1').first()).toHaveText('설정')
     await expect(more).toHaveClass(/on/)
   })
 })
@@ -484,6 +487,9 @@ test('(S-17) Saturdays blue and Sundays red: calendar headers and date numbers (
     for (const kind of ['sat', 'sun']) {
       for (const cell of document.querySelectorAll(`${sel} .is-${kind}`)) {
         const num = cell.querySelector('.cal-num')
+        // today's number is drawn in its own colours (the filled primary dot) on any weekday, a Saturday or Sunday too:
+        // it is not a weekend colour to check (review rc2-r1 F-2; it failed on master on Sundays as well)
+        if (num?.classList.contains('cal-today')) continue
         const target = cell.getAttribute('role') === 'columnheader' ? cell : num
         if (target) out.push([kind, getComputedStyle(target).color, !!num && num.classList.contains('cal-other'), Number(getComputedStyle(target).opacity)])
       }
@@ -508,6 +514,7 @@ test('(S-17) Saturdays blue and Sundays red: calendar headers and date numbers (
         if (other) { expect(opacity, `${theme} ${kind} out of month is faded`).toBeLessThan(1); expect(opacity).toBeGreaterThan(0.4) } else expect(opacity).toBe(1)
       }
       await page.goto('/')
+      await page.getByRole('tab', { name: /예정/ }).click() // the payments are on 예정 (spec 019 S-13)
       await page.getByRole('heading', { level: 2, name: '결제 예정' }).waitFor()
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
       const boxes = (await read('.none')).filter(([, , other]) => !other)
@@ -533,17 +540,20 @@ test('(S-17) Saturdays blue and Sundays red: calendar headers and date numbers (
   }
 })
 
-test('(V-16) 이번 달 shows the split, the trend and the payments; 예약된 플랜 전환, 다가오는 일정 and 확인할 것 are on their own tabs (spec 010 D-1)', async ({ page }) => {
+test('(V-16; spec 019 S-13) 이번 달 shows the transfer lines, the split and the trend; the payments, 예약된 플랜 전환 and 다가오는 일정 are on 예정; 확인할 것 and AI 제안 on their own tabs', async ({ page }) => {
   await page.goto('/')
-  const h2 = (name: string | RegExp) => page.getByRole('heading', { level: 2, name, exact: typeof name === 'string' })
-  for (const n of [/자동이체 분배$/, '고정 지출 추이', '결제 예정']) await expect(h2(n)).toBeVisible()
-  for (const n of ['예약된 플랜 전환', '다가오는 일정', '확인할 것']) await expect(h2(n)).toHaveCount(0)
+  const h2 = (name: string | RegExp) => page.getByRole('main').getByRole('heading', { level: 2, name, exact: typeof name === 'string' })
+  const h3 = (name: string) => page.getByRole('main').getByRole('heading', { level: 3, name, exact: true })
+  await expect(h2(/자동이체$/)).toBeVisible()
+  await expect(h3('고정 지출 추이')).toBeVisible()
+  for (const n of ['결제 예정', '예약된 플랜 전환', '확인할 것']) await expect(h2(n)).toHaveCount(0)
   await page.getByRole('tab', { name: /예정/ }).click()
+  await expect(h2('결제 예정')).toBeVisible()
   await expect(h2('예약된 플랜 전환')).toBeVisible()
   await expect(h2('다가오는 일정')).toBeVisible()
-  for (const n of ['결제 예정', '확인할 것']) await expect(h2(n)).toHaveCount(0)
+  await expect(h2('확인할 것')).toHaveCount(0)
   await page.getByRole('tab', { name: /확인할 것/ }).click()
-  await expect(h2('확인할 것')).toBeVisible()
+  await expect(h2('확인할 것')).toBeAttached()
   for (const n of ['결제 예정', '예약된 플랜 전환']) await expect(h2(n)).toHaveCount(0)
   await page.getByRole('tab', { name: /AI 제안/ }).click()
   await expect(page.getByText('AI가 올린 변경 제안이에요')).toBeVisible()
@@ -611,7 +621,7 @@ test.describe('(V-17) sidebar and content on a wide screen', () => {
     await expect(subs.locator('.lbl')).toHaveCSS('clip-path', 'inset(50%)')
     await expect(page.locator('aside.side .glabel').first()).toBeHidden()
     await subs.click()
-    await expect(page.locator('header.ph h1')).toHaveText('지출')
+    await expect(page.locator('main h1').first()).toHaveText('지출')
     await page.reload()
     await page.locator('aside.side').waitFor()
     expect(await sideW(page), 'still folded after a reload').toBe(64)
@@ -622,7 +632,7 @@ test.describe('(V-17) sidebar and content on a wide screen', () => {
 
   test('(d) a visible handle on the sidebar edge; dragging it changes nothing else on the page, light and dark', async ({ page }) => {
     await page.goto('/spend/subs')
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
     // the handle shows: a knob on the border line, at least 24px tall (the user, after rc.2)
     const knob = page.getByRole('separator', { name: '사이드바 너비' }).locator('.knob')
     await expect(knob).toBeVisible()
@@ -661,11 +671,12 @@ test.describe('(V-17) sidebar and content on a wide screen', () => {
     for (const width of [1920, 1440]) {
       await page.setViewportSize({ width, height: 1000 })
       await page.goto('/')
-      await page.locator('.hero').waitFor()
+      // 현황 (spec 019 S-13): the page row (first card and info box) spans the content column; the header starts with the path
+      await page.locator('.hcard').waitFor()
       const m = await page.evaluate(() => {
         const r = (e: Element) => e.getBoundingClientRect()
-        const col = r(document.querySelector('.col')!), strip = r(document.querySelector('.hero')!)
-        const nav = r(document.querySelector('header.topbar .monthnav')!), last = r([...document.querySelectorAll('header.topbar .tb')].at(-1)!)
+        const col = r(document.querySelector('.col')!), strip = r(document.querySelector('section.home')!)
+        const nav = r(document.querySelector('header.topbar .crumbs')!), last = r([...document.querySelectorAll('header.topbar .tb')].at(-1)!)
         return { left: strip.left - col.left, right: col.right - strip.right, headL: nav.left - strip.left, headR: last.right - strip.right }
       })
       expect(Math.abs(m.left - m.right), `${width}: left ${m.left} / right ${m.right}`).toBeLessThanOrEqual(2)
@@ -748,7 +759,7 @@ test('(V-8, W-8) 설정 and 관리: what does not exist yet is a visible, inert 
   // and the generator real: they are no longer 준비 중 entries (checked below); the AI tab's two stay.
   for (const [route, names] of [['settings/general', ['Asia/Seoul', 'KRW', '외화 추가', '일정 추가']], ['settings/security', ['비밀번호 정책', '자동 생성', '만들기']]] as const) {
     await page.goto(`/${route}`)
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
     await page.waitForLoadState('networkidle')
     for (const n of names) await expect(page.locator('[aria-disabled="true"]').filter({ hasText: n }), `${route} ${n} is not 준비 중`).toHaveCount(0)
   }
@@ -764,7 +775,7 @@ test('(V-8, W-8) 설정 and 관리: what does not exist yet is a visible, inert 
   ]
   for (const [route, names] of cases) {
     await page.goto(`/${route}`)
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
     // the entries are there once the page's own loading (keys, proposal count, sign-in methods) is done
     await page.locator('[aria-disabled="true"]').filter({ hasText: names[0]!.startsWith('+') ? names[0]!.slice(2) : names[0]! }).first().waitFor()
     await page.waitForLoadState('networkidle')
@@ -803,14 +814,14 @@ test.describe('(W-8) phone', () => {
 
 test('(W-8) desktop has no account card on the settings page', async ({ page }) => {
   await page.goto('/settings/general')
-  await page.locator('header.ph h1').waitFor()
+  await page.locator('main h1').first().waitFor()
   await expect(page.getByRole('region', { name: '내 계정' })).toHaveCount(0)
 })
 
 test('(A-25) a page whose code cannot be downloaded says so and offers a reload', async ({ page }) => {
   await page.route(/\/(pages\/Subscriptions\.vue|assets\/Subscriptions-[^/]*\.js)/, (r) => r.abort())
   await page.goto('/')
-  await page.locator('header.ph h1').waitFor()
+  await page.locator('main h1').first().waitFor()
   await page.goto('/spend/subs')
   const alert = page.getByRole('alert').filter({ hasText: '이 화면을 불러오지 못했어요' })
   await expect(alert).toBeVisible()

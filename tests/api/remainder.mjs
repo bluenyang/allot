@@ -52,9 +52,12 @@ try {
   ok(si.status === 200, `test user sign-in → ${si.status}`)
 
   // A fresh account: living, remainder, a fixed target, two remainder-split rows.
-  const living = await U('POST', '/api/targets', { name: 'Living', kind: 'living' })
-  const rem = await U('POST', '/api/targets', { name: 'Leftover', kind: 'remainder' })
-  const fixed = await U('POST', '/api/targets', { name: 'Fixed', kind: 'fixed' })
+  // spec 019 S-34: each target is linked to an account
+  const accOf = async (name) => (await U('POST', '/api/accounts', { name, role: '', inflow: '', outflow: '' })).json?.id
+  const [aLiving, aRem, aFixed] = [await accOf('Living acc'), await accOf('Leftover acc'), await accOf('Fixed acc')]
+  const living = await U('POST', '/api/targets', { name: 'Living', kind: 'living', accountId: aLiving })
+  const rem = await U('POST', '/api/targets', { name: 'Leftover', kind: 'remainder', accountId: aRem })
+  const fixed = await U('POST', '/api/targets', { name: 'Fixed', kind: 'fixed', accountId: aFixed })
   ok([living, rem, fixed].every((r) => r.status === 201), `three targets created → ${living.status}/${rem.status}/${fixed.status}`)
   const sp1 = await U('POST', '/api/remainder-split', { name: 'Split A', code: 'A', ratio: 0.6 })
   const sp2 = await U('POST', '/api/remainder-split', { name: 'Split B', code: 'B', ratio: 0.4 })
@@ -66,9 +69,9 @@ try {
   ok(lv.status === 200, `living set → ${lv.status}`)
 
   // "One per kind" stays.
-  const dup = await U('POST', '/api/targets', { name: 'Second', kind: 'remainder' })
+  const dup = await U('POST', '/api/targets', { name: 'Second', kind: 'remainder', accountId: aFixed })
   ok(dup.status === 400, `a second remainder target → ${dup.status} (want 400)`)
-  const dupL = await U('POST', '/api/targets', { name: 'Second', kind: 'living' })
+  const dupL = await U('POST', '/api/targets', { name: 'Second', kind: 'living', accountId: aFixed })
   ok(dupL.status === 400, `a second living target → ${dupL.status} (want 400)`)
 
   // Delete the remainder target.
@@ -93,8 +96,10 @@ try {
   let ov = await overview()
   ok(!!ov?.distribution, 'get_overview works without a remainder target')
   // The month has no phase: fixed = 0, so the leftover is 3,000,000 - 700,000.
-  ok(ov?.distribution?.remainderKrw === 2_300_000 && ov?.distribution?.unallocatedKrw === 2_300_000, `get_overview shows the leftover (${ov?.distribution?.remainderKrw} / unallocated ${ov?.distribution?.unallocatedKrw}; want 2300000)`)
-  ok(Array.isArray(ov?.remainderSplit) && ov.remainderSplit.length === 0, 'get_overview splits nothing without a remainder target')
+  // rc2-15c (review rc2-r10 F-1): the split is the user's setting and applies with no remainder target too — its two rows
+  // place the leftover, so nothing is unallocated (was: unallocated 2,300,000 and no split without the target)
+  ok(ov?.distribution?.remainderKrw === 2_300_000 && ov?.distribution?.unallocatedKrw === 0, `get_overview shows the leftover, placed by the split (${ov?.distribution?.remainderKrw} / unallocated ${ov?.distribution?.unallocatedKrw}; want 2300000 / 0)`)
+  ok(Array.isArray(ov?.remainderSplit) && ov.remainderSplit.length === 2 && ov.remainderSplit.reduce((a, x) => a + x.amountKrw, 0) === 2_300_000, `get_overview splits the leftover without a remainder target (${JSON.stringify(ov?.remainderSplit?.map((x) => x.amountKrw))})`)
 
   // Revert the delete from the history: the target comes back.
   const rv = await U('POST', `/api/changes/${delSet.id}/revert`)

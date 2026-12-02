@@ -14,7 +14,8 @@ change for next month. Answer in the user's language. Amounts are whole KRW; dat
    `countsIn`: a card bill counts in the month of the pay before it, so a bill dated next month can belong to
    this one, and one dated this month to the last.
 3. `list_accounts`: each account's last balance record and its projected balance. The projection takes out the
-   card bills paid from the account and the charges of the subscriptions that say how they are paid.
+   card bills paid from the account and the charges of the subscriptions that say how they are paid, and it moves
+   the regular transfers between accounts (`transfers`) on their dates.
 4. `get_budget` (this month): the living, savings and investment menus.
 
 ## Other spending of the month

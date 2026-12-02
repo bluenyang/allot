@@ -4,7 +4,7 @@ import PageHeader from '../components/PageHeader.vue'
 import EditSheet from '../components/EditSheet.vue'
 import Icon from '../components/Icon.vue'
 import Seg from '../components/Seg.vue'
-import DateInput from '../components/DateInput.vue'
+import DateField from '../components/ui/DateField.vue'
 import { fmtDate } from '../lib/display'
 import { weekdayShort } from '../lib/format'
 import { showToast } from '../lib/toast'
@@ -163,15 +163,17 @@ const linkName = (table: 'card' | 'bank_account', id: string) => {
 const valueOf = (k: string, v: unknown, table?: string) =>
   table === 'income_receipt' && k === 'itemId' ? incomeLabel(v) // the income's name; null = the salary (review 3 F-1)
   : k === 'targetId' && typeof v === 'string' ? targetName(v)
+  : k === 'amountMode' && (v === 'amount' || v === 'outgo' || v === 'remainder') ? t(`flow.mode.${v}`)
+  : (k === 'sendsCardBills' || k === 'sendsTransfers') && typeof v === 'boolean' ? t(v ? 'flow.along.yes' : 'flow.along.no')
   : (k === 'cardId' || k === 'monthBasisCardId') && typeof v === 'string' && v ? linkName('card', v)
-  : k === 'accountId' && typeof v === 'string' && v ? linkName('bank_account', v) : show(v)
+  : (k === 'accountId' || k === 'fromAccountId' || k === 'toAccountId') && typeof v === 'string' && v ? linkName('bank_account', v) : show(v)
 const isAi = (s: ChangeSet) => s.actorKind === 'api_key' || s.actorKind === 'oauth_app'
 const actorOf = (s: ChangeSet) => (isAi(s) ? (s.actorLabel ? t('history.byKey', { key: s.actorLabel }) : t('history.aiOnly')) : s.actorKind === 'system' ? t('currency.system') : t('history.you'))
 
 // ---------- filters ----------
 const actor = ref<ActorFilter>('all')
 const kind = ref('')
-const KIND_IDS = ['subscription', 'plan_change', 'living', 'living_item', 'allocation_target', 'phase', 'phase_amount', 'remainder_split', 'bank_account', 'account_balance', 'card', 'debt', 'plan_event', 'check_item', 'settings', 'preference', 'holiday_set', 'spending', 'month_adjust', 'foreign_currency', 'schedule_item', 'income_item', 'income_receipt', 'income_extra']
+const KIND_IDS = ['subscription', 'plan_change', 'living', 'living_item', 'allocation_target', 'phase', 'phase_amount', 'remainder_split', 'bank_account', 'account_balance', 'card', 'debt', 'plan_event', 'check_item', 'settings', 'preference', 'holiday_set', 'spending', 'month_adjust', 'foreign_currency', 'schedule_item', 'income_item', 'income_receipt', 'income_extra', 'account_transfer', 'outgo_card', 'outgo_card_item']
 /** The remainder split's rows are named after what the remainder target is, not a fixed word (spec 010 S-9). */
 const kindOpts = computed(() => KIND_IDS.map((id) => ({ id, label: id === 'remainder_split' ? t('history.kindRemainder') : tableName(id) })))
 const byKind = computed(() => sets.value.filter((s) => !kind.value || s.changes.some((c) => c.tableName === kind.value)))
@@ -238,9 +240,9 @@ async function revert() {
         <Select v-model="kind" class="fsel" :aria-label="t('history.kindFilter')" :options="[{ value: '', label: t('history.kindAll') }, ...kindOpts.map((o) => ({ value: o.id, label: o.label }))]" />
         <Select v-model="period" class="fsel" :aria-label="t('history.period')" :options="periodOpts" />
         <span v-if="period === 'custom'" class="prange">
-          <DateInput v-model="pFrom" clearable :aria-label="t('history.periodFrom')" />
+          <DateField v-model="pFrom" clearable :aria-label="t('history.periodFrom')" />
           <span aria-hidden="true" class="muted">~</span>
-          <DateInput v-model="pTo" clearable :aria-label="t('history.periodTo')" />
+          <DateField v-model="pTo" clearable :aria-label="t('history.periodTo')" />
         </span>
         <span class="hint cn">{{ t('history.count', { n: shown.length }) }}</span>
       </div>

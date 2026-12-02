@@ -80,7 +80,7 @@ export function buildNotices(st: AccountState, today: string, off: ReadonlySet<s
   const ctx = ctxOf(st, off)
   const ym = ymOfDate(today, ctx)
   const remainder = monthMoney(st, ym, { ctx }).dist.remainder
-  if (remainder < 0) out.push({ kind: 'remainderShort', id: `remainder:${ym}`, group: 'budget', path: '/pay', month: ym, remainder: Math.round(remainder) })
+  if (remainder < 0) out.push({ kind: 'remainderShort', id: `remainder:${ym}`, group: 'budget', path: '/flow', month: ym, remainder: Math.round(remainder) })
   // the yearly limit is a calendar year's on every basis (the tax year)
   const year = Number(today.slice(0, 4))
   for (const a of st.accounts) {
@@ -90,14 +90,14 @@ export function buildNotices(st: AccountState, today: string, off: ReadonlySet<s
     if (contribution < limit * 0.9) continue
     const over = contribution > limit
     out.push({
-      kind: 'yearLimit', id: `limit:${a.id}:${year}:${over ? 'over' : 'near'}`, group: 'budget', path: a.group === 'invest' ? '/invest' : a.group === 'saving' ? '/saving' : '/pay',
+      kind: 'yearLimit', id: `limit:${a.id}:${year}:${over ? 'over' : 'near'}`, group: 'budget', path: a.group === 'invest' ? '/invest' : a.group === 'saving' ? '/saving' : '/flow?tab=accounts',
       accountId: a.id, name: a.name, year, contribution, limit, over,
     })
   }
   for (const a of st.accounts) {
     const g = bufferGauge(a, st, today)
     if (g.used <= 0 || g.left >= 0) continue
-    out.push({ kind: 'bufferShort', id: `buffer:${a.id}`, group: 'budget', path: '/pay', accountId: a.id, name: a.name, buffer: g.buffer, used: g.used, left: g.left })
+    out.push({ kind: 'bufferShort', id: `buffer:${a.id}`, group: 'budget', path: '/flow', accountId: a.id, name: a.name, buffer: g.buffer, used: g.used, left: g.left })
   }
   return out
 }

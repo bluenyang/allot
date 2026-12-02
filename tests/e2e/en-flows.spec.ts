@@ -4,7 +4,8 @@
 // English for the run through the API and back to what it was in afterAll; everything the tests make
 // is deleted again (also when a test fails).
 import { expect, test, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test'
-import { MARK, choose, optionTexts, sheet } from './helpers'
+import { MARK, choose, optionTexts, sheet, fillMonth, readMonth } from './helpers'
+import { editTarget, flow, node, openSplit, payBox, phaseRows, reflow } from './flow-helpers'
 
 const M = `${MARK}-en`
 
@@ -18,7 +19,7 @@ type State = {
   events: { id: string; when: string; title: string }[]
   checks: { id: string; text: string }[]
   holidaySets: { id: string; name: string; enabled: boolean }[]
-  phases: { id: string; from: string }[]
+  phases: { id: string; name: string; from: string }[]
 }
 
 async function api(request: APIRequestContext, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown) {
@@ -50,14 +51,8 @@ test.afterAll(async ({ playwright, baseURL }) => {
   }
 })
 
-const heading = (page: Page) => page.locator('header.ph h1')
+const heading = (page: Page) => page.locator('main h1').first()
 
-/** Open a pay-split tab (the English tab names). */
-async function payTab(page: Page, tab: 'Phases' | 'Monthly simulation' | 'Accounts, living costs, settings') {
-  await page.goto('/pay')
-  await page.getByRole('tablist').first().waitFor()
-  await page.getByRole('tab', { name: tab }).click()
-}
 
 // ---------------------------------------------------------------- 월급 분배
 
@@ -65,13 +60,14 @@ test('pay split: automatic phase numbers, the rounding select with "Off", saved 
   const st = await state(request)
   const before = st.settings
   try {
-    await payTab(page, 'Phases')
+    await flow(page)
     const ordered = [...st.phases].sort((a, b) => (a.from < b.from ? -1 : 1))
-    const cards = page.locator('.phase-card')
+    const cards = phaseRows(page)
     await expect(cards).toHaveCount(ordered.length)
-    for (const [i, p] of st.phases.entries()) await expect(cards.nth(i)).toContainText(`Phase ${ordered.findIndex((x) => x.id === p.id) + 1}`)
+    // the box lists the phases by number (start month)
+    for (const [i, p] of ordered.entries()) { await expect(cards.nth(i)).toContainText(`Phase ${i + 1}`); await expect(cards.nth(i)).toContainText(p.name) }
 
-    await payTab(page, 'Accounts, living costs, settings')
+    await page.getByRole('tab', { name: 'Split settings' }).click()
     const form = page.getByRole('form', { name: 'Pay settings' })
     const round = form.getByLabel('Subscription transfer rounding unit')
     expect((await optionTexts(round)).at(-1)).toBe('Off')
@@ -80,8 +76,7 @@ test('pay split: automatic phase numbers, the rounding select with "Off", saved 
     await form.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(form.getByRole('status')).toBeVisible()
     expect((await state(request)).settings.subRound).toBe(1)
-    await page.reload()
-    await payTab(page, 'Accounts, living costs, settings')
+    await reflow(page, 'Split settings')
     await expect(round).toHaveText('Off')
   } finally {
     await api(request, 'PUT', '/api/settings', before)
@@ -118,17 +113,16 @@ test('pay split: delete the remainder target, the leftover stays in the pay acco
     const prefs = ((await mine('GET', '/api/state')).json as State).preferences
     expect((await mine('PUT', '/api/preferences', { ...prefs, language: 'en' })).status).toBe(200)
     const remName = `${M}-rest`
-    expect((await mine('POST', '/api/targets', { name: remName, kind: 'remainder', note: '' })).status).toBe(201)
+    // spec 019 S-34 (W-20): a target is linked to an account
+    const remAcc = (await mine('POST', '/api/accounts', { name: `${M}-rest-acc`, role: '', inflow: '', outflow: '' })).json as { id: string }
+    expect((await mine('POST', '/api/targets', { name: remName, kind: 'remainder', note: '', accountId: remAcc.id })).status).toBe(201)
     expect((await mine('POST', '/api/remainder-split', { name: `${M}-split`, code: 'R', ratio: 0.5 })).status).toBe(201)
     const seeded = (await mine('GET', '/api/state')).json as State
     expect(seeded.targets.some((x) => x.kind === 'remainder' && x.name === remName)).toBe(true)
     const splits = seeded.remainderSplit.length
 
-    await page.goto('/pay')
-    await page.reload()
-    await page.getByRole('tablist').first().waitFor()
-    await page.getByRole('tab', { name: 'Phases' }).click()
-    await page.getByRole('row', { name: new RegExp(remName) }).first().click()
+    await flow(page) // a page load: the targets were made after the sign-in loaded the state
+    await editTarget(page, remName)
     const s = sheet(page, 'Edit split target')
     await s.getByRole('button', { name: 'Delete' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
@@ -137,9 +131,13 @@ test('pay split: delete the remainder target, the leftover stays in the pay acco
     // the exact change set of the deletion
     const del = ((await mine('GET', '/api/changes?limit=1')).json as { id: string }[])[0]!
 
-    await page.getByRole('tab', { name: 'Monthly simulation' }).click()
-    await expect(page.getByRole('row', { name: /Stays in the pay account/ })).toBeVisible()
-    await expect(page.getByText('There is no left-over target, so there is nothing to split')).toBeVisible()
+    await expect(await payBox(page)).toContainText('what is left stays in the pay account')
+    await openSplit(page)
+    // rc2-15c (review rc2-r10 F-1): the split still applies with no left-over target (was 'There is no left-over target, so
+    // there is nothing to split')
+    await expect(sheet(page, 'Left-over split').getByText('There is no left-over target, so there is nothing to split')).toHaveCount(0)
+    if (splits) for (const t of await sheet(page, 'Left-over split').getByTestId('split-table').locator('td.amt').allInnerTexts()) expect(t).toMatch(/^₩[\d,]+$/)
+    await page.keyboard.press('Escape')
     expect(((await mine('GET', '/api/state')).json as State).remainderSplit.length, 'the split items are kept').toBe(splits)
 
     // the way back is the History revert, through the modal
@@ -155,11 +153,8 @@ test('pay split: delete the remainder target, the leftover stays in the pay acco
     // that revert reverted the deletion set, and nothing else
     const sets = (await mine('GET', '/api/changes?limit=5')).json as { id: string; revertOf?: string | null }[]
     expect(sets.some((x) => x.id === del.id)).toBe(true)
-    await page.goto('/pay')
-    await page.reload()
-    await page.getByRole('tablist').first().waitFor()
-    await page.getByRole('tab', { name: 'Phases' }).click()
-    await expect(page.getByRole('row', { name: new RegExp(remName) }).first()).toBeVisible()
+    await flow(page)
+    await expect(node(page, remName)).toBeVisible()
   } finally {
     try {
       await ctx?.close()
@@ -188,8 +183,8 @@ test('schedule: add events with a month range, picked and typed; the phone month
     let s = sheet(page, 'Add event')
     await s.getByLabel('Details').fill(`${M}-picked`)
     await s.getByRole('button', { name: 'Range', exact: true }).click()
-    await s.getByLabel('From month').fill('2031-01')
-    await s.getByLabel('To month').fill('2031-02')
+    await fillMonth(s.getByRole('group', { name: 'From month', exact: true }), '2031-01')
+    await fillMonth(s.getByRole('group', { name: 'To month', exact: true }), '2031-02')
     await s.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(s).toBeHidden()
 
@@ -207,8 +202,8 @@ test('schedule: add events with a month range, picked and typed; the phone month
     s = sheet(page, 'Add event')
     await s.getByLabel('Details').fill(`${M}-x`)
     await s.getByRole('button', { name: 'Range', exact: true }).click()
-    await s.getByLabel('From month').fill('2031-12')
-    await s.getByLabel('To month').fill('2032-02')
+    await fillMonth(s.getByRole('group', { name: 'From month', exact: true }), '2031-12')
+    await fillMonth(s.getByRole('group', { name: 'To month', exact: true }), '2032-02')
     await s.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(s).toBeHidden()
 
@@ -218,8 +213,8 @@ test('schedule: add events with a month range, picked and typed; the phone month
     expect(events.find((e) => e.title === `${M}-x`)?.when).toBe('2031-12~2032-02')
     await page.getByRole('button', { name: `Edit ${M}-picked` }).click()
     s = sheet(page, 'Edit event')
-    await expect(s.getByLabel('From month')).toHaveValue('2031-01')
-    await expect(s.getByLabel('To month')).toHaveValue('2031-02')
+    expect(await readMonth(s.getByRole('group', { name: 'From month', exact: true }))).toBe('2031-01')
+    expect(await readMonth(s.getByRole('group', { name: 'To month', exact: true }))).toBe('2031-02')
     await page.keyboard.press('Escape')
 
     // phone: the month strip moves the agenda, no grid, no Today button
@@ -445,7 +440,7 @@ test.describe('shell', () => {
     await page.goto('/')
     const side = page.locator('aside.side')
     await expect(side.locator('.glabel')).toHaveText(['Overview', 'Budget', 'Manage', 'AI'])
-    await expect(side.getByRole('link')).toContainText(['Overview', 'Pay split', 'Living', 'Spending', 'Savings', 'Investing', 'Schedule', 'Pending changes', 'Change history', 'Settings'])
+    await expect(side.getByRole('link')).toContainText(['Overview', 'Money flow', 'Living', 'Spending', 'Savings', 'Investing', 'Schedule', 'Pending changes', 'Change history', 'Settings'])
     const calls: string[] = []
     page.on('request', (req) => { if (req.url().includes('/api/')) calls.push(req.url()) })
     const before = page.url()
@@ -465,7 +460,7 @@ test.describe('shell', () => {
       await page.goto('/')
       await heading(page).waitFor()
       const bar = page.getByRole('navigation', { name: 'Menu' }).last()
-      for (const [label, title] of [['Budget', 'Pay split'], ['Schedule', 'Schedule'], ['Overview', /^[A-Z][a-z]+ \d{4}$/]] as const) {
+      for (const [label, title] of [['Flow', 'Money flow'], ['Schedule', 'Schedule'], ['Overview', 'Overview'] /* spec 019 S-13: the title (was the month, now in the month field) */] as const) {
         await bar.getByRole('link', { name: label }).click()
         await expect(heading(page)).toHaveText(title)
       }

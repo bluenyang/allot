@@ -82,6 +82,11 @@ export const settings = pgTable('settings', {
   monthBasisCardId: text('month_basis_card_id'),
   /** Which calendar month a period is named after: where it starts, where it ends, or 'auto' (start when its first day is the 15th or earlier). */
   monthNaming: text('month_naming').$type<'auto' | 'start' | 'end'>().notNull().default('auto'),
+  /**
+   * The account the salary comes into (spec 019 S-10): one of the user's accounts, or null = the unnamed pay account, as
+   * before. Deleting that account puts it back to null first (server/ops.ts), so this never refuses an account's delete.
+   */
+  payAccountId: text('pay_account_id'),
 }, (t) => [
   userScoped(t.userId),
   check('settings_saving_split', sql`${t.savingSplit} in ('amount', 'ratio')`),
@@ -94,6 +99,8 @@ export const settings = pgTable('settings', {
   // The basis card is one of the user's own cards (the pattern of spending_card_fk). Deleting that card puts the basis
   // back first (server/ops.ts), so this never refuses a card delete.
   foreignKey({ name: 'settings_month_basis_card_fk', columns: [t.userId, t.monthBasisCardId], foreignColumns: [card.userId, card.id] }),
+  // one of the user's own accounts (spec 019 S-9), the pattern of the basis card
+  foreignKey({ name: 'settings_pay_account_fk', columns: [t.userId, t.payAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
 ])
 
 /**
@@ -272,8 +279,11 @@ export const bankAccount = pgTable('bank_account', {
   note: text('note'),
   /** Where the money goes at maturity (free text; spec 013 S-15). */
   afterMaturity: text('after_maturity').notNull().default(''),
+  /** The icon the screens draw for it (spec 019 S-19): a kit icon name; null = the default of its kind. */
+  icon: text('icon'),
 }, (t) => [
   unique('bank_account_user_id_id').on(t.userId, t.id),
+  check('bank_account_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   userScoped(t.userId),
   check('bank_account_last4', sql`${t.last4} = '' or ${t.last4} ~ '^[0-9]{4}$'`),
   check('bank_account_group', sql`${t.group} is null or ${t.group} in ('saving', 'invest')`),
@@ -302,6 +312,88 @@ export const accountBalance = pgTable('account_balance', {
   check('account_balance_deposit_nonneg', sql`${t.deposit} is null or ${t.deposit} >= 0`),
   foreignKey({ name: 'account_balance_account_fk', columns: [t.userId, t.accountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
   check('account_balance_amount_nonneg', sql`${t.amount} >= 0`),
+])
+
+/**
+ * A regular transfer between two of the user's accounts (spec 019 S-8, S-9): `amount` leaves `from_account_id` and
+ * comes into `to_account_id` on day `day` of every month from `from_ym` on, until `stop_ym` (that month and later:
+ * nothing; null = no end). A day past a month's end is its last day; `shift` is the weekend and holiday rule (the three
+ * values of the dates of `settings`). Money moving between accounts: it is not part of the left over or the
+ * distribution. Deleting either account deletes the transfer (the API does it first, logged; the cascade is a backstop).
+ */
+export const accountTransfer = pgTable('account_transfer', {
+  userId: owner(),
+  id: text('id').primaryKey(),
+  seq: seq(),
+  name: text('name').notNull(),
+  fromAccountId: text('from_account_id').notNull(),
+  toAccountId: text('to_account_id').notNull(),
+  amount: integer('amount').notNull(),
+  day: smallint('day').notNull(),
+  fromYm: ym('from_ym').notNull(),
+  stopYm: ym('stop_ym'),
+  shift: text('shift').$type<'none' | 'before' | 'after'>().notNull().default('none'),
+  note: text('note'),
+  /** The icon the money flow draws for it (spec 019 S-24, the S-19 rule): a kit icon name; null = the receiving account's, else the default. */
+  icon: text('icon'),
+}, (t) => [
+  userScoped(t.userId),
+  unique('account_transfer_user_id_id').on(t.userId, t.id),
+  check('account_transfer_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
+  foreignKey({ name: 'account_transfer_from_fk', columns: [t.userId, t.fromAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
+  foreignKey({ name: 'account_transfer_to_fk', columns: [t.userId, t.toAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }).onDelete('cascade'),
+  check('account_transfer_amount_pos', sql`${t.amount} >= 1`),
+  check('account_transfer_day', sql`${t.day} between 1 and 31`),
+  check('account_transfer_accounts', sql`${t.fromAccountId} <> ${t.toAccountId}`),
+  check('account_transfer_from_ym', sql`${t.fromYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
+  check('account_transfer_stop_ym', sql`${t.stopYm} is null or (${t.stopYm} ~ '^[0-9]{4}-[0-9]{2}$' and ${t.stopYm} > ${t.fromYm})`),
+  check('account_transfer_shift', sql`${t.shift} in ('none', 'before', 'after')`),
+])
+
+/**
+ * An outgo card of the money flow (spec 019 S-35, the user's model 2026-12-01): not an account but a bundle of what goes
+ * out, attached to an income card or an account (allotment) card. 'regular' (정기지출: subscriptions, living items) and
+ * 'general' (일반지출: spendings, credit cards) hold items (`outgo_card_item`); 'deposit' (예적금) names one account and
+ * shows what goes into it that month. Its source is exactly one of `source_account_id` (an account) and `source_income`
+ * ('salary' or an income item's id). The API deletes a card whose account or income goes (logged) before the row does.
+ */
+export const outgoCard = pgTable('outgo_card', {
+  userId: owner(),
+  id: text('id').primaryKey(),
+  seq: seq(),
+  kind: text('kind').$type<'regular' | 'general' | 'deposit'>().notNull(),
+  name: text('name').notNull(),
+  icon: text('icon'),
+  sourceAccountId: text('source_account_id'),
+  sourceIncome: text('source_income'),
+  depositAccountId: text('deposit_account_id'),
+}, (t) => [
+  userScoped(t.userId),
+  unique('outgo_card_user_id_id').on(t.userId, t.id),
+  check('outgo_card_kind', sql`${t.kind} in ('regular', 'general', 'deposit')`),
+  check('outgo_card_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
+  check('outgo_card_one_source', sql`(${t.sourceAccountId} is null) <> (${t.sourceIncome} is null)`),
+  check('outgo_card_deposit', sql`(${t.kind} = 'deposit') = (${t.depositAccountId} is not null)`),
+  foreignKey({ name: 'outgo_card_source_fk', columns: [t.userId, t.sourceAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
+  foreignKey({ name: 'outgo_card_deposit_fk', columns: [t.userId, t.depositAccountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
+])
+
+/**
+ * One item of an outgo card (spec 019 S-35): a subscription, a living item, a spending or a credit card, by type and id.
+ * One item is in one card only (the user's rule): unique per user, type and id. The API removes an item whose row goes.
+ */
+export const outgoCardItem = pgTable('outgo_card_item', {
+  userId: owner(),
+  id: text('id').primaryKey(),
+  seq: seq(),
+  cardId: text('card_id').notNull(),
+  itemType: text('item_type').$type<'subscription' | 'living' | 'spending' | 'card'>().notNull(),
+  itemId: text('item_id').notNull(),
+}, (t) => [
+  userScoped(t.userId),
+  unique('outgo_card_item_one_card').on(t.userId, t.itemType, t.itemId),
+  check('outgo_card_item_type', sql`${t.itemType} in ('subscription', 'living', 'spending', 'card')`),
+  foreignKey({ name: 'outgo_card_item_card_fk', columns: [t.userId, t.cardId], foreignColumns: [outgoCard.userId, outgoCard.id] }).onDelete('cascade'),
 ])
 
 /**
@@ -511,12 +603,34 @@ export const allocationTarget = pgTable('allocation_target', {
   note: text('note'),
   /** The account the target's money goes to (spec 013 S-5). */
   accountId: text('account_id'),
+  /**
+   * How its amount is found (spec 019 S-26; the kind is only its label, S-25): 'amount' = the phase's amount (고정),
+   * 'outgo' = what leaves its account that month (나가는 만큼, `outgoPlan`), 'remainder' = the left over (여유 전부, the
+   * remainder target). Migration 0058 set it from the kind (S-29); Savings and Investment keep 'amount' and take their items' sum.
+   */
+  amountMode: text('amount_mode').$type<'amount' | 'outgo' | 'remainder'>().notNull().default('amount'),
+  /** The icon the screens draw for it (spec 019 S-19): a kit icon name; null = the default of its kind. */
+  icon: text('icon'),
+  /**
+   * The months a fixed target sends in (spec 019 S-16, rc2-7b): from `fromYm` (null = from the start) until the month
+   * before `stopYm` (null = no end). Changing its sending account keeps its past months: the target stops at the change
+   * month and regular transfers carry its amounts from there; the way back starts a target at the change month.
+   */
+  fromYm: ym('from_ym'),
+  stopYm: ym('stop_ym'),
 }, (t) => [
   userScoped(t.userId),
   unique('allocation_target_user_id_id').on(t.userId, t.id),
+  check('allocation_target_from_ym', sql`${t.fromYm} is null or ${t.fromYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
+  check('allocation_target_stop_ym', sql`${t.stopYm} is null or ${t.stopYm} ~ '^[0-9]{4}-[0-9]{2}$'`),
+  check('allocation_target_amount_mode', sql`${t.amountMode} in ('amount', 'outgo', 'remainder')`),
+  check('allocation_target_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   foreignKey({ name: 'allocation_target_account_fk', columns: [t.userId, t.accountId], foreignColumns: [bankAccount.userId, bankAccount.id] }),
-  // living, subscriptions, remainder, saving and invest exist at most once each, per user
-  uniqueIndex('allocation_target_single_kind').on(t.userId, t.kind).where(sql`${t.kind} <> 'fixed'`),
+  // living, subscriptions and remainder exist at most once each, per user; saving and invest once per account since
+  // spec 019 rc2-15b (S-25: a 저축 / 투자 target per item account), so they are not in this index any more
+  // (named by the enum's first values only: 'saving' and 'invest' were added later, and the migrations run in one
+  // transaction, where a value added in it cannot be used yet)
+  uniqueIndex('allocation_target_single_kind').on(t.userId, t.kind).where(sql`${t.kind} in ('living', 'subscriptions', 'remainder')`),
 ])
 
 /** Fixed amount per phase and target (fixed targets only; checked in the API). */

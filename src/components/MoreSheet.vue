@@ -22,22 +22,22 @@ const emit = defineEmits<{ 'update:modelValue': [open: boolean]; logout: [] }>()
       <section class="mbud" :aria-label="t('shell.groupBudget')">
         <p class="hint">{{ t('shell.groupBudget') }}</p>
         <div class="tiles">
-          <RouterLink class="tile" to="/income"><span class="ti"><Icon name="income" /></span>{{ t('shell.pages.income') }}</RouterLink>
-          <RouterLink class="tile" to="/living"><span class="ti"><Icon name="living" /></span>{{ t('shell.pages.living') }}</RouterLink>
-          <RouterLink class="tile" to="/spend/subs"><span class="ti"><Icon name="spend" /></span>{{ t('shell.pages.spend') }}</RouterLink>
-          <RouterLink class="tile" to="/saving"><span class="ti"><Icon name="saving" /></span>{{ t('shell.pages.saving') }}</RouterLink>
-          <RouterLink class="tile" to="/invest"><span class="ti"><Icon name="invest" /></span>{{ t('shell.pages.invest') }}</RouterLink>
+          <RouterLink class="tile" to="/income"><span class="ti"><Icon name="m-income" /></span>{{ t('shell.pages.income') }}</RouterLink>
+          <RouterLink class="tile" to="/living"><span class="ti"><Icon name="m-living" /></span>{{ t('shell.pages.living') }}</RouterLink>
+          <RouterLink class="tile" to="/spend/subs"><span class="ti"><Icon name="m-spend" /></span>{{ t('shell.pages.spend') }}</RouterLink>
+          <RouterLink class="tile" to="/saving"><span class="ti"><Icon name="m-save" /></span>{{ t('shell.pages.saving') }}</RouterLink>
+          <RouterLink class="tile" to="/invest"><span class="ti"><Icon name="m-invest" /></span>{{ t('shell.pages.invest') }}</RouterLink>
         </div>
       </section>
       <Soon v-for="id in ['statements', 'assistant']" :key="id" tag="div" class="sh-row mrow" :aria-label="`${t(`shell.pages.${id}` as MessageKey)} (${t('common.soon')})`">
-        <span class="mi"><Icon :name="id" :stroke="1.75" /></span><span class="mx"><b>{{ t(`shell.pages.${id}` as MessageKey) }}</b><small class="hint">{{ t(`shell.moreHints.${id}` as MessageKey) }}</small></span>
+        <span class="mi"><Icon :name="`m-${id}`" /></span><span class="mx"><b>{{ t(`shell.pages.${id}` as MessageKey) }}</b><small class="hint">{{ t(`shell.moreHints.${id}` as MessageKey) }}</small></span>
       </Soon>
-      <RouterLink class="sh-row mrow" to="/pending"><span class="mi"><Icon name="pending" /></span><span class="mx"><b>{{ t('shell.pages.pending') }}</b><small class="hint">{{ t('shell.moreHints.pending') }}</small></span><span v-if="pending" class="pn" :aria-label="t('shell.pendingN', { n: pending })">{{ pending }}</span></RouterLink>
-      <RouterLink class="sh-row mrow" to="/history"><span class="mi"><Icon name="history" /></span><span class="mx"><b>{{ t('shell.pages.history') }}</b><small class="hint">{{ t('shell.moreHints.history') }}</small></span></RouterLink>
-      <RouterLink class="sh-row mrow" to="/settings/general"><span class="mi"><Icon name="settings" /></span><span class="mx"><b>{{ t('shell.pages.settings') }}</b><small class="hint">{{ t('shell.moreHints.settings') }}</small></span></RouterLink>
+      <RouterLink class="sh-row mrow" to="/pending"><span class="mi"><Icon name="m-pending" /></span><span class="mx"><b>{{ t('shell.pages.pending') }}</b><small class="hint">{{ t('shell.moreHints.pending') }}</small></span><span v-if="pending" class="pn" :aria-label="t('shell.pendingN', { n: pending })">{{ pending }}</span></RouterLink>
+      <RouterLink class="sh-row mrow" to="/history"><span class="mi"><Icon name="m-history" /></span><span class="mx"><b>{{ t('shell.pages.history') }}</b><small class="hint">{{ t('shell.moreHints.history') }}</small></span></RouterLink>
+      <RouterLink class="sh-row mrow" to="/settings/general"><span class="mi"><Icon name="m-settings" /></span><span class="mx"><b>{{ t('shell.pages.settings') }}</b><small class="hint">{{ t('shell.moreHints.settings') }}</small></span></RouterLink>
       <a class="sh-row mrow" href="/api/docs" target="_blank" rel="noopener"><span class="mi"><Icon name="dev" /></span><span class="mx"><b>{{ t('shell.apiDocs') }}</b><small class="hint">{{ t('shell.moreHints.apiDocs') }}</small></span></a>
-      <RouterLink v-if="admin" class="sh-row mrow" to="/admin"><span class="mi"><Icon name="admin" /></span><span class="mx"><b>{{ t('shell.pages.admin') }}</b><small class="hint">{{ t('shell.moreHints.admin') }}</small></span></RouterLink>
-      <button class="sh-row mlogout" type="button" @click="emit('logout')"><span class="mi lo"><Icon name="logout" :stroke="1.9" /></span>{{ t('shell.logout') }}</button>
+      <RouterLink v-if="admin" class="sh-row mrow" to="/admin"><span class="mi"><Icon name="m-admin" /></span><span class="mx"><b>{{ t('shell.pages.admin') }}</b><small class="hint">{{ t('shell.moreHints.admin') }}</small></span></RouterLink>
+      <button class="sh-row mlogout" type="button" @click="emit('logout')"><span class="mi lo"><Icon name="m-logout" /></span>{{ t('shell.logout') }}</button>
     </div>
   </Sheet>
 </template>
@@ -59,7 +59,7 @@ const emit = defineEmits<{ 'update:modelValue': [open: boolean]; logout: [] }>()
 .msheet .sh-row.mrow{gap:14px;padding:0 16px;border-radius:8px}
 .msheet .sh-row.mrow.is-soon{color:var(--subtle)}
 .mi{width:36px;height:36px;border-radius:8px;background:var(--fill);color:var(--text-2);display:grid;place-items:center;flex:none}
-.pn{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-soft);color:var(--accent-text);font-size:11px;font-weight:600;display:grid;place-items:center}
+.pn{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--warn-soft);color:var(--warn-text);font-size:11px;font-weight:600;display:grid;place-items:center}
 .mx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .mx b{font-size:15px}
 .msheet .mlogout{gap:14px;min-height:52px;margin-top:6px;border-top:1px solid var(--border);border-radius:0;color:var(--neg-text);font-weight:600}

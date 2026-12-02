@@ -4,6 +4,7 @@
 // notification marks it read and goes to its page; read marks are on the account (src/lib/notice-store.ts) and are
 // read again each time the bell opens (review rc.2-1 R1-1).
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
+import { vTip } from '../lib/tooltip'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { t } from '../i18n'
@@ -47,7 +48,7 @@ function pick(n: Notice) {
 
 <template>
   <PopoverRoot v-model:open="open">
-    <PopoverTrigger class="tb bell" type="button" :aria-label="t('shell.noticeBell', { n: unread })" :title="t('shell.notifications')">
+    <PopoverTrigger v-tip="t('shell.notifications')" class="tb bell" type="button" :aria-label="t('shell.noticeBell', { n: unread })">
       <Icon name="bell" /><span v-if="unread" class="bn" aria-hidden="true">{{ unread > 99 ? '99+' : unread }}</span>
     </PopoverTrigger>
     <PopoverPortal>

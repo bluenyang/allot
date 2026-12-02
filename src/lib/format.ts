@@ -63,6 +63,26 @@ export const manText = (n: number, l: Lang = lang.value) => {
   return tl(l, 'format.manShort', { n: Number.isInteger(v) ? v.toString() : v.toFixed(1) })
 }
 
+/**
+ * A legend amount in 만 to one decimal (kit README "legends `89만`, `48.8만`"; kit.js `man`): rounded to 1,000 won,
+ * then grouped (1,234.5만). English uses ×10K as the other short labels. An amount that would round to 0.0만 (under
+ * 500 won) or reads less than 1만 by a lot (under 5,000 won) is written in won (₩400), never '0만'.
+ */
+export const manLegend = (n: number, l: Lang = lang.value) =>
+  Math.abs(n) < 5000
+    ? tl(l, 'format.won', { n: Math.round(n).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR') })
+    : tl(l, 'format.manShort', { n: (Math.round(n / 1000) / 10).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { maximumFractionDigits: 1 }) })
+
+/**
+ * A part's share of a whole as the bars, legends and rows write it — the one rule for a share (rc2-10 item 9; kit: a
+ * whole percent): a part above 0 and under 1% reads '1% 미만' / 'under 1%' (never 0%, and never '1%' for 0.5–0.99%),
+ * every other share its whole percent. A ratio the user set is written as set (`pctOf`, src/lib/budget-page.ts).
+ */
+export function shareText(value: number, total: number, l: Lang = lang.value): string {
+  const pct = total > 0 ? (value / total) * 100 : 0
+  return value > 0 && total > 0 && pct < 1 ? tl(l, 'format.underOnePct') : `${Math.round(pct)}%`
+}
+
 /** Short month ("11월", "Nov") and weekday ("토", "Sat") names in the screen language. */
 export const monthShort = (n: number, l: Lang = lang.value) => new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'short' })
 export const monthLong = (n: number, l: Lang = lang.value) => new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'long' })

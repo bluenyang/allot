@@ -35,6 +35,8 @@ export const roundYmOf = (s: Pick<Spending, 'how' | 'payBy'>, r: Pick<SpendingRo
 
 /** This month: the month that holds today in the user's time zone. */
 export const thisYm = (): string => ymOfDay(ymd(localToday()))
+/** A from-month before this month (rc2-10 item 11): a change saved with it changes the numbers of months gone by. */
+export const startsInPast = (fromYm: string | null | undefined): boolean => !!fromYm && fromYm < thisYm()
 
 /** The dates of month `ym`, both included. */
 export const periodOfYm = (ym: string) => periodOf(ym, monthBasis.value)
