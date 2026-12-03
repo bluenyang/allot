@@ -74,6 +74,9 @@ import TextArea from '../components/ui/TextArea.vue'
 import TextInput from '../components/ui/TextInput.vue'
 import TodoBox from '../components/ui/TodoBox.vue'
 import Toast from '../components/ui/Toast.vue'
+import ChangeTable from '../components/ui/ChangeTable.vue' // worker E
+import DiffLine from '../components/ui/DiffLine.vue' // worker E
+import SearchField from '../components/ui/SearchField.vue' // worker E
 import BottomNav from '../components/shell/BottomNav.vue'
 import MoreSheet from '../components/shell/MoreSheet.vue'
 import PhoneHead from '../components/shell/PhoneHead.vue'
@@ -84,6 +87,9 @@ import { sgn, won } from '../components/ui/num'
 import { mark as markColour } from '../components/ui/tone'
 import { dayShort } from '../components/ui/dates'
 import { monthDay } from '../lib/calc'
+// worker E: the design's proposal card, its picked state and the history search
+const gPicked = ref('p1')
+const gFind = ref('')
 
 // ── the board's section list (snav), kept in the address (?sec=) so a screenshot can open one
 const gTheme = ref<'light' | 'dark' | 'system'>('system')
@@ -720,6 +726,23 @@ const RSTRIP_DONE = RSTRIP.map((c, i) => ({ state: 'paid' as const, tip: `${i + 
       </ChatMessages>
       <ChatComposer v-model="ask" label="어시스턴트에게 묻기" placeholder="예: 이번 달 구독에서 줄일 만한 게 있어?" hint="Enter로 보내기 · Shift+Enter 줄바꿈" attach-label="파일 첨부 (명세서·영수증)" send-label="보내기" />
     </section></div>
+  </Card>
+  <!-- worker E: 대기 중인 변경 · 변경 내역 (spec 022 R-4) -->
+  <Card title="변경 카드 · 바뀐 값 · 찾기" desc="대기 중인 변경의 카드: 출처 칩 + 영역 · 때, 제목, 바뀐 값 (이전 줄 긋기 → 이후 굵게), 언제부터와 여유에 미치는 영향. 고른 카드는 2px 브랜드 테두리, 처리한 카드는 흐리게. 바뀐 항목 표와 찾기 칸 (변경 내역).">
+    <div class="dbody" style="display:flex;flex-direction:column;gap:12px;max-width:640px">
+      <ProposalCard :chip="{ label: '홈서버 스크립트', icon: 'key' }" meta="API 키 · 지출 · 2026. 12. 20 21:14" state="확인 대기" state-tone="brand" title="음악 구독 요금 바꾸기"
+        :diff="{ from: won(8690), to: won(10900) }" apply="확인하면 바로 적용" :effect="{ text: `2026. 12 여유 ${sgn(-2210)}`, color: 'var(--warn-ink)' }"
+        pickable :picked="gPicked === 'p1'" @pick="gPicked = 'p1'">
+        <template #foot><span class="pfn">2026. 12. 21 21:14까지 확인할 수 있어요</span><Button sm>버리기</Button><Button sm kind="pri" icon="check">확인</Button></template>
+      </ProposalCard>
+      <ProposalCard :chip="{ label: '목표', icon: 'target', tone: 'none' }" meta="비상금 통장" state="적용됨" state-tone="in" title="목표 도달 · 비상금 통장"
+        :diff="{ from: won(300000), to: won(0) }" :effect="{ text: `2027. 01 여유 ${sgn(300000)}`, color: 'var(--rest-ink)' }" dim pickable :picked="gPicked === 'p2'" @pick="gPicked = 'p2'">
+        <template #foot><span class="pfn">2026. 12. 20 적용</span><Button sm icon="undo">되돌리기</Button></template>
+      </ProposalCard>
+      <DiffLine box :from="won(1400000)" to="₩1,200,000" />
+      <ChangeTable :head="['항목', '이전', '이후']" :rows="[{ k: 'amount', label: '금액', b: won(8690), a: won(10900) }, { k: 'verified', label: '영수증 확인', b: '확인됨', a: '미확인', sig: true }]" label="구독 수정" />
+      <SearchField v-model="gFind" label="변경 내역 찾기" placeholder="이름이나 금액으로 찾기" />
+    </div>
   </Card>
   <Card title="로그인 카드" desc="사이드바 없는 가운데 카드 (로그인 · 앱 연결). 폭 420 (앱 연결 480), 입력·버튼 44px.">
     <div class="dbody"><div class="frame" style="display:flex;justify-content:center;padding:28px 16px">
