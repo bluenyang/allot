@@ -21,11 +21,12 @@ test('nine apps; each dialog has this server\'s address, copy and the official h
 
   for (const name of APPS) {
     await tile(page, name).click()
-    const dlg = page.getByRole('dialog')
-    await expect(dlg.getByRole('heading', { name })).toBeVisible()
+    // spec 022: the kit's dialog, named by the app
+    const dlg = page.getByRole('dialog', { name })
+    await expect(dlg).toBeVisible()
     // the address is in a code box of every app (as the value or inside a command)
-    await expect(dlg.locator('code', { hasText: url }).first()).toBeVisible()
-    const links = dlg.locator('.ca-help').getByRole('link')
+    await expect(dlg.locator('pre', { hasText: url }).first()).toBeVisible()
+    const links = dlg.locator('.sethelp').getByRole('link')
     expect(await links.count()).toBeGreaterThan(0)
     for (const a of await links.all()) {
       expect(await a.getAttribute('href')).toMatch(/^https:\/\//)
@@ -39,7 +40,8 @@ test('nine apps; each dialog has this server\'s address, copy and the official h
   // copy puts the code on the clipboard
   await tile(page, 'Claude Code · 플러그인(OAuth)').click()
   await page.getByRole('dialog').getByRole('button', { name: '복사' }).first().click()
-  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('복사했어요')
+  // spec 022: the kit's toast says what was copied
+  await expect(page.getByRole('status').filter({ hasText: '복사했어요' })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('/plugin marketplace add bluenyang/allot')
 })
 
@@ -103,8 +105,10 @@ test('what the card showed before is still there (S-6)', async ({ page, baseURL 
   await page.goto('/settings/ai')
   await expect(page.getByText(`${origin}/mcp`, { exact: true })).toBeVisible()
   await expect(page.getByText(`${origin}/api/mcp`).first()).toBeVisible()
-  await expect(page.getByText('연결된 앱', { exact: true })).toBeVisible()
-  await expect(page.getByText('앱별 연결 방법은 위 \'앱 연결\'에 있어요.')).toBeVisible()
+  // spec 022: the connected apps are the design's 'OAuth 연결' card; the 앱 연결 card is below it now, so the line that
+  // pointed up to it is gone
+  await expect(page.getByRole('heading', { name: 'OAuth 연결', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '앱 연결', exact: true })).toBeVisible()
 })
 
 test('앱 연결 at phone width: one column, the dialog fits, no horizontal scroll', async ({ page }) => {
