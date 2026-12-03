@@ -9,6 +9,8 @@ import Flow from './pages/Flow.vue'
 import Living from './pages/Living.vue'
 import Saving from './pages/Saving.vue'
 import Invest from './pages/Invest.vue'
+import Pending from './pages/Pending.vue'
+import History from './pages/History.vue'
 import Rebuilding from './pages/Rebuilding.vue'
 import { fromOldHash, rawHashOf } from './lib/old-hash'
 
@@ -31,6 +33,8 @@ export const PAGES: Record<string, Component> = {
   living: Living,
   saving: Saving,
   invest: Invest,
+  pending: Pending,
+  history: History,
 }
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
