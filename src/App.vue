@@ -55,7 +55,8 @@ const toastAction = () => { const f = toast.onAction; hideToast(); f?.() }
     <Sidebar v-model:theme="theme" :page="page" :pending="pendingN" :user="user" :folded="sideFolded" :width="sideWidth" @fold="toggleSide" @width="setSideWidth" @logout="logout" />
     <div style="flex:1;min-width:0;display:flex;flex-direction:column">
       <PhoneHead v-model:theme="theme" :title="pageName(page)" />
-      <RouterView />
+      <!-- spec 012 S-4: a page keeps its state when you come back to it (one cached page per menu entry, its tabs inside) -->
+      <RouterView v-slot="{ Component }"><KeepAlive><component :is="Component" :key="page" /></KeepAlive></RouterView>
       <div class="ph-only" aria-hidden="true" style="height:72px;flex:none" />
     </div>
     <BottomNav :page="page" :pending="pendingN" :more-open="moreOpen" @more="moreOpen = true" />
