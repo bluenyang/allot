@@ -1849,7 +1849,7 @@ export function payOffEarly(rounds: SpendingRound[], date: string, amount?: numb
 }
 
 /** Rounds that count in the month sums: not merged; a cancelled spending keeps only its paid rounds (S-5). */
-function liveRounds(spendings: readonly Spending[]): { spending: Spending; round: SpendingRound }[] {
+export function liveRounds(spendings: readonly Spending[]): { spending: Spending; round: SpendingRound }[] {
   const out: { spending: Spending; round: SpendingRound }[] = []
   for (const spending of spendings)
     for (const round of spending.rounds) {
