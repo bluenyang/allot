@@ -25,7 +25,8 @@ test('(V-7) a stored rounding unit of 20,000 is an option and selected; another 
   try {
     expect((await api(request, 'PUT', '/api/settings', { ...before, subRound: 20_000 })).status).toBe(200)
     await flow(page, '분배 설정')
-    const round = page.getByRole('form', { name: '분배 설정' }).getByLabel('구독 이체 올림 단위')
+    // spec 022: the settings card (pay-settings) with the kit's Dropdown (was a form and a select)
+    const round = page.getByTestId('st-round').locator('.ddtrig')
     await expect(round).toHaveText('₩20,000')
     expect(await optionTexts(round)).toEqual(['₩10,000', '₩20,000', '₩50,000', '₩100,000', '끄기'])
     await choose(round, { label: '₩50,000' })
@@ -33,8 +34,8 @@ test('(V-7) a stored rounding unit of 20,000 is an option and selected; another 
     await expect(round).toHaveText('₩20,000')
 
     await choose(round, { label: '끄기' })
-    await page.getByRole('form', { name: '분배 설정' }).getByRole('button', { name: '저장', exact: true }).click()
-    await expect(page.getByRole('form', { name: '분배 설정' }).getByRole('status')).toHaveText('저장했어요.')
+    await page.getByTestId('save-settings').click()
+    await expect(page.getByTestId('settings-msg')).toHaveText('저장했어요.')
     expect((await state(request)).settings.subRound).toBe(1)
     await reflow(page, '분배 설정')
     await expect(round).toHaveText('끄기')
@@ -119,9 +120,9 @@ test('(V-10) the simulation: month steps, the take-home tried on the screen only
   await flow(page)
   const month = flowMonth(page)
   const was = await readMonth(month)
-  await month.getByRole('button', { name: '다음 달' }).click()
+  await month.getByRole('button', { name: '뒤 달' }).click() // the kit's MonthPicker (was 다음 달 / 이전 달)
   expect(await readMonth(month)).not.toBe(was)
-  await month.getByRole('button', { name: '이전 달' }).click()
+  await month.getByRole('button', { name: '앞 달' }).click()
   expect(await readMonth(month)).toBe(was)
 
   const saved = (await state(request)).settings
