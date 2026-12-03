@@ -182,9 +182,12 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
         <section class="card sptab">
           <div class="sptabs"><Tabs v-model="kind" :items="tabs" :label="t('spending.kindsLabel')" plain /></div>
           <div class="spnote"><span>{{ tabNote.text }}</span><b class="num">{{ fmtMoney(tabNote.v) }}</b></div>
+          <!-- the 구독 tab keeps its view and filters across a tab switch and Back, as the screen before did (spec 011 review 3) -->
+          <KeepAlive>
+            <SubsTab v-if="kind === 'subs'" ref="subsTab" :ym="ym" :lines="lines.subs" @edit="(s) => (subEd = { item: s })" @edit-change="editChange" @actual="openAct" />
+          </KeepAlive>
           <GeneralTab v-if="kind === 'general'" ref="genTab" :ym="ym" @edit="(s) => (spendEd = { item: s, start: 'general' })" @actual="openAct" />
           <InstTab v-else-if="kind === 'inst'" ref="instTab" :ym="ym" @edit="(s) => (spendEd = { item: s, start: 'inst' })" @actual="openAct" />
-          <SubsTab v-else ref="subsTab" :ym="ym" :lines="lines.subs" @edit="(s) => (subEd = { item: s })" @edit-change="editChange" @actual="openAct" />
         </section>
       </div>
 
