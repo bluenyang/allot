@@ -1,6 +1,6 @@
 // The app's menu (spec 022 R-3): the routes by group, their menu icons and addresses, in the design's order. A feature
 // the app does not have yet (명세서 분석, AI 어시스턴트: SOON) shows as an entry that cannot be pressed, with a 준비 중
-// badge (spec 022 Q-2, Q-3); a screen not rebuilt yet opens the 준비 중 page (src/pages/Rebuilding.vue).
+// badge (spec 022 Q-2, Q-3).
 import type { IconName } from '../ui/icons'
 import { t, type MessageKey } from '../../i18n'
 

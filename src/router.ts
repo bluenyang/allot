@@ -11,7 +11,6 @@ import Saving from './pages/Saving.vue'
 import Invest from './pages/Invest.vue'
 import Pending from './pages/Pending.vue'
 import History from './pages/History.vue'
-import Rebuilding from './pages/Rebuilding.vue'
 import PageLoadError from './components/PageLoadError.vue'
 import { fromOldHash, rawHashOf } from './lib/old-hash'
 
@@ -19,8 +18,7 @@ declare module 'vue-router' {
   interface RouteMeta { page?: string; bare?: boolean }
 }
 
-// The UI is being rebuilt from the design system board (0.1.10), in menu order: a page shows the 준비 중 notice until its
-// new screen comes (현황, 수입 and 자금 흐름 are rebuilt). The addresses, tabs and redirects stay as they were.
+// Every screen in the design canvas's layout (spec 022). The addresses, tabs and redirects stay as they were.
 // A page loaded on first open; if its code cannot be downloaded, say so and offer a reload. Kept as an async component
 // (not a lazy route), so a failed download shows PageLoadError instead of failing the navigation (spec 012 S-4, spec 010
 // A-24).
@@ -28,9 +26,6 @@ const lazyPage = (loader: AsyncComponentLoader) => defineAsyncComponent({ loader
 
 /** Every page by id. */
 export const PAGES: Record<string, Component> = {
-  ...Object.fromEntries(
-    ['living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin'].map((id) => [id, Rebuilding]),
-  ),
   // 지출 (spec 022 R-4): its tabs' and editors' messages load with it (src/i18n/spending.ts)
   spend: lazyPage(() => loadSpendingMessages().then(() => import('./pages/Spend.vue'))),
   home: Home,
