@@ -10,6 +10,7 @@ import DateField from './DateField.vue'
 import Dialog from './Dialog.vue'
 import Dropdown from './Dropdown.vue'
 import Field from './Field.vue'
+import Icon from './Icon.vue'
 import MoneyInput from './MoneyInput.vue'
 import Note from './Note.vue'
 import ResultBox from './ResultBox.vue'
@@ -32,6 +33,8 @@ const props = defineProps<{
   date?: string
   today: string
   effect?: (amt: number) => { k: string; v: string; fg?: string; sub?: string } | null
+  /** a receipt-photo area that is not there yet (spec 022 R-6): its words; drawn faint with 준비 중, not pressable */
+  receiptSoon?: string
 }>()
 const emit = defineEmits<{ close: []; save: [act: Actual]; clear: [] }>()
 const others = computed(() => props.others ?? 0)
@@ -63,6 +66,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
         <Field v-slot="{ id }" label="실제 금액" req><MoneyInput :id="id" v-model="amt" /><span class="hint num" :style="{ color: dfg }">{{ diffLabel }}</span></Field>
         <Field v-slot="{ id, lid }" label="날짜" hint="결제한 날 · 영수증의 날짜" as-button><DateField :id="id" v-model="date" :labelledby="lid" :today="today" clearable /></Field>
       </div>
+      <div v-if="receiptSoon" class="drop soon" role="note" :aria-label="`${receiptSoon} · ${t('shell.soon')}`"><Icon name="receipt" /><b>{{ receiptSoon }}</b><span class="soonb">{{ t('shell.soon') }}</span></div>
       <Field v-slot="{ id, lid }" label="출처" hint="영수증 분석 · 직접 입력 · 에이전트가 넣은 값" as-button><Dropdown :id="id" v-model="src" :options="SRC" title="출처" full :labelledby="lid" /></Field>
       <Field v-slot="{ id }" label="메모" opt><TextArea :id="id" v-model="memo" placeholder="예: 부가세 포함 · 환율 차이" /></Field>
       <ResultBox v-if="eff" :label="eff.k" :value="eff.v" :color="eff.fg" :hint="eff.sub" />

@@ -15,6 +15,8 @@ import ChatMessages from '../components/ui/ChatMessages.vue'
 import ChatMine from '../components/ui/ChatMine.vue'
 import ChatSources from '../components/ui/ChatSources.vue'
 import CheckList from '../components/ui/CheckList.vue' // 6b
+import ConfirmBar from '../components/ui/ConfirmBar.vue' // worker B (지출)
+import RoundStrip from '../components/ui/RoundStrip.vue' // worker B (지출)
 import Chips from '../components/ui/Chips.vue'
 import ChoiceCards from '../components/ui/ChoiceCards.vue'
 import ColorPicker from '../components/ui/ColorPicker.vue'
@@ -300,6 +302,12 @@ const CKL = [
   { id: 'cloud', label: '클라우드', why: "'고정 지출'에 들어 있어요" },
   { id: 'news', label: '뉴스 구독', why: '△△은행 통장에서 나가요' },
 ]
+// worker B (지출): a 12-round strip, 6 paid, the 7th next
+const RSTRIP = Array.from({ length: 12 }, (_, i) => {
+  const state: 'paid' | 'next' | 'left' = i < 6 ? 'paid' : i === 6 ? 'next' : 'left'
+  return { state, tip: `${i + 1}회 · ${state === 'paid' ? '냄' : state === 'next' ? '다음 · 12월 28일' : '남음'} · ₩150,000` }
+})
+const RSTRIP_DONE = RSTRIP.map((c, i) => ({ state: 'paid' as const, tip: `${i + 1}회 · 냄 · ₩150,000` }))
 </script>
 
 <template>
@@ -558,6 +566,14 @@ const CKL = [
       </div>
     </div>
   </Card>
+  <!-- worker B (지출): 확인 막대 · 회차 띠 -->
+  <Card title="확인 막대 · 회차 띠" desc="확인 막대: 한 달 금액 중 확인됨(채움)과 아직 예상(옅은 바탕 + 점선). 회차 띠: 회차마다 한 칸, 낸 회차 채움 · 다음 회차 테두리 · 남은 회차 옅게, 한 줄에 12칸까지 (넘으면 다음 줄). 칸마다 말풍선.">
+    <div class="dbody">
+      <div class="drow" style="align-items:flex-start"><span class="dcap">확인 막대</span><div style="flex:1;min-width:0;max-width:560px"><ConfirmBar :confirmed="214650" :expected="174300" label="이달 빠짐, 확인됨 ₩214,650, 아직 예상 ₩174,300" confirmed-label="확인됨" expected-label="아직 예상" /></div></div>
+      <div class="drow" style="align-items:flex-start"><span class="dcap">회차 띠</span><div style="flex:1;min-width:0;max-width:560px"><RoundStrip :cells="RSTRIP" label="회차 띠 예, 12회 중 6회 냄" :legend="[{ state: 'paid', label: '냄', value: '6회 · ₩900,000' }, { state: 'next', label: '다음', value: '7회 · 12월 28일' }, { state: 'left', label: '남음', value: '5회 · ₩750,000' }]" /></div></div>
+      <div class="drow" style="align-items:flex-start"><span class="dcap">끝남 (off)</span><div style="flex:1;min-width:0;max-width:560px"><RoundStrip :cells="RSTRIP_DONE" label="다 낸 회차 띠 예" off /></div></div>
+    </div>
+  </Card>
 </div>
 
 <!-- ───────── 목록 · 상자 ───────── -->
@@ -751,7 +767,7 @@ const CKL = [
         <Button sm @click="dlgA = false">취소</Button><Button v-if="step < 3" sm kind="pri" icon-end="chev-r" @click="step++">다음</Button><Button v-else sm kind="pri" icon="check" @click="dlgA = false">저장</Button>
       </template>
     </Dialog>
-    <ActualDialog v-if="adRow" :name="adRow.name" :when="adRow.s1" :est="adRow.est" :act="acts[adRow.key]" :date="adRow.date" :today="TODAY"
+    <ActualDialog v-if="adRow" :name="adRow.name" :when="adRow.s1" :est="adRow.est" :act="acts[adRow.key]" :date="adRow.date" :today="TODAY" receipt-soon="영수증 사진 넣기 · 금액을 읽어 맞춰 봅니다"
       :effect="(amt) => ({ k: '이 달 여유', v: won(-278250 - (amt - (acts[adRow!.key]?.amt ?? adRow!.est))), fg: 'var(--warn-ink)', sub: '예상 대신 이 금액으로 계산해요' })"
       @close="ad = null" @save="(a) => { acts[adRow!.key] = a; say({ text: `${adRow!.name} 실제 금액을 저장했어요` }); ad = null }" @clear="() => { delete acts[adRow!.key]; ad = null }" />
     <Toast v-if="toastNow" :text="toastNow.text" :link="toastNow.link" :action="toastNow.action" @action="say({ text: '되돌렸어요' })" @close="toastNow = null" />

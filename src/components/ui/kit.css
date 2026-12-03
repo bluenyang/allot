@@ -938,3 +938,33 @@ footer{padding:14px 16px!important;flex-direction:column}
 .fselh .fsel{flex:1;min-width:0}
 .wnote.soft{background:var(--soft);color:var(--ink-3)}
 .wnote.soft > .ic{color:var(--ink-3)}
+/* worker B: 지출 (spec 022 R-4) — 회차 띠 (RoundStrip), 확인 막대 (ConfirmBar), a receipt-photo area that is not there yet
+   (ActualDialog `receiptSoon`), and the 지출 page's parts */
+.rstrip{display:flex;flex-direction:column;gap:10px;min-width:0}
+.rstrip.off{opacity:.6}
+.rcells{display:grid;gap:4px}
+.rcell{display:block;height:14px;border:1px solid var(--line);border-radius:4px;box-sizing:border-box;outline:none}
+.rcell:focus-visible{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.rlegend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--ink-2)}
+.rlegend > span{display:inline-flex;align-items:center;gap:6px}
+.rlk{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3)}
+.rsw{display:inline-block;width:10px;height:10px;border:1px solid var(--line);border-radius:3px;box-sizing:border-box}
+.cbar{display:flex;flex-direction:column;gap:10px}
+.cbtrack{display:flex;gap:2px;height:18px}
+.cbseg{display:block;min-width:4px;height:100%;box-sizing:border-box;outline:none}
+.cbseg.est{border:1.5px dashed}
+.cbseg.none{flex:1;background:var(--soft);border-radius:6px}
+.cbseg:first-child{border-radius:6px 0 0 6px}
+.cbseg:last-child{border-radius:0 6px 6px 0}
+.cbseg:only-child{border-radius:6px}
+.cbseg:focus-visible{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.cblegend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2)}
+.cblegend > span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.cblegend b{font-weight:600;color:var(--ink)}
+.cbsw{display:inline-block;width:10px;height:10px;border-radius:3px;box-sizing:border-box}
+.cbsw.est{border:1.5px dashed}
+.drop.soon{flex-direction:row;min-height:56px;padding:12px;border-width:1.5px;background:var(--soft);cursor:default;color:var(--ink-3)}
+.drop.soon:hover{border-color:var(--line-2);background:var(--soft)}
+.drop.soon .ic{width:18px;height:18px;color:var(--ink-3)}
+.drop.soon b{font-size:14px;color:var(--ink-3)}
+.drop.soon .soonb{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--card);color:var(--ink-3);white-space:nowrap}
