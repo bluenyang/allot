@@ -1,6 +1,6 @@
 // Routes (spec 012 S-1): history addresses with the names the hash addresses had. The shell (App.vue)
 // shows the matched page inside <KeepAlive>, keyed by `meta.page` (a page, not a tab, as before).
-import { defineAsyncComponent, type Component } from 'vue'
+import { defineAsyncComponent, type AsyncComponentLoader, type Component } from 'vue'
 import { loadSpendingMessages } from './i18n/spending'
 import { createRouter, createWebHistory, type LocationQuery, type RouteRecordRaw } from 'vue-router'
 import Home from './pages/Home.vue'
@@ -12,6 +12,7 @@ import Invest from './pages/Invest.vue'
 import Pending from './pages/Pending.vue'
 import History from './pages/History.vue'
 import Rebuilding from './pages/Rebuilding.vue'
+import PageLoadError from './components/PageLoadError.vue'
 import { fromOldHash, rawHashOf } from './lib/old-hash'
 
 declare module 'vue-router' {
@@ -20,13 +21,18 @@ declare module 'vue-router' {
 
 // The UI is being rebuilt from the design system board (0.1.10), in menu order: a page shows the 준비 중 notice until its
 // new screen comes (현황, 수입 and 자금 흐름 are rebuilt). The addresses, tabs and redirects stay as they were.
+// A page loaded on first open; if its code cannot be downloaded, say so and offer a reload. Kept as an async component
+// (not a lazy route), so a failed download shows PageLoadError instead of failing the navigation (spec 012 S-4, spec 010
+// A-24).
+const lazyPage = (loader: AsyncComponentLoader) => defineAsyncComponent({ loader, errorComponent: PageLoadError, delay: 200 })
+
 /** Every page by id. */
 export const PAGES: Record<string, Component> = {
   ...Object.fromEntries(
     ['living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
   ),
   // 지출 (spec 022 R-4): its tabs' and editors' messages load with it (src/i18n/spending.ts)
-  spend: defineAsyncComponent(() => loadSpendingMessages().then(() => import('./pages/Spend.vue'))),
+  spend: lazyPage(() => loadSpendingMessages().then(() => import('./pages/Spend.vue'))),
   home: Home,
   income: Income,
   flow: Flow,
@@ -36,10 +42,10 @@ export const PAGES: Record<string, Component> = {
   pending: Pending,
   history: History,
   // 일정 loads when opened: its calendar reads the holiday rules (holidays.ts), which stay out of the first chunk
-  events: defineAsyncComponent(() => import('./pages/Events.vue')),
+  events: lazyPage(() => import('./pages/Events.vue')),
   // 설정 · 관리 (spec 022 R-4): loaded when opened
-  settings: defineAsyncComponent(() => import('./pages/Settings.vue')),
-  admin: defineAsyncComponent(() => import('./pages/Admin.vue')),
+  settings: lazyPage(() => import('./pages/Settings.vue')),
+  admin: lazyPage(() => import('./pages/Admin.vue')),
 }
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
