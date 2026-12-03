@@ -246,7 +246,7 @@ const pw = ref('password')
       <div style="flex-grow:1" />
       <span class="hint">같은 내용: <code class="mono" style="font-size:12px">NextSystem (canvas v148)</code></span>
       <Button sm icon="m-home" to="/">현황</Button>
-      <Button sm icon="m-flow" to="/flow">돈의 흐름</Button>
+      <Button sm icon="m-flow" to="/flow">자금 흐름</Button>
     </header>
     <main class="main">
       <div class="phead"><h1>디자인 시스템</h1><Pill tone="brand" icon="check">16개 화면이 쓰는 값</Pill>
@@ -358,7 +358,7 @@ const pw = ref('password')
   <Card title="버튼" desc="높이 36 · 작게 32 · 창 안 40 · 로그인 44. 아이콘 + 글자는 간격 6, 아이콘 16.">
     <div class="dbody">
       <div class="demo"><Button kind="pri" icon="plus">지출 추가</Button><Button icon="download">CSV</Button><Button kind="ghost">취소</Button><Button kind="bad" icon="trash">지우기</Button><Button kind="danger">완전히 지우기</Button><Button disabled>못 누름</Button></div>
-      <div class="demo"><Button sm kind="pri" icon="plus">작게 · 주</Button><Button sm icon="pencil">작게</Button><Button sm brand>이번 달로</Button><TextButton>글자 버튼</TextButton><SmallLink to="/flow">돈의 흐름</SmallLink><span class="hint">물음표 도움말<HelpButton text="물음표 버튼: 짧은 설명을 말풍선으로" /></span></div>
+      <div class="demo"><Button sm kind="pri" icon="plus">작게 · 주</Button><Button sm icon="pencil">작게</Button><Button sm brand>이번 달로</Button><TextButton>글자 버튼</TextButton><SmallLink to="/flow">자금 흐름</SmallLink><span class="hint">물음표 도움말<HelpButton text="물음표 버튼: 짧은 설명을 말풍선으로" /></span></div>
       <p class="dnote">주 버튼 (브랜드 초록)은 한 화면 머리에 하나. 지우기는 테두리 빨강(bad), 되돌릴 수 없는 것만 꽉 찬 빨강(danger).</p>
     </div>
   </Card>
@@ -430,12 +430,12 @@ const pw = ref('password')
 
 <!-- ───────── KPI · 차트 ───────── -->
 <div v-if="sec === 'charts'" class="dsc">
-  <HeroCard title="돈의 흐름" label="KPI 3칸과 막대">
+  <HeroCard title="자금 흐름" label="KPI 3칸과 막대">
     <template #picker><MonthPicker v-model="ym" :now="NOW" :band="band" /></template>
     <template #actions><Button sm icon="download" tip="CSV 파일로 내려받기">CSV</Button><Button sm kind="pri" icon="plus">보내기</Button></template>
     <KpiRow :n="3"><Kpi v-for="k in KPIS3" :key="k.label" :icon="k.icon" :tone="k.tone" :label="k.label" :value="k.value" :parts="'parts' in k ? k.parts : undefined" /></KpiRow>
     <RatioBar :parts="RATIO" label="이 달 나가는 돈의 용도" />
-    <p class="dnote">주인공 카드 (.hero): 화면 이름 + 달 고르기 + 머리 버튼, KPI 3칸 (들어옴 · 보냄 · 여유), 비율 막대 + 범례. 막대 칸엔 글자가 없고, 올리거나 Tab으로 오면 말풍선. 값은 돈의 흐름 2026년 11월과 같아요.</p>
+    <p class="dnote">주인공 카드 (.hero): 화면 이름 + 달 고르기 + 머리 버튼, KPI 3칸 (들어옴 · 보냄 · 여유), 비율 막대 + 범례. 막대 칸엔 글자가 없고, 올리거나 Tab으로 오면 말풍선. 값은 자금 흐름 2026년 11월과 같아요.</p>
   </HeroCard>
   <Card title="KPI 4칸 (식)" desc="현황의 들어옴 − 보냄 − 빠짐 = 여유. 4칸이면 아이콘이 이름 줄로 올라가고, 금액은 잘리지 않아요. 아래 줄은 짧게 (12 · 600, 모든 칸 같음). 긴 설명은 점선 밑줄 줄의 말풍선 (들어옴 칸: 올리거나 Tab).">
     <div class="dbody"><KpiRow :n="4"><Kpi v-for="k in KPIS4" :key="k.label" :icon="k.icon" :tone="k.tone" :label="k.label" :value="k.value" :lines="k.lines" :link="'link' in k ? k.link : undefined" /></KpiRow></div>
@@ -447,8 +447,8 @@ const pw = ref('password')
   </Card>
   <Card title="작은 막대 · 흐름 띠" desc="작은 막대 (.kcol): 지금 달 = 브랜드, 앞으로 = 중립. 흐름 띠: 굵기 = 금액, 색 = 가는 곳의 용도, 올리면 그 띠만 진하게 + 말풍선.">
     <div class="dbody">
-      <div class="drow" style="align-items:flex-end"><span class="dcap">잔액 예상</span><MiniBars :bars="bars" label="생활비 통장 잔액 예상, 6달" /><span class="hint">생활비 통장 · 돈의 흐름 상자와 같은 값</span></div>
-      <FlowRibbons :nodes="NODES" :links="LINKS" :scale="88 / 3200000" :width="690" :height="388" label="돈의 흐름 예: 급여 통장에서 생활비 통장 89만, △△은행 통장 33만, 적금 40만, 비상금 20만, 증권 계좌 140만" />
+      <div class="drow" style="align-items:flex-end"><span class="dcap">잔액 예상</span><MiniBars :bars="bars" label="생활비 통장 잔액 예상, 6달" /><span class="hint">생활비 통장 · 자금 흐름 상자와 같은 값</span></div>
+      <FlowRibbons :nodes="NODES" :links="LINKS" :scale="88 / 3200000" :width="690" :height="388" label="자금 흐름 예: 급여 통장에서 생활비 통장 89만, △△은행 통장 33만, 적금 40만, 비상금 20만, 증권 계좌 140만" />
     </div>
   </Card>
 </div>
@@ -517,7 +517,7 @@ const pw = ref('password')
   <Card title="아래 시트 (휴대폰)" desc="휴대폰에서는 같은 창이 아래에서 올라오는 시트 (위 모서리 12px, 높이 90vh까지).">
     <div class="dbody"><div class="drow" style="align-items:flex-start;gap:20px">
       <div class="pframe is-phone" style="height:540px">
-        <PhoneHead title="돈의 흐름"><Button sm kind="pri" icon="pencil" @click="dlgP = true">고치기</Button></PhoneHead>
+        <PhoneHead title="자금 흐름"><Button sm kind="pri" icon="pencil" @click="dlgP = true">고치기</Button></PhoneHead>
         <div class="pbody"><div class="kp"><span class="ki" style="background:var(--c-living-bg);color:var(--c-living-ink)"><Icon name="wallet" /></span><span class="kt"><small>생활비 통장</small><b>{{ won(890000) }}</b></span></div><p class="hint" style="margin:0">고치기를 누르면 아래 시트가 올라와요.</p></div>
         <Dialog v-if="dlgP" title="통장 고치기" :width="520" @close="dlgP = false">
           <Field v-slot="{ id }" label="이름"><input :id="id" class="in" type="text" value="생활비 통장"></Field>
@@ -566,7 +566,7 @@ const pw = ref('password')
   <Card title="휴대폰: 머리 · 아래 막대 · 더보기" desc="아래 막대 5칸 (현황 · 흐름 · 일정 · 대기 · 더보기). 화면마다 제 칸에 불, 더보기 시트 안의 화면 (수입 · 생활 · 지출 · 저축 · 투자 · 변경 내역 · 설정 …)이면 더보기에. 더보기는 아래 시트 (예산 · 관리 · 계정).">
     <div class="dbody"><div class="drow" style="align-items:flex-start;gap:20px">
       <div class="pframe is-phone" style="height:680px">
-        <PhoneHead title="돈의 흐름"><Button sm kind="pri" icon="plus">보내기</Button></PhoneHead>
+        <PhoneHead title="자금 흐름"><Button sm kind="pri" icon="plus">보내기</Button></PhoneHead>
         <div class="pbody"><KpiRow :n="4"><Kpi v-for="k in KPIS4" :key="k.label" :icon="k.icon" :tone="k.tone" :label="k.label" :value="k.value" :lines="k.lines" :link="'link' in k ? k.link : undefined" /></KpiRow><p class="hint" style="margin:0">4칸 KPI는 휴대폰에서 한 줄씩. 더보기를 눌러 보세요.</p></div>
         <BottomNav page="flow" :pending="5" :more-open="more" frame @more="more = true" />
         <MoreSheet v-if="more" admin @close="more = false" @logout="() => {}" />

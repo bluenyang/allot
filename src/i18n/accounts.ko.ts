@@ -8,7 +8,7 @@ export const accountsKo = {
     colMonth: '이번 달',
     colAction: '수정',
     stopped: '멈춤',
-    unlinked: '분배 대상 {n}개({names})가 아직 통장과 연결되지 않았어요. 연결하면 돈의 흐름과 잔액 예상이 정확해져요.',
+    unlinked: '분배 대상 {n}개({names})가 아직 통장과 연결되지 않았어요. 연결하면 자금 흐름과 잔액 예상이 정확해져요.',
     linkBtn: '통장 연결',
     link: {
       title: '통장 연결',
