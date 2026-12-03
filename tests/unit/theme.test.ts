@@ -46,14 +46,16 @@ test('500 random colours (fixed seed) and the extremes pass', () => {
   assert.deepEqual(bad, [])
 })
 
-test('the default colours derive exactly the tokens in style.css', () => {
+test('the brand is fixed to the design (spec 022 R-2): style.css and tokens.css hold the canvas values', () => {
   const css = readFileSync(new URL('../../src/style.css', import.meta.url), 'utf8')
-  const tokens = (block: string) => Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\b/g)].map((m) => [m[1], m[2]!.toUpperCase()]))
-  const light = tokens(css.match(/^:root\{([\s\S]*?)\n\}/m)?.[1] ?? '')
-  const dark = tokens(css.match(/:root\[data-theme="dark"\]\{([\s\S]*?)\}/)?.[1] ?? '')
-  for (const [mode, have] of [['light', light], ['dark', dark]] as const) {
-    for (const [k, v] of Object.entries(derive(DEFAULT_PRIMARY, DEFAULT_ACCENT, mode))) assert.equal(have[k], v, `${mode} --${k}`)
-  }
+  const kit = readFileSync(new URL('../../src/components/ui/tokens.css', import.meta.url), 'utf8')
+  assert.match(css.match(/^:root\{([\s\S]*?)\n\}/m)?.[1] ?? '', /--primary:#4547A9;/)
+  assert.match(css.match(/:root\[data-theme="dark"\]\{([\s\S]*?)\}/)?.[1] ?? '', /--primary:#8E90F0;/)
+  assert.match(kit, /--brand:#4547A9;/)
+  // the two dark blocks are identical
+  const darks = [...kit.matchAll(/(?:\(prefers-color-scheme: dark\)\{:root:not\(\[data-theme="light"\]\)\{|:root\[data-theme="dark"\]\{)([\s\S]*?)\}/g)].map((m) => m[1]!.trim())
+  assert.equal(darks.length, 2)
+  assert.equal(darks[0], darks[1])
 })
 
 test('canvas lift: the default colours lift to the canvas dark values', () => {

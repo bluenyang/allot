@@ -1,20 +1,18 @@
-/* The theme layer (spec 007 S-7): the brand and accent colours that src/lib/theme.ts derives from the user's colours.
-   These are the defaults; a user's own colours replace them at run time (the #allot-theme style). The kit's tokens
-   (src/components/ui/tokens.css) take the brand from here: --brand = --primary, --brand-h = --primary-hover,
-   --brand-bg = --primary-soft, --on-brand = --primary-ink. tests/unit/theme.test.ts checks these values equal derive().
+/* The theme layer (spec 022 R-2): fixed to the design's brand. The user's own colours, corners and density are no
+   longer applied (src/lib/theme.ts); the kit reads --brand from tokens.css and these names stay for older rules.
    The two dark blocks must stay identical. */
 :root{
-  --primary:#14705A; --primary-soft:#E8F1EF; --primary-mid:#7EB0A4; --primary-text:#14705A; --primary-ink:#FFFFFF;
-  --primary-hover:#105B49; --primary-tint:#F4F8F7; --primary-line:#D0E2DE;
-  --accent:#E0670E; --accent-soft:#FBEDE2; --accent-line:#F3C29F; --accent-text:#9D480A; --accent-ink:#16201B;
+  --primary:#4547A9; --primary-soft:#EAEAF7; --primary-mid:#A2A3D4; --primary-text:#4547A9; --primary-ink:#FFFFFF;
+  --primary-hover:#373990; --primary-tint:#F5F5FB; --primary-line:#C9CAEC;
+  --accent:#A8511A; --accent-soft:#FAEBE0; --accent-line:#E5B796; --accent-text:#A8511A; --accent-ink:#FFFFFF;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --primary:#2FBC9A; --primary-soft:#1B322E; --primary-mid:#247260; --primary-text:#2FBC9A; --primary-ink:#0C0D0E;
-  --primary-hover:#63CDB3;
-  --accent:#ED7B26; --accent-soft:#39281C; --accent-line:#77451F; --accent-text:#ED7B26; --accent-ink:#16201B;
+  --primary:#8E90F0; --primary-soft:#1F2040; --primary-mid:#4C4E8C; --primary-text:#8E90F0; --primary-ink:#0F1116;
+  --primary-hover:#A9ABF4;
+  --accent:#E69460; --accent-soft:#2E1F15; --accent-line:#7A4C2E; --accent-text:#E69460; --accent-ink:#0F1116;
 }}
 :root[data-theme="dark"]{
-  --primary:#2FBC9A; --primary-soft:#1B322E; --primary-mid:#247260; --primary-text:#2FBC9A; --primary-ink:#0C0D0E;
-  --primary-hover:#63CDB3;
-  --accent:#ED7B26; --accent-soft:#39281C; --accent-line:#77451F; --accent-text:#ED7B26; --accent-ink:#16201B;
+  --primary:#8E90F0; --primary-soft:#1F2040; --primary-mid:#4C4E8C; --primary-text:#8E90F0; --primary-ink:#0F1116;
+  --primary-hover:#A9ABF4;
+  --accent:#E69460; --accent-soft:#2E1F15; --accent-line:#7A4C2E; --accent-text:#E69460; --accent-ink:#0F1116;
 }
