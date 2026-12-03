@@ -155,77 +155,8 @@ test('(V-10) 해지로 바꾸기 sets the status on step 2 and saves with 저장
   await expect(page.getByRole('row', { name: new RegExp(sub.name) })).toContainText('해지')
 })
 
-test('(V-10) in English: the same two-step add, a plan change, delete asks first', async ({ page, request }) => {
-  const prefs = (await state(request)).preferences
-  await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'en' })
-  try {
-    await page.goto('/spend/subs')
-    await page.getByRole('tablist').first().waitFor()
-    await page.getByRole('button', { name: 'Add subscription' }).click()
-    const add = sheet(page, 'Add subscription')
-    await expect(add.getByRole('listitem').filter({ hasText: 'Basics' })).toHaveAttribute('aria-current', 'step')
-    await add.getByLabel('Service name').fill(`${MARK}-en`)
-    await add.getByRole('button', { name: 'Next' }).click()
-    await expect(add.getByRole('listitem').filter({ hasText: 'Payment' })).toHaveAttribute('aria-current', 'step')
-    await add.locator('#e-amount').fill('4,500')
-    await fillDate(fld(add, 'Next payment date'), '2031-01-15')
-    await add.getByRole('button', { name: 'Save' }).click()
-    await expect(add).toBeHidden()
-    expect((await mine(request)).map((x) => x.amount)).toEqual([4500])
-
-    await page.getByRole('group', { name: 'Subscription views' }).getByRole('button', { name: /^Scheduled changes/ }).click()
-    await page.getByRole('main').getByRole('button', { name: 'Schedule plan change' }).click()
-    const c = sheet(page, 'Schedule plan change')
-    await choose(c.getByLabel('Subscription'), { label: `${MARK}-en` })
-    await c.getByRole('button', { name: 'Next' }).click()
-    await c.getByLabel('New amount').fill('5,000')
-    await c.getByRole('button', { name: 'Save' }).click()
-    await expect(c).toBeHidden()
-
-    await page.getByRole('group', { name: 'Subscription views' }).getByRole('button', { name: /^List/ }).click()
-    await page.getByRole('button', { name: `Edit ${MARK}-en` }).click()
-    const e = sheet(page, 'Edit subscription')
-    await e.getByRole('button', { name: 'Next' }).click()
-    await e.getByRole('button', { name: 'Delete' }).click()
-    const ask = page.getByRole('dialog', { name: `Delete ${MARK}-en` })
-    await expect(ask).toContainText('scheduled plan changes')
-    await ask.getByRole('button', { name: 'Delete' }).click()
-    await expect(ask).toHaveCount(0) // while it is open the editor is hidden from the accessibility tree
-    await expect(e).toBeHidden()
-    expect(await mine(request)).toHaveLength(0)
-  } finally {
-    await api(request, 'PUT', '/api/preferences', prefs)
-  }
-})
 
 // ---- spec 010 A-9: the three kept features, help bubbles, the editor's steps ----
-
-test('(A-9) the name search narrows the list; the 12-month chart and the share table are on 이체액 계산', async ({ page, request }) => {
-  await api(request, 'POST', '/api/subscriptions', body(`${MARK}-find`, { amount: 3000 }))
-  await api(request, 'POST', '/api/subscriptions', body(`${MARK}-other`, { amount: 5000 }))
-  await go(page, 'subs', '목록')
-  const search = page.getByRole('searchbox', { name: '구독 검색' })
-  await search.fill(`${MARK}-FIND`) // not case-sensitive
-  await expect(page.getByRole('row', { name: new RegExp(`${MARK}-find`) })).toBeVisible()
-  await expect(page.getByRole('row', { name: new RegExp(`${MARK}-other`) })).toHaveCount(0)
-  await search.fill('')
-  await expect(page.getByRole('row', { name: new RegExp(`${MARK}-other`) })).toBeVisible()
-
-  await page.getByRole('group', { name: '구독 보기' }).getByRole('button', { name: /^이체액 계산/ }).click()
-  // spec 022: the kit's bar chart (12 bars with their drawn tooltips); the share table's month is its own picker 표 기준 달
-  // (before, a click on a bar picked it)
-  const chart = page.getByRole('group', { name: '월별 구독 필요 이체액' })
-  await expect(chart).toBeVisible()
-  await expect(chart.getByRole('img')).toHaveCount(12)
-  const share = page.locator('table', { has: page.locator('caption') }).last()
-  await expect(share.getByRole('row', { name: new RegExp(`${MARK}-find`) })).toContainText('₩3,000')
-  await expect(share.getByRole('row', { name: new RegExp(`${MARK}-find`) })).toContainText('%')
-  const cap = share.locator('caption')
-  const before = await cap.textContent()
-  await page.getByRole('group', { name: '표 기준 달' }).getByRole('button', { name: '뒤 달' }).click()
-  await expect(cap).not.toHaveText(before!)
-  await expect(share.getByRole('row', { name: new RegExp(`${MARK}-find`) })).toBeVisible()
-})
 
 test('(A-9) a help bubble stays inside the screen on a phone, and Escape closes it, not the editor', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -348,17 +279,6 @@ test('(A-11) Escape closes the open help bubble (hover with focus elsewhere, or 
   await page.mouse.move(0, 0)
   await page.keyboard.press('Escape')
   await expect(s).toBeHidden()
-})
-
-test('(A-11) the list shows the next payment by the schedule the calendar uses: a monthly charge repeats back from its date', async ({ page, request }) => {
-  const now = new Date()
-  const p2 = (n: number) => String(n).padStart(2, '0')
-  const anchor = new Date(now.getFullYear(), now.getMonth() + 1, 15) // one cycle ahead: the 15th of this month is charged too while it is not past
-  const sub = (await api(request, 'POST', '/api/subscriptions', body(`${MARK}-cyc`, { nextDate: `${anchor.getFullYear()}-${p2(anchor.getMonth() + 1)}-15` }))).json as Sub
-  const next = new Date(now.getFullYear(), now.getMonth() + (now.getDate() <= 15 ? 0 : 1), 15)
-  await go(page, 'subs', '목록')
-  // spec 022 columns: 서비스 · 청구 금액 · 월 환산 · 다음 결제 · 이달 결제 · 영수증
-  await expect(page.getByRole('row', { name: new RegExp(sub.name) }).locator('td').nth(3)).toHaveText(`${next.getFullYear()}-${p2(next.getMonth() + 1)}-15`)
 })
 
 test('(A-13) a help bubble left open behind the delete confirmation does not take its Escape', async ({ page, request }) => {

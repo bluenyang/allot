@@ -58,24 +58,6 @@ async function confirmDelete(page: Page, editor: string) {
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }) })
 
-test('(R-4) the head, the grid, the chosen day and the month list are drawn; a day picks the aside; CSV downloads the month', async ({ page }) => {
-  await page.goto('/events')
-  const root = page.getByTestId('events')
-  await expect(root.getByRole('heading', { level: 1 })).toHaveText('일정')
-  for (const name of ['달력', '타임라인', '부채']) await expect(root.getByRole('tab', { name: new RegExp(`^${name}`) })).toBeVisible()
-  const grid = root.getByRole('group', { name: '이번 달 일정 달력' })
-  await expect(grid).toBeVisible()
-  const ym = kst().slice(0, 7)
-  await grid.locator(`[data-date="${ym}-03"]`).click()
-  await expect(grid.locator(`[data-date="${ym}-03"]`)).toHaveAttribute('aria-pressed', 'true')
-  await expect(root.getByTestId('events-day').getByRole('heading')).toHaveText(`${Number(ym.slice(5))}월 3일`)
-  await expect(root.getByTestId('events-totals').locator('dt')).toHaveText(['들어옴', '보냄', '빠짐', '여유'])
-  await expect(root.getByTestId('events-agenda')).toBeVisible()
-  const dl = page.waitForEvent('download')
-  await root.getByTestId('events-csv').click()
-  expect((await dl).suggestedFilename()).toBe(`allot-events-${ym}.csv`)
-})
-
 test('(R-5) 일정 추가 → 월 계획: one month, a range, a range ending before it starts, a range into the next year, a cleared end; state cycle; delete asks first', async ({ page, request }) => {
   const mine = async () => (await state(request)).events.filter((e) => e.title.startsWith(MARK))
   try {

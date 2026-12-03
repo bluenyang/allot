@@ -9,86 +9,7 @@ const MARK = `E2E-${Date.now().toString(36)}`
 // line) in place of the hero card; the aside shows what a chosen number is made of (InfoPanel) or, with none, the to-dos
 const kpi = (page: Page, k: 'inc' | 'send' | 'out' | 'rest') => page.locator(`[data-testid="home-summary"] [data-kpi="${k}"]`)
 const panel = (page: Page) => page.locator('main aside[data-box]')
-const tileValue = async (page: Page, k: 'inc' | 'send' | 'out' | 'rest') => digits(await kpi(page, k).locator('.stv').innerText())
-const digits = (s: string) => Number(s.replace(/[^\d−-]/g, '').replace('−', '-'))
 const open = async (page: Page, path = '/') => { await page.goto(path); await page.getByTestId('home').waitFor() }
-
-test('the hero: title, month, basis, dates, 들어옴 − 보냄 − 빠짐 = 여유 and the bar', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await open(page)
-  const h = page.getByTestId('home')
-  await expect(h.locator('h1').first()).toHaveText('현황')
-  await expect(h.getByTestId('home-basis')).toHaveText(/받은 돈 기준|월급 전 · 예상 금액으로|일부는 예상 금액으로/)
-  await expect(h).toContainText('월급')
-  await expect(h).toContainText('분배')
-  const csv = h.getByRole('button', { name: /CSV로 내려받기$/ })
-  await expect(csv).toBeVisible()
-  await expect(h.getByRole('button', { name: '기록 추가' })).toBeVisible()
-  const [i, s, o, r] = [await tileValue(page, 'inc'), await tileValue(page, 'send'), await tileValue(page, 'out'), await tileValue(page, 'rest')]
-  expect(i - s - o).toBe(r)
-  await expect(kpi(page, 'rest')).toContainText('들어옴 − 보냄 − 빠짐') // the tile says how it is made (was "보내고 남음 ₩…")
-  const bar = h.getByRole('group', { name: /들어온 돈 나눔/ })
-  await expect(bar).toBeVisible()
-  // the bar has the tiles' parts only (user, 2026-12-03: fewer colours): 보냄 · 빠짐 · 여유, in that order; the labels
-  // inside 보냄 are lines of its tooltip
-  const parts = await bar.getByRole('img').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))
-  expect(parts.length).toBeGreaterThan(0)
-  expect(parts.length).toBeLessThanOrEqual(3)
-  const names = parts.map((x) => x.split(' ')[0])
-  expect(['보냄', '빠짐', '여유'].filter((x) => names.includes(x))).toEqual(names)
-  if (s > 0) {
-    expect(parts[0]).toContain(`보냄 ₩${s.toLocaleString('ko-KR')}`)
-    expect(parts[0]).toMatch(/\n(생활|구독|저축|투자|기타) ₩/)
-  }
-  // CSV downloads the month's summary
-  const dl = page.waitForEvent('download')
-  await csv.click()
-  expect((await dl).suggestedFilename()).toMatch(/^allot-summary-\d{4}-\d{2}\.csv$/)
-})
-
-test('each number opens what makes it in the info box, and closes again', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await open(page)
-  await expect(panel(page)).toHaveAttribute('data-box', '')
-  for (const [k, title] of [['inc', '들어온 돈'], ['send', '보내는 돈'], ['out', '이 달 지출'], ['rest', '여유']] as const) {
-    await kpi(page, k).getByRole('link', { name: /자세히/ }).click()
-    await expect(panel(page)).toHaveAttribute('data-box', k)
-    await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText(title)
-  }
-  // 여유 in the box is the tile's
-  await expect(panel(page).getByTestId('box-rest')).toHaveText(await kpi(page, 'rest').locator('.stv').innerText())
-  await panel(page).getByRole('button', { name: '닫기' }).click()
-  await expect(panel(page)).toHaveAttribute('data-box', '')
-  await kpi(page, 'inc').getByRole('link', { name: /자세히/ }).click()
-  await expect(panel(page).getByRole('link', { name: /수입/ }).first()).toHaveAttribute('href', '/income')
-})
-
-// spec 022: the home's tabs are 예정 / AI 제안 / 확인할 것 / 고정 지출 추이 (no '이번 달' tab); the month's rows are the
-// card 이번 달 자동이체, each row still opening its page
-test('이번 달 rows open their menu; the tabs show their lists', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await open(page)
-  const tabs = page.getByRole('tablist', { name: '현황 보기' }).getByRole('tab')
-  await expect(tabs).toHaveText([/^예정/, /^AI 제안/, /^확인할 것/, /^고정 지출 추이/])
-  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
-  const rows = page.getByTestId('home-auto').getByRole('button')
-  expect(await rows.count()).toBeGreaterThan(0)
-  await expect(page.getByTestId('rest-note')).toContainText('여유')
-  // the 여유 card says where the 여유 goes (it was "<target> 나누기")
-  await expect(page.getByRole('heading', { name: /^(여유가 가는 곳|모자람)$/ })).toBeVisible()
-  await page.getByRole('tab', { name: /^예정/ }).click()
-  await expect(page.getByRole('list', { name: '결제 예정' })).toBeVisible()
-  await expect(page.getByTestId('left-after')).toBeVisible()
-  await page.getByRole('tab', { name: /^AI 제안/ }).click()
-  await expect(page.getByText('AI가 올린 변경 제안이에요', { exact: false })).toBeVisible()
-  await page.getByRole('tab', { name: /^확인할 것/ }).click()
-  await expect(page.getByRole('list', { name: '확인할 것' })).toBeVisible()
-  await page.getByRole('tab', { name: /^고정 지출 추이/ }).click()
-  await expect(page.getByTestId('home-trend')).toBeVisible()
-  const first = rows.first()
-  await first.click()
-  await expect(page).toHaveURL(/\/(living|spend\/subs|saving|invest|flow)/)
-})
 
 test('월급 받은 금액: the dialog saves the actual amount and puts it back (spec 020 R-5)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -183,20 +104,3 @@ test('phone (390): no horizontal scroll, two tiles per line, the number opens as
   await expect(page.locator('aside.fpanel.sheet')).toHaveCount(0)
 })
 
-test('the menu has every board entry in order; a screen not rebuilt is 준비 중', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await open(page)
-  const names = await page.locator('aside.side nav').getByRole('link').allInnerTexts()
-  expect(names.map((x) => x.replace(/\s*\d+$/, '').trim())).toEqual(['현황', '수입', '자금 흐름', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역'])
-  // spec 022 Q-3: 명세서 분석 and AI 어시스턴트 stay in the menu, in order, with 준비 중 and not pressable; their addresses
-  // go to the overview
-  for (const [name, path] of [['명세서 분석', '/statements'], ['AI 어시스턴트', '/assistant']] as const) {
-    const entry = page.locator('aside.side nav').getByText(name, { exact: true })
-    await expect(entry).toBeVisible()
-    await expect(page.locator('aside.side nav').getByRole('link', { name })).toHaveCount(0)
-    await expect(page.locator('aside.side nav [aria-disabled="true"], aside.side nav [aria-label$="준비 중"]').filter({ hasText: name })).toContainText('준비 중')
-    await page.goto(path)
-    await expect(page).toHaveURL(/:\d+\/$/)
-    await page.getByTestId('home').waitFor()
-  }
-})

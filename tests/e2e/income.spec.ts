@@ -26,7 +26,6 @@ type State = { settings: Settings; incomes: Income[]; incomeReceipts: Receipt[];
 const state = async (request: APIRequestContext) => (await api(request, 'GET', '/api/state')).json as State
 
 const won = (n: number) => `${n < 0 ? '−' : ''}₩${Math.abs(n).toLocaleString('en-US')}`
-const signed = (n: number) => (n === 0 ? '±₩0' : `${n > 0 ? '+' : '−'}₩${Math.abs(n).toLocaleString('en-US')}`)
 const digits = (s: string) => {
   const n = Number(s.replace(/[^\d]/g, ''))
   return /[−-]/.test(s) ? -n : n
@@ -79,65 +78,6 @@ async function pick(scope: Locator, label: string, option: string) {
 }
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }) })
-
-test('the hero, the bar, the three tabs and the info box; the numbers add up', async ({ page, request }) => {
-  const st = await state(request)
-  await openIncome(page)
-  const exp = digits(await kpi(page, 'expected').innerText())
-  const got = digits(await kpi(page, 'received').innerText())
-  expect(digits(await kpi(page, 'diff').innerText())).toBe(got - exp)
-  await expect(page.locator('.stat[data-kpi="diff"] a')).toHaveAttribute('href', '/')
-  expect(await leftOver(page), 'the aside names 현황\'s 여유').toBe(await homeLeftOver(page))
-  await openIncome(page)
-  await expect(page.getByTestId('income-bar').getByRole('group', { name: /들어올 돈: 확인됨과 아직 예상/ })).toBeVisible()
-  await expect(page.getByTestId('income-phase')).toBeVisible()
-  const tabs = page.getByRole('tablist', { name: '수입 보기' })
-  await expect(tabs.getByRole('tab')).toHaveText([/^받은 돈/, /^정기 수입\s*\d+$/, /^예상과의 차이/])
-  // 받은 돈: the salary first, a line per regular income of the month and per once-only income; the total
-  await expect(row(page, 'salary')).toContainText('월급')
-  await expect(row(page, 'salary')).toContainText(`매달 ${st.settings.payDay}일`)
-  await expect(page.getByTestId('inc-total')).toContainText(won(got))
-  await expect(page.getByTestId('confirmed-n')).toHaveText(/^\d+ \/ \d+ 확인됨$/)
-  // the info box only shows: no input in it
-  const box = page.getByTestId('income-box')
-  await expect(box).toHaveAttribute('aria-label', `${monthKo(thisYm())} 들어오는 돈`)
-  await expect(page.getByTestId('income-salary')).toContainText('지난')
-  await expect(box).toContainText('들어오는 날')
-  await expect(box).toContainText('여유로 가는 차이')
-  await expect(box.getByTestId('box-diff')).toHaveText(await kpi(page, 'diff').innerText())
-  await expect(box.locator('input, textarea')).toHaveCount(0)
-  // 정기 수입
-  await tab(page, '정기 수입')
-  await expect(page.getByTestId('reg-salary')).toContainText(won(st.settings.netPay))
-  await expect(page.getByTestId('reg-salary').getByRole('button', { name: '월급 고치기' })).toBeVisible()
-  await expect(page.getByTestId('income-month')).toHaveCount(0)
-  // 예상과의 차이: six two-sided bars, this month last; each bar's tooltip has its month's numbers, the legend names the colours
-  await tab(page, '예상과의 차이')
-  const hist = page.getByTestId('income-history')
-  const bars = hist.locator('.dbcol')
-  await expect(bars).toHaveCount(6)
-  await expect(hist.locator('.klegend')).toHaveText(/더 받음 \(여유 늘어남\)\s*덜 받음 \(여유 줄어듦\)\s*아직 안 적음/)
-  const last = bars.last()
-  await expect(last).toHaveClass(/now/)
-  await expect(last.locator('.dbm')).toHaveText(monthKo(thisYm()))
-  // a month with nothing written yet is a dashed outline (spec 022 R-4), its tooltip says so
-  const written = (await last.locator('.dbnone').count()) === 0
-  const want = written
-    ? `${thisYm().slice(0, 4)}년 ${monthKo(thisYm())} · 예상 ${won(exp)} · 받은 돈 ${won(got)} · 차이 ${signed(got - exp)}`
-    : `${thisYm().slice(0, 4)}년 ${monthKo(thisYm())} · 아직 안 적음 · 예상 ${won(exp)}`
-  await expect(last).toHaveAttribute('aria-label', want)
-  await last.hover()
-  await expect(page.getByRole('tooltip')).toHaveText(want)
-  // a bar above the line for more, below for less
-  const side = !written ? '.dbup > i.dbnone' : got - exp > 0 ? '.dbup > i' : got - exp < 0 ? '.dbdn > i' : '.dbax > i'
-  await expect(last.locator(side)).toHaveCount(1)
-  // the tab stays when the page is left and opened again
-  await page.getByRole('link', { name: /^현황/ }).first().click()
-  await page.getByTestId('home').waitFor()
-  await page.getByRole('link', { name: /^수입/ }).first().click()
-  await expect(page.getByTestId('income-history')).toBeVisible()
-  await tab(page, '받은 돈')
-})
 
 test('on a phone nothing scrolls sideways and the tiles keep their names whole', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

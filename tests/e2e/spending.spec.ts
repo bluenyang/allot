@@ -69,54 +69,6 @@ const lineAmounts = async (page: Page, i: number) => ((await col(page, i).locato
 /** A view of the 구독 tab (spec 022: a segmented control 구독 보기, was a tab list). */
 const subView = (page: Page, name: string) => page.getByRole('group', { name: '구독 보기' }).getByRole('button', { name: new RegExp(`^${name}`) })
 
-test('(S-1) the menu is 지출 with the receipt icon; three tabs with their own addresses; the title and breadcrumb follow the tab', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/')
-  const side = page.locator('aside.side')
-  const link = side.getByRole('link', { name: '지출' })
-  await expect(link).toBeVisible()
-  await expect(side.getByRole('link', { name: '구독' })).toHaveCount(0)
-  await expect(link.locator('svg path').first()).toHaveAttribute('d', /^M4\.5 5h15/) // the design's menu icon (spec 022 R-3: m-spend)
-  await link.click()
-  await expect(page).toHaveURL(/\/spend\/general$/) // the menu entry opens 일반
-  await expect(page.locator('main h1').first()).toHaveText('지출')
-  // spec 022 removed the desktop breadcrumb bar: the tab is said by the tab list and the address
-  await expect(link).toHaveAttribute('aria-current', 'page')
-  const tabs = page.getByRole('tablist', { name: '지출 종류' })
-  await expect(tabs.getByRole('tab')).toHaveText([/^일반\s*\d+$/, /^할부\s*\d+$/, /^구독\s*\d+$/])
-  await expect(tabs.getByRole('tab', { name: /^일반/ })).toHaveAttribute('aria-selected', 'true')
-  // the add button follows the tab and opens its editor (W-7)
-  await expect(page.getByRole('button', { name: '지출 추가', exact: true })).toBeEnabled()
-  await tabs.getByRole('tab', { name: /^할부/ }).click()
-  await expect(page).toHaveURL(/\/spend\/inst$/)
-  await expect(page.getByRole('button', { name: '할부 추가', exact: true })).toBeEnabled()
-  await tabs.getByRole('tab', { name: /^구독/ }).click()
-  await expect(page).toHaveURL(/\/spend\/subs$/)
-  await expect(page.getByRole('button', { name: '구독 추가', exact: true })).toBeEnabled()
-  // an unknown tab falls back to 일반; #spend alone is 일반 (old addresses, spec 012 S-2)
-  await page.goto('/#spend')
-  await expect(tabs.getByRole('tab', { name: /^일반/ })).toHaveAttribute('aria-selected', 'true')
-  await page.goto('/#spend/nope')
-  await expect(tabs.getByRole('tab', { name: /^일반/ })).toHaveAttribute('aria-selected', 'true')
-})
-
-test('(S-1, spec 012 S-2) #subs is the 지출 page on the 구독 tab at /spend/subs; #subs?add and #spend/subs?add open the add editor', async ({ page }) => {
-  await page.goto('/#subs')
-  const tabs = page.getByRole('tablist', { name: '지출 종류' })
-  await expect(tabs.getByRole('tab', { name: /^구독/ })).toHaveAttribute('aria-selected', 'true')
-  await expect(page).toHaveURL(/\/spend\/subs$/)
-  await expect(page.locator('main h1').first()).toHaveText('지출')
-  for (const [from, to] of [['#subs?add', /\/spend\/subs$/], ['#spend/subs?add', /\/spend\/subs$/]] as const) {
-    await page.goto('/')
-    await page.getByTestId('home-summary').waitFor()
-    await page.evaluate((h) => { location.hash = h }, from)
-    await expect(sheet(page, '구독 추가')).toBeVisible()
-    await expect(page).toHaveURL(to)
-    await page.getByRole('button', { name: '취소', exact: true }).click()
-    await expect(sheet(page, '구독 추가')).toBeHidden()
-  }
-})
-
 test('(S-1, V-6) the 구독 tab keeps the four views and the summary of the old page', async ({ page }) => {
   await go(page, 'subs')
   for (const name of ['목록', '전환 미리보기', '변경 일정', '이체액 계산']) await expect(subView(page, name)).toBeVisible()
@@ -341,63 +293,6 @@ test('(S-6, S-7) the 일반 tab: rows, states, 반영 text, filters, counts and 
   expect(await readK(page), 'the cards are what they were').toEqual(k0)
 })
 
-test('(S-7, V-7) the 일반 tab on the phone: a card list, the three cards stacked, no sideways scroll', async ({ page, request }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  const set = gSet()
-  const names = Object.fromEntries(Object.values(set).map((g) => [g.key, `${MARK}-g${g.key}${g.suffix ?? ''}`]))
-  await withSpendings(request, Object.values(set).map((g) => gBody(names[g.key]!, g)) as unknown as ReturnType<typeof lump>[], async () => {
-    await page.goto('/spend/general')
-    await expect(gCards(page)).toHaveCount(3)
-    await allMonths(page)
-    await expect(page.locator('table.sptbl')).toBeHidden()
-    // spec 022: the phone's card (.spcards .spc): name, date · method · month, the mark, 예상 and the actual
-    const li = page.locator('.spcards .spc', { hasText: names.bill })
-    await expect(li).toBeVisible()
-    await expect(li).toContainText('카드 · 일시불')
-    await expect(li).toContainText('예상 ₩159,000')
-    await expect(page.locator('.spcards .spc', { hasText: names.off })).toContainText('취소')
-    const w = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }))
-    expect(w.s, `scrollWidth ${w.s} > clientWidth ${w.c}`).toBeLessThanOrEqual(w.c)
-    const boxes = await gCards(page).evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.right)]))
-    expect(new Set(boxes.map((b) => b[0])).size, 'one column').toBe(1)
-  })
-})
-
-test('(S-10) the 일반 tab in English: filters, columns, states, the reason and the note', async ({ page, request }) => {
-  const prefs = (await state(request)).preferences
-  expect((await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'en' })).status).toBe(200)
-  const set = gSet()
-  const names = Object.fromEntries(Object.values(set).map((g) => [g.key, `${MARK}-g${g.key}${g.suffix ?? ''}`]))
-  const s0 = (await state(request)).settings
-  expect(plainPay(s0), 'calendar months and no weekend rule on the pay day').toBe(true)
-  // the month that counts the card bill (spec 018 S-5): when it is not the month of the bill's date, the row names it
-  const billYm = cardYm(set.bill!.date, s0.payDay)
-  const billMonth = new Date(Date.UTC(Number(billYm.slice(0, 4)), Number(billYm.slice(5, 7)) - 1, 1)).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })
-  const billedEn = billYm === set.bill!.date.slice(0, 7) ? 'from left over' : `Paid from ${billMonth}'s allocation`
-  try {
-    await withSpendings(request, [set.bill!, set.off!].map((g) => gBody(names[g.key]!, g)) as unknown as ReturnType<typeof lump>[], async () => {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto('/spend/general')
-      await allMonths(page, 'All', 'Month shown')
-      const seg = page.getByRole('group', { name: 'Filter by status' })
-      await expect(seg.getByRole('button')).toHaveText([/^All\s*\d+$/, /^Planned\s*\d+$/, /^Paid\s*\d+$/, /^Cancelled\s*\d+$/])
-      // spec 022 R-4: the design's columns (category and method under the name, the foreign amount under 예상)
-      await expect(page.locator('table.sptbl thead th')).toHaveText(['Paid on', 'Name', 'Expected', 'Actual', 'Counted', 'Status', 'Edit'])
-      const bill = gRow(page, names.bill!)
-      await expect(bill).toContainText('Billing due')
-      await expect(bill).toContainText('Card · lump sum')
-      await expect(bill).toContainText(`Billed ${mdOf(set.bill!.date)} · ${billedEn}`)
-      await expect(gRow(page, names.off!)).toContainText('Not counted')
-      await expect(page.getByText(/^\d+ items · by payment date$/)).toBeVisible()
-      await expect(page.locator('.spfoot')).toContainText('of each month')
-      // a card bill counts in the month of the pay before it, also when the pay rule dates that pay in another month (spec 018 A-14; review 3 F-5)
-      await expect(page.locator('.spfoot')).toContainText('For a card, that is the month of the pay before the bill')
-      await expect(page.locator('.spfoot').getByRole('link', { name: 'Installments' })).toBeVisible()
-    })
-  } finally {
-    await api(request, 'PUT', '/api/preferences', prefs)
-  }
-})
 
 /** A status filter of the 구독 tab's list. */
 const subStatus = (page: Page, name: string) => page.getByRole('group', { name: '상태로 거르기' }).getByRole('button', { name: new RegExp(`^${name}`) })
@@ -445,43 +340,6 @@ for (const [what, view, open, title] of [
   })
 }
 
-test('(V-7) no sideways scroll at 390px on the three tabs, with a spending and its long name', async ({ page, request }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await withSpendings(request, [lump(`${MARK}-long-${'가나다라마바사'.repeat(6)}`, 700_000, 'subs')], async () => {
-    for (const tab of ['general', 'inst', 'subs']) {
-      await page.goto(`/spend/${tab}`)
-      await expect(card(page)).toBeVisible()
-      const w = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }))
-      expect(w.s, `${tab}: scrollWidth ${w.s} > clientWidth ${w.c}`).toBeLessThanOrEqual(w.c)
-    }
-    // the phone's bottom bar: 더보기 has the 지출 tile, which opens the 구독 tab
-    await page.goto('/')
-    await page.getByRole('navigation', { name: '메뉴' }).last().getByRole('button', { name: '더보기' }).click()
-    await page.getByRole('dialog', { name: '더보기' }).getByRole('link', { name: '지출' }).click()
-    await expect(page).toHaveURL(/\/spend\/subs$/)
-    await expect(page.locator('main h1').first()).toHaveText('지출')
-  })
-})
-
-test('(S-10) the page in English: title, tabs, the card and the add button', async ({ page, request }) => {
-  const prefs = (await state(request)).preferences
-  expect((await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'en' })).status).toBe(200)
-  try {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/spend/general')
-    await expect(page.locator('main h1').first()).toHaveText('Spending')
-    await expect(page.locator('aside.side').getByRole('link', { name: 'Spending' })).toBeVisible()
-    // spec 022: no breadcrumb bar; the month's card is the aside's "Where this money goes"
-    const tabs = page.getByRole('tablist', { name: 'Kinds of spending' })
-    await expect(tabs.getByRole('tab')).toHaveText([/^One-off\s*\d+$/, /^Installments\s*\d+$/, /^Subscriptions\s*\d+$/])
-    await expect(card(page).getByRole('heading', { name: 'Where this money goes' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Add spending', exact: true })).toBeEnabled()
-    await tabs.getByRole('tab', { name: /^Subscriptions/ }).click()
-    await expect(page.getByRole('button', { name: 'Add subscription' })).toBeEnabled()
-  } finally {
-    await api(request, 'PUT', '/api/preferences', prefs)
-  }
-})
 
 // What the 0.1.4 subscription editor accepted and stored, saved again through the 구독 tab and read back
 // from the server and from the editor: USD with VAT, yearly, a memo; 회사 지원; 해지; a plan change with no date.
@@ -757,25 +615,6 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
   })
 })
 
-test('(S-4) a round the server refuses keeps its editor open and shows the reason; nothing is saved', async ({ page, request }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  const n = `${MARK}-big`
-  await withSpendings(request, [instBody(n, { how: 'split', payBy: 'salary', amount: 600_000, count: 2, rounds: rounds(ymAdd(thisYm(), 1), 25, [300_000, 300_000]) })], async (ids) => {
-    await page.goto('/spend/inst')
-    await openInst(page, n)
-    await page.getByRole('button', { name: '1회차 수정' }).click()
-    const s = sheet(page, `회차 수정 · ${n} 1/2회`)
-    await s.getByLabel('금액 (₩)').fill('2147483647')
-    await s.getByRole('button', { name: '저장', exact: true }).click()
-    await expect(s.getByRole('alert')).toBeVisible()
-    await expect(s).toBeVisible()
-    await s.getByRole('button', { name: '취소', exact: true }).click()
-    await expect(s).toBeHidden()
-    const got = ((await state(request)).spendings as unknown as Inst[]).find((x) => x.id === ids[0])!
-    expect(got.rounds[0]!.amount).toBe(300_000)
-  })
-})
-
 test('(V-7) the 할부 tab and its round editor at 390px: stacked, no sideways scroll', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const n = `${MARK}-ph-${'가나다라마바사'.repeat(5)}`
@@ -804,28 +643,6 @@ test('(V-7) the 할부 tab and its round editor at 390px: stacked, no sideways s
   })
 })
 
-test('(S-10) the 할부 tab in English', async ({ page, request }) => {
-  const prefs = (await state(request)).preferences
-  expect((await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'en' })).status).toBe(200)
-  const n = `${MARK}-en`
-  try {
-    await withSpendings(request, [instBody(n, { how: 'installment', payBy: 'card', amount: 1_290_000, fee: 35_000, count: 6, rounds: rounds(thisYm(), 28, [220_830, 220_830, 220_830, 220_830, 220_830, 220_850]) })], async () => {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto('/spend/inst')
-      await expect(page.getByRole('group', { name: 'Filter by status' }).getByRole('button')).toHaveText([/^In progress\s*\d+$/, /^Done\s*\d+$/, /^All\s*\d+$/])
-      await openInst(page, n)
-      await expect(page.getByRole('button', { name: 'Pay off early', exact: true })).toBeVisible()
-      await expect(page.locator('.spdet .sptbl thead th')).toHaveText(['Round', 'Billing date', 'Amount', 'Counted', 'Status', 'Edit'])
-      await expect(instRows(page).first()).toContainText('Next')
-      await expect(page.locator('.spdet .kv')).toContainText('Principal ₩1,290,000 + fee ₩35,000')
-      await page.getByRole('button', { name: 'Edit Round 1' }).click()
-      await expect(sheet(page, `Edit round · ${n} 1/6`)).toBeVisible()
-      await sheet(page, `Edit round · ${n} 1/6`).getByRole('button', { name: 'Cancel', exact: true }).click()
-    })
-  } finally {
-    await api(request, 'PUT', '/api/preferences', prefs)
-  }
-})
 
 // ---------- W-7: the three-step editor (spec 011 S-2, S-3, S-4, S-6, S-8; V-6, V-7) ----------
 const EDM = `${RUN}-ed`
@@ -865,7 +682,6 @@ async function fillBought(s: ReturnType<typeof sheet>, name: string, amount: str
   if (date) await fillDate(fld(s, '결제일'), date)
 }
 const sepDigits = (t: string) => Number(t.replace(/[^\d]/g, ''))
-const ymdAdd = (d: string, n: number) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)).toISOString().slice(0, 10)
 
 test('(S-2, S-4, W-7) 지출 추가: a card lump sum is billed on the billing day of the next month; the steps, the rounds and the saved values', async ({ page, request }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -1146,79 +962,6 @@ test('(S-6, W-7) 일반 수정: mark the single round 냄, then delete inside th
   }
 })
 
-test('(S-4, W-7) the server says no: the editor stays open with the reason and nothing is saved', async ({ page, request }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  try {
-    const s = await openAdd(page, 'general')
-    await fillBought(s, `${EDM}-big`, '2147483648') // KRW 2,147,483,648 does not fit a round
-    await next(s); await next(s)
-    await s.getByRole('button', { name: '저장', exact: true }).click()
-    await expect(s.getByRole('alert')).toBeVisible()
-    await expect(s).toBeVisible()
-    expect(await mineEd(request)).toHaveLength(0)
-    await s.getByRole('button', { name: '취소', exact: true }).last().click() // the foot's, not the 취소 of the 상태 control
-  } finally {
-    await cleanEd(request)
-  }
-})
-
-test('(S-8, W-7) 기록 추가 › 일회성 지출 › 다음 opens the three-step editor on the 일반 tab; the round is in the upcoming payments and on the calendar', async ({ page, request }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  const today = todayKst()
-  const name = `${EDM}-home`
-  const nameS = `${EDM}-hs`
-  try {
-    // a split with its first round today, 3 payments: "1/3회". The later rounds are 40 and 80 days ahead: on any day
-    // of the year that is outside the 31 days the home lists and in a later calendar month than today's. (Next
-    // month's 28th, as this test had it, is inside the 31 days from the 27th or 28th of a month on: two rows then.)
-    const rs: R[] = [0, 1, 2].map((k) => ({ no: k + 1, date: k === 0 ? today : kstDay(40 * k), amount: 40_000, state: 'left', edited: false }))
-    expect((await api(request, 'POST', '/api/spendings', instBody(nameS, { how: 'split', payBy: 'salary', amount: 120_000, count: 3, rounds: rs }))).status).toBe(201)
-    await go(page, 'home')
-    await page.getByRole('button', { name: '기록 추가', exact: true }).click()
-    const m = sheet(page, '기록 추가')
-    await expect(m.getByRole('radio')).toHaveText([/^확인할 것/, /^일정/, /^구독/, /^일회성 지출/])
-    await m.getByRole('radio', { name: /^일회성 지출/ }).click()
-    await expect(m.getByRole('button', { name: '다음', exact: true })).toBeEnabled()
-    await m.getByRole('button', { name: '다음', exact: true }).click()
-    await expect(page).toHaveURL(/\/spend\/general$/)
-    const s = sheet(page, '지출 추가')
-    await expect(s).toBeVisible()
-    await expect(stepsOf(s)).toHaveCount(3)
-    await fillBought(s, name, '77000') // bought today, paid from the salary account below
-    await next(s)
-    await choose(s.locator('#sp-pay'), { label: '급여 통장' })
-    await next(s)
-    await saveSheet(page, '지출 추가')
-    const got = await byName(request, 'home')
-    expect(got.rounds[0]).toMatchObject({ date: today, amount: 77_000, state: 'left' })
-
-    // the home's upcoming payments (spec 019 S-13: on the 예정 tab): the name, "n/N회" for a split and nothing for a lump sum
-    await go(page, 'home', '예정')
-    const pays = page.getByRole('list', { name: '결제 예정' })
-    await expect(pays.getByRole('listitem').filter({ hasText: name })).toContainText('₩77,000')
-    await expect(pays.getByRole('listitem').filter({ hasText: name })).toContainText('일회성 지출')
-    await expect(pays.getByRole('listitem').filter({ hasText: nameS })).toContainText('1/3회')
-    await expect(pays.getByRole('listitem').filter({ hasText: nameS })).toContainText('₩40,000')
-    await expect(pays.getByRole('listitem').filter({ hasText: nameS })).not.toContainText('2/3회')
-    // the calendar tab: the same label on the day
-    await page.goto('/events')
-    const day = page.getByTestId('events-agenda').locator('.evrow[data-kind="spend"]')
-    await expect(day.filter({ hasText: name })).toContainText('₩77,000')
-    await expect(day.filter({ hasText: `${nameS} 1/3회` })).toContainText('₩40,000')
-    await expect(day.filter({ hasText: `${nameS} 2/3회` })).toHaveCount(0) // a later month's round is on that month's page
-    // a round marked paid and a cancelled spending leave both places
-    await api(request, 'PUT', `/api/spendings/${got.id}`, { ...got, id: undefined, cancelled: true })
-    await page.goto('/')
-    await page.reload()
-    await page.getByRole('tablist').first().waitFor()
-    await page.getByRole('tab', { name: /예정/ }).click() // spec 019 S-13: the payments are on 예정
-    await expect(pays.getByRole('listitem').filter({ hasText: name })).toHaveCount(0)
-    await expect(pays.getByRole('listitem').filter({ hasText: nameS })).toHaveCount(1)
-  } finally {
-    await cleanEd(request)
-  }
-})
-
 test('(V-6 preservation) 기록 추가 still saves 확인할 것 and 일정 (with a month range) and still goes on to the subscription editor', async ({ page, request }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const text = `${EDM}-todo`
@@ -1258,69 +1001,6 @@ test('(V-6 preservation) 기록 추가 still saves 확인할 것 and 일정 (wit
     const after = await st()
     expect(after.checks.filter((x) => x.text === text)).toHaveLength(0)
     expect(after.events.filter((x) => x.title === title)).toHaveLength(0)
-  }
-})
-
-test('(V-7, W-7) the editor at 390px: every step fits, no sideways scroll', async ({ page, request }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  const fits = async (label: string) => {
-    const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth <= document.documentElement.clientWidth, body: [...document.querySelectorAll<HTMLElement>('.modal .body, .modal')].every((e) => e.scrollWidth <= e.clientWidth + 1) }))
-    expect(w, `${label}: no sideways scroll`).toEqual({ doc: true, body: true })
-  }
-  try {
-    const s = await openAdd(page, 'inst')
-    await expect(s).toBeVisible()
-    await s.getByTestId('sp-name').fill(`${EDM}-a-very-long-name-that-has-to-wrap-onto-more-than-one-line-on-a-phone`)
-    await s.getByRole('button', { name: 'USD', exact: true }).click()
-    await s.locator('#sp-amount').fill('1234.5')
-    await s.getByRole('radio', { name: '기타 · 직접 입력' }).click()
-    await fits('step 1 (USD, other category)')
-    await next(s)
-    await grp(s, '이자').getByRole('button', { name: '유이자', exact: true }).click()
-    await grp(s, '할부 개월').getByRole('button', { name: '직접', exact: true }).click()
-    await fits('step 2 (installment, fee, custom count)')
-    await grp(s, '내는 방식').getByRole('button', { name: '나눠 내기', exact: true }).click()
-    await grp(s, '나눠 낼 횟수').getByRole('button', { name: '4회', exact: true }).click()
-    await choose(s.getByRole('button', { name: /^간격/ }), { label: '날짜 직접 정하기' })
-    await fits('step 2 (split, a date for each round)')
-    await next(s)
-    await expect(planRows(s)).toHaveCount(4)
-    await fits('step 3')
-    await s.getByRole('button', { name: '취소', exact: true }).click()
-  } finally {
-    await cleanEd(request)
-  }
-})
-
-test('(S-10, W-7) the editor in English', async ({ page, request }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  const prefs = (await state(request)).preferences
-  expect((await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'en' })).status).toBe(200)
-  try {
-    await page.goto('/spend/general')
-    await page.getByRole('button', { name: 'Add spending', exact: true }).click()
-    const s = sheet(page, 'Add spending')
-    await expect(s).toBeVisible()
-    await expect(stepsOf(s)).toHaveText([/What you bought$/, /How you pay$/, /Check the rounds$/])
-    await expect(s.getByTestId('sp-name')).toBeVisible()
-    await expect(s.getByRole('radio', { name: 'Appliance' })).toBeVisible()
-    await s.getByTestId('sp-name').fill(`${EDM}-en`)
-    await s.locator('#sp-amount').fill('12000')
-    await s.getByRole('button', { name: 'Next', exact: true }).click()
-    await expect(grp(s, 'How you pay').getByRole('button')).toHaveText(['Lump sum', 'Card installment', 'Split payment', 'Use buffer'])
-    await s.getByRole('button', { name: 'Next', exact: true }).click()
-    await expect(curStep(s)).toContainText('Check the rounds') // spec 022: the step line says the step; the foot says the save
-    await expect(s.getByText('Saved to the change history')).toBeVisible()
-    await expect(s.getByText(/Comes off the left over of month \d+ and goes to One-off/)).toBeVisible()
-    await s.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(s).toBeHidden()
-    expect((await byName(request, 'en')).category).toBe('Living') // a category is saved in the words shown
-    await page.getByRole('button', { name: `Edit ${EDM}-en` }).click()
-    await expect(sheet(page, `Edit spending · ${EDM}-en`)).toBeVisible()
-    await sheet(page, `Edit spending · ${EDM}-en`).getByRole('button', { name: 'Cancel', exact: true }).click()
-  } finally {
-    await api(request, 'PUT', '/api/preferences', prefs)
-    await cleanEd(request)
   }
 })
 

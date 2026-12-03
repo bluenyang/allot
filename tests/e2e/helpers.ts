@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
 export const MARK = `E2E-${Date.now().toString(36)}`
 
 /** Open a page by its name and wait for the data to be on screen. */
-const PATH = { home: '/', subs: '/spend/subs', events: '/events', dev: '/dev' } as const // 월급 분배's '/pay' is 돈의 흐름: tests/e2e/flow-helpers.ts
+const PATH = { home: '/', subs: '/spend/subs', events: '/events', dev: '/dev' } as const // 월급 분배's '/pay' is 돈의 흐름
 export async function go(page: Page, hash: keyof typeof PATH, tab?: string) {
   await page.goto(PATH[hash])
   await page.getByRole('tablist').first().waitFor()

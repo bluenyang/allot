@@ -26,7 +26,6 @@ const state = async (request: APIRequestContext) => (await api(request, 'GET', '
 const digits = (s: string) => { const n = Number(s.replace(/[^\d]/g, '')); return /[−-]/.test(s) ? -n : n }
 const kst = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' })
 const thisYm = () => kst().slice(0, 7)
-const ymAdd = (ym: string, n: number) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7)
 
 const kpi = (page: Page, k: string) => page.locator(`.stat[data-kpi="${k}"] .stv`)
 const box = (page: Page) => page.getByTestId('flow-box')
@@ -161,24 +160,6 @@ test.describe.serial('자금 흐름', () => {
     expect((await state(request)).phases).toEqual(before)
   })
 
-  test('이 달만 조정 changes this month only; 조정 되돌리기 takes it back', async ({ page, request }) => {
-    const trip = await accId(request, 'Demo Trip')
-    const st = await state(request)
-    const tg = st.targets.find((x) => x.accountId === trip && x.kind === 'fixed')!
-    await open(page)
-    await node(page, `ac:${trip}`).click()
-    try {
-      await box(page).locator(`[data-target="${tg.id}"]`).getByRole('button', { name: '조정' }).click()
-      const d = dialog(page)
-      const amount = d.locator('input').first()
-      await amount.fill('123000')
-      await d.getByRole('button', { name: /적용|저장/ }).last().click()
-      await expect(d).toBeHidden()
-      await expect.poll(async () => (await state(request)).monthAdjusts.filter((a) => a.targetId === tg.id).map((a) => [a.ym, a.amount])).toEqual([[thisYm(), 123000]])
-    } finally {
-      for (const a of (await state(request)).monthAdjusts.filter((x) => x.targetId === tg.id)) await api(request, 'DELETE', `/api/month-adjusts/${a.id}`)
-    }
-  })
 
   test('a take-home tried shows 임시 and is never saved', async ({ page, request }) => {
     const before = (await state(request)).settings

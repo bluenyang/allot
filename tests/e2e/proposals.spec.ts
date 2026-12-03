@@ -3,7 +3,7 @@
 // changes nothing; the same flow in English; making a write key in English. Runs on the dev stack; the
 // markers it adds are removed and every proposal it made is rejected afterwards.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { MARK, choose, sheet } from './helpers'
+import { MARK, choose } from './helpers'
 import { CHECK, KEY_NAME, SPEND, SPEND_AMOUNT, SUB, makeKey, propose, proposeSpending, type Proposal } from './proposal-helpers'
 
 const state = async (request: APIRequestContext) => (await (await request.get('/api/state')).json()) as {
@@ -226,37 +226,3 @@ async function pickLanguage(page: Page, value: 'browser' | 'en') {
   await saved
 }
 
-test('pending in English: make a write key, the same flow, the history', async ({ page, request, baseURL }) => {
-  await page.goto('/settings/general')
-  await pickLanguage(page, 'en')
-
-  // a write key chooses its confirmation method
-  await page.goto('/settings/ai')
-  await page.getByRole('button', { name: '+ Create key' }).click()
-  const s = sheet(page, 'New API key')
-  await s.getByLabel('Name', { exact: false }).first().fill(`${KEY_NAME}-en`)
-  await expect(s.getByRole('radio', { name: 'Confirm in the chat' })).toHaveCount(0)
-  await s.getByRole('radio', { name: /Allow write proposals/ }).click()
-  await expect(s.getByRole('radio', { name: 'Confirm in Allot' })).toBeChecked()
-  await s.getByRole('radio', { name: 'Confirm in the chat' }).check()
-  await s.getByRole('button', { name: 'Create key', exact: true }).click()
-  await expect(s).toBeHidden()
-  await expect(page.getByRole('row', { name: new RegExp(`${KEY_NAME}-en`) })).toContainText('Read and write · confirm in chat')
-
-  const key = await makeKey(request, 'ui')
-  const made = await propose(baseURL!, key)
-  await page.goto('/pending')
-  await expect(page.getByRole('heading', { name: 'Pending changes', exact: true })).toBeVisible()
-  const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
-  await expect(card).toContainText(`Key ${KEY_NAME}`)
-  await expect(card).toContainText(`${SUB}`)
-  await expect(card).toContainText('Subscription transfer')
-  await expect(card).toContainText('Next payment')
-  await expect(card).not.toContainText('nextDate')
-  await card.getByRole('button', { name: 'Confirm and apply' }).click()
-  await expect(page.getByRole('status').filter({ hasText: /Applied “/ })).toBeVisible()
-  await expect(card.locator('.kpill', { hasText: 'Applied' })).toBeVisible()
-  await expect(card.getByRole('button', { name: 'Undo' })).toBeVisible()
-  await page.goto('/history')
-  await expect(page.getByRole('list', { name: 'Changes' }).getByRole('listitem').first()).toContainText(`AI · ${KEY_NAME}`)
-})

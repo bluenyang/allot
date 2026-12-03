@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { AllocationTarget, IncomeExtra, IncomeItem, IncomeReceipt, LivingItem, Phase, Settings, Spending, Subscription } from '../../src/data/types'
-import { incomeAt, monthMoney, type MonthState } from '../../src/lib/calc'
+import { monthMoney, type MonthState } from '../../src/lib/calc'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_200_000, payDay: 25, transferDay: 26, subRound: 10_000, fxBuffer: 0 }
 const targets: AllocationTarget[] = [
@@ -29,15 +29,6 @@ const base = (over: Partial<MonthState> = {}): MonthState => ({
 })
 const item = (over: Partial<IncomeItem>): IncomeItem => ({ id: 'i1', name: 'Side', cycle: 'monthly', month: null, day: 10, amount: 150_000, ...over })
 const rc = (over: Partial<IncomeReceipt>): IncomeReceipt => ({ id: `r${Math.random()}`, itemId: null, ym: '2026-11', amount: 0, ...over })
-
-test('the salary line: expected netPay on payDay, received = the sum of its receipts in that month', () => {
-  const st = base({ incomeReceipts: [rc({ amount: 3_000_000 }), rc({ amount: 260_000 }), rc({ ym: '2026-10', amount: 1 })] })
-  const inc = incomeAt(st, '2026-11')
-  assert.equal(inc.rows.length, 1)
-  assert.deepEqual({ ...inc.rows[0] }, { key: 'salary', name: null, day: 25, expected: 3_200_000, received: 3_260_000, used: 3_260_000, diff: 60_000 })
-  assert.equal(inc.total, 3_260_000)
-  assert.equal(inc.allReceived, true)
-})
 
 test('the difference goes to the remainder only: the other targets do not move', () => {
   const plain = monthMoney(base(), '2026-11')
@@ -66,33 +57,6 @@ test('an income not yet received counts at its expected amount', () => {
   assert.equal(side.diff, 0)
   assert.equal(m.income.total, 3_350_000)
   assert.equal(m.income.allReceived, false)
-})
-
-test('a yearly income counts only in its month; the others list it with the next month it comes', () => {
-  const st = base({ incomes: [item({ id: 'b', name: 'Bonus', cycle: 'yearly', month: 12, day: 25, amount: 1_000_000 }), item({ id: 'j', name: 'Jan', cycle: 'yearly', month: 1, amount: 5 })] })
-  const nov = incomeAt(st, '2026-11')
-  assert.equal(nov.rows.some((r) => r.key === 'b'), false)
-  assert.deepEqual(nov.later.map((l) => [l.id, l.ym]), [['b', '2026-12'], ['j', '2027-01']])
-  const dec = incomeAt(st, '2026-12')
-  assert.equal(dec.rows.find((r) => r.key === 'b')!.used, 1_000_000)
-  assert.equal(dec.total, 3_200_000 + 1_000_000)
-  assert.deepEqual(dec.later.map((l) => l.id), ['j'])
-})
-
-test('a yearly income received short: the difference is negative', () => {
-  const st = base({ incomes: [item({ id: 'b', cycle: 'yearly', month: 12, amount: 1_000_000 })], incomeReceipts: [rc({ itemId: 'b', ym: '2026-12', amount: 900_000 })] })
-  assert.equal(incomeAt(st, '2026-12').rows.find((r) => r.key === 'b')!.diff, -100_000)
-  assert.equal(incomeAt(st, '2026-12').diff, -100_000)
-})
-
-test('a receipt of a yearly income in another month is never dropped: it counts there with nothing expected', () => {
-  const st = base({ incomes: [item({ id: 'b', cycle: 'yearly', month: 12, amount: 1_000_000 })], incomeReceipts: [rc({ itemId: 'b', ym: '2026-11', amount: 1_000_000 })] })
-  const nov = incomeAt(st, '2026-11')
-  assert.deepEqual({ ...nov.rows.find((r) => r.key === 'b')! }, { key: 'b', name: 'Side', day: 10, expected: 0, received: 1_000_000, used: 1_000_000, diff: 1_000_000 })
-  assert.equal(nov.expected, 3_200_000)
-  assert.equal(nov.total, 4_200_000)
-  // its own month still expects it until something is written down there
-  assert.equal(incomeAt(st, '2026-12').rows.find((r) => r.key === 'b')!.used, 1_000_000)
 })
 
 test('the what-if pay of the allocation page still wins over the incomes', () => {

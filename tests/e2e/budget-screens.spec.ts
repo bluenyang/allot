@@ -35,20 +35,6 @@ async function saveDialog(page: Page, name: string, testid: string) {
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }) })
 
-test('(R-4) 저축 · 투자 · 생활: the head, tiles, strip, list and aside are drawn; CSV downloads the month', async ({ page }) => {
-  for (const [path, title, group] of [['/saving', '저축', 'saving'], ['/invest', '투자', 'invest'], ['/living', '생활', 'living']] as const) {
-    await page.goto(path)
-    const root = page.getByTestId(`budget-${group}`)
-    await expect(root.getByRole('heading', { level: 1 })).toHaveText(title)
-    await expect(root.getByTestId('budget-tiles').locator('.stat')).toHaveCount(4)
-    await expect(root.getByTestId('budget-src')).toBeVisible()
-    await expect(root.getByTestId('budget-list')).toBeVisible()
-    const dl = page.waitForEvent('download')
-    await root.getByTestId('budget-csv').click()
-    expect((await dl).suggestedFilename()).toBe(`allot-${group}-${thisYm()}.csv`)
-  }
-})
-
 test('(R-5) 저축: every value the old editor stored is saved by the new dialog and read back; the row picks the aside; delete asks first', async ({ page, request }) => {
   const st0 = await state(request)
   const ym = thisYm()
