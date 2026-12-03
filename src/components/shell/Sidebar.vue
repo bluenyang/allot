@@ -51,7 +51,7 @@ watch(() => props.folded, up)
       <Logo word />
       <button v-tip="t('shell.foldClose')" class="fold" type="button" :aria-label="t('shell.foldClose')" aria-expanded="true" @click="emit('fold')"><Icon name="m-fold" /></button>
     </div>
-    <nav :aria-label="t('shell.menu')" style="display:flex;flex-direction:column;gap:18px">
+    <nav :aria-label="t('shell.menu')" style="display:flex;flex-direction:column;gap:18px;flex:1 1 auto;min-height:0;overflow-y:auto">
       <div v-for="g in GROUPS" :key="g.id" style="display:flex;flex-direction:column;gap:2px">
         <span class="grp">{{ t(g.id) }}</span>
         <template v-for="id in g.items" :key="id">
@@ -79,7 +79,7 @@ watch(() => props.folded, up)
       <Logo />
       <button v-tip="t('shell.foldOpen')" class="fold" type="button" :aria-label="t('shell.foldOpen')" aria-expanded="false" @click="emit('fold')"><Icon name="m-fold" /></button>
     </div>
-    <nav :aria-label="t('shell.menu')" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+    <nav :aria-label="t('shell.menu')" style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto">
       <template v-for="(g, gi) in GROUPS" :key="g.id">
         <span v-if="gi" aria-hidden="true" style="width:28px;height:1px;background:var(--line)" />
         <template v-for="id in g.items" :key="id">
