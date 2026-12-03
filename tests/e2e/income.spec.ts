@@ -251,7 +251,8 @@ test('the salary\'s actual amount: 확인됨 with the difference and the 여유 
     expect(r1).toMatchObject({ itemId: null, ym, amount: pay + 12_345, date: null, source: 'receipt', note: MARK })
     await expect(salary.locator('.mk.ok')).toHaveCount(1)
     await expect(salary).toContainText(won(pay + 12_345))
-    await expect(salary).toContainText('+12,345')
+    // spec 022: the table's mark carries the difference (its label and drawn tooltip); the row no longer prints it
+    await expect(salary.locator('.mk')).toHaveAttribute('aria-label', /12,345/)
     await expect(kpi(page, 'received')).toHaveText(won(total0 + 12_345))
     expect(await leftOver(page), 'the 여유 moves by the difference').toBe(left0 + 12_345)
 

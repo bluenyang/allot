@@ -5,10 +5,10 @@ import { MARK, choose, go, optionTexts, reload, saveSheet, sheet } from './helpe
 test('history: a save shows up, revert undoes it, the revert is listed', async ({ page }) => {
   const text = `${MARK}-hist`
   await go(page, 'home', '확인할 것')
-  await page.getByRole('button', { name: '확인할 것 추가' }).click()
+  await page.getByRole('button', { name: '확인할 것', exact: true }).click() // 확인할 것's own add button (spec 022)
   await sheet(page, '기록 추가').getByLabel('내용').fill(text)
   await saveSheet(page, '기록 추가')
-  await expect(page.getByRole('checkbox', { name: text })).toBeVisible()
+  await expect(page.getByRole('switch', { name: `${text} 확인함` })).toBeVisible()
 
   await page.goto('/history')
   const list = page.getByRole('list', { name: '변경 목록' })

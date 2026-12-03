@@ -123,7 +123,7 @@ test('signed out: the sign-in screen, then straight to the consent screen (passw
     await g.goto(authorizeUrl(id))
     await expect(g).toHaveURL(/\/oauth\/login\?/)
     await g.getByLabel('이메일').fill(process.env.ADMIN_EMAIL!)
-    await g.getByLabel('비밀번호').fill(process.env.ADMIN_PASSWORD!)
+    await g.getByLabel('비밀번호', { exact: true }).fill(process.env.ADMIN_PASSWORD!)
     await g.getByRole('button', { name: '로그인', exact: true }).click()
     await expect(g).toHaveURL(/\/oauth\/consent\?/, { timeout: 15_000 })
     await expect(g.getByRole('radiogroup', { name: '이 앱에 줄 권한' })).toBeVisible()
@@ -165,16 +165,20 @@ test('관리 › 로그인 방식: the external app connection switch (locked wh
     await expect(page.getByText('ALLOT_OAUTH_ENABLED')).toBeVisible()
     return
   }
+  // the switch takes the server's answer, so it is pressed and its state waited for (spec 022)
   if (!cur.enabled) {
-    await sw.check()
+    await sw.click()
     await expect(page.getByRole('status')).toContainText('외부 앱 연결을 켰어요.')
   }
-  page.once('dialog', (d) => d.accept())
-  await sw.uncheck()
+  // turning it off asks in a dialog first (spec 022; was the browser's confirm)
+  await sw.click()
+  await page.getByTestId('oauth-off-ok').click()
+  await expect(sw).not.toBeChecked()
   await expect(page.getByRole('status')).toContainText('외부 앱 연결을 껐어요.')
   expect(((await (await request.get('/api/admin/oauth')).json()) as Switch).enabled).toBe(false)
   expect((await request.get('/.well-known/oauth-authorization-server')).status()).toBe(404)
-  await sw.check()
+  await sw.click()
+  await expect(sw).toBeChecked()
   await expect(page.getByRole('status')).toContainText('외부 앱 연결을 켰어요.')
   if (!cur.enabled) {
     expect((await request.put('/api/admin/oauth', { data: { enabled: false } })).ok()).toBe(true)

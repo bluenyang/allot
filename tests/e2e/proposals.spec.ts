@@ -13,8 +13,8 @@ const state = async (request: APIRequestContext) => (await (await request.get('/
 test.afterEach(async ({ page, request }) => {
   // whatever happened, the shared account follows the browser's language again
   await page.goto('/settings/general')
-  await page.locator('#g-lang').waitFor()
-  if ((await page.locator('#g-lang').getAttribute('data-value')) !== 'browser') await pickLanguage(page, 'browser')
+  await page.getByTestId('set-lang').locator('.ddtrig').waitFor()
+  if ((await page.getByTestId('set-lang').locator('.ddtrig').getAttribute('data-value')) !== 'browser') await pickLanguage(page, 'browser')
   const props = (await (await request.get('/api/proposals?status=pending')).json()) as Proposal[]
   for (const p of props.filter((x) => x.keyName.startsWith(MARK))) expect((await request.post(`/api/proposals/${p.id}/reject`)).ok()).toBe(true)
   const keys = (await (await request.get('/api/keys')).json()) as { keys: { id: string; name: string }[] }
@@ -56,7 +56,7 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   await expect(det).toContainText('0%')
   await expect(det).toContainText('미확인')
   // the sidebar badge counts the waiting proposals
-  await expect(page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: /대기 중인 변경/ }).locator('.badge')).toHaveText(/^[1-9]/)
+  await expect(page.locator('aside.side').getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: /대기 중인 변경/ }).locator('.cnt')).toHaveText(/^[1-9]/)
   // nothing is applied yet
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(false)
 
@@ -102,8 +102,9 @@ test('pending: an applied AI change set is reverted from 변경 내역 (the hist
 // spec 011 V-9: an AI's one-off spending proposal is confirmed on the screen and reverted in the history.
 test('pending: an AI spending proposal shows the month numbers, confirming it adds the spending and moves the month card, 변경 내역 reverts it', async ({ page, request, baseURL }) => {
   const digits = (x: string) => Number(x.replace(/[^\d]/g, ''))
-  const card0 = () => page.getByRole('region', { name: /지출 반영/ })
-  const outflow = async () => digits(await card0().locator('.ms-g > div').nth(0).locator('b.num').first().innerText())
+  // spec 022: 지출's month card (the month's total out; was the 지출 반영 region's first column)
+  const card0 = () => page.getByTestId('spend-month')
+  const outflow = async () => digits(await card0().locator('.spmv').innerText())
   const spendNames = async () => (await state(request)).spendings.filter((x) => x.name === SPEND)
   expect(await spendNames()).toHaveLength(0)
   await page.goto('/spend/general')
@@ -221,7 +222,7 @@ test('pending: a proposal whose key was revoked cannot be confirmed, only reject
 
 async function pickLanguage(page: Page, value: 'browser' | 'en') {
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/preferences') && r.request().method() === 'PUT' && r.ok())
-  await choose(page.locator('#g-lang'), value)
+  await choose(page.getByTestId('set-lang').locator('.ddtrig'), value)
   await saved
 }
 
