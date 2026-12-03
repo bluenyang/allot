@@ -1,0 +1,359 @@
+<script setup lang="ts">
+// 구독 tab (spec 010 S-7; spec 022 R-4: the design's table 이름 · 결제 금액 · 월 환산 · 영수증 · 상태 · 실제 금액 넣기). Kept
+// from the screen before (R-5): the four summary numbers (월 환산 합계 and next month's, 영수증 미확인, 적용 환율, 연 환산), the
+// four views — 목록, 전환 미리보기, 변경 일정 (with 전환 예약 and each change's 고치기), 이체액 계산 (two months' sums, 12
+// months of needed transfers, each subscription's share) — the list's filters (상태, 검색, 분류, 결제 경로; its month is the
+// page's) and columns (플랜, 분류, 주기, 다음 결제 with the next charge's own plan, 경로 and what pays it, 영수증 확인). The
+// design's 영수증 column is the month's actual amount (확인됨 / 차이 / 아직 결제 전); `verified` (금액·VAT 확인함) stays its own.
+import type { MessageKey } from '../../i18n'
+import { computed, ref } from 'vue'
+import { t } from '../../i18n'
+import Button from '../ui/Button.vue'
+import Dropdown from '../ui/Dropdown.vue'
+import EmptyState from '../ui/EmptyState.vue'
+import Icon from '../ui/Icon.vue'
+import IconButton from '../ui/IconButton.vue'
+import KvTiles from '../ui/KvTiles.vue'
+import MiniBars from '../ui/MiniBars.vue'
+import MonthPicker from '../ui/MonthPicker.vue'
+import Pill from '../ui/Pill.vue'
+import Seg from '../ui/Seg.vue'
+import StatTile from '../ui/StatTile.vue'
+import TextInput from '../ui/TextInput.vue'
+import { actualOf } from './useActual'
+import { markOf } from '../ui/mark'
+import { pricedSettings, store } from '../../lib/store'
+import { fmtDate, fmtMoney } from '../../lib/display'
+import { monthShort, shareText, wonText } from '../../lib/format'
+import { CATEGORY_IDS, catLabel, cycleLabel, pathLabel, statusLabel } from '../../lib/labels'
+import { addYm, changesIn, monthlyKrw, monthMoney, nextPayment, num, planAt, planOn, ymd, ymRange, type SubActual } from '../../lib/calc'
+import { chargeLabel, fxAmount } from '../../lib/currency'
+import { monthBasis, periodLabel, thisYm, ymOfDay } from '../../lib/month'
+import { downloadCsv, wonCell, type CsvCell } from '../../lib/csv'
+import { localToday } from '../../lib/now'
+import type { ActualOf } from '../../lib/actuals'
+import type { Category, Plan, PlanChange, Subscription } from '../../data/types'
+
+const props = defineProps<{ ym: string; lines: readonly SubActual[] }>()
+const emit = defineEmits<{ edit: [s: Subscription]; editChange: [c: PlanChange | null]; actual: [of: Extract<ActualOf, { kind: 'sub' }>, name: string, when: string] }>()
+
+const now = localToday()
+const today = ymd(now)
+const PATH_IDS = ['direct', 'google', 'apple', 'telecom'] as const
+/** The category filter: the six and 기타 (`other`, spec 013 S-18). */
+const CATS: Category[] = [...new Set<Category>([...CATEGORY_IDS, 'other'])]
+const mon = (m: string) => monthShort(Number(m.slice(5, 7)))
+const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`
+
+type View = 'list' | 'preview' | 'changes' | 'calc'
+const view = ref<View>('list')
+const views = computed(() => [
+  { id: 'list' as View, label: t('subscriptions.tabList'), count: store.subscriptions.length || undefined },
+  { id: 'preview' as View, label: t('subscriptions.tabPreview') },
+  { id: 'changes' as View, label: t('subscriptions.tabChanges'), count: store.planChanges.length || undefined },
+  { id: 'calc' as View, label: t('subscriptions.tabCalc') },
+])
+
+const firstLine = (s: string) => s.split('\n')[0] ?? ''
+const charge = (p: Plan) => chargeLabel(p, num)
+const monthly = (p: Plan) => (p.status === 'active' ? monthlyKrw(p, pricedSettings()) : 0)
+
+// ---------- list ----------
+/** The next charge by the schedule the calendar and MCP use (no horizon: a first charge any distance away shows). */
+const upcoming = (base: Subscription) => nextPayment(base, store.planChanges, now)
+const rows = computed(() =>
+  store.subscriptions.map((base) => {
+    // the plan of the month shown: the changes whose date lies in its period or before it (spec 018 S-3)
+    const p = planAt(base, store.planChanges, props.ym, monthBasis.value)
+    const pending = store.planChanges.some((c) => c.subId === base.id && (!c.effective || ymOfDay(c.effective) > props.ym))
+    // the next charge that will really be made, whatever the row's status is (A-36, A-42); its own plan when it is not
+    // what the row shows (review 4 finding 1)
+    const next = upcoming(base)
+    const at = next ? planOn(base, store.planChanges, ymd(next)) : null
+    const nextCharge = at && (at.plan !== p.plan || charge(at) !== charge(p) || p.status !== 'active') ? at : null
+    // the month's charges and what was really paid for them (spec 020)
+    const line = props.lines.find((l) => l.sub.id === base.id)
+    const of = line ? { kind: 'sub' as const, sub: base, ym: props.ym } : null
+    const mk = of && line ? markOf(line.expected, actualOf(of), { name: p.name }) : null // the month's expected sum is the line's (no second monthActuals)
+    return { base, p, monthly: monthly(p), next, nextCharge, pending, line, of, mk }
+  }),
+)
+type Row = (typeof rows.value)[number]
+const nextChargeText = (at: Plan) => [firstLine(at.plan), charge(at)].filter(Boolean).join(' · ')
+// the month's transfer with its subscription-account one-offs (spec 011 S-5)
+const xfer = computed(() => monthMoney(store, props.ym).transfer)
+const xferNext = computed(() => monthMoney(store, addYm(props.ym, 1)).transfer)
+const spendSubs = (m: string) => monthMoney(store, m).spend.subs
+const monthlyTotal = computed(() => xfer.value.monthlySum + xfer.value.yearlyMonthly)
+const nextTotal = computed(() => xferNext.value.monthlySum + xferNext.value.yearlyMonthly)
+const active = computed(() => rows.value.filter((r) => r.p.status === 'active'))
+const unverified = computed(() => active.value.filter((r) => !r.p.verified))
+const yearlyCount = computed(() => active.value.filter((r) => r.p.cycle === 'yearly').length)
+const usdCount = computed(() => active.value.filter((r) => r.p.currency === 'USD').length)
+/** Active items in a foreign currency other than USD (spec 013 S-23): then the buffer line is each currency's own buffer. */
+const otherForeign = computed(() => active.value.some((r) => r.p.currency !== 'KRW' && r.p.currency !== 'USD'))
+const subsName = computed(() => store.targets.find((x) => x.kind === 'subscriptions')?.name ?? t('subscriptions.transferName'))
+const remainderName = computed(() => store.targets.find((x) => x.kind === 'remainder')?.name ?? '')
+
+const status = ref<'all' | 'active' | 'company' | 'cancelled'>('active')
+const cat = ref<'' | Category>('')
+const path = ref('')
+const q = ref('')
+const statusOpts = computed(() => (['all', 'active', 'company', 'cancelled'] as const).map((id) => ({
+  id, label: t(`subscriptions.filter.${id}`), count: id === 'all' ? rows.value.length : rows.value.filter((r) => r.p.status === id).length,
+})))
+const catOpts = computed(() => [['' as '' | Category, t('subscriptions.allCategories')] as const, ...CATS.map((k) => [k as '' | Category, catLabel(k)] as const)])
+const pathOpts = computed(() => [['', t('subscriptions.allPaths')] as const, ...PATH_IDS.map((k) => [k as string, pathLabel(k)] as const)])
+const shown = computed(() => rows.value
+  .filter((r) => (status.value === 'all' || r.p.status === status.value) && (!cat.value || r.p.category === cat.value) && (!path.value || r.p.path === path.value)
+    && (!q.value.trim() || r.p.name.toLowerCase().includes(q.value.trim().toLowerCase())))
+  .sort((a, b) => (a.next ? a.next.getTime() : Infinity) - (b.next ? b.next.getTime() : Infinity)))
+/** 영수증 확인 (`verified`): the price and VAT were checked against a receipt. */
+const verifiedPill = (r: Row) => r.p.status !== 'active'
+  ? { tone: 'none' as const, text: statusLabel(r.p.status) }
+  : r.p.verified ? { tone: 'in' as const, text: t('subscriptions.verified') } : { tone: 'warn' as const, text: t('subscriptions.unverified') }
+/** The month's charge (the design's 영수증 column): what was paid against what was expected, or when it comes. */
+const paidCell = (r: Row): { icon: 'check' | 'alert' | 'receipt' | 'calendar'; color: string; text: string } => {
+  const l = r.line
+  if (l) {
+    if (l.confirmed && l.diff === 0) return { icon: 'check', color: 'var(--in-ink)', text: t('spending.d22.subOk') }
+    if (l.confirmed) return { icon: 'alert', color: 'var(--warn-ink)', text: `${fmtMoney(l.actual ?? 0)} · ${r.mk?.d ?? ''}` }
+    const first = [...l.dates].sort()[0] ?? ''
+    return first && first <= today ? { icon: 'alert', color: 'var(--warn-ink)', text: t('spending.d22.subMissing', { date: md(first) }) } : { icon: 'receipt', color: 'var(--ink-3)', text: t('spending.d22.subWait', { date: md(first) }) }
+  }
+  return { icon: 'calendar', color: 'var(--ink-3)', text: r.next ? t('spending.d22.subNext', { month: mon(ymOfDay(ymd(r.next))) }) : '—' }
+}
+const chargeText = (r: Row) => (r.p.status === 'company' ? t('subscriptions.companyPays') : charge(r.p))
+const pathText = (r: Row) => (r.p.status === 'company' ? t('subscriptions.company') : pathLabel(r.p.path))
+/** The card or the account a subscription is paid with (spec 018 S-8), by name; '' when it does not say. */
+const paidWith = (s: Subscription) => (s.cardId ? store.cards.find((c) => c.id === s.cardId)?.name : s.accountId ? store.accounts.find((a) => a.id === s.accountId)?.name : '') ?? ''
+const subLine = (r: Row) => [firstLine(r.p.plan) || '—', catLabel(r.p.category), cycleLabel(r.p.cycle), pathText(r), paidWith(r.base)].filter(Boolean).join(' · ')
+const openAct = (r: Row) => { if (r.of) emit('actual', r.of, r.p.name, r.line ? r.line.dates.map(md).join(', ') : '') }
+
+// ---------- CSV (spec 013 S-17): the subscriptions the list shows (its filters and month) ----------
+function exportCsv() {
+  const H = (k: string) => t(`subscriptions.csv.${k}` as MessageKey)
+  const out: CsvCell[][] = [['name', 'category', 'plan', 'amount', 'currency', 'cycle', 'status', 'next', 'monthly', 'nextPlan', 'nextAmount', 'nextCurrency'].map(H)]
+  for (const r of shown.value) {
+    const p = r.p
+    const at = r.nextCharge
+    out.push([p.name, catLabel(p.category), p.plan, p.amount, p.currency, cycleLabel(p.cycle), statusLabel(p.status), r.next ? ymd(r.next) : '', wonCell(r.monthly), at ? at.plan : '', at ? at.amount : '', at ? at.currency : ''])
+  }
+  downloadCsv(`allot-subscriptions-${props.ym}.csv`, out)
+}
+defineExpose({ exportCsv })
+
+// ---------- preview ----------
+const from = ref(thisYm())
+const nextDated = computed(() => store.planChanges.filter((c) => c.effective && ymOfDay(c.effective) > thisYm()).map((c) => ymOfDay(c.effective!)).sort()[0])
+const to = ref(nextDated.value ?? addYm(thisYm(), 1))
+const cmp = computed(() => {
+  const a = monthMoney(store, from.value).transfer
+  const b = monthMoney(store, to.value).transfer
+  const ids = new Set([...a.items, ...b.items].map((i) => i.sub.id))
+  const all = [...ids].map((id) => {
+    const x = a.items.find((i) => i.sub.id === id)
+    const y = b.items.find((i) => i.sub.id === id)
+    return { id, name: (y ?? x)!.sub.name, before: x, after: y, diff: (y?.monthly ?? 0) - (x?.monthly ?? 0) }
+  })
+  const changed = all.filter((r) => Math.abs(r.diff) >= 1 || r.before?.sub.plan !== r.after?.sub.plan)
+  return { a, b, changed, rest: all.length - changed.length, sa: a.monthlySum + a.yearlyMonthly, sb: b.monthlySum + b.yearlyMonthly }
+})
+const planAmt = (i?: { sub: Subscription; monthly: number }) => (i ? `${firstLine(i.sub.plan) || '—'} · ${fmtMoney(i.monthly)}` : '—')
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmtMoney(Math.abs(n))}`
+const toneOf = (n: number) => (n > 0 ? 'var(--out-ink)' : n < 0 ? 'var(--in-ink)' : undefined)
+const previewNote = computed(() => {
+  const { a, b } = cmp.value
+  const d = b.transfer - a.transfer
+  const range = `${fmtMoney(a.transfer)} → ${fmtMoney(b.transfer)}`
+  if (d === 0) return t('subscriptions.noteSame', { amount: fmtMoney(a.transfer) })
+  const keys = remainderName.value ? (d > 0 ? 'noteUpTo' : 'noteDownTo') : (d > 0 ? 'noteUp' : 'noteDown')
+  return t(`subscriptions.${keys}` as MessageKey, { range, rem: remainderName.value })
+})
+
+// ---------- changes ----------
+function describe(c: PlanChange) {
+  const base = store.subscriptions.find((s) => s.id === c.subId)
+  const parts: string[] = []
+  if (c.to.plan) parts.push(firstLine(c.to.plan))
+  const code = c.to.currency ?? base?.currency
+  if (c.to.amount != null) parts.push(code && code !== 'KRW' ? fxAmount(code, c.to.amount) : wonText(c.to.amount))
+  if (c.to.cycle) parts.push(cycleLabel(c.to.cycle))
+  if (c.to.status) parts.push(statusLabel(c.to.status))
+  return parts.join(' · ')
+}
+const changeRows = computed(() =>
+  [...store.planChanges]
+    .sort((a, b) => (a.effective ?? '9999') < (b.effective ?? '9999') ? -1 : 1)
+    .map((c) => {
+      const base = store.subscriptions.find((s) => s.id === c.subId)
+      let effect: number | null = null
+      let title = base?.name ?? c.subId
+      if (base && c.effective) {
+        const m = ymOfDay(c.effective)
+        const others = store.planChanges.filter((x) => x.id !== c.id)
+        const before = planAt(base, others, m, monthBasis.value)
+        const after = planAt(base, store.planChanges, m, monthBasis.value)
+        effect = monthly(after) - monthly(before)
+        if (firstLine(before.plan) !== firstLine(after.plan)) title = `${base.name} · ${firstLine(before.plan) || '—'} → ${firstLine(after.plan) || '—'}`
+      }
+      return { c, title, name: base?.name ?? c.subId, detail: [describe(c), c.note].filter(Boolean).join(' · '), effect }
+    }),
+)
+
+// ---------- calc: two months, 12 months of needed transfers and each subscription's share ----------
+const calcs = computed(() => [props.ym, addYm(props.ym, 1)].map((m, i) => {
+  const x = i === 0 ? xfer.value : xferNext.value
+  return {
+    m, title: `${t('subscriptions.ymTitle', { y: m.slice(0, 4), m: Number(m.slice(5, 7)) })}${changesIn(store.planChanges, m, monthBasis.value).length ? ` ${t('subscriptions.withChange')}` : ''}`,
+    lines: [
+      { k: t('subscriptions.monthlyTotal'), v: fmtMoney(x.monthlySum + x.yearlyMonthly) },
+      { k: otherForeign.value ? t('currency.fxBufferEach') : t('subscriptions.fxBuffer', { pct: store.settings.fxBuffer }), v: `+${fmtMoney(x.buffer)}` },
+      ...(spendSubs(m) > 0 ? [{ k: t('subscriptions.spendLine'), v: `+${fmtMoney(spendSubs(m))}` }] : []),
+      { k: t('subscriptions.neededTransfer'), v: fmtMoney(x.needed) },
+      { k: t('subscriptions.roundTo', { unit: fmtMoney(store.settings.subRound), name: subsName.value }), v: fmtMoney(x.transfer) },
+    ],
+  }
+}))
+const chartFrom = ref(thisYm())
+const pick = ref(thisYm())
+const series = computed(() => ymRange(chartFrom.value, 12).map((m) => {
+  const v = monthMoney(store, m).transfer.needed
+  const changed = changesIn(store.planChanges, m, monthBasis.value).length > 0
+  return { label: m.slice(2).replace('-', '.'), value: v, current: m === pick.value, tip: `${m.slice(0, 4)}.${m.slice(5, 7)} ${fmtMoney(v)}${changed ? ` · ${t('transferChart.changed')}` : ''}` }
+}))
+const shares = computed(() => {
+  const x = monthMoney(store, pick.value).transfer
+  const total = x.monthlySum + x.yearlyMonthly
+  return x.items.map((i) => ({ id: i.sub.id, name: i.sub.name, plan: i.sub.plan, monthly: i.monthly, pct: shareText(i.monthly, total) }))
+})
+</script>
+
+<template>
+  <div class="spbody" data-testid="spend-subs">
+    <section class="stats spstats" :aria-label="t('subscriptions.summaryLabel')">
+      <StatTile tone="spend" :label="t('subscriptions.monthlyTotal')" :value="fmtMoney(monthlyTotal)" :sub="`${t('subscriptions.activeN', { n: active.length })} · ${mon(addYm(ym, 1))} ${fmtMoney(nextTotal)}`" />
+      <StatTile tone="spend" :label="t('subscriptions.unverifiedCount')" :value="t('subscriptions.nItems', { n: unverified.length })" :warn="unverified.length ? t('subscriptions.needCheck') : undefined"
+        :sub="unverified[0] ? firstLine(unverified[0].p.name) + (unverified.length > 1 ? ` ${t('subscriptions.andMore', { n: unverified.length - 1 })}` : '') : ''" />
+      <StatTile tone="spend" :label="t('subscriptions.appliedFx')" :value="`₩${num(store.settings.fxRate)}`" :sub="`${t('subscriptions.buffer', { pct: store.settings.fxBuffer })} · ${t('subscriptions.usdN', { n: usdCount })}`" />
+      <StatTile tone="spend" :label="t('subscriptions.yearlyTotal')" :value="fmtMoney(monthlyTotal * 12)" :sub="`× 12 · ${t('subscriptions.yearlyN', { n: yearlyCount })}`" />
+    </section>
+
+    <div class="ltool">
+      <Seg v-model="view" :items="views" :label="t('spending.d22.viewsLabel')" />
+      <span style="flex-grow:1" />
+      <Button v-if="view === 'changes'" sm icon="plus" @click="emit('editChange', null)">{{ t('subscriptions.addChange') }}</Button>
+    </div>
+
+    <!-- 목록 -->
+    <template v-if="view === 'list'">
+      <div class="ltool">
+        <Seg v-model="status" :items="statusOpts" :label="t('subscriptions.byStatus')" />
+        <span class="spsearch"><Icon name="search" :size="16" /><TextInput v-model="q" type="search" :aria-label="t('subscriptions.searchLabel')" :placeholder="t('subscriptions.searchPh')" /></span>
+        <Dropdown v-model="cat" :options="catOpts" :title="t('subscriptions.category')" />
+        <Dropdown v-model="path" :options="pathOpts" :title="t('subscriptions.path')" />
+        <span style="flex-grow:1" />
+        <span class="hint num">{{ periodLabel(ym) || ym.replace('-', '. ') }} · {{ t('subscriptions.count', { n: shown.length }) }}</span>
+      </div>
+      <div v-if="shown.length" class="tw dk-only">
+        <table class="tbl sptbl">
+          <thead><tr>
+            <th scope="col">{{ t('subscriptions.colService') }}</th>
+            <th scope="col" class="r">{{ t('subscriptions.colCharge') }}</th>
+            <th scope="col" class="r">{{ t('subscriptions.colMonthly') }}</th>
+            <th scope="col">{{ t('subscriptions.colNext') }}</th>
+            <th scope="col">{{ t('spending.d22.colThisMonth') }}</th>
+            <th scope="col">{{ t('subscriptions.colReceipt') }}</th>
+            <th scope="col" class="r"><span class="sr-only">{{ t('common.edit') }}</span></th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="r in shown" :key="r.base.id" :class="{ off: r.p.status === 'cancelled' }" :data-sub="r.base.id">
+              <td><b class="spnm">{{ r.p.name }}</b><small class="hint spsub">{{ subLine(r) }}<template v-if="r.pending"> · {{ t('subscriptions.pendingChange') }}</template></small></td>
+              <td class="r num" style="white-space:nowrap;color:var(--ink-2)">{{ chargeText(r) }}</td>
+              <td class="r num" style="white-space:nowrap;font-weight:600;color:var(--out-ink)">{{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}</td>
+              <td class="num" style="white-space:nowrap">{{ r.next ? fmtDate(r.next) : '—' }}<small v-if="r.nextCharge" class="hint spsub" data-testid="sub-next-charge">{{ nextChargeText(r.nextCharge) }}</small></td>
+              <td><span class="hrow" style="gap:6px;flex-wrap:nowrap" :style="{ color: paidCell(r).color }"><Icon :name="paidCell(r).icon" :size="15" /><span class="num" style="font-size:13px">{{ paidCell(r).text }}</span></span></td>
+              <td><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill></td>
+              <td class="r"><span class="hrow" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">
+                <Button v-if="r.of" sm :kind="r.mk?.cls === 'ok' ? undefined : 'pri'" icon="receipt" :data-act="r.base.id" @click="openAct(r)">{{ r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write') }}</Button>
+                <IconButton icon="pencil" sm :label="t('common.editLabel', { name: r.p.name })" @click="emit('edit', r.base)" />
+              </span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-if="shown.length" class="ph-only spcards">
+        <div v-for="r in shown" :key="r.base.id" :class="['spc', { off: r.p.status === 'cancelled' }]" :data-sub="r.base.id">
+          <div class="spc1"><span class="spcn"><b>{{ r.p.name }}</b><small class="hint">{{ r.next ? fmtDate(r.next) : '—' }} · {{ chargeText(r) }} · {{ subLine(r) }}</small></span>
+            <span class="spamt"><b class="num" style="color:var(--out-ink)">{{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}</b><small class="hint">{{ t('subscriptions.colMonthly') }}</small></span></div>
+          <div class="spc1"><span class="hrow" style="gap:6px" :style="{ color: paidCell(r).color }"><Icon :name="paidCell(r).icon" :size="15" /><span style="font-size:13px">{{ paidCell(r).text }}</span></span>
+            <span class="hrow" style="gap:6px;flex-wrap:nowrap"><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
+              <Button v-if="r.of" sm :kind="r.mk?.cls === 'ok' ? undefined : 'pri'" @click="openAct(r)">{{ r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write') }}</Button>
+              <IconButton icon="pencil" sm :label="t('common.editLabel', { name: r.p.name })" @click="emit('edit', r.base)" /></span></div>
+        </div>
+      </div>
+      <EmptyState v-if="!shown.length" :title="t('subscriptions.emptyTitle')" :hint="t('subscriptions.emptyHint')" />
+    </template>
+
+    <!-- 전환 미리보기 -->
+    <template v-else-if="view === 'preview'">
+      <div class="ltool">
+        <span class="hint">{{ t('subscriptions.compareMonth') }}</span><MonthPicker v-model="from" :now="thisYm()" sm :group="t('subscriptions.compareMonth')" />
+        <Icon name="next" :size="16" />
+        <span class="hint">{{ t('subscriptions.afterMonth') }}</span><MonthPicker v-model="to" :now="thisYm()" sm :group="t('subscriptions.afterMonth')" />
+      </div>
+      <div class="tw"><table class="tbl sptbl">
+        <thead><tr><th scope="col">{{ t('subscriptions.colService') }}</th><th scope="col">{{ from.replace('-', '.') }}</th><th scope="col">{{ to.replace('-', '.') }}</th><th scope="col" class="r">{{ t('subscriptions.monthlyDiff') }}</th></tr></thead>
+        <tbody>
+          <tr v-for="r in cmp.changed" :key="r.id">
+            <td><b>{{ r.name }}</b></td><td>{{ planAmt(r.before) }}</td><td>{{ planAmt(r.after) }}</td>
+            <td class="r num" :style="{ color: toneOf(r.diff) }">{{ signed(r.diff) }}</td>
+          </tr>
+          <tr v-if="cmp.rest > 0 || !cmp.changed.length">
+            <td>{{ cmp.changed.length ? t('subscriptions.restN', { n: cmp.rest }) : t('subscriptions.sameAsPrev') }}</td>
+            <td class="hint">{{ t('subscriptions.noChange') }}</td><td class="hint">{{ t('subscriptions.noChange') }}</td><td class="r num hint">{{ fmtMoney(0) }}</td>
+          </tr>
+          <tr style="font-weight:700"><td>{{ t('subscriptions.sum') }}</td><td class="num">{{ fmtMoney(cmp.sa) }}</td><td class="num">{{ fmtMoney(cmp.sb) }}</td><td class="r num" :style="{ color: toneOf(cmp.sb - cmp.sa) }">{{ signed(Math.round(cmp.sb) - Math.round(cmp.sa)) }}</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spfoot">{{ previewNote }}</p>
+    </template>
+
+    <!-- 변경 일정 -->
+    <template v-else-if="view === 'changes'">
+      <div v-for="r in changeRows" :key="r.c.id" class="lgr spchg" :data-change="r.c.id">
+        <span class="lgl num" style="min-width:84px">{{ r.c.effective ? fmtDate(r.c.effective) : t('subscriptions.noDate') }}</span>
+        <span class="lgn"><b>{{ r.title }}</b><small>{{ r.c.effective ? r.detail : [r.detail, t('subscriptions.undatedHint')].filter(Boolean).join(' · ') }}</small></span>
+        <b v-if="r.effect !== null && Math.round(r.effect) !== 0" class="lga num" :style="{ color: toneOf(r.effect) }">{{ signed(Math.round(r.effect)) }}</b>
+        <Pill v-else-if="!r.c.effective" tone="none">{{ t('subscriptions.notApplied') }}</Pill>
+        <IconButton icon="pencil" sm :label="t('subscriptions.editChangeLabel', { name: r.name })" @click="emit('editChange', r.c)" />
+      </div>
+      <EmptyState v-if="!changeRows.length" :title="t('subscriptions.noChanges')" :hint="t('subscriptions.noChangesHint')" />
+    </template>
+
+    <!-- 이체액 계산 -->
+    <template v-else>
+      <div class="spcalcs">
+        <div v-for="c in calcs" :key="c.m" class="spk">
+          <div class="sch"><h3>{{ c.title }}</h3></div>
+          <KvTiles :items="c.lines.map((l) => ({ k: l.k, v: l.v }))" />
+        </div>
+      </div>
+      <p class="spfoot">{{ t('subscriptions.calcFoot') }}</p>
+      <div class="ltool">
+        <b style="font-size:14px">{{ t('subscriptions.needed12') }}</b>
+        <span style="flex-grow:1" />
+        <span class="hint">{{ t('subscriptions.startMonth') }}</span><MonthPicker v-model="chartFrom" :now="thisYm()" sm :group="t('subscriptions.startMonth')" />
+        <span class="hint">{{ t('spending.d22.shareMonth') }}</span><MonthPicker v-model="pick" :now="thisYm()" sm :group="t('spending.d22.shareMonth')" />
+      </div>
+      <div style="padding:12px 20px"><MiniBars :bars="series" :label="t('transferChart.ariaLabel')" width="100%" current="var(--out)" /></div>
+      <div class="tw"><table class="tbl sptbl">
+        <caption class="sr-only">{{ t('subscriptions.shareTitle', { ym: pick.replace('-', '.') }) }}</caption>
+        <thead><tr><th scope="col">{{ t('subscriptions.colService') }}</th><th scope="col">{{ t('subscriptions.colPlan') }}</th><th scope="col" class="r">{{ t('subscriptions.colMonthly') }}</th><th scope="col" class="r">{{ t('subscriptions.colShare') }}</th></tr></thead>
+        <tbody>
+          <tr v-for="i in shares" :key="i.id"><td>{{ i.name }}</td><td class="hint">{{ i.plan }}</td><td class="r num">{{ fmtMoney(i.monthly) }}</td><td class="r num hint">{{ i.pct }}</td></tr>
+        </tbody>
+      </table></div>
+    </template>
+  </div>
+</template>

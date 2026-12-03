@@ -1,6 +1,7 @@
 // Routes (spec 012 S-1): history addresses with the names the hash addresses had. The shell (App.vue)
 // shows the matched page inside <KeepAlive>, keyed by `meta.page` (a page, not a tab, as before).
-import type { Component } from 'vue'
+import { defineAsyncComponent, type Component } from 'vue'
+import { loadSpendingMessages } from './i18n/spending'
 import { createRouter, createWebHistory, type LocationQuery, type RouteRecordRaw } from 'vue-router'
 import Home from './pages/Home.vue'
 import Income from './pages/Income.vue'
@@ -20,8 +21,10 @@ declare module 'vue-router' {
 /** Every page by id. */
 export const PAGES: Record<string, Component> = {
   ...Object.fromEntries(
-    ['spend', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
+    ['living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
   ),
+  // 지출 (spec 022 R-4): its tabs' and editors' messages load with it (src/i18n/spending.ts)
+  spend: defineAsyncComponent(() => loadSpendingMessages().then(() => import('./pages/Spend.vue'))),
   home: Home,
   income: Income,
   flow: Flow,
