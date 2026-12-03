@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import App from './App.vue'
 import Login from './pages/Login.vue'
+import OAuthConsent from './pages/OAuthConsent.vue'
 import Tooltip from './components/ui/Tooltip.vue'
 import { authClient, lastRetryAfter } from './lib/auth-client'
 import { ApiError, api, onUnauthorized } from './lib/api'
@@ -83,8 +84,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
   <p v-if="session.isPending" class="hint" style="padding:24px">{{ t('boot.session') }}</p>
   <div v-else-if="limited" class="boot" role="status"><p class="hint">{{ t('boot.tooMany') }}</p></div>
   <Login v-else-if="!session.data || oauthPage === 'login'" :app-return="!!appReturn" />
-  <!-- the consent screen is rebuilt later (0.1.10 UI rebuild) -->
-  <div v-else-if="oauthPage === 'consent'" class="main"><p class="note2">{{ t('shell.rebuilding') }}</p></div>
+  <OAuthConsent v-else-if="oauthPage === 'consent'" />
   <div v-else-if="appReturn" class="boot" role="status">
     <p v-if="relay === 'error'" class="err" role="alert">{{ relayError }}</p>
     <p v-else class="hint">{{ t('boot.returning') }}</p>
