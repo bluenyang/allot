@@ -20,9 +20,22 @@ const stepView = computed(() => (props.steps ?? []).map((label, i) => {
 // Esc closes the topmost dialog wherever the focus is (a field's own popover takes its Esc first: preventDefault)
 const STACK: HTMLElement[] = ((globalThis as { __dlgStack?: HTMLElement[] }).__dlgStack ??= [])
 function key(e: KeyboardEvent) {
-  if (e.key !== 'Escape' || e.defaultPrevented || STACK[STACK.length - 1] !== box.value) return
+  if (e.defaultPrevented || STACK[STACK.length - 1] !== box.value) return
+  if (e.key === 'Enter') return enter(e)
+  if (e.key !== 'Escape') return
   e.preventDefault()
   emit('close')
+}
+// Enter in a one-line field presses the foot's main button (다음 / 저장), as the form of the editors before did (spec 010
+// A-9: Enter on step 1 goes on). Not while a Korean word is still being composed, not in a text area or on a button.
+const NO_ENTER = new Set(['checkbox', 'radio', 'button', 'submit', 'reset', 'file'])
+function enter(e: KeyboardEvent) {
+  const el = e.target
+  if (e.isComposing || !(el instanceof HTMLInputElement) || NO_ENTER.has(el.type) || !box.value?.contains(el)) return
+  const pri = box.value.querySelector<HTMLButtonElement>('.foot .btn.pri')
+  if (!pri || pri.disabled) return
+  e.preventDefault()
+  pri.click()
 }
 onMounted(async () => {
   back = document.activeElement as HTMLElement | null
