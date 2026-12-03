@@ -18,6 +18,10 @@ import ChatSources from '../components/ui/ChatSources.vue'
 import CheckList from '../components/ui/CheckList.vue' // 6b
 import ConfirmBar from '../components/ui/ConfirmBar.vue' // worker B (지출)
 import RoundStrip from '../components/ui/RoundStrip.vue' // worker B (지출)
+import SectionNav from '../components/ui/SectionNav.vue' // worker F (설정)
+import CodeBox from '../components/ui/CodeBox.vue' // worker F
+import SoonButton from '../components/ui/SoonButton.vue' // worker F
+import MonthGrid from '../components/ui/MonthGrid.vue' // worker F
 import Chips from '../components/ui/Chips.vue'
 import ChoiceCards from '../components/ui/ChoiceCards.vue'
 import ColorPicker from '../components/ui/ColorPicker.vue'
@@ -324,6 +328,17 @@ const RSTRIP = Array.from({ length: 12 }, (_, i) => {
   return { state, tip: `${i + 1}회 · ${state === 'paid' ? '냄' : state === 'next' ? '다음 · 12월 28일' : '남음'} · ₩150,000` }
 })
 const RSTRIP_DONE = RSTRIP.map((c, i) => ({ state: 'paid' as const, tip: `${i + 1}회 · 냄 · ₩150,000` }))
+// worker F (설정 · 관리): a section menu whose 일반 is shown, a 준비 중 section, a code box, a month grid with two days
+// marked, theme cards with icons
+const SNAV = [
+  { id: 'general', label: '일반', icon: 'sliders' as const, to: '/_kit' }, { id: 'theme', label: '테마', icon: 'sun' as const, to: '/_kit' },
+  { id: 'ai', label: 'AI·연동', icon: 'link' as const, to: '/_kit' }, { id: 'notify', label: '알림', icon: 'bell' as const, soon: true },
+]
+const CBOX = '{\n  "mcpServers": {\n    "allot": {\n      "url": "https://allot.example.com/mcp"\n    }\n  }\n}'
+const MGRID = (ym: string) => [{ date: `${ym}-03`, title: '개천절' }, { date: `${ym}-09`, title: '한글날' }]
+const MGNAME = (ym: string) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5, 7))}월`
+const KMODES = [{ id: 'light' as const, label: '라이트', desc: '밝은 바탕', icon: 't-sun' as const }, { id: 'dark' as const, label: '다크', desc: '어두운 바탕', icon: 't-moon' as const }, { id: 'system' as const, label: '시스템', desc: '기기 설정을 따라요', icon: 't-monitor' as const }]
+const kmode = ref<'light' | 'dark' | 'system'>('system')
 </script>
 
 <template>
@@ -588,6 +603,16 @@ const RSTRIP_DONE = RSTRIP.map((c, i) => ({ state: 'paid' as const, tip: `${i + 
       <div class="drow" style="align-items:flex-start"><span class="dcap">확인 막대</span><div style="flex:1;min-width:0;max-width:560px"><ConfirmBar :confirmed="214650" :expected="174300" label="이달 빠짐, 확인됨 ₩214,650, 아직 예상 ₩174,300" confirmed-label="확인됨" expected-label="아직 예상" /></div></div>
       <div class="drow" style="align-items:flex-start"><span class="dcap">회차 띠</span><div style="flex:1;min-width:0;max-width:560px"><RoundStrip :cells="RSTRIP" label="회차 띠 예, 12회 중 6회 냄" :legend="[{ state: 'paid', label: '냄', value: '6회 · ₩900,000' }, { state: 'next', label: '다음', value: '7회 · 12월 28일' }, { state: 'left', label: '남음', value: '5회 · ₩750,000' }]" /></div></div>
       <div class="drow" style="align-items:flex-start"><span class="dcap">끝남 (off)</span><div style="flex:1;min-width:0;max-width:560px"><RoundStrip :cells="RSTRIP_DONE" label="다 낸 회차 띠 예" off /></div></div>
+    </div>
+  </Card>
+  <!-- worker F (설정 · 관리): 섹션 메뉴 · 여러 줄 코드 상자 · 준비 중 버튼 · 아이콘 고르기 카드 · 달력 -->
+  <Card title="섹션 메뉴 · 코드 상자 · 준비 중 버튼 · 달력" desc="섹션 메뉴: 화면의 구역이 주소인 목록 (데스크톱은 카드 속 세로 목록, 휴대폰은 옆으로 넘기는 둥근 버튼 줄), 기능이 없는 구역은 회색 + 준비 중. 코드 상자: 여러 줄 그대로, 오른쪽 위 복사. 준비 중 버튼: 자리와 모양은 그대로, 누를 수 없음. 고르기 카드는 아이콘을 이름 위에 둘 수 있음. 달력: 앞 달 · 오늘 · 뒤 달, 일요일과 표시된 날은 빨강, 아래에 그 달 목록.">
+    <div class="dbody">
+      <div class="drow" style="align-items:flex-start"><span class="dcap">섹션 메뉴</span><div style="flex:1;min-width:0;max-width:260px"><SectionNav :items="SNAV" current="general" label="섹션 메뉴 예" /></div></div>
+      <div class="drow" style="align-items:flex-start"><span class="dcap">코드 상자</span><div style="flex:1;min-width:0;max-width:520px"><CodeBox :value="CBOX" label="설정 복사" what="설정" /></div></div>
+      <div class="drow"><span class="dcap">준비 중 버튼</span><SoonButton sm icon="download">지금 백업</SoonButton><SoonButton pri icon="plus">새 연결</SoonButton></div>
+      <div class="drow" style="align-items:flex-start"><span class="dcap">아이콘 고르기 카드</span><div style="flex:1;min-width:0;max-width:520px"><ChoiceCards v-model="kmode" :items="KMODES" label="테마 예" /></div></div>
+      <div class="drow" style="align-items:flex-start"><span class="dcap">달력</span><div style="flex:1;min-width:0;max-width:560px"><MonthGrid :events="MGRID" initial="2026-10" today="2026-10-14" label="달력 예" :month-name="MGNAME" /></div></div>
     </div>
   </Card>
 </div>
