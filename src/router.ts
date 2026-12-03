@@ -5,6 +5,9 @@ import { createRouter, createWebHistory, type LocationQuery, type RouteRecordRaw
 import Home from './pages/Home.vue'
 import Income from './pages/Income.vue'
 import Flow from './pages/Flow.vue'
+import Living from './pages/Living.vue'
+import Saving from './pages/Saving.vue'
+import Invest from './pages/Invest.vue'
 import Rebuilding from './pages/Rebuilding.vue'
 import { fromOldHash, rawHashOf } from './lib/old-hash'
 
@@ -22,6 +25,9 @@ export const PAGES: Record<string, Component> = {
   home: Home,
   income: Income,
   flow: Flow,
+  living: Living,
+  saving: Saving,
+  invest: Invest,
 }
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
