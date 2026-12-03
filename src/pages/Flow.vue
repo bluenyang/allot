@@ -1,24 +1,27 @@
 <script setup lang="ts">
-// 자금 흐름 (spec 021; rebuilt from the design system kit in 0.1.10 — the parity list is
-// .loctx/reports/0.1.10/ui-rebuild/flow-parity.md). The numbers are `moneyFlow`'s (src/lib/money-flow.ts): nothing is
-// worked out here. The hero card: the title, the month, + 통장 and + 보내기, the phase and the month's dates, three
-// numbers (들어옴, 보냄, 여유) and the bar of where the money goes. The map: income cards → account cards → outgo cards,
-// ribbons as thick as their amounts (kit FlowRibbons; on a phone the same tree as a list, kit FlowTree). A picked card
-// shows its information in the info box on the right (a bottom sheet on a phone): what comes in, what goes out, what
-// is left — for an outgo card its items, for a 나가는 만큼 amount its lines. The box only shows; every change is a
-// visible button that opens a large dialog (src/components/flow/). Under the map: the accounts and cards, the living
-// items and the split settings (FlowSetup).
+// 자금 흐름 (spec 021; spec 022 R-4: the design canvas's layout). The numbers are `moneyFlow`'s (src/lib/money-flow.ts):
+// nothing is worked out here. The head: the month, CSV and 분배 고치기 (one dialog with 이 달만 / 이 구간 / 새 구간,
+// FlowEditDialog); under it the 구간 toolbar (a phase dropdown that goes to it, the phase pill, the period, + 통장,
+// + 보내기, + 구간) and the three numbers 들어옴 · 보냄 · 여유 (kept from the screen before). The map card: the legend,
+// the column titles, income cards → account cards → outgo cards in as many columns as the chains need, ribbons as
+// thick as their amounts, the cards in the design's look (kind line, name, amount; the pay account in the warning look
+// with 모자람 when short). On a phone: the design's two-stage maps (분배: what comes in → the accounts; then each account
+// that sends on, the pay account first as 여유와 지출, kit FlowMini). A picked card shows "고른 카드 내역" in the box on
+// the right (a bottom sheet on a phone): its kind, name, amount, 고치기, what comes in, what goes out, what is left —
+// for an outgo card its items, for a 나가는 만큼 amount its lines. The box only shows; every change is a visible button
+// that opens a large dialog (src/components/flow/). Under the map: the accounts and cards, the living items and the
+// split settings (FlowSetup).
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Button from '../components/ui/Button.vue'
-import Card from '../components/ui/Card.vue'
+import Dropdown from '../components/ui/Dropdown.vue'
+import FlowMini, { type MiniCard } from '../components/ui/FlowMini.vue'
 import FlowRibbons, { type FlowLink as RibbonLink, type FlowNode as RibbonNode } from '../components/ui/FlowRibbons.vue'
-import FlowTree, { type TreeRow } from '../components/ui/FlowTree.vue'
-import HeroCard from '../components/ui/HeroCard.vue'
 import IconButton from '../components/ui/IconButton.vue'
 import InfoPanel from '../components/ui/InfoPanel.vue'
-import Kpi from '../components/ui/Kpi.vue'
-import KpiRow from '../components/ui/KpiRow.vue'
+import KvList from '../components/ui/KvList.vue'
+import PageHead from '../components/ui/PageHead.vue'
+import StatTile from '../components/ui/StatTile.vue'
 import MiniBars from '../components/ui/MiniBars.vue'
 import MonthPicker, { type MonthBand } from '../components/ui/MonthPicker.vue'
 import Note from '../components/ui/Note.vue'
@@ -28,7 +31,7 @@ import Pill from '../components/ui/Pill.vue'
 import RatioBar from '../components/ui/RatioBar.vue'
 import SmallLink from '../components/ui/SmallLink.vue'
 import TodoBox from '../components/ui/TodoBox.vue'
-import { mark, type Tone } from '../components/ui/tone'
+import { ink, mark, type Tone } from '../components/ui/tone'
 import type { IconName } from '../components/ui/icons'
 import { kitIcon } from '../components/home/useHome'
 import TargetEditor from '../components/flow/TargetEditor.vue'
@@ -48,6 +51,8 @@ import PickAccountDialog from '../components/flow/PickAccountDialog.vue'
 import LinkDialog from '../components/flow/LinkDialog.vue'
 import CardPayDialog from '../components/flow/CardPayDialog.vue'
 import FlowSetup from '../components/flow/FlowSetup.vue'
+import FlowEditDialog from '../components/flow/FlowEditDialog.vue'
+import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import { moneyFlow, type MfAccount, type MfLine, type MfOutgo } from '../lib/money-flow'
 import { homeFigures } from '../lib/home'
 import { accName, dateLabel, dayOf } from '../lib/flow-look'
@@ -72,6 +77,7 @@ const ym = computed({ get: () => view.ym, set: (v: string) => { if (v) { view.ym
 const monthName = computed(() => monthLong(Number(ym.value.slice(5, 7))))
 // 현황's links carry the month as `?ym=` (spec 019 S-12): the page opens on it
 const route = useRoute()
+const router = useRouter()
 function ymFromQuery() {
   if (route.path !== '/flow') return
   const q = Array.isArray(route.query.ym) ? route.query.ym[0] : route.query.ym
@@ -134,6 +140,8 @@ function titleOf(id: string | undefined): string {
   const i = incomeById(id)
   return i ? i.name ?? t('flow.salary') : ''
 }
+/** an account card's kind line (the design's "통장 · 생활"; the pay account "통장 · 여유") */
+const accKind = (a: MfAccount) => `${t('mf.ck.acc')} · ${a.pay ? t('mf.ck.rest') : t(`mf.kind.${a.kind}`)}`
 const labelOf = (k: AllocationKind) => t(`flow.label.${k === 'fixed' || k === 'remainder' ? 'other' : k}`)
 function lineName(l: MfLine, side: 'in' | 'out'): string {
   if (l.kind === 'target' || l.kind === 'group') return targetOf(l.targetId)?.name ?? '—'
@@ -172,7 +180,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => { mq.removeEventListener('change', onMq); ro?.disconnect() })
 
-interface MapCard { id: string; col: number; source?: string; name: string; sub: string; amount: number; icon: IconName; tone: Tone | 'none'; dashed?: boolean; depth: number }
+interface MapCard { id: string; col: number; source?: string; name: string; sub: string; amount: number; icon: IconName; tone: Tone | 'none'; dashed?: boolean; depth: number; type: 'in' | 'acc' | 'out' | 'tg'; kind: string }
 /** The map's ribbons: an income into its account, money between accounts, an account into its outgo cards (the pooling of an income goes back to the pay account and is said in the box, not drawn). */
 const mapLinks = computed(() => f.value.links.filter((l) => l.kind !== 'pool' && l.amount > 0))
 const RIBBON: Record<string, Tone> = { income: 'in', outgo: 'spend', rest: 'rest' }
@@ -181,7 +189,7 @@ const mapCards = computed<MapCard[]>(() => {
   const out: MapCard[] = []
   for (const i of x.incomes) {
     if (!i.amount) continue
-    out.push({ id: i.id, col: 0, name: i.name ?? t('flow.salary'), sub: [i.extra ? '' : i.received !== null ? t('mf.received') : t('mf.expected'), dateLabel(i.date, x.period)].filter(Boolean).join(' · '), amount: i.amount, icon: i.key === 'salary' ? 'briefcase' : i.extra ? 'gift' : 'coins', tone: 'in', depth: 0 })
+    out.push({ id: i.id, col: 0, name: i.name ?? t('flow.salary'), sub: [i.extra ? '' : i.received !== null ? t('mf.received') : t('mf.expected'), dateLabel(i.date, x.period)].filter(Boolean).join(' · '), amount: i.amount, icon: i.key === 'salary' ? 'briefcase' : i.extra ? 'gift' : 'coins', tone: 'in', depth: 0, type: 'in', kind: [t('mf.ck.in'), i.extra ? t('flow.extra') : i.received !== null ? t('mf.received') : t('mf.expected')].join(' · ') })
   }
   // an account's column: the longest way from the pay account (a chain of transfers moves along), the pay account 1
   const accs = x.accounts.filter((a) => a.pay || a.in.length || a.out.length || a.deposits.length)
@@ -198,15 +206,15 @@ const mapCards = computed<MapCard[]>(() => {
   for (const a of accs) {
     const acc = accountOf(a)
     const source = mapLinks.value.find((l) => l.to === a.id)?.from
-    out.push({ id: a.id, col: col.get(a.id)!, ...(source ? { source } : {}), name: accTitle(a), sub: t(`mf.kind.${a.kind}`), amount: a.pay ? a.left : a.inSum || a.outSum, icon: kitIcon(acc ? accountIcon(acc) : 'landmark'), tone: 'none', depth: a.pay ? 0 : Math.min(2, col.get(a.id)! - 1) })
+    out.push({ id: a.id, col: col.get(a.id)!, ...(source ? { source } : {}), name: accTitle(a), sub: t(`mf.kind.${a.kind}`), amount: a.pay ? a.left : a.inSum || a.outSum, icon: kitIcon(acc ? accountIcon(acc) : 'landmark'), tone: 'none', depth: a.pay ? 0 : Math.min(2, col.get(a.id)! - 1), type: 'acc', kind: accKind(a) })
   }
   for (const o of x.outgo) {
     if (!o.amount && !o.moved.length) continue
     const c = col.get(o.account) ?? 1
-    out.push({ id: o.id, col: c + 1, source: o.account, name: outgoTitle(o), sub: dateLabel(o.date, x.period), amount: o.amount, icon: o.kind === 'bill' ? 'card' : o.kind === 'subs' ? 'repeat' : o.kind === 'living' ? 'bag' : o.kind === 'spend' ? 'receipt' : 'doc', tone: 'spend', depth: Math.min(2, c) })
+    out.push({ id: o.id, col: c + 1, source: o.account, name: outgoTitle(o), sub: dateLabel(o.date, x.period), amount: o.amount, icon: o.kind === 'bill' ? 'card' : o.kind === 'subs' ? 'repeat' : o.kind === 'living' ? 'bag' : o.kind === 'spend' ? 'receipt' : 'doc', tone: 'spend', depth: Math.min(2, c), type: 'out', kind: `${t('mf.ck.out')} · ${t(`mf.okind.${o.kind}`)}` })
   }
   // a target that wants an account and has none: a dashed card of its own (it needs 통장 고르기)
-  for (const tg of unlinked.value) out.push({ id: `tg:${tg.id}`, col: 2, source: x.pay, name: tg.name, sub: t('flow.unlinkedText'), amount: payCard.value.out.find((l) => l.targetId === tg.id)?.amount ?? 0, icon: 'alert', tone: 'warn', dashed: true, depth: 1 })
+  for (const tg of unlinked.value) out.push({ id: `tg:${tg.id}`, col: 2, source: x.pay, name: tg.name, sub: t('flow.unlinkedText'), amount: payCard.value.out.find((l) => l.targetId === tg.id)?.amount ?? 0, icon: 'alert', tone: 'warn', dashed: true, depth: 1, type: 'tg', kind: t('flow.unlinkedText') })
   return out
 })
 const NODE_H = 96
@@ -217,10 +225,28 @@ const ribbonScale = computed(() => {
   for (const c of mapCards.value) for (const sum of [mapLinks.value.filter((l) => l.from === c.id).reduce((a, l) => a + l.amount, 0), mapLinks.value.filter((l) => l.to === c.id).reduce((a, l) => a + l.amount, 0)]) if (sum > 0) s = Math.min(s, (NODE_H - 20) / sum)
   return s
 })
+/** an amount's colour on a card: what comes in, what is sent, what leaves (spec 022 R-4) */
+const AMOUNT_INK: Record<MapCard['type'], string> = { in: ink('in'), acc: ink('out'), out: ink('spend'), tg: ink('warn') }
+const shortName = computed(() => t('mf.short'))
 const ribbonNodes = computed<RibbonNode[]>(() => layout.value.rects.map((r) => {
   const c = mapCards.value.find((x) => x.id === r.id)!
-  return { key: c.id, x: r.x, y: r.y, w: r.w, h: r.h, name: c.name, sub: c.sub, amount: fmtMoney(c.amount), icon: c.icon, tone: c.tone === 'none' ? undefined : c.tone, ...(c.dashed ? { dashed: true } : {}), ...(c.amount < 0 ? { bad: true } : {}), aria: `${c.name}, ${c.sub}, ${fmtMoney(c.amount)}` }
+  const warn = c.id === f.value.pay && c.amount < 0
+  return { key: c.id, x: r.x, y: r.y, w: r.w, h: r.h, name: c.name, sub: c.sub, kind: c.kind, amount: fmtMoney(c.amount), amountColor: AMOUNT_INK[c.type], icon: c.icon, tone: c.tone === 'none' ? undefined : c.tone,
+    ...(c.dashed ? { dashed: true } : {}), ...(warn ? { warn: shortName.value } : c.amount < 0 ? { bad: true } : {}), aria: `${c.kind}, ${c.name}, ${c.sub}, ${fmtMoney(c.amount)}${warn ? `, ${shortName.value}` : ''}` }
 }))
+/** The column titles over the map: 수입, 통장, 지출 (a column that holds both says both). */
+const mapCols = computed(() => {
+  const by = new Map<number, { x: number; w: number; types: Set<MapCard['type']> }>()
+  for (const r of layout.value.rects) {
+    const c = mapCards.value.find((x) => x.id === r.id)
+    if (!c) continue
+    const k = Math.round(r.x)
+    const e = by.get(k) ?? { x: r.x, w: r.w, types: new Set() }
+    e.types.add(c.type)
+    by.set(k, e)
+  }
+  return [...by.values()].sort((a, b) => a.x - b.x).map((e) => ({ x: e.x, w: e.w, label: [e.types.has('in') ? t('mf.ck.in') : '', e.types.has('acc') ? t('mf.ck.acc') : '', e.types.has('out') || e.types.has('tg') ? t('mf.ck.out') : ''].filter(Boolean).join(' · ') }))
+})
 const ribbonLinks = computed<RibbonLink[]>(() => mapLinks.value.map((l) => ({
   key: `${l.from}>${l.to}`, from: l.from, to: l.to, value: l.amount, color: mark(RIBBON[l.kind] ?? 'out'),
   tip: t('flow.ribbon', { from: titleOf(l.from), to: titleOf(l.to), amount: fmtMoney(l.amount) }),
@@ -242,22 +268,39 @@ const chain = computed<Set<string> | null>(() => {
   for (const l of mapLinks.value) if (l.from === p) set.add(`${l.from}>${l.to}`)
   return set
 })
-/** The phone list: the incomes, then each account with what hangs off it, depth first. */
-const treeRows = computed<TreeRow[]>(() => {
-  const rows: TreeRow[] = []
-  const seen = new Set<string>()
-  const cards = mapCards.value
-  const add = (c: MapCard, depth: number) => {
-    if (seen.has(c.id)) return
-    seen.add(c.id)
-    rows.push({ key: c.id, depth, name: c.name, sub: c.sub, amount: fmtMoney(c.amount), icon: c.icon, tone: c.tone, ...(c.amount < 0 ? { bad: true } : {}), ...(c.dashed ? { dashed: true } : {}) })
-    for (const k of cards) if (!seen.has(k.id) && k.col > c.col && (k.source === c.id || mapLinks.value.some((l) => l.from === c.id && l.to === k.id))) add(k, Math.min(2, depth + 1))
+/** The phone's two-stage maps (the design's MFlow): 분배 — what comes in to the accounts it is sent to; then each account
+ *  that sends on (the pay account first, as 여유와 지출) to its cards. Every card of the map is in one of them. */
+const miniMaps = computed(() => {
+  const x = f.value
+  const cardOf = (id: string) => mapCards.value.find((c) => c.id === id)
+  const item = (id: string, amount: number): MiniCard | null => {
+    const c = cardOf(id)
+    if (!c) return null
+    return { key: c.id, kind: c.type === 'acc' ? t(`mf.kind.${cardById(c.id)!.kind}`) : c.type === 'out' ? t(`mf.okind.${outgoById(c.id)!.kind}`) : c.kind, name: c.name, amount: fmtMoney(amount), value: amount,
+      ...(c.dashed ? { dashed: true } : {}), ...(c.type === 'tg' ? { amountColor: ink('warn') } : {}) }
   }
-  for (const c of cards) if (c.col === 0) add(c, 0)
-  const pay = cards.find((c) => c.id === f.value.pay)
-  if (pay) add(pay, 0)
-  for (const c of cards) add(c, c.col === 1 ? 0 : 1)
-  return rows
+  const incomes = x.incomes.filter((i) => i.amount)
+  const head: MiniCard = { key: incomes[0]?.id ?? x.pay, kind: [t('mf.ck.in'), dateLabel(x.incomes[0]?.date ?? x.transferDate, x.period)].join(' · '),
+    name: incomes.length === 1 ? incomes[0]!.name ?? t('flow.salary') : t('mf.incomesN', { n: incomes.length }), amount: fmtMoney(x.totals.in), value: x.totals.in, amountColor: ink('in') }
+  const sent = [
+    ...mapLinks.value.filter((l) => l.from === x.pay && cardById(l.to)),
+    ...mapLinks.value.filter((l) => l.from.startsWith('in:') && l.to !== x.pay),
+  ]
+  const split = { key: 'split', label: t('mf.miniSplit'), head, color: mark('out'), items: [
+    ...sent.map((l) => item(l.to, l.amount)),
+    ...mapCards.value.filter((c) => c.type === 'tg').map((c) => item(c.id, c.amount)),
+  ].filter((m): m is MiniCard => !!m) }
+  const accs = [...x.accounts].sort((a, b) => Number(b.pay) - Number(a.pay)).filter((a) => cardOf(a.id) && (a.pay || mapLinks.value.some((l) => l.from === a.id)))
+  const rest = accs.map((a) => {
+    const c = cardOf(a.id)!
+    const links = mapLinks.value.filter((l) => l.from === a.id && !(a.pay && cardById(l.to)))
+    const allOut = links.every((l) => outgoById(l.to))
+    const warn = a.pay && a.left < 0
+    return { key: a.id, label: a.pay ? t('mf.miniRest') : c.name, color: mark(allOut ? 'spend' : 'out'),
+      head: { key: a.id, kind: c.kind, name: c.name, amount: fmtMoney(c.amount), value: c.amount, ...(warn ? { warn: shortName.value } : { amountColor: ink('out') }) } as MiniCard,
+      items: links.map((l) => item(l.to, l.amount)).filter((m): m is MiniCard => !!m) }
+  })
+  return [split, ...rest]
 })
 
 // ---------- the box ----------
@@ -325,7 +368,7 @@ const itemName = (type: string, id: string) => (type === 'subscription' ? store.
 
 // ---------- dialogs (undefined = closed, null = a new one) ----------
 const targetEdit = ref<{ initial: AllocationTarget | null; accountId?: string | null } | null>(null)
-const phaseEdit = ref<{ initial: Phase | null } | null>(null)
+const phaseEdit = ref<{ initial: Phase | null; draft?: { from: string; amounts: Record<string, number> } } | null>(null)
 const splitOpen = ref(false)
 const adjusting = ref<AllocationTarget | null>(null)
 const calc = ref<{ kind: AllocationKind | 'leftover'; name: string; amount: number } | null>(null)
@@ -347,56 +390,148 @@ const sourceOfAccount = (a: MfAccount) => (a.accountId ? { accountId: a.accountI
 function newAccount() { pickFor.value = null; linkOpen.value = false; accEdit.value = null }
 function viewCalc(tg: AllocationTarget | undefined, amount: number) { if (tg) calc.value = { kind: tg.kind, name: tg.name, amount } }
 const remainderTarget = computed(() => store.targets.find((x) => x.kind === 'remainder') ?? null)
+
+// ---------- 분배 고치기 (spec 022 R-4): one dialog with 이 달만 / 이 구간 / 새 구간 ----------
+const editOpen = ref<{ targetId: string | null } | null>(null)
+function newPhaseFrom(draft: { from: string; amounts: Record<string, number> }) { editOpen.value = null; phaseEdit.value = { initial: null, draft } }
+function editTargetFrom(id: string) { editOpen.value = null; editTarget(id) }
+
+// ---------- the 구간 toolbar: a phase picked goes to it (its first month, unless the month shown is in it) ----------
+const NO_PHASE = '-'
+const phaseOptions = computed(() => [
+  ...(phase.value ? [] : [[NO_PHASE, t('shell.outOfPhase')] as const]),
+  ...phaseRows.value.map((r) => [r.p.id, `${t('payroll.phaseNo', { n: r.no })} ${r.p.name} · ${ymLabel(r.p.from)} ~ ${r.p.to ? ymLabel(r.p.to) : t('flow.ongoing')}`] as const),
+])
+const phaseModel = computed({
+  get: () => phase.value?.id ?? NO_PHASE,
+  set: (id: string) => {
+    const p = store.phases.find((x) => x.id === id)
+    if (!p) return
+    if (!(p.from <= ym.value && (p.to === null || ym.value <= p.to))) ym.value = p.from
+    pick.value = `ph:${p.id}`
+  },
+})
+const phaseNote = computed(() => (phase.value ? t('mf.phaseNote', { amount: fmtMoney(fig.value.send) }) : t('mf.phaseNone')))
+
+// ---------- the three numbers (kept from the screen before: the design has none here) ----------
+const tiles = computed(() => [
+  { k: 'in', tone: 'in' as Tone, label: t('flow.kIn', { n: f.value.incomes.length }), value: fmtMoney(f.value.totals.in), sub: t('mf.kInLine', { n: f.value.incomes.filter((i) => i.received !== null).length }) },
+  { k: 'send', tone: 'out' as Tone, label: t('flow.kOut', { n: sentCount.value }), value: fmtMoney(fig.value.send), sub: t('mf.kSendLine', { date: `${Number(f.value.transferDate.slice(5, 7))}/${Number(f.value.transferDate.slice(8, 10))}` }) },
+  { k: 'rest', tone: 'rest' as Tone, label: t('flow.kRest'), value: fmtMoney(fig.value.rest),
+    sub: { text: t('flow.kLeft', { amount: fmtMoney(fig.value.left) }), tip: [t('flow.kLeft', { amount: fmtMoney(fig.value.left) }), t('flow.kSpend', { amount: fig.value.out ? `−${fmtMoney(fig.value.out)}` : fmtMoney(0) })].join('\n') },
+    warn: fig.value.rest < 0 ? shortName.value : undefined },
+])
+
+// ---------- the box's head (the design's "고른 카드 내역"): kind, name, amount, a line, 고치기; its foot line ----------
+const boxHead = computed(() => {
+  const a = pickedAccount.value
+  if (a) {
+    const short = a.pay && a.left < 0
+    return { kind: accKind(a), amount: fmtMoney(a.pay ? a.left : a.inSum), color: short ? ink('warn') : a.pay ? ink('rest') : ink('out'), sub: a.pay ? t('mf.paySub') : t('mf.accSub', { n: a.in.length }) }
+  }
+  const o = pickedOutgo.value
+  if (o) return { kind: `${t('mf.ck.out')} · ${t(`mf.okind.${o.kind}`)}`, amount: fmtMoney(o.amount), color: ink('spend'), sub: dateLabel(o.date, f.value.period) }
+  const i = pickedIncome.value
+  if (i) return { kind: t('mf.ck.in'), amount: fmtMoney(i.amount), color: ink('in'), sub: [i.extra ? t('flow.extra') : i.received !== null ? t('mf.received') : t('mf.expected'), dateLabel(i.date, f.value.period)].join(' · ') }
+  return null
+})
+/** what 고치기 opens for the picked card: a target's amount (the scope dialog), an outgo card, a card, the income page */
+const boxEdit = computed<(() => void) | null>(() => {
+  const a = pickedAccount.value
+  if (a) {
+    const tg = a.in.find((l) => (l.kind === 'target' || l.kind === 'group') && targetOf(l.targetId))?.targetId ?? null
+    return () => { editOpen.value = { targetId: tg } }
+  }
+  const o = pickedOutgo.value
+  if (o?.kind === 'user') return () => editOutgo(o.outgoId)
+  if (o?.kind === 'bill' && store.cards.find((c) => c.id === o.cardId)) return () => { cardEdit.value = store.cards.find((c) => c.id === o.cardId)! }
+  if (pickedIncome.value) return () => { void router.push('/income') }
+  return null
+})
+const boxFoot = computed(() => {
+  const a = pickedAccount.value
+  if (a?.pay) return { warn: a.left < 0, items: [{ k: t('mf.footRest'), v: a.left < 0 ? `${fmtMoney(a.left)} ${shortName.value}` : fmtMoney(a.left), color: a.left < 0 ? ink('warn') : ink('rest'), strong: true }] }
+  if (a) {
+    const end = forecast.value?.bars.find((b) => b.current)
+    return { warn: false, items: [end ? { k: t('mf.footEnd', { month: monthName.value }), v: fmtMoney(end.value) } : { k: t('flow.leftHere'), v: fmtMoney(a.left) }] }
+  }
+  if (pickedOutgo.value) return { warn: false, items: [{ k: t('mf.footOut', { month: monthName.value }), v: fmtMoney(pickedOutgo.value.amount) }] }
+  if (pickedIncome.value) return { warn: fig.value.left < 0, items: [{ k: t('mf.footLeft'), v: fmtMoney(fig.value.left), color: fig.value.left < 0 ? ink('warn') : undefined, strong: true }] }
+  return null
+})
+
+// ---------- CSV (spec 022 R-7): the month's cards, then the links between them ----------
+function exportCsv() {
+  const H = (k: string) => t(`mf.csv.${k}` as never)
+  const x = f.value
+  const out: CsvCell[][] = [[H('section'), H('kind'), H('name'), H('from'), H('to'), H('date'), H('amount')]]
+  for (const c of mapCards.value) out.push([H('card'), c.kind, c.name, '', '', c.sub, wonCell(c.amount)])
+  for (const l of mapLinks.value) out.push([H('link'), t(`mf.csv.lk.${l.kind}` as never), '', titleOf(l.from) || l.from, titleOf(l.to) || l.to, '', wonCell(l.amount)])
+  out.push([H('total'), t('flow.kRest'), payName.value, '', '', x.transferDate, wonCell(fig.value.rest)])
+  downloadCsv(`allot-flow-${ym.value}.csv`, out)
+}
 </script>
 
 <template>
   <main class="main flow" data-testid="flow">
-    <HeroCard :title="t('flow.title')" :label="t('mf.summaryLabel', { month: monthName })" data-testid="flow-summary">
-      <template #picker><MonthPicker v-model="ym" :now="thisYm" :band="band" :group="t('flow.month')" /></template>
-      <template #actions>
-        <Button sm icon="plus" data-testid="add-account" @click="accEdit = null">{{ t('flow.addAccountLabel') }}</Button>
-        <Button sm kind="pri" icon="plus" data-testid="add-send" @click="sendFrom = 'pay'">{{ t('flow.addSend') }}</Button>
-      </template>
-      <div class="hrow" style="gap:6px 10px">
-        <Pill tone="none" :tip="[phaseText, period].filter(Boolean).join('\n')" data-testid="flow-phase">{{ phaseText }}</Pill>
-        <Pill v-if="payTry !== null" tone="warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</Pill>
-        <span v-if="period" class="hint num" data-testid="flow-period">{{ period }}</span>
-      </div>
-      <KpiRow :n="3">
-        <Kpi data-kpi="in" icon="in" tone="in" :label="t('flow.kIn', { n: f.incomes.length })" :value="fmtMoney(f.totals.in)" :lines="[t('mf.kInLine', { n: f.incomes.filter((i) => i.received !== null).length })]" />
-        <Kpi data-kpi="send" icon="out" tone="out" :label="t('flow.kOut', { n: sentCount })" :value="fmtMoney(fig.send)" :lines="[t('mf.kSendLine', { date: `${Number(f.transferDate.slice(5, 7))}/${Number(f.transferDate.slice(8, 10))}` })]" />
-        <Kpi data-kpi="rest" icon="wallet" :tone="fig.rest < 0 ? 'warn' : 'rest'" :label="t('flow.kRest')" :value="fmtMoney(fig.rest)"
-          :lines="[t('flow.kLeft', { amount: fmtMoney(fig.left) }), t('flow.kSpend', { amount: fig.out ? `−${fmtMoney(fig.out)}` : fmtMoney(0) })]" />
-      </KpiRow>
-      <RatioBar v-if="bar.length" :parts="bar" :label="barLabel" data-testid="flow-bar" />
-    </HeroCard>
+    <PageHead :title="t('flow.title')" :desc="t('mf.headDesc')">
+      <MonthPicker v-model="ym" :now="thisYm" :band="band" :group="t('flow.month')" />
+      <IconButton icon="download" :label="t('mf.csvLabel', { month: monthName })" data-testid="flow-csv" @click="exportCsv" />
+      <Button kind="pri" icon="pencil" data-testid="flow-edit" @click="editOpen = { targetId: null }">{{ t('mf.editSplit') }}</Button>
+    </PageHead>
+    <!-- the 구간 toolbar (the design's), with what the head had before: the phase pill, the period, + 통장, + 보내기 -->
+    <div class="ftool" data-testid="flow-tool" style="margin-top:-8px">
+      <span id="flow-seg-l" class="hint">{{ t('mf.seg') }}</span>
+      <Dropdown v-if="phaseRows.length" v-model="phaseModel" :options="phaseOptions" :title="t('mf.seg')" labelledby="flow-seg-l" :off="[NO_PHASE]" data-testid="flow-seg" />
+      <Pill tone="none" :tip="[phaseText, period].filter(Boolean).join('\n')" data-testid="flow-phase">{{ phaseText }}</Pill>
+      <Pill v-if="payTry !== null" tone="warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</Pill>
+      <span class="hint num">{{ phaseNote }}<template v-if="period"> · <span data-testid="flow-period">{{ period }}</span></template></span>
+      <span style="flex-grow:1" />
+      <Button sm icon="plus" data-testid="add-phase-head" @click="phaseEdit = { initial: null }">{{ t('flow.addPhase') }}</Button>
+      <Button sm icon="plus" data-testid="add-account" @click="accEdit = null">{{ t('flow.addAccountLabel') }}</Button>
+      <Button sm icon="plus" data-testid="add-send" @click="sendFrom = 'pay'">{{ t('flow.addSend') }}</Button>
+    </div>
+    <section class="stats" data-testid="flow-summary" :aria-label="t('mf.summaryLabel', { month: monthName })">
+      <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :warn="k.warn" />
+    </section>
 
-    <div class="cols3">
-      <div class="lcol">
-        <Card :title="t('mf.mapTitle')" :desc="t('mf.mapDesc')" data-testid="flow-map">
-          <template #actions>
-            <Button sm icon="plus" data-testid="add-target" @click="targetEdit = { initial: null }">{{ t('flow.acc.addTarget') }}</Button>
-          </template>
-          <div v-if="!phone" style="padding:4px 16px 0"><div ref="mapEl">
-            <FlowRibbons pick :nodes="ribbonNodes" :links="ribbonLinks" :scale="ribbonScale" :width="layout.width" :height="layout.height" :label="mapAria" :selected="pick" :hi="chain" @pick="select" />
-          </div></div>
-          <FlowTree v-else :rows="treeRows" :selected="pick" :label="t('flow.listLabel')" @pick="select" />
-          <div class="klegend" style="padding:8px 16px 14px" aria-hidden="true">
-            <span><i class="sw" :style="{ background: mark('in') }" />{{ t('mf.legend.in') }}</span>
-            <span><i class="sw" :style="{ background: mark('out') }" />{{ t('mf.legend.send') }}</span>
-            <span><i class="sw" :style="{ background: mark('spend') }" />{{ t('mf.legend.out') }}</span>
-            <span><i class="sw" :style="{ background: mark('rest') }" />{{ t('mf.legend.rest') }}</span>
+    <div class="pgrid">
+      <div class="pmain">
+        <section class="scard" data-testid="flow-map" :aria-label="t('mf.mapTitle')">
+          <div class="sch">
+            <div class="klegend" aria-hidden="true">
+              <span><i class="sw" :style="{ background: mark('in') }" />{{ t('mf.legend.in') }}</span>
+              <span><i class="sw" :style="{ background: mark('out') }" />{{ t('mf.legend.send') }}</span>
+              <span><i class="sw" :style="{ background: mark('spend') }" />{{ t('mf.legend.out') }}</span>
+              <span><i class="sw swdash" style="border-color:var(--warn)" />{{ t('mf.legend.short') }}</span>
+            </div>
+            <span class="hint">{{ t('mf.mapHint') }}</span>
           </div>
-        </Card>
+          <div v-if="!phone" ref="mapEl">
+            <FlowRibbons pick :nodes="ribbonNodes" :links="ribbonLinks" :cols="mapCols" :scale="ribbonScale" :width="layout.width" :height="layout.height" :label="mapAria" :selected="pick" :hi="chain" @pick="select" />
+          </div>
+          <div v-else class="icol" data-testid="flow-mini">
+            <FlowMini v-for="m in miniMaps" :key="m.key" :head="m.head" :items="m.items" :color="m.color" :label="m.label" :selected="pick" @pick="select" />
+          </div>
+          <RatioBar v-if="bar.length" :parts="bar" :label="barLabel" data-testid="flow-bar" />
+          <div class="hrow" style="gap:8px">
+            <span class="hint" style="flex:1 1 200px">{{ t('mf.mapDesc') }}</span>
+            <Button sm icon="plus" data-testid="add-target" @click="targetEdit = { initial: null }">{{ t('flow.acc.addTarget') }}</Button>
+          </div>
+        </section>
         <FlowSetup :ym="ym" @edit-account="(a) => (accEdit = a)" @view-account="(id) => (accView = id)" @edit-card="(c) => (cardEdit = c)" @add-transfer="xferEdit = { initial: null }" @link="linkOpen = true" />
       </div>
 
-      <!-- the info box: shows only (a bottom sheet on a phone when a card is picked) -->
+      <!-- the info box (the design's 고른 카드 내역): shows only (a bottom sheet on a phone when a card is picked) -->
       <div v-if="phone && pick" class="sheetbg" aria-hidden="true" @click="pick = null" />
-      <InfoPanel :title="boxTitle" :class="{ sheet: phone && !!pick }" data-testid="flow-box" :data-pick="pick ?? ''">
+      <InfoPanel :title="boxTitle" :label="t('mf.boxLabel')" :kind="boxHead?.kind" :amount="boxHead?.amount" :amount-color="boxHead?.color" :sub="boxHead?.sub"
+        :class="['fbox', { sheet: phone && !!pick }]" data-testid="flow-box" :data-pick="pick ?? ''">
         <template v-if="pick" #actions>
-          <IconButton v-if="phone" icon="x" :label="t('common.close')" @click="pick = null" />
-          <Button v-else sm kind="ghost" icon="chev-l" data-testid="box-month" @click="pick = null">{{ t('mf.backToMonth') }}</Button>
+          <div class="btns" style="flex:none;justify-content:flex-end">
+            <Button v-if="boxEdit" sm kind="pri" icon="pencil" data-testid="box-edit" @click="boxEdit()">{{ t('flow.edit') }}</Button>
+            <IconButton v-if="phone" icon="x" :label="t('common.close')" @click="pick = null" />
+            <Button v-else sm kind="ghost" icon="chev-l" data-testid="box-month" @click="pick = null">{{ t('mf.backToMonth') }}</Button>
+          </div>
         </template>
 
         <!-- ===== the month ===== -->
@@ -596,13 +731,15 @@ const remainderTarget = computed(() => store.targets.find((x) => x.kind === 'rem
           </div>
         </template>
 
+        <div v-if="boxFoot" class="sec" style="border-bottom:0"><KvList box :warn="boxFoot.warn" :items="boxFoot.items" data-testid="box-foot" /></div>
         <template #foot><span class="hint" style="flex:1 1 100%">{{ t('mf.boxFoot') }}</span></template>
       </InfoPanel>
     </div>
 
     <!-- dialogs -->
     <TargetEditor v-if="targetEdit" :key="targetEdit.initial?.id ?? `new-${targetEdit.accountId ?? ''}`" :initial="targetEdit.initial" :account-id="targetEdit.accountId" :ym="ym" @close="targetEdit = null" />
-    <PhaseEditor v-if="phaseEdit" :key="phaseEdit.initial?.id ?? 'new'" :initial="phaseEdit.initial" :ym="ym" @close="phaseEdit = null" />
+    <PhaseEditor v-if="phaseEdit" :key="phaseEdit.initial?.id ?? `new-${phaseEdit.draft?.from ?? ''}`" :initial="phaseEdit.initial" :draft="phaseEdit.draft" :ym="ym" @close="phaseEdit = null" />
+    <FlowEditDialog v-if="editOpen" :key="`fe-${editOpen.targetId ?? ''}-${ym}`" :ym="ym" :pay="f.totals.in" :target-id="editOpen.targetId" @close="editOpen = null" @new-phase="newPhaseFrom" @edit-target="editTargetFrom" />
     <SplitDialog v-if="splitOpen" :remainder="f.rest.amount" @close="splitOpen = false" />
     <AdjustDialog v-if="adjusting" :key="`${adjusting.id}-${ym}`" :target="adjusting" :ym="ym" :pay="f.totals.in" @close="adjusting = null" />
     <CalcDialog v-if="calc" :kind="calc.kind" :name="calc.name" :amount="calc.amount" :ym="ym" :pay="f.totals.in" @close="calc = null" @pay="calc = null; payOpen = true" />

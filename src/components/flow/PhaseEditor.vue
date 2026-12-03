@@ -30,7 +30,13 @@ import { fmtMoney } from '../../lib/display'
 import { thisYm } from '../../lib/month'
 import type { AllocationKind, BudgetGroup, Phase } from '../../data/types'
 
-const props = defineProps<{ initial: Phase | null; /** the month looked at: a new phase starts on it */ ym: string }>()
+const props = defineProps<{
+  initial: Phase | null
+  /** the month looked at: a new phase starts on it */
+  ym: string
+  /** a new phase filled in ahead (자금 흐름's 고치기 › 새 구간, spec 022 R-4): its start and amounts, still all editable */
+  draft?: { from: string; amounts: Record<string, number> }
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -48,6 +54,10 @@ const ed = useEditor(
 )
 const edit = ed.item
 ed.open(props.initial ?? undefined)
+if (edit.value && !props.initial && props.draft) {
+  edit.value.from = props.draft.from
+  edit.value.amounts = { ...props.draft.amounts }
+}
 watch(edit, (v) => { if (!v) emit('close') })
 const isNew = !props.initial
 const title = props.initial ? t('payroll.editPhase') : t('payroll.addPhase')
@@ -68,7 +78,7 @@ const setAmount = (id: string, v: number | null) => { edit.value!.amounts[id] = 
 
 // S-17: the editor opens the targets with an amount in that phase (a new phase: in the phase of the month looked at);
 // the others wait behind '+ 이 구간에 넣기'
-const base: Phase | null = props.initial ?? phaseAt(store.phases, props.ym)
+const base: Pick<Phase, 'amounts'> | null = props.initial ?? (props.draft ? { amounts: props.draft.amounts } : phaseAt(store.phases, props.ym))
 const shownIds = ref<Set<string>>(new Set(amountTargets.value.filter((tg) => (base?.amounts[tg.id] ?? 0) !== 0).map((tg) => tg.id)))
 const addOpen = ref(false)
 const shown = computed(() => amountTargets.value.filter((tg) => shownIds.value.has(tg.id)))

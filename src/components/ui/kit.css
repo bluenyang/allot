@@ -932,3 +932,9 @@ footer{padding:14px 16px!important;flex-direction:column}
 .rcb .btn{min-height:44px}
 .fmini{padding:12px 10px}
 }
+/* worker A: 자금 흐름 — the box beside the map takes the aside's width; a quiet note (when a change counts) */
+.fpanel.fbox{flex:1 1 280px;border-radius:var(--r-card)}
+.fpanel .ph.fselh{align-items:flex-start;padding-top:16px}
+.fselh .fsel{flex:1;min-width:0}
+.wnote.soft{background:var(--soft);color:var(--ink-3)}
+.wnote.soft > .ic{color:var(--ink-3)}

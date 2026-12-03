@@ -28,7 +28,7 @@ const kst = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' })
 const thisYm = () => kst().slice(0, 7)
 const ymAdd = (ym: string, n: number) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7)
 
-const kpi = (page: Page, k: string) => page.locator(`.kp[data-kpi="${k}"] .kt b`)
+const kpi = (page: Page, k: string) => page.locator(`.stat[data-kpi="${k}"] .stv`)
 const box = (page: Page) => page.getByTestId('flow-box')
 const node = (page: Page, key: string) => page.locator(`[data-testid=flow-map] [data-node="${key}"]`)
 const dialog = (page: Page) => page.locator('.dlg').last()
@@ -214,11 +214,11 @@ test.describe.serial('자금 흐름', () => {
     expect(o).toBeLessThanOrEqual(0)
   })
 
-  test('phone: the map is a tree; a row opens its box as a bottom sheet', async ({ page, request }) => {
+  test('phone: the map is the two-stage maps; a card opens its box as a bottom sheet', async ({ page, request }) => {
     const subs = await accId(request, 'Demo Subs')
     await page.setViewportSize({ width: 390, height: 844 })
     await open(page)
-    const row = page.locator(`.trow[data-node="ac:${subs}"]`)
+    const row = page.getByTestId('flow-mini').locator(`[data-node="ac:${subs}"]`).first()
     await expect(row).toBeVisible()
     await row.click()
     await expect(box(page)).toHaveClass(/sheet/)
