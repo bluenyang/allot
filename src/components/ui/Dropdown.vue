@@ -4,6 +4,8 @@
 // The list floats over the page (it never pushes fields), the chosen item has a check.
 // Keys: on the field Enter · Space · ↓ · ↑ open; in the list ↓ ↑ Home End move, Enter · Space pick, Esc · Tab close
 // and return to the field. A click outside or a wheel closes it.
+// `off`: keys shown in the list but not choosable (aria-disabled, faint); their label says why. The value may still be
+// one of them (shown on the field as it is) until another is picked.
 import { computed, nextTick, ref } from 'vue'
 import Icon from './Icon.vue'
 import { place } from './float'
@@ -17,6 +19,8 @@ const props = defineProps<{
   labelledby?: string
   /** the trigger's minimum width (--ddw) */
   width?: string
+  /** keys listed but not choosable */
+  off?: readonly K[]
 }>()
 const model = defineModel<K>({ required: true })
 const open = ref(false)
@@ -24,6 +28,7 @@ const trig = ref<HTMLButtonElement | null>(null)
 const pop = ref<HTMLElement | null>(null)
 const cur = computed(() => props.options.find((o) => o[0] === model.value) ?? props.options[0]!)
 const vid = computed(() => (props.id ? `${props.id}-v` : undefined))
+const isOff = (k: K) => !!props.off?.includes(k)
 
 async function show() {
   open.value = true
@@ -37,6 +42,7 @@ function shut(back: boolean) {
   if (back) void nextTick(() => trig.value?.focus())
 }
 function pick(v: K) {
+  if (isOff(v)) return
   model.value = v
   shut(true)
 }
@@ -65,8 +71,8 @@ function lkey(e: KeyboardEvent) {
     <template v-if="open">
       <span class="ddbg" @click="shut(false)" @wheel="shut(false)" />
       <span ref="pop" class="ddpop" role="listbox" :aria-label="title" @keydown="lkey">
-        <button v-for="o in options" :key="o[0]" :class="['ddo', { on: o[0] === cur[0] }]" type="button" role="option" tabindex="-1"
-          :aria-selected="o[0] === cur[0] ? 'true' : 'false'" @click="pick(o[0])"><span>{{ o[1] }}</span><Icon v-if="o[0] === cur[0]" name="check" /></button>
+        <button v-for="o in options" :key="o[0]" :class="['ddo', { on: o[0] === cur[0], off: isOff(o[0]) }]" type="button" role="option" tabindex="-1"
+          :aria-selected="o[0] === cur[0] ? 'true' : 'false'" :aria-disabled="isOff(o[0]) ? 'true' : undefined" @click="pick(o[0])"><span>{{ o[1] }}</span><Icon v-if="o[0] === cur[0]" name="check" /></button>
       </span>
     </template>
   </span>

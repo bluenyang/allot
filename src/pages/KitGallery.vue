@@ -14,6 +14,7 @@ import ChatComposer from '../components/ui/ChatComposer.vue'
 import ChatMessages from '../components/ui/ChatMessages.vue'
 import ChatMine from '../components/ui/ChatMine.vue'
 import ChatSources from '../components/ui/ChatSources.vue'
+import CheckList from '../components/ui/CheckList.vue' // 6b
 import Chips from '../components/ui/Chips.vue'
 import ChoiceCards from '../components/ui/ChoiceCards.vue'
 import ColorPicker from '../components/ui/ColorPicker.vue'
@@ -29,6 +30,7 @@ import Dropdown from '../components/ui/Dropdown.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
 import Field from '../components/ui/Field.vue'
 import FlowRibbons, { type FlowLink, type FlowNode } from '../components/ui/FlowRibbons.vue'
+import FlowTree, { type TreeRow } from '../components/ui/FlowTree.vue'
 import HelpButton from '../components/ui/HelpButton.vue'
 import HeroCard from '../components/ui/HeroCard.vue'
 import Icon from '../components/ui/Icon.vue'
@@ -158,6 +160,11 @@ const shiftNote = computed(() => {
 })
 const hex = ref('#14705A')
 const ico = ref<IconName>('utensils')
+// 6a: a dropdown option that cannot be chosen, an icon picker that may be at its default, a percent field with decimals
+const ddOff = ref<'living' | 'hub' | 'save' | 'none'>('living')
+const DD_OFF = [['none', '연결 안 함 · 분배 대상은 통장에 연결해야 해요'], ['hub', '△△은행 통장 · 월급이 들어오는 통장이라 고를 수 없어요'], ['living', '생활비 통장 · ○○은행'], ['save', '적금 · ○○은행']] as const
+const icoDef = ref<IconName | null>(null)
+const pctV = ref<number | null>(33.33)
 // charts
 const KPIS3 = [
   { icon: 'in', tone: 'in', label: '들어옴 · 1곳', value: won(3200000) },
@@ -192,6 +199,17 @@ const NODES: FlowNode[] = [
 const LK = [['liv', 'sal', 'liv', 890000, 'living', '급여 통장 → 생활비 통장'], ['hub', 'sal', 'hub', 330000, 'spend', '급여 통장 → △△은행 통장'], ['sav', 'sal', 'sav', 400000, 'saving', '급여 통장 → 적금'], ['emg', 'sal', 'emg', 200000, 'saving', '급여 통장 → 비상금'],
   ['inv', 'sal', 'inv', 1400000, 'invest', '급여 통장 → 증권 계좌 5곳'], ['payL', 'liv', 'payL', 45000, 'spend', '생활비 통장 → 정기결제 2건'], ['pay', 'hub', 'pay', 154110, 'spend', '△△은행 통장 → 정기결제 7건'], ['house', 'hub', 'house', 100000, 'saving', '△△은행 통장 → 주택청약']] as const
 const LINKS: FlowLink[] = LK.map(([key, from, to, value, c, nmx]) => ({ key, from, to, value, color: markColour(c), tip: `${nmx} · ${won(value)} · ${Math.round((value / 3200000) * 100)}%` }))
+// 흐름 띠 with picking and the phone's tree (자금 흐름, spec 021)
+const fpick = ref<string | null>('hub')
+const PNODES: FlowNode[] = NODES.map((n) => ({ ...n, sub: n.key === 'sal' ? '월급 통장' : n.key === 'hub' ? '구독 · 26일' : undefined, ...(n.key === 'house' ? { dashed: true, sub: '받을 통장이 없어요' } : {}) }))
+const fhi = computed(() => (fpick.value ? new Set(LINKS.filter((l) => l.from === fpick.value || l.to === fpick.value).map((l) => l.key)) : null))
+const TREE: TreeRow[] = [
+  { key: 'sal', depth: 0, name: '급여 통장', sub: '월급 통장', amount: won(3200000), icon: 'landmark', tone: 'in' },
+  { key: 'hub', depth: 1, name: '△△은행 통장 (이름이 길면 낱말 사이에서 줄을 바꿔요)', sub: '구독 · 26일', amount: won(330000), icon: 'landmark' },
+  { key: 'pay', depth: 2, name: '정기결제 7건', sub: '카드 대금 · 다음 달 14일', amount: won(154110), icon: 'card', tone: 'spend' },
+  { key: 'house', depth: 1, name: '주택청약', sub: '받을 통장이 없어요', amount: won(100000), icon: 'alert', tone: 'warn', dashed: true },
+  { key: 'neg', depth: 1, name: '모자란 통장', sub: '여유', amount: `−${won(20000)}`, icon: 'wallet', tone: 'rest', bad: true },
+]
 // lists
 const acts = ref<Record<string, Actual>>({ gift: { amt: 100000, date: '2026-11-15', src: 'manual', memo: '' } })
 const ROWS = [
@@ -236,6 +254,14 @@ const USER = { name: '데모 사용자', role: '관리자', admin: true }
 const ask = ref('')
 const email = ref('demo@example.com')
 const pw = ref('password')
+// 6b: 체크 목록 — ticked ids; a row with `why` cannot be ticked
+const ckl = ref<readonly string[]>(['music', 'cloud'])
+const CKL = [
+  { id: 'music', label: '음악 스트리밍', sub: '카드 · 생활비 카드' },
+  { id: 'video', label: '영상 스트리밍', sub: '생활비 통장' },
+  { id: 'cloud', label: '클라우드', why: "'고정 지출'에 들어 있어요" },
+  { id: 'news', label: '뉴스 구독', why: '△△은행 통장에서 나가요' },
+]
 </script>
 
 <template>
@@ -426,6 +452,25 @@ const pw = ref('password')
       <div style="max-width:560px"><Field label="아이콘" as-button><IconPicker v-model="ico" tone="living" /></Field></div>
     </div>
   </Card>
+  <!-- 6a -->
+  <section aria-label="못 고르는 항목 · 기본 아이콘 · 퍼센트 칸">
+    <Card title="못 고르는 항목 · 기본 아이콘 · 퍼센트 칸" desc="고르기 칸 off: 목록에 보이지만 고를 수 없는 항목 (흐리게, 이유는 항목 글에). 아이콘 def · can-def: 값이 비면 종류의 기본 아이콘, 격자 끝에 기본 아이콘으로. 금액 칸 prefix · suffix · decimal: 단위를 바꾼 소수 칸.">
+      <div class="dbody">
+        <div class="drow" style="align-items:flex-start"><span class="dcap">못 고르는 항목 (off)</span><div style="flex:1;min-width:0;max-width:360px"><Field v-slot="{ id, lid }" label="연결 통장" req as-button><Dropdown :id="id" v-model="ddOff" :options="DD_OFF" :off="['none', 'hub']" title="연결 통장" full :labelledby="lid" /></Field></div></div>
+        <div style="max-width:560px"><Field label="아이콘 (기본 있음)" as-button><IconPicker :model-value="icoDef ?? 'wallet'" :def="icoDef === null" can-def @update:model-value="icoDef = $event" @def="icoDef = null" /></Field></div>
+        <div class="drow" style="align-items:flex-start"><span class="dcap">퍼센트 칸</span><div style="flex:1;min-width:0;max-width:240px"><Field v-slot="{ id }" label="비율 %"><MoneyInput :id="id" v-model="pctV" decimal prefix="" suffix="%" /></Field></div></div>
+      </div>
+    </Card>
+  </section>
+  <!-- 6b -->
+  <section aria-label="체크 목록">
+    <Card title="체크 목록" desc="여러 개를 고를 때 (지출 카드의 항목). 고를 수 없는 줄은 흐리게, 왜인지는 경고 글자로. 고른 줄 = 초록 테두리 + 체크.">
+      <div class="dbody">
+        <div class="drow" style="align-items:flex-start"><span id="ckl-l" class="dcap">구독</span><div style="flex:1;min-width:0;max-width:480px"><CheckList v-model="ckl" :items="CKL" labelledby="ckl-l" /></div></div>
+        <p class="dnote">상태: 안 고름 · 고름 · 고를 수 없음 (안 고름) · 고를 수 없음 (이미 고름: 그대로 남고 여기서 바뀌지 않음). 고른 것: {{ ckl.join(', ') || '없음' }}. aria: 묶음 role=group, 줄 role=checkbox · aria-checked, 고를 수 없는 줄 aria-disabled.</p>
+      </div>
+    </Card>
+  </section>
 </div>
 
 <!-- ───────── KPI · 차트 ───────── -->
@@ -449,6 +494,10 @@ const pw = ref('password')
     <div class="dbody">
       <div class="drow" style="align-items:flex-end"><span class="dcap">잔액 예상</span><MiniBars :bars="bars" label="생활비 통장 잔액 예상, 6달" /><span class="hint">생활비 통장 · 자금 흐름 상자와 같은 값</span></div>
       <FlowRibbons :nodes="NODES" :links="LINKS" :scale="88 / 3200000" :width="690" :height="388" label="자금 흐름 예: 급여 통장에서 생활비 통장 89만, △△은행 통장 33만, 적금 40만, 비상금 20만, 증권 계좌 140만" />
+      <!-- 자금 흐름 (spec 021): the cards pick (2px brand border, aria-pressed), the picked card's ribbons strong, a dashed card that needs something; the phone's tree -->
+      <div class="drow" style="align-items:flex-start"><span class="dcap">고르는 흐름 띠</span><span class="hint">카드를 누르면 고름 (지금: {{ fpick ?? '없음' }}) · 고른 카드의 띠만 진하게 · 점선 = 할 일이 있는 카드 · 이름은 두 줄까지, 낱말 사이에서 바꾸고 전체는 말풍선</span></div>
+      <FlowRibbons pick :nodes="PNODES" :links="LINKS" :scale="88 / 3200000" :width="690" :height="388" :selected="fpick" :hi="fhi" label="고르는 흐름 띠 예" @pick="(k) => (fpick = fpick === k ? null : k)" />
+      <div class="drow" style="align-items:flex-start"><span class="dcap">흐름 나무 (휴대폰)</span><div style="flex:1;min-width:0;max-width:390px;border:1px solid var(--line);border-radius:10px;overflow:hidden"><FlowTree :rows="TREE" :selected="fpick" label="흐름 나무 예" @pick="(k) => (fpick = k)" /></div></div>
     </div>
   </Card>
 </div>

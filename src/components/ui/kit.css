@@ -59,6 +59,11 @@ button.mi{border:0;background:transparent;font-family:inherit;cursor:pointer}
 .trow .nm small{font-size:11px;font-weight:700}
 .ph .tile{margin-top:2px}
 .node:hover{border-color:var(--brand)!important}
+/* 흐름 띠 with picking (자금 흐름): a card is a button; its name takes two lines at most, broken between words */
+.node.fnode{font:inherit;font-size:14px;line-height:1.3}
+.node.fnode:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.nn.nn2{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;line-height:1.25}
+.nsub{font-size:12px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tg{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;font-size:11px;font-weight:600;line-height:17px;vertical-align:1px;white-space:nowrap}
 .amt{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .colh{position:absolute;top:0;height:20px;font-size:13px;font-weight:600;color:var(--ink-3)}
@@ -683,3 +688,22 @@ footer{padding:14px 16px!important;flex-direction:column}
 .lcard{width:100%!important;margin-top:32px}
 .lg > .lfoot{flex-direction:column;padding:14px 16px}
 }
+/* 6a (자금 흐름 dialogs): a dropdown option that cannot be chosen (Dropdown `off`), its label (with why) may wrap; a
+   unit after a money field's number (MoneyInput `suffix`) */
+.ddo.off{color:var(--ink-3);cursor:not-allowed;white-space:normal}
+.ddo.off:hover{background:transparent}
+.money span.suf{border-right:0;border-left:1px solid var(--line)}
+/* 6b (자금 흐름 dialogs): 체크 목록 (CheckList) — rows with a check box, a name and a line; an off row is faint and its
+   line says why in the warning ink */
+.ckl{display:flex;flex-direction:column;gap:6px}
+.ckr{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ckr:hover:not([aria-disabled="true"]){border-color:var(--line-2)}
+.ckr.on{border-color:var(--brand);background:var(--sel)}
+.ckr[aria-disabled="true"]{cursor:not-allowed;background:var(--hover);color:var(--ink-3)}
+.ckb{flex:none;display:grid;place-items:center;width:20px;height:20px;border:2px solid var(--line-2);border-radius:5px;background:var(--field);color:var(--on-brand)}
+.ckr.on .ckb{background:var(--brand);border-color:var(--brand)}
+.ckt{flex:1;min-width:0;display:flex;flex-direction:column}
+.ckt b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.ckt small{font-size:12px;color:var(--ink-3);overflow-wrap:anywhere}
+.ckt small.why{color:var(--warn-ink)}
+.dlg .ckr{min-height:44px}
