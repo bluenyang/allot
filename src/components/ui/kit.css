@@ -844,4 +844,91 @@ footer{padding:14px 16px!important;flex-direction:column}
 .gtr .ib{margin-top:8px}
 .bsrc2 > div{border-left:0;border-top:1px solid var(--line)}
 .bsrc2 > div:first-child{border-top:0}
+/* worker A: 수입 · 자금 흐름 (spec 022 R-4) */
+/* a dashed part of a bar / a not-written month of the two-sided bars (money not in yet), and their legend swatch */
+.kseg.dash{border:1.5px dashed;box-sizing:border-box}
+.klegend .sw.swdash{border:1.5px dashed var(--ink-3);box-sizing:border-box;background:transparent}
+.dbnone{display:block;width:70%;flex:none;border:1.5px dashed var(--ink-3);border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box}
+/* 키·값 줄 (KvList) */
+.kvl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:13px}
+.kvl dt{color:var(--ink-3)}
+.kvl dd{margin:0;text-align:right;color:var(--ink)}
+.kvl.box{padding:12px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+.kvl.warn{background:var(--warn-bg)}
+/* a card holding underline tabs in its head (the design's 수입 tabs) and what sits under them */
+.scard.tcard{padding:0;gap:0}
+.tcardh{padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tcardh .tabs{border-bottom:0}
+.tcard .tbody{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.tcard .tbl td,.tcard .tbl th{padding-left:20px;padding-right:12px}
+.tbl tr.cur td{background:var(--hover)}
+.tbl td .nm{font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.tfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 20px;border-top:1px solid var(--line)}
+.tfoot.top{border-top:0;border-bottom:1px solid var(--line)}
+.tot{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+/* a plain row of a list in a card: name and rule, a muted column, the amount, buttons (정기 수입) */
+.rgrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:14px 20px;border-top:1px solid var(--line)}
+.tfoot.top + .rgrow{border-top:0}
+.rgrow .nm{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rgrow .nm b{font-size:15px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.rgrow .nm small{font-size:12px;color:var(--ink-3)}
+.rga{flex:1 1 140px}
+.rgv{font-size:15px;font-weight:600;color:var(--in-ink);white-space:nowrap}
+.rgb{display:flex;gap:6px;align-items:center}
+/* the phone's summary card of three numbers, a column of row cards, a full-width segmented control */
+.isum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.isum > span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.isum small{font-size:12px;font-weight:600;color:var(--ink-3)}
+.isum b{font-size:15px;font-weight:700;white-space:nowrap}
+.icol{display:flex;flex-direction:column;gap:10px}
+.seg.segfull{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rhead{display:flex;align-items:center;gap:8px}
+.rcard{display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.rch,.rcb{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rch{align-items:flex-start}
+.rcard .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rcard .nm b{font-size:15px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.rcb .nm b{font-size:16px;font-weight:700;white-space:nowrap}
+.rcard .nm small{font-size:12px;color:var(--ink-3)}
+.rcard.rgrow{padding:12px 14px}
+/* 흐름 띠, the design's card: kind line on top, the name, the amount; column titles above the map; the 모자람 badge */
+.fcols{position:relative;height:22px;margin:0 auto 6px;font-size:12px;font-weight:600;color:var(--ink-3)}
+.fcols > span{position:absolute;top:0}
+.node.fkind{align-items:flex-start;border-radius:12px;padding:10px 12px}
+.fkl{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fkn{font-weight:700;color:var(--ink)}
+.fwarn{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--warn-ink);white-space:nowrap}
+/* 휴대폰 두 단계 흐름도 (FlowMini) */
+.fmini{display:flex;flex-direction:column;gap:10px;padding:14px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.fmh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.fmh.warn{background:var(--warn-bg);border-color:var(--warn)}
+.fmh.on,.fmc.on{border:2px solid var(--brand);box-shadow:0 0 0 4px var(--brand-bg)}
+.fmt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.fmt small{font-size:12px;color:var(--ink-3)}
+.fmt b{font-size:15px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.fmv{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.fmv b,.fmc > b{font-size:17px;font-weight:700;white-space:nowrap}
+.fmmap{position:relative}
+.fmsvg{position:absolute;left:0;top:0}
+.fmc{position:absolute;left:70px;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.fmc .fmt b{font-size:14px}
+.fmc > b{font-size:14px}
+.fmc.dashed{border:1px dashed var(--warn);background:var(--warn-bg)}
+.fmh:focus-visible,.fmc:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* 자금 흐름: the 구간 toolbar, the card head of the picked card's box */
+.ftool{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.fsel{display:flex;flex-direction:column;gap:4px}
+.fsel small{font-size:12px;color:var(--ink-3)}
+.fsel h2{margin:0;font-size:19px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.fsel b.big{font-size:22px;font-weight:700;white-space:nowrap}
+.fselh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fsec{display:flex;flex-direction:column;gap:4px}
+.fsec > h3{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ink-3)}
+.fsec .lgr:first-of-type{border-top:1px solid var(--line)}
+@media (max-width:760px){
+/* worker A: 수입 · 자금 흐름 */
+.tcard .tbl td,.tcard .tbl th{padding-left:14px}
+.rgrow{padding:12px 14px}
+.rcb .btn{min-height:44px}
+.fmini{padding:12px 10px}
 }

@@ -31,6 +31,7 @@ import EmptyState from '../components/ui/EmptyState.vue'
 import Field from '../components/ui/Field.vue'
 import FlowRibbons, { type FlowLink, type FlowNode } from '../components/ui/FlowRibbons.vue'
 import FlowTree, { type TreeRow } from '../components/ui/FlowTree.vue'
+import FlowMini from '../components/ui/FlowMini.vue' // worker A
 import HelpButton from '../components/ui/HelpButton.vue'
 import HeroCard from '../components/ui/HeroCard.vue'
 import Icon from '../components/ui/Icon.vue'
@@ -42,6 +43,7 @@ import Kbd from '../components/ui/Kbd.vue'
 import Kpi from '../components/ui/Kpi.vue'
 import KpiRow from '../components/ui/KpiRow.vue'
 import KvTiles from '../components/ui/KvTiles.vue'
+import KvList from '../components/ui/KvList.vue' // worker A
 import ListBox from '../components/ui/ListBox.vue'
 import ListRow from '../components/ui/ListRow.vue'
 import LoginCard from '../components/ui/LoginCard.vue'
@@ -225,6 +227,27 @@ const TREE: TreeRow[] = [
   { key: 'house', depth: 1, name: '주택청약', sub: '받을 통장이 없어요', amount: won(100000), icon: 'alert', tone: 'warn', dashed: true },
   { key: 'neg', depth: 1, name: '모자란 통장', sub: '여유', amount: `−${won(20000)}`, icon: 'wallet', tone: 'rest', bad: true },
 ]
+// worker A (spec 022 R-4): a dashed part (money not in yet), a month with nothing written, key/value lines, the design's
+// flow cards with column titles and the 모자람 badge, the phone's two-stage flow
+const RATIO_DASH = [{ label: '확인됨', value: 2100000, color: markColour('in') }, { label: '아직 예상', value: 1250000, color: markColour('in'), dashed: true, bg: 'var(--in-bg)' }]
+const dbarsNone = dbars.map((b, i) => (i >= 4 ? { ...b, none: true, tip: `${DFULL[i]} · 아직 안 적음` } : b))
+const KV = [{ k: '들어오는 날', v: '매달 25일 · 휴일이면 앞날' }, { k: '받는 통장', v: '급여 통장' }, { k: '분배', v: '26일 · 5곳' }, { k: '지난 4개월 평균 차이', v: `+${won(27520)}`, color: 'var(--rest-ink)', strong: true }]
+const KNODES: FlowNode[] = NODES.filter((n) => n.key !== 'payL' && n.key !== 'house').map((n) => ({
+  ...n, kind: n.key === 'sal' ? '통장 · 여유' : n.key === 'pay' ? '지출 · 구독' : '통장 · 저축', big: false, amountColor: n.key === 'pay' ? markColour('spend') : markColour('out'),
+  ...(n.key === 'sal' ? { warn: '모자람', amount: `−${won(20000)}` } : {}),
+}))
+const KLINKS = LINKS.filter((l) => l.to !== 'payL' && l.to !== 'house')
+const KCOLS = [{ x: 0, w: 150, label: '통장' }, { x: 250, w: 196, label: '통장' }, { x: 520, w: 170, label: '지출' }]
+const mpick = ref<string | null>(null)
+const MHEAD = { key: 'pay', kind: '수입 · 25일', name: '월급', amount: won(3200000), value: 3200000, amountColor: markColour('in') }
+const MITEMS = [
+  { key: 'liv', kind: '생활', name: '생활비 통장', amount: won(890000), value: 890000 },
+  { key: 'hub', kind: '구독', name: '△△은행 통장 (이름이 길면 낱말 사이에서 줄을 바꿔요)', amount: won(330000), value: 330000 },
+  { key: 'sav', kind: '저축', name: '적금', amount: won(400000), value: 400000 },
+  { key: 'house', kind: '받을 통장이 없어요', name: '주택청약', amount: won(100000), value: 100000, dashed: true },
+]
+const MHEAD2 = { key: 'main', kind: '통장 · 여유', name: '급여 통장', amount: `−${won(20000)}`, value: 0, warn: '모자람' }
+const MITEMS2 = [{ key: 'inst', kind: '할부', name: '카드 대금', amount: won(150000), value: 150000 }, { key: 'subs', kind: '구독', name: '바로 내는 구독', amount: won(43600), value: 43600 }]
 // lists
 const acts = ref<Record<string, Actual>>({ gift: { amt: 100000, date: '2026-11-15', src: 'manual', memo: '' } })
 const ROWS = [
@@ -516,6 +539,23 @@ const CKL = [
       <div class="drow" style="align-items:flex-start"><span class="dcap">고르는 흐름 띠</span><span class="hint">카드를 누르면 고름 (지금: {{ fpick ?? '없음' }}) · 고른 카드의 띠만 진하게 · 점선 = 할 일이 있는 카드 · 이름은 두 줄까지, 낱말 사이에서 바꾸고 전체는 말풍선</span></div>
       <FlowRibbons pick :nodes="PNODES" :links="LINKS" :scale="88 / 3200000" :width="690" :height="388" :selected="fpick" :hi="fhi" label="고르는 흐름 띠 예" @pick="(k) => (fpick = fpick === k ? null : k)" />
       <div class="drow" style="align-items:flex-start"><span class="dcap">흐름 나무 (휴대폰)</span><div style="flex:1;min-width:0;max-width:390px;border:1px solid var(--line);border-radius:10px;overflow:hidden"><FlowTree :rows="TREE" :selected="fpick" label="흐름 나무 예" @pick="(k) => (fpick = k)" /></div></div>
+    </div>
+  </Card>
+  <!-- worker A (spec 022 R-4) -->
+  <Card title="점선 칸 · 안 적은 달 · 키·값 줄" desc="비율 막대의 점선 칸 = 아직 들어오지 않은 돈 (옅은 바탕 + 같은 색 점선). 위아래 막대의 점선 = 아직 안 적은 달 (범례에도 점선). 키·값 줄: 이름은 흐린 글자, 값은 오른쪽 (뜻 색·굵게 가능), box = 옅은 바탕 (흐름 카드의 아랫줄), warn = 경고 바탕.">
+    <div class="dbody">
+      <RatioBar :parts="RATIO_DASH" label="11월 들어올 돈: 확인됨과 아직 예상" />
+      <div style="max-width:520px"><DiffBars :bars="dbarsNone" label="받은 돈과 예상의 차이, 6달 (두 달 안 적음)" :up="{ label: '더 받음 (여유 늘어남)', color: markColour('rest') }" :down="{ label: '덜 받음 (여유 줄어듦)', color: markColour('warn') }" :empty="{ label: '아직 안 적음' }" /></div>
+      <div style="max-width:320px;display:flex;flex-direction:column;gap:10px"><KvList :items="KV" /><KvList box :items="[{ k: '11월 말 잔액 예상', v: won(412000) }]" /><KvList box warn :items="[{ k: '이달 여유', v: `−${won(20000)} 모자람`, color: 'var(--warn-ink)', strong: true }]" /></div>
+    </div>
+  </Card>
+  <Card title="흐름 카드 (디자인) · 휴대폰 두 단계 흐름도" desc="흐름 띠의 카드에 kind 줄을 주면 아이콘 없이 종류 · 이름 · 금액, warn = 경고 바탕과 테두리, 모자람 배지. cols = 열 이름. 휴대폰: 위 카드(수입 또는 통장) → 왼쪽 막대 → 띠 → 오른쪽 카드. 띠 굵기 = 금액, 고른 카드의 띠만 진하게, 점선 카드 = 할 일이 있는 카드.">
+    <div class="dbody">
+      <FlowRibbons pick :nodes="KNODES" :links="KLINKS" :cols="KCOLS" :scale="88 / 3200000" :width="690" :height="388" :selected="fpick" :hi="fhi" label="디자인 흐름 카드 예" @pick="(k) => (fpick = fpick === k ? null : k)" />
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <div style="flex:0 1 360px;min-width:0"><FlowMini :head="MHEAD" :items="MITEMS" color="var(--send)" label="분배" :selected="mpick" @pick="(k) => (mpick = mpick === k ? null : k)" /></div>
+        <div style="flex:0 1 360px;min-width:0"><FlowMini :head="MHEAD2" :items="MITEMS2" color="var(--out)" label="여유와 지출" :selected="mpick" @pick="(k) => (mpick = mpick === k ? null : k)" /></div>
+      </div>
     </div>
   </Card>
 </div>
