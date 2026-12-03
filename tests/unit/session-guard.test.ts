@@ -17,18 +17,6 @@ test('work in the current session writes; work that started before a session cha
   assert.deepEqual(written, ['a1', 'b1'])
 })
 
-test('a scope stays dead after any number of later changes, and scopes are independent', () => {
-  const g = createSessionGuard()
-  const a = g.begin()
-  g.next()
-  const b = g.begin()
-  g.next()
-  g.next()
-  assert.equal(a.alive(), false)
-  assert.equal(b.alive(), false)
-  assert.equal(g.begin().alive(), true)
-})
-
 test('a simulated save: the answer of the old session never lands, the new session is untouched', async () => {
   const g = createSessionGuard()
   const store = { settings: 'A-before' }

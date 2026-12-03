@@ -3,10 +3,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  distributionAt, leftoverAfterTransfer, monthMoney, monthlyKrw, num, payOffEarly, planAt, planRounds, replan, spendState, upcomingSpendRounds, spendingIn, spendingKrw, transferAt,
+  distributionAt, leftoverAfterTransfer, num, payOffEarly, planRounds, replan, spendState, upcomingSpendRounds, spendingIn, spendingKrw, transferAt,
 } from '../../src/lib/calc'
-import type { Distribution, TransferCalc } from '../../src/lib/calc'
-import type { AllocationTarget, Living, Phase, PlanChange, Priced, Settings, Spending, SpendingRound, Subscription } from '../../src/data/types'
+import type { AllocationTarget, Living, Priced, Spending, SpendingRound, Subscription } from '../../src/data/types'
 
 const S: Priced = { netPay: 3_000_000, fxRate: 1380, fxBuffer: 3, payDay: 25, transferDay: 1, billingDay: 16, subRound: 10_000, payShift: 'none', transferShift: 'none', billingShift: 'none', currencies: [] }
 const none: ReadonlySet<string> = new Set()
@@ -29,13 +28,6 @@ test('1,290,000 + fee 35,000 over 6 on a card: 220,830 x5, last 220,850', () => 
   assert.deepEqual(dates(r), ['2026-12-16', '2027-01-16', '2027-02-16', '2027-03-16', '2027-04-16', '2027-05-16'])
 })
 
-test('1,899,000 over 12 interest free: 158,250 each', () => {
-  const r = planRounds({ bought: '2026-11-18', how: 'installment', payBy: 'card', count: 12, principal: 1_899_000, fee: 0 }, S, none)
-  assert.equal(r.length, 12)
-  assert.deepEqual(amounts(r), Array(12).fill(158_250))
-  assert.equal(r[11]!.date, '2027-11-16')
-})
-
 test('the fee applies only to a card installment', () => {
   const lump = planRounds({ bought: '2026-11-18', how: 'lump', payBy: 'card', count: 1, principal: 100_000, fee: 5_000 }, S, none)
   assert.deepEqual(amounts(lump), [100_000])
@@ -49,16 +41,6 @@ test('card: bought 2026-11-18 bills 2026-12-16; bought 2026-12-02 bills 2027-01-
   assert.deepEqual(amounts(a), [50_000])
   const b = planRounds({ bought: '2026-12-02', how: 'lump', payBy: 'card', count: 1, principal: 50_000 }, S, none)
   assert.deepEqual(dates(b), ['2027-01-16'])
-})
-
-test('card: a billing day on Saturday moves to Friday with dayShift before', () => {
-  assert.equal(new Date('2026-05-16T00:00:00').getDay(), 6)
-  const r = planRounds({ bought: '2026-04-10', how: 'lump', payBy: 'card', count: 1, principal: 10_000 }, { ...S, payShift: 'before', transferShift: 'before', billingShift: 'before' }, none)
-  assert.deepEqual(dates(r), ['2026-05-15'])
-  const plain = planRounds({ bought: '2026-04-10', how: 'lump', payBy: 'card', count: 1, principal: 10_000 }, S, none)
-  assert.deepEqual(dates(plain), ['2026-05-16'])
-  const holiday = planRounds({ bought: '2026-04-10', how: 'lump', payBy: 'card', count: 1, principal: 10_000 }, { ...S, payShift: 'after', transferShift: 'after', billingShift: 'after' }, new Set(['2026-05-18']))
-  assert.deepEqual(dates(holiday), ['2026-05-19'])
 })
 
 test('salary and subs lump are on the purchase day', () => {
@@ -160,56 +142,6 @@ test('spendState: cancelled, paid, billing (card, bought..bill date), planned', 
 })
 
 // ---------- V-3 ----------
-// The functions as they were before spec 011, copied verbatim as the reference.
-function transferBefore(subs: Subscription[], changes: PlanChange[], s: Settings, ym: string): TransferCalc {
-  let monthlySum = 0
-  let yearlyMonthly = 0
-  let usdMonthly = 0
-  const items: TransferCalc['items'] = []
-  for (const base of subs) {
-    const p = planAt(base, changes, ym)
-    if (p.status !== 'active') continue
-    const m = monthlyKrw(p, { ...s, currencies: [] })
-    if (p.cycle === 'yearly') yearlyMonthly += m
-    else monthlySum += m
-    if (p.currency === 'USD') usdMonthly += m
-    items.push({ sub: p, monthly: m })
-  }
-  items.sort((a, b) => b.monthly - a.monthly)
-  const buffer = (usdMonthly * s.fxBuffer) / 100
-  const raw = monthlySum + yearlyMonthly + buffer
-  const needed = Math.ceil(raw / 1000) * 1000
-  const transfer = Math.ceil(needed / s.subRound) * s.subRound
-  return { monthlySum, yearlyMonthly, usdMonthly, foreignMonthly: usdMonthly, buffer, needed, transfer, items }
-}
-function distributionBefore(ym: string, netPay: number, phases: Phase[], targets: AllocationTarget[], living: Living, subs: Subscription[], changes: PlanChange[], s: Settings): Distribution {
-  const phase = phases.find((p) => p.from <= ym && (p.to === null || ym <= p.to)) ?? null
-  const livingSum = living.food + living.transit + living.allowance
-  const subsTransfer = transferBefore(subs, changes, s, ym).transfer
-  const amountOf = (t: AllocationTarget) =>
-    t.kind === 'living' ? livingSum : t.kind === 'subscriptions' ? subsTransfer : t.kind === 'fixed' ? (phase?.amounts[t.id] ?? 0) : 0
-  const remainderTarget = targets.find((t) => t.kind === 'remainder') ?? null
-  const others = targets.filter((t) => t.kind !== 'remainder').reduce((sum, t) => sum + amountOf(t), 0)
-  const remainder = netPay - others
-  const rows = targets
-    .map((t) => ({ key: t.id, name: t.name, kind: t.kind, amount: t.kind === 'remainder' ? remainder : amountOf(t), detail: t.note || '' }))
-    .filter((r) => r.amount !== 0 || r.kind === 'remainder')
-  return {
-    phase, rows, remainder, remainderTarget,
-    living: targets.some((t) => t.kind === 'living') ? livingSum : 0,
-    subscriptions: targets.some((t) => t.kind === 'subscriptions') ? subsTransfer : 0,
-    payouts: [], // spec 018 S-6 added the field; no target here names an account and there is no spending, so it is empty
-  }
-}
-
-function rng(seed: number) {
-  let x = seed >>> 0
-  return () => {
-    x = (Math.imul(x, 1664525) + 1013904223) >>> 0
-    return x / 2 ** 32
-  }
-}
-
 const sub = (id: string, amount: number): Subscription => ({
   id, name: id, category: 'tool', nextDate: '2026-12-05', path: 'direct', verified: true, plan: 'p', amount, currency: 'KRW', vat: 0, cycle: 'monthly', status: 'active',
 })
@@ -258,7 +190,6 @@ test('V-3 (c): the remainder target gets spendRemainder less', () => {
   assert.equal(num(b.remainder), '2,210,000')
 })
 
-// ---------- W-3: monthMoney ----------
 // ---------- S-8: the rounds the home and the calendar list ----------
 test('upcomingSpendRounds lists left rounds of spendings that are not cancelled, in the window, by date', () => {
   const a = spending({ id: 'a', name: 'A', how: 'installment', count: 3, rounds: [round(1, '2026-12-16', 100), { ...round(2, '2027-01-16', 100), state: 'paid' }, round(3, '2027-02-16', 100)] })

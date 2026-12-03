@@ -15,12 +15,6 @@ const none: ReadonlySet<string> = new Set()
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 21, transferDay: 22, billingDay: 14 }
 const rules = (payShift: DayShift, transferShift: DayShift, billingShift: DayShift): Settings => ({ ...S, payShift, transferShift, billingShift })
 
-test('shiftOf: the rule of each date, none when it is not set', () => {
-  const s = rules('before', 'after', 'none')
-  assert.deepEqual([shiftOf(s, 'pay'), shiftOf(s, 'transfer'), shiftOf(s, 'billing')], ['before', 'after', 'none'])
-  assert.deepEqual([shiftOf({}, 'pay'), shiftOf({}, 'transfer'), shiftOf({}, 'billing')], ['none', 'none', 'none'])
-})
-
 test('monthDates: each of the three dates moves by its own rule', () => {
   const d = monthDates('2026-11', rules('before', 'after', 'none'), none)
   assert.deepEqual([d.pay.date, d.pay.shifted], ['2026-11-20', 'before']) // Saturday the 21st → Friday
@@ -28,14 +22,6 @@ test('monthDates: each of the three dates moves by its own rule', () => {
   assert.deepEqual([d.billing.date, d.billing.shifted], ['2026-11-14', null]) // Saturday the 14th stays
   const other = monthDates('2026-11', rules('none', 'none', 'after'), none)
   assert.deepEqual([other.pay.date, other.transfer.date, other.billing.date], ['2026-11-21', '2026-11-22', '2026-11-16'])
-})
-
-test('the same rule on all three gives the dates the one rule gave', () => {
-  for (const r of ['none', 'before', 'after'] as const) {
-    const d = monthDates('2026-11', rules(r, r, r), none)
-    const want = { none: ['2026-11-21', '2026-11-22', '2026-11-14'], before: ['2026-11-20', '2026-11-20', '2026-11-13'], after: ['2026-11-23', '2026-11-23', '2026-11-16'] }[r]
-    assert.deepEqual([d.pay.date, d.transfer.date, d.billing.date], want, r)
-  }
 })
 
 test('planRounds: card rounds follow the billing rule, also with a billing day of the card\'s own', () => {

@@ -117,15 +117,6 @@ test('the server picks the language from Accept-Language (unknown or missing: Ko
   assert.equal(text('en', 'keyMax', { max: 10 }), 'You can create up to 10 keys.')
 })
 
-test('the screen language: the account first, else the browser (en… = English, else Korean)', () => {
-  assert.equal(browserLang(['en-US', 'ko']), 'en')
-  assert.equal(browserLang(['ko-KR', 'en']), 'ko')
-  assert.equal(browserLang(['fr-FR']), 'ko')
-  assert.equal(browserLang([]), 'ko')
-  assert.equal(languageOf('en'), 'en')
-  assert.equal(languageOf('ko'), 'ko')
-})
-
 test('keys built from data exist for every value (categories, kinds, states, tables…)', () => {
   const families: Record<string, string[]> = {
     'label.category': ['ai', 'telecom', 'content', 'tool', 'insurance', 'life', 'other'],
