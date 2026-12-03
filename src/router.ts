@@ -4,6 +4,7 @@ import type { Component } from 'vue'
 import { createRouter, createWebHistory, type LocationQuery, type RouteRecordRaw } from 'vue-router'
 import Home from './pages/Home.vue'
 import Income from './pages/Income.vue'
+import Flow from './pages/Flow.vue'
 import Rebuilding from './pages/Rebuilding.vue'
 import { fromOldHash, rawHashOf } from './lib/old-hash'
 
@@ -12,14 +13,15 @@ declare module 'vue-router' {
 }
 
 // The UI is being rebuilt from the design system board (0.1.10), in menu order: a page shows the 준비 중 notice until its
-// new screen comes (현황 and 수입 are rebuilt). The addresses, tabs and redirects stay as they were.
+// new screen comes (현황, 수입 and 자금 흐름 are rebuilt). The addresses, tabs and redirects stay as they were.
 /** Every page by id. */
 export const PAGES: Record<string, Component> = {
   ...Object.fromEntries(
-    ['spend', 'flow', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'statements', 'assistant', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
+    ['spend', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'statements', 'assistant', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
   ),
   home: Home,
   income: Income,
+  flow: Flow,
 }
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
