@@ -41,8 +41,14 @@ export function hideTip(el?: HTMLElement) {
   tip.target = null
 }
 
+// Escape hides the bubble. When the bubble belongs to the topmost dialog (or no dialog is open) that is all the key does
+// (spec 010 A-11: the editor stays); a bubble left open behind another dialog does not take its Escape (A-13).
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape' && tip.text) hideTip()
+  if (e.key !== 'Escape' || !tip.text) return
+  const top = (globalThis as { __dlgStack?: HTMLElement[] }).__dlgStack?.at(-1)
+  const mine = !top || (!!tip.target && top.contains(tip.target))
+  hideTip()
+  if (mine) e.preventDefault()
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('keydown', onKey, true)
