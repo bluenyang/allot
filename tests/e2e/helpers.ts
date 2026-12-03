@@ -154,3 +154,16 @@ export async function clearMonth(field: Locator) {
 
 /** A section of 설정 or 관리 (spec 022: a section menu of links, the shown one aria-current="page"; was a tab list). */
 export const section = (page: Page, name: string | RegExp) => page.locator('nav.snav').getByRole('link', { name })
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/**
+ * A field of a form by its label (spec 022: the kit's `.fld`, its label `.lbl`). A DateField, MonthPicker or Dropdown in it
+ * is named by the label (aria-labelledby), not wrapped in a role=group as before; `fillDate`/`readDate` take this field.
+ * The label may carry `*`, `(선택)` and a 도움말 button after the words.
+ */
+export const fld = (scope: Locator | Page, label: string) => {
+  const page = 'context' in scope ? scope : scope.page() // the inner locator of `has` is relative: built from the page
+  return scope.locator('.fld').filter({ has: page.locator('.lbl', { hasText: new RegExp(`^\\s*${esc(label)}\\s*(\\*|\\(선택\\)|\\(optional\\))?\\s*$`, 'i') }) }).last()
+}
+/** A Seg or Chips group named by a field label, which may end in its 도움말 (Help) button's name. */
+export const grpOf = (scope: Locator | Page, label: string) => scope.getByRole('group', { name: new RegExp(`^${esc(label)}( \\*)?( (도움말|Help))?$`) })
