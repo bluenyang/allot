@@ -117,6 +117,8 @@ export interface MfNeededLine {
   amount: number
   outgo?: string
   transferId?: string
+  /** an item in no outgo card this month (a yearly subscription's share in a month it is not charged): its name */
+  name?: string
 }
 export interface MfNeeded { targetId: string; account: string; lines: MfNeededLine[]; total: number }
 
@@ -403,12 +405,12 @@ export function moneyFlow(state: MonthState, ym: string, opt: { pay?: number; ct
     for (const i of o.items) {
       if (i.kind === 'sub') {
         const w = i.cardId ? `bill:${i.cardId}` : whereOf('subscription', i.id)
-        add({ key: `o:${w ?? 'sub'}`, kind: 'outgo', amount: i.amount, ...(w ? { outgo: w } : {}) })
+        add({ key: `o:${w ?? `sub:${i.id}`}`, kind: 'outgo', amount: i.amount, ...(w ? { outgo: w } : { name: i.name }) })
         const base = state.subscriptions.find((x) => x.id === i.id)
         const p = base ? planAt(base, state.planChanges, ym, ctx) : null
         if (p && p.currency !== 'KRW') fx += (i.amount * rateOf(p.currency, s).buffer) / 100
       } else if (i.kind === 'card') add({ key: `o:bill:${i.id}`, kind: 'outgo', amount: i.amount, outgo: `bill:${i.id}` })
-      else if (i.kind === 'living') { const w = whereOf('living', i.id); add({ key: `o:${w ?? 'living'}`, kind: 'outgo', amount: i.amount, ...(w ? { outgo: w } : {}) }) }
+      else if (i.kind === 'living') { const w = whereOf('living', i.id); add({ key: `o:${w ?? `living:${i.id}`}`, kind: 'outgo', amount: i.amount, ...(w ? { outgo: w } : { name: i.name }) }) }
       else if (i.kind === 'spendSubs') {
         // the spendings paid from the subscription account, by the card each is in
         const items = spend.items.filter((x) => x.from === 'subs')
