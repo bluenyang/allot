@@ -6,7 +6,7 @@
 // before (src/components/spend/*). Beside them: 확인할 것 (an actual that differs, a past charge or round with nothing
 // written down: `spendChecks`) and where this money goes (여유에서 · 구독 이체에 · 여유, as the screen before showed it).
 // "/spend/<tab>?add" opens the tab's add editor (spec 012 S-3). Actual amounts go through the kit's ActualDialog.
-import { computed, onActivated, ref, watch } from 'vue'
+import { computed, onActivated, onDeactivated, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ActualDialog from '../components/ui/ActualDialog.vue'
 import Button from '../components/ui/Button.vue'
@@ -115,6 +115,8 @@ function editChange(c: PlanChange | null) { subEd.value = null; chEd.value = { i
 // spec 011 A-13: an editor belongs to its tab; going to another tab (a tab, a link, an old #spend/… address) closes it.
 // Declared before the `?add` watcher below, so an add address that also changes the tab opens its editor after this.
 watch(kind, () => { spendEd.value = null; subEd.value = null; chEd.value = null })
+// and leaving the page (a menu entry, browser Back) closes it too: coming back does not find it open (spec 010 A-9)
+onDeactivated(() => { spendEd.value = null; subEd.value = null; chEd.value = null })
 
 // "/spend/<tab>?add" (Home's 기록 추가; the old #subs?add): the tab's add editor; only `add` is taken out of the address.
 // The key is `add` followed by nothing that is a word character (review 1 F-4).
