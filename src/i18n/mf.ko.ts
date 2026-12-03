@@ -1,0 +1,52 @@
+// Korean messages of the 자금 흐름 screen (spec 021, 0.1.10 UI rebuild), merged in src/i18n/index.ts; a module of its own so
+// work on separate parts does not touch one file.
+import type { Widen } from './ko'
+
+export const mfKo = {
+  mf: {
+    title: '자금 흐름',
+    summaryLabel: '{month} 자금 흐름 요약',
+    barLabel: '{month}에 돈이 가는 곳: {list}',
+    kInLine: '받음 확인 {n}건',
+    kSendLine: '분배일 {date}',
+    mapTitle: '흐름도',
+    mapDesc: '수입 → 통장 → 지출 카드. 띠의 굵기가 금액이에요. 카드를 누르면 오른쪽에 자세히 보여요.',
+    mapAria: '{month} 자금 흐름: 수입 {n}개, 통장 {m}개, 지출 카드 {k}개',
+    legend: { in: '들어옴', send: '보냄', out: '빠짐', rest: '여유' },
+    monthBox: '{month}',
+    backToMonth: '이 달 전체',
+    boxFoot: '이 상자는 보여 주기만 해요. 바꾸는 것은 각 버튼에서 큰 창으로 열려요.',
+    received: '받음',
+    incGot: '확인됨 · 예상 {amount}',
+    incWait: '아직 예상 금액으로 셈해요',
+    expected: '예상',
+    kind: { pay: '월급 통장', living: '생활', subs: '구독', saving: '저축', invest: '투자', other: '기타' },
+    okind: { user: '지출 카드', bill: '카드 대금', subs: '바로 내는 구독', living: '생활 항목', spend: '지출' },
+    own: { subs: '바로 내는 구독', living: '생활비', spend: '지출' },
+    billOf: '{name} 대금',
+    line: { poolOut: '{pay}에서 함께 나눔', poolIn: '{name} · 다른 통장으로 들어와 여기서 나눔', try: '실수령 바꿔 봄 (저장 안 함)', card: '카드 대금 몫', rest: '여유 전부' },
+    from: '{name}에서',
+    to: '{name}(으)로',
+    kept: '이 통장에 남겨 둠',
+    apart: '여유에 넣지 않음',
+    apartNote: '다른 통장에서 이 통장으로 돌아오는 이체는 이 달 수입이 아니라서 여유에 넣지 않아요.',
+    restTo: '여유는 {name}(으)로 보내요 (여유 전부).',
+    poolNote: '{name}(으)로 들어온 뒤 {pay}에서 다른 수입과 함께 나눠요.',
+    seeOf: '{name} 보기',
+    was: '전 구간 {amount}',
+    phaseNoAmounts: '이 구간에 금액이 있는 대상이 없어요.',
+    neededTitle: '나가는 만큼 · {name}',
+    need: { share: '이 달 몫', other: '그 밖의 지출', noCharge: '이 달 결제는 없고 매달 몫만 모아요', in: '{name} 들어옴 (그만큼 덜 보냄)', fx: '환율 여유', round: '올림', adjust: '이 달 조정 · 기간' },
+    deposits: '예적금 카드',
+    actualWas: '실제 {amount}',
+    noPayAccount: '결제 통장이 없는 카드',
+    movedTitle: '다른 카드에 들어 있는 항목',
+    movedTo: '{name}에 들어 있어요',
+    movedNote: '신용카드로 내는 항목은 그 카드의 대금에 들어가요. 금액은 한 번만 세요.',
+    ownMoney: '{name}의 제 돈에서 나가요 (보내 주는 대상이 없어요).',
+    editCard: '카드 고치기',
+    goSubs: '구독 보기',
+  },
+} as const
+
+export type MfMessages = Widen<typeof mfKo>

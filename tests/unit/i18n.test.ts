@@ -28,6 +28,12 @@ import { oauthEn } from '../../src/i18n/oauth.en'
 import { oauthKo } from '../../src/i18n/oauth.ko'
 import { connectEn } from '../../src/i18n/connect.en'
 import { connectKo } from '../../src/i18n/connect.ko'
+import { mfEn } from '../../src/i18n/mf.en'
+import { mfKo } from '../../src/i18n/mf.ko'
+import { flowdlgEn } from '../../src/i18n/flowdlg.en'
+import { flowdlgKo } from '../../src/i18n/flowdlg.ko'
+import { flowaccEn } from '../../src/i18n/flowacc.en'
+import { flowaccKo } from '../../src/i18n/flowacc.ko'
 import { MESSAGES, MSG_KEYS, langFromHeader, text } from '../../server/messages'
 
 function flatten(o: unknown, prefix = ''): Record<string, string> {
@@ -43,8 +49,8 @@ const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort
 // The 지출 page's lazy parts live in their own modules (spec 011 V-8); the checks below cover both lists together.
 // (taken before the page loader runs: vue-i18n merges the lazy messages into the main objects)
 const mainKo = flatten(ko)
-const fko = { ...flatten(ko), ...flatten(spendingKo), ...flatten(budgetKo), ...flatten(accountsKo), ...flatten(goalsKo), ...flatten(scheduleKo), ...flatten(currencyKo), ...flatten(securityKo), ...flatten(incomeKo), ...flatten(oauthKo), ...flatten(connectKo) }
-const fen = { ...flatten(en), ...flatten(spendingEn), ...flatten(budgetEn), ...flatten(accountsEn), ...flatten(goalsEn), ...flatten(scheduleEn), ...flatten(currencyEn), ...flatten(securityEn), ...flatten(incomeEn), ...flatten(oauthEn), ...flatten(connectEn) }
+const fko = { ...flatten(ko), ...flatten(spendingKo), ...flatten(budgetKo), ...flatten(accountsKo), ...flatten(goalsKo), ...flatten(scheduleKo), ...flatten(currencyKo), ...flatten(securityKo), ...flatten(incomeKo), ...flatten(oauthKo), ...flatten(connectKo), ...flatten(mfKo), ...flatten(flowdlgKo), ...flatten(flowaccKo) }
+const fen = { ...flatten(en), ...flatten(spendingEn), ...flatten(budgetEn), ...flatten(accountsEn), ...flatten(goalsEn), ...flatten(scheduleEn), ...flatten(currencyEn), ...flatten(securityEn), ...flatten(incomeEn), ...flatten(oauthEn), ...flatten(connectEn), ...flatten(mfEn), ...flatten(flowdlgEn), ...flatten(flowaccEn) }
 await loadSpendingMessages()
 
 test('the lazy modules hold none of the keys of the main lists, and the page loader merges them', () => {
