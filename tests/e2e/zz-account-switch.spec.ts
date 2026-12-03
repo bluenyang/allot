@@ -57,7 +57,7 @@ test('pending: nothing of the first account reaches the next one signed in on th
 
   const login = async (page: Page, e: string, p: string, ready: () => Promise<void>) => {
     await page.getByLabel('이메일').fill(e)
-    await page.getByLabel('비밀번호').fill(p)
+    await page.getByLabel('비밀번호', { exact: true }).fill(p)
     await page.getByRole('button', { name: '로그인', exact: true }).click()
     await ready()
   }
@@ -70,7 +70,7 @@ test('pending: nothing of the first account reaches the next one signed in on th
     try {
       const page = await ctx.newPage()
       await page.goto('/')
-      await login(page, process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!, () => page.getByRole('tab', { name: '이번 달' }).waitFor({ timeout: 15_000 }))
+      await login(page, process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!, () => page.getByTestId('home-summary').waitFor({ timeout: 15_000 }))
       await menu(page, '대기 중인 변경') // inside the app: the tab is never loaded again (spec 012 W-7)
       const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
       let hold: ReturnType<typeof holdState>
@@ -133,11 +133,11 @@ test('settings: a language pick of the first account does not reach the next acc
     const page = await ctx.newPage()
     await page.goto('/')
     await page.getByLabel('이메일').fill(process.env.ADMIN_EMAIL!)
-    await page.getByLabel('비밀번호').fill(process.env.ADMIN_PASSWORD!)
+    await page.getByLabel('비밀번호', { exact: true }).fill(process.env.ADMIN_PASSWORD!)
     await page.getByRole('button', { name: '로그인', exact: true }).click()
-    await page.getByRole('tab', { name: '이번 달' }).waitFor({ timeout: 15_000 })
+    await page.getByTestId('home-summary').waitFor({ timeout: 15_000 })
     await page.goto('/settings/general')
-    await page.locator('#g-lang').waitFor()
+    await page.getByTestId('set-lang').locator('.ddtrig').waitFor()
     // hold the answer of the preferences save: it is sent (the server has it), not yet delivered
     let release!: () => void
     const gate = new Promise<void>((r) => { release = r })
@@ -152,12 +152,12 @@ test('settings: a language pick of the first account does not reach the next acc
       await gate
       await route.fulfill({ response: res })
     })
-    await choose(page.locator('#g-lang'), 'en')
+    await choose(page.getByTestId('set-lang').locator('.ddtrig'), 'en')
     await wasSent
     await page.getByRole('button', { name: '로그아웃' }).first().click()
     await page.getByLabel('이메일').waitFor()
     await page.getByLabel('이메일').fill(email)
-    await page.getByLabel('비밀번호').fill(pass)
+    await page.getByLabel('비밀번호', { exact: true }).fill(pass)
     await page.getByRole('button', { name: '로그인', exact: true }).click()
     await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible({ timeout: 15_000 })
     release()
@@ -165,7 +165,7 @@ test('settings: a language pick of the first account does not reach the next acc
     // the next account still follows its own choice (the browser: Korean)
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
     await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible()
-    await expect(page.locator('#g-lang')).toHaveAttribute('data-value', 'browser')
+    await expect(page.getByTestId('set-lang').locator('.ddtrig')).toHaveAttribute('data-value', 'browser')
   } finally {
     await ctx.close()
     const st = (await (await request.get('/api/state')).json()) as { preferences: Record<string, unknown> }
@@ -193,9 +193,9 @@ test('admin: a save of the first admin sends no later request under the next adm
     const page = await ctx.newPage()
     await page.goto('/')
     await page.getByLabel('이메일').fill(process.env.ADMIN_EMAIL!)
-    await page.getByLabel('비밀번호').fill(process.env.ADMIN_PASSWORD!)
+    await page.getByLabel('비밀번호', { exact: true }).fill(process.env.ADMIN_PASSWORD!)
     await page.getByRole('button', { name: '로그인', exact: true }).click()
-    await page.getByRole('tab', { name: '이번 달' }).waitFor({ timeout: 15_000 })
+    await page.getByTestId('home-summary').waitFor({ timeout: 15_000 })
     await page.goto('/admin')
     await page.getByRole('button', { name: `${target.email} 관리` }).click()
     const dlg = page.getByRole('form', { name: target.email })
@@ -221,7 +221,7 @@ test('admin: a save of the first admin sends no later request under the next adm
     await page.getByRole('button', { name: '로그아웃' }).first().click()
     await page.getByLabel('이메일').waitFor()
     await page.getByLabel('이메일').fill(second.email)
-    await page.getByLabel('비밀번호').fill(second.pass)
+    await page.getByLabel('비밀번호', { exact: true }).fill(second.pass)
     await page.getByRole('button', { name: '로그인', exact: true }).click()
     await expect(page.getByRole('heading', { name: '관리', exact: true })).toBeVisible({ timeout: 15_000 })
     const later: string[] = []

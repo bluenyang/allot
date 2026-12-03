@@ -10,19 +10,19 @@ const MARK = `i18n-${Date.now().toString(36)}`
 /** Pick a language in 설정 › 일반 and wait until it is saved. */
 async function pickLanguage(page: Page, value: 'browser' | 'ko' | 'en') {
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/preferences') && r.request().method() === 'PUT' && r.ok())
-  await choose(page.locator('#g-lang'), value)
+  await choose(page.getByTestId('set-lang').locator('.ddtrig'), value)
   await saved
 }
 
 async function openGeneral(page: Page) {
   await page.goto('/settings/general')
-  await expect(page.locator('#g-lang')).toBeVisible()
+  await expect(page.getByTestId('set-lang').locator('.ddtrig')).toBeVisible()
 }
 
 test.afterEach(async ({ page }) => {
   // whatever happened, the shared account follows the browser again
   await openGeneral(page)
-  if ((await page.locator('#g-lang').getAttribute('data-value')) !== 'browser') await pickLanguage(page, 'browser')
+  if ((await page.getByTestId('set-lang').locator('.ddtrig').getAttribute('data-value')) !== 'browser') await pickLanguage(page, 'browser')
 })
 
 test('English from the settings: menus, titles, html lang, kept after a reload', async ({ page }) => {
@@ -34,7 +34,7 @@ test('English from the settings: menus, titles, html lang, kept after a reload',
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Menu' })
-  for (const name of ['Overview', 'Spending', 'Money flow', 'Schedule', 'Change history']) await expect(nav.getByRole('link', { name })).toBeVisible()
+  for (const name of ['Overview', 'Spending', 'Cash flow', 'Schedule', 'Change history']) await expect(nav.getByRole('link', { name })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'General' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Sign out' }).first()).toBeVisible()
 
@@ -60,7 +60,7 @@ test('지출 › 할부: opened in Korean, then English from the settings, the t
 
   // the page stays open: every move below is inside the app (a goto would load the page again)
   await menu(page, '설정')
-  await expect(page.locator('#g-lang')).toBeVisible()
+  await expect(page.getByTestId('set-lang').locator('.ddtrig')).toBeVisible()
   await pickLanguage(page, 'en')
   await menu(page, 'Spending')
   await page.getByRole('tab', { name: /^Installments/ }).click()
@@ -69,7 +69,7 @@ test('지출 › 할부: opened in Korean, then English from the settings, the t
   await expect(page.getByRole('region', { name: '할부 요약' })).toHaveCount(0)
 
   await menu(page, 'Settings')
-  await expect(page.locator('#g-lang')).toBeVisible()
+  await expect(page.getByTestId('set-lang').locator('.ddtrig')).toBeVisible()
   await pickLanguage(page, 'ko')
   await menu(page, '지출')
   await page.getByRole('tab', { name: /^할부/ }).click()
