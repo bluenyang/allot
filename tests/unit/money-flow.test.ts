@@ -163,6 +163,17 @@ test('the user’s case: an income into another account goes on to the pay accou
   for (const a of ACCS) assert.ok(projectAccount(a, st, new Set(), '2026-11', 3))
 })
 
+test('the 여유 전부 target’s account keeps its line at ₩0 when the left over is short: its card and pencil stay (S-32)', () => {
+  const st = user()
+  // a take-home so small that the left over is short
+  const f = moneyFlow(st, '2026-11', { pay: 100_000 })
+  assert.ok(f.rest.amount < 0)
+  const spare = f.accounts.find((a) => a.id === 'ac:spare')!
+  assert.deepEqual(spare.in.map((l) => [l.kind, l.amount, l.targetId]), [['rest', 0, 't-rest']])
+  // no ribbon for money that does not move
+  assert.equal(f.links.some((l) => l.kind === 'rest'), false)
+})
+
 test('a take-home tried on the screen moves only the pay account and the left over', () => {
   const st = user()
   const f: MoneyFlow = moneyFlow(st, '2026-11', { pay: 2_000_000 })

@@ -380,10 +380,10 @@ export function moneyFlow(state: MonthState, ym: string, opt: { pay?: number; ct
   const restTo = rt && has(rt.accountId) && !onPay(rt.accountId) ? card(rt.accountId).id : null
   if (restTo) {
     const amount = Math.max(0, dist.remainder)
-    if (amount) {
-      cards.get(restTo)!.in.push({ key: 'rest', kind: 'rest', amount, peer: pay, targetId: rt!.id, date: transferDate })
-      links.push({ from: pay, to: restTo, amount, kind: 'rest' })
-    }
+    // the line stays also at ₩0 (left over 0 or short): the account's card stays on the map and the 여유 전부 target can
+    // still be opened from its box (spec 019 S-32, kept by spec 021); the ribbon is drawn only for money that moves
+    cards.get(restTo)!.in.push({ key: 'rest', kind: 'rest', amount, peer: pay, targetId: rt!.id, date: transferDate })
+    if (amount) links.push({ from: pay, to: restTo, amount, kind: 'rest' })
   }
 
   // ---------- R-4 나가는 만큼 ----------

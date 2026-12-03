@@ -627,7 +627,8 @@ function exportCsv() {
             <b class="num big" style="color:var(--in-ink)">{{ fmtMoney(pickedAccount.inSum) }}</b>
             <div v-for="l in pickedAccount.in" :key="l.key" class="lrow2" data-testid="in-line" :data-kind="l.kind">
               <PanelRow plain :name="lineName(l, 'in')" :sub="lineSub(l, 'in')" :dot="mark(l.kind === 'income' || l.kind === 'pool' ? 'in' : l.kind === 'rest' ? 'rest' : 'out')" :amount="fmtMoney(l.amount)" />
-              <template v-if="(l.kind === 'target' || l.kind === 'group') && targetOf(l.targetId)">
+              <!-- a target's line, and the 여유 전부 target's (rest): its pencil opens the target (spec 019 S-32) -->
+              <template v-if="(l.kind === 'target' || l.kind === 'group' || l.kind === 'rest') && targetOf(l.targetId)">
                 <IconButton icon="pencil" sm :label="t('flow.editOf', { name: targetOf(l.targetId)!.name })" @click="editTarget(l.targetId)" />
               </template>
               <IconButton v-else-if="l.kind === 'transfer'" icon="pencil" sm :label="t('flow.editOf', { name: transferOf(l.transferId)?.name ?? '' })" @click="editTransfer(l.transferId)" />
