@@ -26,7 +26,8 @@ export async function menu(page: Page, name: string) {
   await page.locator('aside.side').getByRole('link', { name: new RegExp(`^${name}`) }).first().click()
 }
 
-export const sheet = (page: Page, title: string | RegExp) => page.getByRole('form', { name: title })
+/** An editor: since spec 022 every editor is a Dialog (role=dialog, named by its title); before, a role=form sheet. */
+export const sheet = (page: Page, title: string | RegExp) => page.getByRole('dialog', { name: title })
 
 /** Save the open sheet and wait until it has closed (the API answered). */
 export async function saveSheet(page: Page, title: string | RegExp, button = '저장') {
@@ -139,3 +140,6 @@ export async function readMonth(field: Locator) {
 export async function clearMonth(field: Locator) {
   await field.locator('xpath=..').locator('.mpclr').click()
 }
+
+/** A section of 설정 or 관리 (spec 022: a section menu of links, the shown one aria-current="page"; was a tab list). */
+export const section = (page: Page, name: string | RegExp) => page.locator('nav.snav').getByRole('link', { name })
