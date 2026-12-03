@@ -83,8 +83,9 @@ test('consent: the app and where it goes back, three permissions, the localhost 
   const row = page.getByRole('listitem').filter({ hasText: app })
   await expect(row).toContainText('쓰기 제안 · 화면에서 확인')
   await row.getByRole('button', { name: `${app} 연결 끊기` }).click()
-  const dlg = page.getByRole('alertdialog')
-  await expect(dlg).toContainText(`${app} 연결을 끊을까요?`)
+  // the kit's confirm dialog is a role=dialog named by its title
+  const dlg = page.getByRole('dialog', { name: `${app} 연결을 끊을까요?` })
+  await expect(dlg).toBeVisible()
   await dlg.getByRole('button', { name: '끊기' }).click()
   await expect(page.getByRole('status')).toContainText(`${app} 연결을 끊었어요.`)
   await expect(page.getByRole('listitem').filter({ hasText: app })).toHaveCount(0)
