@@ -71,7 +71,7 @@ function lkey(e: KeyboardEvent) {
     <template v-if="open">
       <span class="ddbg" @click="shut(false)" @wheel="shut(false)" />
       <span ref="pop" class="ddpop" role="listbox" :aria-label="title" @keydown="lkey">
-        <button v-for="o in options" :key="o[0]" :class="['ddo', { on: o[0] === cur[0], off: isOff(o[0]) }]" type="button" role="option" tabindex="-1"
+        <button v-for="o in options" :key="o[0]" :class="['ddo', { on: o[0] === cur[0], off: isOff(o[0]) }]" type="button" role="option" tabindex="-1" :data-value="o[0]"
           :aria-selected="o[0] === cur[0] ? 'true' : 'false'" :aria-disabled="isOff(o[0]) ? 'true' : undefined" @click="pick(o[0])"><span>{{ o[1] }}</span><Icon v-if="o[0] === cur[0]" name="check" /></button>
       </span>
     </template>

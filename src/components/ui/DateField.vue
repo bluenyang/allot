@@ -46,13 +46,13 @@ function key(e: KeyboardEvent) { if (e.key === 'Escape') { e.preventDefault(); e
 
 <template>
   <span class="dpf">
-    <button :id="id" ref="trig" class="dptrig" type="button" :aria-labelledby="labelledby ? `${labelledby} ${vid}` : undefined" aria-haspopup="dialog"
+    <button :id="id" ref="trig" class="dptrig" type="button" :data-value="model ?? ''" :aria-labelledby="labelledby ? `${labelledby} ${vid}` : undefined" aria-haspopup="dialog"
       :aria-expanded="open ? 'true' : 'false'" @click="toggle"><Icon name="calendar" :size="16" /><b :id="vid" class="num">{{ label }}</b><Icon name="chev-d" :size="16" /></button>
     <IconButton v-if="clearable && model" icon="x" sm :label="t('kit.clearDate')" @click="model = ''" />
     <template v-if="open">
       <span class="ddbg" @click="open = false" />
       <span ref="pop" class="dppop" role="dialog" :aria-label="t('kit.pickDate')" @keydown="key">
-        <span class="mphead">
+        <span class="mphead" :data-ym="`${view.y}-${String(view.m).padStart(2, '0')}`">
           <span style="display:inline-flex;gap:2px">
             <button v-tip="t('kit.prevYear')" class="mpstep" type="button" :aria-label="t('kit.prevYear')" @click="setView(view.y - 1, view.m)"><Icon name="chev-l" :size="14" /><Icon name="chev-l" :size="14" style="margin-left:-9px" /></button>
             <button class="mpstep" type="button" :aria-label="t('kit.prevMonth')" @click="setView(view.y, view.m - 1)"><Icon name="chev-l" :size="16" /></button>
@@ -65,7 +65,7 @@ function key(e: KeyboardEvent) { if (e.key === 'Escape') { e.preventDefault(); e
         </span>
         <span class="dpgrid" aria-hidden="true"><small v-for="w in wds" :key="w.w + w.fg" :style="{ color: w.fg }">{{ w.w }}</small></span>
         <span class="dpgrid">
-          <button v-for="c in cells" :key="c.ymd" :class="['dpc', { on: c.on, now: c.now, out: c.out }]" type="button" tabindex="-1" :aria-pressed="c.on ? 'true' : 'false'"
+          <button v-for="c in cells" :key="c.ymd" :class="['dpc', { on: c.on, now: c.now, out: c.out }]" type="button" :data-ymd="c.ymd" tabindex="-1" :aria-pressed="c.on ? 'true' : 'false'"
             :aria-label="c.aria" :style="{ color: c.fg }" @click="pick(c.ymd)">{{ c.d }}</button>
         </span>
         <span class="mpfoot"><button class="btn sm ghost" type="button" style="padding:0 6px;color:var(--brand);font-weight:700" @click="pick(today)">{{ t('kit.today') }}</button><span class="hint">{{ t('kit.anyDate') }}</span></span>
