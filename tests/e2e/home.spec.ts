@@ -5,26 +5,28 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const MARK = `E2E-${Date.now().toString(36)}`
-const hero = (page: Page) => page.getByRole('region', { name: '현황 요약' })
-const kpi = (page: Page, k: 'inc' | 'send' | 'out' | 'rest') => page.locator(`.kp[data-kpi="${k}"]`)
-const panel = (page: Page) => page.locator('aside.fpanel')
+// spec 022: the page head (title, month, CSV, 기록 추가) and the kit's stat tiles (.stat: label, 자세히, .stv value, .sts
+// line) in place of the hero card; the aside shows what a chosen number is made of (InfoPanel) or, with none, the to-dos
+const kpi = (page: Page, k: 'inc' | 'send' | 'out' | 'rest') => page.locator(`[data-testid="home-summary"] [data-kpi="${k}"]`)
+const panel = (page: Page) => page.locator('main aside[data-box]')
+const tileValue = async (page: Page, k: 'inc' | 'send' | 'out' | 'rest') => digits(await kpi(page, k).locator('.stv').innerText())
 const digits = (s: string) => Number(s.replace(/[^\d−-]/g, '').replace('−', '-'))
 const open = async (page: Page, path = '/') => { await page.goto(path); await page.getByTestId('home').waitFor() }
 
 test('the hero: title, month, basis, dates, 들어옴 − 보냄 − 빠짐 = 여유 and the bar', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await open(page)
-  const h = hero(page)
-  await expect(h.getByRole('heading', { level: 1 })).toHaveText('현황')
+  const h = page.getByTestId('home')
+  await expect(h.locator('h1').first()).toHaveText('현황')
   await expect(h.getByTestId('home-basis')).toHaveText(/받은 돈 기준|월급 전 · 예상 금액으로|일부는 예상 금액으로/)
   await expect(h).toContainText('월급')
   await expect(h).toContainText('분배')
-  await expect(h.getByRole('button', { name: 'CSV' })).toBeVisible()
+  const csv = h.getByRole('button', { name: /CSV로 내려받기$/ })
+  await expect(csv).toBeVisible()
   await expect(h.getByRole('button', { name: '기록 추가' })).toBeVisible()
-  const n = async (k: 'inc' | 'send' | 'out' | 'rest') => digits(await kpi(page, k).locator('.kt b').innerText())
-  const [i, s, o, r] = [await n('inc'), await n('send'), await n('out'), await n('rest')]
+  const [i, s, o, r] = [await tileValue(page, 'inc'), await tileValue(page, 'send'), await tileValue(page, 'out'), await tileValue(page, 'rest')]
   expect(i - s - o).toBe(r)
-  await expect(kpi(page, 'rest')).toContainText(`보내고 남음 ₩${(i - s).toLocaleString('ko-KR')}`)
+  await expect(kpi(page, 'rest')).toContainText('들어옴 − 보냄 − 빠짐') // the tile says how it is made (was "보내고 남음 ₩…")
   const bar = h.getByRole('group', { name: /들어온 돈 나눔/ })
   await expect(bar).toBeVisible()
   // the bar has the tiles' parts only (user, 2026-12-03: fewer colours): 보냄 · 빠짐 · 여유, in that order; the labels
@@ -40,7 +42,7 @@ test('the hero: title, month, basis, dates, 들어옴 − 보냄 − 빠짐 = �
   }
   // CSV downloads the month's summary
   const dl = page.waitForEvent('download')
-  await h.getByRole('button', { name: 'CSV' }).click()
+  await csv.click()
   expect((await dl).suggestedFilename()).toMatch(/^allot-summary-\d{4}-\d{2}\.csv$/)
 })
 
@@ -54,18 +56,22 @@ test('each number opens what makes it in the info box, and closes again', async 
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText(title)
   }
   // 여유 in the box is the tile's
-  await expect(panel(page).getByTestId('box-rest')).toHaveText(await kpi(page, 'rest').locator('.kt b').innerText())
+  await expect(panel(page).getByTestId('box-rest')).toHaveText(await kpi(page, 'rest').locator('.stv').innerText())
   await panel(page).getByRole('button', { name: '닫기' }).click()
   await expect(panel(page)).toHaveAttribute('data-box', '')
   await kpi(page, 'inc').getByRole('link', { name: /자세히/ }).click()
   await expect(panel(page).getByRole('link', { name: /수입/ }).first()).toHaveAttribute('href', '/income')
 })
 
+// spec 022: the home's tabs are 예정 / AI 제안 / 확인할 것 / 고정 지출 추이 (no '이번 달' tab); the month's rows are the
+// card 이번 달 자동이체, each row still opening its page
 test('이번 달 rows open their menu; the tabs show their lists', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await open(page)
-  await expect(page.getByRole('tab', { name: /^이번 달/ })).toHaveAttribute('aria-selected', 'true')
-  const rows = page.getByRole('list', { name: '이번 달' }).getByRole('listitem')
+  const tabs = page.getByRole('tablist', { name: '현황 보기' }).getByRole('tab')
+  await expect(tabs).toHaveText([/^예정/, /^AI 제안/, /^확인할 것/, /^고정 지출 추이/])
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+  const rows = page.getByTestId('home-auto').getByRole('button')
   expect(await rows.count()).toBeGreaterThan(0)
   await expect(page.getByTestId('rest-note')).toContainText('여유')
   // the 여유 card says where the 여유 goes (it was "<target> 나누기")
@@ -77,9 +83,10 @@ test('이번 달 rows open their menu; the tabs show their lists', async ({ page
   await expect(page.getByText('AI가 올린 변경 제안이에요', { exact: false })).toBeVisible()
   await page.getByRole('tab', { name: /^확인할 것/ }).click()
   await expect(page.getByRole('list', { name: '확인할 것' })).toBeVisible()
-  await page.getByRole('tab', { name: /^이번 달/ }).click()
+  await page.getByRole('tab', { name: /^고정 지출 추이/ }).click()
+  await expect(page.getByTestId('home-trend')).toBeVisible()
   const first = rows.first()
-  await first.getByRole('button').first().click()
+  await first.click()
   await expect(page).toHaveURL(/\/(living|spend\/subs|saving|invest|flow)/)
 })
 
@@ -157,15 +164,19 @@ test('기록 추가: a check item is saved, edited away with the question; an ev
   expect(del.ok()).toBe(true)
 })
 
-test('phone (390): no horizontal scroll, one KPI per line, the number opens as a bottom sheet', async ({ page }) => {
+test('phone (390): no horizontal scroll, two tiles per line, the number opens as a bottom sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page)
   const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }))
   expect(o.sw).toBeLessThanOrEqual(o.cw)
   // titles break between words, never inside one ("나누 / 기")
-  expect(await page.locator('.ch h2').first().evaluate((e) => getComputedStyle(e).wordBreak)).toBe('keep-all')
-  const boxes = await Promise.all((['inc', 'send'] as const).map((k) => kpi(page, k).boundingBox()))
-  expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height - 1)
+  expect(await page.locator('main .scard h2').first().evaluate((e) => getComputedStyle(e).wordBreak)).toBe('keep-all')
+  // spec 022: the kit's stat tiles go two to a line on a phone (the design's phone board; one per line before)
+  const boxes = await Promise.all((['inc', 'send', 'out'] as const).map((k) => kpi(page, k).boundingBox()))
+  expect(Math.round(boxes[1]!.y)).toBe(Math.round(boxes[0]!.y))
+  expect(boxes[1]!.x).toBeGreaterThan(boxes[0]!.x + boxes[0]!.width - 1)
+  expect(boxes[2]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height - 1)
+  expect(boxes[1]!.x + boxes[1]!.width).toBeLessThanOrEqual(390)
   await kpi(page, 'rest').getByRole('link', { name: /자세히/ }).click()
   await expect(page.locator('aside.fpanel.sheet')).toBeVisible()
   await page.locator('.sheetbg').click({ position: { x: 20, y: 20 } })
@@ -176,10 +187,16 @@ test('the menu has every board entry in order; a screen not rebuilt is 준비 �
   await page.setViewportSize({ width: 1440, height: 900 })
   await open(page)
   const names = await page.locator('aside.side nav').getByRole('link').allInnerTexts()
-  expect(names.map((x) => x.replace(/\s*\d+$/, '').trim())).toEqual(['현황', '수입', '자금 흐름', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역', '명세서 분석', 'AI 어시스턴트'])
-  for (const name of ['명세서 분석', 'AI 어시스턴트']) {
-    await page.locator('aside.side nav').getByRole('link', { name }).click()
-    await expect(page.getByTestId('preparing')).toContainText(name)
-    await expect(page.getByTestId('preparing')).toContainText('준비 중')
+  expect(names.map((x) => x.replace(/\s*\d+$/, '').trim())).toEqual(['현황', '수입', '자금 흐름', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역'])
+  // spec 022 Q-3: 명세서 분석 and AI 어시스턴트 stay in the menu, in order, with 준비 중 and not pressable; their addresses
+  // go to the overview
+  for (const [name, path] of [['명세서 분석', '/statements'], ['AI 어시스턴트', '/assistant']] as const) {
+    const entry = page.locator('aside.side nav').getByText(name, { exact: true })
+    await expect(entry).toBeVisible()
+    await expect(page.locator('aside.side nav').getByRole('link', { name })).toHaveCount(0)
+    await expect(page.locator('aside.side nav [aria-disabled="true"], aside.side nav [aria-label$="준비 중"]').filter({ hasText: name })).toContainText('준비 중')
+    await page.goto(path)
+    await expect(page).toHaveURL(/:\d+\/$/)
+    await page.getByTestId('home').waitFor()
   }
 })
