@@ -1,0 +1,185 @@
+<script setup lang="ts">
+// 대기 중인 변경 (spec 009 S-9, spec 010 S-6, spec 013 S-7/S-15; spec 022 R-4: the design canvas's layout). What an AI key
+// or a connected app proposed, one card each: its source (the key's or the app's name), area and time, the title, its
+// one before → after when it has one, when it applies and what it does to 여유; 버리기 / 확인 under it. A picked card
+// shows everything it changes in the aside (무엇이 바뀌나: every row before and after, the transfer and distribution of
+// this and next month, the effect on 여유); on a phone inside the card. Above the proposals, the goal and maturity
+// cards (worked out from the state, src/lib/goals.ts) with 계속 보내기 / 멈추기. A decided card stays, with 되돌리기 for an
+// applied one; 대기 / 처리함 / 전체 filters, 더 보기 pages the handled ones.
+// The design's "모두 확인" is left out: the server marks a proposal stale when anything changed since it was made
+// (server/proposals.ts, the whole state's hash), so confirming one makes every other waiting one stale — a batch would
+// apply the first and spoil the rest. Each is confirmed on its own card.
+import { computed, onActivated, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import Button from '../components/ui/Button.vue'
+import EmptyState from '../components/ui/EmptyState.vue'
+import Icon from '../components/ui/Icon.vue'
+import Note from '../components/ui/Note.vue'
+import PageHead from '../components/ui/PageHead.vue'
+import Pill from '../components/ui/Pill.vue'
+import ProposalCard from '../components/ui/ProposalCard.vue'
+import Seg from '../components/ui/Seg.vue'
+import SmallLink from '../components/ui/SmallLink.vue'
+import ProposalDetail from '../components/pending/ProposalDetail.vue'
+import { applyText, areaText, deltaInk, effectOf, pairOf } from '../components/pending/proposal-words'
+import { t } from '../i18n'
+import { fmtMoney } from '../lib/display'
+import { goalCards, goalCount, keepMaturity, maturityCards } from '../lib/goals'
+import { saveItem } from '../lib/store'
+import { showToast } from '../lib/toast'
+import { ApiError } from '../lib/api'
+import type { Account } from '../data/types'
+import { canUndo, decide, listFor, loadProposals, moreProposals, proposalTitle, proposals, shown, summary, undo, when, type Proposal } from '../lib/proposals'
+
+const filter = ref<'waiting' | 'handled' | 'all'>('waiting')
+onMounted(loadProposals)
+onActivated(loadProposals)
+
+// phone: no aside; the picked card opens what it changes inside it (the design's MPending)
+const phoneMq = window.matchMedia('(max-width: 760px)')
+const phone = ref(phoneMq.matches)
+const onMq = () => { phone.value = phoneMq.matches }
+phoneMq.addEventListener('change', onMq)
+onBeforeUnmount(() => phoneMq.removeEventListener('change', onMq))
+
+const list = computed(() => listFor(filter.value))
+const goals = computed(() => (filter.value === 'handled' ? [] : [
+  ...goalCards.value.map((g) => ({ ...g, kind: 'goal' as const })),
+  ...maturityCards.value.map((g) => ({ ...g, kind: 'maturity' as const })),
+]))
+const left = computed(() => proposals.waiting.length + goalCount.value)
+const seg = computed(() => [
+  { id: 'waiting' as const, label: t('pending.filterWaiting'), count: left.value },
+  { id: 'handled' as const, label: t('pending.filterHandled') },
+  { id: 'all' as const, label: t('pending.filterAll') },
+])
+
+// ---------- the picked card: the aside on a desktop (the first card until one is picked), inside the card on a phone ----------
+const picked = ref('')
+const sel = computed<Proposal | null>(() => list.value.find((p) => p.id === picked.value) ?? (phone.value ? null : list.value[0] ?? null))
+function pick(p: Proposal) { picked.value = phone.value && picked.value === p.id ? '' : p.id }
+
+// ---------- a proposal's card ----------
+const STATE_TONE = { acc: 'brand', ok: 'in', mute: 'none' } as const
+const stateTone = (p: Proposal) => (p.status === 'stale' ? 'warn' : STATE_TONE[shown(p).cls as keyof typeof STATE_TONE] ?? 'none')
+const chipOf = (p: Proposal) => ({ label: p.keyName, icon: p.source === 'oauth' ? 'link' as const : 'key' as const, tone: 'brand' as const })
+const metaOf = (p: Proposal) => [t(p.source === 'oauth' ? 'pending.srcApp' : 'pending.srcKey'), areaText(p.preview.rows), when(p.createdAt)].filter(Boolean).join(' · ')
+/** Under the title: what it changes in words when the title is the AI's note, and how much changes when there is no one pair. */
+const subOf = (p: Proposal) => [p.note?.trim() ? summary(p) : '', pairOf(p.preview.rows).count ?? ''].filter(Boolean).join(' · ') || undefined
+/** A note for a handled card, by how it ended. */
+function handledNote(p: Proposal): string {
+  if (proposals.decided[p.id] === 'reverted') return t('pending.noteReverted')
+  if (p.status === 'applied') return t('pending.noteApplied', { at: when(p.decidedAt ?? p.createdAt) })
+  if (p.status === 'rejected') return t('pending.noteRejected', { at: when(p.decidedAt ?? p.createdAt) })
+  if (p.status === 'expired') return t('pending.noteExpired', { at: when(p.expiresAt) })
+  return t('pending.status.stale')
+}
+
+// ---------- goal and maturity cards ----------
+const router = useRouter()
+const goalBusy = ref('')
+const goalError = reactive<Record<string, string>>({})
+const ymText = (ym: string) => `${ym.slice(0, 4)}. ${ym.slice(5, 7)}`
+const sMoney = (n: number) => `${n < 0 ? '−' : ''}${fmtMoney(Math.abs(n))}`
+const goalBody = (a: Account, month: string) =>
+  t(a.name.endsWith(t('goals.suffix')) ? 'goals.bodyNamed' : 'goals.body', { name: a.name, goal: fmtMoney(a.goal ?? 0), ym: month })
+async function decideGoal(a: Account, patch: Partial<Account>, done: () => void) {
+  goalBusy.value = a.id
+  goalError[a.id] = ''
+  try {
+    await saveItem('accounts', { ...(JSON.parse(JSON.stringify(a)) as Account), ...patch })
+    done()
+  } catch (e) {
+    goalError[a.id] = e instanceof ApiError ? e.message : t('pending.failed')
+  } finally {
+    goalBusy.value = ''
+  }
+}
+const stopGoal = (a: Account, stopFrom: string) => decideGoal(a, { stopFrom }, () => showToast(t('goals.stopped', { name: a.name, ym: ymText(stopFrom) }), {
+  actionLabel: t('goals.toHistory'), onAction: () => { void router.push('/history') },
+}))
+const keepGoal = (a: Account) => decideGoal(a, { goalAck: a.goal ?? null }, () => showToast(t('goals.kept', { name: a.name })))
+/** 계속 보내기 on a maturity card: nothing goes to the server (spec 013 S-15). */
+function keepMat(a: Account, month: string) {
+  keepMaturity(a.id, month)
+  showToast(t('goals.maturityKept', { name: a.name }))
+}
+</script>
+
+<template>
+  <main class="main pending" data-testid="pending">
+    <PageHead :title="t('pending.title')" :desc="t('pending.headDesc')">
+      <Button icon="key" to="/settings/ai">{{ t('pending.manageKeys') }}</Button>
+    </PageHead>
+    <Note v-if="proposals.error" warn role="alert">{{ proposals.error }} <Button sm kind="ghost" @click="proposals.error = ''">{{ t('common.close') }}</Button></Note>
+
+    <div class="pgrid">
+      <section class="pmain" :aria-label="t('pending.title')" style="gap:12px">
+        <p class="pnote" style="margin:0"><Icon name="clock" /><span>{{ t('pending.notice') }} <b class="num" data-testid="pending-left">{{ t('pending.leftN', { n: left }) }}</b></span></p>
+        <div class="hbar2">
+          <Seg v-model="filter" :items="seg" :label="t('pending.filterLabel')" />
+          <span class="hint cn">{{ t('pending.expiryHint') }}</span>
+        </div>
+
+        <ProposalCard
+          v-for="g in goals" :key="`${g.kind}-${g.alert.account.id}`"
+          :data-goal="g.kind === 'goal' ? g.alert.account.id : undefined" :data-maturity="g.kind === 'maturity' ? g.alert.account.id : undefined"
+          :label="`${t(g.kind === 'goal' ? 'goals.title' : 'goals.maturityTitle')} · ${g.alert.account.name}`"
+          :chip="{ label: t(g.kind === 'goal' ? 'pending.goalChip' : 'pending.maturityChip'), icon: g.kind === 'goal' ? 'target' : 'calendar', tone: 'none' }"
+          :meta="g.alert.account.name" :state="t('goals.waiting')" state-tone="brand"
+          :title="`${t(g.kind === 'goal' ? 'goals.title' : 'goals.maturityTitle')} · ${g.alert.account.name}`"
+          :sub="g.kind === 'goal' ? goalBody(g.alert.account, g.alert.month) : t('goals.maturityBody', { name: g.alert.account.name, ym: ymText(g.alert.month) })"
+          :diff="{ from: fmtMoney(g.preview.send.before), to: fmtMoney(g.preview.send.after) }"
+          :apply="`${t('goals.changes', { ym: ymText(g.preview.month) })} · ${t('goals.send', { name: g.alert.account.name })}`"
+          :effect="{ text: `${t('goals.remainder', { ym: ymText(g.preview.month) })} ${sMoney(g.preview.remainder.before)} → ${sMoney(g.preview.remainder.after)}`, color: deltaInk(g.preview.remainder.after - g.preview.remainder.before) }"
+        >
+          <template #foot>
+            <span class="pfn"><span>{{ t(g.kind === 'goal' ? 'goals.hint' : 'goals.maturityHint', { ym: ymText(g.preview.month) }) }}</span>
+              <span v-if="goalError[g.alert.account.id]" class="warn" role="alert">{{ goalError[g.alert.account.id] }}</span></span>
+            <Button sm :disabled="!!goalBusy" @click="g.kind === 'goal' ? keepGoal(g.alert.account) : keepMat(g.alert.account, g.alert.month)">{{ t('goals.keep') }}</Button>
+            <Button sm kind="pri" :disabled="!!goalBusy" @click="stopGoal(g.alert.account, g.alert.stopFrom)">{{ t('goals.stop') }}</Button>
+          </template>
+        </ProposalCard>
+
+        <EmptyState v-if="proposals.loaded && !list.length && !goals.length" class="card" :title="filter === 'waiting' ? t('pending.none') : t('pending.noneHandled')" :hint="t('pending.noneHint')" />
+
+        <ProposalCard
+          v-for="p in list" :key="p.id" :data-proposal="p.id" :label="summary(p)"
+          :chip="chipOf(p)" :meta="metaOf(p)" :state="shown(p).label" :state-tone="stateTone(p)"
+          :title="proposalTitle(p)" :sub="subOf(p)" :diff="pairOf(p.preview.rows).diff" :apply="applyText(p.preview.rows)" :effect="effectOf(p)"
+          pickable :picked="sel?.id === p.id" :dim="p.status !== 'pending'" @pick="pick(p)"
+        >
+          <template v-if="p.revertOf" #chips><Pill>{{ t('history.revertOf') }}</Pill></template>
+          <div v-if="phone && sel?.id === p.id" class="pc2-d"><ProposalDetail :p="p" /></div>
+          <template #foot>
+            <template v-if="p.status === 'pending'">
+              <span class="pfn"><span>{{ t('pending.expires', { at: when(p.expiresAt) }) }}<template v-if="p.confirm === 'chat'"> · {{ t('pending.inChat') }}</template></span>
+                <span v-if="!p.keyUsable" class="warn" role="note">{{ p.source === 'oauth' ? t('pending.appGone') : t('pending.keyGone') }}</span></span>
+              <Button sm :disabled="!!proposals.busy" @click="decide(p, 'reject')">{{ t('pending.no') }}</Button>
+              <Button sm kind="pri" icon="check" :disabled="!!proposals.busy || !p.keyUsable" @click="decide(p, 'apply')">{{ t('pending.ok') }}</Button>
+            </template>
+            <template v-else>
+              <span class="pfn" :style="{ color: p.status === 'applied' && proposals.decided[p.id] !== 'reverted' ? 'var(--in-ink)' : undefined, fontWeight: 600, fontSize: '13px' }">{{ handledNote(p) }}</span>
+              <Button v-if="canUndo(p)" sm icon="undo" :disabled="!!proposals.busy" @click="undo(p.id)">{{ t('pending.undo') }}</Button>
+              <Button v-if="p.status === 'applied'" sm kind="ghost" to="/history">{{ t('pending.viewHistory') }}</Button>
+            </template>
+          </template>
+        </ProposalCard>
+
+        <div v-if="proposals.moreHandled && filter !== 'waiting'" style="display:flex;justify-content:center"><Button @click="moreProposals()">{{ t('history.more') }}</Button></div>
+      </section>
+
+      <aside v-if="!phone" class="paside" :aria-label="t('pending.asideTitle')" data-testid="pending-aside">
+        <section class="scard">
+          <span class="hint">{{ t('pending.asideTitle') }}</span>
+          <template v-if="sel">
+            <h2 style="font-size:18px;overflow-wrap:anywhere">{{ proposalTitle(sel) }}</h2>
+            <ProposalDetail :p="sel" />
+          </template>
+          <span v-else class="hint">{{ t('pending.asidePick') }}</span>
+          <SmallLink to="/history">{{ t('pending.toHistory') }}</SmallLink>
+        </section>
+      </aside>
+    </div>
+  </main>
+</template>
