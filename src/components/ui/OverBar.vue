@@ -42,7 +42,7 @@ const legend = computed(() => [
   <div class="obar">
     <div class="obwrap">
       <template v-if="props.income > 0">
-        <span class="obin num" :style="{ left: mark }">{{ incomeLabel }} {{ won(income) }}</span>
+        <span class="obin num" :style="{ left: mark, transform: `translateX(-${mark})` }">{{ incomeLabel }} {{ won(income) }}</span>
         <span class="obline" :style="{ left: mark }" aria-hidden="true" />
       </template>
       <div class="obtrack" role="group" :aria-label="label">
