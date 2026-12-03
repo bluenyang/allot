@@ -311,9 +311,11 @@ button.lrow:hover{background:var(--soft)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .mono{font-family:'IBM Plex Mono',monospace}
 .main{flex-grow:1;padding:20px 32px 40px;display:flex;flex-direction:column;gap:16px;max-width:1240px;width:100%;margin:0 auto}
-.phead{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
-.phead h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:34px}
-.phead p{margin:0;flex:1 1 100%;font-size:13px;color:var(--ink-3)}
+.phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.pht{display:flex;flex-direction:column;gap:4px;min-width:0}
+.phead h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.phead p{margin:0;font-size:13px;color:var(--ink-3)}
+.pha{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .cols3{display:flex;gap:20px;align-items:flex-start}
 .ccol{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
 .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -603,10 +605,29 @@ div.mini{display:flex;align-items:flex-end;gap:3px;height:74px}
 .cback{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--hover)}
 .cback b{font-family:'IBM Plex Mono',monospace;font-size:14px}
 .lacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 로고 · 테마 스위치 · 준비 중 메뉴 (spec 022 R-3) */
+.klogo{display:inline-flex;align-items:center;gap:10px}
+.klogo b{font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.kthm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:10px;background:var(--soft)}
+.kthm button{display:flex;align-items:center;justify-content:center;gap:4px;height:32px;border:0;border-radius:7px;background:transparent;color:var(--ink-3);font-size:12px;font-weight:500}
+.kthm button:hover{color:var(--ink)}
+.kthm button.on{background:var(--card);color:var(--brand);font-weight:700;box-shadow:0 1px 3px var(--sh-12)}
+.kthm.compact{display:inline-grid;grid-template-columns:repeat(3,32px);padding:2px;border-radius:9px}
+.kthm.compact button{height:30px;padding:0}
+.nav.soon{color:var(--ink-3);cursor:default}
+.nav.soon:hover{background:transparent}
+.nav .soonb{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--ink-3);white-space:nowrap}
+.mi.soon{color:var(--off);cursor:default;opacity:.7}
+.mi .soonb{font-size:9px;font-weight:600;line-height:1}
+.mhead{display:none;align-items:center;gap:10px;padding:14px 16px 10px;background:var(--page)}
+.mhead h1{margin:0;font-size:22px!important;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 /* phone (the board .is-phone frame) */
 @media (max-width:760px){
 .side,.dhead,.dmap,.grip,.fold,.kbd{display:none!important}
 .mbar{display:flex}
+.mhead{display:flex}
+.phead h1{display:none}
+.phead{gap:10px}
 .mnav{display:grid}
 main{padding:16px!important;gap:16px!important}
 h1{font-size:20px!important}

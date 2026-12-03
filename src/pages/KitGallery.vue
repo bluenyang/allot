@@ -81,6 +81,7 @@ import { dayShort } from '../components/ui/dates'
 import { monthDay } from '../lib/calc'
 
 // ── the board's section list (snav), kept in the address (?sec=) so a screenshot can open one
+const gTheme = ref<'light' | 'dark' | 'system'>('system')
 const SECS = [['color', '색', 'palette'], ['type', '글자 · 숫자', 'type'], ['icons', '아이콘', 'apps'], ['controls', '버튼 · 입력', 'sliders'], ['pickers', '고르기 칸', 'calendar'],
   ['charts', 'KPI · 차트', 'trend'], ['lists', '목록 · 상자', 'list'], ['dialogs', '창 · 표시 · 알림', 'layers'], ['shell', '틀 · 화면 부품', 'laptop']] as const
 type Sec = (typeof SECS)[number][0]
@@ -566,7 +567,7 @@ const CKL = [
   <Card title="아래 시트 (휴대폰)" desc="휴대폰에서는 같은 창이 아래에서 올라오는 시트 (위 모서리 12px, 높이 90vh까지).">
     <div class="dbody"><div class="drow" style="align-items:flex-start;gap:20px">
       <div class="pframe is-phone" style="height:540px">
-        <PhoneHead title="자금 흐름"><Button sm kind="pri" icon="pencil" @click="dlgP = true">고치기</Button></PhoneHead>
+        <PhoneHead v-model:theme="gTheme" title="자금 흐름"><Button sm kind="pri" icon="pencil" @click="dlgP = true">고치기</Button></PhoneHead>
         <div class="pbody"><div class="kp"><span class="ki" style="background:var(--c-living-bg);color:var(--c-living-ink)"><Icon name="wallet" /></span><span class="kt"><small>생활비 통장</small><b>{{ won(890000) }}</b></span></div><p class="hint" style="margin:0">고치기를 누르면 아래 시트가 올라와요.</p></div>
         <Dialog v-if="dlgP" title="통장 고치기" :width="520" @close="dlgP = false">
           <Field v-slot="{ id }" label="이름"><input :id="id" class="in" type="text" value="생활비 통장"></Field>
@@ -603,11 +604,11 @@ const CKL = [
   <Card title="사이드바 (펼침 · 접힘)" desc="펼침 272px (끌어서 200–360, 두 번 누르면 272), 접힘 64px (아이콘 + 말풍선). 접기 버튼은 늘 같은 자리.">
     <div class="dbody"><div class="drow" style="align-items:stretch;gap:16px">
       <div class="sbf" style="flex:1 1 420px;min-width:0">
-        <Sidebar page="flow" :pending="5" :user="USER" :folded="sbFold" :width="sbW" frame @fold="sbFold = !sbFold" @width="(w) => (sbW = w)" @logout="() => {}" />
+        <Sidebar v-model:theme="gTheme" page="flow" :pending="5" :user="USER" :folded="sbFold" :width="sbW" frame @fold="sbFold = !sbFold" @width="(w) => (sbW = w)" @logout="() => {}" />
         <div class="sbrest">펼친 사이드바: 무리 이름 (개요 · 예산 · 관리), 고른 메뉴 = 옅은 초록, 대기 중인 변경 개수는 경고 색</div>
       </div>
       <div class="sbf" style="flex:0 1 300px;min-width:0">
-        <Sidebar page="flow" :pending="5" :user="USER" :folded="sbFold2" :width="272" frame @fold="sbFold2 = !sbFold2" @logout="() => {}" />
+        <Sidebar v-model:theme="gTheme" page="flow" :pending="5" :user="USER" :folded="sbFold2" :width="272" frame @fold="sbFold2 = !sbFold2" @logout="() => {}" />
         <div class="sbrest">접힌 사이드바: 아이콘만, 이름은 말풍선 (올림·Tab)</div>
       </div>
     </div></div>
@@ -615,7 +616,7 @@ const CKL = [
   <Card title="휴대폰: 머리 · 아래 막대 · 더보기" desc="아래 막대 5칸 (현황 · 흐름 · 일정 · 대기 · 더보기). 화면마다 제 칸에 불, 더보기 시트 안의 화면 (수입 · 생활 · 지출 · 저축 · 투자 · 변경 내역 · 설정 …)이면 더보기에. 더보기는 아래 시트 (예산 · 관리 · 계정).">
     <div class="dbody"><div class="drow" style="align-items:flex-start;gap:20px">
       <div class="pframe is-phone" style="height:680px">
-        <PhoneHead title="자금 흐름"><Button sm kind="pri" icon="plus">보내기</Button></PhoneHead>
+        <PhoneHead v-model:theme="gTheme" title="자금 흐름"><Button sm kind="pri" icon="plus">보내기</Button></PhoneHead>
         <div class="pbody"><KpiRow :n="4"><Kpi v-for="k in KPIS4" :key="k.label" :icon="k.icon" :tone="k.tone" :label="k.label" :value="k.value" :lines="k.lines" :link="'link' in k ? k.link : undefined" /></KpiRow><p class="hint" style="margin:0">4칸 KPI는 휴대폰에서 한 줄씩. 더보기를 눌러 보세요.</p></div>
         <BottomNav page="flow" :pending="5" :more-open="more" frame @more="more = true" />
         <MoreSheet v-if="more" admin @close="more = false" @logout="() => {}" />

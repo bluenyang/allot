@@ -17,7 +17,7 @@ declare module 'vue-router' {
 /** Every page by id. */
 export const PAGES: Record<string, Component> = {
   ...Object.fromEntries(
-    ['spend', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'statements', 'assistant', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
+    ['spend', 'living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
   ),
   home: Home,
   income: Income,
@@ -56,9 +56,10 @@ export const routes: RouteRecordRaw[] = [
   page('events'),
   page('pending'),
   page('history'),
-  // the board's AI group (0.1.10 UI rebuild): no feature behind them yet, so the 준비 중 page
-  page('statements'),
-  page('assistant'),
+  // the AI group: no feature behind them yet; their menu entries cannot be pressed (spec 022 Q-3) and the addresses go to
+  // the overview
+  { path: '/statements', redirect: '/' },
+  { path: '/assistant', redirect: '/' },
   ...tabbed('settings', 'general|theme|ai|security', 'general'),
   page('admin'),
   page('dev'),

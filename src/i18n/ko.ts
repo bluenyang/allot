@@ -153,6 +153,10 @@ export const ko = {
   },
   shell: {
     rebuilding: '준비 중이에요. 이 화면은 디자인 시스템에 맞춰 새로 만들고 있어요.',
+    soon: '준비 중',
+    theme: '테마',
+    themeModes: { light: '라이트', dark: '다크', system: '시스템' },
+    themeTips: { light: '라이트 모드', dark: '다크 모드', system: '시스템 설정 따름' },
     tagline: '개인 재무 원장',
     foldOpen: '사이드바 펼치기',
     foldClose: '사이드바 접기',

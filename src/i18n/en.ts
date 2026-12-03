@@ -152,6 +152,10 @@ export const en = {
   },
   shell: {
     rebuilding: 'Coming soon. This screen is being rebuilt to the design system.',
+    soon: 'Soon',
+    theme: 'Theme',
+    themeModes: { light: 'Light', dark: 'Dark', system: 'System' },
+    themeTips: { light: 'Light mode', dark: 'Dark mode', system: 'Follow the system' },
     tagline: 'Personal finance ledger',
     foldOpen: 'Expand sidebar',
     foldClose: 'Collapse sidebar',

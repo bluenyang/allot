@@ -1,6 +1,6 @@
-// The app's menu (board 틀 · 화면 부품 > 사이드바): the routes by group, their menu icons and addresses. Every entry the
-// board's sidebar has is here, in its order; a screen not rebuilt yet (or a feature the app does not have: 명세서 분석,
-// AI 어시스턴트) opens the 준비 중 page (src/pages/Rebuilding.vue).
+// The app's menu (spec 022 R-3): the routes by group, their menu icons and addresses, in the design's order. A feature
+// the app does not have yet (명세서 분석, AI 어시스턴트: SOON) shows as an entry that cannot be pressed, with a 준비 중
+// badge (spec 022 Q-2, Q-3); a screen not rebuilt yet opens the 준비 중 page (src/pages/Rebuilding.vue).
 import type { IconName } from '../ui/icons'
 import { t, type MessageKey } from '../../i18n'
 
@@ -11,8 +11,12 @@ export const GROUPS = [
   { id: 'shell.groupManage', items: ['events', 'pending', 'history'] },
   { id: 'shell.groupAi', items: ['statements', 'assistant'] },
 ] as const satisfies readonly { id: MessageKey; items: readonly string[] }[]
-/** The pages with their own entry in the phone's bottom bar; every other page is reached from 더보기. */
-export const TABS: readonly string[] = ['home', 'flow', 'events', 'pending']
+/** Menu entries without a feature yet: shown, not pressable, with a 준비 중 badge. */
+export const SOON: readonly string[] = ['statements', 'assistant']
+/** The pages with their own entry in the phone's bottom bar (AI 제안 = the assistant, SOON); every other page is reached from 더보기. */
+export const TABS: readonly string[] = ['home', 'flow', 'events', 'assistant']
+/** 더보기's list, in the design's order (logout follows). */
+export const MORE: readonly string[] = ['income', 'living', 'spend', 'saving', 'invest', 'pending', 'history', 'statements', 'settings', 'admin']
 export const GROUP_OF: Record<string, MessageKey> = { home: 'shell.groupOverview', income: 'shell.groupBudget', spend: 'shell.groupBudget', flow: 'shell.groupBudget', living: 'shell.groupBudget', saving: 'shell.groupBudget', invest: 'shell.groupBudget', events: 'shell.groupManage', pending: 'shell.groupManage', history: 'shell.groupManage', statements: 'shell.groupAi', assistant: 'shell.groupAi', settings: 'shell.groupSettings', admin: 'shell.groupSystem', dev: 'shell.groupSystem' }
 /** The address of a menu entry: a tabbed page opens on its first tab. */
 const PATH: Record<string, string> = { home: '/', spend: '/spend/general', settings: '/settings/general' }

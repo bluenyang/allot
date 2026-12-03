@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// 휴대폰 머리 (board .mbar): the logo, the screen name, and the screen's one main button (slot). Phone only.
+// 휴대폰 머리 (spec 022 R-3): the screen name and the three theme icons. The screen's own line and month button sit just
+// under it in the screen's PageHead. Phone only.
+import ThemeSwitch from '../ui/ThemeSwitch.vue'
+
 defineProps<{ title: string }>()
+const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true })
 </script>
 
 <template>
-  <div class="mbar" style="align-items:center;gap:8px;padding:10px 12px 10px 16px;background:var(--card);border-bottom:1px solid var(--line)">
-    <span aria-hidden="true" style="width:28px;height:28px;border-radius:4px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-weight:700;font-size:14px">A</span>
-    <b style="flex-grow:1">{{ title }}</b><slot />
-  </div>
+  <div class="mbar mhead"><h1 style="flex-grow:1">{{ title }}</h1><slot /><ThemeSwitch v-model="theme" compact /></div>
 </template>
