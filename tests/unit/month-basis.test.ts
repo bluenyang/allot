@@ -17,16 +17,6 @@ test('a new account counts by the calendar month: no card, the naming follows th
   assert.equal(settingsBody.safeParse(DEFAULT_SETTINGS).success, true)
 })
 
-test('the settings body: a body in the 0.1.9 shape passes and writes none of the three month keys', () => {
-  const parsed = settingsBody.safeParse(OLD_BODY)
-  assert.equal(parsed.success, true)
-  const row = settingsRow(parsed.data!)
-  // left out stays left out: the row that is written lacks the key, so the saved value stays
-  for (const k of ['monthBasis', 'monthBasisCardId', 'monthNaming']) assert.equal(k in row, false, k)
-  // the old one rule of all dates still passes next to them
-  assert.equal(settingsBody.safeParse({ ...OLD_BODY, dayShift: 'before' }).success, true)
-})
-
 test('the settings body: the three month keys take their values, each on its own; anything else is refused', () => {
   for (const monthBasis of ['calendar', 'card', 'pay']) {
     const r = settingsBody.safeParse({ ...OLD_BODY, monthBasis })

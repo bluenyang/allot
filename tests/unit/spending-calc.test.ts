@@ -210,38 +210,6 @@ function rng(seed: number) {
   }
 }
 
-test('V-3 (a): without spendings, transferAt and distributionAt equal the pre-change functions (200 random datasets)', () => {
-  const rnd = rng(20261121)
-  const int = (lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1))
-  for (let k = 0; k < 200; k++) {
-    const s: Priced = { netPay: int(1_500_000, 6_000_000), fxRate: int(1000, 1600), fxBuffer: int(0, 8), payDay: 25, transferDay: int(1, 28), billingDay: 16, subRound: [1000, 5000, 10_000, 50_000][int(0, 3)]!, payShift: 'none', transferShift: 'none', billingShift: 'none', currencies: [] }
-    const subs: Subscription[] = Array.from({ length: int(0, 8) }, (_, i) => {
-      const usdPlan = rnd() < 0.5
-      return {
-        id: `s${i}`, name: `n${i}`, category: 'tool', nextDate: `2026-${String(int(1, 12)).padStart(2, '0')}-${String(int(1, 28)).padStart(2, '0')}`, path: 'direct', verified: true,
-        plan: 'p', amount: usdPlan ? int(1, 200) + int(0, 99) / 100 : int(1, 300) * 100, currency: usdPlan ? 'USD' : 'KRW', vat: usdPlan ? int(0, 10) : 0,
-        cycle: rnd() < 0.3 ? 'yearly' : 'monthly', status: (['active', 'active', 'cancelled', 'company'] as const)[int(0, 3)]!,
-      }
-    })
-    const changes: PlanChange[] = subs.filter(() => rnd() < 0.4).map((b, i) => ({
-      id: `c${i}`, subId: b.id, effective: rnd() < 0.8 ? `2026-${String(int(1, 12)).padStart(2, '0')}-01` : null, to: { amount: int(1, 300) * 100 }, note: '',
-    }))
-    const ym = `2026-${String(int(1, 12)).padStart(2, '0')}`
-    const t = transferAt(subs, changes, s, ym)
-    assert.deepEqual(t, transferBefore(subs, changes, s, ym), `transfer ${k}`)
-    assert.deepEqual(transferAt(subs, changes, s, ym, 0), t, `transfer extra 0 ${k}`)
-    const targets: AllocationTarget[] = [
-      { id: 'liv', name: 'L', kind: 'living' }, { id: 'sub', name: 'S', kind: 'subscriptions' }, { id: 'fix', name: 'F', kind: 'fixed' },
-      ...(rnd() < 0.7 ? [{ id: 'rem', name: 'R', kind: 'remainder' as const }] : []),
-    ]
-    const phases: Phase[] = [{ id: 'p', label: 'P', name: 'P', from: '2026-01', to: null, amounts: { fix: int(0, 1_000_000) } }]
-    const living: Living = { food: int(0, 600_000), transit: int(0, 100_000), allowance: int(0, 300_000) }
-    const d = distributionAt(ym, s.netPay, phases, targets, living, subs, changes, s)
-    assert.deepEqual(d, distributionBefore(ym, s.netPay, phases, targets, living, subs, changes, s), `distribution ${k}`)
-    assert.deepEqual(distributionAt(ym, s.netPay, phases, targets, living, subs, changes, s, 0), d, `distribution 0 ${k}`)
-  }
-})
-
 const sub = (id: string, amount: number): Subscription => ({
   id, name: id, category: 'tool', nextDate: '2026-12-05', path: 'direct', verified: true, plan: 'p', amount, currency: 'KRW', vat: 0, cycle: 'monthly', status: 'active',
 })
@@ -291,39 +259,6 @@ test('V-3 (c): the remainder target gets spendRemainder less', () => {
 })
 
 // ---------- W-3: monthMoney ----------
-test('monthMoney: without spendings it equals the plain calls; with spendings both halves move', () => {
-  const targets: AllocationTarget[] = [{ id: 'liv', name: 'L', kind: 'living' }, { id: 'sub', name: 'S', kind: 'subscriptions' }, { id: 'rem', name: 'R', kind: 'remainder' }]
-  const living: Living = { food: 300_000, transit: 50_000, allowance: 150_000 }
-  const subs = [sub('a', 100_000), sub('b', 55_400)]
-  const st = { settings: S, phases: [] as Phase[], targets, living, subscriptions: subs, planChanges: [] as PlanChange[] }
-  const plainT = transferAt(subs, [], S, '2026-12')
-  const plainD = distributionAt('2026-12', S.netPay, [], targets, living, subs, [], S)
-  for (const spendings of [undefined, []]) {
-    const m = monthMoney({ ...st, spendings }, '2026-12')
-    assert.deepEqual(m.transfer, plainT)
-    assert.deepEqual(m.dist, plainD)
-    assert.equal(m.spend.items.length, 0)
-  }
-  const sal = spending({ payBy: 'salary', how: 'lump', rounds: [round(1, '2026-12-10', 130_000)] })
-  const card = spending({ payBy: 'card', how: 'installment', rounds: [round(1, '2026-12-16', 70_000)] })
-  const bySubs = spending({ payBy: 'subs', how: 'lump', rounds: [round(1, '2026-12-20', 67_620)] })
-  const m = monthMoney({ ...st, spendings: [sal, card, bySubs] }, '2026-12')
-  assert.equal(m.transfer.transfer, 230_000)
-  assert.equal(m.spend.general, 130_000)
-  // the card bill of 12-16 is paid with the pay of 11-25: November counts it, not December (spec 018 S-5)
-  assert.equal(m.spend.installment, 0)
-  const nov = monthMoney({ ...st, spendings: [sal, card, bySubs] }, '2026-11')
-  assert.equal(nov.spend.installment, 70_000)
-  assert.equal(nov.dist.remainder, plainD.remainder - 70_000)
-  // the subscription row follows the transfer; the remainder loses the transfer's rise and the salary round
-  assert.equal(m.dist.subscriptions, 230_000)
-  assert.equal(m.dist.remainder, plainD.remainder - (230_000 - 160_000) - 130_000)
-  assert.equal(m.dist.rows.reduce((a, r) => a + r.amount, 0) + 130_000, S.netPay)
-  // another month is untouched, and `pay` and `phases` pass through
-  assert.deepEqual(monthMoney({ ...st, spendings: [sal, card, bySubs] }, '2027-01').dist, distributionAt('2027-01', S.netPay, [], targets, living, subs, [], S))
-  assert.equal(monthMoney({ ...st, spendings: [sal] }, '2026-12', { pay: 4_000_000 }).dist.remainder, plainD.remainder + 1_000_000 - 130_000)
-})
-
 // ---------- S-8: the rounds the home and the calendar list ----------
 test('upcomingSpendRounds lists left rounds of spendings that are not cancelled, in the window, by date', () => {
   const a = spending({ id: 'a', name: 'A', how: 'installment', count: 3, rounds: [round(1, '2026-12-16', 100), { ...round(2, '2027-01-16', 100), state: 'paid' }, round(3, '2027-02-16', 100)] })

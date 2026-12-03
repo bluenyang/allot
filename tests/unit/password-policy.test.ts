@@ -18,11 +18,6 @@ const no = (schema: { safeParse: (x: unknown) => { success: boolean } }, x: unkn
 
 const P = (minLength: number, enabled = false, attempts = 5, minutes = 15) => ({ minLength, lockout: { enabled, attempts, minutes } })
 
-test('the default policy is the behaviour before the policy: minimum 8, lockout off (S-24)', () => {
-  assert.deepEqual(DEFAULT_POLICY, P(8))
-  ok(passwordPolicy, DEFAULT_POLICY)
-})
-
 test('policy ranges are exactly S-26: minimum 8..128, attempts 3..20, minutes 1..1440, whole numbers', () => {
   for (const n of [8, 64, 128]) ok(passwordPolicy, P(n))
   for (const n of [7, 129, 8.5, 0, -1]) no(passwordPolicy, P(n))

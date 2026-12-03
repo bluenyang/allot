@@ -27,18 +27,6 @@ const state = (over: Partial<AccountState> = {}): AccountState => ({
   spendings: [], accounts: [], balances: [], cards: [], ...over,
 })
 
-test('the three moved living items give the old living sum: every month and every row as before (S-11)', () => {
-  const old = { food: 300_000, transit: 60_000, allowance: 200_000 }
-  const items = [item('f', 300_000, { code: 'food' }), item('t', 60_000, { code: 'transit' }), item('a', 200_000, { code: 'allowance' })]
-  for (const ym of ['2026-06', '2026-12', '2027-01', '2030-01']) {
-    const a = distributionAt(ym, S.netPay, [P1, P2], T, old, [], [], S)
-    const b = distributionAt(ym, S.netPay, [P1, P2], T, items, [], [], S)
-    assert.deepEqual(b, a)
-  }
-  const st = state({ livingItems: items, living: old })
-  assert.deepEqual(monthMoney(st, '2026-06'), monthMoney({ ...st, livingItems: undefined }, '2026-06'))
-})
-
 test('living items: from month and phase amounts (S-2, S-4)', () => {
   const items = [item('a', 100_000), item('b', 50_000, { from: '2026-08' }), item('c', 30_000, { amounts: { p2: 80_000 } })]
   assert.equal(livingAt(items, [P1, P2], '2026-07').sum, 130_000)

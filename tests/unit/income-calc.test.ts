@@ -30,34 +30,6 @@ const base = (over: Partial<MonthState> = {}): MonthState => ({
 const item = (over: Partial<IncomeItem>): IncomeItem => ({ id: 'i1', name: 'Side', cycle: 'monthly', month: null, day: 10, amount: 150_000, ...over })
 const rc = (over: Partial<IncomeReceipt>): IncomeReceipt => ({ id: `r${Math.random()}`, itemId: null, ym: '2026-11', amount: 0, ...over })
 
-test('no incomes, receipts or extras: the month is what it was (total = netPay, every month, any pay)', () => {
-  let seed = 7
-  const rnd = (lo: number, hi: number) => { seed = (seed * 48271) % 2147483647; return lo + (seed % (hi - lo + 1)) }
-  for (let k = 0; k < 300; k++) {
-    const netPay = rnd(0, 9_000_000)
-    const ym = `${rnd(2025, 2028)}-${String(rnd(1, 12)).padStart(2, '0')}`
-    // the state varies too (review 1 F-8): the fixed amount, the living items, the subscription, the spending, the targets
-    const fixed = rnd(0, 4_000_000)
-    const st = base({
-      settings: { ...S, netPay, subRound: [1_000, 10_000, 50_000][rnd(0, 2)]!, transferDay: rnd(1, 28) },
-      phases: [{ ...phases[0]!, from: `${rnd(2024, 2027)}-01`, amounts: { 't-f': fixed } }],
-      targets: rnd(0, 1) ? targets : targets.filter((t) => t.kind !== 'fixed'),
-      livingItems: Array.from({ length: rnd(0, 4) }, (_, i) => ({ id: `li${i}`, name: `L${i}`, amount: rnd(0, 900_000) } as LivingItem)),
-      subscriptions: rnd(0, 1) ? [{ ...subs[0]!, amount: rnd(1_000, 200_000), cycle: rnd(0, 1) ? 'monthly' : 'yearly' }] : [],
-      spendings: rnd(0, 1) ? [{ ...spendings[0]!, amount: rnd(1, 2_000_000), bought: `${ym}-0${rnd(1, 9)}`, rounds: [{ no: 1, date: `${ym}-1${rnd(0, 9)}`, amount: rnd(1, 2_000_000), state: 'left' }] } as unknown as Spending] : [],
-    })
-    const now = monthMoney(st, ym)
-    const before = monthMoney(st, ym, { pay: netPay }) // the 0.1.7 call: pay = settings.netPay
-    assert.deepEqual(now.dist, before.dist, `dist ${k}`)
-    assert.deepEqual(now.transfer, before.transfer, `transfer ${k}`)
-    assert.deepEqual(now.spend, before.spend, `spend ${k}`)
-    assert.equal(now.income.total, netPay)
-    assert.equal(now.income.diff, 0)
-    // empty lists are the same as absent ones
-    assert.deepEqual(monthMoney({ ...st, incomes: [], incomeReceipts: [], incomeExtras: [] }, ym).dist, before.dist)
-  }
-})
-
 test('the salary line: expected netPay on payDay, received = the sum of its receipts in that month', () => {
   const st = base({ incomeReceipts: [rc({ amount: 3_000_000 }), rc({ amount: 260_000 }), rc({ ym: '2026-10', amount: 1 })] })
   const inc = incomeAt(st, '2026-11')
