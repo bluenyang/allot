@@ -50,7 +50,7 @@ test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, 
 // ---------- 월급 분배 (돈의 흐름 since spec 019 W-9): the month's amounts ----------
 /** Open 돈의 흐름 inside the app at month `ym` (the head's month field; was: 월별 시뮬레이션 and its ‹ › steps). */
 async function simAt(page: Page, ym: string) {
-  await menu(page, '돈의 흐름')
+  await menu(page, '자금 흐름')
   const m = flowMonth(page)
   await expect(m).toBeVisible()
   if ((await readMonth(m)) !== ym) await fillMonth(m, ym)
@@ -82,13 +82,13 @@ test('(V-7, S-2) 생활: the three moved items are listed, their sum is the old 
   expect(target, 'the account has a living target').toBeTruthy()
 
   await page.goto('/living')
-  await expect(page.locator('header.ph h1')).toHaveText('생활')
+  await expect(page.locator('main h1').first()).toHaveText('생활')
   for (const it of three) {
     const row = page.getByTestId(`item-${it.id}`)
     await expect(row).toContainText(it.name)
-    await expect(row.locator('b.am')).toHaveText(won(itemIn(it, st.phases, ym)))
+    await expect(row.locator('.gta b.num')).toHaveText(won(itemIn(it, st.phases, ym)))
   }
-  await expect(page.locator('.tot b.num')).toHaveText(won(sum))
+  await expect(page.getByTestId('budget-status').locator('xpath=../b/span[contains(@class,"num")]')).toHaveText(won(sum))
   // rc2-15e: the line says what is true — the living target sends the items (was '이 합계가 월급 분배의 생활비 금액이 돼요')
   await expect(page.getByTestId('budget-status')).toHaveText(`${won(sum)}은 ${target!.name}이(가) 보내요`)
 
@@ -125,7 +125,7 @@ test('(rc2-15e, S-35) 생활: a living item in an outgo card of another account 
     const sum = st.livingItems.reduce((a, x) => a + itemIn(x, st.phases, ym), 0)
     const target = st.targets.find((x) => x.kind === 'living')!
     await page.goto('/living')
-    await expect(page.locator('.tot b.num')).toHaveText(won(sum)) // the total: every item
+    await expect(page.getByTestId('budget-status').locator('xpath=../b/span[contains(@class,"num")]')).toHaveText(won(sum)) // the total: every item
     await expect(page.getByTestId('budget-status')).toHaveText(`${won(sum - 12_345)}은 ${target.name}이(가) 보내요 · ${won(12_345)}은 ${cardName}에서 나가요`)
   } finally {
     for (const [path, id] of made) await api(request, 'DELETE', `${path}/${id}`)
@@ -142,7 +142,7 @@ test('(V-7, S-2, S-4) 생활: an item added, given a phase amount and deleted mo
   const mine = async () => (await state(request)).livingItems.filter((x) => x.name.startsWith(name))
   try {
     await page.goto('/living')
-    await expect(page.locator('header.ph h1')).toHaveText('생활')
+    await expect(page.locator('main h1').first()).toHaveText('생활')
     await simAt(page, ym)
     const v0 = await simValue(page, target.name)
 
@@ -150,15 +150,15 @@ test('(V-7, S-2, S-4) 생활: an item added, given a phase amount and deleted mo
     await page.getByRole('button', { name: '항목 추가' }).first().click()
     const s = sheet(page, '생활비 항목 추가')
     await s.getByRole('radio', { name: '생필품' }).click()
-    await s.locator('#lv-name').fill(name)
-    await s.getByRole('button', { name: '현금', exact: true }).click()
+    await s.getByTestId('lv-name').fill(name)
+    await s.getByTestId('lv-method').getByRole('radio', { name: '현금', exact: true }).click() // spec 022: a chip
     await s.getByRole('button', { name: '다음', exact: true }).click()
     await s.locator('#lv-amount').fill('12340')
-    await s.getByRole('group', { name: '언제부터' }).getByRole('button', { name: '이번 달부터' }).click()
+    await s.getByTestId('lv-from').getByRole('button', { name: '이번 달부터' }).click()
     await saveSheet(page, '생활비 항목 추가')
     const [made] = await mine()
     expect(made).toMatchObject({ name, kind: '생필품', payMethod: '현금', amount: 12_340, from: ym, code: null, amounts: {} })
-    await expect(page.getByTestId(`item-${made!.id}`).locator('b.am')).toHaveText('₩12,340')
+    await expect(page.getByTestId(`item-${made!.id}`).locator('.gta b.num')).toHaveText('₩12,340')
     await simAt(page, ym)
     expect(await simValue(page, target.name), 'an added item adds to the living value').toBe(v0 + 12_340)
 
@@ -167,14 +167,14 @@ test('(V-7, S-2, S-4) 생활: an item added, given a phase amount and deleted mo
     await page.getByRole('button', { name: `${name} 수정` }).click()
     const title = `생활비 항목 수정 · ${name}`
     const e = sheet(page, title)
-    await expect(e.locator('#lv-name')).toHaveValue(name)
+    await expect(e.getByTestId('lv-name')).toHaveValue(name)
     await e.getByRole('button', { name: '다음', exact: true }).click()
-    await e.getByRole('button', { name: /^구간별 금액/ }).click()
-    await e.locator(`#lv-ph-${phase!.id}`).fill('20000')
+    // spec 022: the phase amounts are always shown on step 2 (were behind 구간별 금액)
+    await e.getByTestId(`lv-ph-${phase!.id}`).locator('input').fill('20000')
     await saveSheet(page, title)
     const [edited] = await mine()
     expect(edited).toMatchObject({ amount: 12_340, amounts: { [phase!.id]: 20_000 } })
-    await expect(page.getByTestId(`item-${made!.id}`).locator('b.am')).toHaveText('₩20,000')
+    await expect(page.getByTestId(`item-${made!.id}`).locator('.gta b.num')).toHaveText('₩20,000')
     await expect(page.getByTestId(`item-${made!.id}`)).toContainText(/구간 \d+ 금액/)
     await simAt(page, ym)
     expect(await simValue(page, target.name), 'the phase amount counts this month').toBe(v0 + 20_000)
@@ -211,7 +211,7 @@ test('(V-8, S-3) 저축: the target made from the page; amount and ratio split; 
   try {
     if (st0.settings.savingSplit !== 'amount') expect((await api(request, 'PUT', '/api/settings', { ...st0.settings, savingSplit: 'amount' })).status).toBe(200)
     await page.goto('/saving')
-    await expect(page.locator('header.ph h1')).toHaveText('저축')
+    await expect(page.locator('main h1').first()).toHaveText('저축')
     // no target yet: the page offers to make it — W-20 (spec 019 S-34): it names an item's account, so it waits for the
     // first item (a 0-won one here, so the sums below stay as they were)
     const notice = page.getByTestId('no-target')
@@ -238,7 +238,7 @@ test('(V-8, S-3) 저축: the target made from the page; amount and ratio split; 
     await s.locator('#bi-last4').fill('0123')
     await s.getByRole('button', { name: '다음', exact: true }).click()
     await s.locator('#bi-amount').fill('100000')
-    await s.getByRole('group', { name: '언제부터' }).getByRole('button', { name: '이번 달부터' }).click()
+    await s.getByTestId('bi-from').getByRole('button', { name: '이번 달부터' }).click()
     await saveSheet(page, '저축 상품 추가')
     const s1 = (await state(request)).accounts.find((x) => x.name === `${MARK}-s1`)!
     made.push(s1.id)
@@ -255,7 +255,7 @@ test('(V-8, S-3) 저축: the target made from the page; amount and ratio split; 
 
     // amount split: the target's value is the items' sum, and the line says it is the same
     await page.reload()
-    await expect(page.locator('.tot b.num')).toHaveText(won(350_000))
+    await expect(page.getByTestId('budget-status').locator('xpath=../b/span[contains(@class,"num")]')).toHaveText(won(350_000))
     await expect(statusLine(page)).toHaveText('월급 분배의 저축 금액과 같아요')
     await simAt(page, ym)
     expect(await simValue(page, tname)).toBe(350_000)
@@ -276,7 +276,7 @@ test('(V-8, S-3) 저축: the target made from the page; amount and ratio split; 
     expect(ph1.amounts[targetId], '총액 수정 writes the phase amount').toBe(1_000_000)
     expect(ph1.amounts[fixed!.id], 'the fixed target amount is unchanged').toBe(fixedAmt)
     for (const id of made) await expect(page.getByTestId(`item-${id}`)).toContainText('= ₩333,000 / 월')
-    await expect(page.locator('.tot b.num')).toHaveText(won(999_000))
+    await expect(page.getByTestId('budget-status').locator('xpath=../b/span[contains(@class,"num")]')).toHaveText(won(999_000))
     await expect(statusLine(page), 'under: 1,000 short of the total').toHaveText('₩1,000 덜 나눴어요 · 남는 돈은 여유로 남아요')
     await simAt(page, ym)
     expect(await simValue(page, tname)).toBe(999_000)
@@ -337,7 +337,7 @@ test('(V-8, S-3, S-5) 투자: the target made from the page; an ISA account by r
   try {
     if ((st0.settings.investSplit ?? 'ratio') !== 'ratio') expect((await api(request, 'PUT', '/api/settings', { ...st0.settings, investSplit: 'ratio' })).status).toBe(200)
     await page.goto('/invest')
-    await expect(page.locator('header.ph h1')).toHaveText('투자')
+    await expect(page.locator('main h1').first()).toHaveText('투자')
     // W-20 (spec 019 S-34): the total names an item's account — a first item (ratio none, so nothing changes below)
     firstItem = (await api(request, 'POST', '/api/accounts', { name: `${MARK}-iv0`, role: '', inflow: '', outflow: '', group: 'invest', amount: 0, ratio: null, from: null })).json.id as string
     await page.reload()
@@ -358,7 +358,7 @@ test('(V-8, S-3, S-5) 투자: the target made from the page; an ISA account by r
     await s.getByRole('button', { name: '다음', exact: true }).click()
     expect(digits(await s.locator('#bi-limit').inputValue()), 'the ISA chip fills the yearly limit').toBe(20_000_000)
     await s.locator('#bi-pct').fill('50')
-    await s.getByRole('group', { name: '언제부터' }).getByRole('button', { name: '이번 달부터' }).click()
+    await s.getByTestId('bi-from').getByRole('button', { name: '이번 달부터' }).click()
     await saveSheet(page, '투자 계좌 추가')
     const isa = (await state(request)).accounts.find((x) => x.name === `${MARK}-isa`)!
     made.push(isa.id)
@@ -388,9 +388,9 @@ test('(V-8, S-3, S-5) 투자: the target made from the page; an ISA account by r
 
 // ---------- V-9 통장 · 잔액 기록 · 예상 · 카드 ----------
 async function accountsTab(page: Page) {
-  await menu(page, '돈의 흐름')
+  await menu(page, '자금 흐름')
   await page.getByRole('tab', { name: '통장·카드' }).click()
-  await expect(page.getByRole('heading', { name: '돈의 흐름', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '자금 흐름', level: 1 })).toBeVisible()
 }
 const forecastRows = (page: Page, title: string) => sheet(page, title).getByTestId('account-forecast').locator('tbody tr')
 async function forecast(page: Page, title: string) {
@@ -409,20 +409,20 @@ test('(V-9, S-5, S-11) the account editor: the four old text fields come back ex
   try {
     await page.goto('/flow')
     await accountsTab(page)
-    await page.getByRole('button', { name: '+ 통장 추가' }).click()
+    await page.getByTestId('setup-add-account').click()
     const s = sheet(page, '통장 추가')
-    await s.locator('#ac-name').fill(name)
-    await s.locator('#ac-bank').fill('E2E Bank')
-    await s.locator('#ac-last4').fill('0123')
-    await s.getByRole('group', { name: '빠른 선택' }).getByRole('button', { name: '고정 지출' }).click()
-    await expect(s.locator('#ac-role')).toHaveValue('고정 지출')
-    await s.locator('#ac-role').fill('저축·투자') // the 0.1.6 chip, now free text
-    await s.locator('#ac-in').fill('매달 이체 · 26일')
-    await s.locator('#ac-out').fill('카드 대금 · 14일')
+    await s.getByTestId('ac-name').fill(name)
+    await s.getByTestId('ac-bank').fill('E2E Bank')
+    await s.getByTestId('ac-last4').fill('0123')
+    await s.getByRole('radiogroup').getByRole('radio', { name: '고정 지출' }).click()
+    await expect(s.getByTestId('ac-role')).toHaveValue('고정 지출')
+    await s.getByTestId('ac-role').fill('저축·투자') // the 0.1.6 chip, now free text
+    await s.getByTestId('ac-in').fill('매달 이체 · 26일')
+    await s.getByTestId('ac-out').fill('카드 대금 · 14일')
     await s.getByRole('button', { name: '다음', exact: true }).click()
-    await s.locator('#ac-buffer').fill('300000')
-    await s.locator('#ac-goal').fill('1000000')
-    await s.locator('#ac-note').fill(`${MARK} memo`)
+    await s.getByTestId('ac-buffer').locator('input').fill('300000')
+    await s.getByTestId('ac-goal').locator('input').fill('1000000')
+    await s.getByTestId('ac-note').fill(`${MARK} memo`)
     await saveSheet(page, '통장 추가')
     const [a] = await mine()
     expect(a).toMatchObject({ name, role: '저축·투자', inflow: '매달 이체 · 26일', outflow: '카드 대금 · 14일', bank: 'E2E Bank', last4: '0123', buffer: 300_000, goal: 1_000_000, annualLimit: null, group: null, amount: 0, ratio: null, note: `${MARK} memo` })
@@ -432,26 +432,26 @@ test('(V-9, S-5, S-11) the account editor: the four old text fields come back ex
     // after a reload the editor shows every value as stored, and saving unchanged stores the same row
     await page.reload()
     await accountsTab(page)
-    await page.getByRole('button', { name: `통장 수정 · ${name}` }).click()
+    await page.getByRole('button', { name: `${name} 고치기` }).click()
     const e = sheet(page, '통장 수정')
-    await expect(e.locator('#ac-name')).toHaveValue(name)
-    await expect(e.locator('#ac-bank')).toHaveValue('E2E Bank')
-    await expect(e.locator('#ac-last4')).toHaveValue('0123')
-    await expect(e.locator('#ac-role')).toHaveValue('저축·투자')
-    await expect(e.locator('#ac-in')).toHaveValue('매달 이체 · 26일')
-    await expect(e.locator('#ac-out')).toHaveValue('카드 대금 · 14일')
+    await expect(e.getByTestId('ac-name')).toHaveValue(name)
+    await expect(e.getByTestId('ac-bank')).toHaveValue('E2E Bank')
+    await expect(e.getByTestId('ac-last4')).toHaveValue('0123')
+    await expect(e.getByTestId('ac-role')).toHaveValue('저축·투자')
+    await expect(e.getByTestId('ac-in')).toHaveValue('매달 이체 · 26일')
+    await expect(e.getByTestId('ac-out')).toHaveValue('카드 대금 · 14일')
     await e.getByRole('button', { name: '다음', exact: true }).click()
-    expect(digits(await e.locator('#ac-buffer').inputValue())).toBe(300_000)
-    expect(digits(await e.locator('#ac-goal').inputValue())).toBe(1_000_000)
-    await expect(e.locator('#ac-limit')).toHaveValue('')
-    await expect(e.locator('#ac-note')).toHaveValue(`${MARK} memo`)
+    expect(digits(await e.getByTestId('ac-buffer').locator('input').inputValue())).toBe(300_000)
+    expect(digits(await e.getByTestId('ac-goal').locator('input').inputValue())).toBe(1_000_000)
+    await expect(e.getByTestId('ac-limit').locator('input')).toHaveValue('')
+    await expect(e.getByTestId('ac-note')).toHaveValue(`${MARK} memo`)
     await saveSheet(page, '통장 수정')
     const [b] = await mine()
     expect(b).toEqual(a)
 
     // a last 4 that is not 4 digits: the API refuses and the editor says why
-    await page.getByRole('button', { name: `통장 수정 · ${name}` }).click()
-    await e.locator('#ac-last4').fill('123')
+    await page.getByRole('button', { name: `${name} 고치기` }).click()
+    await e.getByTestId('ac-last4').fill('123')
     await e.getByRole('button', { name: '다음', exact: true }).click()
     await e.getByRole('button', { name: '저장', exact: true }).click()
     await expect(e.getByRole('alert')).toContainText('끝 4자리는 숫자 4개로 적거나 비워 두세요.')
@@ -465,8 +465,8 @@ test('(V-9, S-5, S-11) the account editor: the four old text fields come back ex
     expect(oldRow).toMatchObject({ role: '내가 정한 역할 ABC', inflow: '월급 25일', outflow: '자동이체 3건' })
     await page.reload()
     await accountsTab(page)
-    await page.getByRole('button', { name: `통장 수정 · ${name}-old` }).click()
-    await expect(e.locator('#ac-role')).toHaveValue('내가 정한 역할 ABC')
+    await page.getByRole('button', { name: `${name}-old 고치기` }).click()
+    await expect(e.getByTestId('ac-role')).toHaveValue('내가 정한 역할 ABC')
     await e.getByRole('button', { name: '다음', exact: true }).click()
     await saveSheet(page, '통장 수정')
     expect((await mine()).find((x) => x.name === `${name}-old`)).toEqual(oldRow)
@@ -497,14 +497,15 @@ test('(V-9, S-5, S-6) a balance record → the 12-month forecast; the unlinked w
     await page.goto('/flow')
     await accountsTab(page)
     // the row opens the detail sheet: no forecast without a balance record
-    await page.getByTestId('accounts-table').locator('tbody tr').filter({ hasText: acc.name }).locator('td').first().click()
+    // spec 022: the row's 보기 opens the detail (was the row itself)
+    await page.getByTestId(`view-${acc.id}`).click()
     const d = sheet(page, acc.name)
     await expect(d.getByTestId('account-forecast')).toContainText('잔액을 한 번 적으면 예상을 보여 줘요.')
-    await d.getByRole('button', { name: '+ 잔액 기록' }).click()
+    await d.getByTestId('add-balance').click()
     const bl = sheet(page, '잔액 기록 추가')
-    expect(await readDate(bl.getByRole('group', { name: '날짜' })), 'the record date starts on today').toBe(todayKst())
-    await bl.locator('#bl-amount').fill('500000')
-    await bl.locator('#bl-note').fill(MARK)
+    expect(await readDate(bl.getByTestId('bl-date')), 'the record date starts on today').toBe(todayKst())
+    await bl.getByTestId('bl-amount').locator('input').fill('500000')
+    await bl.getByTestId('bl-note').fill(MARK)
     await saveSheet(page, '잔액 기록 추가')
     const rec = (await state(request)).balances.find((x) => x.accountId === acc.id)
     expect(rec).toMatchObject({ date: todayKst(), amount: 500_000, note: MARK })
@@ -512,7 +513,7 @@ test('(V-9, S-5, S-6) a balance record → the 12-month forecast; the unlinked w
     const f0 = await forecast(page, acc.name)
     expect(f0[0]!.ym).toBe(ym)
     expect(f0.map((r) => r.end), 'nothing comes in while no target sends to it').toEqual(Array(12).fill(500_000))
-    await d.getByText('닫기', { exact: true }).click()
+    await d.getByRole('button', { name: '닫기' }).first().click()
 
     // W-20 (spec 019 S-34): a fixed target with no account needs one, so the unlinked warning names it (rc2-7b had made it
     // 남김, unnamed); 통장 연결 links it to this account
@@ -520,19 +521,19 @@ test('(V-9, S-5, S-6) a balance record → the 12-month forecast; the unlinked w
     await expect(warn).toContainText(fixed!.name)
     await warn.getByRole('button', { name: '통장 연결' }).click()
     const lk = sheet(page, '통장 연결')
-    await choose(lk.locator(`#lk-${fixed!.id}`), acc.id)
+    await choose(lk.getByTestId(`lk-${fixed!.id}`).locator('.ddtrig'), acc.id)
     await saveSheet(page, '통장 연결')
     expect((await state(request)).targets.find((x) => x.id === fixed!.id)?.accountId).toBe(acc.id)
     await expect(page.getByTestId('unlinked-targets').filter({ hasText: fixed!.name })).toHaveCount(0)
 
-    await page.getByTestId('accounts-table').locator('tbody tr').filter({ hasText: acc.name }).locator('td').first().click()
+    await page.getByTestId(`view-${acc.id}`).click()
     await expect(d).toContainText(`받는 분배 대상 · ${fixed!.name}`)
     const f1 = await forecast(page, acc.name)
     for (let i = 1; i < 12; i++) {
       expect(f1[i]!.inflow, `${f1[i]!.ym}: the target's transfer comes in`).toBe(per)
       expect(f1[i]!.end - f1[i - 1]!.end).toBe(per)
     }
-    await d.getByText('닫기', { exact: true }).click()
+    await d.getByRole('button', { name: '닫기' }).first().click()
   } finally {
     await api(request, 'DELETE', `/api/targets/${fixed.id}`)
     await api(request, 'PUT', `/api/phases/${phId}`, phBody)
@@ -555,12 +556,12 @@ test('(V-9, S-13) cards: add, edit (billing day back to the settings day), delet
     await page.goto('/flow')
     await accountsTab(page)
     const table = page.getByTestId('cards-table')
-    await table.getByRole('button', { name: '+ 카드 추가' }).click()
+    await table.getByTestId('add-card').click()
     const s = sheet(page, '카드 추가')
-    await s.locator('#cd-name').fill(name)
-    await s.locator('#cd-last4').fill('4321')
-    await choose(s.locator('#cd-acc'), accId)
-    await choose(s.locator('#cd-day'), '5')
+    await s.getByTestId('cd-name').fill(name)
+    await s.getByTestId('cd-last4').fill('4321')
+    await choose(s.getByTestId('cd-acc').locator('.ddtrig'), accId)
+    await choose(s.getByTestId('cd-day').locator('.ddtrig'), '5')
     await saveSheet(page, '카드 추가')
     const [c] = await mine()
     expect(c).toMatchObject({ name, last4: '4321', accountId: accId, billingDay: 5 })
@@ -569,17 +570,17 @@ test('(V-9, S-13) cards: add, edit (billing day back to the settings day), delet
     await expect(row).toContainText(`${MARK}-cacc`)
     await expect(row).toContainText('5일')
 
-    await row.click()
+    await row.getByRole('button', { name: `${name} 고치기` }).click() // the row's pencil (was the row)
     const e = sheet(page, '카드 수정')
-    await expect(e.locator('#cd-name')).toHaveValue(name)
-    await e.locator('#cd-name').fill(`${name}-2`)
-    await choose(e.locator('#cd-day'), '')
+    await expect(e.getByTestId('cd-name')).toHaveValue(name)
+    await e.getByTestId('cd-name').fill(`${name}-2`)
+    await choose(e.getByTestId('cd-day').locator('.ddtrig'), '')
     await saveSheet(page, '카드 수정')
     const [c2] = await mine()
     expect(c2).toMatchObject({ name: `${name}-2`, last4: '4321', accountId: accId, billingDay: null })
     await expect(table.locator('tbody tr').filter({ hasText: `${name}-2` })).toContainText(`설정의 카드 결제일 ${st.settings.billingDay}일`)
 
-    await table.locator('tbody tr').filter({ hasText: `${name}-2` }).click()
+    await table.locator('tbody tr').filter({ hasText: `${name}-2` }).getByRole('button', { name: `${name}-2 고치기` }).click()
     await deleteInSheet(page, '카드 수정')
     expect(await mine()).toHaveLength(0)
     await expect(table.locator('tbody tr').filter({ hasText: name })).toHaveCount(0)
@@ -676,7 +677,8 @@ test('(V-10, S-8) 버퍼 사용: the refill rounds on pay days with the odd won 
 
     // the paying account's forecast: the bill goes out, the refills come in
     await accountsTab(page)
-    await page.getByTestId('accounts-table').locator('tbody tr').filter({ hasText: acc.name }).locator('td').first().click()
+    // spec 022: the row's 보기 opens the detail (was the row itself)
+    await page.getByTestId(`view-${acc.id}`).click()
     const d = sheet(page, acc.name)
     await expect(d.getByTestId('buffer-gauge')).toContainText('버퍼 ₩300,000 중 ₩100,000 사용 중 · 남은 버퍼 ₩200,000')
     const f = await forecast(page, acc.name)
@@ -685,7 +687,7 @@ test('(V-10, S-8) 버퍼 사용: the refill rounds on pay days with the odd won 
     expect(at(ymAdd(ym, 2))).toMatchObject({ outflow: 0, inflow: 33_330 })
     expect(at(ymAdd(ym, 3))).toMatchObject({ outflow: 0, inflow: 33_340 })
     expect(at(ymAdd(ym, 3)).end, 'the buffer is back after the last refill').toBe(1_000_000)
-    await d.getByText('닫기', { exact: true }).click()
+    await d.getByRole('button', { name: '닫기' }).first().click()
   } finally {
     await removeAll(request, { spendings: (await spends()).map((x) => x.id), cards: [card.id], accounts: [acc.id] })
   }
@@ -829,7 +831,7 @@ test('(V-13, S-13) a card lump sum and installment use the card\'s billing day, 
     const f = await forecast(page, acc.name)
     const outOf = (y: string) => [...lump.rounds, ...inst.rounds].filter((r) => r.date.slice(0, 7) === y).reduce((a, r) => a + r.amount, 0)
     for (const r of f) expect(r.outflow, `${r.ym} out`).toBe(outOf(r.ym))
-    await sheet(page, acc.name).getByText('닫기', { exact: true }).click()
+    await sheet(page, acc.name).getByRole('button', { name: '닫기' }).first().click()
 
     // a buffer use without a card is refused by the API
     const noCard = await api(request, 'POST', '/api/spendings', {

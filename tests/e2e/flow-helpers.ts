@@ -86,7 +86,10 @@ export async function targetAmount(page: Page, name: string): Promise<number | n
   let v: number | null = null
   for (let i = 0; i < (await cards.count()) && v === null; i++) {
     await cards.nth(i).click()
-    const line = box(page).getByTestId('in-line').filter({ has: page.getByRole('button', { name: pencil }) })
+    // its line has its pencil; the remainder target's line (여유 전부) has none, so its name is matched too
+    const own = box(page).getByTestId('in-line').filter({ has: page.getByRole('button', { name: pencil }) })
+    const named = box(page).getByTestId('in-line').filter({ has: page.locator('.nm > span:first-child', { hasText: new RegExp(`^${esc(name)}$`) }) })
+    const line = (await own.count()) ? own : named
     if (await line.count()) v = num(await line.first().locator('.am b.num').first().innerText())
   }
   await closeBox(page)
