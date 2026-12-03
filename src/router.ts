@@ -29,7 +29,7 @@ const lazyPage = (loader: AsyncComponentLoader) => defineAsyncComponent({ loader
 /** Every page by id. */
 export const PAGES: Record<string, Component> = {
   ...Object.fromEntries(
-    ['living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin', 'dev'].map((id) => [id, Rebuilding]),
+    ['living', 'saving', 'invest', 'events', 'pending', 'history', 'settings', 'admin'].map((id) => [id, Rebuilding]),
   ),
   // 지출 (spec 022 R-4): its tabs' and editors' messages load with it (src/i18n/spending.ts)
   spend: lazyPage(() => loadSpendingMessages().then(() => import('./pages/Spend.vue'))),
@@ -46,6 +46,8 @@ export const PAGES: Record<string, Component> = {
   // 설정 · 관리 (spec 022 R-4): loaded when opened
   settings: lazyPage(() => import('./pages/Settings.vue')),
   admin: lazyPage(() => import('./pages/Admin.vue')),
+  // 개발 (0.1.10 UI rebuild): loaded when opened
+  dev: lazyPage(() => import('./pages/Dev.vue')),
 }
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */

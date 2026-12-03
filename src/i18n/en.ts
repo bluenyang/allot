@@ -1734,6 +1734,8 @@ export const en = {
     tabParts: 'Shared parts',
     parts: {
       lead: 'The shared parts of the 0.1.10 design. The values are for show.',
+      gallery: 'All parts',
+      short: 'Short',
       kpi: 'KPI tiles',
       bar: 'Ratio bar',
       list: 'List row',

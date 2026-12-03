@@ -1735,6 +1735,8 @@ export const ko = {
     tabParts: '공통 부품',
     parts: {
       lead: '0.1.10 디자인의 공통 부품이에요. 값은 보기용이에요.',
+      gallery: '부품 전체 보기',
+      short: '모자람',
       kpi: 'KPI 칸',
       bar: '비율 막대',
       list: '목록 줄',

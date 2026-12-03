@@ -1322,3 +1322,11 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .lacts{display:flex;gap:8px}
 .lacts .btn{flex:1;justify-content:center}
 .lcard.consent .choice small{overflow-wrap:anywhere}
+/* 개발: the data as JSON in a scrolling code box, and the parts samples */
+.devjson{margin:0;max-height:480px;overflow:auto;padding:14px 16px;border-radius:10px;background:var(--soft);font-size:12px;line-height:1.55;color:var(--ink)}
+.devparts{display:flex;flex-direction:column;gap:16px}
+.devparts > p{margin:0}
+.devmarks{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (max-width:760px){
+  .devjson{max-height:60vh}
+}
