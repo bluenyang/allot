@@ -37,6 +37,9 @@ export const PAGES: Record<string, Component> = {
   history: History,
   // 일정 loads when opened: its calendar reads the holiday rules (holidays.ts), which stay out of the first chunk
   events: defineAsyncComponent(() => import('./pages/Events.vue')),
+  // 설정 · 관리 (spec 022 R-4): loaded when opened
+  settings: defineAsyncComponent(() => import('./pages/Settings.vue')),
+  admin: defineAsyncComponent(() => import('./pages/Admin.vue')),
 }
 
 /** Nothing: src/Root.vue shows the OAuth screens itself. */
