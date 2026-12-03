@@ -274,9 +274,9 @@ test('(V-14 b, A-41; spec 019 S-4) a Payroll phase end month cleared saves no en
     const page = await c.newPage()
     await page.goto('/')
     await page.getByLabel('이메일').fill(email)
-    await page.getByLabel('비밀번호').fill(pass)
+    await page.getByLabel('비밀번호', { exact: true }).fill(pass)
     await page.getByRole('button', { name: '로그인', exact: true }).click()
-    await page.getByRole('tab', { name: '이번 달' }).waitFor({ timeout: 15_000 })
+    await page.getByTestId('home-summary').waitFor({ timeout: 15_000 })
     // an open-ended phase would overlap 2095: close any of this account's own
     for (const ph of ((await mine('GET', '/api/state')).json as State).phases.filter((x) => x.to === null)) expect((await mine('PUT', `/api/phases/${ph.id}`, { ...ph, to: '2089-12' })).status).toBeLessThan(300)
     const made = await mine('POST', '/api/phases', { label: '', name: `${MARK}-ph2`, from: '2095-01', to: '2095-06', amounts: {}, note: MARK })

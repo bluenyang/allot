@@ -284,7 +284,7 @@ test('(A-9) the editor: Enter on step 1 goes on, Back keeps both steps, a server
 
 test('(A-9) browser Back after #subs?add leaves the page and the editor with it; Forward does not reopen it', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('tab', { name: '이번 달' }).waitFor()
+  await page.getByTestId('home-summary').waitFor()
   await page.evaluate(() => { location.hash = '#subs?add' })
   await expect(sheet(page, '구독 추가')).toBeVisible()
   await expect(page).toHaveURL(/\/spend\/subs$/)

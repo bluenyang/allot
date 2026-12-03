@@ -90,9 +90,9 @@ test('(V-6 b, c) theme: only the preview changes before saving; saved colour sta
     const g = await ctx.newPage()
     await g.goto('/')
     await g.getByLabel('이메일').fill(email)
-    await g.getByLabel('비밀번호').fill('e2e-theme-pass-1')
+    await g.getByLabel('비밀번호', { exact: true }).fill('e2e-theme-pass-1')
     await g.getByRole('button', { name: '로그인', exact: true }).click()
-    await g.getByRole('tab', { name: '이번 달' }).waitFor({ timeout: 15_000 })
+    await g.getByTestId('home-summary').waitFor({ timeout: 15_000 })
     expect(await cssVar(g, '--primary')).toBe('#14705A')
     await ctx.close()
   } finally {
@@ -298,9 +298,9 @@ test('(V-14 a, b) a new account starts light even on a dark OS; 선호 테마 ap
     const g = await ctx.newPage()
     await g.goto('/')
     await g.getByLabel('이메일').fill(email)
-    await g.getByLabel('비밀번호').fill('e2e-light-pass-1')
+    await g.getByLabel('비밀번호', { exact: true }).fill('e2e-light-pass-1')
     await g.getByRole('button', { name: '로그인', exact: true }).click()
-    await g.getByRole('tab', { name: '이번 달' }).waitFor({ timeout: 15_000 })
+    await g.getByTestId('home-summary').waitFor({ timeout: 15_000 })
     const bg = () => g.evaluate(() => getComputedStyle(document.body).backgroundColor)
     await expect.poll(bg).toBe('rgb(245, 246, 245)')
     // the theme is chosen in Settings only: no light/dark button in the header or the phone bar

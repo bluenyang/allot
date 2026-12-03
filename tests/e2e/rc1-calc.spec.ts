@@ -244,7 +244,7 @@ const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`
 async function cardsTable(page: Page) {
   await page.goto('/flow')
   await page.getByRole('tab', { name: '통장·카드' }).click()
-  await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '자금 흐름' })).toBeVisible()
   return page.getByTestId('cards-table')
 }
 /** The tab of 돈의 흐름 where the accounts and the cards are (spec 019 S-12; was 월급 분배's third tab). */
@@ -593,7 +593,7 @@ test.describe.serial('W-4 the month basis', () => {
       expect(await amountOf(incomeGot(page))).toBe(calIn - 5_000)
       await expect(page.getByText(name)).toHaveCount(0)
       // 돈의 흐름 (was 월급 분배 › 월별 시뮬레이션): this month of the basis in the head, with its period
-      await menu(page, '돈의 흐름')
+      await menu(page, '자금 흐름')
       expect(await readMonth(flowMonth(page))).toBe(payName.replace('.', '-'))
       await expect(page.locator('.fh').getByTestId('month-period')).toContainText(c.span)
       // 지출: the month's reflection names the same month and period
@@ -778,7 +778,7 @@ test.describe.serial('W-4 the month basis', () => {
       // The page was made again when the basis changed (A-6): it is still on the tab the user was on (A-41), with no
       // reload and no click on the tab.
       await expect(accountsTab(page)).toHaveAttribute('aria-selected', 'true')
-      await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '자금 흐름' })).toBeVisible()
       await expect(row().getByTestId('card-usage')).toHaveText('이용 20일~19일')
       // deleting the basis card: the delete question, then this one (the basis goes back to the calendar month)
       await row().click()
@@ -797,7 +797,7 @@ test.describe.serial('W-4 the month basis', () => {
       gone = true
       // made again once more (the calendar month is back): the same tab still, and the card is off the list
       await expect(accountsTab(page)).toHaveAttribute('aria-selected', 'true')
-      await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '자금 흐름' })).toBeVisible()
       await expect(row()).toHaveCount(0)
       expect((await state(request)).settings).toMatchObject({ monthBasis: 'calendar', monthBasisCardId: null })
     } finally {
@@ -904,7 +904,7 @@ test.describe.serial('W-4 the month basis', () => {
       }
       expect((await state(request)).settings).toMatchObject({ monthBasis: 'card', monthBasisCardId: card.id })
       // made again while the settings were on screen: the first tab, as before
-      await menu(page, '돈의 흐름')
+      await menu(page, '자금 흐름')
       await expect(tabOf('통장·카드')).toHaveAttribute('aria-selected', 'true')
       // the cards' tab (the first one now); the basis card is deleted there, so the calendar month is back and with it the page kept above
       await accountsTab(page).click()
@@ -922,12 +922,12 @@ test.describe.serial('W-4 the month basis', () => {
       // the tab the user was on, not the first one and not the one the kept page was left on
       await expect(accountsTab(page)).toHaveAttribute('aria-selected', 'true')
       await expect(tabOf('분배 설정')).toHaveAttribute('aria-selected', 'false')
-      await expect(page.getByRole('heading', { name: '돈의 흐름' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '자금 흐름' })).toBeVisible()
       await expect(row()).toHaveCount(0)
       // a tab picked afterwards is the page's own again: leaving and coming back keeps it (KeepAlive, as before)
       await tabOf('생활비 구성').click()
       await menu(page, '현황')
-      await menu(page, '돈의 흐름')
+      await menu(page, '자금 흐름')
       await expect(tabOf('생활비 구성')).toHaveAttribute('aria-selected', 'true')
     } finally {
       if (!gone) await api(request, 'DELETE', `/api/cards/${card.id}`)

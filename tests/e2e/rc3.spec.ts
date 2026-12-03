@@ -364,7 +364,7 @@ async function loginScreen(page: Page, email: string, password: string) {
   await spaced()
   await page.goto('/')
   await page.getByLabel('이메일').fill(email)
-  await page.getByLabel('비밀번호').fill(password)
+  await page.getByLabel('비밀번호', { exact: true }).fill(password)
   await page.getByRole('button', { name: '로그인', exact: true }).click()
 }
 type Policy = { minLength: number; lockout: { enabled: boolean; attempts: number; minutes: number } }
@@ -415,7 +415,7 @@ test.describe.serial('V-21 password policy and API keys', () => {
       const users = (await api(request, 'GET', '/api/auth/admin/list-users?limit=500')).json.users as { id: string; email: string }[]
       uid = users.find((u) => u.email === email)!.id
       await loginScreen(g, email, temp)
-      await expect(g.getByRole('tab', { name: '이번 달' })).toBeVisible({ timeout: 15_000 })
+      await expect(g.getByTestId('home-summary')).toBeVisible({ timeout: 15_000 })
       await guest.clearCookies()
 
       // the policy: minimum 12, through the admin sheet
@@ -481,13 +481,13 @@ test.describe.serial('V-21 password policy and API keys', () => {
       await expect(us.locator('ul.locks')).toHaveCount(0)
       await us.getByRole('button', { name: '취소', exact: true }).click()
       await loginScreen(g, email, temp)
-      await expect(g.getByRole('tab', { name: '이번 달' })).toBeVisible({ timeout: 15_000 })
+      await expect(g.getByTestId('home-summary')).toBeVisible({ timeout: 15_000 })
       await guest.clearCookies()
       // lockout off: wrong tries are only wrong
       expect((await api(request, 'PUT', '/api/admin/password-policy', { minLength: 12, lockout: { enabled: false, attempts: 3, minutes: LOCK_MIN } })).status).toBe(200)
       for (const n of [1, 2, 3]) await loginScreen(g, email, `wrong-again-${n}`)
       await loginScreen(g, email, temp)
-      await expect(g.getByRole('tab', { name: '이번 달' })).toBeVisible({ timeout: 15_000 })
+      await expect(g.getByTestId('home-summary')).toBeVisible({ timeout: 15_000 })
     } finally {
       await guest.close()
       expect((await api(request, 'PUT', '/api/admin/password-policy', DEFAULT)).status).toBe(200)

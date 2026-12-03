@@ -55,7 +55,7 @@ test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, 
 // ---------- 월급 분배 (돈의 흐름 since spec 019 W-9): the month's amounts ----------
 /** Open 돈의 흐름 inside the app at month `ym` (the head's month field; was: 월별 시뮬레이션 and its ‹ › steps). */
 async function simAt(page: Page, ym: string) {
-  await menu(page, '돈의 흐름')
+  await menu(page, '자금 흐름')
   const m = flowMonth(page)
   await expect(m).toBeVisible()
   if ((await readMonth(m)) !== ym) await fillMonth(m, ym)
@@ -110,7 +110,7 @@ test('(V-14, S-14) 저축 총액 수정: 구간 끝까지 in the ratio split sti
     // the ratio split: 총액 수정 starts on the phase scope and writes the phase amount, as rc.1 did
     expect((await api(request, 'PUT', '/api/settings', { ...st0.settings, savingSplit: 'ratio' })).status).toBe(200)
     await page.goto('/saving')
-    await expect(page.locator('header.ph h1')).toHaveText('저축')
+    await expect(page.locator('main h1').first()).toHaveText('저축')
     await page.getByRole('button', { name: '저축 총액 수정' }).click()
     const tot = sheet(page, '저축 총액 수정')
     await expect(tot.getByRole('button', { name: /^구간 \d+ 끝까지$/ })).toHaveAttribute('aria-pressed', 'true')
@@ -134,7 +134,7 @@ test('(V-14, S-14) 저축 총액 수정: 구간 끝까지 in the ratio split sti
     // the amount split: only 이번 달만; the value is this month's alone
     expect((await api(request, 'PUT', '/api/settings', { ...st0.settings, savingSplit: 'amount' })).status).toBe(200)
     await page.reload()
-    await expect(page.locator('header.ph h1')).toHaveText('저축')
+    await expect(page.locator('main h1').first()).toHaveText('저축')
     await page.getByRole('button', { name: '저축 총액 수정' }).click()
     await expect(tot.getByRole('button', { name: '이번 달만', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await expect(tot.getByRole('button', { name: /끝까지$/ })).toHaveCount(0)
@@ -191,7 +191,7 @@ test('(V-15, S-15) 만기 일정: rows by maturity month with 받을 돈 and 만
     const [id6, idu] = made
 
     await page.goto('/saving')
-    await expect(page.locator('header.ph h1')).toHaveText('저축')
+    await expect(page.locator('main h1').first()).toHaveText('저축')
     await page.getByRole('tab', { name: '만기 일정' }).click()
     const tbl = page.getByTestId('maturity-table')
     const rows = tbl.locator('tbody tr')
@@ -257,7 +257,7 @@ test('(V-15, S-15) 월별 기록: Living and Investment list this month and the 
   const ym = thisYm()
   const sum = st.livingItems.reduce((a, x) => a + itemIn(x, st.phases, ym), 0)
   await page.goto('/living')
-  await expect(page.locator('header.ph h1')).toHaveText('생활')
+  await expect(page.locator('main h1').first()).toHaveText('생활')
   await page.getByRole('tab', { name: '월별 기록' }).click()
   const h = page.getByTestId('budget-history')
   await expect(h).toContainText('월별 예산과 실제 사용')
@@ -338,7 +338,7 @@ test('(V-16, S-17) CSV: the overview month, the 지출 일반 tab and the subscr
 
     // 현황 내보내기
     await page.goto('/')
-    await expect(page.locator('header.ph h1')).toBeVisible()
+    await expect(page.locator('main h1').first()).toBeVisible()
     let wait = page.waitForEvent('download')
     await page.getByRole('button', { name: /요약을 CSV로 내려받기$/ }).click() // spec 019 S-13: a download icon and "CSV", named by its tooltip
     let d = await wait
@@ -520,7 +520,7 @@ test('(V-18, S-19) search: Ctrl+K opens it, a marked row is found by part of its
     expect(r.status).toBe(201)
     id = (r.json as Row).id
     await page.goto('/events')
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
     await page.keyboard.press('Control+k')
     const input = page.getByRole('combobox', { name: '검색어' })
     await expect(input).toBeFocused()
@@ -553,7 +553,7 @@ test('(V-18, S-20) notifications: the bell lists a payment due within 3 days; it
     expect(r.status).toBe(201)
     id = (r.json as Row).id
     await page.goto('/')
-    await page.locator('header.ph h1').waitFor()
+    await page.locator('main h1').first().waitFor()
     const bell = page.locator('header.topbar').getByRole('button', { name: /^알림 · 읽지 않음 \d+건$/ })
     await bell.click()
     const pop = page.getByRole('dialog', { name: '알림' })

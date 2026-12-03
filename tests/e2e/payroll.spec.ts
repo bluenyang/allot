@@ -99,7 +99,7 @@ test('(V-10) deleting the remainder target: the leftover shows as "급여 통장
     } else {
       await page.keyboard.press('Escape')
     }
-    await expect(page.getByRole('heading', { name: '돈의 흐름', level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '자금 흐름', level: 1 })).toBeVisible()
 
     const latest = ((await api(request, 'GET', '/api/changes?limit=1')).json as { id: string }[])[0]!
     expect((await api(request, 'POST', `/api/changes/${latest.id}/revert`)).status).toBe(200)

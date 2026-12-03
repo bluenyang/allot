@@ -73,7 +73,7 @@ test('(S-1) the menu is 지출 with the receipt icon; three tabs with their own 
   await expect(link.locator('svg path').first()).toHaveAttribute('d', /^M4 2v20l2-1 2 1/) // the canvas receipt
   await link.click()
   await expect(page).toHaveURL(/\/spend\/general$/) // the menu entry opens 일반
-  await expect(page.locator('header.ph h1')).toHaveText('지출')
+  await expect(page.locator('main h1').first()).toHaveText('지출')
   await expect(page.locator('nav.crumbs')).toContainText('예산/지출/일반')
   await expect(link).toHaveAttribute('aria-current', 'true')
   const tabs = page.getByRole('tablist', { name: '지출 종류' })
@@ -101,10 +101,10 @@ test('(S-1, spec 012 S-2) #subs is the 지출 page on the 구독 tab at /spend/s
   const tabs = page.getByRole('tablist', { name: '지출 종류' })
   await expect(tabs.getByRole('tab', { name: /^구독/ })).toHaveAttribute('aria-selected', 'true')
   await expect(page).toHaveURL(/\/spend\/subs$/)
-  await expect(page.locator('header.ph h1')).toHaveText('지출')
+  await expect(page.locator('main h1').first()).toHaveText('지출')
   for (const [from, to] of [['#subs?add', /\/spend\/subs$/], ['#spend/subs?add', /\/spend\/subs$/]] as const) {
     await page.goto('/')
-    await page.getByRole('tab', { name: '이번 달' }).waitFor()
+    await page.getByTestId('home-summary').waitFor()
     await page.evaluate((h) => { location.hash = h }, from)
     await expect(sheet(page, '구독 추가')).toBeVisible()
     await expect(page).toHaveURL(to)
@@ -431,7 +431,7 @@ test('(V-7) no sideways scroll at 390px on the three tabs, with a spending and i
     await page.getByRole('navigation', { name: '메뉴' }).last().getByRole('button', { name: '더보기' }).click()
     await page.getByRole('dialog', { name: '더보기' }).getByRole('link', { name: '지출' }).click()
     await expect(page).toHaveURL(/\/spend\/subs$/)
-    await expect(page.locator('header.ph h1')).toHaveText('지출')
+    await expect(page.locator('main h1').first()).toHaveText('지출')
   })
 })
 
@@ -441,7 +441,7 @@ test('(S-10) the page in English: title, tabs, the card and the add button', asy
   try {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/spend/general')
-    await expect(page.locator('header.ph h1')).toHaveText('Spending')
+    await expect(page.locator('main h1').first()).toHaveText('Spending')
     await expect(page.locator('aside.side').getByRole('link', { name: 'Spending' })).toBeVisible()
     await expect(page.locator('nav.crumbs')).toContainText('Budget/Spending/One-off')
     const tabs = page.getByRole('tablist', { name: 'Kinds of spending' })
