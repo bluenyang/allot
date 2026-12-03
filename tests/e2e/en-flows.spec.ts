@@ -145,7 +145,7 @@ test('pay split: delete the remainder target, the leftover stays in the pay acco
     const first = page.getByRole('list', { name: 'Changes' }).locator('li:not(.day)').first()
     await expect(first).toContainText(remName)
     await first.getByRole('button', { name: 'Revert', exact: true }).click()
-    const ask = sheet(page, 'Revert this change?')
+    const ask = page.getByRole('dialog', { name: 'Revert this change?' })
     await expect(ask).toContainText('is restored to how it was before it was deleted')
     await ask.getByRole('button', { name: 'Revert', exact: true }).click()
     await expect(ask).toBeHidden()
@@ -251,7 +251,7 @@ test('history: day groups, the actor and item filters, the revert modal and its 
     const list = page.getByRole('list', { name: 'Changes' })
     const row = list.getByRole('listitem').filter({ hasText: text })
     await expect(row).toBeVisible()
-    await expect(list.locator('li.day').first()).toContainText(/\d/)
+    await expect(list.locator('.hwhen').first()).toContainText(/\d/)
     // who: mine, not the AI keys'
     const seg = page.getByRole('group', { name: 'Filter by who changed it' })
     await seg.getByRole('button', { name: /^AI keys/ }).click()
@@ -270,7 +270,7 @@ test('history: day groups, the actor and item filters, the revert modal and its 
 
     // the revert modal says what happens; the result is a set of its own
     await row.getByRole('button', { name: 'Revert', exact: true }).click()
-    const ask = sheet(page, 'Revert this change?')
+    const ask = page.getByRole('dialog', { name: 'Revert this change?' })
     await expect(ask).toContainText('is removed, back to before it was added')
     await ask.getByRole('button', { name: 'Revert', exact: true }).click()
     await expect(page.getByRole('status').filter({ hasText: /Reverted/ })).toBeVisible()

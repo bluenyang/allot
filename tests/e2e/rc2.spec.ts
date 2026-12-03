@@ -228,11 +228,11 @@ test('(V-15, S-15) 만기 일정: rows by maturity month with 받을 돈 and 만
 
     // the maturity card: only for the one due this month
     await menu(page, '대기 중인 변경')
-    const card = page.getByRole('article', { name: `만기 · ${n6}` })
+    const card = page.getByRole('region', { name: `만기 · ${n6}` })
     await expect(card).toContainText(`${n6} · `)
     await expect(card).toContainText('만기예요. 이 통장으로 보내기를 멈출까요?')
-    await expect(page.getByRole('article', { name: `만기 · ${nu}` })).toHaveCount(0)
-    await expect(card.locator('tbody tr').nth(0).locator('td.to')).toHaveText('₩0')
+    await expect(page.getByRole('region', { name: `만기 · ${nu}` })).toHaveCount(0)
+    await expect(card.locator('.dline .dl-t')).toHaveText('₩0')
     await card.getByRole('button', { name: '멈추기', exact: true }).click()
     await expect(card).toHaveCount(0)
     const stop = (await state(request)).accounts.find((x) => x.id === id6)?.stopFrom
@@ -487,7 +487,7 @@ test('(V-17, S-18) 변경 내역: the period filter asks the server for since/un
     await page.goto('/history')
     const list = page.getByRole('list', { name: '변경 목록' })
     await expect(list.getByRole('listitem').filter({ hasText: text }).first()).toBeVisible()
-    const period = page.getByRole('combobox', { name: '기간', exact: true })
+    const period = page.getByRole('button', { name: /^기간:/ })
     let req = page.waitForRequest((r) => r.url().includes('/api/changes') && r.url().includes('since='))
     await choose(period, { label: '이번 달' })
     const since = new URL((await req).url()).searchParams.get('since')!

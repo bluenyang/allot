@@ -309,12 +309,12 @@ test.describe.serial('V-20 currencies', () => {
       // 변경 내역: the refresh is one set by 자동 갱신; it is reverted from the screen
       await page.goto('/history')
       const list = page.getByRole('list', { name: '변경 목록' })
-      const sys = list.getByRole('listitem').filter({ has: page.locator('.pill', { hasText: /^자동 갱신$/ }) })
+      const sys = list.getByRole('listitem').filter({ has: page.locator('.kpill', { hasText: /^자동 갱신$/ }) })
       await expect(sys).toHaveCount(1)
       await expect(sys).toContainText('통화')
       await sys.getByRole('button', { name: '되돌리기', exact: true }).click()
-      await sheet(page, '이 변경을 되돌릴까요?').getByRole('button', { name: '되돌리기', exact: true }).click()
-      await expect(sheet(page, '이 변경을 되돌릴까요?')).toBeHidden()
+      await page.getByRole('dialog', { name: '이 변경을 되돌릴까요?' }).getByRole('button', { name: '되돌리기', exact: true }).click()
+      await expect(page.getByRole('dialog', { name: '이 변경을 되돌릴까요?' })).toBeHidden()
       await expect.poll(async () => (await state(request)).currencies.find((x) => x.code === 'EUR')?.rate).toBe(1500)
       // the settings change made before the refresh can still be reverted
       const rv = await api(request, 'POST', `/api/changes/${usdSet.id}/revert`)

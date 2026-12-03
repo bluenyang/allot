@@ -1507,8 +1507,8 @@ test.describe.serial('W-7 how a subscription is paid', () => {
       await expect(s.locator('#e-pay-card')).toHaveAttribute('data-value', card)
       // the change history words the card by its name, not its id (the newest set is that save)
       await page.goto('/history')
-      await page.locator('button.disc').first().click()
-      const cardField = page.locator('.det').first().locator('tbody tr').filter({ has: page.locator('th', { hasText: /^카드$/ }) })
+      await page.getByRole('button', { name: / 자세히$/ }).first().click()
+      const cardField = page.locator('.hdet').first().locator('tbody tr').filter({ has: page.locator('th', { hasText: /^카드$/ }) })
       await expect(cardField.locator('td.bef')).toHaveText('—')
       await expect(cardField.locator('td.aft')).toHaveText(cardName)
       // the forecast of the card's paying account: the charge of this month's 5th is billed on the 14th of next month,
@@ -1560,8 +1560,8 @@ test.describe.serial('W-7 how a subscription is paid', () => {
       expect(await subOf(request, sid)).toMatchObject({ ...OLD, cardId: null, accountId: null })
       // the history of that delete names the card the subscription lost, though the card is gone
       await page.goto('/history')
-      await page.locator('button.disc').first().click()
-      const lost = page.locator('.det').first().locator('.chg-row', { hasText: name }).locator('tbody tr').filter({ has: page.locator('th', { hasText: /^카드$/ }) })
+      await page.getByRole('button', { name: / 자세히$/ }).first().click()
+      const lost = page.locator('.hdet').first().getByRole('table', { name: new RegExp(name) }).locator('tbody tr').filter({ has: page.locator('th', { hasText: /^카드$/ }) })
       await expect(lost.locator('td.bef')).toHaveText(`${cardName}-loose`)
       await expect(lost.locator('td.aft')).toHaveText('—')
     } finally {
