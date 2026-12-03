@@ -1,13 +1,14 @@
 // 현황 (spec 019 S-13, S-14; rebuilt from the design system in 0.1.10): what the screen and its info box show of one
-// month, worked out once from the store and put into words. The money comes from `monthMoney` (src/lib/calc.ts),
+// month, worked out once from the store and put into words. The money comes from `moneyFlow` (src/lib/money-flow.ts, spec 021 R-5: `monthMoney` laid out as 자금 흐름 shows it),
 // `homeFigures` (src/lib/home.ts) and the lists of src/lib/home-lists.ts; this file only words them.
 import { computed, type Ref } from 'vue'
 import { pricedSettings, store } from '../../lib/store'
 import {
-  addYm, cardBillsIn, ctxOf, leftoverAfterTransfer, modeOf, monthMoney, needsHolidays, outgoPlan, parseDate, paysAfter31, sendKind,
+  addYm, cardBillsIn, leftoverAfterTransfer, modeOf, needsHolidays, parseDate, paysAfter31, sendKind,
   splitRemainder, unallocated, upcomingPayments, ymd, type TargetOutgo,
 } from '../../lib/calc'
 import { homeFigures, KIND_ICON, outItems, rowTone } from '../../lib/home'
+import { moneyFlow } from '../../lib/money-flow'
 import { duePays, planChangeDelta, subsTrend } from '../../lib/home-lists'
 import { targetIconOf } from '../../lib/icon-pick'
 import { monthBasis, monthDatesOf, periodOfYm, ymOfDay } from '../../lib/month'
@@ -42,7 +43,9 @@ export const kitIcon = (name: string, fallback: IconName = 'wallet'): IconName =
 export interface SendRow { key: string; name: string; kind: AllocationKind; amount: number; tone: Tone; icon: IconName; sub: string; to: string }
 
 export function useHome(ym: Ref<string>, now: Date) {
-  const money = computed(() => monthMoney(store, ym.value))
+  // the month's money as 자금 흐름 lays it out (spec 021 R-5: one calculation for 자금 흐름, 현황 and the tools)
+  const flow = computed(() => moneyFlow(store, ym.value))
+  const money = computed(() => flow.value.money)
   const dist = computed(() => money.value.dist)
   const income = computed(() => money.value.income)
   const spend = computed(() => money.value.spend)
@@ -54,7 +57,7 @@ export function useHome(ym: Ref<string>, now: Date) {
   const subsMonthly = computed(() => xfer.value.monthlySum + xfer.value.yearlyMonthly)
 
   /** What each 나가는 만큼 target pays for this month (spec 019 S-26), for its line. */
-  const plan = computed(() => outgoPlan(store, ym.value, ctxOf(store), spend.value))
+  const plan = computed(() => flow.value.plan)
   /** The spendings 빠짐 counts (rc2-11 item 1): off the left over, but the card money a target sends — their sum is `fig.out`. */
   const outs = computed(() => outItems(spend.value.items, plan.value.cards, store.targets))
   /** The subscriptions paid from the pay account that no target sends (spec 019 S-31): in 빠짐 too. */
@@ -180,7 +183,7 @@ export function useHome(ym: Ref<string>, now: Date) {
   }
 
   return {
-    money, dist, income, spend, outs, payOuts, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn,
+    flow, money, dist, income, spend, outs, payOuts, fig, dates, salary, xfer, sends, basis, split, spare, places, why, laterIn,
     pays, later, nearest, cardBills, left, trend, changeDelta, exportCsv,
   }
 }

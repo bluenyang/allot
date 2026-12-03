@@ -18,6 +18,7 @@ import type {
   SubStatus, Subscription,
 } from '../../src/data/types'
 import { maturityOf } from './maturity'
+import { accountKinds, moneyFlow } from '../../src/lib/money-flow'
 import { whenSpan } from '../../src/lib/event-when'
 import { scheduleItemsOf } from '../../src/lib/schedule-items'
 
@@ -325,6 +326,38 @@ export function overview(d: Data, ym: string) {
      */
     actuals: actualsSummary(d, ym, ctx),
     planChanges: changesIn(d.planChanges, ym, ctx).map((c) => changeView(c, d)),
+    /** 자금 흐름 (spec 021): the same month as income, account and outgo cards, as the screen shows it (`moneyFlow`) */
+    moneyFlow: flowView(d, ym, ctx),
+  }
+}
+
+/**
+ * The month's money flow (spec 021, `moneyFlow`): what each account gets and sends (its kind from the targets that
+ * send to it; the pay account's leftKrw is the left over), the outgo cards — every outgo item in exactly one, a credit
+ * card's items in that card's bill on its paying account, an item put in another card listed there as `moved` with
+ * the card it is counted in — and each 나가는 만큼 target's lines (outgo cards, transfers, currency margin, round-up).
+ * Display only: every amount is the distribution's.
+ */
+function flowView(d: Data, ym: string, ctx: MonthCtx) {
+  const f = moneyFlow(d, ym, { ctx })
+  const name = (id: string | null | undefined) => (id ? d.accounts.find((a) => a.id === id)?.name ?? null : null)
+  const line = (l: { kind: string; amount: number; peer?: string; targetId?: string; transferId?: string; incomeKey?: string; kept?: true; apart?: true }) => ({
+    kind: l.kind, amountKrw: krw(l.amount), ...(l.peer ? { peer: l.peer } : {}), ...(l.targetId ? { targetId: l.targetId } : {}), ...(l.transferId ? { transferId: l.transferId } : {}),
+    ...(l.incomeKey ? { incomeKey: l.incomeKey } : {}), ...(l.kept ? { kept: true } : {}), ...(l.apart ? { notIncome: true } : {}),
+  })
+  return {
+    incomes: f.incomes.map((i) => ({ id: i.id, name: i.name ?? 'salary', amountKrw: krw(i.amount), received: i.received !== null, date: i.date, to: i.to })),
+    accounts: f.accounts.map((a) => ({
+      id: a.id, accountId: a.accountId, account: name(a.accountId), pay: a.pay, kind: a.kind,
+      inKrw: krw(a.inSum), outKrw: krw(a.outSum), leftKrw: krw(a.left), in: a.in.map(line), out: a.out.map(line),
+    })),
+    outgoCards: f.outgo.map((o) => ({
+      id: o.id, kind: o.kind, ...(o.outgoId ? { outgoCardId: o.outgoId } : {}), ...(o.cardId ? { cardId: o.cardId } : {}), name: o.name || null, account: o.account, date: o.date, amountKrw: krw(o.amount),
+      items: o.items.map((i) => ({ type: i.type, id: i.id, name: i.name, amountKrw: krw(i.amount), date: i.date, ...(i.actual !== undefined ? { actualKrw: krw(i.actual) } : {}) })),
+      moved: o.moved.map((m) => ({ type: m.type, id: m.id, countedIn: m.where, amountKrw: krw(m.amount) })),
+    })),
+    outgoNeeded: f.needed.map((n) => ({ targetId: n.targetId, account: n.account, totalKrw: krw(n.total), lines: n.lines.map((l) => ({ kind: l.kind, amountKrw: krw(l.amount), ...(l.outgo ? { outgoCard: l.outgo } : {}), ...(l.transferId ? { transferId: l.transferId } : {}) })) })),
+    leftOver: { amountKrw: krw(f.rest.amount), to: f.rest.to },
   }
 }
 
@@ -732,6 +765,7 @@ export function accountList(d: Data, now: Date, months = 12) {
   // this month by the user's basis: the projection starts with it
   const ym = ymOfDate(today, ctx)
   const name = (id: string | null | undefined) => (id ? d.accounts.find((a) => a.id === id)?.name ?? null : null)
+  const kinds = accountKinds(d)
   const cardOut = (c: Card) => ({
     id: c.id, name: c.name, last4: c.last4, accountId: c.accountId, account: name(c.accountId),
     billingDay: c.billingDay, effectiveBillingDay: billingDayOf(c, d.settings), usageFrom: c.usageFrom ?? null, ...(c.note ? { note: c.note } : {}),
@@ -751,6 +785,8 @@ export function accountList(d: Data, now: Date, months = 12) {
       return {
         id: a.id,
         name: a.name,
+        /** what the account is for (spec 021 R-2): the label of the targets that send to it; 'pay' = the salary comes into it */
+        use: kinds[a.id] ?? 'other',
         role: a.role,
         inflow: a.inflow,
         outflow: a.outflow,
