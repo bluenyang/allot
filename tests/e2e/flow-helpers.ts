@@ -83,14 +83,16 @@ export async function targetAmount(page: Page, name: string): Promise<number | n
   const num = (s: string) => Number(s.replace(/[^\d−-]/g, '').replace('−', '-'))
   const pencil = new RegExp(`^(${esc(name)} 고치기|Edit ${esc(name)})$`)
   const cards = page.locator('[data-testid=flow-map] [data-node^="ac:"]')
+  // a target that sends to several accounts (저축 · 투자 by item) has a line in each: the sum is the target's amount, as the
+  // month table's one row was
   let v: number | null = null
-  for (let i = 0; i < (await cards.count()) && v === null; i++) {
+  for (let i = 0; i < (await cards.count()); i++) {
     await cards.nth(i).click()
     // its line has its pencil; the remainder target's line (여유 전부) has none, so its name is matched too
     const own = box(page).getByTestId('in-line').filter({ has: page.getByRole('button', { name: pencil }) })
     const named = box(page).getByTestId('in-line').filter({ has: page.locator('.nm > span:first-child', { hasText: new RegExp(`^${esc(name)}$`) }) })
     const line = (await own.count()) ? own : named
-    if (await line.count()) v = num(await line.first().locator('.am b.num').first().innerText())
+    if (await line.count()) v = (v ?? 0) + num(await line.first().locator('.am b.num').first().innerText())
   }
   await closeBox(page)
   return v
