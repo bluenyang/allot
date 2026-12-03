@@ -844,6 +844,7 @@ footer{padding:14px 16px!important;flex-direction:column}
 .gtr .ib{margin-top:8px}
 .bsrc2 > div{border-left:0;border-top:1px solid var(--line)}
 .bsrc2 > div:first-child{border-top:0}
+}
 /* worker A: 수입 · 자금 흐름 (spec 022 R-4) */
 /* a dashed part of a bar / a not-written month of the two-sided bars (money not in yet), and their legend swatch */
 .kseg.dash{border:1.5px dashed;box-sizing:border-box}
@@ -1035,6 +1036,7 @@ footer{padding:14px 16px!important;flex-direction:column}
   .spsearch,.spsearch .in{width:100%}
   .rlegend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .rlegend > span{flex-direction:column;align-items:flex-start;gap:2px}
+}
 /* worker E: 대기 중인 변경 · 변경 내역 (spec 022 R-4) — 바뀐 값 줄 (DiffLine), 바뀐 항목 표 (ChangeTable), 찾기 칸
    (SearchField), the design's proposal card (ProposalCard with a chip), the history table's grid rows and phone cards */
 .dline{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;min-width:0}
