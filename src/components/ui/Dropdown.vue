@@ -63,7 +63,7 @@ function lkey(e: KeyboardEvent) {
 
 <template>
   <span :class="['dd', { full, sm }]" :style="width ? { '--ddw': width } : undefined">
-    <button :id="id" ref="trig" class="ddtrig" type="button" aria-haspopup="listbox" :aria-expanded="open ? 'true' : 'false'"
+    <button :id="id" ref="trig" class="ddtrig" type="button" aria-haspopup="listbox" :data-value="cur[0]" :aria-expanded="open ? 'true' : 'false'"
       :aria-label="labelledby ? undefined : `${title}: ${cur[1]}`" :aria-labelledby="labelledby ? `${labelledby} ${vid}` : undefined"
       @click="open ? shut(true) : show()" @keydown="key">
       <span v-if="!full && !sm" class="ddl">{{ title }}</span><b :id="vid">{{ cur[1] }}</b><Icon name="chev-d" />
