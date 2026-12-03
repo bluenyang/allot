@@ -524,7 +524,7 @@ async function incomeMonth(page: Page, name: string, span: string) {
   await expect(page.getByTestId('income-period')).toHaveText(span)
 }
 /** 수입's 받은 돈 number (its second KPI tile, spec 020 R-5; was the summary strip's `sum-total`) */
-const incomeGot = (page: Page) => page.locator('[data-kpi="received"] .kt b')
+const incomeGot = (page: Page) => page.locator('.stat[data-kpi="received"] .stv')
 /**
  * 현황's month (spec 019 S-13: the month field and the period line of its first card, in place of the header bar's
  * month): `name` is "YYYY.MM", `span` the period shown beside it (none on the calendar basis; null: not checked).

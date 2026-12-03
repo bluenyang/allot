@@ -37,30 +37,30 @@ const todayKst = () => kst().slice(0, 10)
 const ymAdd = (ym: string, n: number) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7)
 const monthKo = (ym: string) => `${Number(ym.slice(5, 7))}월`
 
-const kpi = (page: Page, k: 'expected' | 'received' | 'diff') => page.locator(`.kp[data-kpi="${k}"] .kt b`)
+const kpi = (page: Page, k: 'expected' | 'received' | 'diff') => page.locator(`.stat[data-kpi="${k}"] .stv`)
 const tab = (page: Page, name: string) => page.getByRole('tab', { name: new RegExp(`^${name}`) }).click()
 const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name })
-const monthHead = (page: Page) => page.getByTestId('income-month').locator('.ltool b').first()
+/** The month the 받은 돈 tab totals ("12월 합계"). */
+const monthHead = (page: Page) => page.getByTestId('inc-total').locator('b').first()
 const row = (page: Page, key: string) => page.getByTestId(`inc-row-${key}`)
-/** The 여유 the diff tile's link names ("12월 여유 ₩1,234 보기 →"). */
+/** The month's 여유 the aside names ("…지금 여유는 ₩1,234"). */
 async function leftOver(page: Page) {
-  const text = await page.locator('.kp[data-kpi="diff"] a').innerText()
-  return digits(text.replace(/^.*여유\s+/, '').replace(/\s*보기.*$/, ''))
+  return digits(await page.getByTestId('box-left').innerText())
 }
 /** 현황's 여유 (its 여유 tile). */
 async function homeLeftOver(page: Page) {
   await page.goto('/')
-  return digits(await page.locator('.kp[data-kpi="rest"] .kt b').innerText())
+  return digits(await page.locator('.stat[data-kpi="rest"] .stv').innerText())
 }
 async function openIncome(page: Page) {
   await page.goto('/income')
-  await expect(page.getByTestId('income').getByRole('heading', { level: 1 })).toHaveText('수입')
+  await expect(page.getByTestId('income').locator('h1')).toHaveText('수입')
 }
 /** Open 수입, then step `k` months ahead with the hero's month picker. */
 async function openAt(page: Page, ym: string, k: number) {
   await openIncome(page)
   for (let i = 0; i < k; i++) await page.getByRole('group', { name: '달 선택' }).getByRole('button', { name: '뒤 달' }).click()
-  await expect(monthHead(page)).toHaveText(`${monthKo(ym)} 받은 돈`)
+  await expect(monthHead(page)).toHaveText(`${monthKo(ym)} 합계`)
 }
 /** The first month after this one (1 to 24 ahead) with no salary receipt: the test's own month. */
 async function freeMonth(request: APIRequestContext) {
@@ -86,10 +86,10 @@ test('the hero, the bar, the three tabs and the info box; the numbers add up', a
   const exp = digits(await kpi(page, 'expected').innerText())
   const got = digits(await kpi(page, 'received').innerText())
   expect(digits(await kpi(page, 'diff').innerText())).toBe(got - exp)
-  await expect(page.locator('.kp[data-kpi="diff"] a')).toHaveAttribute('href', '/')
-  expect(await leftOver(page), 'the link names 현황\'s 여유').toBe(await homeLeftOver(page))
+  await expect(page.locator('.stat[data-kpi="diff"] a')).toHaveAttribute('href', '/')
+  expect(await leftOver(page), 'the aside names 현황\'s 여유').toBe(await homeLeftOver(page))
   await openIncome(page)
-  await expect(page.getByTestId('income-summary').getByRole('group', { name: /들어올 돈: 확인됨과 아직 예상/ })).toBeVisible()
+  await expect(page.getByTestId('income-bar').getByRole('group', { name: /들어올 돈: 확인됨과 아직 예상/ })).toBeVisible()
   await expect(page.getByTestId('income-phase')).toBeVisible()
   const tabs = page.getByRole('tablist', { name: '수입 보기' })
   await expect(tabs.getByRole('tab')).toHaveText([/^받은 돈/, /^정기 수입\s*\d+$/, /^예상과의 차이/])
@@ -100,7 +100,8 @@ test('the hero, the bar, the three tabs and the info box; the numbers add up', a
   await expect(page.getByTestId('confirmed-n')).toHaveText(/^\d+ \/ \d+ 확인됨$/)
   // the info box only shows: no input in it
   const box = page.getByTestId('income-box')
-  await expect(box.getByRole('heading', { level: 2 })).toHaveText(`${monthKo(thisYm())} 들어오는 돈`)
+  await expect(box).toHaveAttribute('aria-label', `${monthKo(thisYm())} 들어오는 돈`)
+  await expect(page.getByTestId('income-salary')).toContainText('지난')
   await expect(box).toContainText('들어오는 날')
   await expect(box).toContainText('여유로 가는 차이')
   await expect(box.getByTestId('box-diff')).toHaveText(await kpi(page, 'diff').innerText())
@@ -115,16 +116,20 @@ test('the hero, the bar, the three tabs and the info box; the numbers add up', a
   const hist = page.getByTestId('income-history')
   const bars = hist.locator('.dbcol')
   await expect(bars).toHaveCount(6)
-  await expect(hist.locator('.klegend')).toHaveText(/예상보다 많이 받음\s*예상보다 적게 받음/)
+  await expect(hist.locator('.klegend')).toHaveText(/더 받음 \(여유 늘어남\)\s*덜 받음 \(여유 줄어듦\)\s*아직 안 적음/)
   const last = bars.last()
   await expect(last).toHaveClass(/now/)
   await expect(last.locator('.dbm')).toHaveText(monthKo(thisYm()))
-  const want = `${thisYm().slice(0, 4)}년 ${monthKo(thisYm())} · 예상 ${won(exp)} · 받은 돈 ${won(got)} · 차이 ${signed(got - exp)}`
+  // a month with nothing written yet is a dashed outline (spec 022 R-4), its tooltip says so
+  const written = (await last.locator('.dbnone').count()) === 0
+  const want = written
+    ? `${thisYm().slice(0, 4)}년 ${monthKo(thisYm())} · 예상 ${won(exp)} · 받은 돈 ${won(got)} · 차이 ${signed(got - exp)}`
+    : `${thisYm().slice(0, 4)}년 ${monthKo(thisYm())} · 아직 안 적음 · 예상 ${won(exp)}`
   await expect(last).toHaveAttribute('aria-label', want)
   await last.hover()
   await expect(page.getByRole('tooltip')).toHaveText(want)
   // a bar above the line for more, below for less
-  const side = got - exp > 0 ? '.dbup > i' : got - exp < 0 ? '.dbdn > i' : '.dbax > i'
+  const side = !written ? '.dbup > i.dbnone' : got - exp > 0 ? '.dbup > i' : got - exp < 0 ? '.dbdn > i' : '.dbax > i'
   await expect(last.locator(side)).toHaveCount(1)
   // the tab stays when the page is left and opened again
   await page.getByRole('link', { name: /^현황/ }).first().click()
@@ -137,12 +142,13 @@ test('the hero, the bar, the three tabs and the info box; the numbers add up', a
 test('on a phone nothing scrolls sideways and the tiles keep their names whole', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openIncome(page)
-  for (const name of ['받은 돈', '정기 수입', '예상과의 차이']) {
-    await tab(page, name)
+  // the phone's tabs are a segmented control with short names (the design's MIncome)
+  for (const name of ['받은 돈', '정기', '차이']) {
+    await page.getByRole('group', { name: '수입 보기' }).getByRole('button', { name, exact: true }).click()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), name).toBe(true)
   }
-  // the 받은 돈 tile's name on one line
-  const label = page.locator('.kp[data-kpi="received"] .kt > small').first()
+  // the 받은 돈 number's name on one line
+  const label = page.locator('.isum [data-kpi="received"] small').first()
   const box = (await label.boundingBox())!
   expect(box.height).toBeLessThan(24)
 })
@@ -466,7 +472,7 @@ test('(A-47) a yearly income\'s "다음" is the month whose period holds its dat
     expect((await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'ko' })).status).toBe(200)
     expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 25, payShift: 'none', monthBasis: 'pay', monthBasisCardId: null, monthNaming: 'auto' })).status).toBe(200)
     await openIncome(page)
-    await expect(monthHead(page)).toHaveText(`${t.getMonth() + 1}월 받은 돈`)
+    await expect(monthHead(page)).toHaveText(`${t.getMonth() + 1}월 합계`)
     await expect(page.getByTestId('income-month')).not.toContainText(name)
     await tab(page, '정기 수입')
     await expect(page.getByTestId(`reg-${id}`)).toContainText(word(after))
@@ -474,7 +480,7 @@ test('(A-47) a yearly income\'s "다음" is the month whose period holds its dat
     expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 25, payShift: 'none', monthBasis: 'calendar', monthBasisCardId: null })).status).toBe(200)
     await openIncome(page)
     await tab(page, '받은 돈')
-    await expect(monthHead(page)).toHaveText(`${now.getMonth() + 1}월 받은 돈`)
+    await expect(monthHead(page)).toHaveText(`${now.getMonth() + 1}월 합계`)
     await tab(page, '정기 수입')
     await expect(page.getByTestId(`reg-${id}`)).toContainText(word(t))
   } finally {

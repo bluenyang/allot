@@ -556,28 +556,28 @@ test.describe('V-8 canvas parity', () => {
         // desktop: the month field's ‹ › (and the period beside the phase chip with a pay basis)
         await page.setViewportSize({ width: 1440, height: 900 })
         await page.goto('/income')
-        await page.locator('.iph .mpbox').waitFor()
+        await page.locator('.phead .mpbox').waitFor()
         await page.evaluate(() => document.fonts.ready)
-        const at0 = await xy('.iph .mpbox button')
+        const at0 = await xy('.phead .mpbox button')
         for (let i = 0; i < 13; i++) {
-          await page.locator('.iph .mpbox').getByRole('button', { name: '다음 달' }).click()
-          expect(await xy('.iph .mpbox button'), `${basis}: step ${i + 1}`).toEqual(at0)
+          await page.locator('.phead .mpbox').getByRole('button', { name: '다음 달' }).click()
+          expect(await xy('.phead .mpbox button'), `${basis}: step ${i + 1}`).toEqual(at0)
         }
       }
       // phone: the same field, a long phase name on every phase
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto('/income')
-      await page.locator('.iph .mpbox').waitFor()
+      await page.locator('.phead .mpbox').waitFor()
       await page.evaluate(() => document.fonts.ready)
-      const p0 = await xy('.iph .mpbox button')
+      const p0 = await xy('.phead .mpbox button')
       for (const p of phases) expect((await put(p, LONG)).status()).toBe(200)
       await page.reload()
-      await page.locator('.iph .mpbox').waitFor()
+      await page.locator('.phead .mpbox').waitFor()
       await page.evaluate(() => document.fonts.ready)
-      expect(await xy('.iph .mpbox button'), 'phone: a long phase name').toEqual(p0)
+      expect(await xy('.phead .mpbox button'), 'phone: a long phase name').toEqual(p0)
       for (let i = 0; i < 3; i++) {
-        await page.locator('.iph .mpbox').getByRole('button', { name: '다음 달' }).click()
-        expect(await xy('.iph .mpbox button'), `phone: step ${i + 1}`).toEqual(p0)
+        await page.locator('.phead .mpbox').getByRole('button', { name: '다음 달' }).click()
+        expect(await xy('.phead .mpbox button'), `phone: step ${i + 1}`).toEqual(p0)
       }
     } finally {
       for (const p of phases) await put(p, p.name)

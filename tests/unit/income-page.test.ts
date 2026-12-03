@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
 import type { IncomeExtra, IncomeItem, IncomeReceipt, Settings } from '../../src/data/types'
 import { incomeAt, type MonthState } from '../../src/lib/calc'
-import { incomeFigures, incomeHistory, lastDate, newExtraDate, receiptsOf } from '../../src/lib/income-page'
+import { averageDiff, incomeFigures, incomeHistory, incomeLedger, lastDate, newExtraDate, receiptsOf } from '../../src/lib/income-page'
 
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25 }
 const item = (over: Partial<IncomeItem>): IncomeItem => ({ id: 'i1', name: 'Side', cycle: 'monthly', month: null, day: 10, amount: 200_000, accountId: null, ...over })
@@ -62,4 +62,34 @@ test('incomeHistory: six months ending at the month, each incomeAt\'s expected, 
 test('newExtraDate: today in this month, else the first day of the month\'s period', () => {
   assert.equal(newExtraDate('2026-11', '2026-11', '2026-11-14', '2026-11-01'), '2026-11-14')
   assert.equal(newExtraDate('2026-12', '2026-11', '2026-11-14', '2026-11-25'), '2026-11-25')
+})
+
+test('incomeHistory: a month is written when a receipt or a once-only income is in it', () => {
+  const s = st({ incomeReceipts: [rc({ ym: '2026-09', amount: 2_900_000 })], incomeExtras: [ex({ date: '2026-10-03', amount: 10_000 })] })
+  assert.deepEqual(incomeHistory(s, '2026-11', 3).map((x) => x.written), [true, true, false])
+})
+
+test('incomeLedger: the months newest first, the lines that expect or got something, their receipts and last date, the extras', () => {
+  const s = st({
+    incomes: [item({ id: 'a' }), item({ id: 'y', cycle: 'yearly', month: 3, day: 1, amount: 900_000 })],
+    incomeReceipts: [rc({ ym: '2026-11', amount: 1_000_000, date: '2026-11-25' }), rc({ ym: '2026-11', amount: 2_000_000, date: '2026-11-26' }), rc({ ym: '2026-10', itemId: 'y', amount: 50_000 })],
+    incomeExtras: [ex({ date: '2026-11-05', amount: 45_000 })],
+  })
+  const l = incomeLedger(s, '2026-11', 2)
+  assert.deepEqual(l.map((m) => m.ym), ['2026-11', '2026-10'])
+  const nov = l[0]!
+  assert.deepEqual(nov.lines.map((x) => [x.key, x.itemId, x.expected, x.received]), [['salary', null, 3_000_000, 3_000_000], ['a', 'a', 200_000, null]])
+  assert.equal(nov.lines[0]!.receipts.length, 2)
+  assert.equal(nov.lines[0]!.got, '2026-11-26')
+  assert.equal(nov.extras.length, 1)
+  // a yearly income of another month shows where something was written for it, with nothing expected
+  assert.deepEqual(l[1]!.lines.map((x) => [x.key, x.expected, x.received]), [['salary', 3_000_000, null], ['a', 200_000, null], ['y', 0, 50_000]])
+  // nothing expected and nothing written: no line
+  assert.deepEqual(incomeLedger(st({ settings: { ...S, netPay: 0 } }), '2026-11', 1)[0]!.lines, [])
+})
+
+test('averageDiff: the written months before the last, rounded; null when none', () => {
+  assert.deepEqual(averageDiff([{ diff: 100, written: true }, { diff: 0, written: false }, { diff: -51, written: true }, { diff: 999, written: true }]), { avg: 25, n: 2 })
+  assert.equal(averageDiff([{ diff: 5, written: false }, { diff: 7, written: true }]), null)
+  assert.equal(averageDiff([]), null)
 })
