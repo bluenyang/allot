@@ -112,6 +112,9 @@ function add() {
 }
 const addLabel = computed(() => ({ general: t('spending.addGeneral'), inst: t('spending.addInst'), subs: t('subscriptions.addSub') })[kind.value])
 function editChange(c: PlanChange | null) { subEd.value = null; chEd.value = { item: c } }
+// spec 011 A-13: an editor belongs to its tab; going to another tab (a tab, a link, an old #spend/… address) closes it.
+// Declared before the `?add` watcher below, so an add address that also changes the tab opens its editor after this.
+watch(kind, () => { spendEd.value = null; subEd.value = null; chEd.value = null })
 
 // "/spend/<tab>?add" (Home's 기록 추가; the old #subs?add): the tab's add editor; only `add` is taken out of the address.
 // The key is `add` followed by nothing that is a word character (review 1 F-4).
