@@ -21,5 +21,7 @@ export const GROUP_OF: Record<string, MessageKey> = { home: 'shell.groupOverview
 /** The address of a menu entry: a tabbed page opens on its first tab. */
 const PATH: Record<string, string> = { home: '/', spend: '/spend/general', settings: '/settings/general' }
 export const pathOf = (id: string) => PATH[id] ?? `/${id}`
+/** The address of a 더보기 entry: as the sheet before spec 022, its 지출 opens the 구독 tab (spec 011 V-7). */
+export const morePathOf = (id: string) => (id === 'spend' ? '/spend/subs' : pathOf(id))
 export const pageName = (id: string) => t(`shell.pages.${id}` as MessageKey)
 export interface ShellUser { name: string; role: string; admin: boolean }

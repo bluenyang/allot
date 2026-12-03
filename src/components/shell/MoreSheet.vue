@@ -6,7 +6,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import Count from '../ui/Count.vue'
 import Icon from '../ui/Icon.vue'
-import { ICON, MORE, SOON, pageName, pathOf } from './menu'
+import { ICON, MORE, SOON, morePathOf, pageName } from './menu'
 import { t } from '../../i18n'
 
 const props = defineProps<{ admin: boolean; pending?: number }>()
@@ -25,7 +25,7 @@ const LINK = 'display:flex;align-items:center;gap:14px;min-height:50px;padding:0
       <div aria-hidden="true" style="width:40px;height:4px;border-radius:2px;background:var(--line-2);margin:4px auto 10px" />
       <template v-for="id in ids" :key="id">
         <span v-if="SOON.includes(id)" :style="`${LINK};color:var(--ink-3)`" aria-disabled="true"><Icon :name="ICON[id]!" :size="20" /><span style="flex-grow:1">{{ pageName(id) }}</span><span class="soonb" style="font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft)">{{ t('shell.soon') }}</span></span>
-        <RouterLink v-else :to="pathOf(id)" :style="LINK" @click="emit('close')"><Icon :name="ICON[id]!" :size="20" /><span style="flex-grow:1">{{ pageName(id) }}</span><Count v-if="id === 'pending' && pending" :n="pending" warn /></RouterLink>
+        <RouterLink v-else :to="morePathOf(id)" :style="LINK" @click="emit('close')"><Icon :name="ICON[id]!" :size="20" /><span style="flex-grow:1">{{ pageName(id) }}</span><Count v-if="id === 'pending' && pending" :n="pending" warn /></RouterLink>
       </template>
       <button type="button" :style="`${LINK};width:100%;margin-top:6px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--warn-ink);font:inherit;font-weight:600;cursor:pointer`" @click="emit('logout')"><Icon name="logout" :size="20" />{{ t('shell.logout') }}</button>
     </section>

@@ -209,7 +209,7 @@ test.describe('phone', () => {
       await expect(bar.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page')
     }
     const more = page.getByRole('dialog', { name: '더보기' })
-    for (const [label, path] of [['지출', '/spend/general'], ['변경 내역', '/history'], ['설정', '/settings/general']] as const) {
+    for (const [label, path] of [['지출', '/spend/subs'], ['변경 내역', '/history'], ['설정', '/settings/general']] as const) {
       await bar.getByRole('button', { name: '더보기' }).click()
       await more.getByRole('link', { name: label }).click()
       await expect.poll(() => pathOf(page), label).toBe(path)
