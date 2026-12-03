@@ -47,6 +47,7 @@ import ListRow from '../components/ui/ListRow.vue'
 import LoginCard from '../components/ui/LoginCard.vue'
 import Mark from '../components/ui/Mark.vue'
 import MiniBars from '../components/ui/MiniBars.vue'
+import GoalRow from '../components/ui/GoalRow.vue'
 import MoneyInput from '../components/ui/MoneyInput.vue'
 import MonthPicker, { type MonthBand } from '../components/ui/MonthPicker.vue'
 import Note from '../components/ui/Note.vue'
@@ -107,6 +108,9 @@ const pri = ref<string>('#14705A')
 const chipsC = PRI.map(([h, l]) => ({ id: h as string, label: l, sw: h }))
 const chp = ref<'m' | 'y' | 'o'>('m')
 const CHIPS_P = [{ id: 'm', label: '매달' }, { id: 'y', label: '매년' }, { id: 'o', label: '한 번' }] as const
+// 비울 수 있는 칩 (clearable, worker C): pressing the chosen chip again chooses none
+const chc = ref('')
+const CHIPS_C = [{ id: 'food', label: '식비' }, { id: 'transit', label: '교통' }, { id: 'etc', label: '기타' }]
 const cho = ref<'split' | 'buffer' | 'once'>('split')
 const CHOICES = [{ id: 'split', label: '나눠 내기', desc: '할부 개월 수만큼 매달 같은 금액' }, { id: 'buffer', label: '버퍼에서', desc: '모아 둔 버퍼 통장에서 한 번에' }, { id: 'once', label: '한 번에', desc: '이 달 여유에서 바로' }] as const
 const sw1 = ref(true)
@@ -182,6 +186,16 @@ const RATIO = [{ label: '생활', value: 890000, color: markColour('living') }, 
 const BAL = [['11월', 315000], ['12월', 320000], ['1월', 325000], ['2월', 330000], ['3월', 335000], ['4월', 340000]] as const
 const FULL = ['2026년 11월', '2026년 12월', '2027년 1월', '2027년 2월', '2027년 3월', '2027년 4월']
 const bars = BAL.map(([l, v], i) => ({ label: l, value: v, current: i === 0, tip: `${FULL[i]} 예상 ${won(v)}` }))
+// 잔액 예상 with a goal (worker C, 저축 · 투자): 지금 solid, the months ahead dashed, a value above each bar, the goal line
+const PROJ = [['지금', 2800000], ['12월', 3200000], ['1월', 3600000], ['2월', 4000000], ['3월', 4400000], ['4월', 4800000]] as const
+const pbars = PROJ.map(([l, v], i) => ({ label: l, value: v, current: i === 0, projected: i > 0, top: `${v / 10000}만`, tip: `${l} · ${won(v)}` }))
+// 목표 줄 (GoalRow): a selectable row with a goal bar
+const GROWS = [
+  { id: 'a', name: '여행 적금', sub: '12개월 · 연 3.5%', tags: ['정기적금'], amount: won(400000), amountSub: '매달', acct: '○○은행 …1234', goal: { text: '목표 ₩4,800,000 · 2027.04 만기', w: 67, label: '67% · 2027년 4월 달성 예상' }, end: won(3200000) },
+  { id: 'b', name: '비상금', sub: '파킹', tags: ['파킹 통장', '2027-01부터'], amount: won(200000), amountSub: '구간 2 금액', acct: '△△은행', goal: { text: '목표 없음', w: null, label: '잔액을 한 번 적으면 진행을 보여 줘요' }, end: '—' },
+  { id: 'c', name: 'ISA', tags: ['ISA'], amount: won(840000), amountSub: '60%', acct: '○○증권', goal: { text: '연 납입 한도 ₩20,000,000', w: 95, label: '₩19,000,000 / ₩20,000,000 · 95%', warn: true }, end: won(10080000) },
+]
+const gsel = ref('a')
 // 위아래 막대: more / less than expected, a month with no difference, this month bold
 const DIFF = [['6월', 0], ['7월', 120000], ['8월', -45000], ['9월', 20000], ['10월', -180000], ['11월', 115000]] as const
 const DFULL = ['2026년 6월', '2026년 7월', '2026년 8월', '2026년 9월', '2026년 10월', '2026년 11월']
@@ -399,6 +413,7 @@ const CKL = [
       <div class="drow"><span class="dcap">seg (하나 고르기)</span><Seg v-model="segU" :items="SEG_U" label="금액 단위" /><span class="dcap" style="min-width:0">못 고름 섞임</span><Seg v-model="segD" :items="SEG_D" label="날짜 형식" /></div>
       <div class="drow"><span id="ch-l" class="dcap">칩 (색 점)</span><Chips v-model="pri" :items="chipsC" labelledby="ch-l" /></div>
       <div class="drow"><span id="ch2-l" class="dcap">칩</span><Chips v-model="chp" :items="CHIPS_P" labelledby="ch2-l" /></div>
+      <div class="drow"><span id="ch3-l" class="dcap">비울 수 있는 칩</span><Chips v-model="chc" :items="CHIPS_C" labelledby="ch3-l" clearable @clear="chc = ''" /><span class="hint">고른 칩을 다시 누르면 안 고름 (지금: {{ chc || '없음' }})</span></div>
       <div class="drow" style="align-items:flex-start"><span id="cho-l" class="dcap">고르기 카드</span><div style="flex:1;min-width:0"><ChoiceCards v-model="cho" :items="CHOICES" labelledby="cho-l" /></div></div>
       <div class="drow"><span class="dcap">스위치</span><Switch v-model="sw1" label="결제 알림" /><span>결제 알림</span><Switch v-model="sw2" label="주말이면 미루기" /><span>주말이면 미루기</span><Switch v-model="sw3" label="관리자만 바꿀 수 있음" disabled /><span class="hint">못 바꿈</span></div>
     </div>
@@ -494,6 +509,8 @@ const CKL = [
   <Card title="작은 막대 · 흐름 띠" desc="작은 막대 (.kcol): 지금 달 = 브랜드, 앞으로 = 중립. 흐름 띠: 굵기 = 금액, 색 = 가는 곳의 용도, 올리면 그 띠만 진하게 + 말풍선.">
     <div class="dbody">
       <div class="drow" style="align-items:flex-end"><span class="dcap">잔액 예상</span><MiniBars :bars="bars" label="생활비 통장 잔액 예상, 6달" /><span class="hint">생활비 통장 · 자금 흐름 상자와 같은 값</span></div>
+      <div class="drow" style="align-items:flex-end"><span class="dcap">목표선 · 예상</span><MiniBars :bars="pbars" label="적금 잔액 예상, 지금과 다섯 달" width="320px" current="var(--send)" soft="var(--send-bg)" :height="130"
+        :goal="{ value: 4800000, label: '목표 480만' }" :legend="{ solid: '지금 잔액', projected: '예상', goal: '목표' }" /><span class="hint">저축 · 투자 상자: 지금 = 보냄 색, 앞으로 = 옅은 바탕 + 점선, 막대 위 짧은 금액, 목표 = 여유 색 점선 (worker C)</span></div>
       <FlowRibbons :nodes="NODES" :links="LINKS" :scale="88 / 3200000" :width="690" :height="388" label="자금 흐름 예: 급여 통장에서 생활비 통장 89만, △△은행 통장 33만, 적금 40만, 비상금 20만, 증권 계좌 140만" />
       <!-- 자금 흐름 (spec 021): the cards pick (2px brand border, aria-pressed), the picked card's ribbons strong, a dashed card that needs something; the phone's tree -->
       <div class="drow" style="align-items:flex-start"><span class="dcap">고르는 흐름 띠</span><span class="hint">카드를 누르면 고름 (지금: {{ fpick ?? '없음' }}) · 고른 카드의 띠만 진하게 · 점선 = 할 일이 있는 카드 · 이름은 두 줄까지, 낱말 사이에서 바꾸고 전체는 말풍선</span></div>
@@ -531,6 +548,13 @@ const CKL = [
     </InfoPanel>
     <p class="dnote" style="flex:1 1 300px;align-self:center">정보 상자 (.fpanel, 360px): 화면 오른쪽, 고른 줄의 자세한 것을 보여 주기만 해요. 폼은 없고, 고치기는 줄의 연필 → 큰 창. 여기서는 목록 아래에 놓았어요 (실제 화면은 목록 오른쪽).</p>
   </div>
+  <Card title="목표 줄 (GoalRow)" desc="저축 · 투자 · 생활 항목 표 (.gtable): 줄을 누르면 고름 (브랜드 옅은 바탕, aria-pressed), 연필은 따로. 목표 칸 = 글 + 막대 + 줄 (한도 가까움은 경고색). 휴대폰에서는 카드 (고른 카드 2px 브랜드 테두리). (worker C)">
+    <div class="gtable"><div class="gtin">
+      <div class="gtr hd" aria-hidden="true"><div class="gtm"><span>이름</span><span class="gta">금액 · 비율</span><span>은행 · 계좌</span><span>목표</span><span class="gte">12월 말 잔액</span></div></div>
+      <GoalRow v-for="r in GROWS" :key="r.id" :name="r.name" :sub="r.sub" :tags="r.tags" :amount="r.amount" :amount-sub="r.amountSub" :acct="r.acct" :goal="r.goal" :end="r.end"
+        end-label="12월 말" :on="gsel === r.id" :edit-label="`${r.name} 고치기`" @pick="gsel = r.id" @edit="say({ text: `${r.name} 고치기 창을 여는 자리예요` })" />
+    </div></div>
+  </Card>
   <Card title="빈 상태 · 표 · 설정 줄">
     <div class="dbody">
       <div class="dgrid2">

@@ -790,3 +790,58 @@ footer{padding:14px 16px!important;flex-direction:column}
 .ckt small{font-size:12px;color:var(--ink-3);overflow-wrap:anywhere}
 .ckt small.why{color:var(--warn-ink)}
 .dlg .ckr{min-height:44px}
+/* worker C: 저축 · 투자 · 생활 (spec 022 R-4) — 목표 줄 (GoalRow) in its table (.gtable), the 작은 막대's value above a
+   bar, goal line and its legend mark (MiniBars), the key-value list of an aside (.kvl), the strip of what a menu gets
+   from the pay split (.bsrc2) */
+.gtable{overflow-x:auto}
+.gtin{min-width:720px}
+.gtr{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border-top:1px solid var(--line)}
+.gtr.on{background:var(--sel)}
+.gtm{display:grid;grid-template-columns:minmax(0,1.4fr) 140px minmax(0,1fr) minmax(0,1.3fr) 130px;gap:12px;align-items:center;width:100%;padding:12px 0 12px 20px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.gtm:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.gtr.hd .gtm{padding:10px 0 10px 20px;font-size:12px;font-weight:600;color:var(--ink-3);cursor:default}
+.gtr.hd .gta,.gtr.hd .gte{text-align:right}
+.gtn{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gtn b{font-weight:600;overflow-wrap:anywhere;word-break:keep-all}
+.gtn small,.gta small,.gtg small{font-size:12px;color:var(--ink-3)}
+.gtt{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.gtph,.gtel{display:none}
+.gta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+.gta b{font-weight:600;color:var(--send-ink)}
+.gtc{min-width:0;overflow-wrap:anywhere}
+.gtg{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:13px}
+.gtbar{display:block;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.gtbar i{display:block;height:100%;border-radius:3px}
+.gte{text-align:right;font-weight:600;white-space:nowrap}
+.mbars{display:flex;flex-direction:column;gap:10px}
+.mbtop{font-size:11px;line-height:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+.mbgoal{position:absolute;left:0;right:0;border-top:2px dashed var(--rest-ink);z-index:1;pointer-events:none}
+.mbgoal span{position:absolute;right:0;top:-20px;padding:0 4px;background:var(--card);font-size:11px;font-weight:600;color:var(--rest-ink)}
+.mbgl{width:12px;border-top:2px dashed var(--rest-ink);flex:none}
+.kvl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;margin:0;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:13px}
+.kvl dt{color:var(--ink-3)}
+.kvl dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.kvl dd.strong{font-weight:700}
+.bsrc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));padding:0}
+.bsrc2 > div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 18px;border-left:1px solid var(--line)}
+.bsrc2 > div:first-child{border-left:0}
+.bsrc2 .bl{font-size:12px;font-weight:600;color:var(--ink-3)}
+.bsrc2 .bv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.bsrc2 .bv.big{font-size:19px}
+@media (max-width:760px){
+.gtin{min-width:0}
+.gtr.hd{display:none}
+.gtr{margin:0 0 10px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);align-items:start}
+.gtr.on{border:2px solid var(--brand);background:var(--card)}
+.gtm{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n a" "g g" "e e";gap:10px;padding:12px 0 12px 14px}
+.gtn{grid-area:n}
+.gta{grid-area:a}
+.gtc{display:none}
+.gtg{grid-area:g}
+.gte{grid-area:e;display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.gtph,.gtel{display:block}
+.gtel{font-weight:500;color:var(--ink-3)}
+.gtr .ib{margin-top:8px}
+.bsrc2 > div{border-left:0;border-top:1px solid var(--line)}
+.bsrc2 > div:first-child{border-top:0}
+}
