@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// 현황 (spec 019 S-13, S-14; rebuilt from the design system board in 0.1.10, kit parts only — the parity list is
-// .loctx/reports/0.1.10/ui-rebuild/home-parity.md). The hero card: the month, the phase, CSV and 기록 추가, the basis and
-// the month's dates, the four numbers 들어옴 − 보냄 − 빠짐 = 여유 and the bar of where the money goes. Under it the
-// underline tabs 이번 달 / AI 제안 / 예정 / 확인할 것; beside them the info box (할 일, 곧 나가는 돈, 다가오는 일정), which
-// shows what makes a number when its "자세히" is chosen (`?box=`; on a phone as a bottom sheet). The info box only shows:
-// every input opens in a dialog. The numbers are monthMoney's (src/components/home/useHome.ts).
+// 현황 (spec 019 S-13, S-14; spec 022 R-4: the design canvas's layout). The head: the date and what happens today, the
+// month, CSV and 기록 추가; under it the basis, the phase and the month's dates. The four numbers 들어옴 · 보냄 · 빠짐 · 여유,
+// the bar of where the money goes (a line at 들어옴, the part past it hatched), this month's automatic transfers and where
+// 여유 goes (or, when it is short, the ways to cover it). Under them the tabs 예정 / AI 제안 / 확인할 것 / 고정 지출 추이 (kept
+// from the screen before, spec 022 R-4). Beside them the aside (할 일, 곧 나가는 돈, 다가오는 일정), which shows what makes a
+// number when its "자세히" is chosen (`?box=`; on a phone as a bottom sheet). Every input opens in a dialog. The numbers
+// are monthMoney's (src/components/home/useHome.ts).
 import { computed, onActivated, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import ActualDialog from '../components/ui/ActualDialog.vue'
@@ -15,11 +16,13 @@ import Dialog from '../components/ui/Dialog.vue'
 import Dropdown from '../components/ui/Dropdown.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
 import Field from '../components/ui/Field.vue'
-import HeroCard from '../components/ui/HeroCard.vue'
+import LedgerRow from '../components/ui/LedgerRow.vue'
+import OverBar from '../components/ui/OverBar.vue'
+import PageHead from '../components/ui/PageHead.vue'
+import StatTile from '../components/ui/StatTile.vue'
+import Icon from '../components/ui/Icon.vue'
 import IconButton from '../components/ui/IconButton.vue'
 import InfoPanel from '../components/ui/InfoPanel.vue'
-import Kpi from '../components/ui/Kpi.vue'
-import KpiRow from '../components/ui/KpiRow.vue'
 import KvTiles from '../components/ui/KvTiles.vue'
 import ListBox from '../components/ui/ListBox.vue'
 import ListRow from '../components/ui/ListRow.vue'
@@ -30,7 +33,6 @@ import PanelRow from '../components/ui/PanelRow.vue'
 import PanelSection from '../components/ui/PanelSection.vue'
 import Pill from '../components/ui/Pill.vue'
 import ProposalCard from '../components/ui/ProposalCard.vue'
-import RatioBar from '../components/ui/RatioBar.vue'
 import ResultBox from '../components/ui/ResultBox.vue'
 import SettingsRow from '../components/ui/SettingsRow.vue'
 import SmallLink from '../components/ui/SmallLink.vue'
@@ -46,12 +48,12 @@ import { flowTo, mdShort, signed, useHome } from '../components/home/useHome'
 import { deleteItem, saveItem, store, subName } from '../lib/store'
 import { useEditor } from '../lib/useEditor'
 import { notReady, view } from '../lib/view'
-import { periodLabel, ymOfDay } from '../lib/month'
+import { monthDatesOf, periodLabel, ymOfDay } from '../lib/month'
 import { homeTodos, type DuePay } from '../lib/home-lists'
 import { accName, barName } from '../lib/flow-look'
 import { DEFAULT_EVENT_KIND, EVENT_KINDS, eventKindLabel, roundSuffix } from '../lib/labels'
 import { fmtDate, fmtMoney } from '../lib/display'
-import { monthLong, monthShort, shareText, weekdayShort } from '../lib/format'
+import { monthLong, monthShort, weekdayShort } from '../lib/format'
 import { whenShort } from '../lib/event-when'
 import { vTip } from '../lib/tooltip'
 import { showToast } from '../lib/toast'
@@ -82,7 +84,17 @@ const isNow = computed(() => ym.value === thisYm)
 /** A link's words without the arrow the kit's small link draws itself. */
 const bare = (s: string) => s.replace(/\s*→$/, '')
 
-// ---------- the head: the phase, the month's dates ----------
+// ---------- the head: today and the month's dates, the phase ----------
+const dayDiff = (iso: string) => Math.round((parseDate(iso).getTime() - parseDate(today).getTime()) / 86_400_000)
+/** "12월 25일 금요일 · 오늘 월급날, 내일 분배": today and what the pay and the split do soon (this month only). */
+const headDesc = computed(() => {
+  if (!isNow.value) return [monthTitle.value, periodLabel(ym.value)].filter(Boolean).join(' · ')
+  const dateText = now.toLocaleDateString(lang.value === 'en' ? 'en-US' : 'ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })
+  const p = dayDiff(dates.value.pay.date)
+  const x = dayDiff(dates.value.transfer.date)
+  const bits = [p === 0 ? d22('payToday') : p > 0 && p <= 14 ? d22('payIn', { n: p }) : '', x === 0 ? d22('xferToday') : x === 1 ? d22('xferTomorrow') : x > 1 && x <= 14 ? d22('xferIn', { n: x }) : ''].filter(Boolean)
+  return bits.length ? `${dateText} · ${bits.join(', ')}` : dateText
+})
 const period = computed(() => periodLabel(ym.value))
 const phaseNo = computed(() => (dist.value.phase ? phaseNumbers(store.phases)[dist.value.phase.id] ?? 0 : 0))
 const phaseText = computed(() => (dist.value.phase ? t('flow.phaseChip', { n: phaseNo.value, name: dist.value.phase.name }) : t('shell.outOfPhase')))
@@ -109,26 +121,34 @@ const box = computed<Box | ''>(() => (BOXES.includes(route.query.box as Box) ? (
 const boxTo = (k: Box) => { const q: LocationQueryRaw = { ...route.query }; if (box.value === k) delete q.box; else q.box = k; return { query: q } }
 const closeBox = () => { const q: LocationQueryRaw = { ...route.query }; delete q.box; void router.replace({ query: q }) }
 const openBox = (k: Box) => { void router.replace({ query: { ...route.query, box: k } }) }
-const kpis = computed(() => {
+const d22 = (k: string, p?: Record<string, unknown>) => t(`dashboard.home.d22.${k}` as MessageKey, p as never)
+/** 빠짐's line: the month's spendings by kind (구독 · 할부 · 일반 · 생활), as the design writes it. */
+const outKinds = computed(() => {
+  const c = { sub: 0, inst: 0, one: 0, living: 0 }
+  for (const o of h.outs.value) { if (o.spending.how === 'installment') c.inst++; else c.one++ }
+  for (const o of h.payOuts.value) { if (o.kind === 'sub') c.sub++; else c.living++ }
+  const parts = [[c.sub, 'kindSub'], [c.inst, 'kindInst'], [c.one, 'kindOne'], [c.living, 'kindLiving']] as const
+  return parts.filter(([n]) => n > 0).map(([n, k]) => d22(k, { n })).join(' · ') || d22('noOut')
+})
+const tiles = computed(() => {
   const f = fig.value
   const waiting = h.salary.value.received === null
   const diff = h.income.value.diff
-  const inSub = waiting ? t('dashboard.home.kpi.inWait') : diff === 0 ? t('dashboard.home.kpi.asExpected') : t('dashboard.home.vsExpected', { amount: signed(diff) })
-  const more = (k: Box) => ({ label: `${t('dashboard.detailsLink')} →`, to: boxTo(k) })
+  const state = waiting ? d22('inExpected') : diff === 0 ? t('dashboard.home.kpi.asExpected') : t('dashboard.home.vsExpected', { amount: signed(diff) })
+  const more = (k: Box) => ({ label: t('dashboard.detailsLink'), to: boxTo(k) })
   return [
-    { k: 'inc' as const, icon: 'in' as IconName, tone: 'in' as Tone, label: t('dashboard.home.kpi.in'), value: fmtMoney(f.in), lines: [inSub, ''], link: more('inc') },
-    { k: 'send' as const, icon: 'out' as IconName, tone: 'out' as Tone, label: `− ${t('dashboard.home.kpi.send')}`, value: fmtMoney(f.send),
-      lines: [t('dashboard.home.kpi.sendSub', { day: Number(dates.value.transfer.date.slice(8)), n: h.sends.value.length }), ''], link: more('send') },
-    { k: 'out' as const, icon: 'receipt' as IconName, tone: 'spend' as Tone, label: `− ${t('dashboard.home.kpi.out')}`, value: fmtMoney(f.out),
-      lines: [t('dashboard.home.kpi.outSub', { n: h.outs.value.length + h.payOuts.value.length }), ''], link: more('out') },
-    { k: 'rest' as const, icon: 'wallet' as IconName, tone: (f.short ? 'warn' : 'rest') as Tone, label: `= ${t('dashboard.home.kpi.rest')}`, value: fmtMoney(f.rest),
-      lines: [t('dashboard.home.kpi.left', { amount: fmtMoney(f.left) }), t('dashboard.home.kpi.spent', { amount: f.out ? `−${fmtMoney(f.out)}` : fmtMoney(0) })], link: more('rest') },
+    { k: 'inc' as const, tone: 'in' as Tone, label: t('dashboard.home.kpi.in'), value: fmtMoney(f.in), sub: d22('inSub', { day: Number(dates.value.pay.date.slice(8)), state }), link: more('inc'), warn: '' },
+    { k: 'send' as const, tone: 'out' as Tone, label: t('dashboard.home.kpi.send'), value: fmtMoney(f.send),
+      sub: d22('sendSub', { n: h.sends.value.length, day: Number(dates.value.transfer.date.slice(8)) }), link: more('send'), warn: '' },
+    { k: 'out' as const, tone: 'spend' as Tone, label: t('dashboard.home.kpi.out'), value: fmtMoney(f.out), sub: outKinds.value, link: more('out'), warn: '' },
+    { k: 'rest' as const, tone: 'rest' as Tone, label: t('dashboard.home.kpi.rest'), value: fmtMoney(f.rest),
+      sub: { text: d22('restSub'), tip: [t('dashboard.home.kpi.left', { amount: fmtMoney(f.left) }), t('dashboard.home.kpi.spent', { amount: f.out ? `−${fmtMoney(f.out)}` : fmtMoney(0) })].join('\n') },
+      link: more('rest'), warn: f.short ? d22('shortChip') : '' },
   ]
 })
 /**
- * The bar of where the money goes, in the four amounts' colours only (user, 2026-12-03: too many colours): 보냄 · 빠짐 ·
- * 여유, the same amounts as the tiles. The labels inside 보냄 (생활 · 구독 · 저축 · 투자 · 기타) are words and numbers in its
- * tooltip and in the 이번 달 list, not colours of their own.
+ * The bar of where the money goes, in the meaning colours only (user, 2026-12-03: too many colours): 보냄 · 빠짐, then
+ * 여유 (or the part past 들어옴, hatched). The labels inside 보냄 (생활 · 구독 · 저축 · 투자 · 기타) are in its tooltip.
  */
 const bar = computed(() => {
   const f = fig.value
@@ -138,12 +158,15 @@ const bar = computed(() => {
   return [
     { label: t('dashboard.home.kpi.send'), value: f.send, color: mark('out'), tip },
     { label: t('dashboard.home.kpi.out'), value: f.out, color: mark('spend') },
-    { label: t('dashboard.home.kpi.rest'), value: Math.max(f.rest, 0), color: mark('rest') },
-  ].filter((p) => p.value > 0)
+  ]
 })
-const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: bar.value.map((p) => `${p.label} ${fmtMoney(p.value)}`).join(', ') || '—' }))
-/** The one soft tone of 보냄 the 이번 달 rows draw their bars in (no colour per label). */
-const SEND_SOFT = 'color-mix(in srgb, var(--send) 50%, var(--card))'
+const barLabel = computed(() => t('dashboard.home.barLabel', { month: monthShort(month.value), list: [...bar.value, { label: t('dashboard.home.kpi.rest'), value: fig.value.rest }].map((p) => `${p.label} ${fmtMoney(p.value)}`).join(', ') }))
+const barHint = computed(() => {
+  const outSum = fig.value.send + fig.value.out
+  return outSum > fig.value.in ? d22('whereHintOut', { amount: fmtMoney(outSum) }) : d22('whereHintIn', { amount: fmtMoney(fig.value.in) })
+})
+/** This month's automatic transfers: each target but 여유, on the transfer day (or a regular transfer's own day). */
+const autoRows = computed(() => h.sends.value.map((o) => ({ ...o, day: d22('dayN', { n: Number((o.key.startsWith('po-') ? (h.flow.value.plan.payOut.items.find((i) => `po-${i.id}` === o.key)?.date ?? dates.value.transfer.date) : dates.value.transfer.date).slice(8)) }), kindText: `${barName(barKeyOf(o.kind))} · ${o.sub}` })))
 
 // phone: the chosen number opens as a bottom sheet (kit `.fpanel.sheet`)
 const phoneMq = window.matchMedia('(max-width: 760px)')
@@ -153,8 +176,8 @@ phoneMq.addEventListener('change', onMq)
 onBeforeUnmount(() => phoneMq.removeEventListener('change', onMq))
 
 // ---------- tabs ----------
-type Tab = 'month' | 'pending' | 'next' | 'checks'
-const tab = ref<Tab>('month')
+type Tab = 'next' | 'pending' | 'checks' | 'trend'
+const tab = ref<Tab>('next')
 const horizon = computed(() => addYm(ym.value, 9))
 // a change belongs to the month whose period holds its date
 const nextChanges = computed(() => store.planChanges.filter((c) => c.effective && ymOfDay(c.effective) >= ym.value).sort((a, b) => (a.effective! < b.effective! ? -1 : 1)))
@@ -162,18 +185,28 @@ const undated = computed(() => store.planChanges.filter((c) => !c.effective))
 // an event's `when` is a saved month name: it is compared as a name (spec 018 S-4)
 const nextEvents = computed(() => store.events.filter((e) => e.state !== 'done' && e.when.slice(0, 7) <= horizon.value))
 const openChecks = computed(() => store.checks.filter((c) => !c.done).length)
+/** 다가오는 일정 (spec 022 R-4): the next pay and split, the dated plan changes and the events, soonest first (5 at most). */
+const schedRows = computed(() => {
+  const rows: { key: string; date: string; name: string; note: string }[] = []
+  const d = dates.value
+  if (d.transfer.date >= today) rows.push({ key: 'xfer', date: d.transfer.date, name: d22('evXfer'), note: t('dashboard.home.kpi.sendSub', { day: Number(d.transfer.date.slice(8)), n: h.sends.value.length }) })
+  const nextPay = d.pay.date >= today ? d.pay.date : monthDatesOf(addYm(ym.value, 1)).pay.date
+  rows.push({ key: 'pay', date: nextPay, name: d22('evPay'), note: fmtMoney(h.income.value.expected) })
+  for (const c of nextChanges.value.slice(0, 3)) rows.push({ key: `c-${c.id}`, date: c.effective!, name: d22('evChange'), note: d22('evPlan', { name: subName(c.subId), note: c.to.plan || c.note || '' }).replace(/ · $/, '') })
+  const evs = nextEvents.value.slice(0, 3).map((e) => ({ key: `e-${e.id}`, date: `${e.when.slice(0, 7)}-${e.when.length > 7 ? e.when.slice(-2) : '01'}`, name: e.title, note: `${whenShort(e.when)} · ${e.kind}` }))
+  return [...rows, ...evs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(0, 5)
+})
+const blockOf = (iso: string) => ({ m: monthShort(Number(iso.slice(5, 7))), d: String(Number(iso.slice(8, 10))) })
 const tabs = computed(() => [
-  { id: 'month' as const, label: t('dashboard.tabMonth') },
-  { id: 'pending' as const, label: t('dashboard.tabAi'), count: store.pendingProposals },
   { id: 'next' as const, label: t('dashboard.tabNext'), count: h.pays.value.length + nextChanges.value.length + nextEvents.value.length },
+  { id: 'pending' as const, label: t('dashboard.tabAi'), count: store.pendingProposals },
   { id: 'checks' as const, label: t('dashboard.checks'), count: openChecks.value },
+  { id: 'trend' as const, label: t('dashboard.trend') },
 ])
 watch(tab, (v) => { if (v === 'pending') void loadProposals() })
 onActivated(() => { if (tab.value === 'pending') void loadProposals() })
 
 // ---------- 이번 달 ----------
-const share = (n: number) => (fig.value.in > 0 ? Math.min(1, Math.max(0, n / fig.value.in)) : 0)
-const pct = (n: number) => (fig.value.in > 0 ? shareText(n, fig.value.in) : '—')
 const restNote = computed(() => {
   const amt = fmtMoney(fig.value.rest)
   if (fig.value.short) return t('dashboard.home.restNoteShort', { amount: amt })
@@ -385,159 +418,168 @@ async function saveAdd() {
 
 <template>
   <main class="main home" data-testid="home">
-    <HeroCard :title="t('shell.pages.home')" :label="t('dashboard.home.heroLabel')">
-      <template #picker><MonthPicker v-model="ym" :now="thisYm" :band="band" /></template>
-      <template #actions>
-        <Button sm icon="download" :tip="t('dashboard.exportLabel', { month: monthTitle })" @click="h.exportCsv">CSV</Button>
-        <Button sm kind="pri" icon="plus" @click="openAdd('todo')">{{ t('shell.addRecord') }}</Button>
-      </template>
-      <div class="hrow" style="gap:6px 10px">
-        <Pill :tone="h.basis.value.tone" :icon="h.basis.value.icon" data-testid="home-basis">{{ h.basis.value.text }}</Pill>
-        <Pill tone="none" :tip="phaseTip" data-testid="home-phase">{{ phaseText }}</Pill>
-        <span class="hint num">
-          <span v-if="period" data-testid="home-period">{{ period }} · </span>
-          {{ t('calendar.kind.pay') }} <span v-tip="moved(dates.pay.shifted) || undefined">{{ md(dates.pay.date) }}{{ note(dates.pay) }}</span>
-          · {{ t('calendar.kind.transfer') }} <span v-tip="moved(dates.transfer.shifted) || undefined">{{ md(dates.transfer.date) }}{{ note(dates.transfer) }}</span>
-          <template v-if="h.cardBills.value.length"> · {{ t('calendar.kind.billing') }} <span v-tip="cardBillsTip" tabindex="0" data-testid="home-card-bill" :data-date="h.cardBills.value[0]!.at.date">{{ md(h.cardBills.value[0]!.at.date) }}{{ note(h.cardBills.value[0]!.at) }}</span></template>
-          · <TextButton @click="notReady('shell.lastSync')">{{ t('shell.lastSync') }} —</TextButton>
-        </span>
-      </div>
-      <div role="group" :aria-label="t('dashboard.home.kpi.group')">
-        <KpiRow :n="4">
-          <Kpi v-for="k in kpis" :key="k.k" :data-kpi="k.k" :icon="k.icon" :tone="k.tone" :label="k.label" :value="k.value" :lines="k.lines" :link="k.link" />
-        </KpiRow>
-      </div>
-      <RatioBar v-if="bar.length" :parts="bar" :label="barLabel" />
-      <p v-else class="hint" style="margin:0">{{ t('dashboard.home.noOut') }}</p>
-    </HeroCard>
+    <PageHead :title="t('shell.pages.home')" :desc="headDesc">
+      <MonthPicker v-model="ym" :now="thisYm" :band="band" />
+      <IconButton icon="download" :label="t('dashboard.exportLabel', { month: monthTitle })" @click="h.exportCsv" />
+      <Button kind="pri" icon="plus" @click="openAdd('todo')">{{ t('shell.addRecord') }}</Button>
+    </PageHead>
+    <div class="hrow" style="gap:6px 10px;margin-top:-8px">
+      <Pill :tone="h.basis.value.tone" :icon="h.basis.value.icon" data-testid="home-basis">{{ h.basis.value.text }}</Pill>
+      <Pill tone="none" :tip="phaseTip" data-testid="home-phase">{{ phaseText }}</Pill>
+      <span class="hint num">
+        <span v-if="period" data-testid="home-period">{{ period }} · </span>
+        {{ t('calendar.kind.pay') }} <span v-tip="moved(dates.pay.shifted) || undefined">{{ md(dates.pay.date) }}{{ note(dates.pay) }}</span>
+        · {{ t('calendar.kind.transfer') }} <span v-tip="moved(dates.transfer.shifted) || undefined">{{ md(dates.transfer.date) }}{{ note(dates.transfer) }}</span>
+        <template v-if="h.cardBills.value.length"> · {{ t('calendar.kind.billing') }} <span v-tip="cardBillsTip" tabindex="0" data-testid="home-card-bill" :data-date="h.cardBills.value[0]!.at.date">{{ md(h.cardBills.value[0]!.at.date) }}{{ note(h.cardBills.value[0]!.at) }}</span></template>
+        · <TextButton @click="notReady('shell.lastSync')">{{ t('shell.lastSync') }} —</TextButton>
+      </span>
+    </div>
 
-    <div class="cols3">
-      <div class="lcol">
-        <Tabs v-model="tab" :items="tabs" :label="t('dashboard.viewLabel')" />
+    <div class="pgrid">
+      <div class="pmain">
+        <section class="stats" :aria-label="t('dashboard.home.kpi.group')" data-testid="home-summary">
+          <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :link="k.link" :warn="k.warn || undefined" />
+        </section>
 
-        <!-- 이번 달: the transfer rows (every target but 여유), the 여유 split and the trend -->
-        <template v-if="tab === 'month'">
-          <ListBox :label="t('dashboard.tabMonth')">
-            <template #tool>
-              <b>{{ t('dashboard.autoSplit', { date: monthShort(Number(dates.transfer.date.slice(5, 7))) + ' ' + Number(dates.transfer.date.slice(8)) }) }}</b>
-              <span class="hint num">{{ t('dashboard.takeHome', { pay: fmtMoney(fig.in) }) }}</span>
-              <span style="flex-grow:1" />
-              <SmallLink :to="flowTo(ym)">{{ t('shell.pages.flow') }}</SmallLink>
-            </template>
-            <ListRow v-for="o in h.sends.value" :key="o.key" :data-kind="o.kind" :icon="o.icon" tone="out" :name="o.name" :sub="o.sub"
-              :progress="{ value: share(o.amount), color: SEND_SOFT }" :side="[`${pct(o.amount)} · ${barName(barKeyOf(o.kind))}`]"
-              :amount="fmtMoney(o.amount)" :unit="t('dashboard.home.monthly')" @pick="router.push(o.to)" />
-            <EmptyState v-if="!h.sends.value.length" :title="t('dashboard.home.noOut')" />
-            <template #foot>
-              <b>{{ t('dashboard.total') }}</b><b class="num">{{ fmtMoney(fig.send) }}</b>
+        <section class="scard" data-testid="home-where">
+          <div class="sch"><h2>{{ d22('whereTitle') }}</h2><span class="hint num">{{ barHint }}</span></div>
+          <OverBar v-if="fig.in > 0 || fig.send + fig.out > 0" :income="fig.in" :parts="bar" :rest-label="t('dashboard.home.kpi.rest')" :over-label="d22('over')"
+            :income-label="t('dashboard.home.kpi.in')" rest-color="var(--rest)" :label="barLabel" />
+          <p v-else class="hint" style="margin:0">{{ t('dashboard.home.noOut') }}</p>
+        </section>
+
+        <div class="prow">
+          <section class="scard" style="flex:3 1 360px" data-testid="home-auto">
+            <div class="sch"><h2>{{ d22('autoTitle') }}</h2><SmallLink :to="flowTo(ym)">{{ d22('autoLink') }}</SmallLink></div>
+            <div>
+              <LedgerRow v-for="o in autoRows" :key="o.key" :data-kind="o.kind" :lead="o.day" :name="o.name" :sub="o.kindText" :chip="{ text: d22('monthly'), icon: 'repeat' }"
+                :amount="fmtMoney(o.amount)" tone="out" pick :label="`${o.name} ${fmtMoney(o.amount)}`" @pick="router.push(o.to)" />
+            </div>
+            <EmptyState v-if="!autoRows.length" :title="t('dashboard.home.noOut')" />
+            <div class="hrow" style="justify-content:space-between;padding-top:8px;border-top:1px solid var(--line)">
+              <b>{{ t('dashboard.total') }} <span class="num">{{ fmtMoney(fig.send) }}</span></b>
               <span class="hint" data-testid="rest-note" :style="fig.short ? { color: 'var(--warn-ink)' } : undefined">{{ restNote }}</span>
+            </div>
+          </section>
+
+          <section class="scard" style="flex:2 1 280px" data-testid="home-rest">
+            <div class="sch"><h2>{{ splitTitle }}</h2><SmallLink v-if="dist.remainderTarget" :to="flowTo(ym)">{{ bare(t('dashboard.manageIn', { name: dist.remainderTarget.name })) }}</SmallLink></div>
+            <template v-if="fig.short">
+              <div class="wnote" role="note"><Icon name="alert" :size="18" /><span>{{ d22('shortNote', { amount: fmtMoney(-fig.rest) }) }}</span></div>
+              <RouterLink class="fillc" :to="flowTo(ym)" data-fill="cut"><span class="nm"><b>{{ d22('fillCut') }}</b><small>{{ d22('fillCutSub') }}</small></span><b class="num" style="color:var(--rest-ink)">{{ fmtMoney(-fig.rest) }}</b></RouterLink>
+              <span class="fillc" aria-disabled="true" data-fill="emg"><span class="nm"><b>{{ d22('fillEmg') }}</b><small>{{ t('shell.soon') }}</small></span></span>
+              <span class="fillc" aria-disabled="true" data-fill="next"><span class="nm"><b>{{ d22('fillNext') }}</b><small>{{ t('shell.soon') }}</small></span></span>
+            </template>
+            <div v-else>
+              <PanelRow v-for="x in splitRows" plain :key="x.key" :name="x.name" :dot="x.dot" :amount="fmtMoney(x.amount)" />
+            </div>
+          </section>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <Tabs v-model="tab" :items="tabs" :label="t('dashboard.viewLabel')" />
+
+        <!-- AI 제안 -->
+          <section v-if="tab === 'pending'" :aria-label="t('dashboard.tabAi')" style="display:flex;flex-direction:column;gap:12px">
+            <Note>{{ t('dashboard.aiIntro') }}</Note>
+            <Note v-if="proposals.error" warn>{{ proposals.error }} <TextButton @click="proposals.error = ''">{{ t('common.close') }}</TextButton></Note>
+            <div v-if="proposals.loaded && !cards.length" class="card"><EmptyState big icon="sparkles" :title="t('pending.none')" :hint="t('pending.noneHint')" /></div>
+            <ProposalCard v-for="p in cards" :key="p.id" :data-proposal="p.id" icon="sparkles" tone="rest" :title="proposalTitle(p)" :sub="cardMeta(p)" :state="shown(p).label" :label="summary(p)">
+              <div v-if="p.status === 'pending'" class="tw"><table class="tbl">
+                <tbody>
+                  <tr v-for="(d, i) in diffRows(p)" :key="i">
+                    <td>{{ d.k }}</td>
+                    <template v-if="d.to"><td class="r num" style="color:var(--ink-3)">{{ d.from }}</td><td aria-hidden="true" style="color:var(--ink-3)">→</td><td class="r num" style="font-weight:700">{{ d.to }}</td></template>
+                    <td v-else colspan="3" />
+                  </tr>
+                </tbody>
+              </table></div>
+              <template #foot>
+                <template v-if="p.status === 'pending'">
+                  <span class="hint" style="flex:1 1 200px">{{ t('pending.expires', { at: when(p.expiresAt) }) }}<template v-if="p.confirm === 'chat'"> · {{ t('pending.inChat') }}</template></span>
+                  <Note v-if="!p.keyUsable" warn style="flex:1 1 100%">{{ p.source === 'oauth' ? t('pending.appGone') : t('pending.keyGone') }}</Note>
+                  <Button sm kind="ghost" to="/pending">{{ t('dashboard.detailsLink') }}</Button>
+                  <Button sm kind="bad" :disabled="!!proposals.busy" @click="decide(p, 'reject')">{{ t('pending.rejectBtn') }}</Button>
+                  <Button sm kind="pri" icon="check" :disabled="!!proposals.busy || !p.keyUsable" @click="decide(p, 'apply')">{{ t('pending.confirmBtn') }}</Button>
+                </template>
+                <template v-else>
+                  <span class="hint" style="flex:1 1 200px">{{ proposals.decided[p.id] === 'reverted' ? t('pending.noteReverted') : t('pending.noteAfter') }}</span>
+                  <Button v-if="canUndo(p)" sm icon="undo" :disabled="!!proposals.busy" @click="undo(p.id)">{{ t('pending.undo') }}</Button>
+                </template>
+              </template>
+            </ProposalCard>
+          </section>
+
+          <!-- 예정: payments in 31 days and after, the plan changes, the leftover after the transfer, the schedule -->
+          <template v-if="tab === 'next'">
+            <ListBox :label="t('dashboard.upcomingPayments')">
+              <template #tool>
+                <b>{{ t('dashboard.upcomingPayments') }}</b>
+                <span v-if="h.pays.value.length" class="hint num">{{ t('dashboard.fromToday') }} · {{ t('dashboard.paySummary', { n: h.pays.value.length, amount: fmtMoney(paysSum) }) }}</span>
+                <span style="flex-grow:1" />
+                <SmallLink to="/spend/subs">{{ bare(t('dashboard.allSubs')) }}</SmallLink>
+              </template>
+              <ListRow v-for="p in h.pays.value" :key="p.key" :icon="p.kind === 'sub' ? 'repeat' : 'receipt'" tone="spend" :name="payName(p)" :sub="paySub(p)"
+                :side="[md(ymd(p.date)), `D-${p.dday}`]" :mark="payMark(p)" :amount="payMark(p).main" receipt
+                @pick="router.push(p.kind === 'sub' ? '/spend/subs' : '/spend/general')" @receipt="openPay(p)" />
+              <EmptyState v-if="!h.pays.value.length" :title="t('dashboard.noPay31')"
+                :hint="h.nearest.value ? `${t('dashboard.nearest')} ${fmtDate(h.nearest.value.date)} ${h.nearest.value.sub.name}` : t('settings.general.noPayments')" />
+            </ListBox>
+            <Card :label="t('dashboard.tabNext')">
+              <PanelSection v-if="h.later.value.length" :title="t('dashboard.after31')">
+                <div><PanelRow v-for="p in h.later.value" plain :key="p.sub.id + p.date.getTime()" :name="p.sub.name" :sub="`${md(ymd(p.date))} · ${p.reason === 'yearly' ? t('dashboard.yearly') : p.sub.plan || '—'}`" :dot="mark('spend')" :amount="fmtMoney(p.krw)" /></div>
+              </PanelSection>
+              <PanelSection :title="t('dashboard.scheduledChanges')">
+                <template #right><SmallLink to="/spend/subs">{{ bare(t('dashboard.home.spendLink')) }}</SmallLink></template>
+                <div>
+                  <PanelRow v-for="c in nextChanges" plain :key="c.id" :name="subName(c.subId)" :sub="`${md(c.effective!)}${c.note ? ` · ${c.note}` : ''}`" :dot="mark('spend')" :amount="`${signed(h.changeDelta(c.id, c.effective!))}${t('dashboard.perMonth')}`" />
+                  <PanelRow v-for="c in undated" plain :key="c.id" :name="subName(c.subId)" :sub="`${t('dashboard.tbd')}${c.note ? ` · ${c.note}` : ''}`" :dot="NONE.mark" :amount="t('dashboard.notApplied')" />
+                </div>
+                <span v-if="!nextChanges.length && !undated.length" class="hint">{{ t('dashboard.noChanges') }}</span>
+              </PanelSection>
+              <PanelSection :title="t('dashboard.leftTitle')">
+                <ResultBox :label="`${t('dashboard.home.leftTransfer')} ${fmtMoney(h.left.value.transfer)} − ${t('dashboard.home.leftPaid')} ${fmtMoney(h.left.value.paid)}`" :value="fmtMoney(h.left.value.left)"
+                  :color="h.left.value.left < 0 ? 'var(--warn-ink)' : undefined" data-testid="left-after"
+                  :hint="h.left.value.left < 0 ? t('dashboard.leftShort') : t('dashboard.leftRange', { from: mdShort(h.left.value.from), to: mdShort(h.left.value.to) })" />
+              </PanelSection>
+              <PanelSection :title="t('dashboard.upcomingEvents')">
+                <template #right><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></template>
+                <div><PanelRow v-for="e in nextEvents" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="evDot(e.state)" amount="" /></div>
+                <span v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</span>
+              </PanelSection>
+              <div class="foot">
+                <Button sm icon="plus" to="/spend/general?add">{{ t('dashboard.addPayment') }}</Button>
+                <Button sm icon="calendar" to="/events">{{ t('dashboard.viewCalendar') }}</Button>
+              </div>
+            </Card>
+          </template>
+
+          <!-- 확인할 것 -->
+          <ListBox v-if="tab === 'checks'" :label="t('dashboard.checks')">
+            <SettingsRow v-for="c in store.checks" :key="c.id" role="listitem" :title="c.text" :data-check="c.id">
+              <Switch :model-value="c.done" :label="t('dashboard.home.checkDone', { name: c.text })" @update:model-value="toggle(c)" />
+              <IconButton icon="pencil" :label="t('common.editLabel', { name: c.text })" @click="chkEd.open(c)" />
+            </SettingsRow>
+            <EmptyState v-if="!store.checks.length" :title="t('dashboard.noChecks')" />
+            <template #foot>
+              <span class="hint" style="flex-grow:1">{{ t('dashboard.home.checksLeft', { n: openChecks }) }}</span>
+              <Button sm icon="plus" @click="openAdd('todo')">{{ t('dashboard.checks') }}</Button>
             </template>
           </ListBox>
-          <Card :title="splitTitle">
-            <template v-if="dist.remainderTarget" #actions><SmallLink :to="flowTo(ym)">{{ bare(t('dashboard.manageIn', { name: dist.remainderTarget.name })) }}</SmallLink></template>
-            <div class="sec" style="border-bottom:0"><div>
-              <PanelRow v-for="x in splitRows" plain :key="x.key" :name="x.name" :dot="x.dot" :amount="fmtMoney(x.amount)" />
-            </div></div>
-          </Card>
-          <Card :title="t('dashboard.trend')" :desc="t('dashboard.trendAux')">
+
+          <template v-if="tab === 'trend'">
+            <Card :title="t('dashboard.trend')" :desc="t('dashboard.trendAux')" data-testid="home-trend">
             <div class="sec" style="border-bottom:0">
               <MiniBars :bars="trendBars" :label="trendLabel" width="100%" current="var(--c-none-ink)" />
               <Note v-if="trendChange">{{ trendChange.plan ? t('dashboard.trendNote', { date: trendChange.when, name: trendChange.name, plan: trendChange.plan }) : t('dashboard.trendNotePrice', { date: trendChange.when, name: trendChange.name }) }}
                 · <b class="num">{{ signed(trendChange.delta) }}{{ t('dashboard.perMonth') }}</b></Note>
             </div>
           </Card>
-        </template>
-
-        <!-- AI 제안 -->
-        <section v-if="tab === 'pending'" :aria-label="t('dashboard.tabAi')" style="display:flex;flex-direction:column;gap:12px">
-          <Note>{{ t('dashboard.aiIntro') }}</Note>
-          <Note v-if="proposals.error" warn>{{ proposals.error }} <TextButton @click="proposals.error = ''">{{ t('common.close') }}</TextButton></Note>
-          <div v-if="proposals.loaded && !cards.length" class="card"><EmptyState big icon="sparkles" :title="t('pending.none')" :hint="t('pending.noneHint')" /></div>
-          <ProposalCard v-for="p in cards" :key="p.id" :data-proposal="p.id" icon="sparkles" tone="rest" :title="proposalTitle(p)" :sub="cardMeta(p)" :state="shown(p).label" :label="summary(p)">
-            <div v-if="p.status === 'pending'" class="tw"><table class="tbl">
-              <tbody>
-                <tr v-for="(d, i) in diffRows(p)" :key="i">
-                  <td>{{ d.k }}</td>
-                  <template v-if="d.to"><td class="r num" style="color:var(--ink-3)">{{ d.from }}</td><td aria-hidden="true" style="color:var(--ink-3)">→</td><td class="r num" style="font-weight:700">{{ d.to }}</td></template>
-                  <td v-else colspan="3" />
-                </tr>
-              </tbody>
-            </table></div>
-            <template #foot>
-              <template v-if="p.status === 'pending'">
-                <span class="hint" style="flex:1 1 200px">{{ t('pending.expires', { at: when(p.expiresAt) }) }}<template v-if="p.confirm === 'chat'"> · {{ t('pending.inChat') }}</template></span>
-                <Note v-if="!p.keyUsable" warn style="flex:1 1 100%">{{ p.source === 'oauth' ? t('pending.appGone') : t('pending.keyGone') }}</Note>
-                <Button sm kind="ghost" to="/pending">{{ t('dashboard.detailsLink') }}</Button>
-                <Button sm kind="bad" :disabled="!!proposals.busy" @click="decide(p, 'reject')">{{ t('pending.rejectBtn') }}</Button>
-                <Button sm kind="pri" icon="check" :disabled="!!proposals.busy || !p.keyUsable" @click="decide(p, 'apply')">{{ t('pending.confirmBtn') }}</Button>
-              </template>
-              <template v-else>
-                <span class="hint" style="flex:1 1 200px">{{ proposals.decided[p.id] === 'reverted' ? t('pending.noteReverted') : t('pending.noteAfter') }}</span>
-                <Button v-if="canUndo(p)" sm icon="undo" :disabled="!!proposals.busy" @click="undo(p.id)">{{ t('pending.undo') }}</Button>
-              </template>
-            </template>
-          </ProposalCard>
-        </section>
-
-        <!-- 예정: payments in 31 days and after, the plan changes, the leftover after the transfer, the schedule -->
-        <template v-if="tab === 'next'">
-          <ListBox :label="t('dashboard.upcomingPayments')">
-            <template #tool>
-              <b>{{ t('dashboard.upcomingPayments') }}</b>
-              <span v-if="h.pays.value.length" class="hint num">{{ t('dashboard.fromToday') }} · {{ t('dashboard.paySummary', { n: h.pays.value.length, amount: fmtMoney(paysSum) }) }}</span>
-              <span style="flex-grow:1" />
-              <SmallLink to="/spend/subs">{{ bare(t('dashboard.allSubs')) }}</SmallLink>
-            </template>
-            <ListRow v-for="p in h.pays.value" :key="p.key" :icon="p.kind === 'sub' ? 'repeat' : 'receipt'" tone="spend" :name="payName(p)" :sub="paySub(p)"
-              :side="[md(ymd(p.date)), `D-${p.dday}`]" :mark="payMark(p)" :amount="payMark(p).main" receipt
-              @pick="router.push(p.kind === 'sub' ? '/spend/subs' : '/spend/general')" @receipt="openPay(p)" />
-            <EmptyState v-if="!h.pays.value.length" :title="t('dashboard.noPay31')"
-              :hint="h.nearest.value ? `${t('dashboard.nearest')} ${fmtDate(h.nearest.value.date)} ${h.nearest.value.sub.name}` : t('settings.general.noPayments')" />
-          </ListBox>
-          <Card :label="t('dashboard.tabNext')">
-            <PanelSection v-if="h.later.value.length" :title="t('dashboard.after31')">
-              <div><PanelRow v-for="p in h.later.value" plain :key="p.sub.id + p.date.getTime()" :name="p.sub.name" :sub="`${md(ymd(p.date))} · ${p.reason === 'yearly' ? t('dashboard.yearly') : p.sub.plan || '—'}`" :dot="mark('spend')" :amount="fmtMoney(p.krw)" /></div>
-            </PanelSection>
-            <PanelSection :title="t('dashboard.scheduledChanges')">
-              <template #right><SmallLink to="/spend/subs">{{ bare(t('dashboard.home.spendLink')) }}</SmallLink></template>
-              <div>
-                <PanelRow v-for="c in nextChanges" plain :key="c.id" :name="subName(c.subId)" :sub="`${md(c.effective!)}${c.note ? ` · ${c.note}` : ''}`" :dot="mark('spend')" :amount="`${signed(h.changeDelta(c.id, c.effective!))}${t('dashboard.perMonth')}`" />
-                <PanelRow v-for="c in undated" plain :key="c.id" :name="subName(c.subId)" :sub="`${t('dashboard.tbd')}${c.note ? ` · ${c.note}` : ''}`" :dot="NONE.mark" :amount="t('dashboard.notApplied')" />
-              </div>
-              <span v-if="!nextChanges.length && !undated.length" class="hint">{{ t('dashboard.noChanges') }}</span>
-            </PanelSection>
-            <PanelSection :title="t('dashboard.leftTitle')">
-              <ResultBox :label="`${t('dashboard.home.leftTransfer')} ${fmtMoney(h.left.value.transfer)} − ${t('dashboard.home.leftPaid')} ${fmtMoney(h.left.value.paid)}`" :value="fmtMoney(h.left.value.left)"
-                :color="h.left.value.left < 0 ? 'var(--warn-ink)' : undefined" data-testid="left-after"
-                :hint="h.left.value.left < 0 ? t('dashboard.leftShort') : t('dashboard.leftRange', { from: mdShort(h.left.value.from), to: mdShort(h.left.value.to) })" />
-            </PanelSection>
-            <PanelSection :title="t('dashboard.upcomingEvents')">
-              <template #right><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></template>
-              <div><PanelRow v-for="e in nextEvents" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="evDot(e.state)" amount="" /></div>
-              <span v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</span>
-            </PanelSection>
-            <div class="foot">
-              <Button sm icon="plus" to="/spend/general?add">{{ t('dashboard.addPayment') }}</Button>
-              <Button sm icon="calendar" to="/events">{{ t('dashboard.viewCalendar') }}</Button>
-            </div>
-          </Card>
-        </template>
-
-        <!-- 확인할 것 -->
-        <ListBox v-if="tab === 'checks'" :label="t('dashboard.checks')">
-          <SettingsRow v-for="c in store.checks" :key="c.id" role="listitem" :title="c.text" :data-check="c.id">
-            <Switch :model-value="c.done" :label="t('dashboard.home.checkDone', { name: c.text })" @update:model-value="toggle(c)" />
-            <IconButton icon="pencil" :label="t('common.editLabel', { name: c.text })" @click="chkEd.open(c)" />
-          </SettingsRow>
-          <EmptyState v-if="!store.checks.length" :title="t('dashboard.noChecks')" />
-          <template #foot>
-            <span class="hint" style="flex-grow:1">{{ t('dashboard.home.checksLeft', { n: openChecks }) }}</span>
-            <Button sm icon="plus" @click="openAdd('todo')">{{ t('dashboard.checks') }}</Button>
           </template>
-        </ListBox>
+        </div>
       </div>
 
-      <!-- the info box: shows only; a chosen number shows what makes it (on a phone as a bottom sheet) -->
+      <!-- the aside: shows only; a chosen number shows what makes it (on a phone as a bottom sheet) -->
       <template v-if="box">
         <div v-if="phone" class="sheetbg" aria-hidden="true" @click="closeBox" />
         <InfoPanel :title="boxTitle" :class="{ sheet: phone }" :data-box="box">
@@ -607,24 +649,28 @@ async function saveAdd() {
           </template>
         </InfoPanel>
       </template>
-      <InfoPanel v-else :title="isNow ? t('dashboard.tabMonth') : monthTitle" :label="t('dashboard.home.box.label')" data-box="">
-        <PanelSection :title="t('dashboard.home.todo.title')">
-          <TodoBox v-for="x in todos" :key="x.key" :data-todo="x.key" :title="x.title" :reason="x.reason">
-            <Button sm :aria-label="`${x.title} ${x.btn}`" @click="x.go()">{{ x.btn }}</Button>
-          </TodoBox>
+      <aside v-else class="paside" :aria-label="t('dashboard.home.box.label')" data-box="">
+        <section class="scard" data-testid="home-todo">
+          <h2>{{ t('dashboard.home.todo.title') }} <span v-if="todos.length" class="num" style="font-size:13px;color:var(--warn-ink);font-weight:600">{{ todos.length }}</span></h2>
+          <div v-for="x in todos" :key="x.key" class="todo2" :data-todo="x.key">
+            <span class="nm"><b>{{ x.title }}</b><small>{{ x.reason }}</small></span>
+            <Button sm :kind="x.key === 'salary' ? 'pri' : undefined" :aria-label="`${x.title} ${x.btn}`" @click="x.go()">{{ x.btn }}</Button>
+          </div>
           <span v-if="!todos.length" class="hint">{{ t('dashboard.home.todo.none') }}</span>
-        </PanelSection>
-        <PanelSection :title="t('dashboard.home.soon')">
-          <template #right><span class="hint">{{ t('dashboard.home.soonAux') }}</span></template>
-          <div><PanelRow v-for="p in soon" :key="p.key" :name="payName(p)" :sub="`${monthShort(p.date.getMonth() + 1)} ${p.date.getDate()} · D-${p.dday}`" :dot="mark('spend')" :amount="payMark(p).main" :mark="payMark(p)" @receipt="openPay(p)" /></div>
+        </section>
+        <section class="scard" data-testid="home-soon">
+          <div class="sch"><h2>{{ t('dashboard.home.soon') }}</h2><span class="hint">{{ t('dashboard.home.soonAux') }}</span></div>
+          <div><LedgerRow v-for="p in soon" :key="p.key" :name="payName(p)" :sub="`${monthShort(p.date.getMonth() + 1)} ${p.date.getDate()} · D-${p.dday}`"
+            :chip="{ text: payMark(p).label, dashed: payMark(p).cls !== 'ok', tone: payMark(p).cls === 'ok' ? 'in' : 'none' }" :amount="payMark(p).main" tone="spend">
+            <IconButton icon="receipt" sm :label="`${payName(p)} ${payMark(p).cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')}`" @click="openPay(p)" />
+          </LedgerRow></div>
           <span v-if="!soon.length" class="hint">{{ t('dashboard.home.noSoon') }}</span>
-        </PanelSection>
-        <PanelSection :title="t('dashboard.upcomingEvents')">
-          <template #right><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></template>
-          <div><PanelRow v-for="e in nextEvents.slice(0, 4)" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="evDot(e.state)" amount="" /></div>
-          <span v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</span>
-        </PanelSection>
-      </InfoPanel>
+        </section>
+        <section class="scard" data-testid="home-events">
+          <div class="sch"><h2>{{ t('dashboard.upcomingEvents') }}</h2><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></div>
+          <div><LedgerRow v-for="e in schedRows" :key="e.key" :block="blockOf(e.date)" :name="e.name" :sub="e.note" /></div>
+        </section>
+      </aside>
     </div>
 
     <!-- 실제 금액 넣기 (spec 020 R-3, R-5) -->
