@@ -125,14 +125,14 @@ test('(V-6 b, d; S-3, S-6) the shared parts: drawn tooltips on hover and focus, 
   }
 })
 
-test('(V-6 d; S-7) the shell: no browser title; its icon buttons and the folded menu show drawn tooltips; 돈의 흐름 in the menu with the canvas icon', async ({ page }) => {
+test('(V-6 d; S-7) the shell: no browser title; its icon buttons and the folded menu show drawn tooltips; 자금 흐름 in the menu with the canvas icon', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   const side = page.locator('aside.side')
   await side.waitFor()
   try {
     expect(await page.locator('aside.side [title], header.topbar [title], nav.botnav [title]').count()).toBe(0)
-    await expect(side.getByRole('link', { name: '돈의 흐름', exact: true })).toBeVisible()
+    await expect(side.getByRole('link', { name: '자금 흐름', exact: true })).toBeVisible()
     const tip = page.getByRole('tooltip')
     for (const name of ['사이드바 접기', '로그아웃']) {
       await side.getByRole('button', { name }).hover()
@@ -142,8 +142,8 @@ test('(V-6 d; S-7) the shell: no browser title; its icon buttons and the folded 
     await expect(tip).toHaveText('알림')
     // folded: the names move into tooltips (hover and keyboard focus)
     await side.getByRole('button', { name: '사이드바 접기' }).click()
-    await side.getByRole('link', { name: '돈의 흐름' }).hover()
-    await expect(tip).toHaveText('돈의 흐름')
+    await side.getByRole('link', { name: '자금 흐름' }).hover()
+    await expect(tip).toHaveText('자금 흐름')
     await page.mouse.move(700, 450)
     await expect(tip).toBeHidden()
     await side.getByRole('link', { name: '일정' }).focus()
@@ -169,7 +169,7 @@ test('(V-6 d; S-3, S-4, S-5, S-7) the header month steps, the month card\'s year
   }
   // the month card's year steps (돈의 흐름's head month field)
   await page.goto('/flow')
-  await page.locator('[data-node="pay"]').first().waitFor()
+  await page.getByTestId('flow').waitFor()
   await page.getByRole('group', { name: '달 고르기' }).locator('.mptrig').click()
   const card = page.locator('.mppop')
   await expect(card).toBeVisible()
@@ -193,103 +193,6 @@ test('(V-6 d; S-3, S-4, S-5, S-7) the header month steps, the month card\'s year
   expect(await sh.locator('[title]').count(), 'no browser title in the sheet').toBe(0)
   await page.keyboard.press('Escape')
   await expect(sh).toBeHidden()
-})
-
-// ---------- 돈의 흐름 (spec 019 W-9, S-11): V-6 a–g ----------
-const flowCut = (page: import('@playwright/test').Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.kp .kt b, .namt, .nname, .pa, .pl b, .fbox .lrow b, .fbox .huge, .fh h1')]
-  .filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))
-const noSideScroll = (page: import('@playwright/test').Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
-
-test('(V-6 a; S-11) 돈의 흐름: a tab, a month step and a card picked move none of the head\'s controls nor the cards', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/flow')
-  await page.locator('[data-node="pay"]').waitFor()
-  const where = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.fh button, .fh .mpbox, .dcanvas .node, .subtabs [role="tab"]')]
-    .map((e) => { const r = e.getBoundingClientRect(); return `${e.textContent?.trim().slice(0, 12)}@${Math.round(r.x)},${Math.round(r.y + scrollY)},${Math.round(r.width)}` }))
-  const at0 = await where()
-  await page.getByRole('tab', { name: '분배 설정' }).click()
-  expect(await where(), 'a tab').toEqual(at0)
-  await page.getByRole('tab', { name: '통장·카드' }).click()
-  await page.locator('[data-node="pay"]').click()
-  // the head and the cards stay where they were (the chosen card gets its frame in the same box)
-  const heads = (l: string[]) => l.map((x) => x.replace(/^.*@/, ''))
-  expect(heads(await where()), 'a card picked').toEqual(heads(at0))
-  const month = page.getByRole('group', { name: '달 고르기' })
-  const steps = () => month.locator('button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)}` }))
-  const s0 = await steps()
-  await month.getByRole('button', { name: '다음 달' }).click()
-  expect(await steps(), 'a month step').toEqual(s0)
-  const addBtns = () => page.locator('.fh-b button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)}` }))
-  const b1 = await addBtns()
-  await month.getByRole('button', { name: '이전 달' }).click()
-  expect(await addBtns(), 'a month step').toEqual(b1)
-})
-
-for (const theme of ['light', 'dark'] as const) {
-  test(`(V-6 b, c, e, f, g; S-11) 돈의 흐름 (${theme}): nothing cut at 1440 and 390, no native input, the KPIs, bar and map on the first screen at 1519×798, no sideways scroll at 390`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme })
-    for (const size of [{ width: 1519, height: 798 }, { width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-      await page.setViewportSize(size)
-      await page.goto('/flow')
-      await page.locator('[data-node="pay"]').first().waitFor()
-      // after the state (the saved theme) is applied
-      await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
-      expect(await flowCut(page), `${size.width}`).toEqual([])
-      expect(await page.locator('select, input[type="date"], input[type="month"]').count()).toBe(0)
-      expect(await noSideScroll(page), `${size.width}`).toBe(true)
-      if (size.width === 1519) {
-        for (const sel of ['[data-testid="kpi-in"]', '[data-testid="kpi-rest"]', '.kbar', '.dcanvas']) {
-          const r = (await page.locator(sel).first().boundingBox())!
-          expect(r.y, `${sel} starts on the first screen`).toBeLessThan(798 - 60)
-        }
-      }
-      if (size.width === 390) {
-        // a card's box is a bottom sheet; nothing cut in it either
-        await page.locator('.plist [data-node^="ac:"]').first().click() // W-20: an account card (the targets are in it)
-        const sh = page.getByRole('dialog')
-        await expect(sh).toBeVisible()
-        expect(await flowCut(page)).toEqual([])
-        expect(await noSideScroll(page)).toBe(true)
-        await page.keyboard.press('Escape')
-        await expect(sh).toBeHidden()
-      }
-    }
-    if (theme === 'dark') expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe('rgb(245, 246, 245)')
-  })
-}
-
-test('(V-6 d; S-3, S-11) 돈의 흐름: the box\'s icon buttons have a name and a drawn tooltip (hover and focus), Escape hides it; ribbons and the bar\'s parts have tooltips', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/flow')
-  const n = page.locator('.dcanvas [data-node^="ac:"]').first() // W-20: an account card (the targets are in it)
-  await n.click()
-  // a target's box (its pencil and the close button): from the account card's list
-  await page.getByTestId('flow-box').getByTestId('allot-target').first().click()
-  const tip = page.getByRole('tooltip')
-  const box = page.getByTestId('flow-box')
-  for (const b of await box.locator('.ph button').all()) {
-    const label = (await b.getAttribute('aria-label'))!
-    expect(label).toBeTruthy()
-    expect(await b.getAttribute('title')).toBeNull()
-    await b.hover()
-    await expect(tip).toHaveText(label)
-    await page.mouse.move(0, 0)
-    await expect(tip).toBeHidden()
-  }
-  // keyboard: from the pencil, Tab to the close button shows its tooltip
-  await box.locator('.ph button').first().focus()
-  await page.keyboard.press('Tab')
-  await expect(tip).toHaveText((await box.locator('.ph button').nth(1).getAttribute('aria-label'))!)
-  await page.keyboard.press('Escape')
-  await expect(tip).toBeHidden()
-  // a ribbon says where the money goes and how much
-  await page.locator('.ribbons path').first().hover({ force: true })
-  await expect(tip).toContainText('→')
-  await page.mouse.move(0, 0)
-  // the bar: no text inside, a tooltip per part
-  expect((await page.locator('[data-testid="flow-bar"] .kseg').allTextContents()).join('')).toBe('')
-  await page.locator('[data-testid="flow-bar"] .kseg').first().hover()
-  await expect(tip).toContainText('₩')
 })
 
 // spec 019 V-6 a–g on 현황 (W-10, S-13; the canvas board NextHome). Reads only, apart from the to-check rows the
@@ -420,114 +323,15 @@ test.describe('V-8 canvas parity', () => {
     await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
   }
 
-  for (const theme of themes) {
-    test(`(c1) 돈의 흐름's KPI amounts take their meaning's ink (${theme})`, async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto('/flow')
-      await page.locator('[data-node="pay"]').waitFor()
-      await setTheme(page, theme)
-      expect(await cssOf(page.getByTestId('kpi-in').locator('b'), 'color')).toBe(await tok(page, 'in-text'))
-      expect(await cssOf(page.getByTestId('kpi-out').locator('b'), 'color')).toBe(await tok(page, 'out-text'))
-      const rest = page.getByTestId('kpi-rest').locator('b')
-      const short = (await rest.getAttribute('class'))!.includes('bad')
-      expect(await cssOf(rest, 'color')).toBe(await tok(page, short ? 'warn-text' : 'rest-text'))
-    })
-  }
 
   /** The tokens a phase chip of number n takes (kit BANDC: 1 grey, 2 green, 3 slate, then again). */
   const phaseTok = (n: number) => [['fill', 'text-2'], ['primary-soft', 'primary-text'], ['phase3-soft', 'phase3-text']][(n - 1) % 3]!
   const phaseNo = async (l: L) => Number(/(\d+)단계/.exec((await l.textContent()) ?? '')?.[1] ?? 0)
-  for (const theme of themes) {
-    test(`(c2) phase chips and the box's phase numbers take their colour by the number; 현황's chip too (${theme})`, async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto('/flow')
-      await page.locator('[data-node="pay"]').waitFor()
-      await setTheme(page, theme)
-      const checks: [string, L][] = [['the head chip', page.getByTestId('phase-chip')]]
-      for (const r of await page.getByTestId('phase-row').locator('.pno').all()) checks.push(['a phase row', r])
-      expect(checks.length, 'the seed has a phase').toBeGreaterThan(1)
-      for (const [what, l] of checks) {
-        const n = await phaseNo(l)
-        expect(n, what).toBeGreaterThan(0)
-        const [bg, fg] = phaseTok(n)
-        expect(await cssOf(l, 'background-color'), `${what} ${n}`).toBe(await tok(page, bg!))
-        expect(await cssOf(l, 'color'), `${what} ${n}`).toBe(await tok(page, fg!))
-      }
-      await page.goto('/')
-      const home = page.locator('.hcard .phase')
-      await home.waitFor()
-      await setTheme(page, theme)
-      const n = await phaseNo(home)
-      if (n > 0) {
-        const [bg, fg] = phaseTok(n)
-        expect(await cssOf(home, 'background-color')).toBe(await tok(page, bg!))
-        expect(await cssOf(home, 'color')).toBe(await tok(page, fg!))
-      }
-    })
-  }
 
-  for (const theme of themes) {
-    test(`(c3, c4) the phone list: guide lines on the rows one and two steps in, the top row's 여유 in its colour (${theme})`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 })
-      await page.goto('/flow')
-      await page.locator('.plist [data-node="pay"]').waitFor()
-      await setTheme(page, theme)
-      const line = await tok(page, 'border-strong')
-      // W-20: the rows say how far in they are (`d1`, `d2`; was prow1 / prow1.sub), the top rows `d0`
-      const one = page.locator('.plist .prow.d1').first()
-      expect(await cssOf(one, 'background-image')).toBe(`linear-gradient(${line}, ${line})`)
-      expect(await cssOf(one, 'background-position')).toBe('23px 0px')
-      expect(await cssOf(one, 'padding-left')).toBe('40px')
-      const two = page.locator('.plist .prow.d2')
-      if (await two.count()) {
-        expect(await cssOf(two.first(), 'background-position')).toBe('23px 0px, 47px 0px')
-        expect(await cssOf(two.first(), 'padding-left')).toBe('64px')
-      }
-      // (c4) the top row's 여유 is in its colour, as the desktop's salary card
-      const rest = page.locator('.plist [data-node="pay"] .nrest')
-      const bad = (await rest.getAttribute('class'))!.includes('bad')
-      expect(await cssOf(rest, 'color')).toBe(await tok(page, bad ? 'warn-text' : 'rest-text'))
-    })
-  }
-
-  for (const theme of themes) {
-    test(`(c5) the map's cards: no shadow, the salary card's green line, a card bill's orange ground and line (${theme})`, async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto('/flow')
-      await page.locator('.dcanvas [data-node="pay"]').waitFor()
-      await setTheme(page, theme)
-      const pay = page.locator('.dcanvas [data-node="pay"]')
-      expect(await cssOf(pay, 'border-top-color')).toBe(await tok(page, 'node-pay-line'))
-      for (const n of await page.locator('.dcanvas .node').all()) expect(await cssOf(n, 'box-shadow')).toBe('none')
-      const other = page.locator('.dcanvas .node.k-account:not(.dashed):not(.on)').first() // W-20: an account card (was a target's)
-      expect(await cssOf(other, 'border-top-color')).toBe(await tok(page, 'border-strong'))
-      // W-18 (S-27): a bill is a card's own card (k-card) or the subscriptions of an account (k-subs) — was k-payout
-      const bill = page.locator('.dcanvas .node.k-card:not(.on), .dcanvas .node.k-subs:not(.on), .dcanvas .node.k-outgo:not(.on)') // W-20: an outgo card too
-      if (await bill.count()) {
-        expect(await cssOf(bill.first(), 'background-color')).toBe(await tok(page, 'node-bill-bg'))
-        expect(await cssOf(bill.first(), 'border-top-color')).toBe(await tok(page, 'node-bill-line'))
-      }
-    })
-  }
-
-  test('(c6) the legends show each part\'s amount (bold, ink) and its share (pale): 현황 in won, 돈의 흐름 in 만', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    for (const [path, sel, amount] of [['/', '.hcard .klegend', /^₩[\d,]+$/], ['/flow', '[data-testid="flow-bar"] .klegend', /^([\d,.]+만|₩[\d,]+)$/]] as const) {
-      await page.goto(path)
-      const items = page.locator(`${sel} > span`)
-      await items.first().waitFor()
-      for (const it of await items.all()) {
-        await expect(it.locator('b')).toHaveText(amount)
-        await expect(it.locator('.pct')).toHaveText(/^(\d+%|1% 미만)$/)
-        expect(await cssOf(it.locator('b'), 'color'), path).toBe(await tok(page, 'text'))
-        expect(await cssOf(it.locator('.pct'), 'color'), path).toBe(await tok(page, 'subtle'))
-      }
-    }
-  })
 
   test('(c7) the month field says \'· 지금\' on this month, and the card marks this month \'지금\'', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    for (const path of ['/', '/flow']) {
+    for (const path of ['/']) {
       await page.goto(path)
       const trig = page.locator('main .mptrig').first()
       await trig.waitFor()
@@ -604,16 +408,6 @@ test.describe('V-8 canvas parity', () => {
     expect(Math.min(...xs), 'every sign keeps its 10px slot').toBeGreaterThanOrEqual(10)
   })
 
-  test('(c11) 현황\'s phase chip reads as 돈의 흐름\'s: \'N단계 이름\'', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/flow')
-    const chip = page.getByTestId('phase-chip')
-    await chip.waitFor()
-    const text = (await chip.textContent())!.trim()
-    expect(text).toMatch(/^\d+단계 \S/)
-    await page.goto('/')
-    await expect(page.locator('.hcard .phase')).toHaveText(text)
-  })
 
   test('(rc2-6b) with a pay basis \'지금\' and \'이번 달로\' are the month the page opens on, not the calendar month', async ({ page, request }) => {
     const origin = new URL(test.info().project.use.baseURL!).origin
@@ -624,7 +418,7 @@ test.describe('V-8 canvas parity', () => {
       // the pay day on or before today: today is in the period named for the next month
       expect((await request.put('/api/settings', { data: { ...s0, monthBasis: 'pay', payDay: Math.min(day, 28), payShift: 'none' }, headers: { origin } })).status()).toBe(200)
       await page.setViewportSize({ width: 1440, height: 900 })
-      for (const path of ['/flow', '/']) {
+      for (const path of ['/']) {
         await page.goto(path)
         const trig = page.locator('main .mptrig').first()
         await trig.waitFor()
@@ -645,7 +439,7 @@ test.describe('V-8 canvas parity', () => {
   test('(rc2-6b) a share above 0 and under 0.5% reads \'1% 미만\' in the legend and the tooltip, never 0%', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     const tip = page.getByRole('tooltip')
-    for (const [path, bar] of [['/', '.hcard'], ['/flow', '[data-testid="flow-bar"]']] as const) {
+    for (const [path, bar] of [['/', '.hcard']] as const) {
       await page.goto(path)
       await page.locator(`${bar} .klegend`).waitFor()
       for (const pct of await page.locator(`${bar} .klegend .pct`).allTextContents()) expect(pct, path).not.toBe('0%')
@@ -661,28 +455,6 @@ test.describe('V-8 canvas parity', () => {
     }
   })
 
-  test('(rc2-6c) the small month field keeps one width: steps 9월→10월, 12월→1월 and off \'· 지금\' move none of its buttons', async ({ page }) => {
-    for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-      await page.setViewportSize(size)
-      for (const [from, to] of [['2026-09', '2026-10'], ['2026-12', '2027-01'], ['', '']] as const) {
-        await page.goto(from ? `/flow?ym=${from}` : '/flow')
-        const box = page.getByRole('group', { name: '달 고르기' })
-        const trig = box.locator('.mptrig')
-        await trig.waitFor()
-        if (from) await expect(trig).toHaveAttribute('data-value', from)
-        // the field's own buttons and the head's '+ 통장' / '+ 보내기' (on the phone in the second row, after the phase chip)
-        const where = () => page.locator('.fh .mpbox button, .fh .fh-b button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
-        await page.evaluate(() => document.fonts.ready)
-        const at0 = await where()
-        await box.getByRole('button', { name: '다음 달' }).click()
-        if (to) await expect(trig).toHaveAttribute('data-value', to)
-        else await expect(trig).not.toContainText('지금')
-        expect(await where(), `${size.width} ${from || 'this month'} → next`).toEqual(at0)
-        expect(Math.round((await trig.boundingBox())!.width)).toBe(186)
-        expect(await trig.locator('.mpval > span').evaluate((e) => e.scrollWidth <= e.clientWidth), 'the month shows whole').toBe(true)
-      }
-    }
-  })
 
   test('(rc2-6c, rc2-6f) 현황\'s head at 1519 and 1440 with a 30-character phase name: one row, nothing in the head or below it moves, a cut name is whole in the tooltip', async ({ page, request }) => {
     const origin = new URL(test.info().project.use.baseURL!).origin
@@ -724,41 +496,6 @@ test.describe('V-8 canvas parity', () => {
         await page.locator('[data-kpi="rest"] .kpov').click()
         expect(await where(), `${w}: hover and a chosen number`).toEqual(before)
         expect((await put(shown!.name)).status()).toBe(200)
-      }
-    } finally {
-      await put(shown!.name)
-    }
-  })
-
-  test('(rc2-6d) 돈의 흐름\'s phone head: a long phase name moves neither \'+ 통장\' nor \'+ 보내기\'; a cut name has the whole name in its tooltip', async ({ page, request }) => {
-    const origin = new URL(test.info().project.use.baseURL!).origin
-    type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/flow')
-    const chip = page.getByTestId('phase-chip')
-    await chip.waitFor()
-    const chipText = ((await chip.textContent()) ?? '').trim()
-    const phases = (await (await request.get('/api/state')).json()).phases as Ph[]
-    const shown = phases.find((p) => chipText.endsWith(p.name))
-    test.skip(!shown, 'no phase this month on this seed')
-    const LONG = 'E2E 아주 긴 구간 이름 가나다라마바사 ABCDEFG'
-    const put = (name: string) => request.put(`/api/phases/${shown!.id}`, { data: { label: shown!.label, name, from: shown!.from, to: shown!.to, amounts: shown!.amounts, note: shown!.note ?? '' }, headers: { origin } })
-    const where = () => page.locator('.fh .fh-b button, .fh .mpbox').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
-    try {
-      await page.evaluate(() => document.fonts.ready)
-      const before = await where()
-      const chipBox = await chip.boundingBox()
-      expect((await put(LONG)).status()).toBe(200)
-      await page.reload()
-      await expect(chip).toHaveText(new RegExp(`${LONG}$`))
-      await page.evaluate(() => document.fonts.ready)
-      expect(await where(), 'a long name moves no button').toEqual(before)
-      const after = (await chip.boundingBox())!
-      expect([Math.round(after.x), Math.round(after.width), Math.round(after.height)]).toEqual([Math.round(chipBox!.x), Math.round(chipBox!.width), Math.round(chipBox!.height)])
-      // cut on the phone: the whole name is in the drawn tooltip
-      if (await chip.evaluate((e) => e.scrollWidth > e.clientWidth)) {
-        await chip.hover()
-        await expect(page.getByRole('tooltip')).toHaveText(new RegExp(`${LONG}$`))
       }
     } finally {
       await put(shown!.name)
@@ -859,61 +596,10 @@ test.describe('V-8 canvas parity', () => {
     }
   })
 
-  test('(rc2-6f) 돈의 흐름\'s desktop head: one row at 1519 and 1440 (also with the widest sidebar), and neither a 30-character phase name nor the \'임시\' pill moves \'+ 통장\' / \'+ 보내기\' or anything below', async ({ page, request }) => {
-    const origin = new URL(test.info().project.use.baseURL!).origin
-    type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
-    const phases = (await (await request.get('/api/state')).json()).phases as Ph[]
-    const LONG = 'E2E 아주 긴 구간 이름 가나다라마바사 ABCDEFG'
-    const put = (p: Ph, name: string) => request.put(`/api/phases/${p.id}`, { data: { label: p.label, name, from: p.from, to: p.to, amounts: p.amounts, note: p.note ?? '' }, headers: { origin } })
-    const where = () => page.locator('.fh h1, .fh .mpbox, .fh .fh-b button, [data-testid="kpi-in"], [data-testid="flow-bar"], .dcanvas').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` }))
-    const oneRow = async () => {
-      const [h, b] = await Promise.all([page.locator('.fh h1').boundingBox(), page.locator('.fh .fh-b').boundingBox()])
-      return Math.abs(h!.y + h!.height / 2 - (b!.y + b!.height / 2)) < 6
-    }
-    const ready = async () => { await page.locator('.dcanvas [data-node="pay"]').waitFor(); await page.evaluate(() => document.fonts.ready) }
-    try {
-      for (const [w, wide] of [[1519, false], [1440, false], [1440, true]] as const) {
-        for (const p of phases) await put(p, p.name)
-        await page.setViewportSize({ width: w, height: 900 })
-        await page.goto('/flow')
-        await page.evaluate((v) => { try { if (v) localStorage.setItem('allot.side.width', '360'); else localStorage.removeItem('allot.side.width') } catch { /* blocked */ } }, wide)
-        await page.reload()
-        await ready()
-        const what = `${w}${wide ? ' wide sidebar' : ''}`
-        expect(await oneRow(), `${what}: one row`).toBe(true)
-        const before = await where()
-        for (const p of phases) expect((await put(p, LONG)).status()).toBe(200)
-        await page.reload()
-        await ready()
-        if (phases.length) await expect(page.getByTestId('phase-chip')).toHaveText(new RegExp(`${LONG}$`))
-        expect(await where(), `${what}: a long phase name`).toEqual(before)
-        // the whole name in the drawn tooltip when it is cut
-        const chip = page.getByTestId('phase-chip')
-        if (phases.length && await chip.evaluate((e) => e.scrollWidth > e.clientWidth)) {
-          await chip.hover()
-          await expect(page.getByRole('tooltip')).toHaveText(new RegExp(`${LONG}$`))
-          await page.mouse.move(0, 0)
-        }
-        // the '임시' pill (a take-home tried on this screen) sits in the chip's slot
-        const pb = await payBox(page)
-        await pb.getByRole('button', { name: '실수령 수정' }).click()
-        await sheet(page, '실수령 시뮬레이션').getByLabel('시뮬레이션 실수령').fill('9999000')
-        await sheet(page, '실수령 시뮬레이션').getByRole('button', { name: '적용' }).click()
-        await expect(page.getByTestId('pay-temp')).toBeVisible()
-        const heads = (l: string[]) => l.slice(0, 5)
-        expect(heads(await where()), `${what}: the pill`).toEqual(heads(before))
-        expect(await oneRow(), `${what}: one row with the pill`).toBe(true)
-      }
-    } finally {
-      for (const p of phases) await put(p, p.name)
-      await page.evaluate(() => { try { localStorage.removeItem('allot.side.width') } catch { /* blocked */ } })
-    }
-  })
-
   // rc2-6g (A-86, A-87): the desktop heads have two fixed rows. Every width × basis × state: the head's controls never
   // overlap, the chip is at least 140px and its name whole or … with the whole name in the drawn tooltip, and the
   // buttons, KPIs, bar and the map / tabs keep their place.
-  for (const pageName of ['flow', 'home'] as const) {
+  for (const pageName of ['home'] as ('flow' | 'home')[]) { // 자금 흐름's head is in flow.spec.ts (spec 021)
     test(`(rc2-6g) ${pageName === 'flow' ? '돈의 흐름' : '현황'}'s desktop head: two fixed rows at 1440, 1519 and 1440 with a 360px sidebar, calendar and pay basis, a 30-character name, a month change${pageName === 'flow' ? ' and the 임시 pill' : ''}`, async ({ page, request }) => {
       test.setTimeout(240_000)
       const origin = new URL(test.info().project.use.baseURL!).origin
@@ -994,89 +680,6 @@ test.describe('V-8 canvas parity', () => {
     })
   }
 })
-
-// rc2-8b (the user's rule: no cut-off amounts or names): a map card keeps its height whatever it holds; a long name takes
-// two lines and ends in '…' with the whole name in the drawn tooltip; the amount is always whole inside the card (a long
-// amount in a narrow column gets a smaller size). Names of 20+ Korean characters, amounts of eight figures.
-test('(rc2-8b) 돈의 흐름\'s cards with 20+ character names and eight-figure amounts: every amount whole inside its card, the name two lines and the rest in the tooltip, the heights fixed (1519, 1440, 390)', async ({ page, request }) => {
-  const LONG = '아주아주긴이름을가진생활비와고정지출을모으는통장입니다'
-  const d = new Date()
-  const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-  const st0 = (await (await request.get('/api/state')).json()) as { settings: Record<string, unknown> }
-  const made: [string, string][] = []
-  const post = async (path: string, data: unknown) => {
-    const r = await request.post(path, { data })
-    expect(r.status(), `${path} ${await r.text()}`).toBeLessThan(300)
-    const j = (await r.json()) as { id: string }
-    made.unshift([path, j.id])
-    return j.id
-  }
-  try {
-    const acc = (n: string) => post('/api/accounts', { name: `${MARK} ${n}${LONG}`, role: '', inflow: '', outflow: '' })
-    const pay = await acc('급여')
-    const a = await acc('가')
-    const b = await acc('나')
-    const tName = `${MARK} 대상${LONG}`
-    const tg = await post('/api/targets', { name: tName, kind: 'fixed', accountId: a })
-    await post('/api/month-adjusts', { ym, targetId: tg, amount: 12_345_678 })
-    await post('/api/transfers', { name: `${MARK} 이체${LONG}`, fromAccountId: a, toAccountId: b, amount: 9_876_543, day: 27, fromYm: ym, stopYm: null })
-    expect((await request.put('/api/settings', { data: { ...st0.settings, payAccountId: pay } })).status()).toBe(200)
-    for (const size of [{ width: 1519, height: 798 }, { width: 1440, height: 900 }]) {
-      await page.setViewportSize(size)
-      await page.goto('/flow')
-      await page.locator('[data-node="pay"]').first().waitFor()
-      await expect(page.locator(`.dcanvas [data-node="ac:${a}"] .namt`)).toHaveText('₩12,345,678') // W-20: the target is in its account's card
-      const cards = await page.locator('.dcanvas .node').evaluateAll((els) => els.map((el) => {
-        const r = el.getBoundingClientRect()
-        const inside = [...el.querySelectorAll<HTMLElement>('.namt, .nrest')].map((x) => {
-          const q = x.getBoundingClientRect()
-          return { text: x.textContent, ok: q.left >= r.left + 1 && q.right <= r.right - 1 && q.top >= r.top + 1 && q.bottom <= r.bottom - 1 && x.scrollWidth <= x.clientWidth + 1 }
-        })
-        const name = el.querySelector<HTMLElement>('.nname')!
-        return { id: el.getAttribute('data-node'), h: Math.round(r.height), inside, nameH: name.clientHeight, cut: name.scrollHeight > name.clientHeight + 1 }
-      }))
-      // every problem of every card at once (not only the first)
-      const bad: string[] = []
-      for (const c of cards) {
-        for (const x of c.inside) if (!x.ok) bad.push(`${c.id}: '${x.text}' is not whole inside its card`)
-        if (c.h !== (c.id === 'pay' ? 112 : 84)) bad.push(`${c.id}: height ${c.h}`)
-        if (c.nameH > 33) bad.push(`${c.id}: the name takes ${c.nameH}px (more than two lines)`)
-      }
-      expect(bad, `${size.width}`).toEqual([])
-      // the long names end in '…': the whole name is in the drawn tooltip
-      for (const [id, whole] of [[`ac:${a}`, `${MARK} 가${LONG}`], ['pay', `${MARK} 급여${LONG}`]] as const) { // W-20: the account's card (was the target's)
-        expect(cards.find((c) => c.id === id)?.cut, `${size.width} ${id} is cut`).toBe(true)
-        // rc2-15b: the card may be off the screen now (the allotment column stacked from the top); a scroll hides the
-        // tooltip (src/lib/tooltip.ts) and the head bar covers the top of the page, so bring the name to the middle of
-        // the screen first and let the scroll event pass, then hover
-        await page.locator(`.dcanvas [data-node="${id}"] .nname`).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-        await page.locator(`.dcanvas [data-node="${id}"] .nname`).hover()
-        await expect(page.getByRole('tooltip')).toHaveText(whole)
-        await page.mouse.move(0, 0)
-      }
-      expect(await flowCut(page), `${size.width}`).toEqual([])
-    }
-    // the phone list: rows grow with the name, and the amount stays whole beside it
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/flow')
-    await page.locator('.plist [data-node="pay"]').waitFor()
-    const rows = await page.locator('.plist [data-node]').evaluateAll((els) => els.map((el) => {
-      const r = el.getBoundingClientRect()
-      const pa = el.querySelector<HTMLElement>('.pa')
-      if (!pa) return { id: el.getAttribute('data-node'), ok: el.getAttribute('data-node') === 'pay' } // rc2-15b: only the pay row with nothing staying has no amount
-      const amt = pa.getBoundingClientRect()
-      return { id: el.getAttribute('data-node'), ok: amt.left >= r.left && amt.right <= r.right + 0.5 && amt.top >= r.top && amt.bottom <= r.bottom + 0.5 }
-    }))
-    for (const x of rows) expect(x.ok, `390 ${x.id}: the amount is whole inside its row`).toBe(true)
-    expect(await flowCut(page), '390').toEqual([])
-    expect(await noSideScroll(page), '390').toBe(true)
-  } finally {
-    await request.put('/api/settings', { data: st0.settings })
-    for (const [path, id] of made) await request.delete(`${path}/${id}`)
-  }
-})
-
 // rc2-10 (the leftover list after W-18): controls that must not move, heads that must not cut.
 test.describe('rc2-10', () => {
   test('(6) 현황\'s tabs: a count badge has a fixed slot — every badge of one or two figures is as wide, and the tabs stay put across months', async ({ page }) => {
@@ -1097,51 +700,8 @@ test.describe('rc2-10', () => {
     }
   })
 
-  test('(7) 돈의 흐름\'s head, line 2: a phase name over 60 characters ends in … with the whole name in the tooltip; the month\'s dates are never cut', async ({ page, request }) => {
-    const origin = new URL(test.info().project.use.baseURL!).origin
-    type Ph = { id: string; label: string; name: string; from: string; to: string | null; amounts: Record<string, number>; note?: string | null }
-    const st = await (await request.get('/api/state')).json()
-    const s0 = st.settings as Record<string, unknown>
-    const phases = st.phases as Ph[]
-    expect(phases.length, 'the seed has a phase').toBeGreaterThan(0)
-    const LONG = `E2E 아주아주 긴 구간 이름 ${'가나다라마바사아자차카타파하'.repeat(4)} 끝`
-    expect(LONG.length).toBeGreaterThan(60)
-    const put = (p: Ph, name: string) => request.put(`/api/phases/${p.id}`, { data: { label: p.label, name, from: p.from, to: p.to, amounts: p.amounts, note: p.note ?? '' }, headers: { origin } })
-    try {
-      expect((await request.put('/api/settings', { data: { ...s0, monthBasis: 'pay', payDay: 25, payShift: 'none' }, headers: { origin } })).status()).toBe(200)
-      for (const p of phases) expect((await put(p, LONG)).status()).toBe(200)
-      for (const [w, wide] of [[1519, false], [1440, false], [1440, true], [900, false]] as const) {
-        const what = `${w}${wide ? '+360' : ''}`
-        await page.setViewportSize({ width: w, height: 900 })
-        await page.goto('/flow')
-        await page.evaluate((v) => { try { if (v) localStorage.setItem('allot.side.width', '360'); else localStorage.removeItem('allot.side.width') } catch { /* blocked */ } }, wide)
-        await page.reload()
-        await page.locator('.dcanvas [data-node="pay"]').waitFor()
-        await page.evaluate(() => document.fonts.ready)
-        const period = page.locator('.fh [data-testid="month-period"]')
-        await expect(period, what).toBeVisible()
-        const cut = await period.evaluate((e) => {
-          const r = e.getBoundingClientRect()
-          const box = (e.closest('.pslot') ?? e.parentElement!).getBoundingClientRect()
-          return { over: e.scrollWidth > e.clientWidth + 1, outside: r.right > box.right + 0.5 || r.left < box.left - 0.5 || r.bottom > box.bottom + 0.5 }
-        })
-        expect(cut, `${what}: the month's dates are whole`).toEqual({ over: false, outside: false })
-        const chip = page.getByTestId('phase-chip')
-        expect(await chip.evaluate((e) => e.scrollWidth > e.clientWidth), `${what}: the long name is cut`).toBe(true)
-        expect(await chip.evaluate((e) => getComputedStyle(e).textOverflow)).toBe('ellipsis')
-        await chip.hover()
-        await expect(page.getByRole('tooltip'), `${what}: the whole name in the tooltip`).toContainText(LONG)
-        await page.mouse.move(0, 0)
-      }
-    } finally {
-      for (const p of phases) await put(p, p.name)
-      await request.put('/api/settings', { data: s0, headers: { origin } })
-      await page.evaluate(() => { try { localStorage.removeItem('allot.side.width') } catch { /* blocked */ } })
-    }
-  })
-
   // under 560px of head (a phone, or a desktop window narrow enough that the page's card is below 560px)
-  for (const pageName of ['flow', 'home'] as const) {
+  for (const pageName of ['home'] as ('flow' | 'home')[]) { // 자금 흐름's head is in flow.spec.ts (spec 021)
     test(`(8) ${pageName === 'flow' ? '돈의 흐름' : '현황'}'s head under 560px: no two controls overlap, nothing is cut, nothing leaves the head (also with a long phase name and the pay basis)`, async ({ page, request }) => {
       test.setTimeout(180_000)
       const origin = new URL(test.info().project.use.baseURL!).origin

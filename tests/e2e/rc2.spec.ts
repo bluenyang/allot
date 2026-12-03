@@ -89,76 +89,8 @@ async function savingTarget(request: APIRequestContext, st: State) {
 }
 const account = (name: string, over: Record<string, unknown>) => ({ name, role: '', inflow: '', outflow: '', group: 'saving', amount: 0, from: null, ...over })
 
-// ---------- V-14 이번 달만 조정 ----------
-test('(V-14, S-14) 월급 분배 조정: this month only changes that month\'s fixed amount and remainder, the next month stays; the row shows the old value and the reason; 조정 되돌리기 takes it back', async ({ page, request }) => {
-  const st = await state(request)
-  const ym = thisYm()
-  const next = ymAdd(ym, 1)
-  const phase = phaseAt(st.phases, ym)
-  expect(phase, 'a phase covers this month (seed)').toBeTruthy()
-  expect(phaseAt(st.phases, next)?.id, 'the same phase covers next month (seed: open-ended)').toBe(phase!.id)
-  const fixed = st.targets.find((x) => x.kind === 'fixed' && phase!.amounts[x.id] !== undefined)!
-  expect(fixed, 'a fixed target with an amount this month (seed)').toBeTruthy()
-  const rem = st.targets.find((x) => x.kind === 'remainder')!
-  expect(rem, 'a remainder target (seed)').toBeTruthy()
-  expect(st.monthAdjusts.filter((a) => a.targetId === fixed.id && a.ym === ym), 'no adjustment yet').toHaveLength(0)
-  const reason = `${MARK} reason`
-  const mine = async () => (await state(request)).monthAdjusts.filter((a) => a.targetId === fixed.id && (a.ym === ym || a.ym === next))
-  try {
-    await page.goto('/')
-    await simAt(page, next)
-    const fN = await simValue(page, fixed.name)
-    const rN = await simValue(page, rem.name)
-    await simAt(page, ym)
-    const f0 = await simValue(page, fixed.name)
-    const r0 = await simValue(page, rem.name)
-    expect(f0, 'the phase amount').toBe(phase!.amounts[fixed.id])
-
-    await (await simRow(page, fixed.name)).getByRole('button', { name: `${fixed.name} 조정` }).click()
-    const title = `금액 조정 · ${fixed.name}`
-    const s = sheet(page, title)
-    expect(digits(await s.locator('#ad-amount').inputValue()), 'the dialog starts on the computed value').toBe(f0)
-    await expect(s.getByRole('button', { name: '이번 달만', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await expect(s.getByRole('button', { name: '이 구간 끝까지', exact: true })).toBeVisible()
-    await s.getByRole('button', { name: '+5만', exact: true }).click()
-    expect(digits(await s.locator('#ad-amount').inputValue()), '+5만').toBe(f0 + 50_000)
-    await s.getByRole('button', { name: '+ 이유 추가' }).click()
-    await s.locator('#ad-reason').fill(reason)
-    const pv = s.getByTestId('adjust-preview').locator('.pl').first()
-    await expect(pv.locator('s')).toHaveText(`${r0.toLocaleString('en-US')}원`)
-    await expect(pv.locator('b')).toHaveText(`${(r0 - 50_000).toLocaleString('en-US')}원`)
-    await saveSheet(page, title, '적용')
-
-    const [a] = await mine()
-    expect(a, 'one month adjustment').toMatchObject({ ym, targetId: fixed.id, amount: f0 + 50_000, reason })
-    expect(await mine()).toHaveLength(1)
-    expect((await state(request)).phases.find((p) => p.id === phase!.id)?.amounts[fixed.id], 'the phase amount is unchanged').toBe(phase!.amounts[fixed.id])
-    const row = await simRow(page, fixed.name)
-    await expect(row.locator('s.was')).toHaveText(won(f0))
-    await expect(row).toContainText('조정됨 · 이번 달만')
-    await expect(row).toContainText(reason)
-    expect(await simValue(page, fixed.name)).toBe(f0 + 50_000)
-    expect(await simValue(page, rem.name), 'this month\'s remainder is down by the change').toBe(r0 - 50_000)
-    await simAt(page, next)
-    expect(await simValue(page, fixed.name), 'next month: the phase amount').toBe(fN)
-    expect(await simValue(page, rem.name), 'next month: the remainder as before').toBe(rN)
-    await expect(await simRow(page, fixed.name)).not.toContainText('조정됨')
-
-    // 조정 되돌리기: the month's adjustment is deleted
-    await simAt(page, ym)
-    await (await simRow(page, fixed.name)).getByRole('button', { name: `${fixed.name} 조정` }).click()
-    await expect(s).toContainText(`${ymLabel(ym)}은 ${(f0 + 50_000).toLocaleString('en-US')}원로 조정되어 있어요`)
-    await s.getByRole('button', { name: '조정 되돌리기' }).click()
-    await expect(s).toBeHidden()
-    await expect.poll(async () => (await mine()).length).toBe(0)
-    expect(await simValue(page, fixed.name)).toBe(f0)
-    expect(await simValue(page, rem.name)).toBe(r0)
-    await expect(await simRow(page, fixed.name)).not.toContainText('조정됨')
-  } finally {
-    for (const x of await mine()) await api(request, 'DELETE', `/api/month-adjusts/${x.id}`)
-    expect(await mine()).toHaveLength(0)
-  }
-})
+// ---------- V-14 ----------
+// 월급 분배 조정 (이번 달만 · 되돌리기) moved to flow.spec.ts with the rebuilt 자금 흐름 (spec 021).
 
 test('(V-14, S-14) 저축 총액 수정: 구간 끝까지 in the ratio split still writes the phase amount (the old value); 이번 달만 in the amount split writes this month only', async ({ page, request }) => {
   const st0 = await state(request)

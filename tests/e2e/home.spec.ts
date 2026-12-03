@@ -176,7 +176,7 @@ test('the menu has every board entry in order; a screen not rebuilt is 준비 �
   await page.setViewportSize({ width: 1440, height: 900 })
   await open(page)
   const names = await page.locator('aside.side nav').getByRole('link').allInnerTexts()
-  expect(names.map((x) => x.replace(/\s*\d+$/, '').trim())).toEqual(['현황', '수입', '돈의 흐름', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역', '명세서 분석', 'AI 어시스턴트'])
+  expect(names.map((x) => x.replace(/\s*\d+$/, '').trim())).toEqual(['현황', '수입', '자금 흐름', '생활', '지출', '저축', '투자', '일정', '대기 중인 변경', '변경 내역', '명세서 분석', 'AI 어시스턴트'])
   for (const name of ['명세서 분석', 'AI 어시스턴트']) {
     await page.locator('aside.side nav').getByRole('link', { name }).click()
     await expect(page.getByTestId('preparing')).toContainText(name)
