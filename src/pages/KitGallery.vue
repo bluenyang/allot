@@ -9,6 +9,7 @@ import { contrast, dark, icoItem, icoMenu, icoMore, icoUi, numfmt, radii, RULES,
 import ActualDialog from '../components/ui/ActualDialog.vue'
 import Button from '../components/ui/Button.vue'
 import Card from '../components/ui/Card.vue'
+import CalendarGrid, { type CalChip } from '../components/ui/CalendarGrid.vue'
 import ChatAnswer from '../components/ui/ChatAnswer.vue'
 import ChatComposer from '../components/ui/ChatComposer.vue'
 import ChatMessages from '../components/ui/ChatMessages.vue'
@@ -206,6 +207,15 @@ const GROWS = [
   { id: 'c', name: 'ISA', tags: ['ISA'], amount: won(840000), amountSub: '60%', acct: '○○증권', goal: { text: '연 납입 한도 ₩20,000,000', w: 95, label: '₩19,000,000 / ₩20,000,000 · 95%', warn: true }, end: won(10080000) },
 ]
 const gsel = ref('a')
+// 달력 칸 (CalendarGrid, worker D · 일정): chips by date, a holiday, today, "+n" past three
+const CAL_EV: Record<string, CalChip[]> = {
+  '2026-12-02': [{ key: 'a', name: '클라우드 저장소', amount: won(3300), tone: 'spend' }],
+  '2026-12-10': [{ key: 'b', name: '월급', amount: won(3200000), tone: 'in' }, { key: 'c', name: '분배', amount: won(3220000), tone: 'send' }],
+  '2026-12-14': [{ key: 'd', name: '카드 결제', tone: 'spend' }, { key: 'e', name: '할부 2/12회', amount: won(150000), tone: 'spend', dashed: true }, { key: 'f', name: '구간 2 시작', tone: 'plan' }, { key: 'g', name: '음악', amount: won(10900), tone: 'spend' }],
+}
+const calSel = ref('2026-12-10')
+const CAL_LEG = [{ tone: 'in', label: '들어옴' }, { tone: 'send', label: '보냄' }, { tone: 'spend', label: '빠짐' }, { tone: 'plan', label: '계획' }] as const
+const calDay = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`
 // 위아래 막대: more / less than expected, a month with no difference, this month bold
 const DIFF = [['6월', 0], ['7월', 120000], ['8월', -45000], ['9월', 20000], ['10월', -180000], ['11월', 115000]] as const
 const DFULL = ['2026년 6월', '2026년 7월', '2026년 8월', '2026년 9월', '2026년 10월', '2026년 11월']
@@ -616,6 +626,13 @@ const RSTRIP_DONE = RSTRIP.map((c, i) => ({ state: 'paid' as const, tip: `${i + 
       <GoalRow v-for="r in GROWS" :key="r.id" :name="r.name" :sub="r.sub" :tags="r.tags" :amount="r.amount" :amount-sub="r.amountSub" :acct="r.acct" :goal="r.goal" :end="r.end"
         end-label="12월 말" :on="gsel === r.id" :edit-label="`${r.name} 고치기`" @pick="gsel = r.id" @edit="say({ text: `${r.name} 고치기 창을 여는 자리예요` })" />
     </div></div>
+  </Card>
+  <Card title="달력 칸 (CalendarGrid)" desc="일정 화면의 달: 일요일부터, 날마다 일정 칩 (이름 + 뜻 색 금액), 셋을 넘으면 +n, 오늘은 브랜드 원, 고른 날은 브랜드 옅은 바탕 · 1.5px 테두리, 앞뒤 달은 흐리게. 점선 칩 = 확인 필요. 휴대폰에서는 점, 범례는 아래. (worker D)">
+    <div class="dbody">
+      <CalendarGrid v-model:selected="calSel" ym="2026-12" :events="CAL_EV" :holidays="{ '2026-12-25': '성탄절' }" today="2026-12-10" :weekdays="['일', '월', '화', '수', '목', '금', '토']"
+        label="2026년 12월 달력" :day-label="calDay" :more="(n: number) => `+${n}건`" :count="(n: number) => `일정 ${n}건`" :legend="CAL_LEG" />
+      <span class="hint">고른 날: {{ calSel }}</span>
+    </div>
   </Card>
   <Card title="빈 상태 · 표 · 설정 줄">
     <div class="dbody">
