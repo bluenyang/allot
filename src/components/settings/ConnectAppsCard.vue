@@ -100,6 +100,5 @@ function show(app: ConnectApp) {
       <span class="lbl">{{ t('connect.help') }}</span>
       <a v-for="h in open.help" :key="h.url" :href="h.url" target="_blank" rel="noopener noreferrer">{{ h.title }}</a>
     </div>
-    <template #foot><span style="flex-grow:1" /><Button sm kind="ghost" @click="open = null">{{ t('connect.close') }}</Button></template>
   </Dialog>
 </template>

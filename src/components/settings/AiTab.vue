@@ -127,7 +127,7 @@ const mcpOn = ref(true)
       <div class="sch"><span class="setht"><h2>{{ t('settingsAi.apiKey') }}</h2><span class="hint num">{{ keys.length }} / {{ max }}</span></span>
         <Button sm kind="pri" icon="plus" :disabled="full" data-testid="key-add" @click="openNew">{{ t('settings.d22.makeKey') }}</Button></div>
       <span class="hint">{{ t('settings.d22.keySub') }}</span>
-      <span class="hint">{{ t('settingsAi.activeN', { n: keys.length }) }}<template v-if="proposalTotal !== null"> · {{ t('settingsAi.writeProposals') }} <b class="num">{{ proposalTotal }}{{ madeCapped ? '+' : '' }}</b></template></span>
+      <span class="hint" data-testid="keys-sum">{{ t('settingsAi.activeN', { n: keys.length }) }}<template v-if="proposalTotal !== null"> · {{ t('settingsAi.writeProposals') }} <b class="num">{{ proposalTotal }}{{ madeCapped ? '+' : '' }}</b></template></span>
       <ul v-if="keys.length" class="setlist">
         <li v-for="k in keys" :key="k.id" :data-key="k.name">
           <IconTile icon="key" tone="none" />
