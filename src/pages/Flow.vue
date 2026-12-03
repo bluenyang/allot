@@ -300,6 +300,10 @@ const miniMaps = computed(() => {
       head: { key: a.id, kind: c.kind, name: c.name, amount: fmtMoney(c.amount), value: c.amount, ...(warn ? { warn: shortName.value } : { amountColor: ink('out') }) } as MiniCard,
       items: links.map((l) => item(l.to, l.amount)).filter((m): m is MiniCard => !!m) }
   })
+  // a card no ribbon reaches (an account with only its deposit cards, a second income): under 분배, so every
+  // card of the map can still be picked on a phone
+  const seen = new Set<string>([split.head.key, ...split.items.map((m) => m.key), ...rest.flatMap((r) => [r.head.key, ...r.items.map((m) => m.key)])])
+  for (const c of mapCards.value) if (!seen.has(c.id)) { const m = item(c.id, c.amount); if (m) split.items.push(m) }
   return [split, ...rest]
 })
 
