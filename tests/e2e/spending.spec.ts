@@ -67,7 +67,7 @@ const big = async (page: Page, i: number) => digits(await col(page, i).locator('
 /** The amounts written in a row's line (`일반 ₩1, 할부 ₩2`; `구독 통장 이체 ₩1 → ₩2 · …`), in order. */
 const lineAmounts = async (page: Page, i: number) => ((await col(page, i).locator('.nm small').innerText()).match(/₩[\d,]+/g) ?? []).map(digits)
 /** A view of the 구독 tab (spec 022: a segmented control 구독 보기, was a tab list). */
-const subView = (page: Page, name: string) => page.getByRole('group', { name: '구독 보기' }).getByRole('button', { name: new RegExp(`^${name}`) })
+const subView = (page: Page, name: string) => page.getByRole('tablist', { name: '구독 보기' }).getByRole('tab', { name: new RegExp(`^${name}`) })
 
 test('(S-1, V-6) the 구독 tab keeps the four views and the summary of the old page', async ({ page }) => {
   await go(page, 'subs')
@@ -308,7 +308,7 @@ test('(review 3) the 구독 tab keeps its view and filter across a tab switch an
   await expect(page).toHaveURL(/\/spend\/general$/)
   await page.goBack()
   await expect(page).toHaveURL(/\/spend\/subs$/)
-  await expect(subView(page, '변경 일정')).toHaveAttribute('aria-pressed', 'true')
+  await expect(subView(page, '변경 일정')).toHaveAttribute('aria-selected', 'true')
   await subView(page, '목록').click()
   await expect(subStatus(page, '전체')).toHaveAttribute('aria-pressed', 'true')
 })
@@ -334,7 +334,7 @@ for (const [what, view, open, title] of [
     await expect(page.getByRole('dialog')).toHaveCount(0)
     expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')), 'focus is not left in a dialog').toBe(false)
     await page.getByRole('tablist', { name: '지출 종류' }).getByRole('tab', { name: /^구독/ }).click()
-    await expect(subView(page, view)).toHaveAttribute('aria-pressed', 'true')
+    await expect(subView(page, view)).toHaveAttribute('aria-selected', 'true')
     await subView(page, '목록').click()
     await expect(subStatus(page, '전체')).toHaveAttribute('aria-pressed', 'true')
   })

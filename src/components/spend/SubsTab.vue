@@ -5,6 +5,9 @@
 // months of needed transfers, each subscription's share) — the list's filters (상태, 검색, 분류, 결제 경로; its month is the
 // page's) and columns (플랜, 분류, 주기, 다음 결제 with the next charge's own plan, 경로 and what pays it, 영수증 확인). The
 // design's 영수증 column is the month's actual amount (확인됨 / 차이 / 아직 결제 전); `verified` (금액·VAT 확인함) stays its own.
+import RowActions, { type RowAct } from '../ui/RowActions.vue'
+import Tabs from '../ui/Tabs.vue'
+import { vEll } from '../../lib/ell'
 import type { MessageKey } from '../../i18n'
 import { computed, ref } from 'vue'
 import { t } from '../../i18n'
@@ -227,6 +230,11 @@ const shares = computed(() => {
   const total = x.monthlySum + x.yearlyMonthly
   return x.items.map((i) => ({ id: i.sub.id, name: i.sub.name, plan: i.sub.plan, monthly: i.monthly, pct: shareText(i.monthly, total) }))
 })
+/** a row's icon actions (rule 6): 실제 금액 (receipt) when the month has a charge, 고치기 (pencil) */
+const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
+  r.of ? { icon: 'receipt', label: `${r.p.name} ${r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write')}`, tip: r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write'), kind: r.mk?.cls === 'ok' ? undefined : 'pri', onClick: () => openAct(r) } : null,
+  { icon: 'pencil', label: t('common.editLabel', { name: r.p.name }), tip: t('kit.edit'), onClick: () => emit('edit', r.base) },
+]
 </script>
 
 <template>
@@ -239,11 +247,10 @@ const shares = computed(() => {
       <StatTile tone="spend" :label="t('subscriptions.yearlyTotal')" :value="fmtMoney(monthlyTotal * 12)" :sub="`× 12 · ${t('subscriptions.yearlyN', { n: yearlyCount })}`" />
     </section>
 
-    <div class="ltool">
-      <Seg v-model="view" :items="views" :label="t('spending.d22.viewsLabel')" />
-      <span style="flex-grow:1" />
+    <!-- rule 4: switching what is shown is tabs (the smaller row under the page's tabs); narrowing a list is Seg -->
+    <Tabs v-model="view" :items="views" :label="t('spending.d22.viewsLabel')" sub>
       <Button v-if="view === 'changes'" sm icon="plus" @click="emit('editChange', null)">{{ t('subscriptions.addChange') }}</Button>
-    </div>
+    </Tabs>
 
     <!-- 목록 -->
     <template v-if="view === 'list'">
@@ -259,37 +266,32 @@ const shares = computed(() => {
         <table class="tbl sptbl">
           <thead><tr>
             <th scope="col">{{ t('subscriptions.colService') }}</th>
-            <th scope="col" class="r">{{ t('subscriptions.colCharge') }}</th>
-            <th scope="col" class="r">{{ t('subscriptions.colMonthly') }}</th>
-            <th scope="col">{{ t('subscriptions.colNext') }}</th>
-            <th scope="col">{{ t('spending.d22.colThisMonth') }}</th>
-            <th scope="col">{{ t('subscriptions.colReceipt') }}</th>
-            <th scope="col" class="r"><span class="sr-only">{{ t('common.edit') }}</span></th>
+            <th scope="col" class="r nw">{{ t('subscriptions.colCharge') }}</th>
+            <th scope="col" class="r nw">{{ t('subscriptions.colMonthly') }}</th>
+            <th scope="col" class="nw">{{ t('subscriptions.colNext') }}</th>
+            <th scope="col" class="nw">{{ t('spending.d22.colState') }}</th>
+            <th scope="col" class="r nw"><span class="sr-only">{{ t('common.edit') }}</span></th>
           </tr></thead>
           <tbody>
             <tr v-for="r in shown" :key="r.base.id" :class="{ off: r.p.status === 'cancelled' }" :data-sub="r.base.id">
-              <td><b class="spnm">{{ r.p.name }}</b><small class="hint spsub">{{ subLine(r) }}<template v-if="r.pending"> · {{ t('subscriptions.pendingChange') }}</template></small></td>
+              <td class="nmc"><b v-ell class="spnm">{{ r.p.name }}</b><small v-ell class="hint spsub">{{ subLine(r) }}<template v-if="r.pending"> · {{ t('subscriptions.pendingChange') }}</template></small></td>
               <td class="r num" style="white-space:nowrap;color:var(--ink-2)">{{ chargeText(r) }}</td>
               <td class="r num" style="white-space:nowrap;font-weight:600;color:var(--out-ink)">{{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}</td>
-              <td class="num" style="white-space:nowrap">{{ r.next ? fmtDate(r.next) : '—' }}<small v-if="r.nextCharge" class="hint spsub" data-testid="sub-next-charge">{{ nextChargeText(r.nextCharge) }}</small></td>
-              <td><span class="hrow" style="gap:6px;flex-wrap:nowrap" :style="{ color: paidCell(r).color }"><Icon :name="paidCell(r).icon" :size="15" /><span class="num" style="font-size:13px">{{ paidCell(r).text }}</span></span></td>
-              <td><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill></td>
-              <td class="r"><span class="hrow" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">
-                <Button v-if="r.of" sm :kind="r.mk?.cls === 'ok' ? undefined : 'pri'" icon="receipt" :data-act="r.base.id" @click="openAct(r)">{{ r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write') }}</Button>
-                <IconButton icon="pencil" sm :label="t('common.editLabel', { name: r.p.name })" @click="emit('edit', r.base)" />
-              </span></td>
+              <td class="num nw">{{ r.next ? fmtDate(r.next) : '—' }}<small v-if="r.nextCharge" class="hint spsub" data-testid="sub-next-charge">{{ nextChargeText(r.nextCharge) }}</small></td>
+              <td class="nw"><span class="stcell"><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
+                <span class="hrow" style="gap:6px;flex-wrap:nowrap" :style="{ color: paidCell(r).color }"><Icon :name="paidCell(r).icon" :size="15" /><span class="num" style="font-size:13px">{{ paidCell(r).text }}</span></span></span></td>
+              <td class="r nw"><RowActions :slots="2" :items="acts(r)" /></td>
             </tr>
           </tbody>
         </table>
       </div>
       <div v-if="shown.length" class="ph-only spcards">
         <div v-for="r in shown" :key="r.base.id" :class="['spc', { off: r.p.status === 'cancelled' }]" :data-sub="r.base.id">
-          <div class="spc1"><span class="spcn"><b>{{ r.p.name }}</b><small class="hint">{{ r.next ? fmtDate(r.next) : '—' }} · {{ chargeText(r) }} · {{ subLine(r) }}</small></span>
+          <div class="spc1"><span class="spcn"><b v-ell>{{ r.p.name }}</b><small v-ell class="hint">{{ r.next ? fmtDate(r.next) : '—' }} · {{ chargeText(r) }} · {{ subLine(r) }}</small></span>
             <span class="spamt"><b class="num" style="color:var(--out-ink)">{{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}</b><small class="hint">{{ t('subscriptions.colMonthly') }}</small></span></div>
           <div class="spc1"><span class="hrow" style="gap:6px" :style="{ color: paidCell(r).color }"><Icon :name="paidCell(r).icon" :size="15" /><span style="font-size:13px">{{ paidCell(r).text }}</span></span>
             <span class="hrow" style="gap:6px;flex-wrap:nowrap"><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
-              <Button v-if="r.of" sm :kind="r.mk?.cls === 'ok' ? undefined : 'pri'" @click="openAct(r)">{{ r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write') }}</Button>
-              <IconButton icon="pencil" sm :label="t('common.editLabel', { name: r.p.name })" @click="emit('edit', r.base)" /></span></div>
+              <RowActions :slots="2" :items="acts(r)" /></span></div>
         </div>
       </div>
       <EmptyState v-if="!shown.length" :title="t('subscriptions.emptyTitle')" :hint="t('subscriptions.emptyHint')" />

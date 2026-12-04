@@ -9,12 +9,11 @@
 import { computed, onActivated, onDeactivated, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ActualDialog from '../components/ui/ActualDialog.vue'
-import Button from '../components/ui/Button.vue'
 import ConfirmBar from '../components/ui/ConfirmBar.vue'
 import Icon from '../components/ui/Icon.vue'
-import IconButton from '../components/ui/IconButton.vue'
 import MonthPicker from '../components/ui/MonthPicker.vue'
 import PageHead from '../components/ui/PageHead.vue'
+import { vEll } from '../lib/ell'
 import PanelRow from '../components/ui/PanelRow.vue'
 import Pill from '../components/ui/Pill.vue'
 import SmallLink from '../components/ui/SmallLink.vue'
@@ -158,10 +157,9 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
 
 <template>
   <main class="main spend" data-testid="spend">
-    <PageHead :title="t('spending.title')" :desc="headDesc">
-      <MonthPicker v-model="ym" :now="nowYm" />
-      <IconButton icon="download" :label="csvLabel" data-testid="spend-csv" @click="exportCsv" />
-      <Button kind="pri" icon="plus" data-testid="spend-add" @click="add">{{ addLabel }}</Button>
+    <PageHead :title="t('spending.title')" :desc="headDesc" :csv="{ label: csvLabel, testid: 'spend-csv' }"
+      :add="{ label: addLabel, icon: 'plus', testid: 'spend-add' }" @csv="exportCsv" @add="add">
+      <template #month><MonthPicker v-model="ym" :now="nowYm" /></template>
     </PageHead>
 
     <div class="pgrid">
@@ -181,8 +179,9 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
             :label="t('spending.d22.barLabel', { ok: fmtMoney(sum.confirmed), est: fmtMoney(sum.expected) })" />
         </section>
 
+        <!-- rule 4 (user 2026-12-04): the page's tabs, outside the card -->
+        <Tabs v-model="kind" :items="tabs" :label="t('spending.kindsLabel')" />
         <section class="card sptab">
-          <div class="sptabs"><Tabs v-model="kind" :items="tabs" :label="t('spending.kindsLabel')" plain /></div>
           <div class="spnote"><span>{{ tabNote.text }}</span><b class="num">{{ fmtMoney(tabNote.v) }}</b></div>
           <!-- the 구독 tab keeps its view and filters across a tab switch and Back, as the screen before did (spec 011 review 3) -->
           <KeepAlive>
@@ -197,7 +196,7 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
         <section class="scard" data-testid="spend-checks">
           <h2>{{ t('spending.d22.checks') }} <span v-if="checks.length" class="num" style="font-size:13px;color:var(--warn-ink);font-weight:600">{{ checks.length }}</span></h2>
           <button v-for="c in checks" :key="c.key" type="button" :class="['spchk', { warn: c.kind === 'diff' }]" :data-check="c.kind" @click="openCheck(c)">
-            <Icon :name="c.kind === 'diff' ? 'alert' : 'receipt'" :size="16" /><span class="nm"><b>{{ checkText(c).title }}</b><small>{{ checkText(c).sub }}</small></span>
+            <Icon :name="c.kind === 'diff' ? 'alert' : 'receipt'" :size="16" /><span class="nm"><b v-ell>{{ checkText(c).title }}</b><small v-ell>{{ checkText(c).sub }}</small></span>
           </button>
           <span v-if="!checks.length" class="hint">{{ t('spending.d22.noChecks') }}</span>
         </section>

@@ -4,6 +4,7 @@
 // 내는 방식), the picked one's details (총액 · 회당 · 낸 금액 · 남은 금액, how it is paid and where it counts, the rounds
 // table with each round's 고치기, the notes and memo), 고치기 (SpendEditor), 중도 완납, 취소 / 다시 켜기, and the three
 // summary cards. A buffer use (spec 013 S-8) is listed here too: its rounds are the refills. Every number from calc.ts.
+import { vEll } from '../../lib/ell'
 import { computed, ref } from 'vue'
 import { t } from '../../i18n'
 import Button from '../ui/Button.vue'
@@ -284,25 +285,25 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) => emit
     <EmptyState v-if="!list.length" :title="t('spending.emptyTitle')" :hint="t('spending.emptyInst')" />
     <div v-for="c in list" :key="c.i.s.id" :class="['spi', { off: c.off }]" :data-spending="c.i.s.id">
       <div class="spi1">
-        <span class="spcn"><b class="spnm" style="font-size:15px">{{ c.i.s.name }}</b><small class="hint">{{ c.note }}</small></span>
+        <span class="spcn"><b v-ell class="spnm" style="font-size:15px">{{ c.i.s.name }}</b><small v-ell class="hint">{{ c.note }}</small></span>
         <span class="hrow" style="gap:10px;justify-content:flex-end">
           <span class="spamt"><b class="num">{{ c.amount }}</b><small class="hint">{{ c.eachLbl }}</small></span>
           <Mark v-if="c.mk" :mark="c.mk" focusable /><Pill v-else :tone="c.off ? 'none' : 'brand'">{{ c.state }}</Pill>
         </span>
       </div>
       <RoundStrip :cells="c.cells" :legend="c.legend" :label="t('spending.d22.stripLabel', { name: c.i.s.name, done: c.i.paidN, n: c.i.n })" :off="c.off" />
-      <div class="hrow" style="gap:8px">
-        <Button v-if="c.of" sm :kind="c.mk?.cls === 'ok' ? undefined : 'pri'" icon="receipt" @click="openAct(c.of, c.i.s.name)">{{ c.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write') }}</Button>
-        <Button sm :icon="opened === c.i.s.id ? 'chev-d' : 'chev-r'" :aria-expanded="opened === c.i.s.id ? 'true' : 'false'" @click="toggle(c.i.s.id)">{{ opened === c.i.s.id ? t('spending.d22.hideRounds') : t('spending.d22.showRounds') }}</Button>
-        <span style="flex-grow:1" />
-        <IconButton icon="pencil" sm :label="t('common.editLabel', { name: c.i.s.name })" @click="emit('edit', c.i.s)" />
-      </div>
+      <!-- rule 6: the row's actions are icons in one zone: 실제 금액, 회차 보기 (opens the rounds), 고치기 -->
+      <span class="racts" style="align-self:flex-end"><span class="rai">
+        <IconButton v-if="c.of" icon="receipt" sm :kind="c.mk?.cls === 'ok' ? undefined : 'pri'" :label="`${c.i.s.name} ${c.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write')}`" :tip="c.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write')" @click="openAct(c.of, c.i.s.name)" />
+        <IconButton :icon="opened === c.i.s.id ? 'chev-d' : 'chev-r'" sm :expanded="opened === c.i.s.id ? 'true' : 'false'" :label="`${c.i.s.name} ${opened === c.i.s.id ? t('spending.d22.hideRounds') : t('spending.d22.showRounds')}`" :tip="opened === c.i.s.id ? t('spending.d22.hideRounds') : t('spending.d22.showRounds')" @click="toggle(c.i.s.id)" />
+        <IconButton icon="pencil" sm :label="t('common.editLabel', { name: c.i.s.name })" :tip="t('kit.edit')" @click="emit('edit', c.i.s)" />
+      </span></span>
 
       <div v-if="det && opened === c.i.s.id" class="spdet" :data-detail="c.i.s.id">
         <div class="hrow" style="justify-content:space-between">
           <span class="hint">{{ det.sub }}</span>
           <span class="hrow" style="gap:6px">
-            <Button sm icon="pencil" :aria-label="t('common.editLabel', { name: det.s.name })" @click="emit('edit', det.s)">{{ t('common.edit') }}</Button>
+            <Button sm :aria-label="t('common.editLabel', { name: det.s.name })" @click="emit('edit', det.s)">{{ t('common.edit') }}</Button>
             <Button v-if="det.leftN && !det.s.cancelled" sm @click="paying = true">{{ t('spending.inst.payoff') }}</Button>
             <Button v-if="!det.s.cancelled" sm kind="bad" @click="asking = true">{{ t('spending.inst.cancel') }}</Button>
             <Button v-else sm :disabled="busy" @click="setCancelled(false)">{{ t('spending.inst.resume') }}</Button>

@@ -5,12 +5,12 @@
 // month by where it is taken from, the ones to come by month, by payment method). The design shows the month: a 이 달 /
 // 전체 choice keeps the whole list one click away. Everything is worked out from the store through calc.ts (`spendState`,
 // `spendingIn`, `roundYmOf`); a row's actual amount is the round's (`markFor`).
+import RowActions, { type RowAct } from '../ui/RowActions.vue'
+import { vEll } from '../../lib/ell'
 import { computed, ref } from 'vue'
 import { t } from '../../i18n'
-import Button from '../ui/Button.vue'
 import Dropdown from '../ui/Dropdown.vue'
 import EmptyState from '../ui/EmptyState.vue'
-import IconButton from '../ui/IconButton.vue'
 import Mark from '../ui/Mark.vue'
 import PanelRow from '../ui/PanelRow.vue'
 import Pill from '../ui/Pill.vue'
@@ -142,6 +142,11 @@ const k1Parts = computed(() => [
 ])
 const actualText = (r: Row) => (r.mk?.cls === 'ok' ? r.mk.main : '—')
 const openAct = (r: Row) => { if (r.of) emit('actual', r.of, r.s.name, md(r.r!.date)) }
+/** a row's icon actions (rule 6): 실제 금액 (receipt) while it can take one, 고치기 (pencil) */
+const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
+  r.of && r.st !== 'cancelled' ? { icon: 'receipt', label: `${r.s.name} ${r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write')}`, tip: r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write'), kind: r.mk?.cls === 'ok' ? undefined : 'pri', onClick: () => openAct(r) } : null,
+  { icon: 'pencil', label: t('common.editLabel', { name: r.s.name }), tip: t('kit.edit'), onClick: () => emit('edit', r.s) },
+]
 </script>
 
 <template>
@@ -158,25 +163,24 @@ const openAct = (r: Row) => { if (r.of) emit('actual', r.of, r.s.name, md(r.r!.d
     <div v-if="shown.length" class="tw dk-only">
       <table class="tbl sptbl">
         <thead><tr>
-          <th scope="col">{{ t('spending.gen.col.bought') }}</th>
+          <th scope="col" class="nw">{{ t('spending.gen.col.bought') }}</th>
           <th scope="col">{{ t('spending.d22.colName') }}</th>
-          <th scope="col" class="r">{{ t('spending.d22.colExpected') }}</th>
-          <th scope="col" class="r">{{ t('spending.d22.colActual') }}</th>
-          <th scope="col">{{ t('spending.gen.col.reflect') }}</th>
-          <th scope="col">{{ t('spending.gen.col.state') }}</th>
-          <th scope="col" class="r"><span class="sr-only">{{ t('common.edit') }}</span></th>
+          <th scope="col" class="r nw">{{ t('spending.d22.colExpected') }}</th>
+          <th scope="col" class="r nw">{{ t('spending.d22.colActual') }}</th>
+          <th scope="col" class="nw">{{ t('spending.gen.col.reflect') }}</th>
+          <th scope="col" class="nw">{{ t('spending.gen.col.state') }}</th>
+          <th scope="col" class="r nw"><span class="sr-only">{{ t('common.edit') }}</span></th>
         </tr></thead>
         <tbody>
           <tr v-for="r in shown" :key="r.s.id" :class="{ off: r.st === 'cancelled' }" :data-spending="r.s.id">
             <td class="num" style="color:var(--ink-3);white-space:nowrap">{{ fmtDate(r.s.bought) }}</td>
-            <td><b class="spnm">{{ r.s.name }}</b><small class="hint spsub">{{ [r.s.category, r.pay, r.s.note].filter(Boolean).join(' · ') }}</small></td>
+            <td class="nmc"><b v-ell class="spnm">{{ r.s.name }}</b><small v-ell class="hint spsub">{{ [r.s.category, r.pay, r.s.note].filter(Boolean).join(' · ') }}</small></td>
             <td class="r num" style="color:var(--ink-3);white-space:nowrap">{{ fmtMoney(r.krw) }}<small v-if="r.orig" class="hint spsub">{{ r.orig }}</small></td>
             <td class="r num" style="white-space:nowrap"><b :style="{ color: r.mk?.cls === 'ok' ? 'var(--out-ink)' : 'var(--ink-3)' }">{{ actualText(r) }}</b><small v-if="r.mk?.hasD" class="hint spsub" :style="{ color: r.mk.dfg }">{{ r.mk.d }}</small></td>
-            <td :data-paid-in="r.paidIn ? r.rym : undefined"><span>{{ r.month }}</span><small class="hint spsub">{{ r.where }}</small></td>
+            <td class="nw" :data-paid-in="r.paidIn ? r.rym : undefined"><span>{{ r.month }}</span><small class="hint spsub">{{ r.where }}</small></td>
             <td><span class="hrow" style="gap:6px"><Mark v-if="r.mk" :mark="r.mk" focusable /><Pill v-if="r.st === 'billing'" tone="warn">{{ t('spending.gen.state.billing') }}</Pill><Pill v-else-if="r.st === 'planned' && r.mk?.cls !== 'ok'" tone="none">{{ t('spending.gen.state.planned') }}</Pill></span></td>
-            <td class="r"><span class="hrow" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">
-              <Button v-if="r.of && r.st !== 'cancelled'" sm :kind="r.mk?.cls === 'ok' ? undefined : 'pri'" icon="receipt" :data-act="r.s.id" @click="openAct(r)">{{ r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write') }}</Button>
-              <IconButton icon="pencil" sm :label="t('common.editLabel', { name: r.s.name })" @click="emit('edit', r.s)" />
+            <td class="r nw"><span>
+              <RowActions :slots="2" :items="acts(r)" />
             </span></td>
           </tr>
         </tbody>
@@ -185,11 +189,10 @@ const openAct = (r: Row) => { if (r.of) emit('actual', r.of, r.s.name, md(r.r!.d
 
     <div v-if="shown.length" class="ph-only spcards">
       <div v-for="r in shown" :key="r.s.id" :class="['spc', { off: r.st === 'cancelled' }]" :data-spending="r.s.id">
-        <div class="spc1"><span class="spcn"><b>{{ r.s.name }}</b><small class="hint">{{ fmtDate(r.s.bought) }} · {{ r.pay }} · {{ r.paidIn || r.month }}</small></span><Mark v-if="r.mk" :mark="r.mk" focusable /></div>
+        <div class="spc1"><span class="spcn"><b v-ell>{{ r.s.name }}</b><small v-ell class="hint">{{ fmtDate(r.s.bought) }} · {{ r.pay }} · {{ r.paidIn || r.month }}</small></span><Mark v-if="r.mk" :mark="r.mk" focusable /></div>
         <div class="spc1"><span class="spcn"><small class="hint">{{ t('spending.d22.colExpected') }} {{ fmtMoney(r.krw) }}<template v-if="r.orig"> · {{ r.orig }}</template></small><b class="num" style="font-size:16px;color:var(--out-ink)">{{ actualText(r) }}</b></span>
           <span class="hrow" style="gap:6px;flex-wrap:nowrap">
-            <Button v-if="r.of && r.st !== 'cancelled'" sm :kind="r.mk?.cls === 'ok' ? undefined : 'pri'" @click="openAct(r)">{{ r.mk?.cls === 'ok' ? t('actual.fix') : t('actual.write') }}</Button>
-            <IconButton icon="pencil" sm :label="t('common.editLabel', { name: r.s.name })" @click="emit('edit', r.s)" />
+            <RowActions :slots="2" :items="acts(r)" />
           </span>
         </div>
       </div>
