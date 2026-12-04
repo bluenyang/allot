@@ -2,7 +2,7 @@
 id: "023"
 slug: one-account-calm-screens
 version: 0.1.10
-status: draft
+status: in-progress
 intents: []
 ---
 # 통장은 하나로, 화면은 덜 시끄럽게
