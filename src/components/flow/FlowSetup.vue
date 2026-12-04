@@ -33,7 +33,8 @@ import Note from '../ui/Note.vue'
 import Pill from '../ui/Pill.vue'
 import SmallLink from '../ui/SmallLink.vue'
 import Tabs from '../ui/Tabs.vue'
-import { t } from '../../i18n'
+import { t, type MessageKey } from '../../i18n'
+import { accountKinds } from '../../lib/money-flow'
 import { saveSettings, store } from '../../lib/store'
 import { accountMonthIn, bankLine, unlinkedTargets } from '../../lib/accounts'
 import { accountDefault, knownIcon } from '../../lib/icon-pick'
@@ -66,7 +67,7 @@ const now = thisYm()
 const nowDist = computed(() => monthMoney(store, now).dist)
 const accCols = computed(() => [
   { key: 'name' as const, label: t('payroll.account'), fill: true },
-  { key: 'role' as const, label: t('payroll.role') },
+  { key: 'use' as const, label: t('accounts.editor.use') },
   { key: 'inflow' as const, label: t('payroll.inflow') },
   { key: 'outflow' as const, label: t('payroll.outflow') },
   { key: 'month' as const, label: t('accounts.colMonth'), right: true, strong: true },
@@ -74,9 +75,10 @@ const accCols = computed(() => [
 ])
 const accRows = computed(() => store.accounts.map((a) => {
   const m = accountMonthIn(a, store, now, nowDist.value)
-  return { id: a.id, name: a.name, role: a.role, inflow: a.inflow, outflow: a.outflow, month: m ? fmtMoney(m) : '—', bank: bankLine(a), stopped: !!a.stopFrom, icon: knownIcon(a.icon) ?? accountDefault(a) }
+  return { id: a.id, name: a.name, use: t(`mf.kind.${kinds.value[a.id] ?? 'other'}` as MessageKey), role: a.role, inflow: a.inflow, outflow: a.outflow, month: m ? fmtMoney(m) : '—', bank: bankLine(a), stopped: !!a.stopFrom, icon: knownIcon(a.icon) ?? accountDefault(a) }
 }))
 const accountOf = (id: string) => store.accounts.find((a) => a.id === id) ?? null
+const kinds = computed(() => accountKinds(store))
 const unlinked = computed(() => unlinkedTargets(store.targets, store.accounts))
 
 const cardCols = computed(() => [
@@ -151,14 +153,14 @@ const round = computed({ get: () => String(set.value.subRound), set: (v: string)
                 <IconTile :icon="row.icon" tone="bal" />
                 <span style="min-width:0;display:flex;flex-direction:column">
                   <span class="hrow" style="gap:4px 8px;flex-wrap:nowrap"><b v-ell>{{ row.name }}</b><Pill v-if="row.stopped" tone="none">{{ t('accounts.stopped') }}</Pill></span>
-                  <small v-if="row.bank" v-ell class="hint num">{{ row.bank }}</small>
+                  <small v-if="row.bank || row.role" v-ell class="hint num">{{ [row.bank, row.role].filter(Boolean).join(' · ') }}</small>
                 </span>
               </span>
-              <Pill v-else-if="col === 'role' && row.role" tone="none">{{ row.role }}</Pill>
+              <Pill v-else-if="col === 'use'" tone="none" :data-testid="`use-${row.id}`">{{ row.use }}</Pill>
               <RowActions v-else-if="col === 'id'" :slots="2" :items="[
                 { icon: 'chev-r', label: t('fa.viewOf', { name: row.name }), tip: t('fa.view'), testid: `view-${row.id}`, onClick: () => emit('viewAccount', row.id) },
                 { icon: 'pencil', label: t('fa.editOf', { name: row.name }), tip: t('fa.edit'), testid: `edit-${row.id}`, onClick: () => emit('editAccount', accountOf(row.id)) }]" />
-              <template v-else-if="col !== 'role'">{{ row[col] }}</template>
+              <template v-else>{{ row[col] }}</template>
             </template>
           </DataTable>
           <EmptyState v-else :title="t('payroll.noAccounts')" />

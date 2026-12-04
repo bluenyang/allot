@@ -4,7 +4,7 @@
 // memo; added, changed and deleted through the API in a dialog of their own), the regular transfers in and out of the
 // account (a new one is the page's TransferEditor, `addTransfer`; an existing one opens here), and the next 12 months
 // forecast from the last record (projectAccount, holidays by offDays as before) with the goal and yearly-limit lines.
-// Editing the account itself is the page's AccountEditor (`edit`).
+// Editing the account itself is the page's AccountDialog (`edit`).
 import { computed, ref, watch } from 'vue'
 import Button from '../ui/Button.vue'
 import DangerBox from '../ui/DangerBox.vue'

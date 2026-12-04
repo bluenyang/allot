@@ -41,7 +41,7 @@ import SplitDialog from '../components/flow/SplitDialog.vue'
 import AdjustDialog from '../components/flow/AdjustDialog.vue'
 import CalcDialog from '../components/flow/CalcDialog.vue'
 import PayTryDialog from '../components/flow/PayTryDialog.vue'
-import AccountEditor from '../components/flow/AccountEditor.vue'
+import AccountDialog from '../components/account/AccountDialog.vue'
 import AccountSheet from '../components/flow/AccountSheet.vue'
 import CardEditor from '../components/flow/CardEditor.vue'
 import TransferEditor from '../components/flow/TransferEditor.vue'
@@ -750,7 +750,7 @@ function exportCsv() {
     <AdjustDialog v-if="adjusting" :key="`${adjusting.id}-${ym}`" :target="adjusting" :ym="ym" :pay="f.totals.in" @close="adjusting = null" />
     <CalcDialog v-if="calc" :kind="calc.kind" :name="calc.name" :amount="calc.amount" :ym="ym" :pay="f.totals.in" @close="calc = null" @pay="calc = null; payOpen = true" />
     <PayTryDialog v-if="payOpen" :pay="f.totals.in" :income="f.money.income.total" @close="payOpen = false" @apply="(v) => { payTry = v === f.money.income.total ? null : v; payOpen = false }" />
-    <AccountEditor v-if="accEdit !== undefined" :key="accEdit?.id ?? 'new'" :initial="accEdit" @close="accEdit = undefined" />
+    <AccountDialog v-if="accEdit !== undefined" :key="accEdit?.id ?? 'new'" :initial="accEdit" @close="accEdit = undefined" />
     <AccountSheet v-if="accView" :account-id="accView" @close="accView = null" @edit="accEdit = store.accounts.find((a) => a.id === accView) ?? undefined; accView = null" @add-transfer="(id) => { xferEdit = { initial: null, fromId: id }; accView = null }" />
     <CardEditor v-if="cardEdit !== undefined" :key="cardEdit?.id ?? 'new'" :initial="cardEdit" @close="cardEdit = undefined" />
     <TransferEditor v-if="xferEdit" :key="xferEdit.initial?.id ?? `new-${xferEdit.fromId ?? ''}`" :initial="xferEdit.initial" :from-id="xferEdit.fromId" @close="xferEdit = null" />

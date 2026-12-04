@@ -964,3 +964,16 @@
     - spec: "022"
     - file: "src/components/spend/PlanChangeEditor.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
+- file: tests/e2e/account-dialog.spec.ts
+  title: "(spec 023 R-2) an account in the old shape, opened from the flow and from 저축, is saved unchanged with every value"
+  reason: "spec 023 (one account dialog) spec.md R-2, R-10; AGENTS.md convention: an old input is saved and read back by an E2E -> guards AccountDialog.vue"
+  valid_while:
+    - spec: "023"
+    - file: "src/components/account/AccountDialog.vue"
+    - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
+- file: tests/e2e/account-dialog.spec.ts
+  title: "(spec 023 R-1, R-10) the kind changed in the dialog 저축 → 투자 → 기타: the flow, 저축 and 투자 follow"
+  reason: "spec 023 (one account kind) spec.md R-1, R-10 -> guards AccountDialog.vue and the readers of an account's use"
+  valid_while:
+    - spec: "023"
+    - file: "src/components/account/AccountDialog.vue"

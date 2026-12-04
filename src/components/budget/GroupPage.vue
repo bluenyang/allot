@@ -13,7 +13,7 @@
 // 월별 기록. Every value is the screen before's; only the month is the one shown (view.ym) instead of always this month.
 import { computed, ref, watch } from 'vue'
 import BudgetView, { type ViewCell, type ViewDetail, type ViewRow, type ViewTile, type StatusTone } from './BudgetView.vue'
-import BudgetItemEditor from './BudgetItemEditor.vue'
+import AccountDialog from '../account/AccountDialog.vue'
 import TotalDialog from './TotalDialog.vue'
 import MaturityTable from './MaturityTable.vue'
 import HistoryTable from './HistoryTable.vue'
@@ -352,7 +352,7 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', ym.value
         :note="target ? '' : t('budget.history.noTarget', { cat })"
       />
     </template>
-    <BudgetItemEditor v-if="editing !== undefined" :group="props.group" :initial="editing" :mode="g.mode" :total="g.total" :start-step="editStep" @close="editing = undefined" />
+    <AccountDialog v-if="editing !== undefined" :key="editing?.id ?? 'new'" :use="props.group" :initial="editing" :total="g.total" :start-step="editStep" @close="editing = undefined" />
     <TotalDialog v-if="totalOpen && target" :target="target" :ym="ym" @close="totalOpen = false" />
   </BudgetView>
 </template>
