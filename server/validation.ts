@@ -275,6 +275,10 @@ export const account = z.object({
   buffer: won.optional(),
   goal: won.nullable().optional(),
   annualLimit: won.nullable().optional(),
+  // spec 023 R-1: what the account is for, the one value every screen reads. `group` (up to 0.1.10) is still taken: left
+  // without `use`, saving or invest is that use, and null leaves the stored use unless it is saving or invest (then
+  // other) — the server works it out with the saved row (ops `accounts.prepare`). `use` wins when a body has both.
+  use: z.enum(['living', 'subs', 'saving', 'invest', 'other']).optional(),
   group: z.enum(['saving', 'invest']).nullable().optional(),
   amount: won.optional(),
   ratio: ratio.nullable().optional(),
@@ -287,10 +291,9 @@ export const account = z.object({
   icon: icon.nullable().optional(),
 }).superRefine((x, ctx) => {
   // Only a Savings / Investment item carries a monthly amount, a ratio or phase amounts.
-  if (x.group === null || x.group === undefined) {
-    if (x.group === null && ((x.amount ?? 0) !== 0 || (x.ratio ?? null) !== null || Object.keys(x.amounts ?? {}).length)) {
-      ctx.addIssue({ code: 'custom', path: ['group'], message: 'groupOnly' })
-    }
+  const notItem = x.use !== undefined ? x.use !== 'saving' && x.use !== 'invest' : x.group === null
+  if (notItem && ((x.amount ?? 0) !== 0 || (x.ratio ?? null) !== null || Object.keys(x.amounts ?? {}).length)) {
+    ctx.addIssue({ code: 'custom', path: [x.use !== undefined ? 'use' : 'group'], message: 'groupOnly' })
   }
 })
 

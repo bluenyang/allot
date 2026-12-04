@@ -236,6 +236,9 @@ export type BudgetGroup = 'saving' | 'invest'
  * monthly `amount` (amount split; `amounts` = phaseId → amount) or `ratio` (ratio split) goes to it from
  * `from` until `stopFrom` (that month and later: nothing).
  */
+/** What an account is for (spec 023 R-1). The pay account shows as 'pay' whatever it holds. */
+export type AccountUse = 'living' | 'subs' | 'saving' | 'invest' | 'other'
+
 export interface Account {
   id: string
   name: string
@@ -250,7 +253,8 @@ export interface Account {
   buffer?: number
   goal?: number | null
   annualLimit?: number | null
-  group?: BudgetGroup | null
+  /** What it is for (spec 023 R-1): the one value every screen reads; saving / invest = an item of that menu. */
+  use?: AccountUse
   amount?: number
   ratio?: number | null
   from?: string | null

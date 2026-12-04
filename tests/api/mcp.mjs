@@ -403,7 +403,7 @@ async function toolsMode() {
       `get_budget ${ym}: what every target gets is monthMoney's`)
     const adj = (state.monthAdjusts ?? []).filter((a) => a.ym === ym)
     ok(JSON.stringify((b.data?.monthAdjusts ?? []).map((a) => [a.id, a.targetId, a.amountKrw])) === JSON.stringify(adj.map((a) => [a.id, a.targetId, a.amount])), `get_budget ${ym}: the ${adj.length} month adjustments of the month`)
-    ok(Array.isArray(b.data?.maturity) && b.data.maturity.every((m) => state.accounts.some((a) => a.id === m.accountId && a.group === 'saving' && a.from) && /^\d{4}-\d{2}$/.test(m.maturityMonth)), `get_budget ${ym}: the maturity schedule lists savings items with a from month (${b.data?.maturity?.length})`)
+    ok(Array.isArray(b.data?.maturity) && b.data.maturity.every((m) => state.accounts.some((a) => a.id === m.accountId && a.use === 'saving' && a.from) && /^\d{4}-\d{2}$/.test(m.maturityMonth)), `get_budget ${ym}: the maturity schedule lists savings items with a from month (${b.data?.maturity?.length})`)
   }
   const la = await tool(key, 'list_accounts', {})
   const bal = state.balances ?? []
@@ -413,7 +413,7 @@ async function toolsMode() {
   ok((la.data?.accounts ?? []).every((a) => { const g = calc.bufferGauge(state.accounts.find((x) => x.id === a.id), state, calc.ymd(calc.today())); return a.buffer.bufferKrw === g.buffer && a.buffer.usedKrw === g.used && a.buffer.leftKrw === g.left }), 'list_accounts: the buffer gauges are calc.ts\'s')
   const la3 = await tool(key, 'list_accounts', { months: 3 })
   ok(!failedCall(la3) && la3.data.accounts.every((a) => a.projection === null || (a.projection.length === 3 && a.projection[0].month === ym0)), 'list_accounts months 3: three months from this month')
-  ok(al.data.targets.every((t) => 'accountId' in t) && al.data.accounts.every((a) => 'group' in a && 'role' in a && 'inflow' in a && 'outflow' in a), 'get_allocation: targets with accountId, accounts with group and the old fields')
+  ok(al.data.targets.every((t) => 'accountId' in t) && al.data.accounts.every((a) => 'group' in a && 'use' in a && 'role' in a && 'inflow' in a && 'outflow' in a), 'get_allocation: targets with accountId, accounts with group and the old fields')
 
   const sc = await tool(key, 'get_schedule', { from: ym0, months: 3 })
   ok(sc.data.months.length === 3 && sc.data.months[0].month === ym0 && sc.data.months[2].month === calc.addYm(ym0, 2), 'get_schedule: three months from the first')
@@ -866,7 +866,7 @@ async function writeMode() {
     const it = (st1.livingItems ?? []).find((x) => x.name === 'E2E-mcp-item')
     const lt = st1.targets.find((x) => x.name === 'E2E-mcp-living')
     for (const [r, x] of [['accounts', cma], ['accounts', pay], ['living-items', it], ['targets', lt]]) if (x) made13[r].push(x.id)
-    ok(!!cma && !!pay && !!it && cma.group === 'saving' && cma.amount === 300_000 && cma.last4 === '1234' && pay.buffer === 1_000_000, 'the accounts and the item are in the data as proposed')
+    ok(!!cma && !!pay && !!it && cma.use === 'saving' && cma.amount === 300_000 && cma.last4 === '1234' && pay.buffer === 1_000_000, 'the accounts and the item are in the data as proposed')
     const q2 = await tool(kChat.key, 'propose_changes', { changes: [
       { resource: 'cards', action: 'create', data: { name: 'E2E-mcp-card', last4: '9876', accountId: pay?.id ?? 'x', billingDay: 12 } },
       { resource: 'targets', action: 'create', data: { name: 'E2E-mcp-saving', kind: 'saving', accountId: cma?.id ?? 'x' } }, // W-20 (S-34, S-25): on the CMA item account (was no account)

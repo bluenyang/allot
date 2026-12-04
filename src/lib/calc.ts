@@ -1,5 +1,5 @@
 import type {
-  ActualAmount, Account, AccountTransfer, AllocationKind, AllocationTarget, Balance, BudgetGroup, Card, Currency, Cycle, DayShift, ForeignCurrency, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, MonthBasis, MonthNaming, OutgoCard, OutgoItemType, PayBy, Phase, Plan, PlanChange, Priced,
+  ActualAmount, Account, AccountTransfer, AccountUse, AllocationKind, AllocationTarget, Balance, BudgetGroup, Card, Currency, Cycle, DayShift, ForeignCurrency, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, MonthBasis, MonthNaming, OutgoCard, OutgoItemType, PayBy, Phase, Plan, PlanChange, Priced,
   RemainderSplit, Settings, SpendHow, Spending, SpendingRound, SpendInterval, SplitMode, Subscription, TargetAmountMode,
 } from '../data/types'
 
@@ -1100,6 +1100,11 @@ export function spreadOver(amounts: number[], total: number): number[] {
   return parts
 }
 
+/** Every account use, in the order the account dialog shows them (spec 023 R-1). */
+export const ACCOUNT_USES: readonly AccountUse[] = ['living', 'subs', 'saving', 'invest', 'other']
+/** The Savings or Investment menu an account is an item of (spec 023 R-1: its `use`; up to 0.1.10 its `group`), or null. */
+export const groupOf = (a: Pick<Account, 'use'> | null | undefined): BudgetGroup | null => (a?.use === 'saving' || a?.use === 'invest' ? a.use : null)
+
 /** The split of a menu (S-3): saving defaults to amount, invest to ratio. */
 export const splitOf = (group: BudgetGroup, s: Pick<Settings, 'savingSplit' | 'investSplit'>): SplitMode =>
   (group === 'saving' ? s.savingSplit ?? 'amount' : s.investSplit ?? 'ratio')
@@ -1137,7 +1142,7 @@ export function groupAt(group: BudgetGroup, accounts: Account[], phases: Phase[]
   // amount is a ratio split's total and it takes the items no other target covers
   const gTargets = targets.filter((t) => t.kind === group)
   const target = gTargets[0] ?? null
-  const items = accounts.filter((a) => a.group === group)
+  const items = accounts.filter((a) => groupOf(a) === group)
   const coverOf = (a: Account) => gTargets.find((t) => t.accountId === a.id) ?? target
   const adjustOf = (t: AllocationTarget) => adjusts.find((a) => a.ym === ym && a.targetId === t.id)
   // a ratio split's month adjustment of the menu's target is that month's total (S-14); any other month adjustment of a
@@ -1174,8 +1179,9 @@ export function groupAt(group: BudgetGroup, accounts: Account[], phases: Phase[]
  * target — without one, the salary split sends nothing to the items (the remainder keeps it; review 1 F-4).
  */
 export function itemSent(acc: Account, st: Pick<MonthState, 'phases' | 'targets' | 'settings' | 'monthAdjusts'> & { accounts?: Account[] }, ym: string): number {
-  if (!acc.group) return 0
-  const g = groupAt(acc.group, st.accounts ?? [acc], st.phases, st.targets, st.settings, ym, st.monthAdjusts ?? [])
+  const group = groupOf(acc)
+  if (!group) return 0
+  const g = groupAt(group, st.accounts ?? [acc], st.phases, st.targets, st.settings, ym, st.monthAdjusts ?? [])
   return g.target ? (g.rows.find((r) => r.account.id === acc.id)?.amount ?? 0) : 0
 }
 
@@ -1455,7 +1461,7 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
     // a Savings / Investment item gets its item amount, and — like any account — what the targets linked to it send
     // (spec 019 S-37: the menus' totals became one 고정 target per item account; up to W-20 such an account read only
     // its item amount here, while the pay account sent the target's money all the same)
-    const sent = acc.group ? itemSent(acc, st, ym) : 0
+    const sent = groupOf(acc) ? itemSent(acc, st, ym) : 0
     if (sent) moves.push({ date: transfer, amount: sent })
     const dist = monthMoney(st, ym, { ctx }).dist
     for (const r of dist.rows) {
@@ -1472,7 +1478,7 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
   // balance record between that month's transfer and the bill then lost the bill.)
   let cardIn = 0
   // the card money a regular transfer into this account pays (review rc2-r6 F-1) does not come from the pay account
-  if (!isPay && !acc.group) cardIn -= coverInto(monthPlan(st, ym, ctx), st.targets, (id) => id === acc.id)
+  if (!isPay && !groupOf(acc)) cardIn -= coverInto(monthPlan(st, ym, ctx), st.targets, (id) => id === acc.id)
   for (const o of outgoOf(st, ctx)) {
     if (o.accountId !== acc.id) continue
     const dated = here(o.round.date)
@@ -1553,7 +1559,7 @@ function payMoves(acc: Account, st: AccountState, ym: string, ctx: MonthCtx, tra
   }
   // the card money of another account that a transfer into it pays (review rc2-r6 F-1) is not sent from here
   out -= coverInto(plan, st.targets, elsewhere)
-  for (const a of st.accounts) if (a.group && a.id !== acc.id) out += itemSent(a, st, ym)
+  for (const a of st.accounts) if (groupOf(a) && a.id !== acc.id) out += itemSent(a, st, ym)
   for (const o of outgoOf(st, ctx)) {
     if (o.from !== 'remainder') continue
     if (o.kind === 'direct') { if (here(o.round.date)) moves.push({ date: o.round.date, amount: -o.amount }); continue }
@@ -2524,7 +2530,7 @@ export const barKeyOf = (kind: AllocationKind): BarKey => (kind === 'fixed' ? 'o
  */
 export const LABEL_TONE: Record<AllocationKind, FlowTone> = { living: 'living', subscriptions: 'spend', saving: 'saving', invest: 'invest', fixed: 'out', remainder: 'rest' }
 /** The tone of a target (S-1 "one colour per meaning"): its label's (`LABEL_TONE`), on the map, 현황 and the bar alike. */
-export function targetTone(t: Pick<AllocationTarget, 'kind'> & { accountId?: string | null }, _accounts?: readonly Pick<Account, 'id' | 'group'>[]): FlowTone {
+export function targetTone(t: Pick<AllocationTarget, 'kind'> & { accountId?: string | null }, _accounts?: readonly Pick<Account, 'id' | 'use'>[]): FlowTone {
   return LABEL_TONE[t.kind]
 }
 
@@ -2615,7 +2621,7 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const from = sourceOf(x.fromAccountId, !!payAccountId && x.toAccountId === payAccountId && !plan.carriers.has(payAccountId))
     if (!from) continue
     const to = accounts.find((a) => a.id === x.toAccountId)
-    const tone: FlowTone = to?.group === 'invest' ? 'invest' : to?.group === 'saving' ? 'saving' : 'out'
+    const tone: FlowTone = to?.use === 'invest' ? 'invest' : to?.use === 'saving' ? 'saving' : 'out'
     next.push({ from, node: { id: `tr:${x.id}`, col: 2, kind: 'transfer', amount: x.amount, tone, accountId: x.toAccountId, transferId: x.id, date: at.date } })
   }
   // the ribbons out of a target never carry more than it gets (review rc2-r6 F-4): what leaves its account beyond that —
@@ -2836,7 +2842,7 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     const have = byId.get(key)
     if (have) return have
     const acc = accounts.find((a) => a.id === id)
-    return add({ id: key, col: 2, kind: 'account', amount: 0, tone: acc?.group === 'invest' ? 'invest' : acc?.group === 'saving' ? 'saving' : 'bal', accountId: id, targetIds: [] })
+    return add({ id: key, col: 2, kind: 'account', amount: 0, tone: acc?.use === 'invest' ? 'invest' : acc?.use === 'saving' ? 'saving' : 'bal', accountId: id, targetIds: [] })
   }
   // the targets: summed by account (S-34)
   for (const n of f.nodes) {
@@ -3045,7 +3051,7 @@ export function maturityAlerts(st: AccountState, today: string, off: ReadonlySet
   const now = ymOfDate(today, ctxOf(st, off))
   const out: GoalAlert[] = []
   for (const a of st.accounts) {
-    if (a.group !== 'saving' || a.stopFrom) continue
+    if (a.use !== 'saving' || a.stopFrom) continue
     const m = maturityOf(a)
     if (!m || m.ym > now || handled(a.id, m.ym)) continue
     out.push({ account: a, month: m.ym, stopFrom: nextTransferYm(today, st.settings, st.off ?? off, st.cards) })

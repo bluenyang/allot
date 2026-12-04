@@ -248,7 +248,7 @@ export const checkItem = pgTable('check_item', {
 }, (t) => [unique('check_item_user_id_id').on(t.userId, t.id), userScoped(t.userId)])
 
 /**
- * A bank account (spec 013 S-5). With a `group` it is also an item of the Savings or Investment menu:
+ * A bank account (spec 013 S-5). With `use` saving or invest (spec 023 R-1; up to 0.1.10 its `group`) it is also an item of the Savings or Investment menu:
  * its monthly `amount` (amount split; per phase in account_phase_amount) or `ratio` (ratio split) goes
  * to it from `from_month` on, until `stop_from` (that month and later get nothing). `buffer` is money kept
  * in the account; `goal` and `annual_limit` are optional; `goal_ack` is the goal the user chose to keep
@@ -270,7 +270,11 @@ export const bankAccount = pgTable('bank_account', {
   buffer: integer('buffer').notNull().default(0),
   goal: integer('goal'),
   annualLimit: integer('annual_limit'),
-  group: text('group').$type<'saving' | 'invest'>(),
+  /**
+   * What the account is for (spec 023 R-1): living, subs, saving, invest or other — the one value the money flow, the
+   * Savings and Investment menus, 현황 and the MCP tools read. The pay account shows as 'pay' whatever it holds.
+   */
+  use: text('use').$type<'living' | 'subs' | 'saving' | 'invest' | 'other'>().notNull().default('other'),
   amount: integer('amount').notNull().default(0),
   ratio: numeric('ratio', { precision: 5, scale: 4, mode: 'number' }),
   from: ym('from_month'),
@@ -286,7 +290,7 @@ export const bankAccount = pgTable('bank_account', {
   check('bank_account_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
   userScoped(t.userId),
   check('bank_account_last4', sql`${t.last4} = '' or ${t.last4} ~ '^[0-9]{4}$'`),
-  check('bank_account_group', sql`${t.group} is null or ${t.group} in ('saving', 'invest')`),
+  check('bank_account_use', sql`${t.use} in ('living', 'subs', 'saving', 'invest', 'other')`),
   check('bank_account_amounts_nonneg', sql`${t.buffer} >= 0 and ${t.amount} >= 0 and (${t.goal} is null or ${t.goal} >= 0) and (${t.annualLimit} is null or ${t.annualLimit} >= 0)`),
   check('bank_account_ratio_range', sql`${t.ratio} is null or (${t.ratio} >= 0 and ${t.ratio} <= 1)`),
   check('bank_account_from_ym', sql`${t.from} is null or ${t.from} ~ '^[0-9]{4}-[0-9]{2}$'`),

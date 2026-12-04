@@ -4,7 +4,7 @@
 // Output is plain JSON: enum values as stored, ISO dates, amounts in KRW as whole numbers.
 import {
   actualFor, actualLine, monthActuals, monthPlan, roundLine, subChargeActual,
-  addYm, billingDayOf, bufferGauge, changesIn, chargeKrw, ctxOf, goalAlerts, goalMonth, groupAt, groupValue, lastBalance, livingAt, monthDatesIn, monthlyKrw, monthMoney, monthOutgo, nextPayment, outgoOf, parseDate,
+  addYm, billingDayOf, bufferGauge, changesIn, chargeKrw, ctxOf, goalAlerts, goalMonth, groupAt, groupOf, groupValue, lastBalance, livingAt, monthDatesIn, monthlyKrw, monthMoney, monthOutgo, nextPayment, outgoOf, parseDate,
   periodOf, phaseAt, planAt, planOn, priced, projectAccount, roundYm, shiftOf, spendingIn, spendingKrw, spendState, splitRemainder, transferAt, transfersIn, unallocated, upcomingPayments, yearContribution, ymd, ymOf, ymOfDate,
   type AccountState, type Distribution, type MonthCtx, type MonthDate, type Outgo, type ShiftDate,
   maturityAlerts, maturityAmount,
@@ -572,7 +572,7 @@ export function allocation(d: Data, now?: Date) {
       amounts: Object.entries(p.amounts).map(([targetId, amount]) => ({ targetId, amountKrw: krw(amount) })),
     })),
     remainderSplit: d.remainderSplit.map((s) => ({ id: s.id, name: s.name, code: s.code, ratio: s.ratio })),
-    accounts: d.accounts.map((a) => ({ id: a.id, name: a.name, role: a.role, inflow: a.inflow, outflow: a.outflow, group: a.group ?? null })),
+    accounts: d.accounts.map((a) => ({ id: a.id, name: a.name, role: a.role, inflow: a.inflow, outflow: a.outflow, use: a.id === d.settings.payAccountId ? 'pay' : a.use ?? 'other', group: groupOf(a) })),
     debts: d.debts.map((x) => ({ id: x.id, name: x.name, principalKrw: krw(x.principal), rate: x.rate, method: x.method, plan: x.plan })),
     /** the outgo cards of the money flow (spec 019 S-35), each with what it hangs off and its items, named */
     outgoCards: (d.outgoCards ?? []).map((c) => outgoCardView(d, c)),
@@ -683,7 +683,7 @@ function groupView(d: Data, group: BudgetGroup, ym: string) {
  */
 export function maturitySchedule(d: Data, ym: string) {
   const st = accountState(d)
-  return d.accounts.filter((a) => a.group === 'saving').flatMap((a) => {
+  return d.accounts.filter((a) => a.use === 'saving').flatMap((a) => {
     const m = maturityOf(a)
     if (!m) return []
     // the screens' rule (calc maturityAmount): the projected balance before the maturity month, or what the plan sends
@@ -798,7 +798,7 @@ export function accountList(d: Data, now: Date, months = 12) {
         /** the month the term matures (spec 013 S-15: N개월 / N months / YYYY-MM까지 with a from month), else null */
         maturityMonth: maturityOf(a)?.month ?? null,
         afterMaturity: a.afterMaturity ?? '',
-        group: a.group ?? null,
+        group: groupOf(a),
         amountKrw: krw(a.amount ?? 0),
         ratio: a.ratio ?? null,
         phaseAmounts: phaseList(a.amounts),

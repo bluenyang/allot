@@ -50,7 +50,7 @@ const cat = t(`budget.${props.group}.cat` as MessageKey)
 
 const blank = (): Account => ({
   id: '', name: '', role: '', inflow: '', outflow: '', bank: '', last4: '', kind: '', rate: '', term: '', buffer: 0, goal: null, annualLimit: null,
-  group: props.group, amount: (props.mode === 'amount' ? '' : 0) as number, ratio: null, from: addYm(now, 1), stopFrom: null, goalAck: null, note: '', amounts: {},
+  use: props.group, amount: (props.mode === 'amount' ? '' : 0) as number, ratio: null, from: addYm(now, 1), stopFrom: null, goalAck: null, note: '', amounts: {},
   afterMaturity: '',
 })
 const step = ref(props.startStep ?? 1)
@@ -66,7 +66,7 @@ if (edit.value) {
   edit.value.note ??= ''
   edit.value.amounts ??= {}
   if (saving) edit.value.afterMaturity ??= ''
-  edit.value.group = props.group
+  edit.value.use = props.group
 }
 watch(edit, (v) => { if (!v) emit('close') })
 const isNew = !props.initial
@@ -142,7 +142,7 @@ function setPhase(id: string, v: number | null) {
 function save() {
   const x = edit.value
   if (!x) return
-  x.group = props.group
+  x.use = props.group
   x.kind = chipValue(kindPick.value, kinds, 'other', otherKind)
   if (saving) x.term = chipValue(termPick.value, terms, 'other', '')
   x.from = fromOf(fromSel.value, keptFrom, now)

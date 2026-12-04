@@ -5,7 +5,7 @@
 // YYYY-MM, a range) are not put on the grid: putting them on the 1st would claim a date they do not have. The agenda lists
 // them apart, for every month of their range (`inMonth` in event-when.ts; spec 013 S-18).
 import {
-  actualFor, addYm, billingDayOf, incomeAt, liveRounds, monthCtx, monthDates, monthDatesIn, monthDay, monthMoney, parseDate, roundActual, shiftOf,
+  actualFor, addYm, billingDayOf, groupOf, incomeAt, liveRounds, monthCtx, monthDates, monthDatesIn, monthDay, monthMoney, parseDate, roundActual, shiftOf,
   transfersIn, upcomingPayments, ymd, ymOf, ymOfDate, DAY,
 } from './calc'
 import { homeFigures } from './home'
@@ -147,7 +147,7 @@ export function calendarEvents(from: string, to: string, today?: string): CalEve
       if (x.stopYm === ym) plan(t('calendar.sendStop', { name: x.name }), 'stops', { list: 'targets', id: x.id })
     }
     for (const a of store.accounts) {
-      if (!a.group) continue
+      if (!groupOf(a)) continue
       if (a.from === ym) plan(t('calendar.sendFrom', { name: a.name }), 'starts', { list: 'accounts', id: a.id })
       if (a.stopFrom === ym) plan(t('calendar.sendStop', { name: a.name }), 'stops', { list: 'accounts', id: a.id })
     }

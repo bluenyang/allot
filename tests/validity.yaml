@@ -396,10 +396,10 @@
     - spec: "021"
     - file: "src/lib/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
-  title: "the user’s case: account kinds come from the targets that send to them; savings and investment read them"
-  reason: "spec 021 (money flow) spec.md:17 -> guards money-flow.accountKinds / accountsOfKind"
+  title: "spec 023 R-1: an account’s kind is its own use; savings and investment read it, the targets do not decide it"
+  reason: "spec 023 (one account kind) spec.md R-1 -> guards money-flow.accountKinds / accountsOfKind"
   valid_while:
-    - spec: "021"
+    - spec: "023"
     - file: "src/lib/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "the user’s case: an income into another account goes on to the pay account (R-1); the left over to its target"

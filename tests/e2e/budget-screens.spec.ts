@@ -64,7 +64,7 @@ test('(R-5) 저축: every value the old editor stored is saved by the new dialog
     await saveDialog(page, '저축 상품 추가', 'bi-save')
     const [made] = await mine()
     expect(made).toMatchObject({
-      group: 'saving', kind: 'E2E kind', bank: 'E2E Bank', last4: '0123', amount: 123_000, rate: '연 3.4%', goal: 4_000_000, term: '2027-06까지',
+      use: 'saving', kind: 'E2E kind', bank: 'E2E Bank', last4: '0123', amount: 123_000, rate: '연 3.4%', goal: 4_000_000, term: '2027-06까지',
       afterMaturity: 'E2E after', from: ym, note: 'E2E memo', role: '', inflow: '', outflow: '', ratio: null, ...(phase ? { amounts: { [phase.id]: 45_000 } } : {}),
     })
 
@@ -117,7 +117,7 @@ test('(R-5) 투자: the ISA chip fills the yearly limit; a ratio in percent is s
     await d.getByTestId('bi-pct').locator('input').fill('12.5')
     await saveDialog(page, '투자 계좌 추가', 'bi-save')
     const [made] = await mine()
-    expect(made).toMatchObject({ group: 'invest', kind: 'ISA', annualLimit: 20_000_000, ratio: 0.125 })
+    expect(made).toMatchObject({ use: 'invest', kind: 'ISA', annualLimit: 20_000_000, ratio: 0.125 })
     // the weight tile: a ratio split with an item lacking a balance record tells no weight now
     await expect(page.locator('.stat[data-kpi="weight"] .stv')).toHaveText('—')
   } finally {

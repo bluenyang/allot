@@ -13,7 +13,7 @@ import { flowAt, monthMoney, targetTone, type AccountState } from '../../src/lib
 // item 'box' gets 300,000), the remainder to 'spare'.
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26 }
 const acc = (id: string, over: Partial<Account> = {}): Account =>
-  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, use: 'other', amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
 const T: AllocationTarget[] = [
   { id: 'tl', name: 'Living', kind: 'living' },
   { id: 'tsub', name: 'Subs', kind: 'subscriptions', accountId: 'subs' },
@@ -22,7 +22,7 @@ const T: AllocationTarget[] = [
   { id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'spare' },
   { id: 'ts', name: 'Saving', kind: 'saving' },
 ]
-const ACCS = [acc('pay'), acc('subs'), acc('rent'), acc('box', { group: 'saving', amount: 300_000 }), acc('spare'), acc('stock', { group: 'invest' })]
+const ACCS = [acc('pay'), acc('subs'), acc('rent'), acc('box', { use: 'saving', amount: 300_000 }), acc('spare'), acc('stock', { use: 'invest' })]
 const st = (over: Partial<AccountState> = {}): AccountState => ({
   settings: S, phases: [{ id: 'p', label: '', name: 'p', from: '2026-01', to: null, amounts: { tf: 800_000, tx: 200_000 } }], targets: T,
   living: { food: 0, transit: 0, allowance: 0 }, livingItems: [{ id: 'li', name: 'Food', kind: '', payMethod: '', amount: 500_000, from: null, code: null, amounts: {} }],

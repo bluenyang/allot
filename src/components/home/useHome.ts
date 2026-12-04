@@ -86,7 +86,7 @@ export function useHome(ym: Ref<string>, now: Date) {
     const mode = tg && sendKind(tg) ? modeOf(tg) : null
     // a 저축 / 투자 target on one of its items' accounts sends that account's items (spec 019 S-25, rc2-16c)
     const acc = tg?.accountId ? store.accounts.find((a) => a.id === tg.accountId) : undefined
-    const ownItems = (r.kind === 'saving' || r.kind === 'invest') && acc && acc.group === r.kind ? t('dashboard.home.accountItems', { name: acc.name }) : ''
+    const ownItems = (r.kind === 'saving' || r.kind === 'invest') && acc && acc.use === r.kind ? t('dashboard.home.accountItems', { name: acc.name }) : ''
     const base = mode === 'outgo' ? r.detail || outgoLine(plan.value.byTarget[r.key])
       : mode === 'amount' ? r.detail || kindDetail('fixed')
       : r.kind === 'subscriptions' ? t('dashboard.home.subsSub', { n: activeSubs.value, amount: fmtMoney(subsMonthly.value) }) : r.detail || ownItems || kindDetail(r.kind)

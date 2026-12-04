@@ -21,7 +21,7 @@ const T: AllocationTarget[] = [
 const item = (id: string, amount: number, over: Partial<LivingItem> = {}): LivingItem =>
   ({ id, name: id, kind: '', payMethod: '', amount, from: null, code: null, amounts: {}, ...over })
 const acc = (id: string, over: Partial<Account> = {}): Account =>
-  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, use: 'other', amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
 const state = (over: Partial<AccountState> = {}): AccountState => ({
   settings: S, phases: [P1, P2], targets: T, living: { food: 0, transit: 0, allowance: 0 }, livingItems: [], subscriptions: [], planChanges: [],
   spendings: [], accounts: [], balances: [], cards: [], ...over,
@@ -56,7 +56,7 @@ test('projection: from the last record, transfers in on the transfer day, the bu
 })
 
 test('review 1 F-4: without the menu target nothing is sent to its items, so the forecast adds nothing', () => {
-  const cma = acc('cma', { group: 'saving', amount: 500_000, goal: 11_000_000 })
+  const cma = acc('cma', { use: 'saving', amount: 500_000, goal: 11_000_000 })
   const st = state({ accounts: [cma], balances: [{ id: 'b1', accountId: 'cma', date: '2026-11-01', amount: 10_000_000 }] })
   const rows = projectAccount(cma, st, none, '2026-11', 2)!
   assert.deepEqual(rows.map((r) => r.end), [10_000_000, 10_000_000])
@@ -69,7 +69,7 @@ test('review 1 F-9: a savings total linked to an account is not counted there; a
     { id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'pay' },
   ]
   const pay = acc('pay')
-  const item = acc('cma', { group: 'saving', amount: 400_000 })
+  const item = acc('cma', { use: 'saving', amount: 400_000 })
   const card: Card = { id: 'c1', name: 'Card', last4: '', accountId: 'pay', billingDay: 16 }
   const sp: Spending = {
     id: 's1', name: 'TV', category: 'home', bought: '2026-11-02', amount: 100_000, currency: 'KRW', fxRate: null, fxBuffer: null,
@@ -169,9 +169,9 @@ test('review 2 F-2: a remainder account still counts its buffer use: the bill ou
 test('review rc2-1 F-2: an amount-split adjustment is spread over the items, so itemSent, projections, limits and goals follow it', () => {
   const targets: AllocationTarget[] = [...T, { id: 'ts', name: 'Savings', kind: 'saving' }]
   const accounts = [
-    acc('a', { group: 'saving', amount: 300_000, annualLimit: 3_600_000 }),
-    acc('b', { group: 'saving', amount: 100_000 }),
-    acc('late', { group: 'saving', amount: 500_000, from: '2026-07' }),
+    acc('a', { use: 'saving', amount: 300_000, annualLimit: 3_600_000 }),
+    acc('b', { use: 'saving', amount: 100_000 }),
+    acc('late', { use: 'saving', amount: 500_000, from: '2026-07' }),
   ]
   const monthAdjusts = [{ id: 'm1', ym: '2026-06', targetId: 'ts', amount: 100_000 }]
   const st = state({ targets, accounts, monthAdjusts })

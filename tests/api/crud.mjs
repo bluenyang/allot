@@ -244,7 +244,7 @@ if (phase === 'create') {
   await refused('/api/living-items', { ...li, note: m201 }, 'a note of 201 characters')
   await accepted('/api/living-items', { ...li, note: m200 }, 'a note of 200 characters', (j) => j.note === m200)
   const ac = { name: `${MARK}-ab`, role: '', inflow: '', outflow: '' }
-  await accepted('/api/accounts', ac, 'only the four old fields', (j) => j.buffer === 0 && j.goal === null && j.group === null && j.last4 === '')
+  await accepted('/api/accounts', ac, 'only the four old fields', (j) => j.buffer === 0 && j.goal === null && j.use === 'other' && j.last4 === '')
   await refused('/api/accounts', { ...ac, last4: '123' }, "last4 '123'")
   await refused('/api/accounts', { ...ac, last4: '12a4' }, "last4 '12a4'")
   await accepted('/api/accounts', { ...ac, last4: '0123' }, "last4 '0123'", (j) => j.last4 === '0123')
@@ -470,7 +470,7 @@ if (phase === 'verify' || phase === 'cleanup') {
     ok(li?.amount === 2_000 && li.kind === 'k' && li.payMethod === 'm' && li.from === '2090-01' && li.code === null && li.note === MARK && li.amounts?.[ids.phase] === 5_000, 'living item with its phase amount persisted')
     ok(st.livingItems.find((x) => x.code === 'food')?.amount === 300_001, 'the coded food item persisted (PUT /api/living)')
     const a2 = find('accounts', ids.acc2)
-    const want = { bank: 'b', last4: '0123', kind: 'k', rate: '3.1%', term: '12m', buffer: 150_000, goal: 5_000_000, annualLimit: 20_000_000, group: 'saving', amount: 50_000, ratio: 0.25, from: '2090-01', stopFrom: '2090-06', goalAck: 4_000_000, note: MARK }
+    const want = { bank: 'b', last4: '0123', kind: 'k', rate: '3.1%', term: '12m', buffer: 150_000, goal: 5_000_000, annualLimit: 20_000_000, use: 'saving', amount: 50_000, ratio: 0.25, from: '2090-01', stopFrom: '2090-06', goalAck: 4_000_000, note: MARK }
     ok(!!a2 && Object.entries(want).every(([k, v]) => a2[k] === v) && a2.amounts?.[ids.phase] === 60_000, `account with the new fields and its phase amount persisted ${a2 ? '' : '(missing)'}`)
     const bl = find('balances', ids.balance)
     ok(bl?.accountId === ids.acc2 && bl.date === '2090-01-05' && bl.amount === 1_100_000 && bl.note === MARK, 'balance record persisted')

@@ -172,7 +172,7 @@ function open(e: CalEvent) {
     case 'subscriptions': case 'planChanges': router.push('/spend/subs'); break
     case 'spendings': router.push('/spend/general'); break
     case 'cards': router.push({ path: '/flow', query: { tab: 'accounts' } }); break
-    case 'accounts': router.push(find(store.accounts, r.id)?.group === 'invest' ? '/invest' : '/saving'); break
+    case 'accounts': router.push(find(store.accounts, r.id)?.use === 'invest' ? '/invest' : '/saving'); break
     default: router.push({ path: '/flow', query: { ym: e.ym ?? ym.value } })
   }
 }

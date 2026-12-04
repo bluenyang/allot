@@ -13,7 +13,7 @@ const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transf
 
 test('projection: the bill of a buffer use leaves the account on the bill date of the card\'s usage period', () => {
   const acc = (id: string, over: Partial<Account> = {}): Account =>
-    ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+    ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, use: 'other', amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
   const pay = acc('pay', { buffer: 1_000_000 })
   const targets: AllocationTarget[] = [{ id: 'tr', name: 'Rest', kind: 'remainder' }]
   const use: Spending = {

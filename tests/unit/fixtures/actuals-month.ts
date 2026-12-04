@@ -13,11 +13,11 @@ import type { AccountState } from '../../../src/lib/calc'
 export const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_200_000, payDay: 25, transferDay: 26, billingDay: 14, fxRate: 1380, fxBuffer: 3, subRound: 10_000, payAccountId: 'pay' }
 
 const acc = (id: string, over: Partial<Account> = {}): Account =>
-  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, use: 'other', amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
 
 export const ACCOUNTS: Account[] = [
   acc('pay'), acc('subs'), acc('living'), acc('cardacc'), acc('buf', { buffer: 1_000_000 }), acc('trip'),
-  acc('save', { group: 'saving', amount: 300_000 }), acc('rest'),
+  acc('save', { use: 'saving', amount: 300_000 }), acc('rest'),
 ]
 export const TARGETS: AllocationTarget[] = [
   { id: 't-living', name: 'Living', kind: 'living', accountId: 'living', amountMode: 'outgo' },

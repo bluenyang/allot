@@ -17,6 +17,7 @@ import { m, issueMessage, MsgError, text, type Msg } from './messages'
 import { out, type ListTable } from './state'
 import { dropUnfitOutgoItems, outgoItemInfo, type OutgoType } from './outgo'
 import * as v from './validation'
+import type { AccountUse } from '../src/data/types'
 
 type Row = Record<string, unknown>
 
@@ -455,18 +456,25 @@ export const RESOURCES = {
     // an empty one is still answered as absent, as before (review 2 F-1).
     optional: ['note'],
     keepOmitted: true,
-    toRow: ({ amounts: _a, ...x }) => ({ ...x, ...(x.note === undefined ? {} : { note: x.note || null }) }),
-    // Only a Savings / Investment item carries a monthly amount, a ratio or per-phase amounts (S-9): the group it
-    // will have after this write, also when the body leaves the group out (review 1 F-8).
+    // spec 023 R-1: a body in the 0.1.10 shape names `group`, not `use` — saving or invest is that use; null keeps the
+    // saved use unless it is saving or invest (then other: the account leaves the menu, as it did); a new account other.
+    prepare: (x, before) => {
+      if (x.use !== undefined || x.group === undefined) return x
+      const saved = before?.use as AccountUse | undefined
+      return { ...x, use: x.group ?? (saved && saved !== 'saving' && saved !== 'invest' ? saved : 'other') }
+    },
+    toRow: ({ amounts: _a, group: _g, ...x }) => ({ ...x, ...(x.note === undefined ? {} : { note: x.note || null }) }),
+    // Only a Savings / Investment item carries a monthly amount, a ratio or per-phase amounts (S-9): the use it
+    // will have after this write, also when the body leaves it out (review 1 F-8).
     check: async (q, uid, x, id) => {
       const carries = (x.amount ?? 0) !== 0 || (x.ratio ?? null) !== null || Object.keys(x.amounts ?? {}).length > 0
       if (!carries) return null
-      let group = x.group
-      if (group === undefined && id) {
-        const [row] = await q.select({ group: t.bankAccount.group }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), eq(t.bankAccount.id, id)))
-        group = row?.group ?? null
+      let use: string | undefined = x.use
+      if (use === undefined && id) {
+        const [row] = await q.select({ use: t.bankAccount.use }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), eq(t.bankAccount.id, id)))
+        use = row?.use
       }
-      return group ? null : m('groupOnly')
+      return use === 'saving' || use === 'invest' ? null : m('groupOnly')
     },
     afterWrite: async (q, rec, uid, id, x) => (x.amounts ? writeItemAmounts(q, rec, uid, t.accountPhaseAmount, id, x.amounts) : {}),
     // An account whose buffer pays a buffer use (through one of its cards) cannot go (S-9).

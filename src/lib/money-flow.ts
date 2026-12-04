@@ -145,15 +145,13 @@ export interface MoneyFlow {
 }
 
 /**
- * The kind of every account (R-2), whatever the month: the label of the first target (the user's order) linked to it;
- * else its Savings / Investment group (its money comes from that menu's targets); else 기타. The pay account is 'pay'.
+ * The kind of every account (R-2), whatever the month: its `use` (spec 023 R-1: the one value, set in the account dialog;
+ * the targets that send to it no longer decide it). The pay account is 'pay'.
  */
 export function accountKinds(state: Pick<MonthState, 'targets' | 'settings' | 'accounts'>): Record<string, FlowKind> {
   const out: Record<string, FlowKind> = {}
   for (const a of state.accounts ?? []) {
-    const t = state.targets.find((x) => x.accountId === a.id && x.kind !== 'saving' && x.kind !== 'invest')
-      ?? state.targets.find((x) => x.accountId === a.id)
-    out[a.id] = a.id === state.settings.payAccountId ? 'pay' : t ? KIND_OF_LABEL[t.kind] : a.group === 'saving' || a.group === 'invest' ? a.group : 'other'
+    out[a.id] = a.id === state.settings.payAccountId ? 'pay' : a.use ?? 'other'
   }
   return out
 }
@@ -451,12 +449,6 @@ export function moneyFlow(state: MonthState, ym: string, opt: { pay?: number; ct
     c.inSum = c.in.filter((l) => !l.apart).reduce((a, l) => a + l.amount, 0)
     c.outSum = c.out.reduce((a, l) => a + l.amount, 0)
     c.left = c.inSum - c.outSum
-    // a kind from the money that comes in (R-2): the first target line's label
-    if (!c.pay) {
-      const tl = c.in.find((l) => (l.kind === 'target' || l.kind === 'group') && l.targetId)
-      const tg = tl ? state.targets.find((x) => x.id === tl.targetId) : undefined
-      if (tg) c.kind = KIND_OF_LABEL[tg.kind]
-    }
   }
   const order = (c: MfAccount) => (c.pay ? -1 : accounts.findIndex((a) => a.id === c.accountId))
   const list = [...cards.values()].sort((a, b) => order(a) - order(b))

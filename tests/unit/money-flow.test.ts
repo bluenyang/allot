@@ -75,8 +75,8 @@ test('the fixture month: a card’s items are in its bill on the paying account,
 // with 나가는 만큼, savings and investment accounts, a fixed target and a 여유 전부 target, a regular transfer.
 const S: Settings = { ...DEFAULT_SETTINGS, netPay: 3_000_000, payDay: 25, transferDay: 26, billingDay: 14, fxRate: 1400, fxBuffer: 3, subRound: 10_000, payAccountId: 'salary' }
 const acc = (id: string, over: Partial<Account> = {}): Account =>
-  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, group: null, amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
-const ACCS: Account[] = [acc('salary'), acc('life'), acc('subs'), acc('save', { group: 'saving', amount: 500_000 }), acc('stock', { group: 'invest', ratio: 1 }), acc('trip'), acc('spare')]
+  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, use: 'other', amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+const ACCS: Account[] = [acc('salary'), acc('life', { use: 'living' }), acc('subs', { use: 'subs' }), acc('save', { use: 'saving', amount: 500_000 }), acc('stock', { use: 'invest', ratio: 1 }), acc('trip'), acc('spare')]
 const T: AllocationTarget[] = [
   { id: 't-life', name: 'Life', kind: 'living', accountId: 'life', amountMode: 'outgo' },
   { id: 't-subs', name: 'Subs', kind: 'subscriptions', accountId: 'subs', amountMode: 'outgo' },
@@ -131,16 +131,22 @@ test('the user’s case: 나가는 만큼 is the outgo cards, the currency margi
   assert.ok(g.lines.some((l) => l.kind === 'adjust'))
 })
 
-test('the user’s case: account kinds come from the targets that send to them; savings and investment read them', () => {
+test('spec 023 R-1: an account’s kind is its own use; savings and investment read it, the targets do not decide it', () => {
   const st = user()
   assert.deepEqual(accountKinds(st), { salary: 'pay', life: 'living', subs: 'subs', save: 'saving', stock: 'invest', trip: 'other', spare: 'other' })
   const f = moneyFlow(st, '2026-11')
   const save = accountsOfKind(f, 'saving')
   assert.deepEqual(save.map((a) => [a.id, a.inSum]), [['ac:save', 500_000]])
   assert.deepEqual(accountsOfKind(f, 'invest').map((a) => [a.id, a.inSum]), [['ac:stock', 930_000]])
-  // a saving-labelled target on an account outside the menu: the account is a saving one
+  // a target's label does not change the account it sends to (R-1: the target only says where its money goes)
   const odd = user({ targets: T.map((t) => (t.id === 't-trip' ? { ...t, kind: 'saving' as const } : t)) })
-  assert.equal(accountKinds(odd).trip, 'saving')
+  assert.equal(accountKinds(odd).trip, 'other')
+  // an account that only takes the left over keeps the use it was given (the user's case: an investment account)
+  const spareInvest = user({ accounts: ACCS.map((a) => (a.id === 'spare' ? { ...a, use: 'invest' as const } : a)) })
+  assert.equal(accountKinds(spareInvest).spare, 'invest')
+  assert.deepEqual(accountsOfKind(moneyFlow(spareInvest, '2026-11'), 'invest').map((a) => a.id), ['ac:stock', 'ac:spare'])
+  // the pay account is 'pay' whatever its use
+  assert.equal(accountKinds(user({ accounts: ACCS.map((a) => (a.id === 'salary' ? { ...a, use: 'saving' as const } : a)) })).salary, 'pay')
 })
 
 test('the user’s case: an income into another account goes on to the pay account (R-1); the left over to its target', () => {

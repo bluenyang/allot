@@ -47,7 +47,7 @@ const now = thisYm()
 const isGroup = (k: AllocationKind) => k === 'saving' || k === 'invest'
 
 // ---------- name and icon ----------
-const fallback = computed(() => { const x = edit.value!; return targetDefault(x, store.accounts.find((a) => a.id === x.accountId)?.group) })
+const fallback = computed(() => { const x = edit.value!; return targetDefault(x, store.accounts.find((a) => a.id === x.accountId)?.use) })
 /** The icon shown: the stored one the picker knows, else the default (a stored name it does not know is kept until a pick, S-22). */
 const iconDef = computed(() => !knownIcon(edit.value!.icon))
 const icon = computed<IconName>({
