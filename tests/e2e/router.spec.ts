@@ -28,7 +28,7 @@ test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward g
   await expect.poll(() => pathOf(page)).toBe('/settings/ai')
   await page.goto('/')
   await tab(page, /예정/).click()
-  await page.getByRole('link', { name: ALL_SUBS }).click()
+  await page.getByRole('link', { name: ALL_SUBS }).first().click()
   await expect.poll(() => pathOf(page)).toBe('/spend/subs')
   // Back and Forward inside the app (no page load: the router's own popstate and scrollBehavior), each
   // starting at the top, as every hash change did — also on a page that was left scrolled (review 2)

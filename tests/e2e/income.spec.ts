@@ -82,10 +82,10 @@ test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, 
 test('on a phone nothing scrolls sideways and the tiles keep their names whole', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openIncome(page)
-  // the phone's tabs are a segmented control with short names (the design's MIncome)
-  for (const name of ['받은 돈', '정기', '차이']) {
-    await page.getByRole('group', { name: '수입 보기' }).getByRole('button', { name, exact: true }).click()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), name).toBe(true)
+  // the phone's tabs are the same page tabs as the desktop's (spec 022, one tab style)
+  for (const name of [/^받은 돈/, /^정기 수입/, /^예상과의 차이/]) {
+    await page.getByRole('tab', { name }).click()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), String(name)).toBe(true)
   }
   // the 받은 돈 number's name on one line
   const label = page.locator('.isum [data-kpi="received"] small').first()
