@@ -73,7 +73,7 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(false)
   // after a reload it is in the handled filter, with the way to the history
   await page.reload()
-  await page.getByRole('button', { name: '처리함', exact: true }).click()
+  await page.getByRole('tab', { name: '처리함', exact: true }).click()
   await expect(page.locator(`[data-proposal="${made.proposalId as string}"]`)).toContainText('변경 내역에서')
 
   // the history names the key; reverting it from there works on an AI change

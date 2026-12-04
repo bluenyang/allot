@@ -23,7 +23,7 @@ const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', {
 const keyRow = (page: Page, name: string) => page.locator(`[data-key="${name}"]`)
 const fresh = (page: Page) => page.getByTestId('key-fresh')
 async function openNew(page: Page) {
-  await page.getByTestId('key-add').click()
+  await page.getByTestId('settings-new-key').click()
   return dialog(page, '새 API 키')
 }
 async function make(page: Page) {

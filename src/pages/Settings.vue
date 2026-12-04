@@ -76,9 +76,9 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
       <span class="setnm"><b>{{ me.name || me.email }}</b><small>{{ me.email }} · {{ me.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }}</small></span>
       <Button sm kind="bad" icon="logout" @click="logout">{{ t('shell.logout') }}</Button>
     </section>
-    <PageHead :title="t('settings.title')" :desc="desc">
+    <PageHead :title="t('settings.title')" :desc="desc"
+      :add="tab === 'ai' ? { label: t('settings.d22.newKey'), icon: 'plus', disabled: ai?.full, testid: 'settings-new-key' } : null" @add="ai?.openNew()">
       <template #desc><span class="dk-only">{{ desc }}</span><span class="ph-only">{{ tabName }}</span></template>
-      <Button v-if="tab === 'ai'" kind="pri" icon="plus" :disabled="ai?.full" data-testid="settings-new-key" @click="ai?.openNew()">{{ t('settings.d22.newKey') }}</Button>
     </PageHead>
 
     <div class="setl">

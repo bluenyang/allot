@@ -5,8 +5,8 @@
 // made; each key with its scope, start, made, expiry, last use and 관리; 새 키 만들기), 앱 연결 (the per-app guide),
 // 앱에 넣을 설정 (the JSON an app takes, OAuth or key) and AI 모델 (준비 중, as before). The MCP on/off switch the design
 // draws has no feature yet: shown, 준비 중. A key's text is shown once, in the new-key dialog.
+import RowActions from '../ui/RowActions.vue'
 import { computed, onActivated, onDeactivated, onMounted, ref } from 'vue'
-import Button from '../ui/Button.vue'
 import CodeBox from '../ui/CodeBox.vue'
 import CopyRow from '../ui/CopyRow.vue'
 import IconTile from '../ui/IconTile.vue'
@@ -124,8 +124,7 @@ const mcpOn = ref(true)
     <OAuthCard />
 
     <section class="scard" data-testid="api-keys">
-      <div class="sch"><span class="setht"><h2>{{ t('settingsAi.apiKey') }}</h2><span class="hint num">{{ keys.length }} / {{ max }}</span></span>
-        <Button sm kind="pri" icon="plus" :disabled="full" data-testid="key-add" @click="openNew">{{ t('settings.d22.makeKey') }}</Button></div>
+      <div class="sch"><span class="setht"><h2>{{ t('settingsAi.apiKey') }}</h2><span class="hint num">{{ keys.length }} / {{ max }}</span></span></div>
       <span class="hint">{{ t('settings.d22.keySub') }}</span>
       <span class="hint" data-testid="keys-sum">{{ t('settingsAi.activeN', { n: keys.length }) }}<template v-if="proposalTotal !== null"> · {{ t('settingsAi.writeProposals') }} <b class="num">{{ proposalTotal }}{{ madeCapped ? '+' : '' }}</b></template></span>
       <ul v-if="keys.length" class="setlist">
@@ -134,7 +133,7 @@ const mcpOn = ref(true)
           <span class="setnm"><b>{{ k.name }} <Pill :tone="writes(k) ? 'in' : 'none'">{{ scope(k) }}</Pill></b>
             <small class="mono">{{ k.start }}…</small>
             <small>{{ t('settings.d22.keyMade', { date: dateOf(k.createdAt) }) }} · {{ t('settings.d22.keyUsed', { at: used(k.lastUsedAt) }) }} · {{ t('settingsAi.expiresShort', { date: k.expiresAt ? dateOf(k.expiresAt) : t('common.none') }) }}</small></span>
-          <Button sm :aria-label="t('settingsAi.manageLabel', { name: k.name })" @click="managing = k">{{ t('settingsAi.manage') }}</Button>
+          <RowActions :items="[{ icon: 'sliders', label: t('settingsAi.manageLabel', { name: k.name }), tip: t('settingsAi.manage'), onClick: () => (managing = k) }]" />
         </li>
       </ul>
       <span v-if="loaded && !keys.length" class="hint">{{ t('settingsAi.none') }}</span>

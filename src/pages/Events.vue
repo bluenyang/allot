@@ -16,7 +16,6 @@ import Button from '../components/ui/Button.vue'
 import CalendarGrid, { type CalChip } from '../components/ui/CalendarGrid.vue'
 import Dropdown from '../components/ui/Dropdown.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
-import IconButton from '../components/ui/IconButton.vue'
 import LedgerRow from '../components/ui/LedgerRow.vue'
 import MonthPicker from '../components/ui/MonthPicker.vue'
 import PageHead from '../components/ui/PageHead.vue'
@@ -207,10 +206,9 @@ function exportCsv() {
 
 <template>
   <main class="main" data-testid="events">
-    <PageHead :title="t('timeline.title')" :desc="v('desc', { month: monthName })">
-      <MonthPicker v-model="ym" :now="nowYm" />
-      <IconButton icon="download" :label="v('csv', { month: monthName })" data-testid="events-csv" @click="exportCsv" />
-      <Button kind="pri" icon="plus" data-testid="events-add" @click="adding = true">{{ v('add') }}</Button>
+    <PageHead :title="t('timeline.title')" :desc="v('desc', { month: monthName })" :csv="{ label: v('csv', { month: monthName }), testid: 'events-csv' }"
+      :add="{ label: v('add'), icon: 'plus', testid: 'events-add' }" @csv="exportCsv" @add="adding = true">
+      <template #month><MonthPicker v-model="ym" :now="nowYm" /></template>
     </PageHead>
     <Tabs v-model="tab" :items="tabs" :label="t('timeline.tabsLabel')" />
 

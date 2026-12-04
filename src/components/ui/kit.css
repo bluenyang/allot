@@ -910,7 +910,6 @@ footer{padding:14px 16px!important;flex-direction:column}
 .fmc.dashed{border:1px dashed var(--warn);background:var(--warn-bg)}
 .fmh:focus-visible,.fmc:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 /* 자금 흐름: the 구간 toolbar, the card head of the picked card's box */
-.ftool{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .fsel{display:flex;flex-direction:column;gap:4px}
 .fsel small{font-size:12px;color:var(--ink-3)}
 .fsel h2{margin:0;font-size:19px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
@@ -1086,7 +1085,8 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .hlist .hgrid{font-size:14px}
 .hwhen,.hwhat{display:flex;flex-direction:column;gap:2px;min-width:0}
 .hwhen small,.hwhat small{font-size:12px;color:var(--ink-3)}
-.hwhat b{font-weight:600;overflow-wrap:anywhere}
+.hwhat b{font-weight:600}
+.hwhat{min-width:0}
 .hwhat b.struck{text-decoration:line-through;color:var(--ink-3)}
 .hop{color:var(--ink-3);font-size:13px}
 .hact{display:flex;justify-content:flex-end;align-items:center;gap:4px}
@@ -1106,7 +1106,6 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .hchips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 2px}
 .hchips .chip{flex:none}
 .hdet{padding:0}
-.hcb .ib{width:44px;height:44px;border:1px solid var(--line);border-radius:10px}
 }
 /* worker D: 일정 (spec 022 R-4, D-3) — 달력 칸 (CalendarGrid): weeks of day buttons with event chips (name + amount in its
    meaning colour) and a legend; on a phone dots under the number, the legend under the grid. Day lists of the screen
@@ -1128,7 +1127,7 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .cgn.today{justify-content:center;width:24px;padding:0;border-radius:999px;background:var(--brand);color:var(--on-brand);font-weight:800}
 .cghol{font-size:11px;color:var(--ink-3);overflow-wrap:anywhere}
 .cgc{display:flex;flex-direction:column;gap:1px;padding:3px 6px;border-radius:6px;font-size:11px;line-height:1.3}
-.cgc b{font-weight:600;color:var(--ink);overflow-wrap:anywhere;word-break:keep-all}
+.cgc b{font-weight:600;color:var(--ink)}
 .cga{font-weight:600;white-space:nowrap}
 .cgc.dashed{border:1px dashed currentColor}
 .cgm{font-size:11px;color:var(--ink-3)}
@@ -1283,7 +1282,7 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .setsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .admtbl{padding:0;gap:0}
 .admtbl > .sch{padding:16px 20px}
-.admtbl .tbl td .nm{font-weight:600;overflow-wrap:anywhere}
+.admtbl .tbl td .nm{font-weight:600}
 .admgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;align-items:start}
 @media (max-width:760px){
 /* worker F: 설정 · 관리 */
@@ -1328,7 +1327,8 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .mkrow .nm{flex:1 1 0;min-width:48px}
 .lrow{flex-wrap:wrap;row-gap:2px}
 .lrow .nm{flex:1 1 128px;min-width:128px}
-.tbl td.accc{width:60%;max-width:0}
+.tbl td.accc{width:60%;min-width:104px;max-width:0}
+.mkrow .am{max-width:112px;min-width:0}
 
 /* ───── one shape per role (spec 022, user 2026-12-04: "같은 역할·같은 위치는 같은 모양") ─────
    rule 2 the page head: the month box, the CSV button and the main button are 42px high; the head's text buttons are one
@@ -1389,6 +1389,7 @@ a.ib{text-decoration:none}
   .tbl.phc td.nmc{flex:1 1 0;min-width:0;max-width:none;width:auto}
   .tbl.phc td.act{flex:none;margin-left:auto}
   .tbl.phc td:not(.nmc):not(.act){flex:0 1 auto;order:2;font-size:13px}
+  .tbl.phc td[data-l]{display:flex;align-items:baseline;min-width:0}
   .tbl.phc td[data-l]:not(:empty)::before{content:attr(data-l);margin-right:6px;font-size:12px;font-weight:600;color:var(--ink-3)}
   .tbl.phc tr::after{content:"";order:1;flex-basis:100%;height:0}
 }

@@ -9,6 +9,8 @@
 // The design's "모두 확인" is left out: the server marks a proposal stale when anything changed since it was made
 // (server/proposals.ts, the whole state's hash), so confirming one makes every other waiting one stale — a batch would
 // apply the first and spoil the rest. Each is confirmed on its own card.
+import { vEll } from '../lib/ell'
+import Tabs from '../components/ui/Tabs.vue'
 import { computed, onActivated, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from '../components/ui/Button.vue'
@@ -18,7 +20,6 @@ import Note from '../components/ui/Note.vue'
 import PageHead from '../components/ui/PageHead.vue'
 import Pill from '../components/ui/Pill.vue'
 import ProposalCard from '../components/ui/ProposalCard.vue'
-import Seg from '../components/ui/Seg.vue'
 import SmallLink from '../components/ui/SmallLink.vue'
 import ProposalDetail from '../components/pending/ProposalDetail.vue'
 import { applyText, areaText, deltaInk, effectOf, pairOf } from '../components/pending/proposal-words'
@@ -108,18 +109,14 @@ function keepMat(a: Account, month: string) {
 
 <template>
   <main class="main pending" data-testid="pending">
-    <PageHead :title="t('pending.title')" :desc="t('pending.headDesc')">
-      <Button icon="key" to="/settings/ai">{{ t('pending.manageKeys') }}</Button>
-    </PageHead>
+    <PageHead :title="t('pending.title')" :desc="t('pending.headDesc')" :secondary="{ label: t('pending.manageKeys'), to: '/settings/ai' }" />
     <Note v-if="proposals.error" warn role="alert">{{ proposals.error }} <Button sm kind="ghost" @click="proposals.error = ''">{{ t('common.close') }}</Button></Note>
 
     <div class="pgrid">
       <section class="pmain" :aria-label="t('pending.title')" style="gap:12px">
         <p class="pnote" style="margin:0"><Icon name="clock" /><span>{{ t('pending.notice') }} <b class="num" data-testid="pending-left">{{ t('pending.leftN', { n: left }) }}</b></span></p>
-        <div class="hbar2">
-          <Seg v-model="filter" :items="seg" :label="t('pending.filterLabel')" />
-          <span class="hint cn">{{ t('pending.expiryHint') }}</span>
-        </div>
+        <Tabs v-model="filter" :items="seg" :label="t('pending.filterLabel')" />
+        <span class="hint">{{ t('pending.expiryHint') }}</span>
 
         <ProposalCard
           v-for="g in goals" :key="`${g.kind}-${g.alert.account.id}`"
@@ -173,7 +170,7 @@ function keepMat(a: Account, month: string) {
         <section class="scard">
           <span class="hint">{{ t('pending.asideTitle') }}</span>
           <template v-if="sel">
-            <h2 style="font-size:18px;overflow-wrap:anywhere">{{ proposalTitle(sel) }}</h2>
+            <h2 v-ell="2" style="font-size:18px">{{ proposalTitle(sel) }}</h2>
             <ProposalDetail :p="sel" />
           </template>
           <span v-else class="hint">{{ t('pending.asidePick') }}</span>

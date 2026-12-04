@@ -8,7 +8,6 @@ import { exportJson } from '../lib/store'
 import { copyText } from '../lib/clipboard'
 import { showToast } from '../lib/toast'
 import { t } from '../i18n'
-import Button from '../components/ui/Button.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
 import InfoPanel from '../components/ui/InfoPanel.vue'
 import ListRow from '../components/ui/ListRow.vue'
@@ -46,10 +45,8 @@ const picked = ref(false)
 
 <template>
   <main class="main" data-testid="dev">
-    <PageHead :title="t('dev.title')">
+    <PageHead :title="t('dev.title')" :add="tab === 'json' ? { label: t('dev.copyJson'), icon: 'copy' } : null" :secondary="tab === 'json' ? null : { label: t('dev.parts.gallery'), to: '/_kit' }" @add="copy">
       <template #desc><i18n-t keypath="dev.desc" tag="span"><template #seed><code>pnpm db:seed</code></template><template #schema><code>server/db/schema.ts</code></template></i18n-t></template>
-      <Button v-if="tab === 'json'" kind="pri" icon="copy" @click="copy">{{ t('dev.copyJson') }}</Button>
-      <Button v-else to="/_kit" icon="layers">{{ t('dev.parts.gallery') }}</Button>
     </PageHead>
     <Tabs v-model="tab" :items="tabs" :label="t('dev.title')" />
 

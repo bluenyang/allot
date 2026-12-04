@@ -5,6 +5,7 @@
 // phone each event is a dot under the number. Days of the months around are faint. Pressing a day chooses it (brand
 // ground, 1.5px brand border): the page shows that day's list. The legend sits above the grid, under it on a phone.
 // It only draws: the page hands the events by date (YYYY-MM-DD) and every text.
+import { vEll } from '../../lib/ell'
 import { computed } from 'vue'
 
 export type CalChipTone = 'in' | 'send' | 'spend' | 'plan' | 'none'
@@ -68,7 +69,7 @@ const weeks = computed(() => {
           >
             <span :class="['cgn', 'num', { today: d.today }]">{{ d.num }}</span>
             <small v-if="d.holiday" class="cghol">{{ d.holiday }}</small>
-            <span v-for="c in d.chips" :key="c.key" :class="['cgc', `t-${c.tone}`, { dashed: c.dashed }]"><b>{{ c.name }}</b><span v-if="c.amount" class="cga num">{{ c.amount }}</span></span>
+            <span v-for="c in d.chips" :key="c.key" :class="['cgc', `t-${c.tone}`, { dashed: c.dashed }]"><b v-ell="2">{{ c.name }}</b><span v-if="c.amount" class="cga num">{{ c.amount }}</span></span>
             <small v-if="d.rest" class="cgm">{{ more(d.rest) }}</small>
             <span v-if="d.dots.length" class="cgdots" aria-hidden="true"><i v-for="c in d.dots" :key="c.key" :class="`t-${c.tone}`" /></span>
           </button>

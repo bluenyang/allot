@@ -5,6 +5,9 @@
 // 로그인 방식 (password with its policy and login locks, OIDC, GitHub, Google; the OAuth switch), API 키 (may a key have
 // no expiry) and 서버 (the design's server, backup, devices and log cards: no feature yet, 준비 중). Every call is the
 // one the screen before made.
+import RowActions from '../components/ui/RowActions.vue'
+import Ell from '../components/ui/Ell.vue'
+import { vEll } from '../lib/ell'
 import { computed, onActivated, onMounted, ref } from 'vue'
 import Button from '../components/ui/Button.vue'
 import Dialog from '../components/ui/Dialog.vue'
@@ -139,25 +142,25 @@ async function providerDone(msg: string) {
 
 <template>
   <main class="main admin" data-testid="admin">
-    <PageHead :title="t('admin.title')" :desc="t('admin.desc')">
-      <Button v-if="tab === 'users'" kind="pri" icon="user-plus" data-testid="admin-new-user" @click="userEdit = { user: null }">{{ t('admin.newAccountBtn') }}</Button>
-      <SoonButton v-else-if="tab === 'server'" pri icon="download">{{ t('admin.d22.backupNow') }}</SoonButton>
-    </PageHead>
+    <PageHead :title="t('admin.title')" :desc="t('admin.desc')"
+      :add="tab === 'users' ? { label: t('admin.newAccountBtn'), icon: 'user-plus', testid: 'admin-new-user' } : tab === 'server' ? { label: t('admin.d22.backupNow'), icon: 'download', soon: true } : null"
+      @add="userEdit = { user: null }" />
     <Note v-if="error" warn role="alert">{{ error }}</Note>
     <Tabs v-model="tab" :items="tabs" :label="t('admin.tabsLabel')" />
 
     <template v-if="tab === 'users'">
       <section class="scard admtbl" data-testid="admin-users">
         <div class="sch"><h2>{{ t('admin.accounts') }}</h2><span class="hint">{{ summary }}</span></div>
-        <div class="tw"><table class="tbl">
-          <thead><tr><th scope="col">{{ t('login.email') }}</th><th scope="col">{{ t('admin.name') }}</th><th scope="col">{{ t('admin.role') }}</th><th scope="col">{{ t('admin.status') }}</th><th scope="col">{{ t('admin.admissionCol') }}</th><th scope="col">{{ t('admin.createdCol') }}</th><th scope="col" class="r"><span class="setsr">{{ t('admin.manage') }}</span></th></tr></thead>
+        <div class="tw"><table class="tbl phc">
+          <thead><tr><th scope="col">{{ t('login.email') }}</th><th scope="col" class="nw">{{ t('admin.name') }}</th><th scope="col" class="nw">{{ t('admin.role') }}</th><th scope="col" class="nw">{{ t('admin.status') }}</th><th scope="col" class="nw">{{ t('admin.admissionCol') }}</th><th scope="col" class="nw">{{ t('admin.createdCol') }}</th><th scope="col" class="r"><span class="setsr">{{ t('admin.manage') }}</span></th></tr></thead>
           <tbody>
             <tr v-for="u in users" :key="u.id" :data-user="u.email">
-              <td><span class="nm">{{ u.email }}</span><small v-if="u.id === meId" class="hint"> {{ t('admin.me') }}</small></td><td>{{ u.name }}</td>
-              <td><Pill :tone="u.role === 'admin' ? 'brand' : 'none'">{{ u.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }}</Pill></td>
-              <td><Pill :tone="statusTone(u)">{{ STATUS(u) }}</Pill></td>
-              <td class="hint">{{ ADMISSION(u.admission) }}</td><td class="num hint">{{ fmt(u.createdAt) }}</td>
-              <td class="r"><Button sm :aria-label="t('admin.manageLabel', { email: u.email })" @click="userEdit = { user: u }">{{ t('admin.manage') }}</Button></td>
+              <td class="nmc"><span class="hrow" style="gap:6px;flex-wrap:nowrap"><b v-ell class="nm">{{ u.email }}</b><small v-if="u.id === meId" class="hint" style="flex:none">{{ t('admin.me') }}</small></span></td>
+              <td class="nw" :data-l="t('admin.name')"><Ell :text="u.name" style="max-width:160px" /></td>
+              <td class="nw"><Pill :tone="u.role === 'admin' ? 'brand' : 'none'">{{ u.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }}</Pill></td>
+              <td class="nw"><Pill :tone="statusTone(u)">{{ STATUS(u) }}</Pill></td>
+              <td class="hint nw">{{ ADMISSION(u.admission) }}</td><td class="num hint nw">{{ fmt(u.createdAt) }}</td>
+              <td class="r act"><RowActions :items="[{ icon: 'sliders', label: t('admin.manageLabel', { email: u.email }), tip: t('admin.manage'), onClick: () => (userEdit = { user: u }) }]" /></td>
             </tr>
           </tbody>
         </table></div>

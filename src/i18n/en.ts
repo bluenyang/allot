@@ -501,6 +501,8 @@ export const en = {
       unlinkNote: 'Once unlinked you cannot sign in this way. You can link it again later.',
       sessions: 'Signed-in devices',
       sessionsHint: 'Where this account is signed in',
+      sessionsMore: 'Show more ({n})',
+      sessionsLess: 'Show less',
       sessionsFailed: 'Could not load the signed-in devices.',
       deviceUnknown: 'Unknown device',
       sessionNow: 'In use now',

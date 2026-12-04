@@ -8,6 +8,7 @@
 // A set is reverted like a commit, after the confirm dialog: the opposite change is saved as a new set (a revert can be
 // reverted again). The server refuses when a row changed since (409) or a rule would break (400); the dialog shows the
 // reason and stays open. On a phone: one card per set.
+import { vEll } from '../lib/ell'
 import { computed, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Button from '../components/ui/Button.vue'
 import ChangeTable from '../components/ui/ChangeTable.vue'
@@ -274,10 +275,8 @@ async function revert() {
 
 <template>
   <main class="main history" data-testid="history">
-    <PageHead :title="t('history.title')" :desc="t('history.headDesc')">
-      <Button icon="clock" to="/pending">{{ t('history.pendingLink') }}</Button>
-      <Button kind="pri" icon="download" data-testid="history-csv" @click="exportCsv">{{ t('history.csv') }}</Button>
-    </PageHead>
+    <PageHead :title="t('history.title')" :desc="t('history.headDesc')" :csv="{ label: t('history.csv'), testid: 'history-csv' }"
+      :secondary="{ label: t('history.pendingLink'), to: '/pending' }" @csv="exportCsv" />
     <Note v-if="error" warn role="alert">{{ error }} <Button sm kind="ghost" @click="error = ''">{{ t('common.close') }}</Button></Note>
 
     <div class="hbar">
@@ -304,8 +303,8 @@ async function revert() {
           <div class="hgrid">
             <span class="hwhen"><span class="num">{{ dayOf(s.at) }}</span><small class="num">{{ timeOf(s.at) }}</small></span>
             <span class="hwhat">
-              <span><span class="hop">{{ parts(s).op }}</span><template v-if="parts(s).target"> · <b :class="{ struck: !!s.revertedBy }">{{ parts(s).target }}</b></template>
-                <Pill v-if="s.revertedBy" style="margin-left:6px">{{ t('history.revertOf') }}</Pill></span>
+              <span class="hrow" style="gap:6px;flex-wrap:nowrap"><span v-ell><span class="hop">{{ parts(s).op }}</span><template v-if="parts(s).target"> · <b :class="{ struck: !!s.revertedBy }">{{ parts(s).target }}</b></template></span>
+                <Pill v-if="s.revertedBy">{{ t('history.revertOf') }}</Pill></span>
               <small>{{ areaOf(s) }}</small>
             </span>
             <span><DiffLine v-if="lineOf(s).diff" :from="lineOf(s).diff!.from" :to="lineOf(s).diff!.to" /><span v-else class="hint">{{ lineOf(s).text }}</span></span>
@@ -313,7 +312,7 @@ async function revert() {
             <span class="hact">
               <IconButton icon="chev-d" sm :label="t('history.openLabel', { title: summary(s) })" :expanded="open.has(s.id) ? 'true' : 'false'" @click="toggle(s.id)" />
               <span v-if="s.revertedBy" class="hint">{{ t('history.revertedHint') }}</span>
-              <Button v-else sm icon="undo" :disabled="busy" @click="openAsk(s)">{{ t('history.revertBtn') }}</Button>
+              <IconButton v-else icon="undo" sm :label="t('history.revertBtn')" :disabled="busy" @click="openAsk(s)" />
             </span>
           </div>
           <div v-if="open.has(s.id)" class="hdet">
@@ -336,15 +335,15 @@ async function revert() {
       <ul class="hcards" :aria-label="t('history.listLabel')">
         <li v-for="s in shown" :key="s.id" :class="['hcard', { rev: s.revertOf }]" :data-set="s.id">
           <div class="hch">
-            <span class="hwhat"><b :class="{ struck: !!s.revertedBy }">{{ summary(s) }}</b><small class="num">{{ dayOf(s.at) }} {{ timeOf(s.at) }} · {{ areaOf(s) }}</small></span>
+            <span class="hwhat"><b v-ell :class="{ struck: !!s.revertedBy }">{{ summary(s) }}</b><small class="num">{{ dayOf(s.at) }} {{ timeOf(s.at) }} · {{ areaOf(s) }}</small></span>
             <Pill :tone="isAi(s) ? 'brand' : 'none'">{{ actorOf(s) }}</Pill>
           </div>
           <div class="hcb">
             <DiffLine v-if="lineOf(s).diff" :from="lineOf(s).diff!.from" :to="lineOf(s).diff!.to" /><span v-else class="hint">{{ lineOf(s).text }}</span>
             <span class="hact">
-              <IconButton icon="chev-d" :label="t('history.openLabel', { title: summary(s) })" :expanded="open.has(s.id) ? 'true' : 'false'" @click="toggle(s.id)" />
+              <IconButton icon="chev-d" sm :label="t('history.openLabel', { title: summary(s) })" :expanded="open.has(s.id) ? 'true' : 'false'" @click="toggle(s.id)" />
               <span v-if="s.revertedBy" class="hint">{{ t('history.revertedHint') }}</span>
-              <IconButton v-else icon="undo" :label="t('history.revertBtn')" :disabled="busy" @click="openAsk(s)" />
+              <IconButton v-else icon="undo" sm :label="t('history.revertBtn')" :disabled="busy" @click="openAsk(s)" />
             </span>
           </div>
           <div v-if="open.has(s.id)" class="hdet">

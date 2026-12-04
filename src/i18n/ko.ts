@@ -502,6 +502,8 @@ export const ko = {
       unlinkNote: '해제하면 이 방식으로는 로그인할 수 없어요. 나중에 다시 연결할 수 있어요.',
       sessions: '로그인한 기기',
       sessionsHint: '이 계정으로 로그인해 있는 곳',
+      sessionsMore: '더 보기 ({n})',
+      sessionsLess: '접기',
       sessionsFailed: '로그인한 기기를 불러오지 못했어요.',
       deviceUnknown: '알 수 없는 기기',
       sessionNow: '지금 사용 중',

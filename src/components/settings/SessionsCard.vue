@@ -3,6 +3,8 @@
 // Better Auth's list-sessions (only that user's sessions that have not ended), each with its system and browser read
 // from the user agent and when it was last used — no address, no place. This browser's session says so; any other can
 // be signed out with Better Auth's revoke-session (it ends only a session of the signed-in user).
+import RowActions from '../ui/RowActions.vue'
+import { vEll } from '../../lib/ell'
 import { computed, onActivated, onMounted, ref } from 'vue'
 import Button from '../ui/Button.vue'
 import IconTile from '../ui/IconTile.vue'
@@ -57,6 +59,7 @@ async function signOut(s: Sess) {
     busy.value = ''
   }
 }
+const all = ref(false)
 </script>
 
 <template>
@@ -64,12 +67,14 @@ async function signOut(s: Sess) {
     <div class="sch"><h2>{{ t('settings.d22.sessions') }}</h2><span class="hint">{{ t('settings.d22.sessionsHint') }}</span></div>
     <Note v-if="error" warn role="alert">{{ error }}</Note>
     <ul v-if="rows.length" class="setlist">
-      <li v-for="r in rows" :key="r.s.id" :data-session="r.mine ? 'this' : 'other'">
+      <li v-for="r in rows.slice(0, all ? rows.length : 5)" :key="r.s.id" :data-session="r.mine ? 'this' : 'other'">
         <IconTile :icon="r.icon" tone="none" />
-        <span class="setnm"><b>{{ r.name }} <Pill v-if="r.mine" tone="in">{{ t('settings.d22.thisBrowser') }}</Pill></b><small>{{ r.at }}</small></span>
-        <Button v-if="!r.mine" sm icon="logout" :disabled="!!busy" :aria-label="t('settings.d22.sessionOutLabel', { name: r.name })" @click="signOut(r.s)">{{ t('shell.logout') }}</Button>
+        <span class="setnm"><b><span v-ell>{{ r.name }}</span> <Pill v-if="r.mine" tone="in">{{ t('settings.d22.thisBrowser') }}</Pill></b><small v-ell>{{ r.at }}</small></span>
+        <RowActions :slots="1" :items="[!r.mine && { icon: 'logout', label: t('settings.d22.sessionOutLabel', { name: r.name }), tip: t('shell.logout'), disabled: !!busy, onClick: () => signOut(r.s) }]" />
       </li>
     </ul>
     <span v-else-if="loaded" class="hint">{{ t('settings.d22.sessionsNone') }}</span>
+    <!-- rule 5 (user 2026-12-04): five devices, 더 보기 shows the rest -->
+    <span v-if="rows.length > 5" class="capmore"><Button sm :icon="all ? 'chev-l' : 'chev-d'" @click="all = !all">{{ all ? t('settings.d22.sessionsLess') : t('settings.d22.sessionsMore', { n: rows.length - 5 }) }}</Button></span>
   </section>
 </template>
