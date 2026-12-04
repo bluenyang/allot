@@ -32,7 +32,6 @@ import MoneyInput from '../ui/MoneyInput.vue'
 import Note from '../ui/Note.vue'
 import Pill from '../ui/Pill.vue'
 import OpenLink from '../ui/OpenLink.vue'
-import SmallLink from '../ui/SmallLink.vue'
 import Tabs from '../ui/Tabs.vue'
 import { t, type MessageKey } from '../../i18n'
 import { accountKinds } from '../../lib/money-flow'
@@ -192,7 +191,7 @@ const round = computed({ get: () => String(set.value.subRound), set: (v: string)
       </Card>
     </template>
 
-    <Card v-else-if="flowTab === 'living'" :title="t('payroll.livingTitle')" data-testid="living-list">
+    <Card v-else-if="flowTab === 'living'" :title="t('payroll.livingTitle')" :help="t('payroll.livingFoot')" data-testid="living-list">
       <template #actions><span class="hrow" style="gap:10px"><b class="num">{{ fmtMoney(livingNow.sum) }}</b><OpenLink to="/living" :name="t('shell.pages.living')" /></span></template>
       <div class="sec" style="border-bottom:0">
         <Note v-if="!livingNow.rows.length">{{ t('payroll.livingEmpty') }}</Note>
@@ -200,11 +199,11 @@ const round = computed({ get: () => String(set.value.subRound), set: (v: string)
           <span class="hrow" style="flex-wrap:nowrap"><span style="flex-grow:1;min-width:0;overflow-wrap:anywhere">{{ l.item.name }}</span><span class="num" style="white-space:nowrap"><b>{{ fmtMoney(l.amount) }}</b> <small class="hint">{{ shareText(l.amount, livingNow.sum) }}</small></span></span>
           <span class="prog" aria-hidden="true"><i :style="{ width: `${share(l.amount)}%`, background: 'var(--brand)' }" /></span>
         </div>
-        <i18n-t keypath="payroll.livingFoot" tag="p" class="hint" style="margin:0"><template #link><SmallLink to="/living">{{ t('payroll.livingLink') }}</SmallLink></template></i18n-t>
       </div>
     </Card>
 
-    <Card v-else :title="t('payroll.settings')" data-testid="pay-settings">
+    <Card v-else :title="t('payroll.settings')" :help="t('payroll.settingsNote')" data-testid="pay-settings">
+      <template #actions><OpenLink to="/settings/general" :name="t('shell.pages.settings')" /></template>
       <div class="sec" style="border-bottom:0;gap:16px">
         <Field v-slot="{ id }" :label="t('payroll.netPay')" :hint="t('payroll.netPayHint')"><MoneyInput :id="id" v-model="netPay" data-testid="st-pay" /></Field>
         <Field v-slot="{ id, lid }" :label="t('payroll.subRound')" :hint="t('payroll.subRoundHint')" as-button>
@@ -216,7 +215,6 @@ const round = computed({ get: () => String(set.value.subRound), set: (v: string)
           :hint-tone="payUnlinks.length ? 'var(--warn-ink)' : undefined">
           <Dropdown :id="id" v-model="payAccount" :options="payAccountOpts" :title="t('payroll.payAccount')" full :labelledby="lid" data-testid="st-payacc" />
         </Field>
-        <i18n-t keypath="payroll.settingsNote" tag="p" class="hint" style="margin:0"><template #link><SmallLink to="/settings/general">{{ t('payroll.settingsLink') }}</SmallLink></template></i18n-t>
       </div>
       <div class="foot">
         <span class="hint" role="status" style="flex-grow:1;min-width:0" data-testid="settings-msg">{{ setMsg }}</span>

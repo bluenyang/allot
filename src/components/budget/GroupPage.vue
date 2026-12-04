@@ -18,6 +18,7 @@ import TotalDialog from './TotalDialog.vue'
 import MaturityTable from './MaturityTable.vue'
 import HistoryTable from './HistoryTable.vue'
 import Button from '../ui/Button.vue'
+import OpenLink from '../ui/OpenLink.vue'
 import Note from '../ui/Note.vue'
 import Seg from '../ui/Seg.vue'
 import { t, type MessageKey } from '../../i18n'
@@ -331,7 +332,7 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', ym.value
       <div style="padding:14px 18px 0">
         <Note v-if="perItem.length" data-testid="per-item-targets">
           {{ t('budget.perItemNote', { cat, n: perItem.length }) }}
-          <Button sm to="/flow" style="margin-left:8px">{{ t('budget.perItemLink') }}</Button>
+          <OpenLink to="/flow" :name="t('mf.title')" style="margin-left:8px" />
         </Note>
         <Note v-else warn data-testid="no-target">
           {{ t('budget.noTargetNote', { cat }) }}

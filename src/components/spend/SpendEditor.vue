@@ -23,7 +23,7 @@ import RatioBar from '../ui/RatioBar.vue'
 import ReadValue from '../ui/ReadValue.vue'
 import ResultBox from '../ui/ResultBox.vue'
 import Seg from '../ui/Seg.vue'
-import SmallLink from '../ui/SmallLink.vue'
+import OpenLink from '../ui/OpenLink.vue'
 import SumLine from '../ui/SumLine.vue'
 import TextArea from '../ui/TextArea.vue'
 import TextInput from '../ui/TextInput.vue'
@@ -452,7 +452,7 @@ const setDate = (i: number, v: string) => { customDates.value[i] = v }
       <div v-if="isBuf" class="fld">
         <span id="sp-bcard-l" class="lbl">{{ t('spending.ed.bufCard') }} <span class="req">*</span> <HelpButton :text="t('spending.ed.bufCardTip')" /></span>
         <Dropdown v-if="bufCards.length" id="sp-bcard" v-model="cardId" :options="bufOpts" :off="bufOff" :title="t('spending.ed.bufCard')" full labelledby="sp-bcard-l" />
-        <Note v-else data-testid="sp-nocard">{{ t('spending.ed.bufNoCard') }} <SmallLink to="/flow?tab=accounts">{{ t('spending.ed.bufToCards') }}</SmallLink></Note>
+        <Note v-else data-testid="sp-nocard">{{ t('spending.ed.bufNoCard') }} <OpenLink to="/flow?tab=accounts" :name="t('spending.ed.bufToCards')" /></Note>
       </div>
       <div v-if="multi" class="fld">
         <span id="sp-n-l" class="lbl">{{ countLabel }}</span>
