@@ -15,17 +15,20 @@ import Button from '../components/ui/Button.vue'
 import Dialog from '../components/ui/Dialog.vue'
 import DiffBars, { type DiffBar } from '../components/ui/DiffBars.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
-import IconButton from '../components/ui/IconButton.vue'
 import KvList from '../components/ui/KvList.vue'
 import ListRow from '../components/ui/ListRow.vue'
 import Mark from '../components/ui/Mark.vue'
 import MonthPicker, { type MonthBand } from '../components/ui/MonthPicker.vue'
 import Note from '../components/ui/Note.vue'
 import PageHead from '../components/ui/PageHead.vue'
+import PageSub from '../components/ui/PageSub.vue'
+import CapList from '../components/ui/CapList.vue'
+import RowActions, { type RowAct } from '../components/ui/RowActions.vue'
+import Ell from '../components/ui/Ell.vue'
+import { vEll } from '../lib/ell'
 import PanelRow from '../components/ui/PanelRow.vue'
 import Pill from '../components/ui/Pill.vue'
 import RatioBar from '../components/ui/RatioBar.vue'
-import Seg from '../components/ui/Seg.vue'
 import SmallLink from '../components/ui/SmallLink.vue'
 import StatTile from '../components/ui/StatTile.vue'
 import SumLine from '../components/ui/SumLine.vue'
@@ -140,11 +143,10 @@ const tabs = computed(() => [
   { id: 'regular' as const, label: t('income.tabRegular'), count: store.incomes.length + 1 },
   { id: 'diff' as const, label: t('income.tabDiff6') },
 ])
-const segs = computed(() => [
-  { id: 'got' as const, label: t('income.tabGot') },
-  { id: 'regular' as const, label: t('income.tabRegularShort') },
-  { id: 'diff' as const, label: t('income.tabDiffShort') },
-])
+/** a table or card row's one icon action (rule 6): 실제 금액 (receipt) while it is open, else 고치기 (pencil) */
+const rowAct = (r: Row): RowAct => (r.open
+  ? { icon: 'receipt', label: t('actual.writeName', { name: rowName(r) }), tip: t('income.writeActual'), kind: 'pri', onClick: () => openRow(r) }
+  : { icon: 'pencil', label: r.extra ? t('income.fixName', { name: r.name }) : t('actual.fixName', { name: rowName(r) }), tip: t('kit.edit'), onClick: () => openRow(r) })
 
 // ---------- the 받은 돈 table: the last six months ----------
 interface Row {
@@ -314,18 +316,18 @@ function exportCsv() {
 
 <template>
   <main class="main income" data-testid="income">
-    <PageHead :title="t('income.title')" :desc="headDesc">
-      <MonthPicker v-model="ym" :now="thisYm" :band="band" :group="t('income.monthNav')" />
-      <IconButton icon="download" :label="t('income.csvLabel', { month: monthName })" data-testid="income-csv" @click="exportCsv" />
-      <Button kind="pri" icon="plus" data-testid="income-write" @click="writeFirst">{{ t('income.writeActual') }}</Button>
+    <PageHead :title="t('income.title')" :desc="headDesc" :csv="{ label: t('income.csvLabel', { month: monthName }), testid: 'income-csv' }"
+      :add="{ label: t('income.writeActual'), icon: 'plus', testid: 'income-write' }" @csv="exportCsv" @add="writeFirst">
+      <template #month><MonthPicker v-model="ym" :now="thisYm" :band="band" :group="t('income.monthNav')" /></template>
     </PageHead>
-    <div class="hrow" style="gap:6px 10px;margin-top:-8px">
+    <PageSub>
       <Pill tone="none" :tip="phaseTip" data-testid="income-phase">{{ phaseText }}</Pill>
       <span v-if="period" class="hint num" data-testid="income-period">{{ period }}</span>
-      <span style="flex-grow:1" />
-      <Button sm icon="plus" data-testid="income-add-extra" @click="extraEdit = null">{{ t('income.addExtra') }}</Button>
-      <Button sm icon="plus" data-testid="income-add" @click="incEdit = null">{{ t('income.add') }}</Button>
-    </div>
+      <template #actions>
+        <Button sm icon="plus" data-testid="income-add-extra" @click="extraEdit = null">{{ t('income.addExtra') }}</Button>
+        <Button sm icon="plus" data-testid="income-add" @click="incEdit = null">{{ t('income.add') }}</Button>
+      </template>
+    </PageSub>
 
     <div class="pgrid">
       <div class="pmain">
@@ -353,9 +355,9 @@ function exportCsv() {
           </section>
         </template>
 
-        <Seg v-if="phone" v-model="tab" :items="segs" :label="t('income.tabsLabel')" class="segfull" />
+        <!-- rule 4 (user 2026-12-04): the page's tabs, outside the card, the same on a phone -->
+        <Tabs v-model="tab" :items="tabs" :label="t('income.tabsLabel')" />
         <section :class="phone ? 'icol' : 'scard tcard'">
-          <div v-if="!phone" class="tcardh"><Tabs v-model="tab" :items="tabs" :label="t('income.tabsLabel')" plain /></div>
 
           <!-- 받은 돈: the last six months -->
           <div v-if="tab === 'got'" data-testid="income-month" :class="phone ? 'icol' : ''">
@@ -366,26 +368,22 @@ function exportCsv() {
               </tr></thead>
               <tbody>
                 <tr v-for="r in rows" :key="r.key" :data-testid="r.line ? (r.current ? `inc-row-${r.line.key}` : `inc-row-${r.ym}-${r.line.key}`) : `inc-extra-${r.extra!.id}`" :class="{ cur: r.current }">
-                  <td class="num" style="color:var(--ink-3);white-space:nowrap">{{ mdd(r.date) }}</td>
-                  <td><b class="nm">{{ r.name }}</b><small class="hint" style="display:block">{{ r.note }}</small></td>
-                  <td>{{ accountName(r.accountId) || '—' }}</td>
-                  <td class="r num" style="color:var(--ink-3)">{{ r.expected }}</td>
-                  <td class="r num" style="font-weight:600;color:var(--in-ink)">{{ r.got }}</td>
-                  <td><Mark :mark="r.mark" focusable /></td>
-                  <td class="r">
-                    <IconButton v-if="r.open" icon="pencil" kind="pri" sm :label="t('actual.writeName', { name: rowName(r) })" :tip="t('income.writeActual')" @click="openRow(r)" />
-                    <IconButton v-else icon="pencil" sm :label="r.extra ? t('income.fixName', { name: r.name }) : t('actual.fixName', { name: rowName(r) })" @click="openRow(r)" />
-                  </td>
+                  <td class="num nw" style="color:var(--ink-3)">{{ mdd(r.date) }}</td>
+                  <td class="nmc"><b v-ell class="nm">{{ r.name }}</b><small v-ell class="hint">{{ r.note }}</small></td>
+                  <td class="accc"><Ell :text="accountName(r.accountId) || '—'" /></td>
+                  <td class="r num nw" style="color:var(--ink-3)">{{ r.expected }}</td>
+                  <td class="r num nw" style="font-weight:600;color:var(--in-ink)">{{ r.got }}</td>
+                  <td class="nw"><Mark :mark="r.mark" focusable /></td>
+                  <td class="r nw"><RowActions :slots="1" :items="[rowAct(r)]" /></td>
                 </tr>
               </tbody>
             </table></div>
             <template v-else>
               <div v-for="r in rows" :key="r.key" class="rcard" :data-testid="r.line ? (r.current ? `inc-row-${r.line.key}` : `inc-row-${r.ym}-${r.line.key}`) : `inc-extra-${r.extra!.id}`">
-                <div class="rch"><span class="nm"><b>{{ r.name }}</b><small>{{ mdd(r.date) }} · {{ r.note }}</small></span><Mark :mark="r.mark" focusable /></div>
+                <div class="rch"><span class="nm"><b v-ell>{{ r.name }}</b><small v-ell>{{ mdd(r.date) }} · {{ r.note }}</small></span><Mark :mark="r.mark" focusable /></div>
                 <div class="rcb">
                   <span class="nm"><small>{{ t('income.colExpected') }} {{ r.expected }}</small><b class="num" style="color:var(--in-ink)">{{ r.got }}</b></span>
-                  <Button v-if="r.open" kind="pri" icon="pencil" :aria-label="t('actual.writeName', { name: rowName(r) })" @click="openRow(r)">{{ t('income.writeActual') }}</Button>
-                  <IconButton v-else icon="pencil" :label="r.extra ? t('income.fixName', { name: r.name }) : t('actual.fixName', { name: rowName(r) })" @click="openRow(r)" />
+                  <RowActions :slots="1" :items="[rowAct(r)]" />
                 </div>
               </div>
             </template>
@@ -412,14 +410,13 @@ function exportCsv() {
               <Button sm icon="plus" @click="incEdit = null">{{ t('income.regularAdd') }}</Button>
             </div>
             <div v-for="g in regular" :key="g.id ?? 'salary'" :class="phone ? 'rcard' : 'rgrow'" :data-testid="g.id === null ? 'reg-salary' : `reg-${g.id}`">
-              <span class="nm"><b>{{ g.name }}</b><small>{{ g.rule }}<template v-if="phone && accountName(g.accountId)"> · {{ accountName(g.accountId) }}</template></small></span>
-              <span v-if="!phone" class="hint rga">{{ accountName(g.accountId) || '—' }}</span>
+              <span class="nm"><b v-ell>{{ g.name }}</b><small v-ell>{{ g.rule }}<template v-if="phone && accountName(g.accountId)"> · {{ accountName(g.accountId) }}</template></small></span>
+              <span v-if="!phone" class="hint rga"><Ell :text="accountName(g.accountId) || '—'" /></span>
               <b class="num rgv">{{ fmtMoney(g.amount) }}</b>
-              <span class="rgb">
-                <Button v-if="g.row?.open" sm kind="pri" :aria-label="t('actual.writeName', { name: g.name })" @click="openRow(g.row)">{{ t('income.writeActual') }}</Button>
-                <Button v-else-if="g.row" sm :aria-label="t('actual.fixName', { name: g.name })" @click="openRow(g.row)">{{ t('actual.fix') }}</Button>
-                <IconButton icon="pencil" sm :label="t('income.fixName', { name: g.name })" @click="editRegular(g.id)" />
-              </span>
+              <RowActions :slots="2" :items="[
+                g.row?.open ? { icon: 'receipt', label: t('actual.writeName', { name: g.name }), tip: t('income.writeActual'), kind: 'pri', onClick: () => openRow(g.row!) }
+                : g.row ? { icon: 'receipt', label: t('actual.fixName', { name: g.name }), tip: t('actual.fix'), onClick: () => openRow(g.row!) } : null,
+                { icon: 'pencil', label: t('income.fixName', { name: g.name }), tip: t('kit.edit'), onClick: () => editRegular(g.id) }]" />
             </div>
           </div>
 
@@ -446,9 +443,11 @@ function exportCsv() {
           <SmallLink to="/">{{ t('income.aside.seeHome') }}</SmallLink>
         </section>
         <section class="scard">
-          <div class="sch"><h2>{{ t('income.box.days') }}</h2><span class="hint">{{ t('income.box.count', { n: days.length }) }}</span></div>
-          <div><PanelRow v-for="r in days" :key="r.key" :data-income="r.line!.key" :name="r.name" :sub="`${mdd(r.date)} · ${r.accountId ? accountName(r.accountId) : t('income.box.toLeft')}`"
-            :dot="mark('in')" :amount="r.mark.main" :mark="r.mark" @receipt="openRow(r)" /></div>
+          <!-- rule 5: the next three days; the link opens the 받은 돈 tab, which lists them all -->
+          <CapList :rows="days" :max="3" :key-of="(r) => r.key" :title="t('income.box.days')" :hint="t('income.box.count', { n: days.length })" :more-label="t('income.box.daysAll')" @more="tab = 'got'">
+            <template #default="{ row: r }"><PanelRow :data-income="r.line!.key" :name="r.name" :sub="`${mdd(r.date)} · ${r.accountId ? accountName(r.accountId) : t('income.box.toLeft')}`"
+              :dot="mark('in')" :amount="r.mark.main" :mark="r.mark" @receipt="openRow(r)" /></template>
+          </CapList>
         </section>
         <section class="scard">
           <div class="sch"><h2>{{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) }) }}</h2><span class="hint">{{ t('income.box.nextHint', { n: next.rows.filter((r) => r.expected > 0).length }) }}</span></div>

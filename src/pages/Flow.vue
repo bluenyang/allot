@@ -21,6 +21,7 @@ import IconButton from '../components/ui/IconButton.vue'
 import InfoPanel from '../components/ui/InfoPanel.vue'
 import KvList from '../components/ui/KvList.vue'
 import PageHead from '../components/ui/PageHead.vue'
+import PageSub from '../components/ui/PageSub.vue'
 import StatTile from '../components/ui/StatTile.vue'
 import MiniBars from '../components/ui/MiniBars.vue'
 import MonthPicker, { type MonthBand } from '../components/ui/MonthPicker.vue'
@@ -478,23 +479,23 @@ function exportCsv() {
 
 <template>
   <main class="main flow" data-testid="flow">
-    <PageHead :title="t('flow.title')" :desc="t('mf.headDesc')">
-      <MonthPicker v-model="ym" :now="thisYm" :band="band" :group="t('flow.month')" />
-      <IconButton icon="download" :label="t('mf.csvLabel', { month: monthName })" data-testid="flow-csv" @click="exportCsv" />
-      <Button kind="pri" icon="pencil" data-testid="flow-edit" @click="editOpen = { targetId: null }">{{ t('mf.editSplit') }}</Button>
+    <PageHead :title="t('flow.title')" :desc="t('mf.headDesc')" :csv="{ label: t('mf.csvLabel', { month: monthName }), testid: 'flow-csv' }"
+      :add="{ label: t('mf.editSplit'), icon: 'pencil', testid: 'flow-edit' }" @csv="exportCsv" @add="editOpen = { targetId: null }">
+      <template #month><MonthPicker v-model="ym" :now="thisYm" :band="band" :group="t('flow.month')" /></template>
     </PageHead>
     <!-- the 구간 toolbar (the design's), with what the head had before: the phase pill, the period, + 통장, + 보내기 -->
-    <div class="ftool" data-testid="flow-tool" style="margin-top:-8px">
+    <PageSub data-testid="flow-tool">
       <span id="flow-seg-l" class="hint">{{ t('mf.seg') }}</span>
       <Dropdown v-if="phaseRows.length" v-model="phaseModel" :options="phaseOptions" :title="t('mf.seg')" labelledby="flow-seg-l" :off="[NO_PHASE]" data-testid="flow-seg" />
       <Pill tone="none" :tip="[phaseText, period].filter(Boolean).join('\n')" data-testid="flow-phase">{{ phaseText }}</Pill>
       <Pill v-if="payTry !== null" tone="warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</Pill>
       <span class="hint num">{{ phaseNote }}<template v-if="period"> · <span data-testid="flow-period">{{ period }}</span></template></span>
-      <span style="flex-grow:1" />
-      <Button sm icon="plus" data-testid="add-phase-head" @click="phaseEdit = { initial: null }">{{ t('flow.addPhase') }}</Button>
-      <Button sm icon="plus" data-testid="add-account" @click="accEdit = null">{{ t('flow.addAccountLabel') }}</Button>
-      <Button sm icon="plus" data-testid="add-send" @click="sendFrom = 'pay'">{{ t('flow.addSend') }}</Button>
-    </div>
+      <template #actions>
+        <Button sm icon="plus" data-testid="add-phase-head" @click="phaseEdit = { initial: null }">{{ t('flow.addPhase') }}</Button>
+        <Button sm icon="plus" data-testid="add-account" @click="accEdit = null">{{ t('flow.addAccountLabel') }}</Button>
+        <Button sm icon="plus" data-testid="add-send" @click="sendFrom = 'pay'">{{ t('flow.addSend') }}</Button>
+      </template>
+    </PageSub>
     <section class="stats" data-testid="flow-summary" :aria-label="t('mf.summaryLabel', { month: monthName })">
       <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :warn="k.warn" />
     </section>
@@ -562,7 +563,7 @@ function exportCsv() {
             <span v-if="!phaseRows.length" class="hint">{{ t('flow.noPhase') }}</span>
             <div v-for="r in phaseRows" :key="r.p.id" class="lrow2" data-testid="phase-row" :data-phase="r.p.name">
               <PanelRow plain :name="`${t('payroll.phaseNo', { n: r.no })} ${r.p.name}${r.now ? ` · ${t('flow.now')}` : ''}`" :sub="[`${ymLabel(r.p.from)} ~ ${r.p.to ? ymLabel(r.p.to) : t('flow.ongoing')}`, r.p.note].filter(Boolean).join(' · ')" :dot="r.now ? 'var(--brand)' : 'var(--c-none)'" amount="" />
-              <Button sm @click="select(`ph:${r.p.id}`)">{{ t('flow.see') }}</Button>
+              <IconButton icon="chev-r" sm :label="t('flow.see')" @click="select(`ph:${r.p.id}`)" />
               <IconButton icon="pencil" sm :label="t('payroll.editPhaseOf', { name: r.p.name })" @click="phaseEdit = { initial: r.p }" />
             </div>
           </PanelSection>
@@ -632,8 +633,8 @@ function exportCsv() {
                 <IconButton icon="pencil" sm :label="t('flow.editOf', { name: targetOf(l.targetId)!.name })" @click="editTarget(l.targetId)" />
               </template>
               <IconButton v-else-if="l.kind === 'transfer'" icon="pencil" sm :label="t('flow.editOf', { name: transferOf(l.transferId)?.name ?? '' })" @click="editTransfer(l.transferId)" />
-              <Button v-else-if="l.peer && !l.peer.startsWith('in:') && l.peer !== pickedAccount.id" sm @click="select(l.peer)">{{ t('flow.see') }}</Button>
-              <Button v-else-if="l.peer?.startsWith('in:')" sm @click="select(l.peer)">{{ t('flow.see') }}</Button>
+              <IconButton v-else-if="l.peer && !l.peer.startsWith('in:') && l.peer !== pickedAccount.id" icon="chev-r" sm :label="t('flow.see')" @click="select(l.peer)" />
+              <IconButton v-else-if="l.peer?.startsWith('in:')" icon="chev-r" sm :label="t('flow.see')" @click="select(l.peer)" />
             </div>
             <!-- what can be done to each target that sends here -->
             <template v-for="l in pickedAccount.in.filter((x) => (x.kind === 'target' || x.kind === 'group') && targetOf(x.targetId))" :key="`act-${l.key}`">
@@ -657,7 +658,7 @@ function exportCsv() {
                 <IconButton icon="swap" sm :label="t('flow.change.title', { name: transferOf(l.transferId)?.name ?? '' })" @click="changing = { kind: 'transfer', id: l.transferId! }" />
               </template>
               <IconButton v-else-if="(l.kind === 'target' || l.kind === 'group') && l.kept" icon="pencil" sm :label="t('flow.editOf', { name: targetOf(l.targetId)?.name ?? '' })" @click="editTarget(l.targetId)" />
-              <Button v-else-if="l.peer" sm @click="select(l.peer)">{{ t('flow.see') }}</Button>
+              <IconButton v-else-if="l.peer" icon="chev-r" sm :label="t('flow.see')" @click="select(l.peer)" />
             </div>
             <span v-if="!pickedAccount.out.length" class="hint">{{ t('flow.none') }}</span>
           </PanelSection>
@@ -716,7 +717,7 @@ function exportCsv() {
           <PanelSection v-if="pickedOutgo.moved.length" :title="t('mf.movedTitle')" data-testid="moved">
             <div v-for="m in pickedOutgo.moved" :key="`${m.type}:${m.id}`" class="lrow2" data-testid="moved-item" :data-where="m.where">
               <PanelRow plain :name="itemName(m.type, m.id)" :sub="t('mf.movedTo', { name: titleOf(m.where) })" dot="var(--c-none)" :amount="fmtMoney(m.amount)" />
-              <Button sm @click="select(m.where)">{{ t('flow.see') }}</Button>
+              <IconButton icon="chev-r" sm :label="t('flow.see')" @click="select(m.where)" />
             </div>
             <span class="hint">{{ t('mf.movedNote') }}</span>
           </PanelSection>
@@ -765,7 +766,7 @@ function exportCsv() {
 <style scoped>
 .big{font-size:24px;font-weight:800;letter-spacing:-.02em}
 /* a box line with its own buttons on the right */
-.lrow2{display:flex;align-items:center;gap:6px}
+.lrow2{display:flex;align-items:center;gap:2px}
 .lrow2 > :first-child{flex:1;min-width:0}
 .btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 /* the box's buttons: under its sections, left aligned */

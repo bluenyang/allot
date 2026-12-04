@@ -621,7 +621,8 @@ div.mini{display:flex;align-items:flex-end;gap:3px;height:74px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .stat{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
 .stat.warn{background:var(--warn-bg);border-color:var(--warn)}
-.sth{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.sth{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 6px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.sth .stn{white-space:nowrap}
 .stn{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .stw{display:inline-flex;align-items:center;gap:4px;color:var(--warn-ink);font-size:12px;font-weight:700;white-space:nowrap}
 .stl{font-size:12px;font-weight:600;color:var(--brand);text-decoration:none;white-space:nowrap}
@@ -798,13 +799,13 @@ footer{padding:14px 16px!important;flex-direction:column}
 .gtr.hd .gtm{padding:10px 0 10px 20px;font-size:12px;font-weight:600;color:var(--ink-3);cursor:default}
 .gtr.hd .gta,.gtr.hd .gte{text-align:right}
 .gtn{display:flex;flex-direction:column;gap:2px;min-width:0}
-.gtn b{font-weight:600;overflow-wrap:anywhere;word-break:keep-all}
+.gtn b{font-weight:600}
 .gtn small,.gta small,.gtg small{font-size:12px;color:var(--ink-3)}
 .gtt{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .gtph,.gtel{display:none}
 .gta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
 .gta b{font-weight:600;color:var(--send-ink)}
-.gtc{min-width:0;overflow-wrap:anywhere}
+.gtc{min-width:0}
 .gtg{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:13px}
 .gtbar{display:block;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
 .gtbar i{display:block;height:100%;border-radius:3px}
@@ -837,7 +838,7 @@ footer{padding:14px 16px!important;flex-direction:column}
 .gte{grid-area:e;display:flex;justify-content:space-between;gap:8px;font-size:12px}
 .gtph,.gtel{display:block}
 .gtel{font-weight:500;color:var(--ink-3)}
-.gtr .ib{margin-top:8px}
+.gtr .racts{margin-top:8px}
 .bsrc2 > div{border-left:0;border-top:1px solid var(--line)}
 .bsrc2 > div:first-child{border-top:0}
 }
@@ -852,12 +853,9 @@ footer{padding:14px 16px!important;flex-direction:column}
 .kvl dd{margin:0;text-align:right;color:var(--ink)}
 .kvl.box{padding:12px 14px;border-radius:10px;background:var(--soft);font-size:14px}
 .kvl.warn{background:var(--warn-bg)}
-/* a card holding underline tabs in its head (the design's 수입 tabs) and what sits under them */
+/* a card under the page's tabs whose tables run to its edges (수입) */
 .scard.tcard{padding:0;gap:0}
-.tcardh{padding:10px 12px 0;border-bottom:1px solid var(--line)}
-.tcardh .tabs{border-bottom:0}
 .tcard .tbody{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px}
-.tcard .tbl td,.tcard .tbl th{padding-left:20px;padding-right:12px}
 .tbl tr.cur td{background:var(--hover)}
 .tbl td .nm{font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
 .tfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 20px;border-top:1px solid var(--line)}
@@ -878,7 +876,6 @@ footer{padding:14px 16px!important;flex-direction:column}
 .isum small{font-size:12px;font-weight:600;color:var(--ink-3)}
 .isum b{font-size:15px;font-weight:700;white-space:nowrap}
 .icol{display:flex;flex-direction:column;gap:10px}
-.seg.segfull{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .rhead{display:flex;align-items:center;gap:8px}
 .rcard{display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
 .rch,.rcb{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -924,7 +921,6 @@ footer{padding:14px 16px!important;flex-direction:column}
 .fsec .lgr:first-of-type{border-top:1px solid var(--line)}
 @media (max-width:760px){
 /* worker A: 수입 · 자금 흐름 */
-.tcard .tbl td,.tcard .tbl th{padding-left:14px}
 .rgrow{padding:12px 14px}
 .rcb .btn{min-height:44px}
 .fmini{padding:12px 10px}
@@ -976,32 +972,33 @@ footer{padding:14px 16px!important;flex-direction:column}
 .spsplit > span{display:flex;flex-direction:column;gap:2px}
 .spsplit b{font-weight:600;white-space:nowrap}
 .sptab{display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.sptabs{padding:6px 12px 0;border-bottom:1px solid var(--line)}
 .spnote{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 20px;font-size:13px;color:var(--ink-3);border-bottom:1px solid var(--line);background:var(--soft)}
 .spnote b{font-weight:600;color:var(--ink);white-space:nowrap}
 .spbody{display:flex;flex-direction:column;min-width:0}
 .spbody > .ltool{padding:10px 20px}
-.sptbl{min-width:760px}
 .sptbl th,.sptbl td{padding:10px 14px}
 .sptbl th:first-child,.sptbl td:first-child{padding-left:20px}
 .sptbl th:last-child,.sptbl td:last-child{padding-right:20px}
 .sptbl tr.off td{color:var(--ink-3)}
-.spnm{display:block;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
-.spsub{display:block;font-size:12px;font-weight:400;word-break:keep-all;overflow-wrap:anywhere}
+.spnm{display:block;font-weight:600}
+.spsub{display:block;font-size:12px;font-weight:400}
+/* one 상태 cell (구독): the receipt pill over this month's charge */
+.stcell{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+/* tabs of a view inside a card (rule 4 sub) keep the card's side padding */
+.card .ptabs.sub{padding:0 20px}
 .spcards{flex-direction:column;gap:10px;padding:12px 16px}
 .spc{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card)}
 .spc.off{opacity:.65}
 .spc1,.spi1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
 .spcn{flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:2px}
-.spcn b{font-size:15px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
-.spcn small{font-size:12px;word-break:keep-all;overflow-wrap:anywhere}
+.spcn b{font-size:15px;font-weight:600}
+.spcn small{font-size:12px}
 .spamt{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .spamt b{font-size:15px;font-weight:700;color:var(--out-ink);white-space:nowrap}
 .spamt small{font-size:11px}
 .spi{display:flex;flex-direction:column;gap:12px;padding:16px 20px;border-top:1px solid var(--line)}
 .spi.off .spi1,.spi.off > .hrow{opacity:.75}
 .spdet{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.spdet .sptbl{min-width:620px}
 .spkvl{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
 .spfoot{margin:0;padding:12px 20px;font-size:12px;color:var(--ink-3);background:var(--soft);border-top:1px solid var(--line)}
 .spfoot a{font-weight:600;color:var(--brand);text-decoration:none}
@@ -1022,14 +1019,12 @@ footer{padding:14px 16px!important;flex-direction:column}
 .spchk.warn{background:var(--warn-bg)}
 .spchk.warn > .ic{color:var(--warn-ink)}
 .spchk .nm{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px;line-height:1.5}
-.spchk .nm b{font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.spchk .nm b{font-weight:600}
 .spchk .nm small{font-size:12px;color:var(--ink-3)}
 @media (max-width:760px){
   .spmv{font-size:22px}
   .spsplit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}
   .spsplit b{font-size:14px}
-  .sptabs .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .sptabs .tab{justify-content:center;padding:0 6px}
   .spnote,.spbody > .ltool,.spfoot,.spi,.spkp,.spstats,.spcalcs,.spchg{padding-left:14px;padding-right:14px}
   .spsearch,.spsearch .in{width:100%}
   .rlegend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -1329,12 +1324,11 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 
 /* narrow boxes and tables (spec 022, user 2026-12-04: "사이드 박스 내의 글자가 전부 다 깨짐"): a name keeps at least a
    readable width and is cut with … (rule 9); what does not fit beside it goes to the next line */
-.mkrow{flex-wrap:wrap;row-gap:2px}
-.mkrow .nm{flex:1 1 128px;min-width:128px}
+.mkrow{flex-wrap:nowrap}
+.mkrow .nm{flex:1 1 0;min-width:48px}
 .lrow{flex-wrap:wrap;row-gap:2px}
 .lrow .nm{flex:1 1 128px;min-width:128px}
-.itbl td:nth-child(2){min-width:150px;word-break:keep-all}
-.itbl td:nth-child(3){min-width:110px;word-break:keep-all}
+.tbl td.accc{width:60%;max-width:0}
 
 /* ───── one shape per role (spec 022, user 2026-12-04: "같은 역할·같은 위치는 같은 모양") ─────
    rule 2 the page head: the month box, the CSV button and the main button are 42px high; the head's text buttons are one
@@ -1362,6 +1356,8 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .capl > .sch .slink,.capl > .sh .slink{margin-left:auto}
 .capr{display:flex;flex-direction:column;min-width:0}
 .capmore{display:flex;justify-content:flex-end}
+.slbtn{padding:0;border:0;background:transparent;color:var(--brand);cursor:pointer}
+.slbtn:hover{color:var(--brand-h)}
 /* rule 6: row actions — icons only (32px, ink 3, ink on hover) in one zone at the right end; the main text action in its
    own slot before them */
 .racts{flex:none;display:inline-flex;align-items:center;justify-content:flex-end;gap:10px}
@@ -1382,6 +1378,22 @@ a.ib{text-decoration:none}
 .tbl :where(th,td):first-child{padding-left:20px}
 .tbl :where(th,td):last-child{padding-right:20px}
 .lmore{padding:12px 20px}
+/* rule 8: a table drawn as row cards on a phone (DataTable, the admin users): the name and the actions on the first
+   line, the other columns with their labels under them */
+@media (max-width:760px){
+  .tbl.phc thead{display:none}
+  .tbl.phc,.tbl.phc tbody{display:block}
+  .tbl.phc tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:12px 14px;border-bottom:1px solid var(--pale)}
+  .tbl.phc tr:last-child{border-bottom:0}
+  .tbl.phc td{display:block;padding:0!important;border:0;text-align:left}
+  .tbl.phc td.nmc{flex:1 1 0;min-width:0;max-width:none;width:auto}
+  .tbl.phc td.act{flex:none;margin-left:auto}
+  .tbl.phc td:not(.nmc):not(.act){flex:0 1 auto;order:2;font-size:13px}
+  .tbl.phc td[data-l]:not(:empty)::before{content:attr(data-l);margin-right:6px;font-size:12px;font-weight:600;color:var(--ink-3)}
+  .tbl.phc tr::after{content:"";order:1;flex-basis:100%;height:0}
+}
+/* a key-value list straight in a card has no ground of its own (the card already pads it) */
+.scard > .kvl:not(.box){padding:0;background:none}
 @media (max-width:760px){
   .pha{flex:1 1 100%;justify-content:flex-start}
   .phm + .phb{flex-basis:100%}

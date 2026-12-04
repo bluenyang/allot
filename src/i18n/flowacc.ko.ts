@@ -1,10 +1,10 @@
-// Korean messages of 자금 흐름의 통장·카드·이체 창 (spec 021, 0.1.10 UI rebuild), merged in src/i18n/index.ts; a module of its own so work on
+// Korean messages of 흐름의 통장·카드·이체 창 (spec 021, 0.1.10 UI rebuild), merged in src/i18n/index.ts; a module of its own so work on
 // separate parts does not touch one file.
 import type { Widen } from './ko'
 
 export const flowaccKo = {
   fa: {
-    title: '자금 흐름의 통장·카드·이체 창',
+    title: '흐름의 통장·카드·이체 창',
     keep: '그대로 두기',
     view: '보기',
     edit: '고치기',

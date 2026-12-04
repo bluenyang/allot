@@ -69,7 +69,7 @@ export const incomeEn: IncomeMessages = {
     payToday: 'Payday today',
     payIn: '{n} days to payday',
     csvLabel: 'Export {month} income as CSV',
-    writeActual: 'Enter actual amount',
+    writeActual: 'Add received',
     expectedShort: 'Expected',
     seeLeftShort: 'Overview',
     diffNoteLeft: 'Left over {before} → {after}',
@@ -117,6 +117,7 @@ export const incomeEn: IncomeMessages = {
     box: {
       title: 'Coming in in {month}',
       days: 'Days it comes in',
+      daysAll: 'See in Received',
       count: '{n}',
       toLeft: 'adds to the left over',
       leftTitle: 'Difference to the left over',

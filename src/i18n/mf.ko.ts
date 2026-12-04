@@ -1,17 +1,17 @@
-// Korean messages of the 자금 흐름 screen (spec 021, 0.1.10 UI rebuild), merged in src/i18n/index.ts; a module of its own so
+// Korean messages of the 흐름 screen (spec 021, 0.1.10 UI rebuild), merged in src/i18n/index.ts; a module of its own so
 // work on separate parts does not touch one file.
 import type { Widen } from './ko'
 
 export const mfKo = {
   mf: {
-    title: '자금 흐름',
-    summaryLabel: '{month} 자금 흐름 요약',
+    title: '흐름',
+    summaryLabel: '{month} 흐름 요약',
     barLabel: '{month}에 돈이 가는 곳: {list}',
     kInLine: '받음 확인 {n}건',
     kSendLine: '분배일 {date}',
     mapTitle: '흐름도',
     mapDesc: '수입 → 통장 → 지출 카드. 띠의 굵기가 금액이에요. 카드를 누르면 오른쪽에 자세히 보여요.',
-    mapAria: '{month} 자금 흐름: 수입 {n}개, 통장 {m}개, 지출 카드 {k}개',
+    mapAria: '{month} 흐름: 수입 {n}개, 통장 {m}개, 지출 카드 {k}개',
     legend: { in: '들어옴', send: '보냄', out: '빠짐', rest: '여유', short: '모자람' },
     monthBox: '{month}',
     backToMonth: '이 달 전체',
@@ -48,7 +48,7 @@ export const mfKo = {
     goSubs: '구독 보기',
     // spec 022 R-4: the design's layout
     headDesc: '월급이 어느 통장으로, 다시 어디로 나가는지',
-    csvLabel: '{month} 자금 흐름 CSV로 내보내기',
+    csvLabel: '{month} 흐름 CSV로 내보내기',
     editSplit: '분배 고치기',
     seg: '구간',
     phaseNote: '이 구간의 계획대로 매달 나가요 · 보냄 {amount}',

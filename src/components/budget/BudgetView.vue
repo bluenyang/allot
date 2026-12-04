@@ -10,7 +10,6 @@ import { computed } from 'vue'
 import Button from '../ui/Button.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import GoalRow from '../ui/GoalRow.vue'
-import IconButton from '../ui/IconButton.vue'
 import MiniBars, { type MiniBar } from '../ui/MiniBars.vue'
 import MonthPicker, { type MonthBand } from '../ui/MonthPicker.vue'
 import PageHead from '../ui/PageHead.vue'
@@ -70,10 +69,8 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
 
 <template>
   <main class="main bview">
-    <PageHead :title="title" :desc="desc">
-      <MonthPicker v-model="ym" :now="now" :band="band" />
-      <IconButton icon="download" :label="csvLabel" data-testid="budget-csv" @click="emit('csv')" />
-      <Button kind="pri" icon="plus" data-testid="budget-add" @click="emit('add')">{{ addLabel }}</Button>
+    <PageHead :title="title" :desc="desc" :csv="{ label: csvLabel, testid: 'budget-csv' }" :add="{ label: addLabel, icon: 'plus', testid: 'budget-add' }" @csv="emit('csv')" @add="emit('add')">
+      <template #month><MonthPicker v-model="ym" :now="now" :band="band" /></template>
     </PageHead>
 
     <section class="stats" :aria-label="t('budget.v.tilesLabel')" data-testid="budget-tiles">

@@ -70,7 +70,7 @@ export const incomeKo = {
     payToday: '오늘 월급 들어올 날',
     payIn: '월급까지 {n}일',
     csvLabel: '{month} 수입 CSV로 내보내기',
-    writeActual: '실제 금액 넣기',
+    writeActual: '실수령 추가',
     expectedShort: '예상',
     seeLeftShort: '현황 보기',
     diffNoteLeft: '여유 {before} → {after}',
@@ -118,6 +118,7 @@ export const incomeKo = {
     box: {
       title: '{month} 들어오는 돈',
       days: '들어오는 날',
+      daysAll: '받은 돈에서 보기',
       count: '{n}건',
       toLeft: '여유에 더해요',
       leftTitle: '여유로 가는 차이',

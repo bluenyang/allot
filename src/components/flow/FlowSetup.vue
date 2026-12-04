@@ -16,6 +16,9 @@ export const flowTab = ref<FlowTab>('accounts')
 // stored unit is always an option), the account the salary comes into (in the hint's place: the targets it would unlink),
 // 저장 / 되돌리기, and the note that sends to 설정 › 일반. Every change goes to the API (saveSettings); the dialogs are the
 // page's (the emits). The tab: `?tab=accounts|living|settings` on /flow wins; else the one kept in `flowTab`.
+import RowActions from '../ui/RowActions.vue'
+import Ell from '../ui/Ell.vue'
+import { vEll } from '../../lib/ell'
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Button from '../ui/Button.vue'
@@ -24,7 +27,6 @@ import DataTable from '../ui/DataTable.vue'
 import Dropdown from '../ui/Dropdown.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import Field from '../ui/Field.vue'
-import IconButton from '../ui/IconButton.vue'
 import IconTile from '../ui/IconTile.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
 import Note from '../ui/Note.vue'
@@ -63,12 +65,12 @@ const tabs = computed(() => FLOW_TABS.map((id) => ({ id, label: t(`flow.tabs.${i
 const now = thisYm()
 const nowDist = computed(() => monthMoney(store, now).dist)
 const accCols = computed(() => [
-  { key: 'name' as const, label: t('payroll.account') },
+  { key: 'name' as const, label: t('payroll.account'), fill: true },
   { key: 'role' as const, label: t('payroll.role') },
   { key: 'inflow' as const, label: t('payroll.inflow') },
   { key: 'outflow' as const, label: t('payroll.outflow') },
   { key: 'month' as const, label: t('accounts.colMonth'), right: true, strong: true },
-  { key: 'id' as const, label: t('accounts.colAction'), right: true },
+  { key: 'id' as const, label: t('accounts.colAction'), right: true, act: true },
 ])
 const accRows = computed(() => store.accounts.map((a) => {
   const m = accountMonthIn(a, store, now, nowDist.value)
@@ -78,11 +80,11 @@ const accountOf = (id: string) => store.accounts.find((a) => a.id === id) ?? nul
 const unlinked = computed(() => unlinkedTargets(store.targets, store.accounts))
 
 const cardCols = computed(() => [
-  { key: 'name' as const, label: t('accounts.cards.colName'), strong: true },
+  { key: 'name' as const, label: t('accounts.cards.colName'), strong: true, fill: true },
   { key: 'last4' as const, label: t('accounts.cards.colLast4') },
   { key: 'account' as const, label: t('accounts.cards.colAccount') },
   { key: 'day' as const, label: t('accounts.cards.colDay') },
-  { key: 'id' as const, label: t('accounts.colAction'), right: true },
+  { key: 'id' as const, label: t('accounts.colAction'), right: true, act: true },
 ])
 const cardRows = computed(() => store.cards.map((c) => {
   const acc = c.accountId && accName(c.accountId) !== '—' ? accName(c.accountId) : ''
@@ -143,20 +145,19 @@ const round = computed({ get: () => String(set.value.subRound), set: (v: string)
           </span>
         </template>
         <div class="sec" style="border-bottom:0">
-          <DataTable v-if="accRows.length" :columns="accCols" :rows="accRows" row-key="id" data-testid="accounts-table">
+          <DataTable v-if="accRows.length" :columns="accCols" :rows="accRows" row-key="id" cards data-testid="accounts-table">
             <template #cell="{ row, col }">
               <span v-if="col === 'name'" class="hrow" style="gap:4px 10px;flex-wrap:nowrap">
                 <IconTile :icon="row.icon" tone="bal" />
                 <span style="min-width:0;display:flex;flex-direction:column">
-                  <span class="hrow" style="gap:4px 8px"><b style="overflow-wrap:anywhere">{{ row.name }}</b><Pill v-if="row.stopped" tone="none">{{ t('accounts.stopped') }}</Pill></span>
-                  <small v-if="row.bank" class="hint num">{{ row.bank }}</small>
+                  <span class="hrow" style="gap:4px 8px;flex-wrap:nowrap"><b v-ell>{{ row.name }}</b><Pill v-if="row.stopped" tone="none">{{ t('accounts.stopped') }}</Pill></span>
+                  <small v-if="row.bank" v-ell class="hint num">{{ row.bank }}</small>
                 </span>
               </span>
               <Pill v-else-if="col === 'role' && row.role" tone="none">{{ row.role }}</Pill>
-              <span v-else-if="col === 'id'" class="hrow" style="gap:6px;flex-wrap:nowrap;justify-content:flex-end">
-                <Button sm :aria-label="t('fa.viewOf', { name: row.name })" :data-testid="`view-${row.id}`" @click="emit('viewAccount', row.id)">{{ t('fa.view') }}</Button>
-                <Button sm icon="pencil" :aria-label="t('fa.editOf', { name: row.name })" :data-testid="`edit-${row.id}`" @click="emit('editAccount', accountOf(row.id))">{{ t('fa.edit') }}</Button>
-              </span>
+              <RowActions v-else-if="col === 'id'" :slots="2" :items="[
+                { icon: 'chev-r', label: t('fa.viewOf', { name: row.name }), tip: t('fa.view'), testid: `view-${row.id}`, onClick: () => emit('viewAccount', row.id) },
+                { icon: 'pencil', label: t('fa.editOf', { name: row.name }), tip: t('fa.edit'), testid: `edit-${row.id}`, onClick: () => emit('editAccount', accountOf(row.id)) }]" />
               <template v-else-if="col !== 'role'">{{ row[col] }}</template>
             </template>
           </DataTable>
@@ -171,9 +172,10 @@ const round = computed({ get: () => String(set.value.subRound), set: (v: string)
       <Card :title="t('accounts.cards.title')" data-testid="cards-table">
         <template #actions><Button sm icon="plus" data-testid="add-card" @click="emit('editCard', null)">{{ t('fa.setup.addCard') }}</Button></template>
         <div class="sec" style="border-bottom:0">
-          <DataTable v-if="cardRows.length" :columns="cardCols" :rows="cardRows" row-key="id">
+          <DataTable v-if="cardRows.length" :columns="cardCols" :rows="cardRows" row-key="id" cards>
             <template #cell="{ row, col }">
-              <IconButton v-if="col === 'id'" icon="pencil" sm :label="t('fa.editOf', { name: row.name })" @click="emit('editCard', cardOf(row.id))" />
+              <RowActions v-if="col === 'id'" :slots="2" :items="[{ icon: 'pencil', label: t('fa.editOf', { name: row.name }), tip: t('fa.edit'), onClick: () => emit('editCard', cardOf(row.id)) }]" />
+              <Ell v-else-if="col === 'name'" :text="String(row.name)" />
               <span v-else-if="col === 'account'" :class="{ hint: !row.hasAccount }">{{ row.account }}</span>
               <span v-else-if="col === 'day'" style="display:flex;flex-direction:column">
                 <span :class="{ hint: !row.ownDay }">{{ row.day }}</span><small v-if="row.usage" class="hint" data-testid="card-usage">{{ row.usage }}</small>

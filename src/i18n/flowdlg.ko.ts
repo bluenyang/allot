@@ -1,13 +1,13 @@
-// Korean messages of 자금 흐름의 분배·구간 창 (spec 021, 0.1.10 UI rebuild), merged in src/i18n/index.ts; a module of its own so work on
+// Korean messages of 흐름의 분배·구간 창 (spec 021, 0.1.10 UI rebuild), merged in src/i18n/index.ts; a module of its own so work on
 // separate parts does not touch one file.
 import type { Widen } from './ko'
 
 export const flowdlgKo = {
   fd: {
-    title: '자금 흐름의 분배·구간 창',
+    title: '흐름의 분배·구간 창',
     target: {
       delHead: '분배 대상 삭제',
-      delText: '이 분배 대상을 자금 흐름에서 지워요.',
+      delText: '이 분배 대상을 흐름에서 지워요.',
     },
     phase: {
       delHead: '구간 삭제',

@@ -19,6 +19,10 @@ import Field from '../components/ui/Field.vue'
 import LedgerRow from '../components/ui/LedgerRow.vue'
 import OverBar from '../components/ui/OverBar.vue'
 import PageHead from '../components/ui/PageHead.vue'
+import PageSub from '../components/ui/PageSub.vue'
+import CapList from '../components/ui/CapList.vue'
+import RowActions from '../components/ui/RowActions.vue'
+import { vEll } from '../lib/ell'
 import StatTile from '../components/ui/StatTile.vue'
 import Icon from '../components/ui/Icon.vue'
 import IconButton from '../components/ui/IconButton.vue'
@@ -40,7 +44,6 @@ import Switch from '../components/ui/Switch.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import TextButton from '../components/ui/TextButton.vue'
 import TextInput from '../components/ui/TextInput.vue'
-import TodoBox from '../components/ui/TodoBox.vue'
 import { markOf, type Actual, type MarkView } from '../components/ui/mark'
 import { mark, NONE, type Tone } from '../components/ui/tone'
 import type { IconName } from '../components/ui/icons'
@@ -418,12 +421,11 @@ async function saveAdd() {
 
 <template>
   <main class="main home" data-testid="home">
-    <PageHead :title="t('shell.pages.home')" :desc="headDesc">
-      <MonthPicker v-model="ym" :now="thisYm" :band="band" />
-      <IconButton icon="download" :label="t('dashboard.exportLabel', { month: monthTitle })" @click="h.exportCsv" />
-      <Button kind="pri" icon="plus" @click="openAdd('todo')">{{ t('shell.addRecord') }}</Button>
+    <PageHead :title="t('shell.pages.home')" :desc="headDesc" :csv="{ label: t('dashboard.exportLabel', { month: monthTitle }) }"
+      :add="{ label: t('shell.addRecord'), icon: 'plus' }" @csv="h.exportCsv" @add="openAdd('todo')">
+      <template #month><MonthPicker v-model="ym" :now="thisYm" :band="band" /></template>
     </PageHead>
-    <div class="hrow" style="gap:6px 10px;margin-top:-8px">
+    <PageSub>
       <Pill :tone="h.basis.value.tone" :icon="h.basis.value.icon" data-testid="home-basis">{{ h.basis.value.text }}</Pill>
       <Pill tone="none" :tip="phaseTip" data-testid="home-phase">{{ phaseText }}</Pill>
       <span class="hint num">
@@ -433,7 +435,7 @@ async function saveAdd() {
         <template v-if="h.cardBills.value.length"> · {{ t('calendar.kind.billing') }} <span v-tip="cardBillsTip" tabindex="0" data-testid="home-card-bill" :data-date="h.cardBills.value[0]!.at.date">{{ md(h.cardBills.value[0]!.at.date) }}{{ note(h.cardBills.value[0]!.at) }}</span></template>
         · <TextButton @click="notReady('shell.lastSync')">{{ t('shell.lastSync') }} —</TextButton>
       </span>
-    </div>
+    </PageSub>
 
     <div class="pgrid">
       <div class="pmain">
@@ -450,11 +452,11 @@ async function saveAdd() {
 
         <div class="prow">
           <section class="scard" style="flex:3 1 360px" data-testid="home-auto">
-            <div class="sch"><h2>{{ d22('autoTitle') }}</h2><SmallLink :to="flowTo(ym)">{{ d22('autoLink') }}</SmallLink></div>
-            <div>
-              <LedgerRow v-for="o in autoRows" :key="o.key" :data-kind="o.kind" :lead="o.day" :name="o.name" :sub="o.kindText" :chip="{ text: d22('monthly'), icon: 'repeat' }"
-                :amount="fmtMoney(o.amount)" tone="out" pick :label="`${o.name} ${fmtMoney(o.amount)}`" @pick="router.push(o.to)" />
-            </div>
+            <!-- rule 5 (user 2026-12-04): four rows, the link to the whole list stays -->
+            <CapList :rows="autoRows" :max="4" :key-of="(o) => o.key" :title="d22('autoTitle')" :more-to="flowTo(ym)" :more-label="d22('autoLink')">
+              <template #default="{ row: o }"><LedgerRow :data-kind="o.kind" :lead="o.day" :name="o.name" :sub="o.kindText" :chip="{ text: d22('monthly'), icon: 'repeat' }"
+                :amount="fmtMoney(o.amount)" tone="out" pick :label="`${o.name} ${fmtMoney(o.amount)}`" @pick="router.push(o.to)" /></template>
+            </CapList>
             <EmptyState v-if="!autoRows.length" :title="t('dashboard.home.noOut')" />
             <div class="hrow" style="justify-content:space-between;padding-top:8px;border-top:1px solid var(--line)">
               <b>{{ t('dashboard.total') }} <span class="num">{{ fmtMoney(fig.send) }}</span></b>
@@ -519,7 +521,8 @@ async function saveAdd() {
                 <span style="flex-grow:1" />
                 <SmallLink to="/spend/subs">{{ bare(t('dashboard.allSubs')) }}</SmallLink>
               </template>
-              <ListRow v-for="p in h.pays.value" :key="p.key" :icon="p.kind === 'sub' ? 'repeat' : 'receipt'" tone="spend" :name="payName(p)" :sub="paySub(p)"
+              <!-- rule 5: the next five; the head says how many there are, the link goes to the whole list -->
+              <ListRow v-for="p in h.pays.value.slice(0, 5)" :key="p.key" :icon="p.kind === 'sub' ? 'repeat' : 'receipt'" tone="spend" :name="payName(p)" :sub="paySub(p)"
                 :side="[md(ymd(p.date)), `D-${p.dday}`]" :mark="payMark(p)" :amount="payMark(p).main" receipt
                 @pick="router.push(p.kind === 'sub' ? '/spend/subs' : '/spend/general')" @receipt="openPay(p)" />
               <EmptyState v-if="!h.pays.value.length" :title="t('dashboard.noPay31')"
@@ -527,13 +530,14 @@ async function saveAdd() {
             </ListBox>
             <Card :label="t('dashboard.tabNext')">
               <PanelSection v-if="h.later.value.length" :title="t('dashboard.after31')">
-                <div><PanelRow v-for="p in h.later.value" plain :key="p.sub.id + p.date.getTime()" :name="p.sub.name" :sub="`${md(ymd(p.date))} · ${p.reason === 'yearly' ? t('dashboard.yearly') : p.sub.plan || '—'}`" :dot="mark('spend')" :amount="fmtMoney(p.krw)" /></div>
+                <template #right><SmallLink to="/spend/subs">{{ bare(t('dashboard.allSubs')) }}</SmallLink></template>
+                <div><PanelRow v-for="p in h.later.value.slice(0, 3)" plain :key="p.sub.id + p.date.getTime()" :name="p.sub.name" :sub="`${md(ymd(p.date))} · ${p.reason === 'yearly' ? t('dashboard.yearly') : p.sub.plan || '—'}`" :dot="mark('spend')" :amount="fmtMoney(p.krw)" /></div>
               </PanelSection>
               <PanelSection :title="t('dashboard.scheduledChanges')">
                 <template #right><SmallLink to="/spend/subs">{{ bare(t('dashboard.home.spendLink')) }}</SmallLink></template>
                 <div>
-                  <PanelRow v-for="c in nextChanges" plain :key="c.id" :name="subName(c.subId)" :sub="`${md(c.effective!)}${c.note ? ` · ${c.note}` : ''}`" :dot="mark('spend')" :amount="`${signed(h.changeDelta(c.id, c.effective!))}${t('dashboard.perMonth')}`" />
-                  <PanelRow v-for="c in undated" plain :key="c.id" :name="subName(c.subId)" :sub="`${t('dashboard.tbd')}${c.note ? ` · ${c.note}` : ''}`" :dot="NONE.mark" :amount="t('dashboard.notApplied')" />
+                  <PanelRow v-for="c in nextChanges.slice(0, 3)" plain :key="c.id" :name="subName(c.subId)" :sub="`${md(c.effective!)}${c.note ? ` · ${c.note}` : ''}`" :dot="mark('spend')" :amount="`${signed(h.changeDelta(c.id, c.effective!))}${t('dashboard.perMonth')}`" />
+                  <PanelRow v-for="c in undated.slice(0, Math.max(0, 3 - nextChanges.length))" plain :key="c.id" :name="subName(c.subId)" :sub="`${t('dashboard.tbd')}${c.note ? ` · ${c.note}` : ''}`" :dot="NONE.mark" :amount="t('dashboard.notApplied')" />
                 </div>
                 <span v-if="!nextChanges.length && !undated.length" class="hint">{{ t('dashboard.noChanges') }}</span>
               </PanelSection>
@@ -544,7 +548,7 @@ async function saveAdd() {
               </PanelSection>
               <PanelSection :title="t('dashboard.upcomingEvents')">
                 <template #right><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></template>
-                <div><PanelRow v-for="e in nextEvents" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="evDot(e.state)" amount="" /></div>
+                <div><PanelRow v-for="e in nextEvents.slice(0, 3)" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="evDot(e.state)" amount="" /></div>
                 <span v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</span>
               </PanelSection>
               <div class="foot">
@@ -653,7 +657,7 @@ async function saveAdd() {
         <section class="scard" data-testid="home-todo">
           <h2>{{ t('dashboard.home.todo.title') }} <span v-if="todos.length" class="num" style="font-size:13px;color:var(--warn-ink);font-weight:600">{{ todos.length }}</span></h2>
           <div v-for="x in todos" :key="x.key" class="todo2" :data-todo="x.key">
-            <span class="nm"><b>{{ x.title }}</b><small>{{ x.reason }}</small></span>
+            <span class="nm"><b v-ell>{{ x.title }}</b><small v-ell>{{ x.reason }}</small></span>
             <Button sm :kind="x.key === 'salary' ? 'pri' : undefined" :aria-label="`${x.title} ${x.btn}`" @click="x.go()">{{ x.btn }}</Button>
           </div>
           <span v-if="!todos.length" class="hint">{{ t('dashboard.home.todo.none') }}</span>
@@ -662,13 +666,14 @@ async function saveAdd() {
           <div class="sch"><h2>{{ t('dashboard.home.soon') }}</h2><span class="hint">{{ t('dashboard.home.soonAux') }}</span></div>
           <div><LedgerRow v-for="p in soon" :key="p.key" :name="payName(p)" :sub="`${monthShort(p.date.getMonth() + 1)} ${p.date.getDate()} · D-${p.dday}`"
             :chip="{ text: payMark(p).label, dashed: payMark(p).cls !== 'ok', tone: payMark(p).cls === 'ok' ? 'in' : 'none' }" :amount="payMark(p).main" tone="spend">
-            <IconButton icon="receipt" sm :label="`${payName(p)} ${payMark(p).cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')}`" @click="openPay(p)" />
+            <RowActions :items="[{ icon: 'receipt', label: `${payName(p)} ${payMark(p).cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')}`, tip: payMark(p).cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd'), onClick: () => openPay(p) }]" />
           </LedgerRow></div>
           <span v-if="!soon.length" class="hint">{{ t('dashboard.home.noSoon') }}</span>
         </section>
         <section class="scard" data-testid="home-events">
-          <div class="sch"><h2>{{ t('dashboard.upcomingEvents') }}</h2><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></div>
-          <div><LedgerRow v-for="e in schedRows" :key="e.key" :block="blockOf(e.date)" :name="e.name" :sub="e.note" /></div>
+          <CapList :rows="schedRows" :max="3" :key-of="(e) => e.key" :title="t('dashboard.upcomingEvents')" more-to="/events" :more-label="bare(t('dashboard.home.eventsLink'))">
+            <template #default="{ row: e }"><LedgerRow :block="blockOf(e.date)" :name="e.name" :sub="e.note" /></template>
+          </CapList>
         </section>
       </aside>
     </div>

@@ -7,7 +7,7 @@ export const accountsEn: AccountsMessages = {
     colMonth: 'This month',
     colAction: 'Edit',
     stopped: 'Stopped',
-    unlinked: '{n} split targets ({names}) are not linked to an account yet. Linking them makes Cash flow and the balance forecast accurate.',
+    unlinked: '{n} split targets ({names}) are not linked to an account yet. Linking them makes Flow and the balance forecast accurate.',
     linkBtn: 'Link accounts',
     link: {
       title: 'Link accounts',

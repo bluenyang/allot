@@ -8,7 +8,7 @@ const ALL_SUBS = '구독 전체 →' // spec 019 S-13: on 현황's 예정 tab (w
 const HOME = '현황' // spec 019 S-13: 현황's title (the month moved into its month field; was /^\d{4}년 \d{1,2}월$/)
 const h1 = (page: Page) => page.locator('main h1').first()
 const tab = (page: Page, name: string | RegExp) => page.getByRole('tab', { name })
-const FLOW = '자금 흐름' // spec 022 R-3: 돈의 흐름 is named 자금 흐름
+const FLOW = '흐름' // spec 022 R-3: 돈의 흐름 is named 흐름 (user 2026-12-04: 자금 흐름 → 흐름)
 
 const pathOf = (page: Page) => { const u = new URL(page.url()); return u.pathname + u.search + u.hash }
 

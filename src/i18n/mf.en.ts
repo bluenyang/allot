@@ -3,14 +3,14 @@ import type { MfMessages } from './mf.ko'
 
 export const mfEn: MfMessages = {
   mf: {
-    title: 'Cash flow',
+    title: 'Flow',
     summaryLabel: '{month} cash flow summary',
     barLabel: 'Where the money goes in {month}: {list}',
     kInLine: '{n} received',
     kSendLine: 'Transfer day {date}',
     mapTitle: 'Flow map',
     mapDesc: 'Income → accounts → outgo cards. A ribbon is as thick as its amount. Pick a card to see it on the right.',
-    mapAria: 'Cash flow of {month}: {n} incomes, {m} accounts, {k} outgo cards',
+    mapAria: 'Flow of {month}: {n} incomes, {m} accounts, {k} outgo cards',
     legend: { in: 'In', send: 'Sent', out: 'Spent', rest: 'Left over', short: 'Short' },
     monthBox: '{month}',
     backToMonth: 'Whole month',
@@ -47,7 +47,7 @@ export const mfEn: MfMessages = {
     goSubs: 'See subscriptions',
     // spec 022 R-4: the design's layout
     headDesc: 'Which account the pay goes to, and where it goes from there',
-    csvLabel: 'Export the {month} money flow as CSV',
+    csvLabel: 'Export the {month} flow as CSV',
     editSplit: 'Edit split',
     seg: 'Phase',
     phaseNote: 'Goes out each month as this phase plans · sent {amount}',
