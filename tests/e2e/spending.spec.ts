@@ -3,7 +3,7 @@
 // the 구독 tab. Every spending or subscription made here carries the test mark and is removed by id in `finally`,
 // then checked to be gone.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { MARK as RUN, choose, deleteInSheet, fillDate, fld, go, grpOf, optionTexts, readDate, saveSheet, sheet } from './helpers'
+import { MARK as RUN, choose, deleteInSheet, fillDate, fld, go, grpOf, helpText, optionTexts, readDate, saveSheet, sheet } from './helpers'
 
 const MARK = `${RUN}-sp`
 
@@ -83,8 +83,9 @@ test('(S-5) the reflection card: a salary-account one-off comes off the remainde
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/spend/general')
   await expect(card(page)).toBeVisible()
-  // spec 022 R-4: the card is titled 이 돈이 나가는 곳 and follows the page's month picker (the month title and the ⓘ text went)
-  await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('이 돈이 나가는 곳')
+  // spec 022 R-4: the card follows the page's month picker (the month title and the ⓘ text went); spec 023 R-6: its title
+  // is the noun 나가는 곳
+  await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('나가는 곳')
   await expect(col(page, 0)).toContainText('여유에서 빠지는 돈')
   await expect(col(page, 1)).toContainText('구독 이체에 더하는 돈')
   await expect(col(page, 2)).toContainText(/\d+월 여유/)
@@ -117,7 +118,8 @@ test('(S-5) a negative remainder says 모자라요, keeps other amounts, and lin
     await expect(rem.locator('.am b.num')).toContainText('−₩')
     expect(await big(page, 2)).toBe(rem0 - 900_000_000)
     await expect(card(page).getByText('모자라요', { exact: true })).toBeVisible()
-    await expect(rem).toContainText('다른 금액은 자동으로 바꾸지 않아요')
+    // spec 023 R-6: that nothing else changes by itself is the card's ? help, not a line in the card
+    expect(await helpText(card(page))).toContain('다른 금액은 자동으로 바꾸지 않아요')
     // spec 022: the link goes to 자금 흐름 (월급 분배's address since spec 019) on the page's month; spec 023 R-7: the one
     // open link of the card
     const link = page.getByTestId('spend-goes').getByRole('link', { name: '흐름 열기' })
@@ -283,10 +285,11 @@ test('(S-6, S-7) the 일반 tab: rows, states, 반영 text, filters, counts and 
     await expect(gCards(page).nth(2).getByRole('group')).toHaveAttribute('aria-label', /^카드 ₩/)
     // the edit button opens the editor (W-7)
     await expect(page.getByRole('button', { name: `${names.bill} 수정` })).toBeEnabled()
-    // the note under the list names the billing day and links to the 할부 tab
-    await expect(page.locator('.spfoot')).toContainText(`카드는 청구일(매달 ${billingDay}일) 바로 앞 월급의 달이에요`)
-    await page.locator('.spfoot').getByRole('link', { name: '할부' }).click()
-    await expect(page).toHaveURL(/\/spend\/inst$/)
+    // the tab line's ? help names the billing day and sends split payments to 할부 (spec 023 R-6: the note under the list
+    // and its in-sentence link went; 할부 is the tab beside it)
+    const note = await helpText(page.locator('.spnote'))
+    expect(note).toContain(`카드는 청구일(매달 ${billingDay}일) 바로 앞 월급의 달이에요`)
+    expect(note).toContain('할부에 들어가요')
   })
   await page.goto('/spend/general')
   await page.reload()

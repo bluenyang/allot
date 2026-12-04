@@ -168,3 +168,17 @@ export const fld = (scope: Locator | Page, label: string) => {
 }
 /** A Seg or Chips group named by a field label, which may end in its 도움말 (Help) button's name. */
 export const grpOf = (scope: Locator | Page, label: string) => scope.getByRole('group', { name: new RegExp(`^${esc(label)}( \\*)?( (도움말|Help))?$`) })
+
+/**
+ * The text of the first 도움말 (?) button in `scope` (spec 023 R-6: a card's explanation is the ? tooltip after its
+ * title): hover until the app's one drawn bubble shows, then read it.
+ */
+export async function helpText(scope: Locator): Promise<string> {
+  const btn = scope.getByRole('button', { name: '도움말', exact: true }).first()
+  const tip = scope.page().getByRole('tooltip')
+  await expect(async () => {
+    await btn.hover()
+    await expect(tip).toBeVisible({ timeout: 500 })
+  }).toPass()
+  return (await tip.textContent()) ?? ''
+}
