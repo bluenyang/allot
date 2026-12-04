@@ -23,7 +23,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
 .in{display:block;width:100%;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
 .lbl{display:block;font-size:12px;font-weight:600;color:var(--label);margin-bottom:6px}
-.hint{font-size:12px;color:var(--ink-3)}
+.hint{font-size:12px;color:var(--ink-3);word-break:keep-all;overflow-wrap:break-word}
 .kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:3px;background:var(--card);color:var(--ink-2);font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1}
 .num{font-variant-numeric:tabular-nums}
 .cnt{font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--pale);color:var(--ink-2)}
@@ -110,7 +110,7 @@ button.lrow:hover{background:var(--soft)}
 .todo > .ic{color:var(--warn-ink)}
 .tgb{height:26px;padding:0 8px;border:1px solid transparent;border-radius:13px;font-size:12px;font-weight:600}
 .tgb:hover{border-color:var(--brand)}
-.ph-only{display:none}
+.ph-only{display:none!important}
 .tday{padding:8px 16px 6px;font-size:12px;font-weight:600;color:var(--ink-3);background-color:var(--hover);border-top:1px solid var(--pale)}
 .trow{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 16px;border:0;border-top:1px solid var(--pale);background-color:var(--card);color:var(--ink);text-align:left;font-size:14px}
 .trow.on{background-color:var(--brand-bg)}
@@ -309,7 +309,7 @@ button.lrow:hover{background:var(--soft)}
 .phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
 .pht{display:flex;flex-direction:column;gap:4px;min-width:0}
 .phead h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
-.phead p{margin:0;font-size:13px;color:var(--ink-3)}
+.phead p{margin:0;font-size:13px;color:var(--ink-3);word-break:keep-all;overflow-wrap:break-word}
 .pha{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .cols3{display:flex;gap:20px;align-items:flex-start}
 .ccol{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
@@ -341,6 +341,8 @@ button.lrow:hover{background:var(--soft)}
 .qhelp{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:4px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink-3);vertical-align:-6px;cursor:help}
 .qhelp:hover,.qhelp:focus-visible{background:var(--pale);color:var(--ink)}
 .qhelp .ic{width:16px;height:16px}
+/* in a card or box title (spec 023 R-6) the ? does not make the title line taller than one without it */
+h2 > .qhelp,h3 > .qhelp,b > .qhelp{margin-block:-6px}
 .swb{position:relative;flex:none;width:40px;height:24px;padding:0;border:0;border-radius:12px;background:var(--line-2);cursor:pointer;transition:background-color .12s ease}
 .swb i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px var(--sh-20);transition:left .12s ease}
 .swb[aria-checked="true"]{background:var(--brand)}
@@ -1054,8 +1056,8 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .pc2-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .pc2-f .pfn{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink-3)}
 .pc2-f .pfn .warn{color:var(--warn-ink)}
-.pnote{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);font-size:13px;line-height:1.5;color:var(--ink-3)}
-.pnote > .ic{margin-top:2px;width:16px;height:16px}
+.pnote{display:flex;gap:10px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);font-size:13px;line-height:1.5;color:var(--ink-3)}
+.pnote > .ic{width:16px;height:16px}
 .pnote b{color:var(--ink)}
 .pdet{display:flex;flex-direction:column;gap:12px}
 .pdet h3{margin:0;font-size:13px;font-weight:700;color:var(--ink-3)}
@@ -1223,7 +1225,7 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .setlist > li.off{opacity:.7}
 .setnm{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px}
 .setnm b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
-.setnm small{font-size:12px;color:var(--ink-3);overflow-wrap:anywhere}
+.setnm small{font-size:12px;color:var(--ink-3);word-break:keep-all;overflow-wrap:anywhere}
 .setnm.r{flex:0 1 auto;text-align:right;align-items:flex-end}
 .setnm small.err,.hint.err,.setline .err{color:var(--warn-ink)}
 .fxcode{flex:none;display:inline-flex;justify-content:center;min-width:44px;padding:2px 7px;border-radius:999px;background:var(--brand-bg);color:var(--brand);font-size:12px;font-weight:600}
@@ -1362,6 +1364,9 @@ a.ib{text-decoration:none}
 .ell{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ell2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;min-width:0;overflow:hidden;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .tbl td.nmc{width:100%;max-width:0}
+/* 수입's ledger: the account column takes a share of the width, so a name like "Demo Savings Account" is not cut on a wide screen */
+.tbl.itbl td.nmc{width:60%}
+.tbl.itbl td.accc{width:40%}
 .tbl td.nw,.tbl th.nw{white-space:nowrap}
 /* rule 10: one spacing scale — a card body that holds text pads 16/20; a table's cells pad 10/16 (head) and 12/16, the
    first and last 20; a "more" row pads 12/20 */
