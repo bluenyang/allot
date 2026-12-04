@@ -10,7 +10,7 @@ import { t } from '../../i18n'
  *  (no empty mark and button places). The name and its line wrap, never end in … (the user's rule: nothing cut off). */
 defineProps<{ name: string; sub?: string; dot: string; amount: string; mark?: MarkView; receiptOff?: boolean; plain?: boolean }>()
 defineEmits<{ receipt: [] }>()
-const WRAP = { whiteSpace: 'normal', overflowWrap: 'anywhere' } as const
+const WRAP = { whiteSpace: 'normal', wordBreak: 'keep-all', overflowWrap: 'break-word' } as const
 </script>
 
 <template>
