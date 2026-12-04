@@ -90,6 +90,8 @@ export const incomeEn: IncomeMessages = {
     receiptsN: 'received {n} times',
     editGotName: 'Edit what came in for {name}',
     noRows: 'Nothing came in during the last 6 months',
+    moreMonths: '{n} more months',
+    shownMonths: 'Last {n} months',
     totalOf: '{month} total',
     histNone: 'Not entered yet',
     histTipNone: '{ym} · not entered yet · expected {expected}',

@@ -9,7 +9,7 @@
 // 예상과의 차이 — the last six months as two-sided bars, a month with nothing written dashed. The aside shows only: the
 // salary's day, account, split and the average difference; what a changed amount does; the days money comes in;
 // next month's expected amount. On a phone: one summary card, segmented tabs, a card per line, dialogs as sheets.
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ActualDialog from '../components/ui/ActualDialog.vue'
 import Button from '../components/ui/Button.vue'
 import Dialog from '../components/ui/Dialog.vue'
@@ -162,7 +162,10 @@ function lineMark(l: LedgerLine, name: string): MarkView {
 }
 /** A once-only income is in: 확인됨, its tooltip says what it is. */
 const extraMark = (x: IncomeExtra): MarkView => ({ ...markOf(x.amount, { amt: x.amount }, { name: x.name, income: true }), tip: t('income.extraMark'), aria: `${x.name} ${t('income.extraMark')}` })
-const ledger = computed(() => incomeLedger(store, ym.value))
+/** How many months the 받은 돈 table shows: six, and six more each time 더 보기 is pressed (back to six on another month). */
+const ledgerMonths = ref(6)
+watch(ym, () => { ledgerMonths.value = 6 })
+const ledger = computed(() => incomeLedger(store, ym.value, ledgerMonths.value))
 const rows = computed<Row[]>(() => ledger.value.flatMap((m) => {
   const current = m.ym === ym.value
   const lines = m.lines.map((l): Row => {
@@ -370,7 +373,7 @@ function exportCsv() {
                   <td class="r num" style="font-weight:600;color:var(--in-ink)">{{ r.got }}</td>
                   <td><Mark :mark="r.mark" focusable /></td>
                   <td class="r">
-                    <Button v-if="r.open" sm kind="pri" icon="pencil" :aria-label="t('actual.writeName', { name: rowName(r) })" @click="openRow(r)">{{ t('income.writeActual') }}</Button>
+                    <IconButton v-if="r.open" icon="pencil" kind="pri" sm :label="t('actual.writeName', { name: rowName(r) })" :tip="t('income.writeActual')" @click="openRow(r)" />
                     <IconButton v-else icon="pencil" sm :label="r.extra ? t('income.fixName', { name: r.name }) : t('actual.fixName', { name: rowName(r) })" @click="openRow(r)" />
                   </td>
                 </tr>
@@ -387,6 +390,7 @@ function exportCsv() {
               </div>
             </template>
             <EmptyState v-if="!rows.length" :title="t('income.noRows')" />
+            <div class="lmore"><Button sm icon="chev-d" data-testid="inc-more" @click="ledgerMonths += 6">{{ t('income.moreMonths', { n: 6 }) }}</Button><span class="hint">{{ t('income.shownMonths', { n: ledgerMonths }) }}</span></div>
             <div class="tfoot" data-testid="inc-total">
               <span class="tot num">
                 <b>{{ t('income.totalOf', { month: monthName }) }}</b>

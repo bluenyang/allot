@@ -91,6 +91,8 @@ export const incomeKo = {
     receiptsN: '{n}번 받음',
     editGotName: '{name} 받은 금액 고치기',
     noRows: '지난 6개월에 들어온 돈이 없어요',
+    moreMonths: '{n}개월 더 보기',
+    shownMonths: '최근 {n}개월',
     totalOf: '{month} 합계',
     histNone: '아직 안 적음',
     histTipNone: '{ym} · 아직 안 적음 · 예상 {expected}',
