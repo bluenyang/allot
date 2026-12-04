@@ -218,7 +218,7 @@ const mapCards = computed<MapCard[]>(() => {
   return out
 })
 const NODE_H = 96
-const layout = computed(() => layoutMap(mapCards.value.map((c) => ({ id: c.id, col: c.col, ...(c.source ? { source: c.source } : {}) })), mapLinks.value, { width: mapW.value, nodeH: NODE_H, payH: NODE_H, minW: 150, maxW: 220, gapX: 16, maxRibbon: 40 }))
+const layout = computed(() => layoutMap(mapCards.value.map((c) => ({ id: c.id, col: c.col, ...(c.source ? { source: c.source } : {}) })), mapLinks.value, { width: mapW.value, nodeH: NODE_H, payH: NODE_H, minW: 140, maxW: 176, gapX: 72, maxRibbon: 48 }))
 const ribbonScale = computed(() => {
   const max = Math.max(0, ...mapLinks.value.map((l) => l.amount))
   let s = max > 0 ? 40 / max : 0

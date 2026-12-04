@@ -52,7 +52,7 @@ const paths = computed(() => {
     return { ...l, d: curve(a.x + a.w, y0, b.x, y1), w: w.toFixed(1) }
   })
 })
-const opacity = (k: string) => (hov.value ? (hov.value === k ? 0.92 : 0.1) : props.hi ? (props.hi.has(k) ? 0.92 : 0.1) : 0.4)
+const opacity = (k: string) => (hov.value ? (hov.value === k ? 0.92 : 0.1) : props.hi ? (props.hi.has(k) ? 0.92 : 0.12) : 0.6)
 function enter(e: MouseEvent, k: string, text: string) {
   hov.value = k
   tip.target = null
