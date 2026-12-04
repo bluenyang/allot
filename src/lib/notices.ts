@@ -90,7 +90,7 @@ export function buildNotices(st: AccountState, today: string, off: ReadonlySet<s
     if (contribution < limit * 0.9) continue
     const over = contribution > limit
     out.push({
-      kind: 'yearLimit', id: `limit:${a.id}:${year}:${over ? 'over' : 'near'}`, group: 'budget', path: a.group === 'invest' ? '/invest' : a.group === 'saving' ? '/saving' : '/flow?tab=accounts',
+      kind: 'yearLimit', id: `limit:${a.id}:${year}:${over ? 'over' : 'near'}`, group: 'budget', path: a.use === 'invest' ? '/invest' : a.use === 'saving' ? '/saving' : '/flow?tab=accounts',
       accountId: a.id, name: a.name, year, contribution, limit, over,
     })
   }

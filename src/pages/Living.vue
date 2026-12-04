@@ -1,43 +1,53 @@
 <script setup lang="ts">
-// 생활 (spec 013 S-1, S-2; canvas AppLiving): the living-cost items. Their sum in a month (`livingAt`: an
-// item counts from its `from` month; a phase amount replaces its monthly amount, S-4) is the value of the
-// pay split's living target. KPIs from the data rc.1 has (spec "범위 밖"): this month's living costs, the
-// number of items, and the buffer of the account the living target is linked to.
-// rc.2 (spec 013 S-15): the 월별 기록 tab — the planned living costs of the last six months and this month.
-// spec 014 S-8 (W-6): the first KPI row is what the page sends every month (this month's living costs with the items it
-// is made of, the number of items); the buffer of the linked account moves to the second row.
-import { computed, ref } from 'vue'
+// 생활 (spec 013 S-1, S-2, S-4, S-15; spec 022 R-4: no board of its own — the 저축 / 투자 boards' layout, BudgetView). The
+// living items; their sum in a month (`livingAt`: an item counts from its `from` month, a phase amount replaces its
+// monthly amount) is the value of the pay split's living target. Tiles: the month's living costs (next month's under
+// it), the number of items, the buffer of the account the living target is linked to, the next transfer. The strip as
+// on the screen before: the target's value, the linked account with its buffer, the transfer day, the split (항목별 금액).
+// The list: each item's monthly amount, pay method, share of the month and next month's amount; the total line says what
+// the living target sends and what leaves from each outgo card of another account. The aside shows the chosen item's
+// amount over six months from the month shown. Second tab: 월별 기록. Month: the one shown (view.ym).
+import { computed, ref, watch } from 'vue'
+import BudgetView, { type ViewCell, type ViewDetail, type ViewRow, type ViewTile, type StatusTone } from '../components/budget/BudgetView.vue'
+import LivingItemEditor from '../components/budget/LivingItemEditor.vue'
+import HistoryTable from '../components/budget/HistoryTable.vue'
+import { bandOf } from '../components/budget/band'
 import { t } from '../i18n'
-import BudgetPage from '../components/BudgetPage.vue'
-import LivingItemEditor from '../components/LivingItemEditor.vue'
-import BudgetHistory from '../components/BudgetHistory.vue'
 import { store } from '../lib/store'
 import { fmtDate, fmtMoney } from '../lib/display'
+import { manLegend, monthLong, monthShort } from '../lib/format'
 import { offDays } from '../lib/holidays-lazy'
+import { downloadCsv } from '../lib/csv'
+import { view } from '../lib/view'
+import { localToday } from '../lib/now'
 import { addYm, bufferGauge, livingAt, livingSplitAt, nextTransferYm, phaseAt, phaseNumbers, ymd } from '../lib/calc'
 import { monthDatesOf, thisYm } from '../lib/month'
-import { accountLine, baseAmount, itemColor, monthParts, monthPlans, shareOf, type BudgetCell, type BudgetKpi, type BudgetRow } from '../lib/budget-page'
+import { accountLine, baseAmount, monthPlans, shareOf } from '../lib/budget-page'
+import { livingCsvRows } from '../lib/budget-view'
 import type { LivingItem } from '../data/types'
-import { localToday } from '../lib/now'
 
-const now = thisYm()
+const v = (key: string, vars?: Record<string, string | number>) => t(`budget.v.${key}` as Parameters<typeof t>[0], vars)
+const m = (key: string, vars?: Record<string, string | number>) => t(`budget.living.${key}` as Parameters<typeof t>[0], vars)
+const nowYm = thisYm()
 const todayStr = ymd(localToday())
-const off = computed(() => offDays(store.holidaySets, `${addYm(now, -1)}-01`, `${addYm(now, 3)}-01`) ?? new Set<string>())
-const lv = computed(() => livingAt(store.livingItems, store.phases, now))
-const phase = computed(() => phaseAt(store.phases, now))
+const ym = computed({ get: () => view.ym, set: (x: string) => { if (x) view.ym = x } })
+const monthName = computed(() => monthLong(Number(ym.value.slice(5, 7))))
+const nextName = computed(() => monthLong(Number(addYm(ym.value, 1).slice(5, 7))))
+const off = computed(() => offDays(store.holidaySets, `${addYm(nowYm, -1)}-01`, `${addYm(nowYm, 3)}-01`) ?? new Set<string>())
+const lv = computed(() => livingAt(store.livingItems, store.phases, ym.value))
+const lvNext = computed(() => livingAt(store.livingItems, store.phases, addYm(ym.value, 1)))
+const phase = computed(() => phaseAt(store.phases, ym.value))
 const numbers = computed(() => phaseNumbers(store.phases))
 const target = computed(() => store.targets.find((x) => x.kind === 'living') ?? null)
 const linked = computed(() => (target.value?.accountId ? store.accounts.find((a) => a.id === target.value!.accountId) ?? null : null))
-const nextDate = computed(() => {
-  const s = store.settings
-  // the next transfer month by the month basis, and the transfer day inside its period
-  return monthDatesOf(nextTransferYm(todayStr, s, store.off ?? off.value, store.cards)).transfer.date
-})
+const nextYm = computed(() => nextTransferYm(todayStr, store.settings, store.off ?? off.value, store.cards))
+const nextDate = computed(() => monthDatesOf(nextYm.value).transfer.date)
+const band = (x: string) => bandOf(store.phases, x)
 
-const cells = computed<BudgetCell[]>(() => {
+const cells = computed<ViewCell[]>(() => {
   const a = linked.value
   return [
-    { label: t('budget.fromPay', { name: target.value?.name ?? t('budget.living.cat') }), value: fmtMoney(lv.value.sum), sub: t('budget.living.srcSub', { day: store.settings.transferDay }) },
+    { label: t('budget.fromPay', { name: target.value?.name ?? m('cat') }), value: fmtMoney(lv.value.sum), big: true, sub: m('srcSub', { day: store.settings.transferDay }) },
     {
       label: t('budget.account'), value: a ? a.name : t('budget.notLinked'),
       sub: a ? [accountLine(a), t('budget.bufferOf', { amount: fmtMoney(a.buffer ?? 0) })].filter(Boolean).join(' · ') : t('budget.linkHint'),
@@ -46,88 +56,104 @@ const cells = computed<BudgetCell[]>(() => {
   ]
 })
 
-const kpis = computed<BudgetKpi[]>(() => {
+const tiles = computed<ViewTile[]>(() => {
   const a = linked.value
   const g = a ? bufferGauge(a, store, todayStr) : null
-  const sum = lv.value.sum
-  const parts = monthParts(lv.value.rows.map((r) => ({ name: r.item.name, amount: r.amount })))
-  const progs = [
-    ...parts.shown.map((r) => ({ label: r.name, value: fmtMoney(r.amount), w: shareOf(r.amount, sum) })),
-    ...(parts.rest ? [{ label: t('budget.kpiMore', { n: parts.rest.n }), value: fmtMoney(parts.rest.amount), w: shareOf(parts.rest.amount, sum) }] : []),
-  ]
+  const next = livingAt(store.livingItems, store.phases, nextYm.value).sum
   return [
-    { label: t('budget.living.kpiSum'), value: fmtMoney(sum), sub: t('budget.living.kpiSumSub', { amount: fmtMoney(livingAt(store.livingItems, store.phases, addYm(now, 1)).sum) }), progs },
-    {
-      label: t('budget.living.kpiCount'), value: t('budget.living.kpiCountValue', { n: store.livingItems.length }),
-      sub: t('budget.living.kpiCountSub', { n: store.livingItems.filter((x) => Object.keys(x.amounts ?? {}).length).length }),
-    },
+    { k: 'month', tone: 'out', label: v('tileLiving', { month: monthName.value }), value: fmtMoney(lv.value.sum), sub: m('kpiSumSub', { amount: fmtMoney(lvNext.value.sum) }) },
+    { k: 'count', tone: 'bal', label: m('kpiCount'), value: m('kpiCountValue', { n: store.livingItems.length }), sub: m('kpiCountSub', { n: store.livingItems.filter((x) => Object.keys(x.amounts ?? {}).length).length }) },
     g
-      ? { label: t('budget.living.kpiBuffer'), value: fmtMoney(g.buffer), sub: t('budget.living.kpiBufferSub', { used: fmtMoney(g.used), left: fmtMoney(g.left) }), tone: g.left < 0 ? 'bad' : undefined, later: true }
-      : { label: t('budget.living.kpiBuffer'), value: t('budget.notLinked'), sub: t('budget.living.kpiBufferNone'), later: true },
+      ? { k: 'buffer', tone: 'bal', label: m('kpiBuffer'), value: fmtMoney(g.buffer), sub: m('kpiBufferSub', { used: fmtMoney(g.used), left: fmtMoney(g.left) }), warn: g.left < 0 ? v('bufferShort') : undefined }
+      : { k: 'buffer', tone: 'bal', label: m('kpiBuffer'), value: t('budget.notLinked'), sub: m('kpiBufferNone') },
+    { k: 'next', tone: 'out', label: v('tileNext'), value: fmtDate(nextDate.value), sub: v('nextSub', { amount: fmtMoney(next) }) },
   ]
 })
 
-const rows = computed<BudgetRow[]>(() => lv.value.rows.map(({ item, amount }, i) => {
+const nextAmount = (id: string) => lvNext.value.rows.find((r) => r.item.id === id)?.amount ?? 0
+const rows = computed<ViewRow[]>(() => lv.value.rows.map(({ item, amount }) => {
   const base = baseAmount(item, phase.value)
   const share = shareOf(amount, lv.value.sum)
   return {
-    id: item.id, name: item.name, tag: item.kind, line: item.payMethod,
-    flags: item.from && item.from > now ? [t('budget.fromMonth', { ym: item.from })] : [],
-    main: fmtMoney(base.amount),
-    sub: base.phased && phase.value ? t('budget.phaseAmount', { n: numbers.value[phase.value.id] ?? 0 }) : t('budget.monthly'),
-    meta: item.note ?? '',
-    prog: { w: share, text: t('budget.living.share', { pct: Math.round(share) }) },
-    color: itemColor(i), amount,
+    id: item.id, name: item.name, sub: item.note || undefined,
+    tags: [item.kind, ...(item.from && item.from > ym.value ? [t('budget.fromMonth', { ym: item.from })] : [])].filter(Boolean),
+    amount: fmtMoney(base.amount),
+    amountSub: base.phased && phase.value ? t('budget.phaseAmount', { n: numbers.value[phase.value.id] ?? 0 }) : t('budget.monthly'),
+    acct: item.payMethod || '—',
+    goal: { text: m('share', { pct: Math.round(share) }), w: share, label: v('thisMonthIs', { amount: fmtMoney(amount) }) },
+    end: fmtMoney(nextAmount(item.id)),
   }
 }))
-// the total line (rc2-15e, replaces '이 합계가 월급 분배의 생활비 금액이 돼요'): what the living target sends, and what leaves
-// from each outgo card of another account (S-35)
 const status = computed(() => {
   const x = target.value
-  const sp = livingSplitAt(store, now)
+  const sp = livingSplitAt(store, ym.value)
   const cards = sp.cards.map((c) => t('budget.status.livingCard', { amount: fmtMoney(c.amount), card: c.name }))
-  if (!x) return { msg: [t('budget.status.livingNoTarget'), ...cards].join(' · '), tone: 'warn' as const }
-  return { msg: [t('budget.status.livingBy', { amount: fmtMoney(sp.byTarget), name: x.name }), ...cards].join(' · '), tone: 'muted' as const }
+  if (!x) return { msg: [t('budget.status.livingNoTarget'), ...cards].join(' · '), tone: 'warn' as StatusTone }
+  return { msg: [t('budget.status.livingBy', { amount: fmtMoney(sp.byTarget), name: x.name }), ...cards].join(' · '), tone: 'muted' as StatusTone }
 })
-const bar = computed(() => rows.value.filter((r) => r.amount > 0).map((r) => ({ id: r.id, name: r.name, w: shareOf(r.amount, lv.value.sum), color: r.color, share: fmtMoney(r.amount) })))
 
-// The editor: undefined = closed, null = a new item.
+const selected = ref<string | null>(null)
+watch(rows, (r) => { if (!r.some((x) => x.id === selected.value)) selected.value = r[0]?.id ?? null }, { immediate: true })
+const detail = computed<ViewDetail | null>(() => {
+  const item = store.livingItems.find((x) => x.id === selected.value)
+  if (!item) return null
+  const months = Array.from({ length: 6 }, (_, i) => addYm(ym.value, i))
+  const amounts = months.map((x) => livingAt([item], store.phases, x).sum)
+  const base = baseAmount(item, phase.value)
+  const amount = amounts[0] ?? 0
+  return {
+    kicker: v('livingKicker'), name: item.name, line: [item.kind, item.payMethod].filter(Boolean).join(' · '),
+    bars: months.map((x, i) => ({ label: monthShort(Number(x.slice(5, 7))), value: amounts[i]!, current: i === 0, projected: i > 0, top: manLegend(amounts[i]!), tip: `${v('ym', { year: Number(x.slice(0, 4)), month: monthLong(Number(x.slice(5, 7))) })} · ${fmtMoney(amounts[i]!)}` })),
+    chartLabel: v('livingChart', { name: item.name }), legend: { solid: v('legThisMonth', { month: monthName.value }), projected: v('legAhead') },
+    rows: [
+      { k: t('budget.editor.amountLiving'), v: fmtMoney(base.amount) },
+      { k: t('budget.editor.from'), v: item.from ? t('budget.editor.fromKept', { ym: item.from }) : t('budget.editor.fromStart') },
+      { k: t('budget.editor.phases'), v: v('phaseCount', { n: Object.keys(item.amounts ?? {}).length }) },
+      { k: v('rowShare'), v: m('share', { pct: Math.round(shareOf(amount, lv.value.sum)) }) },
+      { k: v('rowMonth', { month: monthName.value }), v: fmtMoney(amount), strong: true },
+    ],
+    editLabel: v('editName', { name: item.name }),
+  }
+})
+
+function exportCsv() {
+  const H = (k: string) => v(`csv.${k}`)
+  const head = { name: H('name'), kind: H('kind'), method: H('method'), amount: H('amount'), month: H('month'), from: H('from'), note: H('note') }
+  downloadCsv(`allot-living-${ym.value}.csv`, livingCsvRows(head, lv.value.rows))
+}
+
+/** The editor: undefined = closed, null = a new item. */
 const editing = ref<LivingItem | null | undefined>(undefined)
 const openEdit = (id: string) => { editing.value = store.livingItems.find((x) => x.id === id) ?? undefined }
 
-// ---------- 월별 기록 (S-15) ----------
 const tab = ref('list')
-const tabs = computed(() => [{ id: 'list', label: t('budget.living.tabList'), icon: 'list' }, { id: 'history', label: t('budget.tabHistory'), icon: 'chart' }])
-const plans = computed(() => monthPlans(store, 'living', now))
+const tabs = computed(() => [{ id: 'list', label: m('tabList'), count: rows.value.length }, { id: 'history', label: t('budget.tabHistory') }])
+const plans = computed(() => monthPlans(store, 'living', ym.value))
 </script>
 
 <template>
-  <BudgetPage
-    :title="t('budget.living.title')" :desc="t('budget.living.desc')" :add-label="t('budget.living.addLabel')"
-    :cells="cells" :split-label="t('budget.split')" :kpis="kpis" :list-title="t('budget.living.listTitle')"
+  <BudgetView
+    v-model:ym="ym" v-model:tab="tab" v-model:selected="selected" data-testid="budget-living"
+    :title="m('title')" :desc="v('descLiving', { n: store.livingItems.length, day: store.settings.transferDay })" :add-label="m('addLabel')"
+    :csv-label="v('csvLabel', { month: monthName })" :now="nowYm" :band="band"
+    :tiles="tiles" :cells="cells" :split-label="t('budget.split')" :tabs="tabs" :list-title="m('listTitle')" :list-hint="v('pickHintLiving')"
     :sum-line="t('budget.sumItems', { n: rows.length, amount: fmtMoney(lv.sum) })"
-    :cols="{ name: t('budget.living.colName'), amount: t('budget.colAmount'), meta: t('budget.living.colMeta'), prog: t('budget.living.colProg') }"
-    :rows="rows" :bar="bar" :gap="0"
-    :total="{ amount: fmtMoney(lv.sum), msg: status.msg, tone: status.tone }"
-    :note="t('budget.living.note')"
-    v-model:tab="tab" :tabs="tabs"
-    @add="editing = null" @edit="openEdit"
+    :cols="{ name: m('colName'), amount: t('budget.colAmount'), acct: v('colMethod'), goal: m('colProg'), end: v('colNext', { month: nextName }) }"
+    :rows="rows" :end-label="v('colNext', { month: nextName })" :total="{ amount: fmtMoney(lv.sum), msg: status.msg, tone: status.tone }"
+    :note="m('note')" :empty="t('budget.empty', { add: m('addLabel') })" :detail="detail"
+    @add="editing = null" @edit="openEdit" @csv="exportCsv"
   >
     <template #split>
-      <b class="split-v">{{ t('budget.itemsTotal') }}</b>
-      <span class="hint">{{ t('budget.living.splitHint') }}</span>
+      <b class="bv" style="font-size:15px">{{ t('budget.itemsTotal') }}</b>
+      <span class="hint">{{ m('splitHint') }}</span>
     </template>
     <template #tab>
-      <BudgetHistory
-        :title="t('budget.history.titleLiving')" :rows="plans" :now="now"
+      <HistoryTable
+        :title="t('budget.history.titleLiving')" :rows="plans" :now="nowYm"
         :cols="[t('budget.history.colMonth'), t('budget.history.colBudget'), t('budget.history.colSpent'), t('budget.history.colDiff')]"
-        :note="target ? '' : t('budget.history.noTarget', { cat: t('budget.living.cat') })"
+        :note="target ? '' : t('budget.history.noTarget', { cat: m('cat') })"
       />
     </template>
     <LivingItemEditor v-if="editing !== undefined" :initial="editing" @close="editing = undefined" />
-  </BudgetPage>
+  </BudgetView>
 </template>
-
-<style scoped>
-.split-v{font-size:15px}
-</style>

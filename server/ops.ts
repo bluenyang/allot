@@ -17,6 +17,7 @@ import { m, issueMessage, MsgError, text, type Msg } from './messages'
 import { out, type ListTable } from './state'
 import { dropUnfitOutgoItems, outgoItemInfo, type OutgoType } from './outgo'
 import * as v from './validation'
+import type { AccountUse } from '../src/data/types'
 
 type Row = Record<string, unknown>
 
@@ -328,6 +329,44 @@ async function writeRounds(q: Db, rec: Recorder, uid: string, spendingId: string
   return { rounds: [...rounds].sort((a, b) => a.no - b.no).map(({ no, date, amount, state, edited }) => ({ no, date, amount, state, edited })) }
 }
 
+// ── Actual amounts (spec 020 D-1) ──
+type ActualBody = z.infer<typeof v.actual>
+
+/** The key columns of an actual amount: those of its subject, the others null (the body's other fields are not stored). */
+function actualKey(x: ActualBody) {
+  if (x.subject === 'sub') return { subject: x.subject, subId: x.subId!, ym: x.ym!, spendingId: null, roundNo: null }
+  if (x.subject === 'spend') return { subject: x.subject, spendingId: x.spendingId!, subId: null, ym: null, roundNo: null }
+  return { subject: x.subject, spendingId: x.spendingId!, roundNo: x.roundNo!, subId: null, ym: null }
+}
+
+/**
+ * What an actual amount is for is one of the user's rows (plan 1, threat 1): the subscription, the spending, and for a
+ * round a round of that spending with that number — else the same 'not found' as a bad reference.
+ */
+async function actualProblem(q: Db, uid: string, x: ActualBody): Promise<Msg | null> {
+  if (x.subject === 'sub') {
+    const [s] = await q.select({ id: t.subscription.id }).from(t.subscription).where(and(eq(t.subscription.userId, uid), eq(t.subscription.id, x.subId!)))
+    return s ? null : m('fkMissing')
+  }
+  const [sp] = await q.select({ id: t.spending.id }).from(t.spending).where(and(eq(t.spending.userId, uid), eq(t.spending.id, x.spendingId!)))
+  if (!sp) return m('fkMissing')
+  if (x.subject === 'spend') return null
+  const sr = t.spendingRound
+  const [r] = await q.select({ no: sr.no }).from(sr).where(and(eq(sr.userId, uid), eq(sr.spendingId, x.spendingId!), eq(sr.no, x.roundNo!)))
+  return r ? null : m('fkMissing')
+}
+
+/** The saved actual amount with the body's key, if any (one row per key, D-1). */
+async function actualSame(q: Db, uid: string, x: ActualBody): Promise<string | null> {
+  const a = t.actualAmount
+  const k = actualKey(x)
+  const where = k.subject === 'sub' ? and(eq(a.subId, k.subId), eq(a.ym, k.ym))
+    : k.subject === 'spend' ? eq(a.spendingId, k.spendingId)
+    : and(eq(a.spendingId, k.spendingId), eq(a.roundNo, k.roundNo!))
+  const [row] = await q.select({ id: a.id }).from(a).where(and(eq(a.userId, uid), eq(a.subject, k.subject), where)).limit(1)
+  return row?.id ?? null
+}
+
 // ── Resources ──
 interface ListResource {
   kind: 'list'
@@ -352,6 +391,11 @@ interface ListResource {
   beforeDelete?: (q: Db, uid: string, id: string) => Promise<Msg | null>
   /** Same transaction, after beforeDelete and before the row goes: unlink rows that point at it (logged). */
   onDelete?: (q: Db, rec: Recorder, uid: string, id: string) => Promise<void>
+  /**
+   * The saved row with the same key as the body, for a table that keeps one row per key (spec 020 D-1): a create then
+   * changes that row, and an update whose key is another row's changes that row and deletes its own — never a refusal.
+   */
+  sameKey?: (q: Db, uid: string, input: never) => Promise<string | null>
 }
 
 /** The one-row records of a user (no id; an update creates the row when there is none). */
@@ -371,9 +415,10 @@ interface SingleResource {
 // saving and invest once per account since spec 019 rc2-15b (S-25: a 저축 / 투자 target per item account)
 const ONE_ONLY = { living: 'oneLiving', subscriptions: 'oneSubscriptions', remainder: 'oneRemainder' } as const
 
-const list = <T extends ListTable, S extends z.ZodType>(table: T, schema: S, o: Omit<ListResource, 'kind' | 'table' | 'schema' | 'prepare' | 'check' | 'toRow' | 'afterWrite'> & {
+const list = <T extends ListTable, S extends z.ZodType>(table: T, schema: S, o: Omit<ListResource, 'kind' | 'table' | 'schema' | 'prepare' | 'check' | 'toRow' | 'afterWrite' | 'sameKey'> & {
   prepare?: (input: z.infer<S>, before: Row | null) => z.infer<S>
   check?: (q: Db, uid: string, input: z.infer<S>, id?: string) => Promise<Msg | null>
+  sameKey?: (q: Db, uid: string, input: z.infer<S>) => Promise<string | null>
   toRow?: (input: z.infer<S>, before: Row | null) => Record<string, unknown>
   afterWrite?: (q: Db, rec: Recorder, uid: string, id: string, input: z.infer<S>) => Promise<Record<string, unknown>>
 } = {}): ListResource => ({ kind: 'list', table, schema, ...o } as ListResource)
@@ -411,18 +456,25 @@ export const RESOURCES = {
     // an empty one is still answered as absent, as before (review 2 F-1).
     optional: ['note'],
     keepOmitted: true,
-    toRow: ({ amounts: _a, ...x }) => ({ ...x, ...(x.note === undefined ? {} : { note: x.note || null }) }),
-    // Only a Savings / Investment item carries a monthly amount, a ratio or per-phase amounts (S-9): the group it
-    // will have after this write, also when the body leaves the group out (review 1 F-8).
+    // spec 023 R-1: a body in the 0.1.10 shape names `group`, not `use` — saving or invest is that use; null keeps the
+    // saved use unless it is saving or invest (then other: the account leaves the menu, as it did); a new account other.
+    prepare: (x, before) => {
+      if (x.use !== undefined || x.group === undefined) return x
+      const saved = before?.use as AccountUse | undefined
+      return { ...x, use: x.group ?? (saved && saved !== 'saving' && saved !== 'invest' ? saved : 'other') }
+    },
+    toRow: ({ amounts: _a, group: _g, ...x }) => ({ ...x, ...(x.note === undefined ? {} : { note: x.note || null }) }),
+    // Only a Savings / Investment item carries a monthly amount, a ratio or per-phase amounts (S-9): the use it
+    // will have after this write, also when the body leaves it out (review 1 F-8).
     check: async (q, uid, x, id) => {
       const carries = (x.amount ?? 0) !== 0 || (x.ratio ?? null) !== null || Object.keys(x.amounts ?? {}).length > 0
       if (!carries) return null
-      let group = x.group
-      if (group === undefined && id) {
-        const [row] = await q.select({ group: t.bankAccount.group }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), eq(t.bankAccount.id, id)))
-        group = row?.group ?? null
+      let use: string | undefined = x.use
+      if (use === undefined && id) {
+        const [row] = await q.select({ use: t.bankAccount.use }).from(t.bankAccount).where(and(eq(t.bankAccount.userId, uid), eq(t.bankAccount.id, id)))
+        use = row?.use
       }
-      return group ? null : m('groupOnly')
+      return use === 'saving' || use === 'invest' ? null : m('groupOnly')
     },
     afterWrite: async (q, rec, uid, id, x) => (x.amounts ? writeItemAmounts(q, rec, uid, t.accountPhaseAmount, id, x.amounts) : {}),
     // An account whose buffer pays a buffer use (through one of its cards) cannot go (S-9).
@@ -472,7 +524,15 @@ export const RESOURCES = {
   }),
   'income-receipts': list(t.incomeReceipt, v.incomeReceipt, {
     optional: ['note'],
-    toRow: (x) => ({ ...x, date: x.date ?? null, note: x.note || null }),
+    // `source` (spec 020 D-2) left out is not in the row: 'manual' for a new one, the saved one on an update
+    toRow: ({ source, ...x }) => ({ ...x, date: x.date ?? null, note: x.note || null, ...(source === undefined ? {} : { source }) }),
+  }),
+  // spec 020 D-1: what was really paid, one row per key; a second write for the same key changes the first (`sameKey`)
+  actuals: list(t.actualAmount, v.actual, {
+    optional: ['note'],
+    toRow: (x) => ({ ...actualKey(x), amount: x.amount, date: x.date ?? null, note: x.note || null, ...(x.source === undefined ? {} : { source: x.source }) }),
+    check: (q, uid, x) => actualProblem(q, uid, x),
+    sameKey: (q, uid, x) => actualSame(q, uid, x),
   }),
   'income-extras': list(t.incomeExtra, v.incomeExtra, {
     optional: ['note'],
@@ -651,7 +711,7 @@ export const resourceOf = (name: string): ListResource | SingleResource | Living
     : Object.hasOwn(SINGLES, name) ? SINGLES[name as keyof typeof SINGLES] : undefined)
 
 /** What an AI may change (spec 009 S-2, spec 013 S-10): not debts, holiday sets or display settings. */
-export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras', 'transfers', 'outgo-cards'] as const
+export const AI_LISTS = ['subscriptions', 'plan-changes', 'phases', 'targets', 'remainder-split', 'events', 'checks', 'spendings', 'living-items', 'accounts', 'balances', 'cards', 'month-adjusts', 'currencies', 'schedules', 'incomes', 'income-receipts', 'income-extras', 'transfers', 'outgo-cards', 'actuals'] as const
 export const AI_SINGLES = ['settings', 'living'] as const
 export type AiResource = (typeof AI_LISTS)[number] | (typeof AI_SINGLES)[number]
 export const AI_RESOURCES: readonly string[] = [...AI_LISTS, ...AI_SINGLES]
@@ -713,15 +773,23 @@ async function applyList(q: Db, uid: string, rec: Recorder, r: ListResource, op:
   const problem = await r.check?.(q, uid, input, op.action === 'update' ? op.id : undefined)
   if (problem) throw new Rejected(problem)
 
-  if (op.action === 'create') {
+  // one row per key (spec 020 D-1): the body goes to the saved row with its key
+  const same = r.sameKey ? await r.sameKey(q, uid, input) : null
+  if (op.action === 'create' && !same) {
     const [written] = await q.insert(table).values({ ...toRow(input, null), id: randomUUID(), userId: uid } as never).returning()
     const id = (written as { id: string }).id
     await rec.record(table, { id }, 'insert', null, written as Row)
     const extra = r.afterWrite ? await r.afterWrite(q, rec, uid, id, input) : {}
     return { found: true, row: { ...shape(written), ...extra } }
   }
+  if (op.action === 'update' && same && same !== op.id) {
+    // the row named moves onto another row's key: that row takes the body, the one named goes
+    if (!(await readRow(q, owned, uid, { id: op.id! }))) return { found: false }
+    await deleteChildren(q, rec, uid, table, op.id!)
+    await deleteLogged(q, rec, owned, uid, { id: op.id! })
+  }
 
-  const id = op.id!
+  const id = same ?? op.id!
   // Clear optional fields the client left out, so "deleting" a note sticks.
   const cleared = r.keepOmitted ? {} : Object.fromEntries((r.optional ?? []).map((k) => [k, null]))
   const before = await readRow(q, owned, uid, { id })

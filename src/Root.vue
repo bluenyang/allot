@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import App from './App.vue'
-import Tooltip from './components/ui/Tooltip.vue'
 import Login from './pages/Login.vue'
 import OAuthConsent from './pages/OAuthConsent.vue'
+import Tooltip from './components/ui/Tooltip.vue'
 import { authClient, lastRetryAfter } from './lib/auth-client'
 import { ApiError, api, onUnauthorized } from './lib/api'
 import { loadState, newSession, status, store } from './lib/store'
@@ -81,18 +81,18 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 </script>
 
 <template>
-  <p v-if="session.isPending" class="muted" style="padding:24px">{{ t('boot.session') }}</p>
-  <div v-else-if="limited" class="boot" role="status"><p class="muted">{{ t('boot.tooMany') }}</p></div>
+  <p v-if="session.isPending" class="hint" style="padding:24px">{{ t('boot.session') }}</p>
+  <div v-else-if="limited" class="boot" role="status"><p class="hint">{{ t('boot.tooMany') }}</p></div>
   <Login v-else-if="!session.data || oauthPage === 'login'" :app-return="!!appReturn" />
   <OAuthConsent v-else-if="oauthPage === 'consent'" />
   <div v-else-if="appReturn" class="boot" role="status">
     <p v-if="relay === 'error'" class="err" role="alert">{{ relayError }}</p>
-    <p v-else class="muted">{{ t('boot.returning') }}</p>
+    <p v-else class="hint">{{ t('boot.returning') }}</p>
   </div>
   <App v-else-if="status.loaded" />
   <div v-else class="boot">
     <p v-if="status.error" class="err" role="alert">{{ status.error }}</p>
-    <p v-else class="muted">{{ t('boot.data') }}</p>
+    <p v-else class="hint">{{ t('boot.data') }}</p>
     <button v-if="status.error" class="btn" type="button" @click="loadState">{{ t('boot.retry') }}</button>
   </div>
   <Tooltip />
@@ -100,5 +100,5 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 
 <style scoped>
 .boot{padding:24px;display:grid;gap:10px;justify-items:start}
-.err{margin:0;color:var(--neg-text)}
+.err{margin:0;color:var(--warn-ink)}
 </style>

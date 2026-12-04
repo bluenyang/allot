@@ -1,9 +1,10 @@
 // What a proposal shows before it is confirmed (spec 009 S-3): the fingerprint of the user's data
 // and the months' transfer and distribution before and after. Pure over the rows readState()
 // returns (no database), computed with the same overview() the read tools use, so the preview
-// and the screens agree. The income rows (spec 014 S-10) also get a line in words, with the left over of their month.
+// and the screens agree. The income rows (spec 014 S-10) and the actual amounts (spec 020) also get a line in words, with
+// the left over of their month.
 import { createHash } from 'node:crypto'
-import { moneyOf, monthOfDate, overview } from './mcp/views'
+import { moneyOf, monthOfDate, overview, roundMonth, subLeftOverMonths } from './mcp/views'
 import type { Data } from './mcp/views'
 
 /** JSON with object keys in sorted order, so the same data always gives the same text. */
@@ -93,7 +94,8 @@ const monthsOf = (b: Row | null, a: Row | null, f: (r: Row) => string) => [...ne
 /**
  * One line in words for a changed income row: an income (name, amount, when), money received for one (whose, the month,
  * amount) or money that came in once (name, date, amount); for the last two also the left over of their month before
- * and after the whole proposal. Any other table: null (the screens word those rows themselves).
+ * and after the whole proposal. An actual amount (spec 020): what it is for and the amount, with the left over of the
+ * month that counts a spending's round. Any other table: null (the screens word those rows themselves).
  */
 export function incomeLine(row: PreviewRow, before: Data, after: Data): string | null {
   const { table, op, before: b, after: a } = row
@@ -112,6 +114,28 @@ export function incomeLine(row: PreviewRow, before: Data, after: Data): string |
     const on = (r: Row) => (r.date ? ` on ${String(r.date)}` : '')
     return `${verb(op)} money received for ${both(b, a, whose)} in ${both(b, a, (r) => String(r.ym))}: ${both(b, a, (r) => won(r.amount) + on(r))}; `
       + `${months.map((m) => leftOver(before, after, m)).join('; ')}.`
+  }
+  if (table === 'actual_amount') {
+    // spec 020 D-1, D-3: what it is for; a round's (a lump sum's) month gets its left over before and after, a
+    // subscription's charge says it changes only what stays in its account — unless it is charged from the account the
+    // salary comes into (Q-7, review 1 F-1): then the months whose left over counts it, by the calc's own plan
+    const subName = (id: string) => (after.subscriptions.find((x) => x.id === id) ?? before.subscriptions.find((x) => x.id === id))?.name ?? id
+    const spendOf = (id: string) => (after.spendings ?? []).find((x) => x.id === id) ?? (before.spendings ?? []).find((x) => x.id === id)
+    const what = (r: Row) => r.subject === 'sub' ? `subscription "${subName(String(r.subId))}" in ${String(r.ym)}`
+      : `spending "${spendOf(String(r.spendingId))?.name ?? String(r.spendingId)}"${r.subject === 'round' ? ` round ${String(r.roundNo)}` : ''}`
+    const on = (r: Row) => `${won(r.amount)}${r.date ? ` on ${String(r.date)}` : ''} (${String(r.source ?? 'manual')})`
+    const head = `${verb(op)} actual amount for ${both(b, a, what)}: ${both(b, a, on)}`
+    const row = a ?? b!
+    if (row.subject === 'sub') {
+      const months = [...new Set([b, a].filter((r): r is Row => !!r).flatMap((r) => [...subLeftOverMonths(before, String(r.subId), String(r.ym)), ...subLeftOverMonths(after, String(r.subId), String(r.ym))]))].sort()
+      if (months.length) return `${head}; the transfer stays, the difference is the left over's (it is charged from the account the salary comes into): ${months.map((m) => leftOver(before, after, m)).join('; ')}.`
+      return `${head}; the transfer and the left over stay, only what stays in the account it is paid from changes.`
+    }
+    const sp = spendOf(String(row.spendingId))
+    const no = row.subject === 'round' ? Number(row.roundNo) : 1
+    if (sp?.payBy === 'subs') return `${head}; the transfer stays, only what stays in the subscription account changes.`
+    const months = [...new Set([roundMonth(before, String(row.spendingId), no), roundMonth(after, String(row.spendingId), no)].filter((m): m is string => !!m))].sort()
+    return `${head}${months.length ? `; ${months.map((m) => leftOver(before, after, m)).join('; ')}` : ''}.`
   }
   if (table === 'income_extra') {
     // the month each side counts it in: the one whose period holds its date, by that side's month basis (spec 018 S-3)

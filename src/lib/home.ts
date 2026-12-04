@@ -68,7 +68,7 @@ export const KIND_TONE = Object.fromEntries(
  * The meaning colour of a distribution row (review rc2-r1 F-1: the same function as 돈의 흐름's cards): its label's
  * (rc2-10 item 3, spec 019 S-25 — a 기타 target is 기타 whatever its account).
  */
-export function rowTone(row: { key: string; kind: AllocationKind }, _targets?: readonly Pick<AllocationTarget, 'id' | 'accountId'>[], _accounts?: readonly Pick<Account, 'id' | 'group'>[]): Tone {
+export function rowTone(row: { key: string; kind: AllocationKind }, _targets?: readonly Pick<AllocationTarget, 'id' | 'accountId'>[], _accounts?: readonly Pick<Account, 'id' | 'use'>[]): Tone {
   return targetTone({ kind: row.kind })
 }
 /** The kit icon of a label with nothing else to go by (no first-letter tiles): `targetDefault`, as on 돈의 흐름 (rc2-10 item 4). */

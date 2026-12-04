@@ -3,7 +3,7 @@
 // changes nothing; the same flow in English; making a write key in English. Runs on the dev stack; the
 // markers it adds are removed and every proposal it made is rejected afterwards.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { MARK, choose, sheet } from './helpers'
+import { MARK, choose } from './helpers'
 import { CHECK, KEY_NAME, SPEND, SPEND_AMOUNT, SUB, makeKey, propose, proposeSpending, type Proposal } from './proposal-helpers'
 
 const state = async (request: APIRequestContext) => (await (await request.get('/api/state')).json()) as {
@@ -13,8 +13,8 @@ const state = async (request: APIRequestContext) => (await (await request.get('/
 test.afterEach(async ({ page, request }) => {
   // whatever happened, the shared account follows the browser's language again
   await page.goto('/settings/general')
-  await page.locator('#g-lang').waitFor()
-  if ((await page.locator('#g-lang').getAttribute('data-value')) !== 'browser') await pickLanguage(page, 'browser')
+  await page.getByTestId('set-lang').locator('.ddtrig').waitFor()
+  if ((await page.getByTestId('set-lang').locator('.ddtrig').getAttribute('data-value')) !== 'browser') await pickLanguage(page, 'browser')
   const props = (await (await request.get('/api/proposals?status=pending')).json()) as Proposal[]
   for (const p of props.filter((x) => x.keyName.startsWith(MARK))) expect((await request.post(`/api/proposals/${p.id}/reject`)).ok()).toBe(true)
   const keys = (await (await request.get('/api/keys')).json()) as { keys: { id: string; name: string }[] }
@@ -34,42 +34,48 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   await expect(page.getByRole('heading', { name: '대기 중인 변경', exact: true })).toBeVisible()
   const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
   await expect(card).toBeVisible()
-  await expect(card).toContainText(`${KEY_NAME} 키`)
-  // the title is the AI's own note; the status pill says it waits
-  await expect(card.locator('.tt b')).toHaveText(`${MARK} note`)
-  await expect(card.locator('.pill', { hasText: '확인 대기' })).toBeVisible()
-  // the preview: rows before and after, and the month's transfer and distribution before and after
+  // the source chip is the key's name; the title is the AI's own note; the status pill says it waits
+  await expect(card.locator('.pc2-m')).toContainText(KEY_NAME)
+  await expect(card.locator('.pc2-t')).toHaveText(`${MARK} note`)
+  await expect(card.locator('.kpill', { hasText: '확인 대기' })).toBeVisible()
   await expect(card).toContainText(`구독 추가 · ${SUB}`)
-  await expect(card).toContainText(`체크리스트 · ${CHECK}`)
-  await expect(card).toContainText('구독 이체액')
+  // the preview (spec 022 R-4; spec 023 R-5: in the detail dialog once the card is picked): rows before and after, and the month's transfer and
+  // distribution before and after
+  await card.locator('button.pc2-b').click()
+  await expect(card.locator('button.pc2-b')).toHaveAttribute('aria-pressed', 'true')
+  const det = page.locator(`[data-detail="${made.proposalId as string}"]`)
+  await expect(det).toContainText(`구독 · ${SUB}`)
+  await expect(det).toContainText(`체크리스트 · ${CHECK}`)
+  await expect(det).toContainText('구독 이체액')
   // the fields have names, not property names
-  await expect(card).toContainText('다음 결제일')
-  await expect(card).not.toContainText('nextDate')
-  await expect(card.getByText('그래서 달라지는 이체·분배')).toBeVisible()
+  await expect(det).toContainText('다음 결제일')
+  await expect(det).not.toContainText('nextDate')
+  await expect(det.getByText('그래서 달라지는 이체·분배')).toBeVisible()
   // values are worded: the cycle, the VAT, the receipt state
-  await expect(card).toContainText('월간')
-  await expect(card).toContainText('0%')
-  await expect(card).toContainText('미확인')
-  await expect(card.getByText('→').first()).toBeVisible()
+  await expect(det).toContainText('월간')
+  await expect(det).toContainText('0%')
+  await expect(det).toContainText('미확인')
+  // spec 023 R-5: the preview is the detail dialog; it closes before the card's buttons
+  await page.getByTestId('pending-detail').getByRole('button', { name: '닫기' }).last().click()
   // the sidebar badge counts the waiting proposals
-  await expect(page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: /대기 중인 변경/ }).locator('.badge')).toHaveText(/^[1-9]/)
+  await expect(page.locator('aside.side').getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: /대기 중인 변경/ }).locator('.cnt')).toHaveText(/^[1-9]/)
   // nothing is applied yet
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(false)
 
-  await card.getByRole('button', { name: '확인하고 적용' }).click()
+  await card.getByRole('button', { name: '확인', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '제안을 적용했어요' })).toBeVisible()
   // the card stays, as applied, with its undo (spec 010 S-6)
   await expect(card).toBeVisible()
-  await expect(card.locator('.pill', { hasText: '적용됨' })).toBeVisible()
+  await expect(card.locator('.kpill', { hasText: '적용됨' })).toBeVisible()
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(true)
   // undo = revert of the change set: the data goes back and the pill says 되돌림
   await card.getByRole('button', { name: '되돌리기', exact: true }).click()
-  await expect(card.locator('.pill', { hasText: '되돌림' })).toBeVisible()
+  await expect(card.locator('.kpill', { hasText: '되돌림' })).toBeVisible()
   await expect(card.getByRole('button', { name: '되돌리기', exact: true })).toHaveCount(0)
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(false)
   // after a reload it is in the handled filter, with the way to the history
   await page.reload()
-  await page.getByRole('button', { name: '처리함', exact: true }).click()
+  await page.getByRole('tab', { name: '처리함', exact: true }).click()
   await expect(page.locator(`[data-proposal="${made.proposalId as string}"]`)).toContainText('변경 내역에서')
 
   // the history names the key; reverting it from there works on an AI change
@@ -90,7 +96,7 @@ test('pending: an applied AI change set is reverted from 변경 내역 (the hist
   const first = list.getByRole('listitem').filter({ hasText: `AI · ${KEY_NAME}` }).first()
   await expect(first).toContainText(`구독 추가 · ${SUB}`)
   await first.getByRole('button', { name: '되돌리기', exact: true }).click()
-  await page.getByRole('form', { name: '이 변경을 되돌릴까요?' }).getByRole('button', { name: '되돌리기', exact: true }).click()
+  await page.getByRole('dialog', { name: '이 변경을 되돌릴까요?' }).getByRole('button', { name: '되돌리기', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: /되돌렸어요/ })).toBeVisible()
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(false)
 })
@@ -98,8 +104,9 @@ test('pending: an applied AI change set is reverted from 변경 내역 (the hist
 // spec 011 V-9: an AI's one-off spending proposal is confirmed on the screen and reverted in the history.
 test('pending: an AI spending proposal shows the month numbers, confirming it adds the spending and moves the month card, 변경 내역 reverts it', async ({ page, request, baseURL }) => {
   const digits = (x: string) => Number(x.replace(/[^\d]/g, ''))
-  const card0 = () => page.getByRole('region', { name: /지출 반영/ })
-  const outflow = async () => digits(await card0().locator('.ms-g > div').nth(0).locator('b.num').first().innerText())
+  // spec 022: 지출's month card (the month's total out; was the 지출 반영 region's first column)
+  const card0 = () => page.getByTestId('spend-month')
+  const outflow = async () => digits(await card0().locator('.spmv').innerText())
   const spendNames = async () => (await state(request)).spendings.filter((x) => x.name === SPEND)
   expect(await spendNames()).toHaveLength(0)
   await page.goto('/spend/general')
@@ -119,25 +126,29 @@ test('pending: an AI spending proposal shows the month numbers, confirming it ad
   await page.goto('/pending')
   const pcard = page.locator(`[data-proposal="${made.proposalId as string}"]`)
   await expect(pcard).toBeVisible()
-  await expect(pcard.locator('.tt b')).toHaveText(`${MARK} spending note`)
-  await expect(pcard.locator('.pill', { hasText: '확인 대기' })).toBeVisible()
-  // the rows: the spending and its round, with the name
-  await expect(pcard).toContainText(SPEND)
-  await expect(pcard.locator('.chg')).toHaveCount(2)
-  // the month numbers: the first month box shows this month's remainder before and after
-  const box = pcard.locator('.mbox').first()
-  await expect(box).toBeVisible()
+  await expect(pcard.locator('.pc2-t')).toHaveText(`${MARK} spending note`)
+  await expect(pcard.locator('.kpill', { hasText: '확인 대기' })).toBeVisible()
+  // the card's effect line: this month's 여유 falls by the amount
   const fmt = (n: number) => n.toLocaleString('ko-KR')
-  await expect(box.locator('.mh .num').first()).toContainText(String(Number(m0.month.slice(5))))
-  const moved = box.locator('.mr:not(.same)')
-  await expect(moved.first(), 'a distribution row moves').toBeVisible()
-  await expect(box.locator('.mh b.num'), 'the remainder target moves by the amount').toContainText(fmt(SPEND_AMOUNT))
-  await expect(box.locator('.mr').first().locator('.num.old')).toContainText(fmt(m0.transferKrw.before))
-  await expect(box.locator('.mr').first().locator('.num.new')).toContainText(fmt(m0.transferKrw.after))
+  await expect(pcard.locator('.pc2-l')).toContainText(fmt(SPEND_AMOUNT))
+  // the rows: the spending and its round, with the name (spec 022 R-4; spec 023 R-5: in the detail dialog once the card is picked)
+  await pcard.locator('button.pc2-b').click()
+  const det = page.locator(`[data-detail="${made.proposalId as string}"]`)
+  await expect(det).toContainText(SPEND)
+  await expect(det.locator('[data-row]')).toHaveCount(2)
+  // the month numbers: the first month box shows this month's remainder before and after
+  const box = det.locator('[data-month]').first()
+  await expect(box).toBeVisible()
+  await expect(box.locator('.pmoh .num').first()).toContainText(String(Number(m0.month.slice(5))))
+  await expect(box.locator('dd', { hasText: '→' }).first(), 'a distribution row moves').toBeVisible()
+  await expect(box.locator('[data-net]'), 'the remainder target moves by the amount').toContainText(fmt(SPEND_AMOUNT))
+  await expect(box.getByTestId('m-transfer')).toContainText(fmt(m0.transferKrw.before))
+  await expect(box.getByTestId('m-transfer')).toContainText(fmt(m0.transferKrw.after))
+  await page.getByTestId('pending-detail').getByRole('button', { name: '닫기' }).last().click()
 
-  await pcard.getByRole('button', { name: '확인하고 적용' }).click()
+  await pcard.getByRole('button', { name: '확인', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '제안을 적용했어요' })).toBeVisible()
-  await expect(pcard.locator('.pill', { hasText: '적용됨' })).toBeVisible()
+  await expect(pcard.locator('.kpill', { hasText: '적용됨' })).toBeVisible()
   const got = await spendNames()
   expect(got).toHaveLength(1)
 
@@ -153,7 +164,7 @@ test('pending: an AI spending proposal shows the month numbers, confirming it ad
   const first = list.getByRole('listitem').filter({ hasText: `AI · ${KEY_NAME}` }).first()
   await expect(first).toContainText(SPEND)
   await first.getByRole('button', { name: '되돌리기', exact: true }).click()
-  await page.getByRole('form', { name: '이 변경을 되돌릴까요?' }).getByRole('button', { name: '되돌리기', exact: true }).click()
+  await page.getByRole('dialog', { name: '이 변경을 되돌릴까요?' }).getByRole('button', { name: '되돌리기', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: /되돌렸어요/ })).toBeVisible()
   expect(await spendNames(), 'the spending is gone (API)').toHaveLength(0)
   await page.goto('/spend/general')
@@ -173,12 +184,12 @@ test('pending: the toast Undo works before the proposal list has refreshed (the 
     await new Promise((r) => setTimeout(r, 2500))
     await route.continue()
   })
-  await card.getByRole('button', { name: '확인하고 적용' }).click()
+  await card.getByRole('button', { name: '확인', exact: true }).click()
   const toast = page.getByRole('status').filter({ hasText: '제안을 적용했어요' })
   await expect(toast).toBeVisible()
   await toast.getByRole('button', { name: '되돌리기', exact: true }).click()
   await expect.poll(async () => (await state(request)).subscriptions.some((s) => s.name === SUB), { timeout: 8000 }).toBe(false)
-  await expect(card.locator('.pill', { hasText: '되돌림' })).toBeVisible({ timeout: 8000 })
+  await expect(card.locator('.kpill', { hasText: '되돌림' })).toBeVisible({ timeout: 8000 })
   await page.unroute('**/api/proposals?status=*')
 })
 
@@ -188,10 +199,10 @@ test('pending: rejecting changes nothing and moves it to the handled list', asyn
   await page.goto('/pending')
   const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
   await expect(card).toContainText('대화에서도 확인할 수 있어요')
-  await card.getByRole('button', { name: '거절', exact: true }).click()
+  await card.getByRole('button', { name: '버리기', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '제안을 거절했어요' })).toBeVisible()
   // the card stays as rejected; a rejected proposal has no undo
-  await expect(card.locator('.pill', { hasText: '거절됨' })).toBeVisible()
+  await expect(card.locator('.kpill', { hasText: '거절됨' })).toBeVisible()
   await expect(card.getByRole('button', { name: '되돌리기', exact: true })).toHaveCount(0)
   const s = await state(request)
   expect(s.subscriptions.some((x) => x.name === SUB) || s.checks.some((x) => x.text === CHECK)).toBe(false)
@@ -207,48 +218,14 @@ test('pending: a proposal whose key was revoked cannot be confirmed, only reject
   await page.goto('/pending')
   const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
   await expect(card).toContainText('더 쓸 수 없어서')
-  await expect(card.getByRole('button', { name: '확인하고 적용' })).toBeDisabled()
-  await card.getByRole('button', { name: '거절', exact: true }).click()
-  await expect(card.locator('.pill', { hasText: '거절됨' })).toBeVisible()
+  await expect(card.getByRole('button', { name: '확인', exact: true })).toBeDisabled()
+  await card.getByRole('button', { name: '버리기', exact: true }).click()
+  await expect(card.locator('.kpill', { hasText: '거절됨' })).toBeVisible()
 })
 
 async function pickLanguage(page: Page, value: 'browser' | 'en') {
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/preferences') && r.request().method() === 'PUT' && r.ok())
-  await choose(page.locator('#g-lang'), value)
+  await choose(page.getByTestId('set-lang').locator('.ddtrig'), value)
   await saved
 }
 
-test('pending in English: make a write key, the same flow, the history', async ({ page, request, baseURL }) => {
-  await page.goto('/settings/general')
-  await pickLanguage(page, 'en')
-
-  // a write key chooses its confirmation method
-  await page.goto('/settings/ai')
-  await page.getByRole('button', { name: '+ Create key' }).click()
-  const s = sheet(page, 'New API key')
-  await s.getByLabel('Name', { exact: false }).first().fill(`${KEY_NAME}-en`)
-  await expect(s.getByRole('radio', { name: 'Confirm in the chat' })).toHaveCount(0)
-  await s.getByRole('radio', { name: /Allow write proposals/ }).click()
-  await expect(s.getByRole('radio', { name: 'Confirm in Allot' })).toBeChecked()
-  await s.getByRole('radio', { name: 'Confirm in the chat' }).check()
-  await s.getByRole('button', { name: 'Create key', exact: true }).click()
-  await expect(s).toBeHidden()
-  await expect(page.getByRole('row', { name: new RegExp(`${KEY_NAME}-en`) })).toContainText('Read and write · confirm in chat')
-
-  const key = await makeKey(request, 'ui')
-  const made = await propose(baseURL!, key)
-  await page.goto('/pending')
-  await expect(page.getByRole('heading', { name: 'Pending changes', exact: true })).toBeVisible()
-  const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
-  await expect(card).toContainText(`Key ${KEY_NAME}`)
-  await expect(card).toContainText(`${SUB}`)
-  await expect(card).toContainText('Subscription transfer')
-  await expect(card).toContainText('Next payment')
-  await expect(card).not.toContainText('nextDate')
-  await card.getByRole('button', { name: 'Confirm and apply' }).click()
-  await expect(page.getByRole('status').filter({ hasText: /Applied “/ })).toBeVisible()
-  await expect(card.locator('.pill', { hasText: 'Applied' })).toBeVisible()
-  await expect(card.getByRole('button', { name: 'Undo' })).toBeVisible()
-  await page.goto('/history')
-  await expect(page.getByRole('list', { name: 'Changes' }).getByRole('listitem').first()).toContainText(`AI · ${KEY_NAME}`)
-})

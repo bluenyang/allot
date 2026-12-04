@@ -18,7 +18,7 @@ export const knownIcon = (name: string | null | undefined): PickIcon | null => (
 export const drawName = (name: PickIcon) => (name === 'home' ? 'k-home' : name)
 
 /** A target's default icon, by its kind (and a fixed target's account group): the money flow's meaning icons. */
-export function targetDefault(t: Pick<AllocationTarget, 'kind'>, group?: Account['group']): PickIcon {
+export function targetDefault(t: Pick<AllocationTarget, 'kind'>, group?: Account['use']): PickIcon {
   if (t.kind === 'living') return 'wallet'
   if (t.kind === 'subscriptions') return 'repeat'
   if (t.kind === 'saving') return 'piggy'
@@ -27,10 +27,10 @@ export function targetDefault(t: Pick<AllocationTarget, 'kind'>, group?: Account
   return group === 'invest' ? 'trend' : 'piggy'
 }
 /** An account's default icon: a Savings item a piggy bank, an Investment item a trend line, else a wallet. */
-export const accountDefault = (a: Pick<Account, 'group'>): PickIcon => (a.group === 'saving' ? 'piggy' : a.group === 'invest' ? 'trend' : 'wallet')
+export const accountDefault = (a: Pick<Account, 'use'>): PickIcon => (a.use === 'saving' ? 'piggy' : a.use === 'invest' ? 'trend' : 'wallet')
 
 /** What the screens draw for a target: its own icon, else its kind's (the app's drawing name). */
-export const targetIcon = (t: Pick<AllocationTarget, 'kind' | 'icon'>, group?: Account['group']) => drawName(knownIcon(t.icon) ?? targetDefault(t, group))
+export const targetIcon = (t: Pick<AllocationTarget, 'kind' | 'icon'>, group?: Account['use']) => drawName(knownIcon(t.icon) ?? targetDefault(t, group))
 /**
  * A target's chosen icon (S-19): its own, else the one of the account it sends to — the app's drawing name, or null when
  * neither has one the picker knows (the screen then draws its own default).
@@ -40,20 +40,20 @@ export function ownIcon(t: Pick<AllocationTarget, 'icon' | 'accountId'> | undefi
   return k ? drawName(k) : null
 }
 /** What the screens draw for an account: its own icon, else its kind's. */
-export const accountIcon = (a: Pick<Account, 'group' | 'icon'>) => drawName(knownIcon(a.icon) ?? accountDefault(a))
+export const accountIcon = (a: Pick<Account, 'use' | 'icon'>) => drawName(knownIcon(a.icon) ?? accountDefault(a))
 /**
  * A regular transfer's default (spec 019 S-24, the S-19 rule): the icon of the account it goes to (its own, else its
  * kind's), so a transfer to an account with an icon looks like that account until it is given its own.
  */
-export const transferDefault = (to: Pick<Account, 'group' | 'icon'> | undefined): PickIcon => knownIcon(to?.icon) ?? (to ? accountDefault(to) : 'wallet')
+export const transferDefault = (to: Pick<Account, 'use' | 'icon'> | undefined): PickIcon => knownIcon(to?.icon) ?? (to ? accountDefault(to) : 'wallet')
 /** What the screens draw for a regular transfer: its own icon, else `transferDefault` (the app's drawing name). */
-export const transferIcon = (x: Pick<AccountTransfer, 'icon'> | undefined, to: Pick<Account, 'group' | 'icon'> | undefined) => drawName(knownIcon(x?.icon) ?? transferDefault(to))
+export const transferIcon = (x: Pick<AccountTransfer, 'icon'> | undefined, to: Pick<Account, 'use' | 'icon'> | undefined) => drawName(knownIcon(x?.icon) ?? transferDefault(to))
 /**
  * The one icon of a target (rc2-10 item 4: the same target looked like a bank on 현황 and like arrows on the map): its own,
  * else the icon of the account it sends to (S-19), else its label's default (`targetDefault`) — the app's drawing name.
  * 돈의 흐름 (the map, the phone list, the box) and 현황 (the rows of 이번 달) call this, nothing else.
  */
-export function targetIconOf(t: Pick<AllocationTarget, 'kind' | 'icon' | 'accountId'>, accounts: readonly Pick<Account, 'id' | 'icon' | 'group'>[]): string {
+export function targetIconOf(t: Pick<AllocationTarget, 'kind' | 'icon' | 'accountId'>, accounts: readonly Pick<Account, 'id' | 'icon' | 'use'>[]): string {
   const acc = t.accountId ? accounts.find((a) => a.id === t.accountId) : undefined
-  return ownIcon(t, accounts) ?? targetIcon(t, acc?.group)
+  return ownIcon(t, accounts) ?? targetIcon(t, acc?.use)
 }

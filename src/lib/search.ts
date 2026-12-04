@@ -45,7 +45,7 @@ interface Row { kind: SearchKind; id: string; name: string; note: string; path: 
 /** The page of a spending: the 일반 tab for one paid at once, the 할부 tab for the others (as the 지출 page splits them). */
 const spendingPath = (s: Spending) => (s.how === 'lump' ? '/spend/general' : '/spend/inst')
 /** The page of an account: a Savings / Investment item its menu, any other account the pay split's account table. */
-const accountPath = (a: Account) => (a.group === 'saving' ? '/saving' : a.group === 'invest' ? '/invest' : '/flow?tab=accounts')
+const accountPath = (a: Account) => (a.use === 'saving' ? '/saving' : a.use === 'invest' ? '/invest' : '/flow?tab=accounts')
 
 function rows(st: SearchState, kind: SearchKind): Row[] {
   switch (kind) {

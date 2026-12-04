@@ -1,37 +1,55 @@
 <script setup lang="ts">
-// List row (spec 019 S-6, kit `.ir`): an icon tile in the meaning's colours, the name small and grey, a second
-// line that wraps (never cut), and the amount large on the right. The row is a button (`aria-pressed` when
-// chosen); actions (receipt, pencil) go in the `actions` slot as their own icon buttons. `off` greys a cancelled row.
-import Icon from '../Icon.vue'
-import { ink, soft, type Tone } from './tone'
+// 목록 줄 (board .ir): the icon tile, the name (small, faint) and its second line, the side lines, the mark (예상 /
+// 확인됨), the amount (large) with its unit or the difference line, then the receipt and edit icon buttons. The row's
+// main part is one button (it picks the row: `on` = chosen, a green bar on the left); `off` = a cancelled row (faint).
+// The name and its lines end in … when they run out of room (the whole text in the tooltip); the two buttons are the
+// row's icon actions (RowActions), always the same two places so the amounts line up.
+import { computed } from 'vue'
+import IconTile from './IconTile.vue'
+import Mark from './Mark.vue'
+import RowActions from './RowActions.vue'
+import { vEll } from '../../lib/ell'
+import type { IconName } from './icons'
+import type { MarkView } from './mark'
+import type { Tone } from './tone'
+import { t } from '../../i18n'
 
-defineProps<{ name: string; amount: string; tone: Tone; icon: string; sub?: string; amountSub?: string; on?: boolean; off?: boolean }>()
-defineEmits<{ pick: [] }>()
+const props = defineProps<{
+  icon: IconName
+  tone: Tone
+  name: string
+  sub?: string
+  side?: readonly string[]
+  /** a progress bar over the side lines: 0–1 and its colour */
+  progress?: { value: number; color: string }
+  mark?: MarkView
+  amount: string
+  unit?: string
+  on?: boolean
+  off?: boolean
+  /** the receipt button: off when the row cannot take an actual amount */
+  receipt?: boolean
+  receiptOff?: boolean
+  editLabel?: string
+}>()
+defineEmits<{ pick: []; receipt: []; edit: [] }>()
+const aria = computed(() => `${props.name} ${props.amount}${props.mark ? `, ${props.mark.label}` : ''}`)
+const recLabel = computed(() => `${props.name} ${props.mark?.cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')}`)
+const recTip = computed(() => (props.receiptOff ? (props.mark?.cls === 'off' ? props.mark.tip : t('kit.noneTip')) : props.mark?.cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')))
 </script>
 
 <template>
-  <div class="ir" :class="{ on, off }">
-    <button class="irb" type="button" :aria-pressed="on ? 'true' : 'false'" @click="$emit('pick')">
-      <span class="tile" :style="{ background: soft(tone), color: ink(tone) }" aria-hidden="true"><Icon :name="icon" :size="20" /></span>
-      <span class="irt"><span class="nn">{{ name }}</span><small v-if="sub">{{ sub }}</small><slot name="info" /></span>
-      <span class="ira"><b class="na num">{{ amount }}</b><small v-if="amountSub">{{ amountSub }}</small></span>
+  <div :class="['ir', { on, off }]" role="listitem">
+    <button class="irb" type="button" :aria-pressed="on ? 'true' : 'false'" :aria-label="aria" @click="$emit('pick')">
+      <IconTile :icon="icon" :tone="tone" />
+      <span class="irt"><span v-ell class="nn">{{ name }}</span><small v-if="sub" v-ell>{{ sub }}</small></span>
+      <span v-if="side || progress" class="irs"><span v-if="progress" class="prog" style="width:100%"><i :style="{ width: `${Math.round(progress.value * 100)}%`, background: progress.color }" /></span><span v-for="(s, i) in side ?? []" :key="i" v-ell>{{ s }}</span></span>
+      <span v-if="mark" class="irp"><Mark :mark="mark" /></span>
+      <span class="ira"><b class="na">{{ amount }}</b><small v-if="!mark?.hasD && unit">{{ unit }}</small><small v-if="mark?.hasD" v-ell class="mkd num">{{ mark.estL }} <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small></span>
     </button>
-    <slot name="actions" />
+    <RowActions v-if="receipt || editLabel" :slots="(receipt ? 1 : 0) + (editLabel ? 1 : 0)" :items="[
+      receipt && { icon: 'receipt', label: recLabel, tip: recTip, disabled: receiptOff, onClick: () => $emit('receipt') },
+      !!editLabel && { icon: 'pencil', label: editLabel, tip: t('kit.edit'), onClick: () => $emit('edit') },
+    ]" />
   </div>
 </template>
-
-<style>
-.ir{display:flex;align-items:center;gap:6px;padding:0 12px 0 0;border-bottom:1px solid var(--divider);background:var(--surface)}
-.ir:hover{background:var(--surface-2)}
-.ir.on{background:var(--primary-tint);box-shadow:inset 3px 0 0 var(--primary-text)}
-.ir.off .na,.ir.off .nn{color:var(--off)}
-.irb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 4px 10px 16px;border:0;background:transparent;color:var(--text);text-align:left;font-size:14px;cursor:pointer}
-.ir .tile{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center}
-.irt{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:2px}
-.irt .nn{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:-.01em;overflow-wrap:anywhere}
-.irt small{font-size:12px;color:var(--subtle);white-space:normal;overflow-wrap:anywhere}
-.ira{flex:0 0 auto;min-width:112px;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-.ira .na{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
-.ira small{font-size:12px;color:var(--subtle);white-space:nowrap;font-variant-numeric:tabular-nums}
-@media (max-width:760px){.ira{min-width:0}.ira .na{font-size:16px}}
-</style>

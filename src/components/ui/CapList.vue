@@ -1,0 +1,26 @@
+<script setup lang="ts" generic="T">
+// 몇 줄만 보이는 목록 (spec 022 rule 4): a list that has a link to its whole list (전체 보기, '…에서 보기') shows only its
+// first `max` rows (default 5); the link always stays. With `title` it draws its own head (h2 or h3 by `level`) with the
+// link on the right; without one the link goes under the rows. Each row is the default slot ({ row, i }). The link is
+// OpenLink, `moreLabel` the name of what it opens; without `moreTo` it emits `more` (a view of the same page, e.g. a tab).
+import type { RouteLocationRaw } from 'vue-router'
+import { computed } from 'vue'
+import OpenLink from './OpenLink.vue'
+
+defineEmits<{ more: [] }>()
+
+const props = defineProps<{ rows: readonly T[]; max?: number; moreTo?: RouteLocationRaw; moreLabel?: string; title?: string; level?: 2 | 3; hint?: string; keyOf?: (r: T) => string | number }>()
+const shown = computed(() => props.rows.slice(0, props.max ?? 5))
+</script>
+
+<template>
+  <div class="capl" :data-cut="rows.length > shown.length ? 'true' : undefined">
+    <div v-if="title" :class="level === 3 ? 'sh' : 'sch'">
+      <component :is="level === 3 ? 'h3' : 'h2'">{{ title }}</component>
+      <span v-if="hint" class="hint num">{{ hint }}</span>
+      <OpenLink v-if="moreLabel" :to="moreTo" :name="moreLabel" @click="$emit('more')" />
+    </div>
+    <div class="capr"><template v-for="(r, i) in shown" :key="keyOf ? keyOf(r) : i"><slot :row="r" :i="i" /></template></div>
+    <div v-if="!title && moreLabel" class="capmore"><OpenLink :to="moreTo" :name="moreLabel" @click="$emit('more')" /></div>
+  </div>
+</template>

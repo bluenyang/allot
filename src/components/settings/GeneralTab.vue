@@ -1,0 +1,252 @@
+<script setup lang="ts">
+// 설정 › 일반 (spec 010 S-11, spec 022 R-4: the design's cards). Every section of the screen before, each its own card:
+// 화면 (language with "browser", time zone), 표시 형식 (date, unit, negative, with the live preview of the coming
+// payments), 통화 (KRW fixed, USD and the listed currencies with rate, buffer, auto or manual, uses; 지금 갱신, add,
+// edit, delete), 기준 일정 (ScheduleCard), 달의 기준 (basis, card, naming, this month's line; a pick is asked first) and
+// 공휴일 (HolidayCard). Display choices save the moment they are made (one after the other, the session noted when the
+// save starts, spec 010 A-20/A-21).
+import { computed, ref } from 'vue'
+import Button from '../ui/Button.vue'
+import Combobox from '../ui/Combobox.vue'
+import Dropdown from '../ui/Dropdown.vue'
+import Field from '../ui/Field.vue'
+import IconButton from '../ui/IconButton.vue'
+import ReadValue from '../ui/ReadValue.vue'
+import Seg from '../ui/Seg.vue'
+import FxDialog, { type FxRow } from './FxDialog.vue'
+import HolidayCard from './HolidayCard.vue'
+import MonthAskDialog from './MonthAskDialog.vue'
+import ScheduleCard from './ScheduleCard.vue'
+import { applyPreference, lang, t, te, type Lang, type MessageKey } from '../../i18n'
+import { showToast } from '../../lib/toast'
+import { pricedSettings, saveSettings, savePreferences, sessionScope, status, store } from '../../lib/store'
+import { api } from '../../lib/api'
+import { currencyUses, rateNum } from '../../lib/currency'
+import { runSteps } from '../../lib/session-guard'
+import { dateText, money, moneyClass } from '../../lib/format'
+import { DEFAULT_TIMEZONE, monthCtx, upcomingPayments, ymOf, type MonthCtx } from '../../lib/calc'
+import { monthLine } from '../../lib/month'
+import { supportedZones, zoneOptions } from '../../lib/timezones'
+import { localToday } from '../../lib/now'
+import type { ForeignCurrency, MonthBasis, MonthNaming, Preferences, Settings } from '../../data/types'
+import HelpButton from '../ui/HelpButton.vue'
+
+const g = (k: string, vars?: Record<string, string | number>) => t(`settings.general.${k}` as MessageKey, vars)
+const c = (k: string, vars?: Record<string, string | number>) => t(`currency.${k}` as MessageKey, vars)
+
+// ── 화면: language and time zone save at once ──
+/** The saves of this screen go one after the other: a pick made while one is on its way waits, then is merged onto what the server last answered (spec 010 A-21). */
+let queue: Promise<unknown> = Promise.resolve()
+function saveNow(patch: Partial<Preferences>, after?: () => void, done = g('themeApplied')) {
+  const scope = sessionScope()
+  const run = async () => {
+    try {
+      const ran = await runSteps(scope, [
+        () => savePreferences({ ...store.preferences, ...patch }), // read now, after the earlier save has finished
+        async () => { after?.() },
+      ])
+      if (ran) showToast(done)
+    } catch (e) {
+      if (scope.alive()) showToast((e as Error).message, { error: true })
+    }
+  }
+  const next = queue.then(run)
+  queue = next
+  return next
+}
+type LangChoice = 'browser' | 'ko' | 'en'
+const langChoice = computed<LangChoice>({
+  get: () => store.preferences.language ?? 'browser',
+  set: (v) => {
+    const next = v === 'ko' || v === 'en' ? (v as Lang) : null
+    void saveNow({ language: next }, () => applyPreference(next), g('languageSaved'))
+  },
+})
+const LANGS = computed(() => [['browser', g('languageBrowser')], ['ko', g('langKo')], ['en', g('langEn')]] as const)
+const tz = computed<string>({
+  get: () => store.preferences.timezone ?? DEFAULT_TIMEZONE,
+  set: (v) => { void saveNow({ timezone: v }, undefined, t('schedule.tzSaved')) },
+})
+const tzOptions = computed(() => zoneOptions(store.preferences.timezone, supportedZones()).map((o) => [o.value, o.label] as const))
+
+// ── 표시 형식: a choice saves ──
+const DATES = [{ id: 'iso' as const, label: '2026-11-14' }, { id: 'dot' as const, label: '2026. 11. 14.' }, { id: 'us' as const, label: '11/14/2026' }]
+const unitName = (id: string) => g(`units.${id}`)
+const UNITS = computed(() => (['won', 'thousand', 'man'] as const).map((id) => ({ id, label: unitName(id) })))
+const NEGS = computed(() => [{ id: 'minus' as const, label: '−15,000' }, { id: 'paren' as const, label: '(15,000)' }, { id: 'red' as const, label: g('red') }])
+const pickFormat = (patch: Partial<Preferences>) => saveNow(patch, undefined, g('formatSaved'))
+const dateFormat = computed({ get: () => store.preferences.dateFormat, set: (v: Preferences['dateFormat']) => { void pickFormat({ dateFormat: v }) } })
+const amountUnit = computed({ get: () => store.preferences.amountUnit, set: (v: Preferences['amountUnit']) => { void pickFormat({ amountUnit: v }) } })
+const negative = computed({ get: () => store.preferences.negative, set: (v: Preferences['negative']) => { void pickFormat({ negative: v }) } })
+const fmt = computed(() => ({ amountUnit: store.preferences.amountUnit, negative: store.preferences.negative, dateFormat: store.preferences.dateFormat }))
+// the next 31 days from today, under the name of today's calendar month: dates, not a month of the month basis
+const now = localToday()
+const preview = computed(() => upcomingPayments(store.subscriptions, store.planChanges, pricedSettings(), now, 31).slice(0, 4))
+const previewTotal = computed(() => preview.value.reduce((a, p) => a + p.krw, 0))
+const monthName = computed(() => new Date(2000, Number(ymOf(now).slice(5)) - 1, 1).toLocaleString(lang.value === 'en' ? 'en-US' : 'ko-KR', { month: 'long' }))
+
+// ── 통화 (spec 013 S-23, A-35, A-39) ──
+const fxRows = computed<FxRow[]>(() => [
+  { id: null, code: 'USD', rate: store.settings.fxRate, buffer: store.settings.fxBuffer, auto: !!store.settings.fxAuto, autoAt: store.settings.fxAutoAt, autoError: store.settings.fxAutoError },
+  ...store.currencies.map((x) => ({ id: x.id, code: x.code, rate: x.rate, buffer: x.buffer, auto: x.auto, autoAt: x.autoAt, autoError: x.autoError })),
+])
+function curName(code: string) {
+  try { return new Intl.DisplayNames([lang.value === 'en' ? 'en' : 'ko'], { type: 'currency' }).of(code) ?? code } catch { return code }
+}
+function usesText(code: string) {
+  const u = currencyUses(code, store.subscriptions, store.planChanges, store.spendings)
+  if (!u.subs && !u.spendings) return g('fxNoUses')
+  if (!u.spendings) return c('usesSubs', { n: u.subs })
+  if (!u.subs) return c('usesSpendings', { n: u.spendings })
+  return c('uses', u)
+}
+const atText = (iso: string) => new Date(iso).toLocaleString(lang.value === 'en' ? 'en-US' : 'ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: store.preferences.timezone || undefined })
+function whyText(e: string) {
+  const http = /^http_(\d+)$/.exec(e)
+  if (http) return c('why.http', { status: http[1]! })
+  return te(`currency.why.${e}`) ? c(`why.${e}`) : e
+}
+function modeText(r: FxRow) {
+  if (!r.auto) return c('manual')
+  if (r.autoError) return c('autoFailed')
+  return r.autoAt ? c('autoAt', { at: atText(r.autoAt) }) : c('autoNever')
+}
+const rateText = (r: FxRow) => c('rate', { rate: rateNum(r.rate), code: r.code })
+const fxOpen = ref<{ row: FxRow | null } | null>(null)
+const anyAuto = computed(() => fxRows.value.some((r) => r.auto))
+const refreshing = ref(false)
+// "지금 갱신": the signed-in user's automatic rates now (POST /api/currencies/refresh); the store takes the answer.
+async function refreshFx() {
+  const scope = sessionScope()
+  refreshing.value = true
+  try {
+    const r = await api<{ settings: Settings; currencies: ForeignCurrency[]; off: boolean }>('POST', '/api/currencies/refresh')
+    scope.ifCurrent(() => {
+      store.settings = r.settings
+      store.currencies = r.currencies
+      showToast(r.off ? c('refreshOff') : c('refreshed'), r.off ? { error: true } : undefined)
+    })
+  } catch (e) {
+    if (scope.alive()) showToast((e as Error).message || status.error, { error: true })
+  } finally {
+    refreshing.value = false
+  }
+}
+
+// ── 달의 기준 (spec 018 S-3, S-4): a pick is asked first (the month names stay, their dates change), then saved ──
+const BASES = computed(() => (['calendar', 'card', 'pay'] as const).map((id) => ({ id, label: g(`monthBases.${id}`) })))
+const NAMINGS = computed(() => (['auto', 'start', 'end'] as const).map((id) => ({ id, label: g(`monthNamings.${id}`) })))
+const mbBasis = computed<MonthBasis>({ get: () => store.settings.monthBasis ?? 'calendar', set: (v) => pickBasis(v) })
+const mbNaming = computed<MonthNaming>({ get: () => store.settings.monthNaming ?? 'auto', set: (v) => askMonth({ monthNaming: v }) })
+const mbCard = computed(() => store.cards.find((x) => x.id === store.settings.monthBasisCardId) ?? null)
+const mbCardId = computed<string>({ get: () => mbCard.value?.id ?? '', set: (id) => askMonth({ monthBasisCardId: id || null }) })
+const mbCardOpts = computed(() => [
+  ['', g('monthCardNone')] as const,
+  ...store.cards.map((x) => [x.id, `${x.name}${x.last4 ? ` ${x.last4}` : ''} · ${x.usageFrom ? g('monthCardFrom', { n: x.usageFrom }) : g('monthCardNoUsage')}`] as const),
+])
+const mbCardNote = computed(() => (!store.cards.length ? g('monthNoCards') : !mbCard.value ? g('monthPickCard') : mbCard.value.usageFrom == null ? g('monthCardEqual') : ''))
+const basisWith = (s: Settings): MonthCtx => monthCtx(s, store.cards, store.off ?? new Set())
+const mbNow = computed(() => monthLine(basisWith(store.settings)))
+const mbAuto = computed(() => {
+  const ctx = basisWith({ ...store.settings, monthNaming: 'auto' })
+  return ctx.basis === 'calendar' ? '' : g('monthNamingAuto', { day: ctx.day, which: g(`monthNamings.${ctx.naming}`) })
+})
+const mbAsk = ref<{ before: string; after: string; run: () => Promise<unknown> } | null>(null)
+function askMonth(patch: Partial<Settings>) {
+  mbAsk.value = {
+    before: mbNow.value,
+    after: monthLine(basisWith({ ...store.settings, ...patch })),
+    run: async () => {
+      const scope = sessionScope()
+      try {
+        await saveSettings(patch)
+        if (scope.alive()) showToast(g('monthSaved'))
+      } catch (e) {
+        if (scope.alive()) showToast((e as Error).message || status.error, { error: true })
+      }
+    },
+  }
+}
+function pickBasis(v: MonthBasis) {
+  const patch: Partial<Settings> = { monthBasis: v }
+  // a card basis starts with a card: the saved one, else the first card with a usage period, else the first card
+  if (v === 'card' && !mbCard.value) patch.monthBasisCardId = (store.cards.find((x) => x.usageFrom != null) ?? store.cards[0])?.id ?? null
+  askMonth(patch)
+}
+</script>
+
+<template>
+  <div class="setcol">
+    <section class="scard" data-testid="set-display">
+      <div class="sch"><h2>{{ g('sectionDisplay') }}<HelpButton :text="t('settings.d22.displayHint')" /></h2></div>
+      <div class="setg2">
+        <Field v-slot="{ id, lid }" :label="g('language')" :hint="g('languageDesc')" as-button>
+          <Dropdown :id="id" v-model="langChoice" :options="LANGS" :title="g('language')" full :labelledby="lid" data-testid="set-lang" />
+        </Field>
+        <div class="fld"><span class="lbl">{{ g('timezone') }}</span>
+          <Combobox v-model="tz" :options="tzOptions" :title="g('timezone')" data-testid="set-tz" />
+          <span class="hint">{{ t('schedule.tzHint') }}</span></div>
+      </div>
+    </section>
+
+    <section class="scard" data-testid="set-format">
+      <div class="sch"><h2>{{ g('sectionFormat') }}<HelpButton :text="t('settings.d22.formatHint')" /></h2></div>
+      <div class="setfmt">
+        <div class="setfs">
+          <div class="fld"><span id="g-date" class="lbl">{{ g('dateFormat') }}</span><Seg v-model="dateFormat" class="mono" :items="DATES" labelledby="g-date" /><span class="hint">{{ g('dateFormatDesc') }}</span></div>
+          <div class="fld"><span id="g-unit" class="lbl">{{ g('amountUnit') }}</span><Seg v-model="amountUnit" :items="UNITS" labelledby="g-unit" /><span class="hint">{{ g('amountUnitDesc') }}</span></div>
+          <div class="fld"><span id="g-neg" class="lbl">{{ g('negative') }}</span><Seg v-model="negative" :items="NEGS" labelledby="g-neg" /><span class="hint">{{ g('negativeDesc') }}</span></div>
+        </div>
+        <div class="setpv" role="group" :aria-label="g('preview')">
+          <div class="setpvh"><b>{{ g('previewTitle2') }}</b><span class="hint">{{ g('previewUnit2', { month: monthName, unit: unitName(store.preferences.amountUnit) }) }}</span></div>
+          <table class="tbl">
+            <thead><tr><th scope="col">{{ g('colDate') }}</th><th scope="col">{{ g('colWhat') }}</th><th scope="col" class="r">{{ g('colAmount') }}</th></tr></thead>
+            <tbody>
+              <tr v-for="p in preview" :key="p.sub.id + p.date.getTime()"><td class="mono">{{ dateText(p.date, fmt) }}</td><td><b>{{ p.sub.name }}</b> <small class="hint">{{ p.sub.plan }}</small></td>
+                <td class="r num" :class="moneyClass(-p.krw, fmt)">{{ money(-p.krw, fmt) }}</td></tr>
+              <tr v-if="!preview.length"><td colspan="3" class="hint">{{ g('noPayments') }}</td></tr>
+              <tr class="sum"><td colspan="2">{{ g('total') }}</td><td class="r num" :class="moneyClass(-previewTotal, fmt)">{{ money(-previewTotal, fmt) }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="scard" data-testid="set-currency">
+      <div class="sch"><h2>{{ g('sectionCurrency') }}<HelpButton :text="`${g('sectionCurrencyDesc')}\n${g('fxHint')}`" /></h2>
+        <span class="setbtns"><Button v-if="anyAuto" sm kind="ghost" icon="refresh" :disabled="refreshing" @click="refreshFx">{{ refreshing ? c('refreshing') : c('refresh') }}</Button>
+          <Button sm icon="plus" data-testid="fx-add" @click="fxOpen = { row: null }">{{ t('settings.d22.addFx') }}</Button></span></div>
+      <div class="fld"><span id="g-cur" class="lbl">{{ g('baseCurrency') }}</span><ReadValue aria-labelledby="g-cur">{{ c('baseFixed') }}</ReadValue><span class="hint">{{ c('baseNote') }}</span></div>
+      <div class="fld"><span class="lbl">{{ g('otherCurrencies') }}</span>
+        <ul class="setlist" :aria-label="g('otherCurrencies')">
+          <li v-for="r in fxRows" :key="r.id ?? 'USD'" :data-fx="r.code">
+            <span class="fxcode mono">{{ r.code }}</span>
+            <span class="setnm"><b>{{ r.code === 'USD' ? g('usd') : curName(r.code) }}</b><small>{{ usesText(r.code) }} · {{ g('fxBuffer', { n: r.buffer }) }}</small></span>
+            <span class="setnm r"><b class="num">{{ rateText(r) }}</b><small :class="{ err: r.auto && r.autoError }">{{ modeText(r) }}</small></span>
+            <IconButton icon="pencil" :label="c('editLabel', { code: r.code })" @click="fxOpen = { row: r }" />
+            <small v-if="r.auto && r.autoError" class="hint err setwhy" role="status">{{ c('autoFailedWhy', { why: whyText(r.autoError) }) }}</small>
+          </li>
+        </ul></div>
+    </section>
+
+    <ScheduleCard @ask="(a) => (mbAsk = a)" />
+
+    <section class="scard" aria-labelledby="g-month" data-testid="month-basis">
+      <div class="sch"><h2 id="g-month">{{ g('monthBasis') }}<HelpButton :text="g('monthBasisDesc')" /></h2></div>
+      <div class="fld"><span id="g-mbasis" class="lbl">{{ g('monthBasis') }}</span><Seg v-model="mbBasis" :items="BASES" labelledby="g-mbasis" /><span class="hint">{{ g(`monthBasisHint.${mbBasis}`) }}</span></div>
+      <Field v-if="mbBasis === 'card'" v-slot="{ id, lid }" :label="g('monthCard')" as-button>
+        <Dropdown :id="id" v-model="mbCardId" :options="mbCardOpts" :title="g('monthCard')" full :labelledby="lid" data-testid="month-card" />
+        <span v-if="mbCardNote" class="hint" data-testid="month-card-note">{{ mbCardNote }}</span>
+      </Field>
+      <div v-if="mbBasis !== 'calendar'" class="fld"><span id="g-mname" class="lbl">{{ g('monthNaming') }}</span><Seg v-model="mbNaming" :items="NAMINGS" labelledby="g-mname" />
+        <span class="hint">{{ g('monthNamingHint') }}</span><span v-if="mbAuto" class="hint" data-testid="month-naming-auto">{{ mbAuto }}</span></div>
+      <ReadValue class="num" data-testid="month-preview">{{ g('monthPreview', { month: mbNow }) }}</ReadValue>
+    </section>
+
+    <HolidayCard />
+
+    <FxDialog v-if="fxOpen" :row="fxOpen.row" @close="fxOpen = null" />
+    <!-- 달의 기준, and the pay day or its rule under a pay basis: asked before it is saved (spec 018 S-4) -->
+    <MonthAskDialog v-if="mbAsk" :ask="mbAsk" @close="mbAsk = null" />
+  </div>
+</template>

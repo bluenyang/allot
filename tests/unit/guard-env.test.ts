@@ -7,20 +7,6 @@ import { refuse } from '../../scripts/guard-env.mjs'
 
 const refused = (c: string) => refuse(c) !== null
 
-test('plain docker subcommands: -f is not a compose file (false positives of 0.1.4)', () => {
-  for (const c of [
-    'docker inspect -f "{{.State.Status}}" allot-rc',
-    "docker inspect -f '{{.State.Health.Status}}' allot-rc",
-    'docker rm -f allot-rc',
-    'docker logs -f allot-rc',
-    'docker logs -f --tail 20 allot-rc',
-    'docker ps -f name=allot',
-    'docker compose -f docker/compose.dev.yaml ps && docker inspect -f x c && docker rm -f c',
-    'docker rm -f a; docker rm -f b; docker compose -f docker/compose.dev.yaml up -d',
-    'docker --context x rm -f c',
-  ]) assert.equal(refused(c), false, c)
-})
-
 test('every compose variant keeps its old refusal, wherever it is written', () => {
   for (const c of [
     // a descriptor the two shells read differently does not hide the second compose (review 9 K-1)

@@ -1,13 +1,10 @@
 <script setup lang="ts">
-// A row of KPI tiles (spec 019 S-6, kit `.kpis` / `.wk`): three or four equal columns; one per line on a phone.
-defineProps<{ n?: 3 | 4; label?: string }>()
+// KPI 줄 (board): 3-up (들어옴 · 보냄 · 여유, `.kpis`) or 4-up (the 현황 equation 들어옴 − 보냄 − 빠짐 = 여유, `.wk.n4`:
+// the icon goes up beside the name). One tile per line on a phone.
+defineProps<{ n: 3 | 4 }>()
 </script>
 
 <template>
-  <div class="kpis" :style="{ '--n': n ?? 3 }" role="group" :aria-label="label"><slot /></div>
+  <div v-if="n === 4" class="wk n4" style="--n:4"><slot /></div>
+  <div v-else class="kpis" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><slot /></div>
 </template>
-
-<style>
-.kpis{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px}
-@media (max-width:760px){.kpis{grid-template-columns:1fr;gap:6px}}
-</style>

@@ -7,6 +7,9 @@ gates:
   build:
     cmd: pnpm build
     from: package.json#scripts.build
+  validity:
+    cmd: pnpm test:validity
+    from: package.json#scripts.test:validity
   test:
     cmd: pnpm test:unit
     from: package.json#scripts.test:unit
@@ -17,6 +20,7 @@ gates:
 order:
   - typecheck
   - build
+  - validity
   - test
   - e2e
 mutating_forbidden: true

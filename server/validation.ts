@@ -275,6 +275,10 @@ export const account = z.object({
   buffer: won.optional(),
   goal: won.nullable().optional(),
   annualLimit: won.nullable().optional(),
+  // spec 023 R-1: what the account is for, the one value every screen reads. `group` (up to 0.1.10) is still taken: left
+  // without `use`, saving or invest is that use, and null leaves the stored use unless it is saving or invest (then
+  // other) — the server works it out with the saved row (ops `accounts.prepare`). `use` wins when a body has both.
+  use: z.enum(['living', 'subs', 'saving', 'invest', 'other']).optional(),
   group: z.enum(['saving', 'invest']).nullable().optional(),
   amount: won.optional(),
   ratio: ratio.nullable().optional(),
@@ -287,10 +291,9 @@ export const account = z.object({
   icon: icon.nullable().optional(),
 }).superRefine((x, ctx) => {
   // Only a Savings / Investment item carries a monthly amount, a ratio or phase amounts.
-  if (x.group === null || x.group === undefined) {
-    if (x.group === null && ((x.amount ?? 0) !== 0 || (x.ratio ?? null) !== null || Object.keys(x.amounts ?? {}).length)) {
-      ctx.addIssue({ code: 'custom', path: ['group'], message: 'groupOnly' })
-    }
+  const notItem = x.use !== undefined ? x.use !== 'saving' && x.use !== 'invest' : x.group === null
+  if (notItem && ((x.amount ?? 0) !== 0 || (x.ratio ?? null) !== null || Object.keys(x.amounts ?? {}).length)) {
+    ctx.addIssue({ code: 'custom', path: [x.use !== undefined ? 'use' : 'group'], message: 'groupOnly' })
   }
 })
 
@@ -393,6 +396,34 @@ export const incomeReceipt = z.object({
   amount: won,
   date: date.nullable().optional(),
   note: memo,
+  // spec 020 D-2: optional; left out = 'manual' for a new one, the saved one on an update (server/ops.ts)
+  source: z.enum(['receipt', 'manual', 'agent']).optional(),
+})
+
+/** Who wrote an actual amount or a receipt down (spec 020 D-1, D-2); a record only, no sum reads it. */
+export const actualSource = z.enum(['receipt', 'manual', 'agent'])
+
+/**
+ * What was really paid (spec 020 D-1, R-1): the key of its subject — 'sub' a subscription (subId) and the month of the
+ * charge (ym), 'spend' a lump-sum spending (spendingId), 'round' a round of another spending (spendingId, roundNo) — and
+ * the amount (whole KRW, the rule of an income's received amount, Q-2), an optional date with no range (the day it was
+ * paid, shown only), the source (left out = manual for a new one, the saved one on an update) and a memo. The fields
+ * of another subject are not stored. A second write for the same key changes the first (server/ops.ts), never a refusal.
+ */
+export const actual = z.object({
+  subject: z.enum(['sub', 'spend', 'round']),
+  subId: text.min(1).nullable().optional(),
+  spendingId: text.min(1).nullable().optional(),
+  roundNo: z.number().int().nullable().optional(),
+  ym: ym.nullable().optional(),
+  amount: won,
+  date: date.nullable().optional(),
+  source: actualSource.optional(),
+  note: memo,
+}).superRefine((x, ctx) => {
+  const miss = (k: 'subId' | 'spendingId' | 'roundNo' | 'ym') => x[k] === null || x[k] === undefined
+  const need: ('subId' | 'spendingId' | 'roundNo' | 'ym')[] = x.subject === 'sub' ? ['subId', 'ym'] : x.subject === 'spend' ? ['spendingId'] : ['spendingId', 'roundNo']
+  for (const k of need) if (miss(k)) ctx.addIssue({ code: 'custom', path: [k], message: 'actualKeyReq' })
 })
 
 /** Money that came in once (spec 014 S-4). */

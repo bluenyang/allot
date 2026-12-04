@@ -6,7 +6,7 @@
 // still sends. 멈추기 writes its stop month (in the database, revertible); 계속 보내기 is kept with the account's bell marks
 // (spec 016 S-1, src/lib/notice-marks.ts: per account and maturity month, not in the change history), so every device agrees.
 import { computed } from 'vue'
-import { addYm, goalAlerts, itemSent, lastBalance, maturityAlerts, monthMoney, needsHolidays, sendKind, ymd, type AccountState, type GoalAlert } from './calc'
+import { addYm, goalAlerts, groupOf, itemSent, lastBalance, maturityAlerts, monthMoney, needsHolidays, sendKind, ymd, type AccountState, type GoalAlert } from './calc'
 import { offDays } from './holidays-lazy'
 import { store } from './store'
 import { marks, saveMarks } from './notice-marks'
@@ -40,7 +40,7 @@ export function goalOffRange(st: Pick<AccountState, 'accounts' | 'balances' | 's
 export function accountSendIn(acc: Account, st: AccountState, ym: string): number {
   const a = st.accounts.find((x) => x.id === acc.id) ?? acc
   // a Savings / Investment item: its item amount, and what targets linked to it send (spec 019 S-37), as any account
-  const item = a.group ? itemSent(a, st, ym) : 0
+  const item = groupOf(a) ? itemSent(a, st, ym) : 0
   const linked = new Set(st.targets.filter((t) => sendKind(t) && t.accountId === a.id).map((t) => t.id))
   return item + monthMoney(st, ym).dist.rows.filter((r) => linked.has(r.key)).reduce((s, r) => s + r.amount, 0)
 }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// The Investment menu (spec 013 S-1, S-3): the shared Savings / Investment page for group 'invest'.
-import BudgetGroupPage from '../components/BudgetGroupPage.vue'
+// 투자 (spec 013 S-1, S-3; spec 022 R-4): the shared Savings / Investment screen for group 'invest'.
+import GroupPage from '../components/budget/GroupPage.vue'
 </script>
 
 <template>
-  <BudgetGroupPage group="invest" />
+  <GroupPage group="invest" />
 </template>

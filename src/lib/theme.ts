@@ -155,30 +155,18 @@ export function themeCss(primary: string, accent: string): string {
 const CACHE = 'allot.theme'
 
 /**
- * Put the preferences on <html>: mode, corners, density, and the colours when they are not the
- * default. The last applied value is kept in localStorage only so the next load paints in the
- * right colours before the server answers; the server's value always wins.
+ * Put the theme mode on <html> (spec 022 R-2: the design's colours, corners and density are fixed, so the user's own
+ * primary, accent, radius and density are kept in their preferences but no longer applied). The last value is kept in
+ * localStorage only so the next load paints in the right mode before the server answers; the server's value wins.
  */
-export function applyTheme(p: Pick<Preferences, 'themeMode' | 'primary' | 'accent' | 'radius' | 'density'>) {
+export function applyTheme(p: Pick<Preferences, 'themeMode'> & Partial<Pick<Preferences, 'primary' | 'accent' | 'radius' | 'density'>>) {
   const root = document.documentElement
   if (p.themeMode === 'system') root.removeAttribute('data-theme')
   else root.setAttribute('data-theme', p.themeMode)
-  if (p.radius === 'base') root.removeAttribute('data-radius')
-  else root.setAttribute('data-radius', p.radius)
-  if (p.density === 'base') root.removeAttribute('data-density')
-  else root.setAttribute('data-density', p.density)
-  let el = document.getElementById('allot-theme')
-  const custom = (p.primary && isHex(p.primary)) || (p.accent && isHex(p.accent))
-  if (!custom) el?.remove()
-  else {
-    if (!el) {
-      el = document.createElement('style')
-      el.id = 'allot-theme'
-      document.head.appendChild(el)
-    }
-    el.textContent = themeCss(p.primary ?? DEFAULT_PRIMARY, p.accent ?? DEFAULT_ACCENT)
-  }
-  try { localStorage.setItem(CACHE, JSON.stringify(p)) } catch { /* private window: no cache */ }
+  root.removeAttribute('data-radius')
+  root.removeAttribute('data-density')
+  document.getElementById('allot-theme')?.remove()
+  try { localStorage.setItem(CACHE, JSON.stringify({ themeMode: p.themeMode })) } catch { /* private window: no cache */ }
 }
 
 /** The last theme this browser applied, for the first paint. */

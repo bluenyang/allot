@@ -193,6 +193,13 @@ export const rowLabel = (c: RowChange) => {
   if (c.table === 'income_receipt') {
     return `${incomeOf(r.itemId)} · ${monthLabel(String(r.ym))}`
   }
+  // an actual amount (spec 020 D-1): what it is for — a subscription and its month, a spending (and its round)
+  if (c.table === 'actual_amount') {
+    const sp = typeof r.spendingId === 'string' ? store.spendings.find((x) => x.id === r.spendingId)?.name ?? t('history.table.spending') : ''
+    if (r.subject === 'sub' && typeof r.subId === 'string') return `${subName(r.subId)} · ${monthLabel(String(r.ym))}`
+    if (r.subject === 'round') return `${sp} · ${t('actual.round', { n: Number(r.roundNo) })}`
+    return sp
+  }
   const name = r.name ?? r.text ?? r.title ?? r.label
   return typeof name === 'string' && name ? name : ''
 }
@@ -248,6 +255,10 @@ export function worded(field: string, v: unknown, row?: Record<string, unknown> 
     case 'fromYm': case 'stopYm': return typeof v === 'string' && /^\d{4}-\d{2}$/.test(v) ? monthLabel(v) : String(v)
     case 'ym': return typeof v === 'string' && /^\d{4}-\d{2}$/.test(v) ? monthLabel(v) : String(v)
     case 'verified': return v ? t('pending.verifiedYes') : t('pending.verifiedNo')
+    // what an actual amount is for (spec 020 D-1): the table its key points at
+    case 'subject': return table === 'actual_amount' ? tableName(v === 'sub' ? 'subscription' : v === 'round' ? 'spending_round' : 'spending') : String(v)
+    // who wrote an actual amount or a receipt down (spec 020 D-1, D-2)
+    case 'source': return (table === 'actual_amount' || table === 'income_receipt') && te(`actual.src.${String(v)}`) ? t(`actual.src.${String(v)}` as MessageKey) : String(v)
     case 'sendsCardBills': case 'sendsTransfers': return v ? t('flow.along.yes') : t('flow.along.no')
     case 'done': return v ? t('pending.doneYes') : t('pending.doneNo')
     case 'nextDate': case 'effective': return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDate(v) : String(v)

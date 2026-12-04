@@ -1,28 +1,44 @@
 <script setup lang="ts">
-import { lang, t, te, type MessageKey } from '../i18n'
-import PageHeader from '../components/PageHeader.vue'
-import EditSheet from '../components/EditSheet.vue'
-import Icon from '../components/Icon.vue'
-import Seg from '../components/Seg.vue'
+// 변경 내역 (spec 005 S-3, spec 010 S-9, spec 013 S-18/S-22; spec 022 R-4: the design canvas's layout). One save = one change
+// set, newest first: 언제 (the day with its weekday and the time, in the user's time zone) · 무엇 (what was done and to
+// what, its area) · 바뀐 것 (the one before → after when there is one; else how much changed) · 누가 · 되돌리기, with a
+// button that opens every changed field before and after. Filters: the area chips (the design's), a search over names
+// and amounts, who (전체 / 직접 / AI 키), the item kind and the period; the period goes to the server (`since`/`until`), the
+// others and the search work on the sets loaded so far (더 보기 loads more), and so does the CSV.
+// A set is reverted like a commit, after the confirm dialog: the opposite change is saved as a new set (a revert can be
+// reverted again). The server refuses when a row changed since (409) or a rule would break (400); the dialog shows the
+// reason and stays open. On a phone: one card per set.
+import { vEll } from '../lib/ell'
+import { computed, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import Button from '../components/ui/Button.vue'
+import ChangeTable from '../components/ui/ChangeTable.vue'
+import Chips from '../components/ui/Chips.vue'
 import DateField from '../components/ui/DateField.vue'
+import Dialog from '../components/ui/Dialog.vue'
+import DiffLine from '../components/ui/DiffLine.vue'
+import Dropdown from '../components/ui/Dropdown.vue'
+import EmptyState from '../components/ui/EmptyState.vue'
+import IconButton from '../components/ui/IconButton.vue'
+import Note from '../components/ui/Note.vue'
+import PageHead from '../components/ui/PageHead.vue'
+import Pill from '../components/ui/Pill.vue'
+import SearchField from '../components/ui/SearchField.vue'
+import Seg from '../components/ui/Seg.vue'
+import { lang, t, type MessageKey } from '../i18n'
 import { fmtDate } from '../lib/display'
 import { weekdayShort } from '../lib/format'
 import { showToast } from '../lib/toast'
-import { computed, onActivated, onMounted, ref, watch } from 'vue'
 import { ApiError, api } from '../lib/api'
 import { loadState, store, subName } from '../lib/store'
-import Select from '../components/Select.vue'
-import { DEFAULT_TIMEZONE, isTimeZone } from '../lib/calc'
+import { DEFAULT_TIMEZONE, isTimeZone, ymd } from '../lib/calc'
 import { byActor, type ActorFilter } from '../lib/history-actor'
 import { dayIn, PERIOD_KINDS, periodBounds, periodQuery, type PeriodKind } from '../lib/history-period'
-import { fieldName, incomeOf, tableName } from '../lib/proposals'
+import { fieldName, incomeOf, tableName, worded } from '../lib/proposals'
+import { AREA_IDS, AMOUNT_FIELDS, areasOf, changePair, inArea, matchesQuery, type AreaId } from '../lib/change-view'
+import { downloadCsv, type CsvCell } from '../lib/csv'
+import { localToday } from '../lib/now'
+import HelpButton from '../components/ui/HelpButton.vue'
 
-// Change history (spec 005 S-3, restyled by spec 010 S-9): one save = one change set, newest first, grouped by
-// day. A set can be reverted like a commit: the opposite change is saved as a new set (also a revert can be
-// reverted again, D-10). The server refuses when a row changed since (409) or a rule would break (400); the
-// modal shows the reason and stays open. The filters (who, item type) work on the sets loaded so far; the period
-// (spec 013 S-18) goes to the server (`since`/`until`, days in the user's time zone, S-22) and the paging goes on
-// inside it. The day headings and the times are in that zone too (review rc3-1 F-4).
 interface Change {
   id: number
   tableName: string
@@ -49,6 +65,7 @@ const OP = { insert: 'insert', update: 'update', delete: 'delete' } as const
 /** What the opposite change was, for a set that reverts another. */
 const WAS = { insert: 'delete', delete: 'insert', update: 'update' } as const
 const HIDDEN = new Set(['userId', 'seq', 'id'])
+const today = ymd(localToday())
 
 const sets = ref<ChangeSet[]>([])
 const open = ref<Set<string>>(new Set())
@@ -57,11 +74,18 @@ const more = ref(true)
 const error = ref('')
 const PAGE = 30
 
+// phone: one card per set (the design's MHistory)
+const phoneMq = window.matchMedia('(max-width: 760px)')
+const phone = ref(phoneMq.matches)
+const onMq = () => { phone.value = phoneMq.matches }
+phoneMq.addEventListener('change', onMq)
+onBeforeUnmount(() => phoneMq.removeEventListener('change', onMq))
+
 // ---------- period (server side) ----------
 const period = ref<PeriodKind>('all')
 const pFrom = ref('')
 const pTo = ref('')
-const periodOpts = computed(() => PERIOD_KINDS.map((id) => ({ value: id, label: t(`history.periodOpt.${id}` as MessageKey) })))
+const periodOpts = computed(() => PERIOD_KINDS.map((id) => [id, t(`history.periodOpt.${id}` as MessageKey)] as const))
 watch([period, pFrom, pTo], () => { void load() })
 
 // Only the answer to the latest request is shown (a period changed twice quickly answers out of order).
@@ -87,33 +111,27 @@ async function load(reset = true) {
 onMounted(() => load())
 onActivated(() => load())
 
+// ---------- names ----------
 const locale = () => (lang.value === 'en' ? 'en-US' : 'ko-KR')
 const zone = () => { const tz = store.preferences.timezone; return tz && isTimeZone(tz) ? tz : DEFAULT_TIMEZONE }
 const timeOf = (at: string) => new Date(at).toLocaleTimeString(locale(), { timeStyle: 'short', timeZone: zone() })
-const dayKey = (at: string) => dayIn(new Date(at), store.preferences.timezone)
-/** The day `YYYY-MM-DD` as a local midnight Date, for the date and weekday words. */
-const dayDate = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y!, m! - 1, d!) }
-/** A subscription's name, also when it has been deleted since (taken from the loaded history). */
-const subLabel = (id: string) => {
-  if (store.subscriptions.some((x) => x.id === id)) return subName(id)
+/** The day `YYYY-MM-DD` in the user's zone as a local midnight Date, for the date and weekday words. */
+const dayDate = (at: string) => { const [y, m, d] = dayIn(new Date(at), store.preferences.timezone).split('-').map(Number); return new Date(y!, m! - 1, d!) }
+const dayOf = (at: string) => { const d = dayDate(at); return `${fmtDate(d)} (${weekdayShort(d)})` }
+/** A row's name in the loaded history (a deleted subscription, income, card or account), else null. */
+const nameIn = (table: string, id: string) => {
   for (const set of sets.value) for (const ch of set.changes) {
-    const r = ch.tableName === 'subscription' && ch.rowKey.id === id ? ch.after ?? ch.before : null
+    const r = ch.tableName === table && ch.rowKey.id === id ? ch.after ?? ch.before : null
     if (typeof r?.name === 'string') return r.name
   }
-  return t('history.deletedSub')
+  return null
 }
+/** A subscription's name, also when it has been deleted since (taken from the loaded history). */
+const subLabel = (id: string) => (store.subscriptions.some((x) => x.id === id) ? subName(id) : nameIn('subscription', id) ?? t('history.deletedSub'))
 const targetName = (id: string) => store.targets.find((x) => x.id === id)?.name ?? id
 const phaseName = (id: string) => { const p = store.phases.find((x) => x.id === id); return p ? `${p.label} ${p.name}` : id }
-/** The income a money-received row is for: a deleted one by its name in the loaded history, as subLabel does (review 4 F-1). */
-const incomeLabel = (id: unknown) => {
-  if (typeof id === 'string' && !store.incomes.some((x) => x.id === id)) {
-    for (const set of sets.value) for (const ch of set.changes) {
-      const r = ch.tableName === 'income_item' && ch.rowKey.id === id ? ch.after ?? ch.before : null
-      if (typeof r?.name === 'string') return r.name
-    }
-  }
-  return incomeOf(id)
-}
+/** The income a money-received row is for: a deleted one by its name in the loaded history (review 4 F-1). */
+const incomeLabel = (id: unknown) => (typeof id === 'string' && !store.incomes.some((x) => x.id === id) ? nameIn('income_item', id) ?? incomeOf(id) : incomeOf(id))
 const label = (c: Change) => {
   const r = c.after ?? c.before ?? {}
   if (c.tableName === 'plan_change' && typeof r.subId === 'string') return subLabel(r.subId)
@@ -145,20 +163,11 @@ const fields = (c: Change) => {
     .filter((f) => c.op !== 'update' || JSON.stringify(f.b) !== JSON.stringify(f.a))
 }
 const show = (v: unknown) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v))
-/** A card's or an account's name, also when it has been deleted since (taken from the loaded history, as subLabel does); else its id. */
-const linkName = (table: 'card' | 'bank_account', id: string) => {
-  const live = (table === 'card' ? store.cards : store.accounts).find((x) => x.id === id)
-  if (live) return live.name
-  for (const set of sets.value) for (const ch of set.changes) {
-    const r = ch.tableName === table && ch.rowKey.id === id ? ch.after ?? ch.before : null
-    if (typeof r?.name === 'string') return r.name
-  }
-  return id
-}
+/** A card's or an account's name, also when it has been deleted since (taken from the loaded history); else its id. */
+const linkName = (table: 'card' | 'bank_account', id: string) => (table === 'card' ? store.cards : store.accounts).find((x) => x.id === id)?.name ?? nameIn(table, id) ?? id
 /**
  * A field's value: an allocation target by its name (a month adjustment's or a phase amount's target; review rc2-1 F-3),
- * a card or an account by its name (a subscription's way of paying, a spending's card, the settings' basis card, the
- * account of a card or a target; spec 018 S-8), else as stored.
+ * a card or an account by its name (spec 018 S-8), else as stored.
  */
 const valueOf = (k: string, v: unknown, table?: string) =>
   table === 'income_receipt' && k === 'itemId' ? incomeLabel(v) // the income's name; null = the salary (review 3 F-1)
@@ -167,34 +176,73 @@ const valueOf = (k: string, v: unknown, table?: string) =>
   : (k === 'sendsCardBills' || k === 'sendsTransfers') && typeof v === 'boolean' ? t(v ? 'flow.along.yes' : 'flow.along.no')
   : (k === 'cardId' || k === 'monthBasisCardId') && typeof v === 'string' && v ? linkName('card', v)
   : (k === 'accountId' || k === 'fromAccountId' || k === 'toAccountId') && typeof v === 'string' && v ? linkName('bank_account', v) : show(v)
+/** A money field reads with its sign (the line's from → to); other fields as the detail shows them. */
+const lineValue = (k: string, v: unknown, row: Record<string, unknown> | null, table: string) => ((AMOUNT_FIELDS as readonly string[]).includes(k) && typeof v === 'number' ? worded(k, v, row, table) : valueOf(k, v, table))
 const isAi = (s: ChangeSet) => s.actorKind === 'api_key' || s.actorKind === 'oauth_app'
 const actorOf = (s: ChangeSet) => (isAi(s) ? (s.actorLabel ? t('history.byKey', { key: s.actorLabel }) : t('history.aiOnly')) : s.actorKind === 'system' ? t('currency.system') : t('history.you'))
 
-// ---------- filters ----------
+/** The area under 무엇: the first area the set touches, "지출 외 1곳" when it touches several. */
+const areaOf = (s: ChangeSet) => {
+  const a = areasOf(s.changes.map((c) => c.tableName))
+  if (!a.length) return ''
+  const first = t(`history.area.${a[0]!}`)
+  return a.length > 1 ? t('pending.areaMany', { area: first, n: a.length - 1 }) : first
+}
+/** 바뀐 것: the one before → after, or how much changed. */
+const lineOf = (s: ChangeSet): { diff?: { from: string; to: string }; text?: string } => {
+  const p = changePair(s.changes, HIDDEN)
+  const c = s.changes[0]
+  if (!p || !c) return {}
+  if (p.kind === 'pair') return { diff: { from: lineValue(p.field, p.b, c.before, c.tableName), to: lineValue(p.field, p.a, c.after, c.tableName) } }
+  if (p.kind === 'insert') return { diff: { from: t('history.none'), to: p.field ? lineValue(p.field, p.a, c.after, c.tableName) : t('history.added') } }
+  if (p.kind === 'delete') return { diff: { from: p.field ? lineValue(p.field, p.b, c.before, c.tableName) : t('history.none'), to: t('history.removed') } }
+  return { text: t(p.kind === 'fields' ? 'history.fieldsN' : 'history.rowsN', { n: p.n }) }
+}
+const detailRows = (c: Change) => fields(c).map((f) => ({
+  k: f.k, label: fieldName(f.k, c.tableName),
+  b: c.op === 'insert' ? '—' : valueOf(f.k, f.b, c.tableName),
+  a: c.op === 'delete' ? '—' : valueOf(f.k, f.a, c.tableName),
+}))
+const head = computed(() => [t('history.colField'), t('history.colBefore'), t('history.colAfter')] as const)
+
+// ---------- filters (on the loaded sets) ----------
+const area = ref<AreaId | 'all'>('all')
+const areaItems = computed(() => [{ id: 'all' as const, label: t('history.area.all') }, ...AREA_IDS.map((id) => ({ id, label: t(`history.area.${id}`) }))])
+const query = ref('')
 const actor = ref<ActorFilter>('all')
 const kind = ref('')
-const KIND_IDS = ['subscription', 'plan_change', 'living', 'living_item', 'allocation_target', 'phase', 'phase_amount', 'remainder_split', 'bank_account', 'account_balance', 'card', 'debt', 'plan_event', 'check_item', 'settings', 'preference', 'holiday_set', 'spending', 'month_adjust', 'foreign_currency', 'schedule_item', 'income_item', 'income_receipt', 'income_extra', 'account_transfer', 'outgo_card', 'outgo_card_item']
+const KIND_IDS = ['subscription', 'plan_change', 'living', 'living_item', 'living_phase_amount', 'allocation_target', 'phase', 'phase_amount', 'remainder_split', 'bank_account', 'account_phase_amount', 'account_balance', 'card', 'debt', 'plan_event', 'check_item', 'settings', 'preference', 'holiday_set', 'spending', 'spending_round', 'actual_amount', 'month_adjust', 'foreign_currency', 'schedule_item', 'income_item', 'income_receipt', 'income_extra', 'account_transfer', 'outgo_card', 'outgo_card_item']
 /** The remainder split's rows are named after what the remainder target is, not a fixed word (spec 010 S-9). */
-const kindOpts = computed(() => KIND_IDS.map((id) => ({ id, label: id === 'remainder_split' ? t('history.kindRemainder') : tableName(id) })))
-const byKind = computed(() => sets.value.filter((s) => !kind.value || s.changes.some((c) => c.tableName === kind.value)))
+const kindOpts = computed(() => [['', t('history.kindAll')] as const, ...KIND_IDS.map((id) => [id, id === 'remainder_split' ? t('history.kindRemainder') : tableName(id)] as const)])
+/** The words a set is searched by: what and to what, who, its area, and every value before and after. */
+const words = (s: ChangeSet) => [summary(s), actorOf(s), areaOf(s), ...s.changes.flatMap((c) => fields(c).flatMap((f) => [valueOf(f.k, f.b, c.tableName), valueOf(f.k, f.a, c.tableName), lineValue(f.k, f.b, c.before, c.tableName), lineValue(f.k, f.a, c.after, c.tableName)]))]
+const filtered = computed(() => sets.value.filter((s) => (!kind.value || s.changes.some((c) => c.tableName === kind.value))
+  && inArea(s.changes.map((c) => c.tableName), area.value) && matchesQuery(words(s), query.value)))
 const actorOpts = computed(() => [
-  { id: 'all', label: t('history.actorAll'), count: byActor(byKind.value, 'all').length },
-  { id: 'me', label: t('history.actorMe'), count: byActor(byKind.value, 'me').length },
-  { id: 'ai', label: t('history.actorAi'), count: byActor(byKind.value, 'ai').length },
+  { id: 'all' as const, label: t('history.actorAll'), count: byActor(filtered.value, 'all').length },
+  { id: 'me' as const, label: t('history.actorMe'), count: byActor(filtered.value, 'me').length },
+  { id: 'ai' as const, label: t('history.actorAi'), count: byActor(filtered.value, 'ai').length },
 ])
-const shown = computed(() => byActor(byKind.value, actor.value))
-const days = computed(() => {
-  const out: { key: string; head: string; sets: ChangeSet[] }[] = []
-  for (const s of shown.value) {
-    const k = dayKey(s.at)
-    const last = out.at(-1)
-    if (last?.key === k) last.sets.push(s)
-    else out.push({ key: k, head: `${fmtDate(dayDate(k))} (${weekdayShort(dayDate(k))})`, sets: [s] })
-  }
-  return out
-})
+const shown = computed(() => byActor(filtered.value, actor.value))
 
 const toggle = (id: string) => { const n = new Set(open.value); if (!n.delete(id)) n.add(id); open.value = n }
+
+// ---------- CSV: what is shown (loaded and filtered), one line per changed field ----------
+function exportCsv() {
+  const H = (k: string) => t(`history.csvCol.${k}` as MessageKey)
+  const out: CsvCell[][] = [[H('date'), H('time'), H('who'), H('area'), H('what'), H('table'), H('op'), H('field'), H('before'), H('after'), H('reverted')]]
+  for (const s of shown.value) {
+    const d = dayIn(new Date(s.at), store.preferences.timezone)
+    for (const c of s.changes) {
+      const fs = fields(c)
+      for (const f of fs.length ? fs : [{ k: '', b: undefined, a: undefined }]) {
+        out.push([d, timeOf(s.at), actorOf(s), areaOf(s), summary(s), tableName(c.tableName), t(`history.op.${c.op}`), f.k ? fieldName(f.k, c.tableName) : '',
+          f.k && c.op !== 'insert' ? valueOf(f.k, f.b, c.tableName) : '', f.k && c.op !== 'delete' ? valueOf(f.k, f.a, c.tableName) : '', s.revertedBy ? t('history.yes') : ''])
+      }
+    }
+  }
+  downloadCsv(`${t('history.csvName')}-${today}.csv`, out)
+}
 
 // ---------- revert ----------
 const ask = ref<ChangeSet | null>(null)
@@ -227,117 +275,106 @@ async function revert() {
 </script>
 
 <template>
-  <section>
-    <PageHeader :title="t('history.title')" :desc="t('history.desc')">
-      <RouterLink class="btn" to="/pending">{{ t('history.pendingLink') }}</RouterLink>
-    </PageHeader>
-    <p v-if="error" class="save-err" role="alert">{{ error }} <button type="button" @click="error = ''">{{ t('common.close') }}</button></p>
+  <main class="main history" data-testid="history">
+    <PageHead :title="t('history.title')" :desc="t('history.headDesc')" :csv="{ label: t('history.csv'), testid: 'history-csv' }"
+      :secondary="{ label: t('history.pendingLink'), to: '/pending' }" @csv="exportCsv" />
+    <Note v-if="error" warn role="alert">{{ error }} <Button sm kind="ghost" @click="error = ''">{{ t('common.close') }}</Button></Note>
 
-    <section class="card">
-      <div class="fbar">
-        <Seg v-model="actor" :options="actorOpts" :label="t('history.actorFilter')" />
-        <span class="vr" aria-hidden="true"></span>
-        <Select v-model="kind" class="fsel" :aria-label="t('history.kindFilter')" :options="[{ value: '', label: t('history.kindAll') }, ...kindOpts.map((o) => ({ value: o.id, label: o.label }))]" />
-        <Select v-model="period" class="fsel" :aria-label="t('history.period')" :options="periodOpts" />
-        <span v-if="period === 'custom'" class="prange">
-          <DateField v-model="pFrom" clearable :aria-label="t('history.periodFrom')" />
-          <span aria-hidden="true" class="muted">~</span>
-          <DateField v-model="pTo" clearable :aria-label="t('history.periodTo')" />
-        </span>
-        <span class="hint cn">{{ t('history.count', { n: shown.length }) }}</span>
-      </div>
+    <div class="hbar">
+      <Chips v-model="area" :items="areaItems" :label="t('history.areaLabel')" :class="{ hchips: phone }" />
+      <SearchField v-model="query" :label="t('history.search')" :placeholder="t('history.searchPh')" />
+    </div>
+    <div class="hbar2">
+      <Seg v-model="actor" :items="actorOpts" :label="t('history.actorFilter')" />
+      <Dropdown v-model="kind" :options="kindOpts" :title="t('history.kindFilter')" />
+      <Dropdown v-model="period" :options="periodOpts" :title="t('history.period')" />
+      <span v-if="period === 'custom'" class="hbar2">
+        <span role="group" aria-labelledby="h-from"><span id="h-from" class="vh">{{ t('history.periodFrom') }}</span><DateField v-model="pFrom" :today="today" clearable labelledby="h-from" /></span>
+        <span aria-hidden="true" class="hint">~</span>
+        <span role="group" aria-labelledby="h-to"><span id="h-to" class="vh">{{ t('history.periodTo') }}</span><DateField v-model="pTo" :today="today" clearable labelledby="h-to" /></span>
+      </span>
+      <span class="hint cn">{{ t('history.count', { n: shown.length }) }}<HelpButton :text="`${t('history.desc')}\n${t('history.loadedHint')}`" /></span>
+    </div>
 
-      <ul :aria-label="t('history.listLabel')" class="chgs">
-        <template v-for="d in days" :key="d.key">
-          <li class="day" role="presentation"><span class="num">{{ d.head }}</span><span aria-hidden="true">·</span><span class="num">{{ t('history.dayCount', { n: d.sets.length }) }}</span></li>
-          <li v-for="s in d.sets" :key="s.id" class="chg" :class="{ rev: s.revertOf }" :data-set="s.id">
-            <div class="crow">
-              <button type="button" class="disc" :aria-expanded="open.has(s.id) ? 'true' : 'false'" :aria-label="t('history.openLabel', { title: summary(s) })" @click="toggle(s.id)">
-                <Icon name="chev" :stroke="2" :style="{ transform: open.has(s.id) ? 'rotate(90deg)' : 'none' }" />
-              </button>
-              <span class="pill" :class="isAi(s) ? 'acc' : 'mute'">{{ actorOf(s) }}</span>
-              <span class="tx">
-                <span class="op">{{ parts(s).op }}</span> <span v-if="parts(s).target" class="sep" aria-hidden="true">·</span> <b v-if="parts(s).target" :class="{ struck: !!s.revertedBy }">{{ parts(s).target }}</b>
-                <span v-if="s.revertedBy" class="pill mute">{{ t('history.revertOf') }}</span>
-              </span>
-              <span class="tm mono">{{ timeOf(s.at) }}</span>
-              <span v-if="s.revertedBy" class="hint done">{{ t('history.revertedHint') }}</span>
-              <button v-else type="button" class="btn sm" :disabled="busy" @click="openAsk(s)"><Icon name="undo" :stroke="2" />{{ t('history.revertBtn') }}</button>
-            </div>
-            <div v-if="open.has(s.id)" class="det">
-              <div v-for="c in s.changes" :key="c.id" class="chg-row">
-                <b v-if="s.changes.length > 1" class="small">{{ title(c) }}</b>
-                <table class="small">
-                  <thead><tr><th scope="col">{{ t('history.colField') }}</th><th scope="col">{{ t('history.colBefore') }}</th><th scope="col">{{ t('history.colAfter') }}</th></tr></thead>
-                  <tbody>
-                    <tr v-for="f in fields(c)" :key="f.k">
-                      <th scope="row" :title="f.k">{{ fieldName(f.k, c.tableName) }}</th>
-                      <td class="bef">{{ c.op === 'insert' ? '—' : valueOf(f.k, f.b, c.tableName) }}</td>
-                      <td class="aft">{{ c.op === 'delete' ? '—' : valueOf(f.k, f.a, c.tableName) }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p v-if="s.revertOf" class="hint">{{ t('history.revertNote') }}</p>
-            </div>
-          </li>
-        </template>
+    <!-- desktop: the design's table -->
+    <section v-if="!phone" class="scard htbl">
+      <div class="hgrid hhead" aria-hidden="true"><span>{{ t('history.col.when') }}</span><span>{{ t('history.col.what') }}</span><span>{{ t('history.col.diff') }}</span><span>{{ t('history.col.who') }}</span><span></span></div>
+      <ul class="hlist" :aria-label="t('history.listLabel')">
+        <li v-for="s in shown" :key="s.id" :class="{ rev: s.revertOf }" :data-set="s.id">
+          <div class="hgrid">
+            <span class="hwhen"><span class="num">{{ dayOf(s.at) }}</span><small class="num">{{ timeOf(s.at) }}</small></span>
+            <span class="hwhat">
+              <span class="hrow" style="gap:6px;flex-wrap:nowrap"><span v-ell><span class="hop">{{ parts(s).op }}</span><template v-if="parts(s).target"> · <b :class="{ struck: !!s.revertedBy }">{{ parts(s).target }}</b></template></span>
+                <Pill v-if="s.revertedBy">{{ t('history.revertOf') }}</Pill></span>
+              <small>{{ areaOf(s) }}</small>
+            </span>
+            <span><DiffLine v-if="lineOf(s).diff" :from="lineOf(s).diff!.from" :to="lineOf(s).diff!.to" /><span v-else class="hint">{{ lineOf(s).text }}</span></span>
+            <span><Pill :tone="isAi(s) ? 'brand' : 'none'">{{ actorOf(s) }}</Pill></span>
+            <span class="hact">
+              <IconButton icon="chev-d" sm :label="t('history.openLabel', { title: summary(s) })" :expanded="open.has(s.id) ? 'true' : 'false'" @click="toggle(s.id)" />
+              <span v-if="s.revertedBy" class="hint">{{ t('history.revertedHint') }}</span>
+              <IconButton v-else icon="undo" sm :label="t('history.revertBtn')" :disabled="busy" @click="openAsk(s)" />
+            </span>
+          </div>
+          <div v-if="open.has(s.id)" class="hdet">
+            <template v-for="c in s.changes" :key="c.id">
+              <b v-if="s.changes.length > 1">{{ title(c) }}</b>
+              <ChangeTable :head="head" :rows="detailRows(c)" :label="title(c)" />
+            </template>
+            <span v-if="s.revertOf" class="hint">{{ t('history.revertNote') }}</span>
+          </div>
+        </li>
       </ul>
-      <div v-if="!sets.length && !busy" class="none"><b>{{ period === 'all' ? t('history.empty') : t('history.emptyPeriod') }}</b></div>
-      <div v-else-if="sets.length && !shown.length && more" class="none" data-more><b>{{ t('history.emptyLoaded') }}</b><span class="hint">{{ t('history.emptyLoadedHint') }}</span></div>
-      <div v-else-if="sets.length && !shown.length" class="none"><b>{{ t('history.emptyFiltered') }}</b><span class="hint">{{ t('history.emptyFilteredHint') }}</span></div>
-      <div v-if="more && sets.length" class="mr"><button class="btn sm" type="button" :disabled="busy" @click="load(false)">{{ t('history.more') }}</button></div>
+      <EmptyState v-if="!sets.length && !busy" :title="period === 'all' ? t('history.empty') : t('history.emptyPeriod')" />
+      <EmptyState v-else-if="sets.length && !shown.length && more" data-more :title="t('history.emptyLoaded')" :hint="t('history.emptyLoadedHint')" />
+      <EmptyState v-else-if="sets.length && !shown.length" :title="t('history.emptyFiltered')" :hint="t('history.emptyFilteredHint')" />
+      <div v-if="more && sets.length" class="hmore"><Button sm :disabled="busy" @click="load(false)">{{ t('history.more') }}</Button></div>
     </section>
 
-    <EditSheet
-      v-if="ask" :title="t('history.askTitle')" :error="askError" :busy="busy" :save-label="t('history.revertBtn')" @save="revert" @cancel="ask = null"
-    >
-      <div class="askbox">
-        <small class="hint">{{ actorOf(ask) }} · {{ fmtDate(new Date(ask.at)) }} {{ timeOf(ask.at) }}</small>
+    <!-- phone: one card per set -->
+    <template v-else>
+      <ul class="hcards" :aria-label="t('history.listLabel')">
+        <li v-for="s in shown" :key="s.id" :class="['hcard', { rev: s.revertOf }]" :data-set="s.id">
+          <div class="hch">
+            <span class="hwhat"><b v-ell :class="{ struck: !!s.revertedBy }">{{ summary(s) }}</b><small class="num">{{ dayOf(s.at) }} {{ timeOf(s.at) }} · {{ areaOf(s) }}</small></span>
+            <Pill :tone="isAi(s) ? 'brand' : 'none'">{{ actorOf(s) }}</Pill>
+          </div>
+          <div class="hcb">
+            <DiffLine v-if="lineOf(s).diff" :from="lineOf(s).diff!.from" :to="lineOf(s).diff!.to" /><span v-else class="hint">{{ lineOf(s).text }}</span>
+            <span class="hact">
+              <IconButton icon="chev-d" sm :label="t('history.openLabel', { title: summary(s) })" :expanded="open.has(s.id) ? 'true' : 'false'" @click="toggle(s.id)" />
+              <span v-if="s.revertedBy" class="hint">{{ t('history.revertedHint') }}</span>
+              <IconButton v-else icon="undo" sm :label="t('history.revertBtn')" :disabled="busy" @click="openAsk(s)" />
+            </span>
+          </div>
+          <div v-if="open.has(s.id)" class="hdet">
+            <template v-for="c in s.changes" :key="c.id">
+              <b v-if="s.changes.length > 1">{{ title(c) }}</b>
+              <ChangeTable :head="head" :rows="detailRows(c)" :label="title(c)" />
+            </template>
+            <span v-if="s.revertOf" class="hint">{{ t('history.revertNote') }}</span>
+          </div>
+        </li>
+      </ul>
+      <EmptyState v-if="!sets.length && !busy" class="card" :title="period === 'all' ? t('history.empty') : t('history.emptyPeriod')" />
+      <EmptyState v-else-if="sets.length && !shown.length && more" class="card" data-more :title="t('history.emptyLoaded')" :hint="t('history.emptyLoadedHint')" />
+      <EmptyState v-else-if="sets.length && !shown.length" class="card" :title="t('history.emptyFiltered')" :hint="t('history.emptyFilteredHint')" />
+      <div v-if="more && sets.length" style="display:flex;justify-content:center"><Button :disabled="busy" @click="load(false)">{{ t('history.more') }}</Button></div>
+    </template>
+
+
+    <Dialog v-if="ask" :title="t('history.askTitle')" :hint="t('history.askHint')" @close="ask = null">
+      <div class="kvl" style="display:flex;flex-direction:column;gap:2px">
+        <small class="hint">{{ actorOf(ask) }} · {{ dayOf(ask.at) }} {{ timeOf(ask.at) }}</small>
         <b>{{ summary(ask) }}</b>
       </div>
-      <p class="eff">{{ effect(ask) }}</p>
-      <p class="hint">{{ t('history.askHint') }}</p>
-    </EditSheet>
-  </section>
+      <p style="margin:0;font-size:14px">{{ effect(ask) }}</p>
+      <Note v-if="askError" warn role="alert">{{ askError }}</Note>
+      <template #foot>
+        <span style="flex-grow:1" />
+        <Button kind="ghost" @click="ask = null">{{ t('common.cancel') }}</Button>
+        <Button kind="pri" icon="undo" :disabled="busy" @click="revert">{{ t('history.revertBtn') }}</Button>
+      </template>
+    </Dialog>
+  </main>
 </template>
-
-<style scoped>
-.card{margin-top:0;overflow:hidden}
-.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
-.fbar .in{width:auto;height:34px;font-size:13px}
-.vr{width:1px;height:24px;background:var(--border)}
-.fbar .cn{margin-left:auto}
-.prange{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
-.chgs{list-style:none;margin:0;padding:0}
-.day{display:flex;align-items:center;gap:8px;padding:8px 18px;background:var(--surface-2);border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--subtle)}
-.chg{border-bottom:1px solid var(--divider)}
-.chg.rev{background:var(--primary-tint)}
-.crow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 18px 8px 10px;min-height:52px}
-.disc{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--muted);cursor:pointer;padding:0}
-.disc:hover{background:var(--fill);color:var(--text)}
-.disc :deep(svg){width:16px;height:16px;transition:transform .15s}
-.tx{flex:1 1 260px;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;overflow-wrap:anywhere}
-.op{color:var(--muted)}
-.sep{color:var(--subtle)}
-.tx b{font-weight:600}
-.tx b.struck{text-decoration:line-through;color:var(--subtle)}
-.tm{font-size:12px;color:var(--subtle)}
-.done{min-width:84px;text-align:right}
-.btn svg{width:14px;height:14px}
-.det{padding:0 18px 14px 56px;display:grid;gap:10px}
-.chg-row table{width:100%;max-width:640px;border-collapse:collapse;border:1px solid var(--border)}
-.chg-row th,.chg-row td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--divider);overflow-wrap:anywhere}
-.chg-row thead th{background:var(--surface-2);color:var(--subtle);font-weight:500}
-.chg-row tbody th{font-weight:500;color:var(--muted)}
-.chg-row .bef{color:var(--subtle)}
-.chg-row .aft{font-weight:600}
-.det .hint{margin:0}
-.none{padding:32px 18px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:2px}
-.none b{color:var(--text)}
-.mr{display:flex;justify-content:center;padding:12px}
-.askbox{padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface-2);display:grid;gap:2px}
-.eff{margin:0;font-size:13px;color:var(--text-2)}
-.hint{margin:0}
-@media (max-width:760px){.vr{display:none}.det{padding-left:16px}.crow{padding-right:12px}.tx{flex-basis:100%}.done{min-width:0;text-align:left}}
-</style>

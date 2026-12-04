@@ -1,0 +1,45 @@
+<script setup lang="ts">
+// 월별 기록 (spec 013 S-15; spec 022 R-4 in the kit's table): the last six months and the month shown, newest first —
+// the planned amount (the menu target's value that month, `monthPlans`), and the spent / sent amount and the difference
+// as "—": they come with statements and transactions. It only draws.
+import { computed } from 'vue'
+import DataTable from '../ui/DataTable.vue'
+import Note from '../ui/Note.vue'
+import Pill from '../ui/Pill.vue'
+import { t } from '../../i18n'
+import { fmtMoney } from '../../lib/display'
+import { ymLabel } from '../../lib/calc'
+import type { MonthPlan } from '../../lib/budget-page'
+import HelpButton from '../ui/HelpButton.vue'
+
+const props = defineProps<{
+  title: string
+  /** the column heads: month, planned, spent or sent, difference */
+  cols: [string, string, string, string]
+  rows: MonthPlan[]
+  now: string
+  /** a line when the menu has no target in the pay split ('' for none) */
+  note?: string
+}>()
+const list = computed(() => props.rows.map((r) => ({ ym: r.ym, month: ymLabel(r.ym), planned: fmtMoney(r.planned), spent: '—', diff: '—', current: r.ym === props.now })))
+const columns = computed(() => [
+  { key: 'month' as const, label: props.cols[0] },
+  { key: 'planned' as const, label: props.cols[1], right: true, strong: true },
+  { key: 'spent' as const, label: props.cols[2], right: true },
+  { key: 'diff' as const, label: props.cols[3], right: true },
+])
+</script>
+
+<template>
+  <section class="scard" data-testid="budget-history">
+    <div class="sch"><h2>{{ props.title }}<HelpButton :text="t('budget.history.hint')" /></h2></div>
+    <Note v-if="props.note" warn>{{ props.note }}</Note>
+    <DataTable :columns="columns" :rows="list" row-key="ym">
+      <template #cell="{ row, col }">
+        <template v-if="col === 'month'"><span class="num">{{ row.month }}</span><Pill v-if="row.current" tone="brand" style="margin-left:8px">{{ t('budget.history.thisMonth') }}</Pill></template>
+        <span v-else-if="col === 'planned'">{{ row.planned }}</span>
+        <span v-else class="hint">{{ row[col] }}</span>
+      </template>
+    </DataTable>
+  </section>
+</template>

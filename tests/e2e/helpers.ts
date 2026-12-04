@@ -3,11 +3,13 @@ import { expect, type Locator, type Page } from '@playwright/test'
 export const MARK = `E2E-${Date.now().toString(36)}`
 
 /** Open a page by its name and wait for the data to be on screen. */
-const PATH = { home: '/', subs: '/spend/subs', events: '/events', dev: '/dev' } as const // 월급 분배's '/pay' is 돈의 흐름: tests/e2e/flow-helpers.ts
+const PATH = { home: '/', subs: '/spend/subs', events: '/events', dev: '/dev' } as const // 월급 분배's '/pay' is 돈의 흐름
 export async function go(page: Page, hash: keyof typeof PATH, tab?: string) {
   await page.goto(PATH[hash])
-  await page.getByRole('tablist').first().waitFor()
-  if (tab) await page.getByRole('tab', { name: tab }).click()
+  // 현황 has no tabs since spec 023 R-4: its number tiles say the data is on screen
+  await (hash === 'home' ? page.getByTestId('home-summary') : page.getByRole('tablist').first()).waitFor()
+  // a tab, or (spec 022) a view of a segmented control (구독's 목록 / 전환 미리보기 / 변경 일정 / 이체액 계산)
+  if (tab) await page.getByRole('tab', { name: tab }).or(page.locator('.seg').getByRole('button', { name: tab })).first().click()
 }
 
 /** Reload and come back to the same page/tab: proves the value came from the server. */
@@ -26,7 +28,8 @@ export async function menu(page: Page, name: string) {
   await page.locator('aside.side').getByRole('link', { name: new RegExp(`^${name}`) }).first().click()
 }
 
-export const sheet = (page: Page, title: string | RegExp) => page.getByRole('form', { name: title })
+/** An editor: since spec 022 every editor is a Dialog (role=dialog, named by its title); before, a role=form sheet. */
+export const sheet = (page: Page, title: string | RegExp) => page.getByRole('dialog', { name: title })
 
 /** Save the open sheet and wait until it has closed (the API answered). */
 export async function saveSheet(page: Page, title: string | RegExp, button = '저장') {
@@ -38,8 +41,14 @@ export async function saveSheet(page: Page, title: string | RegExp, button = '�
 /** Delete in the open sheet: the delete button asks in a confirmation dialog (spec 010 S-14); confirm it. */
 export async function deleteInSheet(page: Page, title: string | RegExp) {
   const s = sheet(page, title)
+  // spec 022: the question is one more Dialog opened over the editor (role=dialog, "… 삭제할까요?"); some still ask in an
+  // alertdialog. It is the dialog that comes, found again by its own name.
+  const all = page.locator('[role="alertdialog"], [role="dialog"]')
+  const n = await all.count()
   await s.getByRole('button', { name: '삭제' }).click()
-  const ask = page.getByRole('alertdialog')
+  await expect(all).toHaveCount(n + 1)
+  const [role, label] = await all.last().evaluate((e) => [e.getAttribute('role'), e.getAttribute('aria-label')])
+  const ask = page.getByRole(role === 'alertdialog' ? 'alertdialog' : 'dialog', label ? { name: label, exact: true } : {})
   // Never trust "the sheet is hidden" alone: while a confirmation (a modal) is open the sheet is out of the accessibility
   // tree, so a role query reports it hidden before anything was deleted. SpendEditor keeps its own confirmation open
   // until the DELETE is answered; EditSheet's closes before it emits the delete. For every caller the DELETE response is
@@ -81,22 +90,21 @@ export async function optionTexts(trigger: Locator) {
 const monthsBetween = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7))
 
 /**
- * Pick a day in a DateField (spec 019 S-4): open its card, step to the month (by years, then months) and press the day.
- * `field` is the field's group (`page.getByRole('group', { name: '다음 결제일' })`). Replaces rc.1's typing into the
- * date parts (DateInput): the day is picked, the stored string is the same `YYYY-MM-DD`.
+ * Pick a day in a DateField (kit, spec 022): open its card, step to the month (by years, then months) and press the day.
+ * `field` is the field or anything around it (its Field, a dialog part). The stored string is the same `YYYY-MM-DD`.
  */
 export async function fillDate(field: Locator, ymd: string) {
   const page = field.page()
-  await field.locator('.dptrig').click()
+  await field.locator('.dptrig').first().click()
   const card = page.locator('.dppop')
   await expect(card).toBeVisible()
   let diff = monthsBetween((await card.locator('[data-ym]').getAttribute('data-ym'))!, ymd.slice(0, 7))
-  const steps: [number, string][] = [[12, '다음 해'], [-12, '이전 해'], [1, '다음 달'], [-1, '이전 달']]
-  const en: Record<string, string> = { '다음 해': 'Next year', '이전 해': 'Previous year', '다음 달': 'Next month', '이전 달': 'Previous month' }
+  const steps: [number, string][] = [[12, '뒤 해'], [-12, '앞 해'], [1, '뒤 달'], [-1, '앞 달']]
+  const en: Record<string, string> = { '뒤 해': 'Next year', '앞 해': 'Previous year', '뒤 달': 'Next month', '앞 달': 'Previous month' }
   const ko = (await page.locator('html').getAttribute('lang')) !== 'en'
   for (const [n, name] of steps) {
     while (n > 0 ? diff >= n : diff <= n) {
-      await card.getByRole('button', { name: ko ? name : en[name], exact: true }).click()
+      await card.locator('.mphead').getByRole('button', { name: ko ? name : en[name], exact: true }).click()
       diff -= n
     }
   }
@@ -106,36 +114,71 @@ export async function fillDate(field: Locator, ymd: string) {
 
 /** The `YYYY-MM-DD` a DateField holds ('' for none). */
 export async function readDate(field: Locator) {
-  await field.locator('.dptrig').waitFor()
-  return (await field.locator('.dptrig').getAttribute('data-value')) ?? ''
+  await field.locator('.dptrig').first().waitFor()
+  return (await field.locator('.dptrig').first().getAttribute('data-value')) ?? ''
 }
 
 /**
- * Pick a month in a MonthField (spec 019 S-4): open its card, step to the year and press the month.
- * `field` is the field's group (`s.getByRole('group', { name: '시작 월', exact: true })`). Replaces rc.1's typing
- * into MonthInput; the stored string is the same `YYYY-MM`.
+ * Pick a month in a MonthPicker field (kit, spec 022): open its card, step to the year and press the month. `field` is
+ * the picker's group (`d.getByRole('group', { name: '시작 월', exact: true })`) or anything around it. The stored string
+ * is the same `YYYY-MM`.
  */
 export async function fillMonth(field: Locator, ym: string) {
   const page = field.page()
-  await field.locator('.mptrig').click()
+  await field.locator('.mptrig').first().click()
   const card = page.locator('.mppop')
   await expect(card).toBeVisible()
-  const year = async () => Number((await card.locator('[data-ym]').first().getAttribute('data-ym'))!.slice(0, 4))
-  const ko = (await page.locator('html').getAttribute('lang')) !== 'en'
+  const year = async () => Number(await card.locator('[data-year]').getAttribute('data-year'))
+  const [prev, next] = [card.locator('.mphead .mpstep').first(), card.locator('.mphead .mpstep').last()]
   let d = Number(ym.slice(0, 4)) - (await year())
-  for (; d > 0; d--) await card.getByRole('button', { name: ko ? '다음 해' : 'Next year', exact: true }).click()
-  for (; d < 0; d++) await card.getByRole('button', { name: ko ? '이전 해' : 'Previous year', exact: true }).click()
+  for (; d > 0; d--) await next.click()
+  for (; d < 0; d++) await prev.click()
+  await expect.poll(year).toBe(Number(ym.slice(0, 4)))
   await card.locator(`[data-ym="${ym}"]`).click()
   await expect(card).toBeHidden()
 }
 
-/** The `YYYY-MM` a MonthField holds ('' for none). */
+/** The `YYYY-MM` a MonthPicker field holds ('' for none). */
 export async function readMonth(field: Locator) {
-  await field.locator('.mptrig').waitFor()
-  return (await field.locator('.mptrig').getAttribute('data-value')) ?? ''
+  await field.locator('.mptrig').first().waitFor()
+  return (await field.locator('.mptrig').first().getAttribute('data-value')) ?? ''
 }
 
-/** Empty a clearable MonthField (its 달 비우기 button sits next to the group). */
+/** Empty a clearable MonthPicker field: its card's 비우기 (Clear). */
 export async function clearMonth(field: Locator) {
-  await field.locator('xpath=..').locator('.mpclr').click()
+  const page = field.page()
+  await field.locator('.mptrig').first().click()
+  const card = page.locator('.mppop')
+  await card.locator('.mpfoot').getByRole('button', { name: /^(비우기|Clear)$/ }).click()
+  await expect(card).toBeHidden()
+}
+
+/** A section of 설정 or 관리 (spec 022: a section menu of links, the shown one aria-current="page"; was a tab list). */
+export const section = (page: Page, name: string | RegExp) => page.locator('nav.snav').getByRole('link', { name })
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/**
+ * A field of a form by its label (spec 022: the kit's `.fld`, its label `.lbl`). A DateField, MonthPicker or Dropdown in it
+ * is named by the label (aria-labelledby), not wrapped in a role=group as before; `fillDate`/`readDate` take this field.
+ * The label may carry `*`, `(선택)` and a 도움말 button after the words.
+ */
+export const fld = (scope: Locator | Page, label: string) => {
+  const page = 'context' in scope ? scope : scope.page() // the inner locator of `has` is relative: built from the page
+  return scope.locator('.fld').filter({ has: page.locator('.lbl', { hasText: new RegExp(`^\\s*${esc(label)}\\s*(\\*|\\(선택\\)|\\(optional\\))?\\s*$`, 'i') }) }).last()
+}
+/** A Seg or Chips group named by a field label, which may end in its 도움말 (Help) button's name. */
+export const grpOf = (scope: Locator | Page, label: string) => scope.getByRole('group', { name: new RegExp(`^${esc(label)}( \\*)?( (도움말|Help))?$`) })
+
+/**
+ * The text of the first 도움말 (?) button in `scope` (spec 023 R-6: a card's explanation is the ? tooltip after its
+ * title): hover until the app's one drawn bubble shows, then read it.
+ */
+export async function helpText(scope: Locator): Promise<string> {
+  const btn = scope.getByRole('button', { name: '도움말', exact: true }).first()
+  const tip = scope.page().getByRole('tooltip')
+  await expect(async () => {
+    await btn.hover()
+    await expect(tip).toBeVisible({ timeout: 500 })
+  }).toPass()
+  return (await tip.textContent()) ?? ''
 }

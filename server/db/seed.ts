@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 import { and, eq, getTableColumns, inArray, ne, notInArray, sql, type SQL } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type {
-  Account, AllocationTarget, CheckItem, DayShift, Debt, Living, Phase, PlanChange, PlanEvent, RemainderSplit, Settings, Subscription,
+  Account, AccountUse, AllocationTarget, CheckItem, DayShift, Debt, Living, Phase, PlanChange, PlanEvent, RemainderSplit, Settings, Subscription,
 } from '../../src/data/types'
 import { settingsRow } from '../validation'
 import { db, sqlClient, type Db } from './client'
@@ -39,6 +39,20 @@ export interface SeedData {
 }
 
 /** `set` clause that copies every non-key, non-generated column from the conflicting row. */
+const USE_OF_KIND: Record<string, AccountUse> = { living: 'living', subscriptions: 'subs', saving: 'saving', invest: 'invest' }
+/**
+ * An account of a data file with its `use` (spec 023 R-3, as migration 0068): its own; else its `group` (saving or
+ * invest, up to 0.1.10); else the label of the first target that sends to it (a target that is not Savings or
+ * Investment first); else other. The `group` key goes.
+ */
+export function seedAccount({ group, ...a }: Account & { group?: string | null }, targets: readonly Pick<AllocationTarget, 'kind' | 'accountId'>[]): Account {
+  if (a.use) return a
+  if (group === 'saving' || group === 'invest') return { ...a, use: group }
+  const mine = targets.filter((x) => x.accountId === a.id)
+  const first = mine.find((x) => x.kind !== 'saving' && x.kind !== 'invest') ?? mine[0]
+  return { ...a, use: (first && USE_OF_KIND[first.kind]) || 'other' }
+}
+
 function excludedSet(table: PgTable): Record<string, SQL> {
   const set: Record<string, SQL> = {}
   for (const [key, col] of Object.entries(getTableColumns(table))) {
@@ -77,7 +91,8 @@ export async function seed(data: SeedData, uid: string, tx: Db = db) {
     // The accounts first: a subscription may name one as its way of paying (spec 018 S-8) and a target the account its
     // money goes to, and the foreign keys hold at once — on a database without rows the order is all there is (review 5
     // finding 3). A card a subscription names is not in a data file (the seed writes no cards): it is one made in the app.
-    await upsert(d, uid, t.bankAccount, data.accounts as never)
+    // spec 023 R-1: a data file written up to 0.1.10 names `group`, not `use` — read as migration 0068 read the saved rows
+    await upsert(d, uid, t.bankAccount, data.accounts.map((a) => seedAccount(a, data.targets)) as never)
     await upsert(d, uid, t.subscription, data.subscriptions.map((s) => ({ ...s, note: s.note ?? null })))
     await upsert(d, uid, t.planChange, data.planChanges as never)
     // The seed's targets are the target set: others go (their phase amounts cascade).
