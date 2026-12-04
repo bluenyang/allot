@@ -128,6 +128,15 @@ test('(spec 023 R-4) 현황 is the numbers, 할 일 and 다가오는 7일 only; 
   await expect(panel(page)).toHaveCount(0)
   // the next 7 days: the 일정 screen opens from the ↗ button
   await expect(page.getByTestId('home-next-open')).toHaveAttribute('aria-label', '일정 열기')
+  // a payment's line writes its actual amount (the receipt button opens the actual-amount dialog)
+  const payLine = page.getByTestId('home-next').locator('[data-next="sub"], [data-next="spend"]').first()
+  if (await payLine.count()) {
+    await payLine.getByRole('button').last().click()
+    const act = page.getByRole('dialog', { name: /실제 금액/ })
+    await expect(act).toBeVisible()
+    await act.getByRole('button', { name: '닫기' }).first().click()
+    await expect(act).toHaveCount(0)
+  }
 
   // 확인할 것: added with the card's +, done, deleted
   await page.getByTestId('home-add-check').click()
