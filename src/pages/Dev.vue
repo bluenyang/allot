@@ -9,7 +9,8 @@ import { copyText } from '../lib/clipboard'
 import { showToast } from '../lib/toast'
 import { t } from '../i18n'
 import EmptyState from '../components/ui/EmptyState.vue'
-import InfoPanel from '../components/ui/InfoPanel.vue'
+import Card from '../components/ui/Card.vue'
+import CardGrid from '../components/ui/CardGrid.vue'
 import ListRow from '../components/ui/ListRow.vue'
 import Mark from '../components/ui/Mark.vue'
 import PageHead from '../components/ui/PageHead.vue'
@@ -68,8 +69,7 @@ const picked = ref(false)
         <h2>{{ t('dev.parts.bar') }}</h2>
         <RatioBar :parts="parts" :label="t('dev.parts.bar')" />
       </section>
-      <div class="pgrid">
-        <div class="pmain">
+      <CardGrid>
           <section class="scard">
             <h2>{{ t('dev.parts.list') }}</h2>
             <div role="list">
@@ -84,13 +84,10 @@ const picked = ref(false)
             <h2>{{ t('dev.parts.empty') }}</h2>
             <EmptyState :title="t('dev.parts.emptyText')" />
           </section>
-        </div>
-        <div class="paside">
-          <InfoPanel :title="t('dev.parts.boxTitle')" :label="t('dev.parts.box')">
+          <Card :title="t('dev.parts.boxTitle')" :label="t('dev.parts.box')">
             <PanelSection :title="t('dev.parts.boxSec')"><span>{{ t('dev.parts.boxLine') }}</span></PanelSection>
-          </InfoPanel>
-        </div>
-      </div>
+          </Card>
+      </CardGrid>
     </div>
   </main>
 </template>

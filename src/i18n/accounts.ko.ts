@@ -27,8 +27,6 @@ export const accountsKo = {
       bankHint: '계좌번호 전체는 저장하지 않아요. 구별용으로 끝 4자리만 적어요.',
       last4: '끝 4자리',
       last4Ph: '예: 1234',
-      roleSaving: '저축',
-      roleInvest: '투자',
       receives: '받는 분배 대상',
       receivesNone: '연결된 분배 대상이 없어요.',
       receivesHint: '분배 대상 창이나 \'통장 연결\'에서 바꿔요.',

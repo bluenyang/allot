@@ -45,7 +45,6 @@ import Icon from '../components/ui/Icon.vue'
 import IconButton from '../components/ui/IconButton.vue'
 import IconPicker from '../components/ui/IconPicker.vue'
 import IconTile from '../components/ui/IconTile.vue'
-import InfoPanel from '../components/ui/InfoPanel.vue'
 import Kbd from '../components/ui/Kbd.vue'
 import Kpi from '../components/ui/Kpi.vue'
 import KpiRow from '../components/ui/KpiRow.vue'
@@ -71,7 +70,6 @@ import ReadValue from '../components/ui/ReadValue.vue'
 import ResultBox from '../components/ui/ResultBox.vue'
 import Seg from '../components/ui/Seg.vue'
 import SettingsRow from '../components/ui/SettingsRow.vue'
-import SmallLink from '../components/ui/SmallLink.vue'
 import OpenLink from '../components/ui/OpenLink.vue'
 import CardGrid from '../components/ui/CardGrid.vue'
 import DetailDialog from '../components/ui/DetailDialog.vue'
@@ -478,7 +476,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
   <Card title="버튼" desc="높이 36 · 작게 32 · 창 안 40 · 로그인 44. 아이콘 + 글자는 간격 6, 아이콘 16.">
     <div class="dbody">
       <div class="demo"><Button kind="pri" icon="plus">지출 추가</Button><Button icon="download">CSV</Button><Button kind="ghost">취소</Button><Button kind="bad" icon="trash">지우기</Button><Button kind="danger">완전히 지우기</Button><Button disabled>못 누름</Button></div>
-      <div class="demo"><Button sm kind="pri" icon="plus">작게 · 주</Button><Button sm icon="pencil">작게</Button><Button sm brand>이번 달로</Button><TextButton>글자 버튼</TextButton><SmallLink to="/flow">자금 흐름</SmallLink><span class="hint">물음표 도움말<HelpButton text="물음표 버튼: 짧은 설명을 말풍선으로" /></span></div>
+      <div class="demo"><Button sm kind="pri" icon="plus">작게 · 주</Button><Button sm icon="pencil">작게</Button><Button sm brand>이번 달로</Button><TextButton>글자 버튼</TextButton><OpenLink to="/flow" name="흐름" /><span class="hint">물음표 도움말<HelpButton text="물음표 버튼: 짧은 설명을 말풍선으로" /></span></div>
       <p class="dnote">주 버튼 (브랜드 초록)은 한 화면 머리에 하나. 지우기는 테두리 빨강(bad), 되돌릴 수 없는 것만 꽉 찬 빨강(danger).</p>
     </div>
   </Card>
@@ -647,7 +645,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         <template #note>줄: 아이콘 칸 · 이름 (작게, 흐리게) + 둘째 줄 · 옆 정보 · 예상/확인됨 · 금액 (크게) + 차이 줄 · 영수증 · 연필. 영수증 버튼으로 실제 금액을 넣어 보세요.</template>
       </ListBox>
     </div>
-    <InfoPanel :title="sel.name" label="정보 상자 예" class="demo-box">
+    <Card :title="sel.name" label="고른 줄의 자세히 예" class="demo-box">
       <PanelSection title="고른 줄">
         <div class="sh"><span class="hint">{{ sel.sub }}</span><Mark :mark="selMark" focusable /></div>
         <b class="num" style="font-size:24px;font-weight:800;letter-spacing:-.02em">{{ selMark.main }}</b>
@@ -658,9 +656,8 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         <div><PanelRow v-for="r in BOX" :key="r.name" :name="r.name" :sub="r.sub" :dot="r.dot" :amount="r.amount" :mark="r.mark" :receipt-off="'off' in r && r.off" /></div>
       </PanelSection>
       <PanelSection title="요약"><KvTiles :items="[{ k: '이 달 결제', v: won(258250), x: '2건' }, { k: '다음 결제', v: '11/20', x: '통신비' }]" /></PanelSection>
-      <template #foot><span class="hint" style="flex:1">보여 주기만 · 입력은 창에서</span><SmallLink to="/spend">지출</SmallLink></template>
-    </InfoPanel>
-    <p class="dnote" style="flex:1 1 300px;align-self:center">정보 상자 (.fpanel, 360px): 화면 오른쪽, 고른 줄의 자세한 것을 보여 주기만 해요. 폼은 없고, 고치기는 줄의 연필 → 큰 창. 여기서는 목록 아래에 놓았어요 (실제 화면은 목록 오른쪽).</p>
+    </Card>
+    <p class="dnote" style="flex:1 1 300px;align-self:center">고른 줄의 자세히 (PanelSection · PanelRow · KvTiles): 보여 주기만 하고 폼은 없어요. 화면에서는 자세히 창 (DetailDialog, 휴대폰은 아래 시트) 안에 놓여요. 고치기는 줄의 연필 → 큰 창.</p>
   </div>
   <Card title="목표 줄 (GoalRow)" desc="저축 · 투자 · 생활 항목 표 (.gtable): 줄을 누르면 고름 (브랜드 옅은 바탕, aria-pressed), 연필은 따로. 목표 칸 = 글 + 막대 + 줄 (한도 가까움은 경고색). 휴대폰에서는 카드 (고른 카드 2px 브랜드 테두리). (worker C)">
     <div class="gtable"><div class="gtin">
@@ -706,7 +703,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
 
 <!-- ───────── 창 · 표시 · 알림 ───────── -->
 <div v-if="sec === 'dialogs'" class="dsc">
-  <Card title="큰 창 (데스크톱)" desc="폼은 오른쪽 상자가 아니라 보이는 버튼 → 가운데 큰 창. 바탕을 누르거나 닫기·Esc로 닫혀요.">
+  <Card title="큰 창 (데스크톱)" desc="폼은 보이는 버튼 → 가운데 큰 창. 바탕을 누르거나 닫기·Esc로 닫혀요.">
     <div class="dbody"><div class="demo"><Button kind="pri" icon="plus" @click="dlgA = true; step = 1">지출 추가 (단계 창)</Button><Button icon="receipt" @click="ad = 'coat'">실제 금액 넣기 창</Button><span class="hint">창 안: 고르기 칸 full, 달 칸, 날짜 칸, 아이콘 고르기, 고르기 카드, seg가 44px로</span></div></div>
   </Card>
   <Card title="아래 시트 (휴대폰)" desc="휴대폰에서는 같은 창이 아래에서 올라오는 시트 (위 모서리 12px, 높이 90vh까지).">

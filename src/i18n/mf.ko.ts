@@ -14,7 +14,6 @@ export const mfKo = {
     mapAria: '{month} 흐름: 수입 {n}개, 통장 {m}개, 지출 카드 {k}개',
     legend: { in: '들어옴', send: '보냄', out: '빠짐', rest: '여유', short: '모자람' },
     monthBox: '{month}',
-    backToMonth: '이 달 전체',
     boxFoot: '이 상자는 보여 주기만 해요. 바꾸는 것은 각 버튼에서 큰 창으로 열려요.',
     received: '받음',
     incGot: '확인됨 · 예상 {amount}',
@@ -45,7 +44,6 @@ export const mfKo = {
     movedNote: '신용카드로 내는 항목은 그 카드의 대금에 들어가요. 금액은 한 번만 세요.',
     ownMoney: '{name}의 제 돈에서 나가요 (보내 주는 대상이 없어요).',
     editCard: '카드 고치기',
-    goSubs: '구독 보기',
     // spec 022 R-4: the design's layout
     headDesc: '월급이 어느 통장으로, 다시 어디로 나가는지',
     csvLabel: '{month} 흐름 CSV로 내보내기',
@@ -55,7 +53,6 @@ export const mfKo = {
     phaseTip: '이 구간의 계획대로 매달 나가요',
     phaseNone: '이 달은 구간 밖이에요',
     short: '모자람',
-    boxLabel: '고른 카드 내역',
     ck: { in: '수입', acc: '통장', out: '지출', rest: '여유' },
     incomesN: '수입 {n}건',
     miniSplit: '분배',

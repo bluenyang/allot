@@ -110,7 +110,6 @@ export const incomeEn: IncomeMessages = {
       changeTitle: 'Left over change',
       changeText: 'When the amount received differs from the expected one, what is sent stays the same; the month\'s left over changes by the difference.',
       leftNow: 'Left over now',
-      seeHome: 'See left over on Overview',
     },
     csv: {
       section: 'Section', ym: 'Month', date: 'Date', name: 'Name', account: 'Account', expected: 'Expected', received: 'Received', state: 'State', note: 'Note',
@@ -123,7 +122,6 @@ export const incomeEn: IncomeMessages = {
       count: '{n}',
       toLeft: 'adds to the left over',
       leftTitle: 'Difference to the left over',
-      seeHome: 'See the overview',
       leftHint: '{month} left over {amount} · in − sent − this month\'s spending',
       next: 'Expected in {month}',
       nextHint: '{n} regular',

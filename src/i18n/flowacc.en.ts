@@ -38,7 +38,6 @@ export const flowaccEn: FlowaccMessages = {
     setup: {
       addAccount: 'Account',
       addCard: 'Card',
-      livingManage: 'Manage in Living',
     },
   },
 }

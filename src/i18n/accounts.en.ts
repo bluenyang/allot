@@ -26,8 +26,6 @@ export const accountsEn: AccountsMessages = {
       bankHint: 'The full account number is never stored. Keep only the last 4 digits to tell accounts apart.',
       last4: 'Last 4 digits',
       last4Ph: 'e.g. 1234',
-      roleSaving: 'Savings',
-      roleInvest: 'Investing',
       receives: 'Split targets it receives',
       receivesNone: 'No split target is linked to it.',
       receivesHint: 'Change it in the split target editor or under \'Link accounts\'.',
