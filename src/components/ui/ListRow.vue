@@ -2,10 +2,13 @@
 // 목록 줄 (board .ir): the icon tile, the name (small, faint) and its second line, the side lines, the mark (예상 /
 // 확인됨), the amount (large) with its unit or the difference line, then the receipt and edit icon buttons. The row's
 // main part is one button (it picks the row: `on` = chosen, a green bar on the left); `off` = a cancelled row (faint).
+// The name and its lines end in … when they run out of room (the whole text in the tooltip); the two buttons are the
+// row's icon actions (RowActions), always the same two places so the amounts line up.
 import { computed } from 'vue'
-import IconButton from './IconButton.vue'
 import IconTile from './IconTile.vue'
 import Mark from './Mark.vue'
+import RowActions from './RowActions.vue'
+import { vEll } from '../../lib/ell'
 import type { IconName } from './icons'
 import type { MarkView } from './mark'
 import type { Tone } from './tone'
@@ -39,12 +42,14 @@ const recTip = computed(() => (props.receiptOff ? (props.mark?.cls === 'off' ? p
   <div :class="['ir', { on, off }]" role="listitem">
     <button class="irb" type="button" :aria-pressed="on ? 'true' : 'false'" :aria-label="aria" @click="$emit('pick')">
       <IconTile :icon="icon" :tone="tone" />
-      <span class="irt"><span class="nn">{{ name }}</span><small v-if="sub">{{ sub }}</small></span>
-      <span v-if="side || progress" class="irs"><span v-if="progress" class="prog" style="width:100%"><i :style="{ width: `${Math.round(progress.value * 100)}%`, background: progress.color }" /></span><span v-for="(s, i) in side ?? []" :key="i">{{ s }}</span></span>
+      <span class="irt"><span v-ell class="nn">{{ name }}</span><small v-if="sub" v-ell>{{ sub }}</small></span>
+      <span v-if="side || progress" class="irs"><span v-if="progress" class="prog" style="width:100%"><i :style="{ width: `${Math.round(progress.value * 100)}%`, background: progress.color }" /></span><span v-for="(s, i) in side ?? []" :key="i" v-ell>{{ s }}</span></span>
       <span v-if="mark" class="irp"><Mark :mark="mark" /></span>
-      <span class="ira"><b class="na">{{ amount }}</b><small v-if="!mark?.hasD && unit">{{ unit }}</small><small v-if="mark?.hasD" class="mkd num">{{ mark.estL }} <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small></span>
+      <span class="ira"><b class="na">{{ amount }}</b><small v-if="!mark?.hasD && unit">{{ unit }}</small><small v-if="mark?.hasD" v-ell class="mkd num">{{ mark.estL }} <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small></span>
     </button>
-    <IconButton v-if="receipt" class="mkr" icon="receipt" :label="recLabel" :tip="recTip" :disabled="receiptOff" @click="$emit('receipt')" />
-    <IconButton v-if="editLabel" class="ied" icon="pencil" :label="editLabel" :tip="t('kit.edit')" @click="$emit('edit')" />
+    <RowActions v-if="receipt || editLabel" :slots="(receipt ? 1 : 0) + (editLabel ? 1 : 0)" :items="[
+      receipt && { icon: 'receipt', label: recLabel, tip: recTip, disabled: receiptOff, onClick: () => $emit('receipt') },
+      !!editLabel && { icon: 'pencil', label: editLabel, tip: t('kit.edit'), onClick: () => $emit('edit') },
+    ]" />
   </div>
 </template>

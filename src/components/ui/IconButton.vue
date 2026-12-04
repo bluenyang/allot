@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 아이콘 버튼 (board .ib): an icon-only button. Its name is the aria-label and the drawn tooltip (never `title`).
 // Round ground on hover, colour only: plain (ink 3), pri (brand), danger (red on hover), on (filled brand: a view that
-// is on). `pressed` / `expanded` set aria-pressed / aria-expanded (brand pale ground). sm = 32px.
+// is on). `head`: the page head's 42×42 bordered button (PageHead's CSV). `pressed` / `expanded` set aria-pressed / aria-expanded (brand pale ground). sm = 32px.
 import { computed } from 'vue'
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
@@ -12,6 +12,7 @@ const props = defineProps<{
   label: string
   kind?: 'pri' | 'danger' | 'on'
   sm?: boolean
+  head?: boolean
   /** a toggle's state (aria-pressed); leave out for a plain button */
   pressed?: 'true' | 'false'
   /** what it opens (aria-expanded) */
@@ -21,7 +22,7 @@ const props = defineProps<{
   tip?: string
 }>()
 defineEmits<{ click: [e: MouseEvent] }>()
-const cls = computed(() => ['ib', props.kind, { sm: props.sm }])
+const cls = computed(() => ['ib', props.kind, { sm: props.sm, head: props.head }])
 </script>
 
 <template>

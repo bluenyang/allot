@@ -5,6 +5,7 @@
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
 import { mark, type Tone } from './tone'
+import { vEll } from '../../lib/ell'
 
 defineProps<{
   lead?: string
@@ -24,7 +25,7 @@ defineEmits<{ pick: [] }>()
   <component :is="pick ? 'button' : 'div'" :type="pick ? 'button' : undefined" :class="['lgr', { pick, blk: !!block }]" :aria-label="pick ? label : undefined" @click="pick && $emit('pick')">
     <span v-if="block" class="lgb" aria-hidden="true"><small>{{ block.m }}</small><b class="num">{{ block.d }}</b></span>
     <span v-else-if="lead !== undefined" class="lgl num">{{ lead }}</span>
-    <span class="lgn"><b>{{ name }}</b><small v-if="sub">{{ sub }}</small></span>
+    <span class="lgn"><b v-ell>{{ name }}</b><small v-if="sub" v-ell>{{ sub }}</small></span>
     <span v-if="chip" :class="['lgc', { dashed: chip.dashed }]" :style="chip.tone && chip.tone !== 'none' ? { color: mark(chip.tone) } : undefined"><Icon v-if="chip.icon" :name="chip.icon" :size="13" />{{ chip.text }}</span>
     <span v-if="amount" class="lga num" :style="{ color: !tone || tone === 'ink' ? 'var(--ink)' : mark(tone) }">{{ amount }}</span>
     <slot />

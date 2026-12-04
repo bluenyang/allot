@@ -74,6 +74,12 @@ import SmallLink from '../components/ui/SmallLink.vue'
 import SumLine from '../components/ui/SumLine.vue'
 import Switch from '../components/ui/Switch.vue'
 import Tabs from '../components/ui/Tabs.vue'
+import PageHead from '../components/ui/PageHead.vue'
+import PageSub from '../components/ui/PageSub.vue'
+import CapList from '../components/ui/CapList.vue'
+import RowActions from '../components/ui/RowActions.vue'
+import Ell from '../components/ui/Ell.vue'
+import LedgerRow from '../components/ui/LedgerRow.vue'
 import TextButton from '../components/ui/TextButton.vue'
 import TextArea from '../components/ui/TextArea.vue'
 import TextInput from '../components/ui/TextInput.vue'
@@ -312,6 +318,12 @@ const sbFold2 = ref(true)
 const more = ref(false)
 const USER = { name: '데모 사용자', role: '관리자', admin: true }
 const ask = ref('')
+// one shape per role (user 2026-12-04): the head's month, a sub view, a few rows of a longer list, names that run out of room
+const uYm = ref('2026-11')
+const uSub = ref<'list' | 'preview' | 'plan' | 'calc'>('list')
+const U_SUB = [{ id: 'list', label: '목록' }, { id: 'preview', label: '전환 미리보기' }, { id: 'plan', label: '변경 일정' }, { id: 'calc', label: '이체액 계산' }] as const
+const U_AUTO = [['25', '생활비 통장', '생활', 900000], ['25', '비상금 통장', '저축', 300000], ['25', '적금 · 12개월 자유적립', '저축', 500000], ['26', '연금저축 계좌', '투자', 300000], ['26', '모임 통장', '생활', 50000], ['27', '카드 대금 통장', '카드', 1200000]] as const
+const U_LONG = ['아주 긴 이름의 데모 적금 통장 (12개월 자유적립식)', '짧은 이름']
 const email = ref('demo@example.com')
 const pw = ref('password')
 // 6b: 체크 목록 — ticked ids; a row with `why` cannot be ticked
@@ -470,7 +482,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
   </Card>
   <Card title="밑줄 탭 · seg · 칩 · 고르기 카드 · 스위치" desc="정해진 부품: 모양을 바꾸지 않아요. 바뀌어도 옆 칸이 움직이지 않게 개수는 최소 폭 2ch.">
     <div class="dbody">
-      <Tabs v-model="tab" :items="TABS" label="지출 종류"><span class="hint">밑줄 탭 = 카드 밖, 42px, 2px 초록 밑줄</span></Tabs>
+      <Tabs v-model="tab" :items="TABS" label="지출 종류"><span class="hint">밑줄 탭 = 카드 밖, 44px, 2px 초록 밑줄, 개수 없음</span></Tabs>
       <div class="drow"><span class="dcap">seg (거르기 + 개수)</span><Seg v-model="segF" :items="SEG_F" label="상태로 거르기" /></div>
       <div class="drow"><span class="dcap">seg (하나 고르기)</span><Seg v-model="segU" :items="SEG_U" label="금액 단위" /><span class="dcap" style="min-width:0">못 고름 섞임</span><Seg v-model="segD" :items="SEG_D" label="날짜 형식" /></div>
       <div class="drow"><span id="ch-l" class="dcap">칩 (색 점)</span><Chips v-model="pri" :items="chipsC" labelledby="ch-l" /></div>
@@ -621,7 +633,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
 <div v-if="sec === 'lists'" class="dsc">
   <div class="cols3" style="gap:16px;flex-wrap:wrap">
     <div class="lcol" style="flex:1 1 100%">
-      <div class="lhead pagetabs"><Tabs v-model="tab" :items="TABS" label="지출 종류" plain /></div>
+      <Tabs v-model="tab" :items="TABS" label="지출 종류" />
       <ListBox label="일반 지출">
         <template #tool><Seg v-model="segF" :items="SEG_F" label="상태로 거르기" /><Dropdown v-model="ddPay" :options="DD_PAY" title="결제 수단" /><span class="hint" style="margin-left:auto">4건 · 결제일 순</span></template>
         <ListRow v-for="r in ROWS" :key="r.key" :icon="r.ic" tone="spend" :name="r.name" :sub="r.sub" :side="[r.s1, r.s2]" :mark="rowMark(r)" :amount="rowMark(r).main" :unit="r.unit"
@@ -729,6 +741,48 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
 
 <!-- ───────── 틀 · 화면 부품 ───────── -->
 <div v-if="sec === 'shell'" class="dsc">
+  <Card title="같은 역할 · 같은 모양 (화면 머리 · 머리 아래 줄 · 탭 · 줄 동작 · 몇 줄만 · 말줄임)" desc="사용자 규칙 2026-12-04: 같은 역할·같은 위치는 같은 모양. 화면은 부품에 값만 넘기고, 부품의 모양을 고치지 않아요.">
+    <div class="dbody" style="display:flex;flex-direction:column;gap:18px">
+      <div class="frame" style="padding:16px;display:flex;flex-direction:column;gap:16px">
+        <PageHead title="수입" desc="화면 머리: 달 상자 · CSV (42×42, 테두리) · 주 버튼 (120px). 휴대폰에서는 달 + CSV 한 줄, 버튼은 다음 줄 왼쪽."
+          :csv="{ label: 'CSV로 내보내기' }" :add="{ label: '실수령 추가', icon: 'plus' }" @csv="say({ text: 'CSV를 내려받는 자리예요' })" @add="say({ text: '실수령 추가 창을 여는 자리예요' })">
+          <template #month><MonthPicker v-model="uYm" :now="NOW" /></template>
+        </PageHead>
+        <PageSub>
+          <Pill tone="none">1구간 · 2026. 01 –</Pill><span class="hint num">월급 11/25 · 이체 11/26</span>
+          <template #actions><Button sm icon="plus">기타 수입</Button><Button sm icon="plus">수입 추가</Button></template>
+        </PageSub>
+        <Tabs v-model="tab" :items="TABS" label="머리 아래 탭" />
+      </div>
+      <div class="frame" style="padding:16px">
+        <PageHead title="변경 내역" desc="버금 버튼 (테두리, 120px)과 CSV. 주 버튼이 없어도 같은 자리." :csv="{ label: 'CSV로 내보내기' }" :secondary="{ label: '대기 중인 변경' }" @csv="say({ text: 'CSV' })" />
+      </div>
+      <div class="frame" style="padding:16px">
+        <PageHead title="관리" desc="준비 중인 주 버튼: 같은 폭, 점선, '준비 중'은 말풍선에." :add="{ label: '지금 백업', icon: 'download', soon: true }" />
+      </div>
+      <div class="drow" style="flex-direction:column;align-items:stretch;gap:8px"><span class="dcap">작은 탭 (sub): 페이지 탭 아래, 보는 것을 바꿀 때</span>
+        <Tabs v-model="uSub" :items="U_SUB" label="구독 보기" sub /></div>
+      <div class="drow" style="align-items:flex-start;gap:20px;flex-wrap:wrap">
+        <section class="scard" style="flex:1 1 320px">
+          <CapList :rows="U_AUTO" :max="4" title="이번 달 자동이체 (몇 줄만: 4)" more-to="/flow" more-label="흐름에서 보기">
+            <template #default="{ row }"><LedgerRow :lead="row[0]" :name="row[1]" :sub="row[2]" :amount="won(row[3])" tone="out" /></template>
+          </CapList>
+        </section>
+        <section class="scard" style="flex:1 1 100%">
+          <h2>줄 동작 · 말줄임</h2>
+          <div class="tw"><table class="tbl">
+            <thead><tr><th>이름</th><th class="r nw">금액</th><th class="r nw"><span class="vh">동작</span></th></tr></thead>
+            <tbody>
+              <tr v-for="(n, i) in U_LONG" :key="n"><td class="nmc"><Ell :text="n" /></td><td class="r nw num">{{ won(i ? 17000 : 3500000) }}</td>
+                <td class="r nw"><RowActions :slots="3" :primary="i ? { label: '실수령 추가', icon: 'receipt' } : null" :items="[
+                  { icon: 'chev-r', label: '보기' }, { icon: 'undo', label: '되돌리기' }, { icon: 'pencil', label: '고치기' }]" /></td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint" style="margin:0">줄 동작은 아이콘만 (보기 · 되돌리기 · 관리 · 고치기 · 실제 금액), 이름은 말풍선. 글자 주 동작 하나는 아이콘과 섞지 않고 제 칸에. 잘린 이름은 …, 잘렸을 때만 말풍선에 전체.</p>
+        </section>
+      </div>
+    </div>
+  </Card>
   <Card title="사이드바 (펼침 · 접힘)" desc="펼침 272px (끌어서 200–360, 두 번 누르면 272), 접힘 64px (아이콘 + 말풍선). 접기 버튼은 늘 같은 자리.">
     <div class="dbody"><div class="drow" style="align-items:stretch;gap:16px">
       <div class="sbf" style="flex:1 1 420px;min-width:0">

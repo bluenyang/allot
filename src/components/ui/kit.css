@@ -327,8 +327,6 @@ button.lrow:hover{background:var(--soft)}
 .tab.on .cnt{background:var(--card);color:var(--brand)}
 .ptabs{display:flex;align-items:flex-end;gap:8px;border-bottom:1px solid var(--line)}
 .ptabs > :not(.tabs){margin-bottom:6px}
-.lhead.pagetabs{align-items:flex-end;padding:0;border-bottom:1px solid var(--line)}
-.lhead.pagetabs > :not(.tabs){margin-bottom:6px}
 .seg .c{display:inline-block;min-width:2ch;text-align:left;font-size:11px;font-weight:700;color:var(--ink-3);margin-left:2px}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 .lhead .seg,.ltool .seg{max-width:100%;overflow-x:auto}
@@ -383,14 +381,12 @@ button.lrow:hover{background:var(--soft)}
 .ir.off .na,.ir.off .nn{color:var(--off)}
 .irb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 4px 10px 16px;border:0;background:transparent;color:var(--ink);text-align:left;font-size:14px;cursor:pointer}
 .irt{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:2px}
-.irt small{font-size:12px;color:var(--ink-3);white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.irt small{font-size:12px;color:var(--ink-3)}
 .irs{flex:0 1 210px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-3);line-height:1.35}
 .irs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ira{flex:0 0 auto;min-width:112px;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
 .ira small{font-size:12px;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
 .irp{flex:0 0 auto;min-width:64px;display:flex;justify-content:center}
-.ied{flex:none;height:32px;padding:0 10px;font-size:13px;color:var(--brand);font-weight:600}
-.ied.ib{color:var(--brand)}
 .prog{display:block;height:6px;border-radius:3px;background:var(--pale);overflow:hidden}
 .prog i{display:block;height:100%;border-radius:3px}
 .lfoot{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:12px 16px;background:var(--hover);border-radius:0 0 6px 6px}
@@ -459,8 +455,8 @@ div.mini{display:flex;align-items:flex-end;gap:3px;height:74px}
 .mk .mkc{display:none;width:15px;height:15px;color:var(--in);stroke-width:2.6}
 .mk.ok .mkc{display:inline-block}
 .mkd{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
-/* A list row's difference line wraps inside its fixed amount column, never ends in … (the user's rule: nothing cut off). */
-.ira .mkd{white-space:normal;overflow:visible;text-overflow:clip;text-align:right}
+/* A list row's difference line is cut with … inside its fixed amount column, the whole line in the tooltip (rule 9). */
+.ira .mkd{text-align:right}
 .irp + .ira,.irm + .ira{flex:0 0 140px;width:140px;min-width:0}
 .mkd b{color:var(--label);font-weight:700}
 .mkr{color:var(--ink-3)}
@@ -652,7 +648,7 @@ div.mini{display:flex;align-items:flex-end;gap:3px;height:74px}
 .lgb small{font-size:11px;color:var(--ink-3);line-height:1.2}
 .lgb b{font-size:16px;font-weight:700;line-height:1.2}
 .lgn{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.lgn b{font-size:14px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.lgn b{font-size:14px;font-weight:600}
 .lgn small{font-size:12px;color:var(--ink-3)}
 .lgc{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .lgc.dashed{padding:1px 8px;border:1px dashed var(--line-2);border-radius:999px}
@@ -745,7 +741,6 @@ footer{padding:14px 16px!important;flex-direction:column}
 .ira{min-width:0}
 .ira .na{font-size:18px}
 .ir{padding-right:8px}
-.ied{padding:0 6px}
 .lhead,.ltool,.lfoot{padding-left:14px;padding-right:14px}
 .kv{grid-template-columns:1fr 1fr}
 .steps{padding:0 18px 12px;font-size:13px;gap:6px}
@@ -1333,11 +1328,71 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 }
 
 /* narrow boxes and tables (spec 022, user 2026-12-04: "사이드 박스 내의 글자가 전부 다 깨짐"): a name keeps at least a
-   readable width and breaks between words; what does not fit beside it goes to the next line */
+   readable width and is cut with … (rule 9); what does not fit beside it goes to the next line */
 .mkrow{flex-wrap:wrap;row-gap:2px}
 .mkrow .nm{flex:1 1 128px;min-width:128px}
-.mkrow .nm > *,.orow .nm > *{white-space:normal;word-break:keep-all;overflow-wrap:break-word;overflow:visible;text-overflow:clip}
 .lrow{flex-wrap:wrap;row-gap:2px}
-.lrow .nm{flex:1 1 128px;min-width:128px;word-break:keep-all;overflow-wrap:break-word}
+.lrow .nm{flex:1 1 128px;min-width:128px}
 .itbl td:nth-child(2){min-width:150px;word-break:keep-all}
 .itbl td:nth-child(3){min-width:110px;word-break:keep-all}
+
+/* ───── one shape per role (spec 022, user 2026-12-04: "같은 역할·같은 위치는 같은 모양") ─────
+   rule 2 the page head: the month box, the CSV button and the main button are 42px high; the head's text buttons are one
+   width (120px) on a desktop and a phone. */
+.mpbox{padding:3px;border-color:var(--line);border-radius:10px}
+.mpstep{width:34px;height:34px;border-radius:7px}
+.mptrig{height:34px;border-radius:7px;font-size:14px;font-weight:600}
+.pha{justify-content:flex-end}
+.phm,.phb{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn.head{flex:none;width:120px;padding:0 12px;overflow:hidden}
+.btn.head > .bl{min-width:0}
+.soonwrap{display:inline-flex}
+.ib.head{width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink-2)}
+.ib.head:hover{background:var(--hover);color:var(--ink)}
+.ib.head .ic{width:18px;height:18px;stroke-width:1.8}
+/* rule 1: the one row under a head (pills, the period, small buttons on the right) */
+.psub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:-8px}
+.psa{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* rule 4 (tabs): one shape; `sub` is the smaller second row */
+.ptabs{flex:none;min-width:0}
+.ptabs.sub .tab{height:36px;padding:0 12px;font-size:13px}
+/* rule 5: a list with a link to its whole list shows a few rows */
+.capl{display:flex;flex-direction:column;gap:8px;min-width:0}
+.capl > .sh,.capl > .sch{align-items:baseline}
+.capl > .sch .slink,.capl > .sh .slink{margin-left:auto}
+.capr{display:flex;flex-direction:column;min-width:0}
+.capmore{display:flex;justify-content:flex-end}
+/* rule 6: row actions — icons only (32px, ink 3, ink on hover) in one zone at the right end; the main text action in its
+   own slot before them */
+.racts{flex:none;display:inline-flex;align-items:center;justify-content:flex-end;gap:10px}
+.rai{display:inline-flex;align-items:center;justify-content:flex-end;gap:2px}
+.racts .ib{color:var(--ink-3)}
+.racts .ib:hover{color:var(--ink)}
+.racts .ib[aria-disabled="true"]{opacity:.38;cursor:default}
+.racts .ib[aria-disabled="true"]:hover{background:transparent;color:var(--ink-3)}
+a.ib{text-decoration:none}
+/* rule 9: a name or line that runs out of room ends in …, the whole text in the tooltip (v-ell, Ell) */
+.ell{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ell2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;min-width:0;overflow:hidden;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.tbl td.nmc{width:100%;max-width:0}
+.tbl td.nw,.tbl th.nw{white-space:nowrap}
+/* rule 10: one spacing scale — a card body that holds text pads 16/20; a table's cells pad 10/16 (head) and 12/16, the
+   first and last 20; a "more" row pads 12/20 */
+.cbody{padding:16px 20px}
+.tbl :where(th,td):first-child{padding-left:20px}
+.tbl :where(th,td):last-child{padding-right:20px}
+.lmore{padding:12px 20px}
+@media (max-width:760px){
+  .pha{flex:1 1 100%;justify-content:flex-start}
+  .phm + .phb{flex-basis:100%}
+  /* the month box takes the row, the CSV button stays at its right */
+  .phm{flex:1 1 100%;flex-wrap:nowrap}
+  .phm > span:has(.mp),.phm .mp{flex:1 1 auto;min-width:0;display:flex}
+  .phm .mpbox{flex:1;min-width:0}
+  .phm .mptrig{flex:1;min-width:0}
+  .phm .mptrig > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cbody{padding:14px 16px}
+  .tbl :where(th,td):first-child{padding-left:14px}
+  .tbl :where(th,td):last-child{padding-right:14px}
+  .lmore{padding:12px 14px}
+}
