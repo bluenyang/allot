@@ -98,6 +98,9 @@ export const ko = {
   kit: {
     optional: '(선택)',
     help: '도움말',
+    openOf: '{name} 열기',
+    seeAll: '전체보기',
+    detailOf: '{name} 자세히',
     close: '닫기',
     closeToast: '알림 닫기',
     undo: '되돌리기',

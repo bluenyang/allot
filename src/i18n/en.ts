@@ -97,6 +97,9 @@ export const en = {
   kit: {
     optional: '(optional)',
     help: 'Help',
+    openOf: 'Open {name}',
+    seeAll: 'See all',
+    detailOf: '{name} in detail',
     close: 'Close',
     closeToast: 'Close message',
     undo: 'Undo',
