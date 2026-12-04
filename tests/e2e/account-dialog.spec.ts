@@ -135,3 +135,26 @@ test('(spec 023 R-1, R-10) the kind changed in the dialog 저축 → 투자 → 
     await api(request, 'PUT', '/api/settings', st0.settings)
   }
 })
+
+test('(spec 023 R-9) 흐름: an account’s 고치기 opens what sends to it — a target’s amount, the 여유 전부 target — never another target', async ({ page, request }) => {
+  type T = { id: string; name: string; kind: string; accountId: string | null }
+  const st = (await (await request.get('/api/state')).json()) as { targets: T[]; settings: { payAccountId: string | null } }
+  const fixed = st.targets.find((x) => x.kind === 'fixed' && x.accountId && st.targets.filter((y) => y.accountId === x.accountId).length === 1)
+  const rest = st.targets.find((x) => x.kind === 'remainder' && x.accountId && st.targets.filter((y) => y.accountId === x.accountId).length === 1)
+  test.skip(!fixed || !rest, 'the seed has a fixed target and a 여유 전부 target, each alone on its account')
+  await page.goto('/flow')
+  const node = (id: string) => page.locator(`[data-testid=flow-map] [data-node="ac:${id}"]`)
+  // a fixed target's account: the amount dialog of that very target
+  await node(fixed!.accountId!).click()
+  await page.getByTestId('box-edit').click()
+  const amount = page.getByRole('dialog', { name: `${fixed!.name} 고치기` })
+  await expect(amount).toBeVisible()
+  await amount.getByRole('button', { name: '취소' }).click()
+  // the account that only gets the left over: the 여유 전부 target's own dialog, not the first target's amount
+  await node(rest!.accountId!).click()
+  await page.getByTestId('box-edit').click()
+  const target = page.getByRole('dialog', { name: '분배 대상 수정' })
+  await expect(target).toBeVisible()
+  await expect(target.getByRole('textbox').first()).toHaveValue(rest!.name)
+  await expect(page.getByRole('dialog', { name: /고치기$/ })).toHaveCount(0)
+})

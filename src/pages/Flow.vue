@@ -440,12 +440,22 @@ const boxHead = computed(() => {
   if (i) return { kind: t('mf.ck.in'), amount: fmtMoney(i.amount), color: ink('in'), sub: [i.extra ? t('flow.extra') : i.received !== null ? t('mf.received') : t('mf.expected'), dateLabel(i.date, f.value.period)].join(' · ') }
   return null
 })
-/** what 고치기 opens for the picked card: a target's amount (the scope dialog), an outgo card, a card, the income page */
+/**
+ * What 고치기 opens for the picked card: a target's amount (the scope dialog), an outgo card, a card, the income page. An
+ * account card (spec 023 R-9) opens the amount of a target that sends to it; one that only gets the left over opens the
+ * 여유 전부 target; one that gets nothing opens the account itself — never a target that does not send to it.
+ */
 const boxEdit = computed<(() => void) | null>(() => {
   const a = pickedAccount.value
   if (a) {
-    const tg = a.in.find((l) => (l.kind === 'target' || l.kind === 'group') && targetOf(l.targetId))?.targetId ?? null
-    return () => { editOpen.value = { targetId: tg } }
+    const sends = a.in.filter((l) => (l.kind === 'target' || l.kind === 'group') && targetOf(l.targetId)).map((l) => targetOf(l.targetId)!)
+    const amountOf = sends.find((x) => adjustable(x.kind))
+    if (amountOf) return () => { editOpen.value = { targetId: amountOf.id } }
+    if (sends[0]) return () => editTarget(sends[0]!.id)
+    const rt = remainderTarget.value
+    if (rt && (rt.accountId === a.accountId || a.in.some((l) => l.kind === 'rest'))) return () => editTarget(rt.id)
+    const acc = accountOf(a)
+    return acc ? () => { accEdit.value = acc } : null
   }
   const o = pickedOutgo.value
   if (o?.kind === 'user') return () => editOutgo(o.outgoId)

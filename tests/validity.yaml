@@ -995,3 +995,9 @@
   valid_while:
     - spec: "023"
     - file: "src/pages/Home.vue"
+- file: tests/e2e/account-dialog.spec.ts
+  title: "(spec 023 R-9) 흐름: an account’s 고치기 opens what sends to it — a target’s amount, the 여유 전부 target — never another target"
+  reason: "spec 023 (flow edit) spec.md R-9 -> guards Flow.vue boxEdit"
+  valid_while:
+    - spec: "023"
+    - file: "src/pages/Flow.vue"
