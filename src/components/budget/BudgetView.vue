@@ -3,17 +3,19 @@
 // layout). The head: the name, a line, the month, CSV and the one main button. Number tiles. Then "월급에서 받는 돈" —
 // the strip the screen before had (the menu's pay-split value with 총액 수정, the account, the transfer day, the split
 // and a notice when the menu has no target yet). Then the tabs (항목 · the menu's second view), and beside them the aside
-// of the chosen item: its chart (지금 · the months ahead dashed · the goal line), three lines and its 고치기 button. The
+// of the chosen item — since spec 023 R-5 no side box: a picked row opens its detail in the large dialog (a bottom sheet
+// on a phone): its chart (지금 · the months ahead dashed · the goal line), three lines and its 고치기 button. The
 // item list: one GoalRow per item (press = choose it, pencil = its editor), the total line with the status, add, and the
 // note under it. It only draws: the pages (Living.vue, components/budget/GroupPage.vue) compute every value.
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import Button from '../ui/Button.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import GoalRow from '../ui/GoalRow.vue'
 import MiniBars, { type MiniBar } from '../ui/MiniBars.vue'
 import MonthPicker, { type MonthBand } from '../ui/MonthPicker.vue'
 import PageHead from '../ui/PageHead.vue'
-import SmallLink from '../ui/SmallLink.vue'
+import DetailDialog from '../ui/DetailDialog.vue'
+import OpenLink from '../ui/OpenLink.vue'
 import StatTile from '../ui/StatTile.vue'
 import Tabs from '../ui/Tabs.vue'
 import type { Tone } from '../ui/tone'
@@ -64,6 +66,8 @@ const tab = defineModel<string>('tab', { required: true })
 const selected = defineModel<string | null>('selected', { required: true })
 const emit = defineEmits<{ add: []; edit: [id: string]; action: [index: number]; csv: [] }>()
 const listTab = computed(() => props.tabs[0]?.id ?? 'list')
+/** the picked row's detail dialog is open (spec 023 R-5) */
+const shown = ref(false)
 const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--warn-ink)' : 'var(--ink-3)')
 </script>
 
@@ -78,7 +82,7 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
     </section>
 
     <section class="scard" style="padding:0;gap:0;overflow:hidden" :aria-label="t('budget.srcAria')" data-testid="budget-src">
-      <div class="sch" style="padding:14px 18px 0"><h2>{{ t('budget.v.srcTitle') }}</h2><SmallLink to="/flow">{{ t('budget.perItemLink') }}</SmallLink></div>
+      <div class="sch" style="padding:14px 18px 0"><h2>{{ t('budget.v.srcTitle') }}</h2><OpenLink to="/flow" :name="t('mf.title')" /></div>
       <slot name="notice" />
       <div class="bsrc2">
         <div v-for="(c, i) in cells" :key="i">
@@ -95,8 +99,7 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
       </div>
     </section>
 
-    <div class="pgrid">
-      <div class="pmain">
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
         <Tabs v-model="tab" :items="tabs" :label="title" />
         <section v-if="tab === listTab" class="scard" style="padding:0;gap:0" data-testid="budget-list">
           <div class="sch" style="padding:16px 20px 12px"><h2>{{ listTitle }}</h2><span class="hint num" data-testid="budget-sumline">{{ sumLine }} · {{ listHint }}</span></div>
@@ -104,7 +107,7 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
             <div class="gtr hd" aria-hidden="true"><div class="gtm"><span>{{ cols.name }}</span><span class="gta">{{ cols.amount }}</span><span>{{ cols.acct }}</span><span>{{ cols.goal }}</span><span class="gte">{{ cols.end }}</span></div></div>
             <GoalRow v-for="r in rows" :key="r.id" :data-testid="`item-${r.id}`" :name="r.name" :sub="r.sub" :tags="r.tags" :amount="r.amount" :amount-sub="r.amountSub"
               :acct="r.acct" :goal="r.goal" :end="r.end" :end-label="endLabel" :on="selected === r.id" :edit-label="t('budget.editItem', { name: r.name })"
-              @pick="selected = r.id" @edit="emit('edit', r.id)" />
+              @pick="selected = r.id; shown = true" @edit="emit('edit', r.id)" />
           </div></div>
           <div v-else style="padding:0 20px"><EmptyState :title="empty" /></div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 20px;border-top:1px solid var(--line)">
@@ -116,24 +119,19 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
         </section>
         <slot v-else name="tab" />
         <p v-if="note && tab === listTab" class="hint" style="margin:0">{{ note }}</p>
-      </div>
-
-      <aside class="paside" :aria-label="t('budget.v.asideLabel')">
-        <section v-if="detail" class="scard" data-testid="budget-detail" style="gap:14px">
-          <div style="display:flex;flex-direction:column;gap:3px">
-            <span class="hint" style="font-size:12px">{{ detail.kicker }}</span>
-            <h2 style="margin:0;font-size:18px;font-weight:700;overflow-wrap:anywhere">{{ detail.name }}</h2>
-            <span v-if="detail.line" class="hint">{{ detail.line }}</span>
-          </div>
-          <MiniBars v-if="detail.bars.length" :bars="detail.bars" :label="detail.chartLabel" width="100%" current="var(--send)" soft="var(--send-bg)"
-            :goal="detail.goal" :height="130" :legend="detail.legend" />
-          <p v-else class="hint" style="margin:0">{{ detail.noChart }}</p>
-          <dl class="kvl"><template v-for="r in detail.rows" :key="r.k"><dt>{{ r.k }}</dt><dd :class="{ strong: r.strong }">{{ r.v }}</dd></template></dl>
-          <Button kind="pri" icon="pencil" data-testid="budget-detail-edit" @click="emit('edit', selected!)">{{ detail.editLabel }}</Button>
-        </section>
-        <section v-else class="scard"><EmptyState :title="empty" /></section>
-      </aside>
     </div>
+
+    <DetailDialog v-if="shown && detail" :title="detail.name" :hint="detail.kicker" @close="shown = false">
+      <section data-testid="budget-detail" style="display:flex;flex-direction:column;gap:14px">
+        <h2 class="sr-only">{{ detail.name }}</h2>
+        <span v-if="detail.line" class="hint">{{ detail.line }}</span>
+        <MiniBars v-if="detail.bars.length" :bars="detail.bars" :label="detail.chartLabel" width="100%" current="var(--send)" soft="var(--send-bg)"
+          :goal="detail.goal" :height="130" :legend="detail.legend" />
+        <p v-else class="hint" style="margin:0">{{ detail.noChart }}</p>
+        <dl class="kvl"><template v-for="r in detail.rows" :key="r.k"><dt>{{ r.k }}</dt><dd :class="{ strong: r.strong }">{{ r.v }}</dd></template></dl>
+      </section>
+      <template #actions><Button kind="pri" sm icon="pencil" data-testid="budget-detail-edit" @click="shown = false; emit('edit', selected!)">{{ detail.editLabel }}</Button></template>
+    </DetailDialog>
     <!-- the page's dialogs -->
     <slot />
   </main>

@@ -118,8 +118,9 @@ test('(S-5) a negative remainder says 모자라요, keeps other amounts, and lin
     expect(await big(page, 2)).toBe(rem0 - 900_000_000)
     await expect(card(page).getByText('모자라요', { exact: true })).toBeVisible()
     await expect(rem).toContainText('다른 금액은 자동으로 바꾸지 않아요')
-    // spec 022: the link goes to 자금 흐름 (월급 분배's address since spec 019) on the page's month
-    const link = card(page).getByRole('link', { name: '월급 분배에서 조정 →' })
+    // spec 022: the link goes to 자금 흐름 (월급 분배's address since spec 019) on the page's month; spec 023 R-7: the one
+    // open link of the card
+    const link = page.getByTestId('spend-goes').getByRole('link', { name: '흐름 열기' })
     await expect(link).toHaveAttribute('href', `/flow?ym=${thisYm()}`)
     await link.click()
     await expect(page).toHaveURL(/\/flow\?ym=\d{4}-\d{2}$/)

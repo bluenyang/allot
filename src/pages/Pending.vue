@@ -20,7 +20,8 @@ import Note from '../components/ui/Note.vue'
 import PageHead from '../components/ui/PageHead.vue'
 import Pill from '../components/ui/Pill.vue'
 import ProposalCard from '../components/ui/ProposalCard.vue'
-import SmallLink from '../components/ui/SmallLink.vue'
+import DetailDialog from '../components/ui/DetailDialog.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import ProposalDetail from '../components/pending/ProposalDetail.vue'
 import { applyText, areaText, deltaInk, effectOf, pairOf } from '../components/pending/proposal-words'
 import { t } from '../i18n'
@@ -36,12 +37,6 @@ const filter = ref<'waiting' | 'handled' | 'all'>('waiting')
 onMounted(loadProposals)
 onActivated(loadProposals)
 
-// phone: no aside; the picked card opens what it changes inside it (the design's MPending)
-const phoneMq = window.matchMedia('(max-width: 760px)')
-const phone = ref(phoneMq.matches)
-const onMq = () => { phone.value = phoneMq.matches }
-phoneMq.addEventListener('change', onMq)
-onBeforeUnmount(() => phoneMq.removeEventListener('change', onMq))
 
 const list = computed(() => listFor(filter.value))
 const goals = computed(() => (filter.value === 'handled' ? [] : [
@@ -55,10 +50,10 @@ const seg = computed(() => [
   { id: 'all' as const, label: t('pending.filterAll') },
 ])
 
-// ---------- the picked card: the aside on a desktop (the first card until one is picked), inside the card on a phone ----------
+// ---------- the picked card (spec 023 R-5: no side box): what it changes opens in the large dialog, a bottom sheet on a phone ----------
 const picked = ref('')
-const sel = computed<Proposal | null>(() => list.value.find((p) => p.id === picked.value) ?? (phone.value ? null : list.value[0] ?? null))
-function pick(p: Proposal) { picked.value = phone.value && picked.value === p.id ? '' : p.id }
+const sel = computed<Proposal | null>(() => list.value.find((p) => p.id === picked.value) ?? null)
+function pick(p: Proposal) { picked.value = p.id }
 
 // ---------- a proposal's card ----------
 const STATE_TONE = { acc: 'brand', ok: 'in', mute: 'none' } as const
@@ -112,8 +107,8 @@ function keepMat(a: Account, month: string) {
     <PageHead :title="t('pending.title')" :desc="t('pending.headDesc')" :secondary="{ label: t('pending.manageKeys'), to: '/settings/ai' }" />
     <Note v-if="proposals.error" warn role="alert">{{ proposals.error }} <Button sm kind="ghost" @click="proposals.error = ''">{{ t('common.close') }}</Button></Note>
 
-    <div class="pgrid">
-      <section class="pmain" :aria-label="t('pending.title')" style="gap:12px">
+    <div>
+      <section :aria-label="t('pending.title')" style="display:flex;flex-direction:column;gap:12px;min-width:0">
         <p class="pnote" style="margin:0"><Icon name="clock" /><span>{{ t('pending.notice') }} <b class="num" data-testid="pending-left">{{ t('pending.leftN', { n: left }) }}</b></span></p>
         <Tabs v-model="filter" :items="seg" :label="t('pending.filterLabel')" />
         <span class="hint">{{ t('pending.expiryHint') }}</span>
@@ -147,7 +142,6 @@ function keepMat(a: Account, month: string) {
           pickable :picked="sel?.id === p.id" :dim="p.status !== 'pending'" @pick="pick(p)"
         >
           <template v-if="p.revertOf" #chips><Pill>{{ t('history.revertOf') }}</Pill></template>
-          <div v-if="phone && sel?.id === p.id" class="pc2-d"><ProposalDetail :p="p" /></div>
           <template #foot>
             <template v-if="p.status === 'pending'">
               <span class="pfn"><span>{{ t('pending.expires', { at: when(p.expiresAt) }) }}<template v-if="p.confirm === 'chat'"> · {{ t('pending.inChat') }}</template></span>
@@ -165,18 +159,10 @@ function keepMat(a: Account, month: string) {
 
         <div v-if="proposals.moreHandled && filter !== 'waiting'" style="display:flex;justify-content:center"><Button @click="moreProposals()">{{ t('history.more') }}</Button></div>
       </section>
-
-      <aside v-if="!phone" class="paside" :aria-label="t('pending.asideTitle')" data-testid="pending-aside">
-        <section class="scard">
-          <span class="hint">{{ t('pending.asideTitle') }}</span>
-          <template v-if="sel">
-            <h2 v-ell="2" style="font-size:18px">{{ proposalTitle(sel) }}</h2>
-            <ProposalDetail :p="sel" />
-          </template>
-          <span v-else class="hint">{{ t('pending.asidePick') }}</span>
-          <SmallLink to="/history">{{ t('pending.toHistory') }}</SmallLink>
-        </section>
-      </aside>
+    <DetailDialog v-if="sel" :title="proposalTitle(sel)" :hint="t('pending.asideTitle')" data-testid="pending-detail" @close="picked = ''">
+      <ProposalDetail :p="sel" />
+      <template #actions><OpenLink to="/history" :name="t('shell.pages.history')" /></template>
+    </DetailDialog>
     </div>
   </main>
 </template>

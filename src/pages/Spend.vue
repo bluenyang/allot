@@ -16,7 +16,8 @@ import PageHead from '../components/ui/PageHead.vue'
 import { vEll } from '../lib/ell'
 import PanelRow from '../components/ui/PanelRow.vue'
 import Pill from '../components/ui/Pill.vue'
-import SmallLink from '../components/ui/SmallLink.vue'
+import CardGrid from '../components/ui/CardGrid.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import { mark } from '../components/ui/tone'
 import GeneralTab from '../components/spend/GeneralTab.vue'
@@ -162,8 +163,7 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
       <template #month><MonthPicker v-model="ym" :now="nowYm" /></template>
     </PageHead>
 
-    <div class="pgrid">
-      <div class="pmain">
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
         <section class="scard" data-testid="spend-month">
           <div class="spm1">
             <span class="spm0">
@@ -179,6 +179,27 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
             :label="t('spending.d22.barLabel', { ok: fmtMoney(sum.confirmed), est: fmtMoney(sum.expected) })" />
         </section>
 
+        <!-- spec 023 R-5: the side box's two cards are body cards -->
+        <CardGrid :cols="2" :label="t('spending.d22.asideLabel')">
+        <section class="scard" data-testid="spend-checks">
+          <h2>{{ t('spending.d22.checks') }} <span v-if="checks.length" class="num" style="font-size:13px;color:var(--warn-ink);font-weight:600">{{ checks.length }}</span></h2>
+          <button v-for="c in checks" :key="c.key" type="button" :class="['spchk', { warn: c.kind === 'diff' }]" :data-check="c.kind" @click="openCheck(c)">
+            <Icon :name="c.kind === 'diff' ? 'alert' : 'receipt'" :size="16" /><span class="nm"><b v-ell>{{ checkText(c).title }}</b><small v-ell>{{ checkText(c).sub }}</small></span>
+          </button>
+          <span v-if="!checks.length" class="hint">{{ t('spending.d22.noChecks') }}</span>
+        </section>
+        <section class="scard" data-testid="spend-goes">
+          <div class="sch"><h2>{{ t('spending.d22.goesTitle') }}</h2><OpenLink :to="flowTo(ym)" :name="t('mf.title')" /></div>
+          <div>
+            <PanelRow plain :name="t('spending.fromRemainder')" :sub="t('spending.stackLabel', { general: fmtMoney(goes.general), inst: fmtMoney(goes.inst) })" :dot="mark('spend')" :amount="fmtMoney(goes.out)" data-testid="strip-out" />
+            <PanelRow plain :name="t('spending.toTransfer')" :sub="[`${t('spending.transferLine')} ${goes.add ? `${fmtMoney(goes.before)} → ${fmtMoney(goes.after)}` : fmtMoney(goes.after)}`, goes.itemText].filter(Boolean).join(' · ')" :dot="mark('out')" :amount="fmtMoney(goes.add)" />
+            <PanelRow plain :name="t('spending.remainderOf', { month: monthNo })" :sub="goes.out || goes.add ? t('spending.afterDist', { amount: fmtMoney(goes.remBefore) }) + (goes.short ? ` ${t('spending.keepOthers')}` : '') : ''"
+              :dot="goes.short ? mark('warn') : mark('rest')" :amount="remText(goes.rem)" data-testid="spend-rest" />
+          </div>
+          <span v-if="goes.short" class="hrow"><Pill tone="warn" icon="alert">{{ t('spending.short') }}</Pill><span class="hint">{{ adjustText }}</span></span>
+        </section>
+        </CardGrid>
+
         <!-- rule 4 (user 2026-12-04): the page's tabs, outside the card -->
         <Tabs v-model="kind" :items="tabs" :label="t('spending.kindsLabel')" />
         <section class="card sptab">
@@ -191,28 +212,6 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
           <InstTab v-else-if="kind === 'inst'" ref="instTab" :ym="ym" @edit="(s) => (spendEd = { item: s, start: 'inst' })" @actual="openAct" />
         </section>
       </div>
-
-      <aside class="paside" :aria-label="t('spending.d22.asideLabel')">
-        <section class="scard" data-testid="spend-checks">
-          <h2>{{ t('spending.d22.checks') }} <span v-if="checks.length" class="num" style="font-size:13px;color:var(--warn-ink);font-weight:600">{{ checks.length }}</span></h2>
-          <button v-for="c in checks" :key="c.key" type="button" :class="['spchk', { warn: c.kind === 'diff' }]" :data-check="c.kind" @click="openCheck(c)">
-            <Icon :name="c.kind === 'diff' ? 'alert' : 'receipt'" :size="16" /><span class="nm"><b v-ell>{{ checkText(c).title }}</b><small v-ell>{{ checkText(c).sub }}</small></span>
-          </button>
-          <span v-if="!checks.length" class="hint">{{ t('spending.d22.noChecks') }}</span>
-        </section>
-        <section class="scard" data-testid="spend-goes">
-          <h2>{{ t('spending.d22.goesTitle') }}</h2>
-          <div>
-            <PanelRow plain :name="t('spending.fromRemainder')" :sub="t('spending.stackLabel', { general: fmtMoney(goes.general), inst: fmtMoney(goes.inst) })" :dot="mark('spend')" :amount="fmtMoney(goes.out)" data-testid="strip-out" />
-            <PanelRow plain :name="t('spending.toTransfer')" :sub="[`${t('spending.transferLine')} ${goes.add ? `${fmtMoney(goes.before)} → ${fmtMoney(goes.after)}` : fmtMoney(goes.after)}`, goes.itemText].filter(Boolean).join(' · ')" :dot="mark('out')" :amount="fmtMoney(goes.add)" />
-            <PanelRow plain :name="t('spending.remainderOf', { month: monthNo })" :sub="goes.out || goes.add ? t('spending.afterDist', { amount: fmtMoney(goes.remBefore) }) + (goes.short ? ` ${t('spending.keepOthers')}` : '') : ''"
-              :dot="goes.short ? mark('warn') : mark('rest')" :amount="remText(goes.rem)" data-testid="spend-rest" />
-          </div>
-          <span v-if="goes.short" class="hrow"><Pill tone="warn" icon="alert">{{ t('spending.short') }}</Pill><SmallLink :to="flowTo(ym)">{{ adjustText }}</SmallLink></span>
-          <SmallLink :to="flowTo(ym)">{{ t('spending.d22.seeFlow') }}</SmallLink>
-        </section>
-      </aside>
-    </div>
 
     <SpendEditor v-if="spendEd" :initial="spendEd.item" :start="spendEd.start" @close="spendEd = null" />
     <SubEditor v-if="subEd" :initial="subEd.item" :ym="ym" @close="subEd = null" @edit-change="editChange" />

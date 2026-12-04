@@ -112,7 +112,8 @@ test.describe.serial('자금 흐름', () => {
       await d.getByRole('button', { name: /결제 통장/ }).first().click()
       await page.getByRole('option', { name: other.name, exact: true }).click()
       await d.getByRole('button', { name: '저장' }).click()
-      await expect(d).toBeHidden()
+      // spec 023 R-5: the picked card's detail dialog stays under it; only the card's dialog closes
+      await expect(page.locator('.dlg')).toHaveCount(1)
       await expect.poll(async () => (await state(request)).cards.find((c) => c.id === visa.id)!.accountId).toBe(other.id)
     } finally {
       await api(request, 'PUT', `/api/cards/${visa.id}`, { ...visa })
@@ -189,7 +190,9 @@ test.describe.serial('자금 흐름', () => {
     const before = await where()
     await node(page, `ac:${subs}`).click()
     expect(await where()).toEqual(before)
-    await page.getByTestId('box-month').click()
+    // spec 023 R-5: the picked card opens as the large dialog; closing it leaves the page as it was
+    await box(page).getByRole('button', { name: '닫기' }).last().click()
+    await expect(box(page)).toHaveCount(0)
     expect(await where()).toEqual(before)
     const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(o).toBeLessThanOrEqual(0)
@@ -202,7 +205,12 @@ test.describe.serial('자금 흐름', () => {
     const row = page.getByTestId('flow-mini').locator(`[data-node="ac:${subs}"]`).first()
     await expect(row).toBeVisible()
     await row.click()
-    await expect(box(page)).toHaveClass(/sheet/)
+    // spec 023 R-5: the kit's large dialog, a bottom sheet on a phone (on the bottom edge, full width)
+    const sheet = box(page).getByRole('dialog')
+    await expect(sheet).toBeVisible()
+    const r = (await sheet.boundingBox())!
+    expect(Math.round(r.y + r.height)).toBeGreaterThanOrEqual(843)
+    expect(r.width).toBeGreaterThan(380)
     await expect(box(page).getByTestId('acc-in')).toBeVisible()
     const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(o).toBeLessThanOrEqual(0)

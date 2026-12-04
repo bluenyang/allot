@@ -1432,3 +1432,5 @@ a.ib{text-decoration:none}
 .ckrow{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;border-top:1px solid var(--line)}
 .ckrow .nm{flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--ink)}
 .ckrow .nm.done{color:var(--ink-3);text-decoration:line-through}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fbhead{display:flex;flex-direction:column;gap:2px}.fbhead .big{font-size:24px;font-weight:800;letter-spacing:-.02em}

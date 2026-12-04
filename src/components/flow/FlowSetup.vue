@@ -31,6 +31,7 @@ import IconTile from '../ui/IconTile.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
 import Note from '../ui/Note.vue'
 import Pill from '../ui/Pill.vue'
+import OpenLink from '../ui/OpenLink.vue'
 import SmallLink from '../ui/SmallLink.vue'
 import Tabs from '../ui/Tabs.vue'
 import { t, type MessageKey } from '../../i18n'
@@ -192,7 +193,7 @@ const round = computed({ get: () => String(set.value.subRound), set: (v: string)
     </template>
 
     <Card v-else-if="flowTab === 'living'" :title="t('payroll.livingTitle')" data-testid="living-list">
-      <template #actions><span class="hrow" style="gap:10px"><b class="num">{{ fmtMoney(livingNow.sum) }}</b><SmallLink to="/living">{{ t('fa.setup.livingManage') }}</SmallLink></span></template>
+      <template #actions><span class="hrow" style="gap:10px"><b class="num">{{ fmtMoney(livingNow.sum) }}</b><OpenLink to="/living" :name="t('shell.pages.living')" /></span></template>
       <div class="sec" style="border-bottom:0">
         <Note v-if="!livingNow.rows.length">{{ t('payroll.livingEmpty') }}</Note>
         <div v-for="l in livingNow.rows" :key="l.item.id" class="fld" style="gap:4px">
