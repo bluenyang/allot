@@ -37,6 +37,7 @@ import { fieldName, incomeOf, tableName, worded } from '../lib/proposals'
 import { AREA_IDS, AMOUNT_FIELDS, areasOf, changePair, inArea, matchesQuery, type AreaId } from '../lib/change-view'
 import { downloadCsv, type CsvCell } from '../lib/csv'
 import { localToday } from '../lib/now'
+import HelpButton from '../components/ui/HelpButton.vue'
 
 interface Change {
   id: number
@@ -292,7 +293,7 @@ async function revert() {
         <span aria-hidden="true" class="hint">~</span>
         <span role="group" aria-labelledby="h-to"><span id="h-to" class="vh">{{ t('history.periodTo') }}</span><DateField v-model="pTo" :today="today" clearable labelledby="h-to" /></span>
       </span>
-      <span class="hint cn">{{ t('history.count', { n: shown.length }) }}</span>
+      <span class="hint cn">{{ t('history.count', { n: shown.length }) }}<HelpButton :text="`${t('history.desc')}\n${t('history.loadedHint')}`" /></span>
     </div>
 
     <!-- desktop: the design's table -->
@@ -361,7 +362,6 @@ async function revert() {
       <div v-if="more && sets.length" style="display:flex;justify-content:center"><Button :disabled="busy" @click="load(false)">{{ t('history.more') }}</Button></div>
     </template>
 
-    <Note>{{ t('history.desc') }} {{ t('history.loadedHint') }}</Note>
 
     <Dialog v-if="ask" :title="t('history.askTitle')" :hint="t('history.askHint')" @close="ask = null">
       <div class="kvl" style="display:flex;flex-direction:column;gap:2px">

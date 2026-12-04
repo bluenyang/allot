@@ -7,6 +7,7 @@
 // It only draws: the page hands the events by date (YYYY-MM-DD) and every text.
 import { vEll } from '../../lib/ell'
 import { computed } from 'vue'
+import HelpButton from './HelpButton.vue'
 
 export type CalChipTone = 'in' | 'send' | 'spend' | 'plan' | 'none'
 export interface CalChip { key: string; name: string; amount?: string; tone: CalChipTone; dashed?: boolean }
@@ -30,6 +31,8 @@ const props = defineProps<{
   /** "일정 n건" text added to a day's name when it has events */
   count: (n: number) => string
   legend?: readonly { tone: CalChipTone; label: string }[]
+  /** the grid's explanation, the ? after the legend (spec 023 R-6) */
+  help?: string
   /** chips shown in a day before "+n" (default 3) */
   max?: number
 }>()
@@ -78,6 +81,7 @@ const weeks = computed(() => {
     </div>
     <div v-if="legend?.length" class="cgl">
       <span v-for="l in legend" :key="l.tone"><i :class="`t-${l.tone}`" aria-hidden="true" />{{ l.label }}</span>
+      <HelpButton v-if="help" :text="help" />
     </div>
   </div>
 </template>

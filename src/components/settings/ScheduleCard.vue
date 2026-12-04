@@ -17,6 +17,7 @@ import { monthChange } from '../../lib/month'
 import { scheduleItemsOf } from '../../lib/schedule-items'
 import { localToday } from '../../lib/now'
 import type { DayShift, ScheduleItem, Settings } from '../../data/types'
+import HelpButton from '../ui/HelpButton.vue'
 
 const emit = defineEmits<{ ask: [a: { before: string; after: string; run: () => Promise<unknown> }] }>()
 const g = (k: string, vars?: Record<string, string | number>) => t(`settings.general.${k}` as MessageKey, vars)
@@ -136,8 +137,7 @@ const shifts = { payShift: shiftModel('payShift'), transferShift: shiftModel('tr
 
 <template>
   <form class="scard" :aria-label="g('scheduleForm')" novalidate data-testid="set-schedule" @submit.prevent="save">
-    <div class="sch"><h2>{{ g('schedule') }}</h2><Button sm icon="plus" data-testid="sched-add" @click="openItem(null)">{{ t('settings.d22.addSchedule') }}</Button></div>
-    <span class="hint">{{ g('scheduleDesc') }}</span>
+    <div class="sch"><h2>{{ g('schedule') }}<HelpButton :text="g('scheduleDesc')" /></h2><Button sm icon="plus" data-testid="sched-add" @click="openItem(null)">{{ t('settings.d22.addSchedule') }}</Button></div>
     <ul class="setsched">
       <li v-for="s in SCHEDS" :key="s.id">
         <div class="ss1"><b>{{ g(s.name) }}</b><small class="hint grow">{{ g(s.use) }}</small>

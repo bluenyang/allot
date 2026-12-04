@@ -19,7 +19,6 @@ import KvList from '../components/ui/KvList.vue'
 import ListRow from '../components/ui/ListRow.vue'
 import Mark from '../components/ui/Mark.vue'
 import MonthPicker, { type MonthBand } from '../components/ui/MonthPicker.vue'
-import Note from '../components/ui/Note.vue'
 import PageHead from '../components/ui/PageHead.vue'
 import PageSub from '../components/ui/PageSub.vue'
 import CapList from '../components/ui/CapList.vue'
@@ -350,7 +349,7 @@ function exportCsv() {
               :link="{ label: t('income.seeLeftShort'), to: '/' }" />
           </section>
           <section class="scard" data-testid="income-bar">
-            <div class="sch"><h2>{{ t('income.barTitle') }}</h2><span class="hint num">{{ t('income.barBase', { amount: fmtMoney(income.expected) }) }}</span></div>
+            <div class="sch"><h2>{{ t('income.barTitle') }}<HelpButton :text="t('income.barHelp')" /></h2><span class="hint num">{{ t('income.barBase', { amount: fmtMoney(income.expected) }) }}</span></div>
             <RatioBar v-if="fig.got + fig.est > 0" :parts="bar" :label="t('income.barLabel', { month: monthName })" />
             <span v-else class="hint">{{ t('income.barNone') }}</span>
           </section>
@@ -363,8 +362,8 @@ function exportCsv() {
           <KvList :items="salaryKv" />
         </section>
         <section class="scard">
-          <div class="sch"><h2>{{ t('income.aside.changeTitle') }}</h2><OpenLink to="/" :name="t('shell.pages.home')" /></div>
-          <p class="hint" style="margin:0;line-height:1.55">{{ t('income.aside.changeText') }} <b class="num" data-testid="box-left" :style="{ color: left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)', whiteSpace: 'nowrap' }">{{ fmtMoney(left) }}</b></p>
+          <div class="sch"><h2>{{ t('income.aside.changeTitle') }}<HelpButton :text="t('income.aside.changeText')" /></h2><OpenLink to="/" :name="t('shell.pages.home')" /></div>
+          <span class="hint num">{{ t('income.aside.leftNow') }} <b data-testid="box-left" :style="{ color: left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }">{{ fmtMoney(left) }}</b></span>
           <span class="hint num">{{ t('income.box.leftTitle') }} <b data-testid="box-diff" :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b></span>
         </section>
         <section class="scard">
@@ -416,7 +415,7 @@ function exportCsv() {
             <div class="lmore"><Button sm icon="chev-d" data-testid="inc-more" @click="ledgerMonths += 6">{{ t('income.moreMonths', { n: 6 }) }}</Button><span class="hint">{{ t('income.shownMonths', { n: ledgerMonths }) }}</span></div>
             <div class="tfoot" data-testid="inc-total">
               <span class="tot num">
-                <b>{{ t('income.totalOf', { month: monthName }) }}</b>
+                <b>{{ t('income.totalOf', { month: monthName }) }}<HelpButton :text="t('income.footHint')" /></b>
                 <span class="hint">{{ t('income.colExpected') }} {{ fmtMoney(income.expected) }}</span>
                 <b>{{ fmtMoney(income.total) }}</b>
                 <b :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b>
@@ -424,7 +423,6 @@ function exportCsv() {
               </span>
               <span style="flex-grow:1" />
               <Button sm icon="plus" @click="extraEdit = null">{{ t('income.writeExtra') }}</Button>
-              <span class="hint" style="flex:1 1 100%">{{ t('income.footHint') }}</span>
             </div>
           </div>
 
@@ -449,8 +447,7 @@ function exportCsv() {
           <div v-if="tab === 'diff'" :class="phone ? 'scard' : 'tbody'" data-testid="income-history">
             <DiffBars :bars="hist" :up="histUp" :down="histDown" :empty="{ label: t('income.histNone') }" :side="phone ? 80 : 96" data-testid="income-history-bars"
               :label="t('income.historyLabel', { list: hist.map((h) => `${h.label} ${h.none ? t('income.histNone') : h.short}`).join(', ') })" />
-            <span v-if="avg" class="hint num">{{ t('income.avgLine', { n: avg.n }) }} <b :style="{ color: diffInk(avg.avg) }">{{ signed(avg.avg) }}</b></span>
-            <Note>{{ t('income.historyNote') }}</Note>
+            <span class="hint num"><template v-if="avg">{{ t('income.avgLine', { n: avg.n }) }} <b :style="{ color: diffInk(avg.avg) }">{{ signed(avg.avg) }}</b></template><HelpButton :text="t('income.historyNote')" /></span>
           </div>
         </section>
       </div>

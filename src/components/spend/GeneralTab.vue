@@ -28,6 +28,7 @@ import { spendingCsvRows } from '../../lib/spending-csv'
 import { localToday } from '../../lib/now'
 import type { ActualOf } from '../../lib/actuals'
 import type { PayBy, Spending } from '../../data/types'
+import HelpButton from '../ui/HelpButton.vue'
 
 const props = defineProps<{ ym: string }>()
 const emit = defineEmits<{ edit: [s: Spending]; actual: [of: Extract<ActualOf, { kind: 'round' }>, name: string, when: string] }>()
@@ -199,7 +200,6 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
     </div>
 
     <EmptyState v-if="!shown.length" :title="t('spending.emptyTitle')" :hint="t('spending.emptyGeneral')" />
-    <p class="spfoot">{{ t('spending.gen.footA', { day: store.settings.billingDay }) }}<RouterLink to="/spend/inst">{{ t('spending.tabs.inst') }}</RouterLink>{{ t('spending.gen.footB') }}</p>
 
     <section class="spkp" :aria-label="t('spending.gen.summaryLabel')">
       <div class="spk">
@@ -209,16 +209,14 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         <RatioBar :parts="k1Parts" :label="t('spending.gen.k1Aria', { rem: fmtMoney(k1.rem), subs: fmtMoney(k1.subs) })" />
       </div>
       <div class="spk">
-        <div class="sch"><h3>{{ t('spending.gen.k2') }}</h3><span class="hint">{{ t('spending.gen.count', { n: k2.n }) }}</span></div>
+        <div class="sch"><h3>{{ t('spending.gen.k2') }}<HelpButton :text="t('spending.gen.k2Sub')" /></h3><span class="hint">{{ t('spending.gen.count', { n: k2.n }) }}</span></div>
         <b class="num spkv">{{ fmtMoney(k2.total) }} <small class="hint">{{ k2.range }}</small></b>
-        <span class="hint">{{ t('spending.gen.k2Sub') }}</span>
         <div><PanelRow v-for="g in k2.list" :key="g.key" plain :name="g.label" :sub="g.sub" :dot="mark('spend')" :amount="fmtMoney(g.v)" /></div>
         <span v-if="!k2.list.length" class="hint">{{ t('spending.gen.k2Empty') }}</span>
       </div>
       <div class="spk">
-        <div class="sch"><h3>{{ t('spending.gen.k3') }}</h3><span class="hint">{{ t('spending.gen.k3Badge', { n: k3.n }) }}</span></div>
+        <div class="sch"><h3>{{ t('spending.gen.k3') }}<HelpButton :text="t('spending.gen.k3Sub')" /></h3><span class="hint">{{ t('spending.gen.k3Badge', { n: k3.n }) }}</span></div>
         <b class="num spkv">{{ fmtMoney(k3.total) }}</b>
-        <span class="hint">{{ t('spending.gen.k3Sub') }}</span>
         <RatioBar :parts="k3.parts" :label="k3.parts.map((p) => `${p.label} ${fmtMoney(p.value)}`).join(', ')" />
       </div>
     </section>

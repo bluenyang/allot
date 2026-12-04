@@ -23,6 +23,7 @@ import { generatePassword } from '../../lib/password-gen'
 import { loadMethods, providerName, startSocial, takeErrorFromUrl, type Method } from '../../lib/auth-ui'
 import { authClient } from '../../lib/auth-client'
 import { showToast } from '../../lib/toast'
+import HelpButton from '../ui/HelpButton.vue'
 
 interface Me { id: string; email: string; name: string; role: string }
 interface Linked { id: string; providerId: string; accountId: string; createdAt: string }
@@ -152,7 +153,6 @@ const signInAgain = () => authClient.signOut()
 
 <template>
   <div class="setcol">
-    <span class="hint">{{ t('account.lede') }}</span>
     <Note v-if="error" warn role="alert">{{ error }}</Note>
 
     <section v-if="me" class="scard" data-testid="my-info">
@@ -161,7 +161,7 @@ const signInAgain = () => authClient.signOut()
     </section>
 
     <section class="scard" data-testid="my-methods">
-      <div class="sch"><h2>{{ t('account.methods') }}</h2></div>
+      <div class="sch"><h2>{{ t('account.methods') }}<HelpButton :text="t('account.lede')" /></h2></div>
       <ul class="setlist">
         <li v-for="a in linked" :key="a.id">
           <IconTile icon="shield" tone="none" />

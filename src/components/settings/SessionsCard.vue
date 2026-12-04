@@ -15,6 +15,7 @@ import { authClient } from '../../lib/auth-client'
 import { deviceOf } from '../../lib/user-agent'
 import { sessionScope } from '../../lib/store'
 import { showToast } from '../../lib/toast'
+import HelpButton from '../ui/HelpButton.vue'
 
 interface Sess { id: string; token: string; userAgent?: string | null; createdAt: string | Date; updatedAt: string | Date }
 const current = authClient.useSession()
@@ -64,7 +65,7 @@ const all = ref(false)
 
 <template>
   <section class="scard" data-testid="sessions">
-    <div class="sch"><h2>{{ t('settings.d22.sessions') }}</h2><span class="hint">{{ t('settings.d22.sessionsHint') }}</span></div>
+    <div class="sch"><h2>{{ t('settings.d22.sessions') }}<HelpButton :text="t('settings.d22.sessionsHint')" /></h2></div>
     <Note v-if="error" warn role="alert">{{ error }}</Note>
     <ul v-if="rows.length" class="setlist">
       <li v-for="r in rows.slice(0, all ? rows.length : 5)" :key="r.s.id" :data-session="r.mine ? 'this' : 'other'">
