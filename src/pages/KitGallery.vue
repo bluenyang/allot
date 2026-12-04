@@ -755,7 +755,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         <StatTile tone="spend" label="빠짐" :value="won(420_000)" sub="구독 · 지출" :link="{ label: '지출 열기', to: '/spend' }" />
         <StatTile tone="rest" label="여유" :value="won(-78_250)" sub="이 달 남는 돈" warn="모자람" open="여유 자세히" @open="dOpen = true" />
       </div>
-      <div class="demo"><span class="hint">다른 화면</span><OpenLink to="/spend/subs" name="구독" /><OpenLink to="/flow" name="흐름" wide /></div>
+      <div class="demo"><span class="hint">다른 화면</span><OpenLink to="/spend/subs" name="구독" /><OpenLink to="/flow" name="흐름" bare /></div>
       <CardGrid>
         <Card title="할 일" help="지금 할 것만 보여요."><div class="dbody"><span class="hint">카드 1</span></div></Card>
         <Card title="다가오는 7일"><template #actions><OpenLink to="/events" name="일정" /></template><div class="dbody"><span class="hint">카드 2</span></div></Card>
