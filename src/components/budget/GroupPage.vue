@@ -837,7 +837,7 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', ym.value
           >
           <span
             v-if="!items.length"
-            class="hint"
+            class="text-12 text-ink-3"
             data-testid="no-target-first"
             style="display: block; margin-top: 6px"
             >{{ t('budget.createTargetFirst') }}</span
@@ -853,7 +853,7 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', ym.value
         data-testid="budget-split"
         @update:model-value="setSplit"
       />
-      <span class="hint">{{ m(ratio ? 'ratioHint' : 'amountHint') }}</span>
+      <span class="text-12 text-ink-3">{{ m(ratio ? 'ratioHint' : 'amountHint') }}</span>
     </template>
     <template #tab>
       <MaturityTable

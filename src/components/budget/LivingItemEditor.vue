@@ -218,10 +218,10 @@ async function confirmDelete() {
     @close="ed.close"
   >
     <template v-if="step === 1">
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="lv-kind-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('budget.editor.kindLiving') }}</span
         >
         <Chips
@@ -254,11 +254,12 @@ async function confirmDelete() {
           data-testid="lv-name"
         />
       </Field>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="lv-pm-l"
-          class="lbl"
-          >{{ t('budget.editor.payMethod') }} <span class="opt">{{ t('kit.optional') }}</span></span
+          class="m-0 block text-13 font-semibold text-label"
+          >{{ t('budget.editor.payMethod') }}
+          <span class="font-medium text-ink-3">{{ t('kit.optional') }}</span></span
         >
         <Chips
           v-model="method"
@@ -268,16 +269,18 @@ async function confirmDelete() {
           data-testid="lv-method"
           @clear="clearMethod"
         />
-        <span class="hint">{{ t('budget.editor.payMethodHint') }}</span>
+        <span class="m-0 text-13 leading-[1.45] text-ink-3">{{
+          t('budget.editor.payMethodHint')
+        }}</span>
       </div>
     </template>
 
     <template v-else>
-      <div class="fld">
-        <span class="lbl"
+      <div class="fld flex min-w-0 flex-col gap-2">
+        <span class="m-0 block text-13 font-semibold text-label"
           ><label for="lv-amount">{{ t('budget.editor.amountLiving') }}</label
           ><span
-            class="req"
+            class="text-warn-ink"
             aria-hidden="true"
             >*</span
           > <HelpButton :text="t('budget.editor.amountTipLiving', { others: wonText(others) })"
@@ -288,10 +291,10 @@ async function confirmDelete() {
           data-testid="lv-amount"
         />
       </div>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="lv-from-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('budget.editor.from') }}</span
         >
         <Seg
@@ -300,17 +303,20 @@ async function confirmDelete() {
           labelledby="lv-from-l"
           data-testid="lv-from"
         />
-        <span class="hint">{{ t('budget.v.fromHint') }}</span>
+        <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('budget.v.fromHint') }}</span>
       </div>
       <div
         v-if="phaseList.length"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
-        <span class="lbl"
-          >{{ t('budget.editor.phases') }} <span class="opt">{{ t('kit.optional') }}</span></span
+        <span class="m-0 block text-13 font-semibold text-label"
+          >{{ t('budget.editor.phases') }}
+          <span class="font-medium text-ink-3">{{ t('kit.optional') }}</span></span
         >
-        <span class="hint">{{ t('budget.editor.phasesHint') }}</span>
-        <div class="g2">
+        <span class="m-0 text-13 leading-[1.45] text-ink-3">{{
+          t('budget.editor.phasesHint')
+        }}</span>
+        <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
           <Field
             v-for="p in phaseList"
             :key="p.id"
@@ -372,7 +378,7 @@ async function confirmDelete() {
         >{{ t('common.back') }}</Button
       >
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ step < 2 ? t('common.stepOf', { n: step, total: 2 }) : t('budget.v.saveNow') }}</span
       >

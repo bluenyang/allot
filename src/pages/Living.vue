@@ -322,11 +322,11 @@ const plans = computed(() => monthPlans(store, 'living', ym.value))
   >
     <template #split>
       <b
-        class="bv"
+        class="flex flex-wrap items-center gap-1.5 text-15 font-bold wrap-anywhere"
         style="font-size: 15px"
         >{{ t('budget.itemsTotal') }}</b
       >
-      <span class="hint">{{ m('splitHint') }}</span>
+      <span class="text-12 text-ink-3">{{ m('splitHint') }}</span>
     </template>
     <template #tab>
       <HistoryTable

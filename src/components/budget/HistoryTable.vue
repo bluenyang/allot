@@ -42,11 +42,13 @@ const columns = computed(() => [
 
 <template>
   <section
-    class="scard"
+    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="budget-history"
   >
-    <div class="sch">
-      <h2>{{ props.title }}<HelpButton :text="t('budget.history.hint')" /></h2>
+    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="m-0 text-15 font-bold">
+        {{ props.title }}<HelpButton :text="t('budget.history.hint')" />
+      </h2>
     </div>
     <Note
       v-if="props.note"
@@ -60,7 +62,7 @@ const columns = computed(() => [
     >
       <template #cell="{ row, col }">
         <template v-if="col === 'month'"
-          ><span class="num">{{ row.month }}</span
+          ><span class="tabular-nums">{{ row.month }}</span
           ><Pill
             v-if="row.current"
             tone="brand"
@@ -71,7 +73,7 @@ const columns = computed(() => [
         <span v-else-if="col === 'planned'">{{ row.planned }}</span>
         <span
           v-else
-          class="hint"
+          class="text-12 text-ink-3"
           >{{ row[col] }}</span
         >
       </template>

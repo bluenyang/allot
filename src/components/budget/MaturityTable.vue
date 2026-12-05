@@ -78,11 +78,11 @@ const columns = computed(() => [
 
 <template>
   <section
-    class="scard"
+    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="maturity-table"
   >
-    <div class="sch">
-      <h2>
+    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="m-0 text-15 font-bold">
         {{ t('budget.maturity.title')
         }}<HelpButton :text="`${t('budget.maturity.hint')}\n${t('budget.maturity.rule')}`" />
       </h2>
@@ -99,7 +99,7 @@ const columns = computed(() => [
           :data-testid="`maturity-${row.id}`"
           style="white-space: nowrap"
         >
-          <span class="num">{{ ymLabel(row.ym) }}</span>
+          <span class="tabular-nums">{{ ymLabel(row.ym) }}</span>
           <Pill
             v-if="row.state === 'past'"
             tone="none"
@@ -126,8 +126,8 @@ const columns = computed(() => [
           v-else-if="col === 'amount'"
           style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"
         >
-          <b class="num">{{ fmtMoney(row.amount) }}</b>
-          <small class="hint">{{
+          <b class="tabular-nums">{{ fmtMoney(row.amount) }}</b>
+          <small class="text-12 text-ink-3">{{
             row.projected
               ? t('budget.maturity.projected')
               : t('budget.maturity.planned', { n: row.months })
@@ -157,7 +157,7 @@ const columns = computed(() => [
     />
     <p
       v-if="unread.length"
-      class="hint"
+      class="text-12 text-ink-3"
       style="margin: 0"
     >
       {{ t('budget.maturity.unread', { n: unread.length, names: unread.join(', ') }) }}
