@@ -96,7 +96,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
         :label="t('kit.est')"
         :value="won(est)"
       />
-      <div class="g2">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3 max-[760px]:grid-cols-[1fr]">
         <Field
           v-slot="{ id }"
           label="실제 금액"
@@ -105,7 +105,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
             :id="id"
             v-model="amt"
           /><span
-            class="hint num"
+            class="m-0 text-13 leading-[1.45] text-ink-3 tabular-nums"
             :style="{ color: dfg }"
             >{{ diffLabel }}</span
           ></Field
@@ -125,12 +125,15 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
       </div>
       <div
         v-if="receiptSoon"
-        class="drop soon"
+        class="drop soon flex min-h-14 cursor-default flex-row items-center justify-center gap-1.5 rounded-[10px] border-2 [border-width:1.5px] border-dashed border-line-2 bg-soft p-3 text-center text-ink-3 hover:border-line-2 hover:bg-soft"
         role="note"
         :aria-label="`${receiptSoon} · ${t('shell.soon')}`"
       >
-        <Icon name="receipt" /><b>{{ receiptSoon }}</b
-        ><span class="soonb">{{ t('shell.soon') }}</span>
+        <Icon name="receipt" /><b class="text-14 text-ink-3">{{ receiptSoon }}</b
+        ><span
+          class="rounded-full bg-card px-1.75 py-0.25 text-11 font-semibold whitespace-nowrap text-ink-3"
+          >{{ t('shell.soon') }}</span
+        >
       </div>
       <Field
         v-slot="{ id, lid }"
@@ -171,7 +174,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
     <template #foot>
       <button
         v-if="act"
-        class="btn sm ghost"
+        class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-4 py-0 text-14 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         style="color: var(--warn-ink)"
         @click="emit('clear')"
@@ -179,19 +182,19 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
         {{ others ? t('actual.removeOne') : salary ? t('actual.notYet') : t('actual.revert') }}
       </button>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ act ? '고친 값은 변경 내역에 남아요' : '저장하면 이 금액으로 계산해요' }}</span
       >
       <button
-        class="btn sm"
+        class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-line bg-card px-4 py-0 text-14 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         @click="emit('close')"
       >
         {{ t('common.cancel') }}
       </button>
       <button
-        class="btn sm pri"
+        class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-brand bg-brand px-4 py-0 text-14 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         @click="save"
       >

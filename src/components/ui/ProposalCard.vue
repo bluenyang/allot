@@ -33,18 +33,19 @@ defineEmits<{ pick: [] }>()
 
 <template>
   <section
+    class="flex flex-col gap-2.5 overflow-visible rounded-card border border-line bg-card px-4 py-3.5"
     v-if="chip"
-    :class="['pcard', 'pc2', { on: picked, dim }]"
+    :class="['pcard', 'pc2', { 'on border-2! border-brand! px-3.75! py-3.25!': picked, dim }]"
     :aria-label="label ?? title"
   >
     <component
       :is="pickable ? 'button' : 'div'"
-      class="pc2-b"
+      class="flex min-w-0 flex-col items-stretch gap-1.5 border-0 bg-transparent p-0 text-left text-inherit [.pcard.pc2.dim>&]:opacity-70"
       :type="pickable ? 'button' : undefined"
       :aria-pressed="pickable ? (picked ? 'true' : 'false') : undefined"
       @click="pickable && $emit('pick')"
     >
-      <span class="pc2-m">
+      <span class="flex flex-wrap items-center gap-1.5">
         <Pill
           :tone="chip.tone ?? 'brand'"
           :icon="chip.icon"
@@ -52,19 +53,19 @@ defineEmits<{ pick: [] }>()
         ><slot name="chips" />
         <span
           v-if="meta"
-          class="hint"
+          class="text-12 text-ink-3"
           >{{ meta }}</span
         >
         <span
           v-if="state"
-          class="pc2-s"
+          class="ml-auto"
           ><Pill :tone="stateTone ?? 'none'">{{ state }}</Pill></span
         >
       </span>
-      <b class="pc2-t">{{ title }}</b>
+      <b class="text-15 font-bold wrap-anywhere">{{ title }}</b>
       <span
         v-if="sub"
-        class="hint"
+        class="text-12 text-ink-3"
         >{{ sub }}</span
       >
       <DiffLine
@@ -74,14 +75,14 @@ defineEmits<{ pick: [] }>()
       />
       <span
         v-if="apply || effect"
-        class="pc2-l"
+        class="pc2-l flex flex-wrap gap-x-3.5 gap-y-1 text-13"
         ><span
           v-if="apply"
-          class="hint"
+          class="text-13 text-ink-3"
           >{{ apply }}</span
         ><b
           v-if="effect"
-          class="num"
+          class="font-semibold whitespace-nowrap tabular-nums"
           :style="{ color: effect.color }"
           >{{ effect.text }}</b
         ></span
@@ -90,17 +91,17 @@ defineEmits<{ pick: [] }>()
     <slot />
     <div
       v-if="$slots.foot"
-      class="pc2-f"
+      class="pc2-f flex flex-wrap items-center justify-end gap-2 border-t border-t-line pt-2.5"
     >
       <slot name="foot" />
     </div>
   </section>
   <section
     v-else
-    class="pcard"
+    class="pcard overflow-hidden rounded-[10px] border border-line bg-card"
     :aria-label="label ?? title"
   >
-    <div class="pc-h">
+    <div class="flex flex-wrap items-center gap-2.5 border-b border-b-pale px-3.5 py-3">
       <IconTile
         v-if="icon"
         :icon="icon"
@@ -110,12 +111,12 @@ defineEmits<{ pick: [] }>()
         ><b>{{ title }}</b
         ><small
           v-if="sub"
-          class="hint"
+          class="text-12 text-ink-3"
           >{{ sub }}</small
         ></span
       ><span
         v-if="state"
-        class="pill"
+        class="inline-flex items-center gap-1 rounded-full px-2.25 py-0.75 text-12 font-semibold whitespace-nowrap"
         style="background: var(--pale); color: var(--ink-2)"
         >{{ state }}</span
       >
@@ -123,7 +124,7 @@ defineEmits<{ pick: [] }>()
     <slot />
     <div
       v-if="$slots.foot"
-      class="pc-f"
+      class="flex flex-wrap items-center gap-x-2.5 gap-y-2 bg-hover px-3.5 py-2.5"
     >
       <slot name="foot" />
     </div>

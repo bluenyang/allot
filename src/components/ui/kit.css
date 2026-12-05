@@ -2509,22 +2509,6 @@ div.mini {
   overflow: hidden;
   background: var(--card);
 }
-.pcard .pc-h {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--pale);
-}
-.pcard .pc-f {
-  display: flex;
-  align-items: center;
-  gap: 8px 10px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  background: var(--hover);
-}
 .pcard .tbl td {
   padding: 8px 10px;
 }
@@ -4392,9 +4376,6 @@ button.pc2-b:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-}
-.pc2-s {
-  margin-left: auto;
 }
 .pc2-t {
   font-size: 15px;
