@@ -56,6 +56,7 @@ import FlowEditDialog from '../components/flow/FlowEditDialog.vue'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import { moneyFlow, type MfAccount, type MfLine, type MfOutgo } from '../lib/money-flow'
 import { homeFigures } from '../lib/home'
+import { monthsAround, trendOf } from '../lib/trend'
 import { accName, dateLabel, dayOf } from '../lib/flow-look'
 import { accountIcon, targetIconOf, transferIcon } from '../lib/icon-pick'
 import { adjustable, adjustOf } from '../lib/budget-page'
@@ -69,7 +70,7 @@ import { localToday } from '../lib/now'
 import { addYm, drawnOf, flowAt, lastBalance, modeOf, needsHolidays, phaseAt, phaseNumbers, projectAccount, sendKind, ymd, ymLabel } from '../lib/calc'
 import { periodLabel, ymOfDay } from '../lib/month'
 import { layoutMap } from '../lib/sankey'
-import { t } from '../i18n'
+import { t, lang } from '../i18n'
 import type { Account, AccountTransfer, AllocationKind, AllocationTarget, Card as CardRow, OutgoCard, Phase } from '../data/types'
 
 const today = ymd(localToday())
@@ -109,8 +110,23 @@ const band = (m: string): MonthBand | undefined => {
 }
 const sentCount = computed(() => payCard.value.out.filter((l) => (l.kind === 'target' || l.kind === 'group' || l.kind === 'transfer') && l.amount > 0).length)
 /** The bar of where the money goes, in the four amounts' colours only (as 현황): 보냄 · 빠짐 · 여유. */
+// mock 2026-12-06: 보냄 split into what the receiving accounts spend this month (outgo cards) and what they keep or pass on
+const sentSpent = computed(() => {
+  const x = f.value
+  let spent = 0
+  for (const a of x.accounts) {
+    if (a.pay) continue
+    const fromPay = x.links.filter((l) => l.to === a.id && l.from === x.pay && l.kind !== 'rest').reduce((s, l) => s + l.amount, 0)
+    if (!fromPay) continue
+    const outgo = a.out.filter((l) => l.kind === 'outgo').reduce((s, l) => s + l.amount, 0)
+    spent += Math.min(fromPay, outgo)
+  }
+  return Math.min(spent, fig.value.send)
+})
+const ko = computed(() => lang.value !== 'en')
 const bar = computed(() => [
-  { label: t('dashboard.home.kpi.send'), value: fig.value.send, color: mark('out') },
+  { label: ko.value ? '보내서 씀' : 'Sent, spent', value: sentSpent.value, color: mark('out') },
+  { label: ko.value ? '보내서 둠' : 'Sent, kept', value: fig.value.send - sentSpent.value, color: mark('out'), dashed: true },
   { label: t('dashboard.home.kpi.out'), value: fig.value.out, color: mark('spend') },
   { label: t('dashboard.home.kpi.rest'), value: Math.max(fig.value.rest, 0), color: mark('rest') },
 ].filter((p) => p.value > 0))
@@ -181,7 +197,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => { mq.removeEventListener('change', onMq); ro?.disconnect() })
 
-interface MapCard { id: string; col: number; source?: string; name: string; sub: string; amount: number; icon: IconName; tone: Tone | 'none'; dashed?: boolean; depth: number; type: 'in' | 'acc' | 'out' | 'tg'; kind: string }
+interface MapCard { tag?: string; rows?: { label: string; value: string; color?: string; strong?: boolean }[]; id: string; col: number; source?: string; name: string; sub: string; amount: number; icon: IconName; tone: Tone | 'none'; dashed?: boolean; depth: number; type: 'in' | 'acc' | 'out' | 'tg'; kind: string }
 /** The map's ribbons: an income into its account, money between accounts, an account into its outgo cards (the pooling of an income goes back to the pay account and is said in the box, not drawn). */
 const mapLinks = computed(() => f.value.links.filter((l) => l.kind !== 'pool' && l.amount > 0))
 const RIBBON: Record<string, Tone> = { income: 'in', outgo: 'spend', rest: 'rest' }
@@ -190,7 +206,7 @@ const mapCards = computed<MapCard[]>(() => {
   const out: MapCard[] = []
   for (const i of x.incomes) {
     if (!i.amount) continue
-    out.push({ id: i.id, col: 0, name: i.name ?? t('flow.salary'), sub: [i.extra ? '' : i.received !== null ? t('mf.received') : t('mf.expected'), dateLabel(i.date, x.period)].filter(Boolean).join(' · '), amount: i.amount, icon: i.key === 'salary' ? 'briefcase' : i.extra ? 'gift' : 'coins', tone: 'in', depth: 0, type: 'in', kind: [t('mf.ck.in'), i.extra ? t('flow.extra') : i.received !== null ? t('mf.received') : t('mf.expected')].join(' · ') })
+    out.push({ ...(i.extra ? {} : { tag: i.received !== null ? t('mf.received') : t('mf.expected') }), id: i.id, col: 0, name: i.name ?? t('flow.salary'), sub: dateLabel(i.date, x.period), amount: i.amount, icon: i.key === 'salary' ? 'briefcase' : i.extra ? 'gift' : 'coins', tone: 'in', depth: 0, type: 'in', kind: [t('mf.ck.in'), i.extra ? t('flow.extra') : i.received !== null ? t('mf.received') : t('mf.expected')].join(' · ') })
   }
   // an account's column: the longest way from the pay account (a chain of transfers moves along), the pay account 1
   const accs = x.accounts.filter((a) => a.pay || a.in.length || a.out.length || a.deposits.length)
@@ -207,7 +223,17 @@ const mapCards = computed<MapCard[]>(() => {
   for (const a of accs) {
     const acc = accountOf(a)
     const source = mapLinks.value.find((l) => l.to === a.id)?.from
-    out.push({ id: a.id, col: col.get(a.id)!, ...(source ? { source } : {}), name: accTitle(a), sub: t(`mf.kind.${a.kind}`), amount: a.pay ? a.left : a.inSum || a.outSum, icon: kitIcon(acc ? accountIcon(acc) : 'landmark'), tone: 'none', depth: a.pay ? 0 : Math.min(2, col.get(a.id)! - 1), type: 'acc', kind: accKind(a) })
+    // mock 2026-12-06: what came in and what is really left (the pay account: less the 여유 sent on to another account)
+    const restSent = a.pay ? x.links.filter((l) => l.kind === 'rest' && l.from === a.id && l.to !== a.id).reduce((s, l) => s + l.amount, 0) : 0
+    const inAmt = a.inSum
+    const leftAmt = a.left - restSent
+    // the meaning colours: 들어옴 in the colour of where it came from (income, the 여유, money sent); 남음 in plain ink,
+    // but the pay account's, which is the 여유
+    const restIn = x.links.some((l) => l.kind === 'rest' && l.to === a.id && l.from !== a.id)
+    const inInk = a.pay ? ink('in') : restIn ? ink('rest') : ink('out')
+    const leftInk = leftAmt < 0 ? 'var(--warn-ink)' : a.pay ? ink('rest') : 'var(--ink)'
+    const rows = [{ label: ko.value ? '들어옴' : 'In', value: fmtMoney(inAmt), color: inInk }, { label: ko.value ? '남음' : 'Left', value: fmtMoney(leftAmt), color: leftInk, strong: true }]
+    out.push({ rows, id: a.id, col: col.get(a.id)!, ...(source ? { source } : {}), name: accTitle(a), sub: t(`mf.kind.${a.kind}`), amount: a.pay ? a.left : a.inSum || a.outSum, icon: kitIcon(acc ? accountIcon(acc) : 'landmark'), tone: 'none', depth: a.pay ? 0 : Math.min(2, col.get(a.id)! - 1), type: 'acc', kind: accKind(a) })
   }
   for (const o of x.outgo) {
     if (!o.amount && !o.moved.length) continue
@@ -218,8 +244,9 @@ const mapCards = computed<MapCard[]>(() => {
   for (const tg of unlinked.value) out.push({ id: `tg:${tg.id}`, col: 2, source: x.pay, name: tg.name, sub: t('flow.unlinkedText'), amount: payCard.value.out.find((l) => l.targetId === tg.id)?.amount ?? 0, icon: 'alert', tone: 'warn', dashed: true, depth: 1, type: 'tg', kind: t('flow.unlinkedText') })
   return out
 })
-const NODE_H = 96
-const layout = computed(() => layoutMap(mapCards.value.map((c) => ({ id: c.id, col: c.col, ...(c.source ? { source: c.source } : {}) })), mapLinks.value, { width: mapW.value, nodeH: NODE_H, payH: NODE_H, minW: 140, maxW: 176, gapX: 72, maxRibbon: 48 }))
+/** every card the same height (the user's rule): three lines — an account's name, 들어옴, 남음; the others' name, amount, date */
+const NODE_H = 82
+const layout = computed(() => layoutMap(mapCards.value.map((c) => ({ id: c.id, col: c.col, ...(c.source ? { source: c.source } : {}) })), mapLinks.value, { width: mapW.value, nodeH: NODE_H, payH: NODE_H, minW: 176, maxW: 220, gapX: 64, maxRibbon: 48 }))
 const ribbonScale = computed(() => {
   const max = Math.max(0, ...mapLinks.value.map((l) => l.amount))
   let s = max > 0 ? 40 / max : 0
@@ -232,7 +259,7 @@ const shortName = computed(() => t('mf.short'))
 const ribbonNodes = computed<RibbonNode[]>(() => layout.value.rects.map((r) => {
   const c = mapCards.value.find((x) => x.id === r.id)!
   const warn = c.id === f.value.pay && c.amount < 0
-  return { key: c.id, x: r.x, y: r.y, w: r.w, h: r.h, name: c.name, sub: c.sub, kind: c.kind, amount: fmtMoney(c.amount), amountColor: AMOUNT_INK[c.type], icon: c.icon, tone: c.tone === 'none' ? undefined : c.tone,
+  return { ...(c.rows ? { rows: c.rows } : {}), ...(c.tag ? { tag: c.tag } : {}), type: t(`mf.ck.${c.type === 'acc' ? 'acc' : c.type === 'in' ? 'in' : 'out'}`), key: c.id, x: r.x, y: r.y, w: r.w, h: r.h, name: c.name, sub: c.sub, kind: c.kind, amount: fmtMoney(c.amount), amountColor: AMOUNT_INK[c.type], icon: c.icon, tone: c.tone === 'none' ? undefined : c.tone,
     ...(c.dashed ? { dashed: true } : {}), ...(warn ? { warn: shortName.value } : c.amount < 0 ? { bad: true } : {}), aria: `${c.kind}, ${c.name}, ${c.sub}, ${fmtMoney(c.amount)}${warn ? `, ${shortName.value}` : ''}` }
 }))
 /** The column titles over the map: 수입, 통장, 지출 (a column that holds both says both). */
@@ -277,11 +304,11 @@ const miniMaps = computed(() => {
   const item = (id: string, amount: number): MiniCard | null => {
     const c = cardOf(id)
     if (!c) return null
-    return { key: c.id, kind: c.type === 'acc' ? t(`mf.kind.${cardById(c.id)!.kind}`) : c.type === 'out' ? t(`mf.okind.${outgoById(c.id)!.kind}`) : c.kind, name: c.name, amount: fmtMoney(amount), value: amount,
+    return { key: c.id, name: c.name, amount: fmtMoney(amount), value: amount,
       ...(c.dashed ? { dashed: true } : {}), ...(c.type === 'tg' ? { amountColor: ink('warn') } : {}) }
   }
   const incomes = x.incomes.filter((i) => i.amount)
-  const head: MiniCard = { key: incomes[0]?.id ?? x.pay, kind: [t('mf.ck.in'), dateLabel(x.incomes[0]?.date ?? x.transferDate, x.period)].join(' · '),
+  const head: MiniCard = { key: incomes[0]?.id ?? x.pay,
     name: incomes.length === 1 ? incomes[0]!.name ?? t('flow.salary') : t('mf.incomesN', { n: incomes.length }), amount: fmtMoney(x.totals.in), value: x.totals.in, amountColor: ink('in') }
   const sent = [
     ...mapLinks.value.filter((l) => l.from === x.pay && cardById(l.to)),
@@ -298,7 +325,7 @@ const miniMaps = computed(() => {
     const allOut = links.every((l) => outgoById(l.to))
     const warn = a.pay && a.left < 0
     return { key: a.id, label: a.pay ? t('mf.miniRest') : c.name, color: mark(allOut ? 'spend' : 'out'),
-      head: { key: a.id, kind: c.kind, name: c.name, amount: fmtMoney(c.amount), value: c.amount, ...(warn ? { warn: shortName.value } : { amountColor: ink('out') }) } as MiniCard,
+      head: { key: a.id, name: c.name, amount: fmtMoney(c.amount), value: c.amount, ...(warn ? { warn: shortName.value } : { amountColor: ink('out') }) } as MiniCard,
       items: links.map((l) => item(l.to, l.amount)).filter((m): m is MiniCard => !!m) }
   })
   // a card no ribbon reaches (an account with only its deposit cards, a second income): under 분배, so every
@@ -419,6 +446,9 @@ const phaseModel = computed({
 const phaseNote = computed(() => (phase.value ? t('mf.phaseNote', { amount: fmtMoney(fig.value.send) }) : t('mf.phaseNone')))
 
 // ---------- the three numbers (kept from the screen before: the design has none here) ----------
+// the tiles' trend (2026-12-06): 흐름 is the plan, so two months back and three ahead (a phase change shows)
+const flowSeries = computed(() => monthsAround(ym.value, 2).map((m) => ({ ym: m, f: homeFigures(moneyFlow(store, m).money) })))
+const flowTrend = (k: 'in' | 'send' | 'rest') => trendOf(flowSeries.value.map(({ ym: m, f: x }) => ({ ym: m, v: x[k] })), thisYm, `(${t('mf.expected')})`)
 const tiles = computed(() => [
   { k: 'in', tone: 'in' as Tone, label: t('flow.kIn', { n: f.value.incomes.length }), value: fmtMoney(f.value.totals.in), sub: t('mf.kInLine', { n: f.value.incomes.filter((i) => i.received !== null).length }) },
   { k: 'send', tone: 'out' as Tone, label: t('flow.kOut', { n: sentCount.value }), value: fmtMoney(fig.value.send), sub: t('mf.kSendLine', { date: `${Number(f.value.transferDate.slice(5, 7))}/${Number(f.value.transferDate.slice(8, 10))}` }) },
@@ -507,7 +537,7 @@ function exportCsv() {
       </template>
     </PageSub>
     <section class="stats" data-testid="flow-summary" :aria-label="t('mf.summaryLabel', { month: monthName })">
-      <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :warn="k.warn" />
+      <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :warn="k.warn" :trend="flowTrend(k.k as 'in' | 'send' | 'rest')" />
     </section>
 
     <div class="pgrid">
