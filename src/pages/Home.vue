@@ -193,9 +193,9 @@ const cardBillsTip = computed(() =>
 
 // ---------- the four numbers and the bar ----------
 type Box = 'inc' | 'send' | 'out' | 'rest'
-const BOXES: readonly Box[] = ['inc', 'send', 'out', 'rest']
+const BOXES: ReadonlySet<Box> = new Set<Box>(['inc', 'send', 'out', 'rest'])
 const box = computed<Box | ''>(() =>
-  BOXES.includes(route.query.box as Box) ? (route.query.box as Box) : '',
+  BOXES.has(route.query.box as Box) ? (route.query.box as Box) : '',
 )
 const boxTo = (k: Box) => {
   const q: LocationQueryRaw = { ...route.query }

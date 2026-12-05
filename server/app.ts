@@ -33,8 +33,7 @@ export function clientIp(c: Context): string {
     const last = v
       ?.split(',')
       .map((s) => s.trim())
-      .filter(Boolean)
-      .at(-1)
+      .findLast(Boolean)
     if (last) return last
   }
   try {

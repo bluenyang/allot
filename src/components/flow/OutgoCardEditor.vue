@@ -168,11 +168,11 @@ function ticked(type: OutgoItemType) {
     get: () => (edit.value?.items ?? []).filter((i) => i.type === type).map((i) => i.id),
     set: (ids: readonly string[]) => {
       const x = edit.value!
-      const had = x.items.filter((i) => i.type === type).map((i) => i.id)
+      const had = new Set(x.items.filter((i) => i.type === type).map((i) => i.id))
       // the order of the items as stored: those kept stay where they were, new ones go at the end
       x.items = [
         ...x.items.filter((i) => i.type !== type || ids.includes(i.id)),
-        ...ids.filter((id) => !had.includes(id)).map((id) => ({ type, id })),
+        ...ids.filter((id) => !had.has(id)).map((id) => ({ type, id })),
       ]
     },
   })

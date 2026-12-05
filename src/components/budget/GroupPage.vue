@@ -393,8 +393,8 @@ const tiles = computed<ViewTile[]>(() => {
   const w = weights.value
   const gapName = w.gap ? (list.find((a) => a.id === w.gap!.id)?.name ?? '') : ''
   const limited = list.filter((a) => has(a.annualLimit))
-  const tones = limited.map((a) => limitTone(paid.value.get(a.id) ?? 0, a.annualLimit!))
-  const worst: LimitTone = tones.includes('over') ? 'over' : tones.includes('near') ? 'near' : 'ok'
+  const tones = new Set(limited.map((a) => limitTone(paid.value.get(a.id) ?? 0, a.annualLimit!)))
+  const worst: LimitTone = tones.has('over') ? 'over' : tones.has('near') ? 'near' : 'ok'
   const limitTip = limited
     .map((a) => `${a.name} ${fmtMoney(paid.value.get(a.id) ?? 0)} / ${fmtMoney(a.annualLimit!)}`)
     .join('\n')

@@ -53,8 +53,8 @@ oauthAppRoutes.get('/request', async (c) => {
     .where(eq(a.oauthClient.clientId, clientId))
   if (!client || client.disabled) return c.json({ error: msg(c, 'oauthRequestBad') }, 400)
   const redirectUri = p.get('redirect_uri') ?? client.redirectUris[0] ?? ''
-  const scopes = (p.get('scope') ?? '').split(' ').filter(Boolean)
-  const requested = ALLOT_SCOPES.filter((s) => scopes.includes(s))
+  const scopes = new Set((p.get('scope') ?? '').split(' ').filter(Boolean))
+  const requested = ALLOT_SCOPES.filter((s) => scopes.has(s))
   return c.json({
     clientId: client.clientId,
     name: appName(client),
@@ -64,7 +64,7 @@ oauthAppRoutes.get('/request', async (c) => {
     localhostOnly: client.redirectUris.length > 0 && client.redirectUris.every(isLoopback),
     requested,
     // granted along with the chosen permission, when the app asked for them (the consent may only narrow the request)
-    extra: ['openid', 'offline_access'].filter((x) => scopes.includes(x)),
+    extra: ['openid', 'offline_access'].filter((x) => scopes.has(x)),
   })
 })
 

@@ -210,7 +210,7 @@ export const RESOURCES = {
 } as const
 
 /** Lists whose delete also changes other rows on the server (unlinks, spec 013 S-9, S-13): reload the state after one. */
-const RELOAD_AFTER_DELETE: readonly ListKey[] = [
+const RELOAD_AFTER_DELETE: ReadonlySet<ListKey> = new Set<ListKey>([
   'accounts',
   'cards',
   'livingItems',
@@ -218,7 +218,7 @@ const RELOAD_AFTER_DELETE: readonly ListKey[] = [
   'subscriptions',
   'spendings',
   'incomes',
-] // spec 019 S-35: and the outgo cards that hold the row // a phase takes its item amounts (review 1 F-6)
+]) // spec 019 S-35: and the outgo cards that hold the row // a phase takes its item amounts (review 1 F-6)
 export type ListKey = keyof typeof RESOURCES
 
 /** Create (no id) or replace an item; returns the saved item. */
@@ -281,7 +281,7 @@ export function deleteItem(key: ListKey, id: string) {
       if (key === 'incomes')
         store.incomeReceipts = store.incomeReceipts.filter((r) => r.itemId !== id)
     })
-    if (RELOAD_AFTER_DELETE.includes(key)) await loadState()
+    if (RELOAD_AFTER_DELETE.has(key)) await loadState()
   })
 }
 

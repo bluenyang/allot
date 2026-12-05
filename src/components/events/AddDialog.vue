@@ -29,7 +29,7 @@ const GROUPS: Record<Group, AddKind[]> = {
   memo: ['schedule', 'plan', 'debt'],
 }
 /** the kinds that leave this screen */
-const AWAY: AddKind[] = ['split', 'spend', 'sub']
+const AWAY: ReadonlySet<AddKind> = new Set<AddKind>(['split', 'spend', 'sub'])
 
 const props = defineProps<{
   /** the day chosen, shown as the date new ones start on */ dateText: string
@@ -49,7 +49,7 @@ const rows = computed(() =>
     k,
     name: v(k),
     desc: v(`${k}Desc`),
-    away: AWAY.includes(k),
+    away: AWAY.has(k),
   })),
 )
 </script>

@@ -14,7 +14,7 @@ export interface NewAddress {
 
 export const SPEND_TABS = ['general', 'inst', 'subs'] as const
 export const SETTINGS_TABS = ['general', 'theme', 'ai', 'security'] as const
-const PLAIN = ['pay', 'events', 'pending', 'history', 'admin', 'dev']
+const PLAIN = new Set(['pay', 'events', 'pending', 'history', 'admin', 'dev'])
 
 /** The query of a hash (`#spend/subs?x=1&add` → { x: '1', add: null }); a key without a value is null. */
 function hashQuery(q: string): Record<string, string | null> {
@@ -43,7 +43,7 @@ export function fromOldHash(hash: string): NewAddress | null {
   if (head === 'subs') return { path: '/spend/subs', query }
   if (head === 'spend') return { path: `/spend/${tab(SPEND_TABS)}`, query }
   if (head === 'settings') return { path: `/settings/${tab(SETTINGS_TABS)}`, query }
-  if (PLAIN.includes(head)) return { path: `/${head}`, query }
+  if (PLAIN.has(head)) return { path: `/${head}`, query }
   return { path: '/', query } // unknown: the overview, as `read()` showed
 }
 
