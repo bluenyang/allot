@@ -6,13 +6,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { DEFAULT_SETTINGS } from '../../src/data/defaults'
-import type {
-  Account,
-  AccountTransfer,
-  AllocationTarget,
-  Settings,
-  Spending,
-} from '../../src/data/types'
+import type { Account, AllocationTarget, Settings, Spending } from '../../src/data/types'
 import { flowAt, monthMoney, type AccountState } from '../../src/lib/calc'
 
 // Calendar months, pay day 25, transfer day 26. Net pay 3,000,000. Targets: living (no account, 500,000), subscriptions
