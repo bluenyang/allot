@@ -1,7 +1,0 @@
-# generated or kept as written: migrations, the lockfile, a gomplate template, the agent harness and the documents
-drizzle/
-pnpm-lock.yaml
-docker/dex/config.yaml
-.agents/
-.claude/
-*.md
