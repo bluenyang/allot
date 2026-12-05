@@ -16,7 +16,7 @@ async function cleanUp(request: APIRequestContext) {
 
 async function openAi(page: Page) {
   await page.goto('/settings/ai')
-  await expect(page.getByRole('heading', { name: /^API 키( 도움말)?$/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'API 키', exact: true })).toBeVisible()
 }
 // spec 022: the kit's dialogs (named by their title), the key list's rows (data-key), the key shown once in a copy row
 const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name })
@@ -62,7 +62,7 @@ test('keys: an answer that comes after the screen was left does not bring the ke
   await page.waitForTimeout(1500)
   await menu(page, '설정')
   await page.getByRole('link', { name: 'AI·연동' }).click()
-  await expect(page.getByRole('heading', { name: /^API 키( 도움말)?$/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'API 키', exact: true })).toBeVisible()
   await expect(fresh(page)).toHaveCount(0)
   expect(await page.content()).not.toMatch(/allot_[A-Za-z]{64}/)
 })
