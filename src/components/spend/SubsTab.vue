@@ -37,6 +37,7 @@ import { localToday } from '../../lib/now'
 import type { ActualOf } from '../../lib/actuals'
 import type { Category, Plan, PlanChange, Subscription } from '../../data/types'
 import HelpButton from '../ui/HelpButton.vue'
+import { monthsAround, trendOf } from '../../lib/trend'
 
 const props = defineProps<{ ym: string; lines: readonly SubActual[] }>()
 const emit = defineEmits<{ edit: [s: Subscription]; editChange: [c: PlanChange | null]; actual: [of: Extract<ActualOf, { kind: 'sub' }>, name: string, when: string] }>()
@@ -89,6 +90,8 @@ const xfer = computed(() => monthMoney(store, props.ym).transfer)
 const xferNext = computed(() => monthMoney(store, addYm(props.ym, 1)).transfer)
 const spendSubs = (m: string) => monthMoney(store, m).spend.subs
 const monthlyTotal = computed(() => xfer.value.monthlySum + xfer.value.yearlyMonthly)
+/** the monthly subscription sum, two months back and three ahead (a plan change shows; 2026-12-06) */
+const totalTrend = computed(() => trendOf(monthsAround(props.ym, 2).map((m) => { const x = monthMoney(store, m).transfer; return { ym: m, v: x.monthlySum + x.yearlyMonthly } }), thisYm(), `(${t('mf.expected')})`))
 const nextTotal = computed(() => xferNext.value.monthlySum + xferNext.value.yearlyMonthly)
 const active = computed(() => rows.value.filter((r) => r.p.status === 'active'))
 const unverified = computed(() => active.value.filter((r) => !r.p.verified))
@@ -241,7 +244,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 <template>
   <div class="spbody" data-testid="spend-subs">
     <section class="stats spstats" :aria-label="t('subscriptions.summaryLabel')">
-      <StatTile tone="spend" :label="t('subscriptions.monthlyTotal')" :value="fmtMoney(monthlyTotal)" :sub="`${t('subscriptions.activeN', { n: active.length })} · ${mon(addYm(ym, 1))} ${fmtMoney(nextTotal)}`" />
+      <StatTile tone="spend" :label="t('subscriptions.monthlyTotal')" :value="fmtMoney(monthlyTotal)" :sub="`${t('subscriptions.activeN', { n: active.length })} · ${mon(addYm(ym, 1))} ${fmtMoney(nextTotal)}`" :trend="totalTrend" />
       <StatTile tone="spend" :label="t('subscriptions.unverifiedCount')" :value="t('subscriptions.nItems', { n: unverified.length })" :warn="unverified.length ? t('subscriptions.needCheck') : undefined"
         :sub="unverified[0] ? firstLine(unverified[0].p.name) + (unverified.length > 1 ? ` ${t('subscriptions.andMore', { n: unverified.length - 1 })}` : '') : ''" />
       <StatTile tone="spend" :label="t('subscriptions.appliedFx')" :value="`₩${num(store.settings.fxRate)}`" :sub="`${t('subscriptions.buffer', { pct: store.settings.fxBuffer })} · ${t('subscriptions.usdN', { n: usdCount })}`" />

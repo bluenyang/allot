@@ -15,13 +15,14 @@ import MonthPicker, { type MonthBand } from '../ui/MonthPicker.vue'
 import PageHead from '../ui/PageHead.vue'
 import OpenLink from '../ui/OpenLink.vue'
 import StatTile from '../ui/StatTile.vue'
+import type { Trend } from '../../lib/trend'
 import Tabs from '../ui/Tabs.vue'
 import type { Tone } from '../ui/tone'
 import type { RouteLocationRaw } from 'vue-router'
 import { t } from '../../i18n'
 import HelpButton from '../ui/HelpButton.vue'
 
-export interface ViewTile { k: string; tone: Tone; label: string; value: string; sub?: string | { text: string; tip: string }; warn?: string; link?: { label: string; to: RouteLocationRaw } }
+export interface ViewTile { k: string; tone: Tone; label: string; value: string; sub?: string | { text: string; tip: string }; warn?: string; link?: { label: string; to: RouteLocationRaw }; trend?: Trend }
 export interface ViewCell { label: string; value: string; sub?: string; big?: boolean; action?: { label: string; aria: string } }
 export interface ViewRow {
   id: string; name: string; sub?: string; tags?: string[]; amount: string; amountSub?: string; acct?: string
@@ -75,7 +76,7 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
     </PageHead>
 
     <section class="stats" :aria-label="t('budget.v.tilesLabel')" data-testid="budget-tiles">
-      <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :warn="k.warn" :link="k.link" />
+      <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :warn="k.warn" :link="k.link" :trend="k.trend" />
     </section>
 
     <section class="scard" style="padding:0;gap:0;overflow:hidden" :aria-label="t('budget.srcAria')" data-testid="budget-src">

@@ -50,6 +50,7 @@ import { localToday } from '../lib/now'
 import { effectOf, expectedOf, type ActualOf } from '../lib/actuals'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import { addYm, incomeNextYm, monthMoney, parseDate, phaseNumbers, ymd } from '../lib/calc'
+import { monthsAround, trendOf } from '../lib/trend'
 import { dayOfYm, monthDatesOf, periodLabel, periodOfYm, ymOfDay } from '../lib/month'
 import { t, type MessageKey } from '../i18n'
 import type { IncomeExtra, IncomeItem, IncomeReceipt } from '../data/types'
@@ -67,6 +68,9 @@ const money = computed(() => monthMoney(store, ym.value))
 const income = computed(() => money.value.income)
 const left = computed(() => money.value.dist.remainder)
 const fig = computed(() => incomeFigures(income.value))
+// the tiles' trend (2026-12-06): what was expected, what came in and the difference, the last six months
+const incSeries = computed(() => monthsAround(ym.value, 5).map((m) => ({ ym: m, x: monthMoney(store, m).income })))
+const incTrend = (k: 'expected' | 'total' | 'diff') => trendOf(incSeries.value.map(({ ym: m, x }) => ({ ym: m, v: x[k] })), thisYm, `(${t('mf.expected')})`)
 
 // phone: segmented tabs and cards instead of the table (the design's MIncome)
 const phoneMq = window.matchMedia('(max-width: 760px)')
@@ -343,10 +347,10 @@ function exportCsv() {
         </section>
         <template v-else>
           <section class="stats" data-testid="income-summary" :aria-label="t('income.summaryLabel', { month: monthName })">
-            <StatTile data-kpi="expected" tone="in" :label="t('income.expected', { month: monthName })" :value="fmtMoney(income.expected)" :sub="t('income.regularN', { n: fig.regular })" />
-            <StatTile data-kpi="received" tone="in" :label="t('income.received')" :value="fmtMoney(income.total)" :sub="receivedNote" />
+            <StatTile data-kpi="expected" tone="in" :label="t('income.expected', { month: monthName })" :value="fmtMoney(income.expected)" :sub="t('income.regularN', { n: fig.regular })" :trend="incTrend('expected')" />
+            <StatTile data-kpi="received" tone="in" :label="t('income.received')" :value="fmtMoney(income.total)" :sub="receivedNote" :trend="incTrend('total')" />
             <StatTile data-kpi="diff" :tone="income.diff < 0 ? 'warn' : 'rest'" :label="t('income.diffToLeft')" :value="signed(income.diff)" :sub="diffNote"
-              :link="{ label: t('income.seeLeftShort'), to: '/' }" />
+              :link="{ label: t('income.seeLeftShort'), to: '/' }" :trend="incTrend('diff')" />
           </section>
           <section class="scard" data-testid="income-bar">
             <div class="sch"><h2>{{ t('income.barTitle') }}<HelpButton :text="t('income.barHelp')" /></h2><span class="hint num">{{ t('income.barBase', { amount: fmtMoney(income.expected) }) }}</span></div>

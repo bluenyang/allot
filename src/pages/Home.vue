@@ -48,6 +48,9 @@ import { markOf, type Actual, type MarkView } from '../components/ui/mark'
 import { mark, NONE, type Tone } from '../components/ui/tone'
 import type { IconName } from '../components/ui/icons'
 import { flowTo, mdShort, signed, useHome } from '../components/home/useHome'
+import { homeFigures } from '../lib/home'
+import { moneyFlow } from '../lib/money-flow'
+import { monthsAround, trendOf } from '../lib/trend'
 import { deleteItem, saveItem, store, subName } from '../lib/store'
 import { useEditor } from '../lib/useEditor'
 import { notReady, view } from '../lib/view'
@@ -149,6 +152,12 @@ const tiles = computed(() => {
       link: more('rest'), warn: f.short ? d22('shortChip') : '' },
   ]
 })
+// each tile's last six months as a spark line under its number (2026-12-06, finance dashboards' KPI card)
+const series = computed(() => monthsAround(ym.value, 5).map((m) => ({ ym: m, f: homeFigures(moneyFlow(store, m).money) })))
+const trendFor = (k: Box) => {
+  const key = k === 'inc' ? 'in' : k
+  return trendOf(series.value.map(({ ym: m, f }) => ({ ym: m, v: f[key] })), thisYm, `(${t('mf.expected')})`)
+}
 /**
  * The bar of where the money goes, in the meaning colours only (user, 2026-12-03: too many colours): 보냄 · 빠짐, then
  * 여유 (or the part past 들어옴, hatched). The labels inside 보냄 (생활 · 구독 · 저축 · 투자 · 기타) are in its tooltip.
@@ -440,7 +449,8 @@ async function saveAdd() {
     <div class="pgrid">
       <div class="pmain">
         <section class="stats" :aria-label="t('dashboard.home.kpi.group')" data-testid="home-summary">
-          <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :link="k.link" :warn="k.warn || undefined" />
+          <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :link="k.link" :warn="k.warn || undefined"
+            :trend="trendFor(k.k)" />
         </section>
 
         <section class="scard" data-testid="home-where">

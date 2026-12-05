@@ -21,6 +21,7 @@ import { downloadCsv } from '../lib/csv'
 import { view } from '../lib/view'
 import { localToday } from '../lib/now'
 import { addYm, bufferGauge, livingAt, livingSplitAt, nextTransferYm, phaseAt, phaseNumbers, ymd } from '../lib/calc'
+import { monthsAround, trendOf } from '../lib/trend'
 import { monthDatesOf, thisYm } from '../lib/month'
 import { accountLine, baseAmount, monthPlans, shareOf } from '../lib/budget-page'
 import { livingCsvRows } from '../lib/budget-view'
@@ -61,7 +62,9 @@ const tiles = computed<ViewTile[]>(() => {
   const g = a ? bufferGauge(a, store, todayStr) : null
   const next = livingAt(store.livingItems, store.phases, nextYm.value).sum
   return [
-    { k: 'month', tone: 'out', label: v('tileLiving', { month: monthName.value }), value: fmtMoney(lv.value.sum), sub: m('kpiSumSub', { amount: fmtMoney(lvNext.value.sum) }) },
+    // the living sum is a plan: two months back and three ahead, so a phase or a new item shows (2026-12-06)
+    { k: 'month', tone: 'out', label: v('tileLiving', { month: monthName.value }), value: fmtMoney(lv.value.sum), sub: m('kpiSumSub', { amount: fmtMoney(lvNext.value.sum) }),
+      trend: trendOf(monthsAround(ym.value, 2).map((x) => ({ ym: x, v: livingAt(store.livingItems, store.phases, x).sum })), nowYm, `(${t('mf.expected')})`) },
     { k: 'count', tone: 'bal', label: m('kpiCount'), value: m('kpiCountValue', { n: store.livingItems.length }), sub: m('kpiCountSub', { n: store.livingItems.filter((x) => Object.keys(x.amounts ?? {}).length).length }) },
     g
       ? { k: 'buffer', tone: 'bal', label: m('kpiBuffer'), value: fmtMoney(g.buffer), sub: m('kpiBufferSub', { used: fmtMoney(g.used), left: fmtMoney(g.left) }), warn: g.left < 0 ? v('bufferShort') : undefined }

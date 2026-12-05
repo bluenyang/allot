@@ -36,6 +36,7 @@ import {
   yearContribution, ymd,
 } from '../../lib/calc'
 import { monthDatesOf, thisYm } from '../../lib/month'
+import { monthsAround, trendOf } from '../../lib/trend'
 import { accountLine, adjustOf, adjustStart, baseAmount, limitTone, monthPlans, pctOf, shareOf, sumStatus, yearSent, type LimitTone } from '../../lib/budget-page'
 import { groupCsvRows, nearestEvent, weightsNow, type GoalEvent } from '../../lib/budget-view'
 import { bandOf } from './band'
@@ -144,6 +145,8 @@ const tiles = computed<ViewTile[]>(() => {
   const n = nextMonth.value
   const sent: ViewTile = {
     k: 'month', tone: 'out', label: v('tileSent'), value: fmtMoney(sum),
+    // what this menu is sent each month: two months back and three ahead (2026-12-06)
+    trend: trendOf(monthsAround(ym.value, 2).map((x) => ({ ym: x, v: groupAt(props.group, store.accounts, store.phases, store.targets, store.settings, x, store.monthAdjusts).sum })), nowYm, `(${t('mf.expected')})`),
     sub: { text: v('sentSub', { n: sending.value, date: fmtDate(nextDate.value) }), tip: [m('kpiNext'), fmtDate(nextDate.value), m('kpiNextSub', { amount: fmtMoney(n.sum), n: n.rows.filter((r) => r.amount > 0).length })].join(' · ') },
   }
   const list = items.value
@@ -158,6 +161,8 @@ const tiles = computed<ViewTile[]>(() => {
       sent,
       withRec.length
         ? { k: 'end', tone: 'bal', label: v('tileEnd', { month: monthName.value }), value: fmtMoney(withRec.reduce((s, a) => s + at(a, 0), 0)),
+            // the balance ahead: the twelve months the projection gives, from this month
+            trend: trendOf(Array.from({ length: 12 }, (_, i) => ({ ym: addYm(ym.value, i), v: withRec.reduce((s, a) => s + at(a, i), 0) })), nowYm, `(${t('mf.expected')})`),
             sub: { text: v('endSub', { now: fmtMoney(nowBal), year: fmtMoney(withRec.reduce((s, a) => s + at(a, 11), 0)) }), tip: [m('kpiSavedSub', { n: withRec.length }), m('kpiYearSub', { ym: addYm(ym.value, 11) })].join(' · ') } }
         : { k: 'end', tone: 'bal', label: v('tileEnd', { month: monthName.value }), value: '—', sub: m('kpiNoRecord') },
       goals.length
