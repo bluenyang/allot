@@ -58,7 +58,7 @@ export function moneyShort(n: number, l: Lang = lang.value): string {
   if (a === 0) return `${sign}<₩1`
   if (a < 1000) return `${sign}₩${a}`
   const tenths = Math.round(a / 1000) // 0.1만 steps
-  const short = (n: string) => tl(l, 'format.manShort', { n })
+  const short = (text: string) => tl(l, 'format.manShort', { n: text })
   const body =
     tenths < 100
       ? short(`${Math.floor(tenths / 10)}${tenths % 10 ? `.${tenths % 10}` : ''}`)

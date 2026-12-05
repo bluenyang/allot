@@ -918,11 +918,11 @@ const SNAV = [
 ]
 const CBOX =
   '{\n  "mcpServers": {\n    "allot": {\n      "url": "https://allot.example.com/mcp"\n    }\n  }\n}'
-const MGRID = (ym: string) => [
-  { date: `${ym}-03`, title: '개천절' },
-  { date: `${ym}-09`, title: '한글날' },
+const MGRID = (month: string) => [
+  { date: `${month}-03`, title: '개천절' },
+  { date: `${month}-09`, title: '한글날' },
 ]
-const MGNAME = (ym: string) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5, 7))}월`
+const MGNAME = (month: string) => `${month.slice(0, 4)}년 ${Number(month.slice(5, 7))}월`
 const KMODES = [
   { id: 'light' as const, label: '라이트', desc: '밝은 바탕', icon: 't-sun' as const },
   { id: 'dark' as const, label: '다크', desc: '어두운 바탕', icon: 't-moon' as const },

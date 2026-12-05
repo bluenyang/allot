@@ -305,50 +305,50 @@ const toggle = (id: string) => {
   error.value = ''
 }
 function detail(i: Item) {
-  const s = i.s
+  const sp = i.s
   const totalSub =
-    s.how === 'split'
+    sp.how === 'split'
       ? t('spending.inst.totalSplit')
-      : s.how === 'buffer'
+      : sp.how === 'buffer'
         ? t('spending.inst.totalBuffer')
-        : s.fee > 0
-          ? t('spending.inst.totalFee', { p: fmtMoney(totalOf(s) - s.fee), f: fmtMoney(s.fee) })
+        : sp.fee > 0
+          ? t('spending.inst.totalFee', { p: fmtMoney(totalOf(sp) - sp.fee), f: fmtMoney(sp.fee) })
           : t('spending.inst.totalFree')
-  const orig = s.rounds.filter((r) => r.no <= s.count).sort((a, b) => a.no - b.no)
+  const orig = sp.rounds.filter((r) => r.no <= sp.count).sort((a, b) => a.no - b.no)
   // the per-round amount is the first round that is neither edited nor the last (the last takes the odd won); with none, the first round
   const lastO = orig[orig.length - 1]
   const eachR = orig.find((r) => !r.edited && r !== lastO) ?? orig[0]
-  const editedN = s.rounds.filter((r) => r.edited && r.state !== 'merged').length
+  const editedN = sp.rounds.filter((r) => r.edited && r.state !== 'merged').length
   const lastDiffers = !!lastO && !!eachR && lastO !== eachR && lastO.amount !== eachR.amount
   const eachSub =
     [
       ...(lastDiffers ? [t('spending.inst.eachLast', { amount: fmtMoney(lastO!.amount) })] : []),
       ...(editedN ? [t('spending.inst.eachEdited', { n: editedN })] : []),
-    ].join(' · ') || t('spending.inst.eachSame', { n: s.count })
+    ].join(' · ') || t('spending.inst.eachSame', { n: sp.count })
   const end = i.last ? ymText(i.last.date) : '—'
-  const leftSum = s.cancelled ? 0 : i.leftSum
+  const leftSum = sp.cancelled ? 0 : i.leftSum
   const leftSub =
-    s.cancelled && i.left.length
+    sp.cancelled && i.left.length
       ? t('spending.inst.leftCancelled')
       : i.left.length
         ? t('spending.inst.leftN', { n: i.left.length, ym: end })
         : t('spending.inst.leftDone', { ym: end })
   const per =
-    s.how === 'split'
+    sp.how === 'split'
       ? {
           monthly: t('spending.inst.interval.monthly', {
-            day: Number(s.rounds[0]?.date.slice(8, 10) ?? 1),
+            day: Number(sp.rounds[0]?.date.slice(8, 10) ?? 1),
           }),
           biweekly: t('spending.inst.interval.biweekly'),
           custom: t('spending.inst.interval.custom'),
-        }[s.interval ?? 'monthly']
+        }[sp.interval ?? 'monthly']
       : ''
   // the card (spec 013 S-13): a chosen one names itself and its billing day; a buffer use names the account whose buffer pays
-  const c = s.cardId ? (store.cards.find((x) => x.id === s.cardId) ?? null) : null
+  const c = sp.cardId ? (store.cards.find((x) => x.id === sp.cardId) ?? null) : null
   const acc = c?.accountId ? (store.accounts.find((a) => a.id === c.accountId) ?? null) : null
   const cardLabel = c ? c.name + (c.last4 ? ` ${c.last4}` : '') : t('spending.gen.pay.card')
   const pay =
-    s.how === 'buffer'
+    sp.how === 'buffer'
       ? acc
         ? t('spending.inst.payBuffer', {
             card: cardLabel,
@@ -356,49 +356,49 @@ function detail(i: Item) {
             buffer: fmtMoney(acc.buffer ?? 0),
           })
         : t('spending.inst.payBufferNone', { card: cardLabel })
-      : s.payBy === 'card'
+      : sp.payBy === 'card'
         ? c
           ? t('spending.inst.payCardNamed', {
               card: cardLabel,
               day: billingDayOf(c, store.settings),
             })
           : t('spending.inst.pay.card', { day: store.settings.billingDay })
-        : `${t(`spending.inst.pay.${s.payBy}` as 'spending.inst.pay.salary')}${per ? ` · ${per}` : ''}`
+        : `${t(`spending.inst.pay.${sp.payBy}` as 'spending.inst.pay.salary')}${per ? ` · ${per}` : ''}`
   // a card installment counts with the pay before each bill (spec 018 S-5); a split, also one paid by card, on the dates it is paid
   const where =
-    s.how === 'buffer'
+    sp.how === 'buffer'
       ? t('spending.inst.whereBuffer', { account: acc?.name ?? '—' })
       : t(
-          `spending.inst.where.${s.how === 'split' && s.payBy === 'card' ? 'salary' : s.payBy}` as 'spending.inst.where.card',
+          `spending.inst.where.${sp.how === 'split' && sp.payBy === 'card' ? 'salary' : sp.payBy}` as 'spending.inst.where.card',
         )
   // an edited round or an early payoff may leave the rounds adding up to something else than the total (S-4)
-  const total = totalOf(s)
-  const diff = s.rounds.some((r) => r.edited || r.state === 'merged') ? i.liveSum - total : 0
-  const fee = s.how === 'installment' && s.fee > 0 ? s.fee : 0
+  const total = totalOf(sp)
+  const diff = sp.rounds.some((r) => r.edited || r.state === 'merged') ? i.liveSum - total : 0
+  const fee = sp.how === 'installment' && sp.fee > 0 ? sp.fee : 0
   const rem = lastO && eachR ? lastO.amount - eachR.amount : 0
   const notes = [
-    s.cancelled
+    sp.cancelled
       ? t('spending.inst.noteCancelled')
       : i.done
         ? t('spending.inst.noteDone')
-        : s.how === 'split'
+        : sp.how === 'split'
           ? t('spending.inst.noteSplit')
-          : s.how === 'buffer'
+          : sp.how === 'buffer'
             ? t('spending.inst.noteBuffer', {
                 total: fmtMoney(total),
-                date: md(billOf(s, c)),
+                date: md(billOf(sp, c)),
                 account: acc?.name ?? '—',
                 month: orig[0] ? mon(orig[0].date) : '—',
                 each: fmtMoney(eachR?.amount ?? 0),
               })
             : t('spending.inst.noteCard'),
-    ...(fee ? [t('spending.inst.noteFee', { fee: fmtMoney(fee), n: s.count })] : []),
-    ...(!editedN && rem > 0 && s.how === 'installment'
+    ...(fee ? [t('spending.inst.noteFee', { fee: fmtMoney(fee), n: sp.count })] : []),
+    ...(!editedN && rem > 0 && sp.how === 'installment'
       ? [t('spending.inst.noteRemainder', { amount: fmtMoney(rem) })]
       : []),
   ]
   const nextNo = i.next?.no
-  const rounds = [...s.rounds]
+  const rounds = [...sp.rounds]
     .sort((a, b) => a.no - b.no)
     .map((r) => {
       const st =
@@ -409,30 +409,30 @@ function detail(i: Item) {
             : r.no === nextNo
               ? 'next'
               : 'left'
-      const rym = roundYmOf(s, r)
+      const rym = roundYmOf(sp, r)
       const m = monOf(rym)
-      const none = r.state === 'merged' || (s.cancelled && r.state === 'left')
+      const none = r.state === 'merged' || (sp.cancelled && r.state === 'left')
       const reflect = none
         ? t('spending.inst.reflectNone')
-        : s.payBy === 'subs'
+        : sp.payBy === 'subs'
           ? t('spending.inst.reflectSubs', { month: m })
           : t('spending.inst.reflectRem', { month: m })
       const paidIn = !none && rym !== ymOfDay(r.date) ? t('spending.paidIn', { month: m }) : ''
-      const of = none ? null : { kind: 'round' as const, spending: s, round: r }
+      const of = none ? null : { kind: 'round' as const, spending: sp, round: r }
       return {
         r,
         st,
-        label: roundLabel(s, r.no),
+        label: roundLabel(sp, r.no),
         reflect,
         paidIn,
         rym,
         of,
-        mk: of ? markFor(of, `${s.name} ${roundLabel(s, r.no)}`) : null,
+        mk: of ? markFor(of, `${sp.name} ${roundLabel(sp, r.no)}`) : null,
       }
     })
   const x = diff
   return {
-    s,
+    s: sp,
     notes,
     rounds,
     pay,
@@ -457,12 +457,12 @@ function detail(i: Item) {
       : t(x > 0 ? 'spending.inst.diffMore' : 'spending.inst.diffLess', {
           amount: fmtMoney(Math.abs(x)),
         }),
-    sub: `${howText(s)} · ${t(s.how === 'split' ? 'spending.inst.boughtSplit' : 'spending.inst.bought', { date: fmtDate(s.bought) })}`,
+    sub: `${howText(sp)} · ${t(sp.how === 'split' ? 'spending.inst.boughtSplit' : 'spending.inst.bought', { date: fmtDate(sp.bought) })}`,
   }
 }
-function roundLabel(s: Spending, no: number) {
-  return no <= s.count
-    ? t('spending.inst.roundOf', { no, n: s.count })
+function roundLabel(sp: Spending, no: number) {
+  return no <= sp.count
+    ? t('spending.inst.roundOf', { no, n: sp.count })
     : t('spending.inst.payoffRound')
 }
 const ST_TONE: Record<string, 'in' | 'warn' | 'none'> = {

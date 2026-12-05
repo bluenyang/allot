@@ -2306,7 +2306,7 @@ export interface BufferGauge {
 export function bufferGauge(
   acc: Account,
   st: Pick<AccountState, 'cards' | 'spendings'>,
-  today: string,
+  todayYmd: string,
   exceptId?: string,
 ): BufferGauge {
   const cards = new Set(st.cards.filter((c) => c.accountId === acc.id).map((c) => c.id))
@@ -2320,7 +2320,7 @@ export function bufferGauge(
       sp.id === exceptId
     )
       continue
-    for (const r of sp.rounds) if (r.state !== 'merged' && r.date > today) used += r.amount
+    for (const r of sp.rounds) if (r.state !== 'merged' && r.date > todayYmd) used += r.amount
   }
   const buffer = acc.buffer ?? 0
   return { buffer, used, left: buffer - used }
@@ -2332,19 +2332,19 @@ export function bufferGauge(
  * inside that month's period.
  */
 export function nextTransferYm(
-  today: string,
+  todayYmd: string,
   s: Settings,
   off: ReadonlySet<string>,
   cards: readonly Pick<Card, 'id' | 'usageFrom'>[] = [],
 ): string {
   const ctx = monthCtx(s, cards, off)
   const transfer = (ym: string) => dayIn(ym, s.transferDay, 'transfer', ctx).date
-  const ym = ymOfDate(today, ctx)
-  if (transfer(ym) > today) return ym
+  const ym = ymOfDate(todayYmd, ctx)
+  if (transfer(ym) > todayYmd) return ym
   const next = addYm(ym, 1)
   // with a card or pay basis a transfer date moved off a weekend can come before its own period (spec 018, concern 4):
   // when the next month's has passed too, it is the month after
-  return ctx.basis !== 'calendar' && transfer(next) <= today ? addYm(next, 1) : next
+  return ctx.basis !== 'calendar' && transfer(next) <= todayYmd ? addYm(next, 1) : next
 }
 
 export interface GoalAlert {
@@ -2356,8 +2356,12 @@ export interface GoalAlert {
  * The goal cards of 대기 중인 변경 (S-7): an account with a goal whose projected balance has reached it by this
  * month, still sending (no stop), and whose goal the user has not chosen to keep sending past.
  */
-export function goalAlerts(st: AccountState, today: string, off: ReadonlySet<string>): GoalAlert[] {
-  const now = ymOfDate(today, ctxOf(st, off))
+export function goalAlerts(
+  st: AccountState,
+  todayYmd: string,
+  off: ReadonlySet<string>,
+): GoalAlert[] {
+  const now = ymOfDate(todayYmd, ctxOf(st, off))
   const out: GoalAlert[] = []
   for (const a of st.accounts) {
     if (a.goal === null || a.goal === undefined || a.stopFrom || a.goalAck === a.goal) continue
@@ -2367,7 +2371,7 @@ export function goalAlerts(st: AccountState, today: string, off: ReadonlySet<str
       out.push({
         account: a,
         month,
-        stopFrom: nextTransferYm(today, st.settings, st.off ?? off, st.cards),
+        stopFrom: nextTransferYm(todayYmd, st.settings, st.off ?? off, st.cards),
       })
   }
   return out
@@ -3180,13 +3184,14 @@ export function incomeAt(
   const year = Number(ym.slice(0, 4))
   const items = state.incomes ?? []
   /** The calendar date of a yearly income in year `y` (a month without that day uses its last day). */
-  const dateIn = (i: IncomeItem, y: number) =>
+  const yearlyDateIn = (i: IncomeItem, y: number) =>
     nominalDay(`${y}-${String(i.month).padStart(2, '0')}`, i.day)
   /** The date on which a yearly income falls in this month's period, or null: the year of the name, or the one next to it. */
   const dueOn = (i: IncomeItem): string | null =>
     i.cycle === 'yearly' && i.month
-      ? ([year - 1, year, year + 1].map((y) => dateIn(i, y)).find((d) => ymOfDate(d, ctx) === ym) ??
-        null)
+      ? ([year - 1, year, year + 1]
+          .map((y) => yearlyDateIn(i, y))
+          .find((d) => ymOfDate(d, ctx) === ym) ?? null)
       : null
   const rows: IncomeLine[] = [
     line('salary', null, null, state.settings.payDay, state.settings.netPay),
@@ -3209,7 +3214,7 @@ export function incomeAt(
     .filter((i) => i.cycle === 'yearly' && i.month && dueOn(i) === null)
     .map((i) => {
       const next = [year - 1, year, year + 1, year + 2]
-        .map((y) => ymOfDate(dateIn(i, y), ctx))
+        .map((y) => ymOfDate(yearlyDateIn(i, y), ctx))
         .find((m) => m > ym)!
       return { id: i.id, name: i.name, amount: i.amount, ym: next }
     })
@@ -3290,7 +3295,7 @@ export type SpendStateName = 'cancelled' | 'paid' | 'billing' | 'planned'
 /** The state shown in the general tab (S-6). `today` is YYYY-MM-DD; `card` is the spending's card, for one that has no round. */
 export function spendState(
   sp: Spending,
-  today: string,
+  todayYmd: string,
   s: Settings,
   off: ReadonlySet<string>,
   card?: BillCard | null,
@@ -3300,7 +3305,7 @@ export function spendState(
   if (live.length && live.every((r) => r.state === 'paid')) return 'paid'
   if (sp.payBy === 'card') {
     const bill = live[0]?.date ?? cardBillDate(sp.bought, card, s, off)
-    if (today >= sp.bought && today < bill) return 'billing'
+    if (todayYmd >= sp.bought && todayYmd < bill) return 'billing'
   }
   return 'planned'
 }
@@ -4332,12 +4337,12 @@ export function maturityAmount(
  */
 export function maturityAlerts(
   st: AccountState,
-  today: string,
+  todayYmd: string,
   off: ReadonlySet<string>,
   handled: (accountId: string, ym: string) => boolean = () => false,
 ): GoalAlert[] {
   // this month by the basis; the maturity month is a name (the item's start month + its term) and is compared as one
-  const now = ymOfDate(today, ctxOf(st, off))
+  const now = ymOfDate(todayYmd, ctxOf(st, off))
   const out: GoalAlert[] = []
   for (const a of st.accounts) {
     if (a.use !== 'saving' || a.stopFrom) continue
@@ -4346,7 +4351,7 @@ export function maturityAlerts(
     out.push({
       account: a,
       month: m.ym,
-      stopFrom: nextTransferYm(today, st.settings, st.off ?? off, st.cards),
+      stopFrom: nextTransferYm(todayYmd, st.settings, st.off ?? off, st.cards),
     })
   }
   return out

@@ -55,7 +55,7 @@ const weeks = computed(() => {
   const n = Math.ceil((first.getDay() + daysIn) / 7)
   const max = props.max ?? 3
   return Array.from({ length: n }, (_, w) =>
-    Array.from({ length: 7 }, (_, i) => {
+    Array.from({ length: 7 }, (_d, i) => {
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + i)
       const date = iso(d)
       const evs = props.events[date] ?? []
