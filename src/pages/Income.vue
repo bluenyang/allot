@@ -29,9 +29,7 @@ import { vEll } from '../lib/ell'
 import PanelRow from '../components/ui/PanelRow.vue'
 import Pill from '../components/ui/Pill.vue'
 import RatioBar from '../components/ui/RatioBar.vue'
-import CardGrid from '../components/ui/CardGrid.vue'
-import HelpButton from '../components/ui/HelpButton.vue'
-import OpenLink from '../components/ui/OpenLink.vue'
+import SmallLink from '../components/ui/SmallLink.vue'
 import StatTile from '../components/ui/StatTile.vue'
 import SumLine from '../components/ui/SumLine.vue'
 import Tabs from '../components/ui/Tabs.vue'
@@ -331,7 +329,8 @@ function exportCsv() {
       </template>
     </PageSub>
 
-    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+    <div class="pgrid">
+      <div class="pmain">
         <!-- the three numbers and the bar (a phone: one card) -->
         <section v-if="phone" class="scard" data-testid="income-summary" :aria-label="t('income.summaryLabel', { month: monthName })">
           <div class="isum">
@@ -355,30 +354,6 @@ function exportCsv() {
             <span v-else class="hint">{{ t('income.barNone') }}</span>
           </section>
         </template>
-
-        <!-- spec 023 R-5: the side box's cards are body cards -->
-        <CardGrid :cols="2" :label="t('income.box.title', { month: monthName })" data-testid="income-box">
-        <section class="scard" data-testid="income-salary">
-          <h2>{{ salaryName }}</h2>
-          <KvList :items="salaryKv" />
-        </section>
-        <section class="scard">
-          <div class="sch"><h2>{{ t('income.aside.changeTitle') }}</h2><OpenLink to="/" :name="t('shell.pages.home')" /></div>
-          <p class="hint" style="margin:0;line-height:1.55">{{ t('income.aside.changeText') }} <b class="num" data-testid="box-left" :style="{ color: left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)', whiteSpace: 'nowrap' }">{{ fmtMoney(left) }}</b></p>
-          <span class="hint num">{{ t('income.box.leftTitle') }} <b data-testid="box-diff" :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b></span>
-        </section>
-        <section class="scard">
-          <!-- rule 5: the next three days; the link opens the 받은 돈 tab, which lists them all -->
-          <CapList :rows="days" :max="3" :key-of="(r) => r.key" :title="t('income.box.days')" :hint="t('income.box.count', { n: days.length })" :more-label="t('income.box.daysAll')" @more="tab = 'got'">
-            <template #default="{ row: r }"><PanelRow :data-income="r.line!.key" :name="r.name" :sub="`${mdd(r.date)} · ${r.accountId ? accountName(r.accountId) : t('income.box.toLeft')}`"
-              :dot="mark('in')" :amount="r.mark.main" :mark="r.mark" @receipt="openRow(r)" /></template>
-          </CapList>
-        </section>
-        <section class="scard">
-          <div class="sch"><h2>{{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) }) }}<HelpButton :text="`${t('income.desc')}\n${t('income.box.foot')}`" /></h2><span class="hint">{{ t('income.box.nextHint', { n: next.rows.filter((r) => r.expected > 0).length }) }}</span></div>
-          <b class="num" style="font-size:22px;font-weight:700" data-testid="box-next">{{ fmtMoney(next.expected) }}</b>
-        </section>
-        </CardGrid>
 
         <!-- rule 4 (user 2026-12-04): the page's tabs, outside the card, the same on a phone -->
         <Tabs v-model="tab" :items="tabs" :label="t('income.tabsLabel')" />
@@ -455,6 +430,33 @@ function exportCsv() {
         </section>
       </div>
 
+      <!-- the aside: shows only -->
+      <aside class="paside" :aria-label="t('income.box.title', { month: monthName })" data-testid="income-box">
+        <section class="scard" data-testid="income-salary">
+          <h2>{{ salaryName }}</h2>
+          <KvList :items="salaryKv" />
+        </section>
+        <section class="scard">
+          <h2>{{ t('income.aside.changeTitle') }}</h2>
+          <p class="hint" style="margin:0;line-height:1.55">{{ t('income.aside.changeText') }} <b class="num" data-testid="box-left" :style="{ color: left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)', whiteSpace: 'nowrap' }">{{ fmtMoney(left) }}</b></p>
+          <span class="hint num">{{ t('income.box.leftTitle') }} <b data-testid="box-diff" :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b></span>
+          <SmallLink to="/">{{ t('income.aside.seeHome') }}</SmallLink>
+        </section>
+        <section class="scard">
+          <!-- rule 5: the next three days; the link opens the 받은 돈 tab, which lists them all -->
+          <CapList :rows="days" :max="3" :key-of="(r) => r.key" :title="t('income.box.days')" :hint="t('income.box.count', { n: days.length })" :more-label="t('income.box.daysAll')" @more="tab = 'got'">
+            <template #default="{ row: r }"><PanelRow :data-income="r.line!.key" :name="r.name" :sub="`${mdd(r.date)} · ${r.accountId ? accountName(r.accountId) : t('income.box.toLeft')}`"
+              :dot="mark('in')" :amount="r.mark.main" :mark="r.mark" @receipt="openRow(r)" /></template>
+          </CapList>
+        </section>
+        <section class="scard">
+          <div class="sch"><h2>{{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) }) }}</h2><span class="hint">{{ t('income.box.nextHint', { n: next.rows.filter((r) => r.expected > 0).length }) }}</span></div>
+          <b class="num" style="font-size:22px;font-weight:700" data-testid="box-next">{{ fmtMoney(next.expected) }}</b>
+          <span class="hint">{{ t('income.desc') }}</span>
+          <span class="hint">{{ t('income.box.foot') }}</span>
+        </section>
+      </aside>
+    </div>
 
     <IncomeEditor v-if="incEdit !== undefined" :initial="incEdit" :month="month" @close="incEdit = undefined" />
     <SalaryEditor v-if="salaryOpen" @close="salaryOpen = false" />

@@ -6,8 +6,7 @@ export const MARK = `E2E-${Date.now().toString(36)}`
 const PATH = { home: '/', subs: '/spend/subs', events: '/events', dev: '/dev' } as const // 월급 분배's '/pay' is 돈의 흐름
 export async function go(page: Page, hash: keyof typeof PATH, tab?: string) {
   await page.goto(PATH[hash])
-  // 현황 has no tabs since spec 023 R-4: its number tiles say the data is on screen
-  await (hash === 'home' ? page.getByTestId('home-summary') : page.getByRole('tablist').first()).waitFor()
+  await page.getByRole('tablist').first().waitFor()
   // a tab, or (spec 022) a view of a segmented control (구독's 목록 / 전환 미리보기 / 변경 일정 / 이체액 계산)
   if (tab) await page.getByRole('tab', { name: tab }).or(page.locator('.seg').getByRole('button', { name: tab })).first().click()
 }

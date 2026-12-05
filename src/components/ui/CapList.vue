@@ -5,7 +5,7 @@
 // `moreTo` the link is a button that emits `more` (a view of the same page, e.g. a tab).
 import type { RouteLocationRaw } from 'vue-router'
 import { computed } from 'vue'
-import OpenLink from './OpenLink.vue'
+import SmallLink from './SmallLink.vue'
 
 defineEmits<{ more: [] }>()
 
@@ -18,10 +18,10 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
     <div v-if="title" :class="level === 3 ? 'sh' : 'sch'">
       <component :is="level === 3 ? 'h3' : 'h2'">{{ title }}</component>
       <span v-if="hint" class="hint num">{{ hint }}</span>
-      <OpenLink v-if="moreTo && moreLabel" :to="moreTo" :name="moreLabel" />
+      <SmallLink v-if="moreTo && moreLabel" :to="moreTo">{{ moreLabel }}</SmallLink>
       <button v-else-if="moreLabel" type="button" class="slink slbtn" @click="$emit('more')">{{ moreLabel }} →</button>
     </div>
     <div class="capr"><template v-for="(r, i) in shown" :key="keyOf ? keyOf(r) : i"><slot :row="r" :i="i" /></template></div>
-    <div v-if="!title && moreLabel" class="capmore"><OpenLink v-if="moreTo" :to="moreTo" :name="moreLabel" /><button v-else type="button" class="slink slbtn" @click="$emit('more')">{{ moreLabel }} →</button></div>
+    <div v-if="!title && moreLabel" class="capmore"><SmallLink v-if="moreTo" :to="moreTo">{{ moreLabel }}</SmallLink><button v-else type="button" class="slink slbtn" @click="$emit('more')">{{ moreLabel }} →</button></div>
   </div>
 </template>

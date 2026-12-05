@@ -18,9 +18,7 @@ import Dropdown from '../components/ui/Dropdown.vue'
 import FlowMini, { type MiniCard } from '../components/ui/FlowMini.vue'
 import FlowRibbons, { type FlowLink as RibbonLink, type FlowNode as RibbonNode } from '../components/ui/FlowRibbons.vue'
 import IconButton from '../components/ui/IconButton.vue'
-import Card from '../components/ui/Card.vue'
-import CardGrid from '../components/ui/CardGrid.vue'
-import DetailDialog from '../components/ui/DetailDialog.vue'
+import InfoPanel from '../components/ui/InfoPanel.vue'
 import KvList from '../components/ui/KvList.vue'
 import PageHead from '../components/ui/PageHead.vue'
 import PageSub from '../components/ui/PageSub.vue'
@@ -32,7 +30,7 @@ import PanelRow from '../components/ui/PanelRow.vue'
 import PanelSection from '../components/ui/PanelSection.vue'
 import Pill from '../components/ui/Pill.vue'
 import RatioBar from '../components/ui/RatioBar.vue'
-import OpenLink from '../components/ui/OpenLink.vue'
+import SmallLink from '../components/ui/SmallLink.vue'
 import TodoBox from '../components/ui/TodoBox.vue'
 import { ink, mark, type Tone } from '../components/ui/tone'
 import type { IconName } from '../components/ui/icons'
@@ -512,7 +510,8 @@ function exportCsv() {
       <StatTile v-for="k in tiles" :key="k.k" :data-kpi="k.k" :tone="k.tone" :label="k.label" :value="k.value" :sub="k.sub" :warn="k.warn" />
     </section>
 
-    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+    <div class="pgrid">
+      <div class="pmain">
         <section class="scard" data-testid="flow-map" :aria-label="t('mf.mapTitle')">
           <div class="sch">
             <div class="klegend" aria-hidden="true">
@@ -535,11 +534,24 @@ function exportCsv() {
             <Button sm icon="plus" data-testid="add-target" @click="targetEdit = { initial: null }">{{ t('flow.acc.addTarget') }}</Button>
           </div>
         </section>
+        <FlowSetup :ym="ym" @edit-account="(a) => (accEdit = a)" @view-account="(id) => (accView = id)" @edit-card="(c) => (cardEdit = c)" @add-transfer="xferEdit = { initial: null }" @link="linkOpen = true" />
+      </div>
 
-        <!-- ===== the month (spec 023 R-5: body cards, no side box) ===== -->
-        <CardGrid :cols="3" data-testid="flow-month" class="fmonth">
-          <Card :title="t('flow.todo')">
-            <div class="sec" style="border-bottom:0;gap:6px">
+      <!-- the info box (the design's 고른 카드 내역): shows only (a bottom sheet on a phone when a card is picked) -->
+      <div v-if="phone && pick" class="sheetbg" aria-hidden="true" @click="pick = null" />
+      <InfoPanel :title="boxTitle" :label="t('mf.boxLabel')" :kind="boxHead?.kind" :amount="boxHead?.amount" :amount-color="boxHead?.color" :sub="boxHead?.sub"
+        :class="['fbox', { sheet: phone && !!pick }]" data-testid="flow-box" :data-pick="pick ?? ''">
+        <template v-if="pick" #actions>
+          <div class="btns" style="flex:none;justify-content:flex-end">
+            <Button v-if="boxEdit" sm kind="pri" icon="pencil" data-testid="box-edit" @click="boxEdit()">{{ t('flow.edit') }}</Button>
+            <IconButton v-if="phone" icon="x" :label="t('common.close')" @click="pick = null" />
+            <Button v-else sm kind="ghost" icon="chev-l" data-testid="box-month" @click="pick = null">{{ t('mf.backToMonth') }}</Button>
+          </div>
+        </template>
+
+        <!-- ===== the month ===== -->
+        <template v-if="!pick">
+          <PanelSection :title="t('flow.todo')">
             <span v-if="!unlinked.length && fig.rest >= 0" class="hint">{{ t('flow.noTodo') }}</span>
             <TodoBox v-for="x in unlinked" :key="x.id" data-testid="todo-unlinked" :title="x.name" :reason="t('flow.unlinkedText')">
               <Button sm @click="pickFor = x.id">{{ t('flow.pickAccount') }}</Button>
@@ -547,54 +559,35 @@ function exportCsv() {
             <TodoBox v-if="fig.rest < 0" data-testid="todo-short" :title="t('flow.shortTitle')" :reason="t(fig.left < 0 ? 'flow.shortTargets' : 'flow.shortText', { amount: fmtMoney(-fig.rest) })">
               <Button sm @click="select(f.pay)">{{ t('flow.see') }}</Button>
             </TodoBox>
-            </div>
-          </Card>
-          <Card :title="t('flow.schedule')">
-            <div class="sec" style="border-bottom:0;gap:6px">
+          </PanelSection>
+          <PanelSection :title="t('flow.schedule')">
             <PanelRow plain :name="t('flow.schedPay', { from: payName, n: payTargets.length })" :sub="fmtDate(f.transferDate)" :dot="mark('out')" :amount="fmtMoney(payTargets.reduce((a, l) => a + l.amount, 0))" />
             <div v-for="x in transfersThisMonth" :key="x.l.key" class="lrow2" data-testid="sched-transfer">
               <PanelRow plain :name="transferOf(x.l.transferId)?.name ?? '—'" :sub="`${accTitle(x.from)} → ${titleOf(x.l.peer)} · ${dateLabel(x.l.date, f.period)}`" :dot="mark('out')" :amount="fmtMoney(x.l.amount)" />
               <IconButton icon="pencil" sm :label="t('flow.editOf', { name: transferOf(x.l.transferId)?.name ?? '' })" @click="editTransfer(x.l.transferId)" />
             </div>
             <span v-if="!transfersThisMonth.length" class="hint">{{ t('flow.schedNone') }}</span>
-            </div>
-          </Card>
-          <Card :title="t('flow.phases')">
-            <template #actions><Button sm icon="plus" data-testid="add-phase" @click="phaseEdit = { initial: null }">{{ t('flow.addPhase') }}</Button></template>
-            <div class="sec" style="border-bottom:0;gap:6px">
+          </PanelSection>
+          <PanelSection :title="t('flow.phases')">
+            <template #right><Button sm icon="plus" data-testid="add-phase" @click="phaseEdit = { initial: null }">{{ t('flow.addPhase') }}</Button></template>
             <span v-if="!phaseRows.length" class="hint">{{ t('flow.noPhase') }}</span>
             <div v-for="r in phaseRows" :key="r.p.id" class="lrow2" data-testid="phase-row" :data-phase="r.p.name">
               <PanelRow plain :name="`${t('payroll.phaseNo', { n: r.no })} ${r.p.name}${r.now ? ` · ${t('flow.now')}` : ''}`" :sub="[`${ymLabel(r.p.from)} ~ ${r.p.to ? ymLabel(r.p.to) : t('flow.ongoing')}`, r.p.note].filter(Boolean).join(' · ')" :dot="r.now ? 'var(--brand)' : 'var(--c-none)'" amount="" />
               <IconButton icon="chev-r" sm :label="t('flow.see')" @click="select(`ph:${r.p.id}`)" />
               <IconButton icon="pencil" sm :label="t('payroll.editPhaseOf', { name: r.p.name })" @click="phaseEdit = { initial: r.p }" />
             </div>
-            </div>
-          </Card>
-          <Card v-if="absent.length" :title="t('flow.absent.title', { n: absent.length })" data-testid="absent">
-            <div class="sec" style="border-bottom:0;gap:6px">
+          </PanelSection>
+          <PanelSection v-if="absent.length" :title="t('flow.absent.title', { n: absent.length })" data-testid="absent">
             <span class="hint">{{ t('flow.absent.hint') }}</span>
             <div v-for="n in absent" :key="n.id" class="lrow2" data-testid="absent-row" :data-name="n.name">
               <PanelRow plain :name="n.name ?? ''" :sub="n.targetKind ? labelOf(n.targetKind) : ''" dot="var(--c-none)" :amount="fmtMoney(0)" />
               <IconButton icon="pencil" sm :label="t('flow.absent.edit', { name: n.name ?? '' })" @click="editTarget(n.targetId)" />
             </div>
-            </div>
-          </Card>
-        </CardGrid>
-        <FlowSetup :ym="ym" @edit-account="(a) => (accEdit = a)" @view-account="(id) => (accView = id)" @edit-card="(c) => (cardEdit = c)" @add-transfer="xferEdit = { initial: null }" @link="linkOpen = true" />
-    </div>
-
-    <!-- dialogs -->
-    <!-- the picked card (the design's 고른 카드 내역; spec 023 R-5): the large dialog, a bottom sheet on a phone -->
-    <DetailDialog v-if="pick" :title="boxTitle" :hint="boxHead?.kind" data-testid="flow-box" :data-pick="pick ?? ''" @close="pick = null">
-        <div v-if="boxHead?.amount" class="fbhead"><b class="num big" :style="{ color: boxHead.color }">{{ boxHead.amount }}</b><span v-if="boxHead.sub" class="hint">{{ boxHead.sub }}</span></div>
-        <template #actions>
-          <div class="btns" style="flex:none;justify-content:flex-end">
-            <Button v-if="boxEdit" sm kind="pri" icon="pencil" data-testid="box-edit" @click="boxEdit()">{{ t('flow.edit') }}</Button>
-          </div>
+          </PanelSection>
         </template>
 
         <!-- ===== a phase ===== -->
-        <template v-if="phaseView">
+        <template v-else-if="phaseView">
           <PanelSection :title="t('flow.phaseFrom', { ym: ymLabel(phaseView.p.from) })">
             <template #right><span class="hint num">{{ t('payroll.phaseNo', { n: phaseView.no }) }} · {{ ymLabel(phaseView.p.from) }} ~ {{ phaseView.p.to ? ymLabel(phaseView.p.to) : t('flow.ongoing') }}</span></template>
             <div><PanelRow v-for="a in phaseView.amounts" :key="a.id" plain :name="a.name" :sub="a.was !== null && a.was !== a.now ? t('mf.was', { amount: fmtMoney(a.was) }) : ''" dot="var(--c-none)" :amount="fmtMoney(a.now)" /></div>
@@ -615,7 +608,7 @@ function exportCsv() {
         <!-- ===== an income ===== -->
         <template v-else-if="pickedIncome">
           <PanelSection :title="t('flow.inc.used')" data-testid="income-box">
-            <template #right><OpenLink to="/income" :name="t('shell.pages.income')" /></template>
+            <template #right><SmallLink to="/income">{{ t('flow.inc.edit') }}</SmallLink></template>
             <b class="num big" style="color:var(--in-ink)">{{ fmtMoney(pickedIncome.amount) }}</b>
             <PanelRow plain :name="t('flow.inc.received')" :sub="pickedIncome.extra ? t('flow.extra') : pickedIncome.received !== null ? t('mf.incGot', { amount: fmtMoney(pickedIncome.expected ?? 0) }) : t('mf.incWait')" :dot="mark('in')" :amount="pickedIncome.received !== null ? fmtMoney(pickedIncome.received) : '—'" />
             <PanelRow plain :name="t('flow.inc.account')" :sub="dateLabel(pickedIncome.date, f.period)" dot="var(--c-none)" :amount="titleOf(pickedIncome.to)" />
@@ -660,7 +653,7 @@ function exportCsv() {
                 <Button v-if="adjustable(targetOf(l.targetId)!.kind)" sm @click="adjusting = targetOf(l.targetId)!">{{ t('flow.adjust') }}</Button>
                 <Button v-if="['saving', 'invest'].includes(targetOf(l.targetId)!.kind)" sm @click="viewCalc(targetOf(l.targetId), l.amount)">{{ t('flow.calc') }}</Button>
                 <Button v-if="sendKind(targetOf(l.targetId)!) && modeOf(targetOf(l.targetId)!) === 'amount'" sm icon="swap" data-testid="change-from" @click="changing = { kind: 'target', id: l.targetId! }">{{ t('flow.change.btn') }}</Button>
-                <OpenLink v-if="KIND_PATH[targetOf(l.targetId)!.kind]" :to="KIND_PATH[targetOf(l.targetId)!.kind]!" :name="labelOf(targetOf(l.targetId)!.kind)" />
+                <SmallLink v-if="KIND_PATH[targetOf(l.targetId)!.kind]" :to="KIND_PATH[targetOf(l.targetId)!.kind]!">{{ t('payroll.splitIn', { menu: labelOf(targetOf(l.targetId)!.kind) }).replace(/\s*→$/, '') }}</SmallLink>
               </div>
             </template>
             <span v-if="!pickedAccount.in.length" class="hint" data-testid="own-hint">{{ t('flow.acc.own') }}</span>
@@ -747,15 +740,19 @@ function exportCsv() {
               <Button sm icon="pencil" @click="cardEdit = store.cards.find((c) => c.id === pickedOutgo!.cardId)!">{{ t('mf.editCard') }}</Button>
               <Button sm icon="swap" data-testid="card-pay-change" @click="cardPay = pickedOutgo.cardId!">{{ t('flow.cardPay.change') }}</Button>
             </template>
-            <OpenLink v-if="pickedOutgo.kind === 'subs' || pickedOutgo.kind === 'bill'" to="/spend/subs" :name="t('mf.kind.subs')" />
-            <OpenLink v-if="pickedOutgo.kind === 'living'" to="/living" :name="t('shell.pages.living')" />
-            <OpenLink v-if="pickedOutgo.kind === 'spend'" to="/spend/general" :name="t('shell.pages.spend')" />
+            <SmallLink v-if="pickedOutgo.kind === 'subs' || pickedOutgo.kind === 'bill'" to="/spend/subs">{{ t('mf.goSubs') }}</SmallLink>
+            <SmallLink v-if="pickedOutgo.kind === 'living'" to="/living">{{ t('payroll.openLiving') }}</SmallLink>
+            <SmallLink v-if="pickedOutgo.kind === 'spend'" to="/spend/general">{{ t('flow.spendLink') }}</SmallLink>
             <Button sm icon="swap" @click="select(pickedOutgo.account)">{{ t('mf.seeOf', { name: titleOf(pickedOutgo.account) }) }}</Button>
           </div>
         </template>
 
         <div v-if="boxFoot" class="sec" style="border-bottom:0"><KvList box :warn="boxFoot.warn" :items="boxFoot.items" data-testid="box-foot" /></div>
-    </DetailDialog>
+        <template #foot><span class="hint" style="flex:1 1 100%">{{ t('mf.boxFoot') }}</span></template>
+      </InfoPanel>
+    </div>
+
+    <!-- dialogs -->
     <TargetEditor v-if="targetEdit" :key="targetEdit.initial?.id ?? `new-${targetEdit.accountId ?? ''}`" :initial="targetEdit.initial" :account-id="targetEdit.accountId" :ym="ym" @close="targetEdit = null" />
     <PhaseEditor v-if="phaseEdit" :key="phaseEdit.initial?.id ?? `new-${phaseEdit.draft?.from ?? ''}`" :initial="phaseEdit.initial" :draft="phaseEdit.draft" :ym="ym" @close="phaseEdit = null" />
     <FlowEditDialog v-if="editOpen" :key="`fe-${editOpen.targetId ?? ''}-${ym}`" :ym="ym" :pay="f.totals.in" :target-id="editOpen.targetId" @close="editOpen = null" @new-phase="newPhaseFrom" @edit-target="editTargetFrom" />

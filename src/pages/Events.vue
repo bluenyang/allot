@@ -13,8 +13,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from '../components/ui/Button.vue'
-import CardGrid from '../components/ui/CardGrid.vue'
-import HelpButton from '../components/ui/HelpButton.vue'
 import CalendarGrid, { type CalChip } from '../components/ui/CalendarGrid.vue'
 import Dropdown from '../components/ui/Dropdown.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
@@ -214,7 +212,8 @@ function exportCsv() {
     </PageHead>
     <Tabs v-model="tab" :items="tabs" :label="t('timeline.tabsLabel')" />
 
-    <div v-if="tab === 'cal'" style="display:flex;flex-direction:column;gap:20px;min-width:0">
+    <div v-if="tab === 'cal'" class="pgrid">
+      <div class="pmain">
         <section class="scard" :aria-label="v('calLabel', { month: monthName })" data-testid="events-cal">
           <CalendarGrid
             v-model:selected="selected" :ym="ym" :events="chips" :holidays="holidays" :today="today" :weekdays="weekdays" :label="t('timeline.calendarLabel')"
@@ -232,23 +231,6 @@ function exportCsv() {
             :pick="canOpen(e)" :label="v('open', { name: e.name ?? e.title })" @pick="open(e)"
           />
         </section>
-
-        <!-- spec 023 R-5: the chosen day and the month's totals are body cards (no side box) -->
-        <CardGrid :cols="2" :label="dayText(selected)" class="dk-only">
-        <section class="scard evday dk-only" data-testid="events-day">
-          <h2 style="margin:0;font-size:17px">{{ dayText(selected) }}</h2>
-          <p v-if="!dayEvents.length" class="hint" style="margin:0">{{ v('dayEmpty') }}</p>
-          <LedgerRow
-            v-for="(e, i) in dayEvents" :key="i" :name="e.name ?? e.title" :sub="subOf(e)" :amount="amountOf(e)" :tone="toneOf(calTone(e.kind))"
-            :pick="canOpen(e)" :label="v('open', { name: e.name ?? e.title })" @pick="open(e)"
-          />
-          <Button sm icon="plus" style="align-self:flex-start;margin-top:6px" @click="adding = true">{{ v('dayAdd') }}</Button>
-        </section>
-        <section class="scard dk-only" data-testid="events-totals">
-          <div class="sch"><h2>{{ v('totals', { month: monthName }) }}<HelpButton :text="v('totalsHint')" /></h2></div>
-          <dl class="kvl"><template v-for="r in totals" :key="r.k"><dt>{{ r.k }}</dt><dd class="strong num" :style="{ color: r.c }">{{ r.v }}</dd></template></dl>
-        </section>
-        </CardGrid>
 
         <section class="scard evday" :aria-label="agendaTitle" data-testid="events-agenda">
           <div class="sch"><h2>{{ agendaTitle }}</h2><span class="hint num">{{ t('timeline.agendaCount', { n: monthEvents.length + plans.length }) }}</span></div>
@@ -268,6 +250,23 @@ function exportCsv() {
           <div class="evfoot"><span>{{ subsLabel }}</span><b class="num">{{ fmtMoney(subTotal) }}</b></div>
         </section>
       </div>
+
+      <aside class="paside" :aria-label="dayText(selected)">
+        <section class="scard evday dk-only" data-testid="events-day">
+          <h2 style="margin:0;font-size:17px">{{ dayText(selected) }}</h2>
+          <p v-if="!dayEvents.length" class="hint" style="margin:0">{{ v('dayEmpty') }}</p>
+          <LedgerRow
+            v-for="(e, i) in dayEvents" :key="i" :name="e.name ?? e.title" :sub="subOf(e)" :amount="amountOf(e)" :tone="toneOf(calTone(e.kind))"
+            :pick="canOpen(e)" :label="v('open', { name: e.name ?? e.title })" @pick="open(e)"
+          />
+          <Button sm icon="plus" style="align-self:flex-start;margin-top:6px" @click="adding = true">{{ v('dayAdd') }}</Button>
+        </section>
+        <section class="scard dk-only" data-testid="events-totals">
+          <div class="sch"><h2>{{ v('totals', { month: monthName }) }}</h2><span class="hint">{{ v('totalsHint') }}</span></div>
+          <dl class="kvl"><template v-for="r in totals" :key="r.k"><dt>{{ r.k }}</dt><dd class="strong num" :style="{ color: r.c }">{{ r.v }}</dd></template></dl>
+        </section>
+      </aside>
+    </div>
 
     <section v-else-if="tab === 'timeline'" class="scard evday" data-testid="events-timeline">
       <div class="evbar">

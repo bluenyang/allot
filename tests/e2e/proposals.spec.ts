@@ -39,7 +39,7 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   await expect(card.locator('.pc2-t')).toHaveText(`${MARK} note`)
   await expect(card.locator('.kpill', { hasText: '확인 대기' })).toBeVisible()
   await expect(card).toContainText(`구독 추가 · ${SUB}`)
-  // the preview (spec 022 R-4; spec 023 R-5: in the detail dialog once the card is picked): rows before and after, and the month's transfer and
+  // the preview (spec 022 R-4: in the aside once the card is picked): rows before and after, and the month's transfer and
   // distribution before and after
   await card.locator('button.pc2-b').click()
   await expect(card.locator('button.pc2-b')).toHaveAttribute('aria-pressed', 'true')
@@ -55,8 +55,6 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   await expect(det).toContainText('월간')
   await expect(det).toContainText('0%')
   await expect(det).toContainText('미확인')
-  // spec 023 R-5: the preview is the detail dialog; it closes before the card's buttons
-  await page.getByTestId('pending-detail').getByRole('button', { name: '닫기' }).last().click()
   // the sidebar badge counts the waiting proposals
   await expect(page.locator('aside.side').getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: /대기 중인 변경/ }).locator('.cnt')).toHaveText(/^[1-9]/)
   // nothing is applied yet
@@ -131,7 +129,7 @@ test('pending: an AI spending proposal shows the month numbers, confirming it ad
   // the card's effect line: this month's 여유 falls by the amount
   const fmt = (n: number) => n.toLocaleString('ko-KR')
   await expect(pcard.locator('.pc2-l')).toContainText(fmt(SPEND_AMOUNT))
-  // the rows: the spending and its round, with the name (spec 022 R-4; spec 023 R-5: in the detail dialog once the card is picked)
+  // the rows: the spending and its round, with the name (spec 022 R-4: in the aside once the card is picked)
   await pcard.locator('button.pc2-b').click()
   const det = page.locator(`[data-detail="${made.proposalId as string}"]`)
   await expect(det).toContainText(SPEND)
@@ -144,7 +142,6 @@ test('pending: an AI spending proposal shows the month numbers, confirming it ad
   await expect(box.locator('[data-net]'), 'the remainder target moves by the amount').toContainText(fmt(SPEND_AMOUNT))
   await expect(box.getByTestId('m-transfer')).toContainText(fmt(m0.transferKrw.before))
   await expect(box.getByTestId('m-transfer')).toContainText(fmt(m0.transferKrw.after))
-  await page.getByTestId('pending-detail').getByRole('button', { name: '닫기' }).last().click()
 
   await pcard.getByRole('button', { name: '확인', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '제안을 적용했어요' })).toBeVisible()

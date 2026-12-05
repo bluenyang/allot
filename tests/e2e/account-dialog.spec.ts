@@ -150,7 +150,6 @@ test('(spec 023 R-9) 흐름: an account’s 고치기 opens what sends to it —
   const amount = page.getByRole('dialog', { name: `${fixed!.name} 고치기` })
   await expect(amount).toBeVisible()
   await amount.getByRole('button', { name: '취소' }).click()
-  await page.getByTestId('flow-box').getByRole('button', { name: '닫기' }).last().click()
   // the account that only gets the left over: the 여유 전부 target's own dialog, not the first target's amount
   await node(rest!.accountId!).click()
   await page.getByTestId('box-edit').click()
