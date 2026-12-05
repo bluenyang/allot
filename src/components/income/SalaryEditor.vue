@@ -93,7 +93,7 @@ async function write() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('income.foot') }}</span
       >

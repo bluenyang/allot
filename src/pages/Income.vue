@@ -597,7 +597,7 @@ function exportCsv() {
 
 <template>
   <main
-    class="main income"
+    class="income mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="income"
   >
     <PageHead
@@ -625,7 +625,7 @@ function exportCsv() {
       >
       <span
         v-if="period"
-        class="hint num"
+        class="text-12 text-ink-3 tabular-nums"
         data-testid="income-period"
         >{{ period }}</span
       >
@@ -647,38 +647,50 @@ function exportCsv() {
       </template>
     </PageSub>
 
-    <div class="pgrid">
-      <div class="pmain">
+    <div
+      class="flex flex-wrap items-start gap-5 max-[760px]:gap-4 [&:has(>_.fpanel)]:grid [&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)] [&:has(>_.paside)]:grid [&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)]"
+    >
+      <div class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4">
         <!-- the three numbers and the bar (a phone: one card) -->
         <section
           v-if="phone"
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="income-summary"
           :aria-label="t('income.summaryLabel', { month: monthName })"
         >
-          <div class="isum">
-            <span data-kpi="expected"
-              ><small>{{ t('income.expectedShort') }}</small
-              ><b class="num">{{ fmtMoney(income.expected) }}</b></span
+          <div class="isum grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2">
+            <span
+              class="flex min-w-0 flex-col gap-0.75"
+              data-kpi="expected"
+              ><small class="text-12 font-semibold text-ink-3">{{
+                t('income.expectedShort')
+              }}</small
+              ><b class="text-15 font-bold whitespace-nowrap tabular-nums">{{
+                fmtMoney(income.expected)
+              }}</b></span
             >
-            <span data-kpi="received"
-              ><small>{{ t('income.received') }}</small
+            <span
+              class="flex min-w-0 flex-col gap-0.75"
+              data-kpi="received"
+              ><small class="text-12 font-semibold text-ink-3">{{ t('income.received') }}</small
               ><b
-                class="num"
+                class="text-15 font-bold whitespace-nowrap tabular-nums"
                 style="color: var(--in-ink)"
                 >{{ fmtMoney(income.total) }}</b
               ></span
             >
-            <span data-kpi="diff"
-              ><small>{{ t('income.diffToLeft') }}</small
+            <span
+              class="flex min-w-0 flex-col gap-0.75"
+              data-kpi="diff"
+              ><small class="text-12 font-semibold text-ink-3">{{ t('income.diffToLeft') }}</small
               ><b
-                class="num"
+                class="text-15 font-bold whitespace-nowrap tabular-nums"
                 :style="{ color: diffInk(income.diff) }"
                 >{{ signed(income.diff) }}</b
               ></span
             >
           </div>
-          <span class="hint num">{{ diffNote }}</span>
+          <span class="text-12 text-ink-3 tabular-nums">{{ diffNote }}</span>
           <RatioBar
             v-if="fig.got + fig.est > 0"
             :parts="bar"
@@ -687,7 +699,7 @@ function exportCsv() {
         </section>
         <template v-else>
           <section
-            class="stats"
+            class="grid grid-cols-[repeat(auto-fit,_minmax(170px,_1fr))] gap-3 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[760px]:gap-2.5"
             data-testid="income-summary"
             :aria-label="t('income.summaryLabel', { month: monthName })"
           >
@@ -718,12 +730,14 @@ function exportCsv() {
             />
           </section>
           <section
-            class="scard"
+            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             data-testid="income-bar"
           >
-            <div class="sch">
-              <h2>{{ t('income.barTitle') }}<HelpButton :text="t('income.barHelp')" /></h2>
-              <span class="hint num">{{
+            <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="m-0 text-15 font-bold">
+                {{ t('income.barTitle') }}<HelpButton :text="t('income.barHelp')" />
+              </h2>
+              <span class="text-12 text-ink-3 tabular-nums">{{
                 t('income.barBase', { amount: fmtMoney(income.expected) })
               }}</span>
             </div>
@@ -734,7 +748,7 @@ function exportCsv() {
             />
             <span
               v-else
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('income.barNone') }}</span
             >
           </section>
@@ -746,37 +760,71 @@ function exportCsv() {
           :items="tabs"
           :label="t('income.tabsLabel')"
         />
-        <section :class="phone ? 'icol' : 'scard tcard'">
+        <section
+          :class="
+            phone
+              ? 'flex flex-col gap-2.5'
+              : 'scard tcard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0'
+          "
+        >
           <!-- 받은 돈: the last six months -->
           <div
             v-if="tab === 'got'"
             data-testid="income-month"
-            :class="phone ? 'icol' : ''"
+            :class="phone ? 'flex flex-col gap-2.5' : ''"
           >
             <div
               v-if="!phone"
-              class="tw"
+              class="overflow-x-auto"
             >
-              <table class="tbl itbl">
+              <table class="tbl itbl w-full border-collapse text-14">
                 <thead>
                   <tr>
-                    <th scope="col">{{ t('income.colDate') }}</th>
-                    <th scope="col">{{ t('income.colName') }}</th>
-                    <th scope="col">{{ t('income.colAccount') }}</th>
+                    <th
+                      class="border-b border-b-line px-4 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                      scope="col"
+                    >
+                      {{ t('income.colDate') }}
+                    </th>
+                    <th
+                      class="border-b border-b-line px-4 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                      scope="col"
+                    >
+                      {{ t('income.colName') }}
+                    </th>
+                    <th
+                      class="border-b border-b-line px-4 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                      scope="col"
+                    >
+                      {{ t('income.colAccount') }}
+                    </th>
                     <th
                       scope="col"
-                      class="r"
+                      class="r border-b border-b-line px-4 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                     >
                       {{ t('income.colExpected') }}
                     </th>
                     <th
                       scope="col"
-                      class="r"
+                      class="r border-b border-b-line px-4 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                     >
                       {{ t('income.colGot') }}
                     </th>
-                    <th scope="col">{{ t('income.colState') }}</th>
-                    <th scope="col"><span class="vh">{{ t('income.colAction') }}</span></th>
+                    <th
+                      class="border-b border-b-line px-4 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                      scope="col"
+                    >
+                      {{ t('income.colState') }}
+                    </th>
+                    <th
+                      class="border-b border-b-line px-4 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                      scope="col"
+                    >
+                      <span
+                        class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
+                        >{{ t('income.colAction') }}</span
+                      >
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -793,42 +841,52 @@ function exportCsv() {
                     :class="{ cur: r.current }"
                   >
                     <td
-                      class="num nw"
+                      class="border-b border-b-pale px-4 py-3 align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
                       style="color: var(--ink-3)"
                     >
                       {{ mdd(r.date) }}
                     </td>
-                    <td class="nmc">
+                    <td
+                      class="nmc w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+                    >
                       <b
                         v-ell
-                        class="nm"
+                        class="nm block max-w-full min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
                         >{{ r.name }}</b
                       ><small
                         v-ell
-                        class="hint"
+                        class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
                         >{{ r.note }}</small
                       >
                     </td>
-                    <td class="accc"><Ell :text="accountName(r.accountId) || '—'" /></td>
                     <td
-                      class="r num nw"
+                      class="w-[60%] max-w-0 min-w-26 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+                    >
+                      <Ell :text="accountName(r.accountId) || '—'" />
+                    </td>
+                    <td
+                      class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
                       style="color: var(--ink-3)"
                     >
                       {{ r.expected }}
                     </td>
                     <td
-                      class="r num nw"
+                      class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
                       style="font-weight: 600; color: var(--in-ink)"
                     >
                       {{ r.got }}
                     </td>
-                    <td class="nw">
+                    <td
+                      class="border-b border-b-pale px-4 py-3 align-middle whitespace-nowrap first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+                    >
                       <Mark
                         :mark="r.mark"
                         focusable
                       />
                     </td>
-                    <td class="r nw">
+                    <td
+                      class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+                    >
                       <RowActions
                         :slots="1"
                         :items="[rowAct(r)]"
@@ -842,7 +900,7 @@ function exportCsv() {
               <div
                 v-for="r in rows"
                 :key="r.key"
-                class="rcard"
+                class="rcard flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3"
                 :data-testid="
                   r.line
                     ? r.current
@@ -851,20 +909,28 @@ function exportCsv() {
                     : `inc-extra-${r.extra!.id}`
                 "
               >
-                <div class="rch">
-                  <span class="nm"
-                    ><b v-ell>{{ r.name }}</b
-                    ><small v-ell>{{ mdd(r.date) }} · {{ r.note }}</small></span
+                <div class="flex items-start justify-between gap-2.5">
+                  <span class="nm flex min-w-0 flex-col gap-0.5"
+                    ><b
+                      class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
+                      v-ell
+                      >{{ r.name }}</b
+                    ><small
+                      class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
+                      v-ell
+                      >{{ mdd(r.date) }} · {{ r.note }}</small
+                    ></span
                   ><Mark
                     :mark="r.mark"
                     focusable
                   />
                 </div>
-                <div class="rcb">
-                  <span class="nm"
-                    ><small>{{ t('income.colExpected') }} {{ r.expected }}</small
+                <div class="rcb flex items-center justify-between gap-2.5">
+                  <span class="nm flex min-w-0 flex-col gap-0.5"
+                    ><small class="text-12 text-ink-3"
+                      >{{ t('income.colExpected') }} {{ r.expected }}</small
                     ><b
-                      class="num"
+                      class="text-16 font-bold wrap-anywhere break-keep whitespace-nowrap tabular-nums"
                       style="color: var(--in-ink)"
                       >{{ r.got }}</b
                     ></span
@@ -880,31 +946,33 @@ function exportCsv() {
               v-if="!rows.length"
               :title="t('income.noRows')"
             />
-            <div class="lmore">
+            <div class="flex items-center gap-2.5 px-5 py-3 max-[760px]:px-3.5 max-[760px]:py-3">
               <Button
                 sm
                 icon="chev-d"
                 data-testid="inc-more"
                 @click="ledgerMonths += 6"
                 >{{ t('income.moreMonths', { n: 6 }) }}</Button
-              ><span class="hint">{{ t('income.shownMonths', { n: ledgerMonths }) }}</span>
+              ><span class="text-12 text-ink-3">{{
+                t('income.shownMonths', { n: ledgerMonths })
+              }}</span>
             </div>
             <div
-              class="tfoot"
+              class="tfoot flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-5 py-3"
               data-testid="inc-total"
             >
-              <span class="tot num">
+              <span class="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
                 <b
                   >{{ t('income.totalOf', { month: monthName })
                   }}<HelpButton :text="t('income.footHint')"
                 /></b>
-                <span class="hint"
+                <span class="text-12 text-ink-3"
                   >{{ t('income.colExpected') }} {{ fmtMoney(income.expected) }}</span
                 >
                 <b>{{ fmtMoney(income.total) }}</b>
                 <b :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b>
                 <span
-                  class="hint"
+                  class="text-12 text-ink-3"
                   data-testid="confirmed-n"
                   >{{ t('income.confirmedN', { n: fig.confirmed, m: monthRows.length }) }}</span
                 >
@@ -923,9 +991,15 @@ function exportCsv() {
           <div
             v-if="tab === 'regular'"
             data-testid="income-regular"
-            :class="phone ? 'icol' : ''"
+            :class="phone ? 'flex flex-col gap-2.5' : ''"
           >
-            <div :class="phone ? 'rhead' : 'tfoot top'">
+            <div
+              :class="
+                phone
+                  ? 'flex items-center gap-2'
+                  : 'tfoot top flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-b-line px-5 py-3 [border-top:0]'
+              "
+            >
               <b>{{ t('income.regularTitle') }}</b><span style="flex-grow: 1" />
               <Button
                 sm
@@ -937,12 +1011,22 @@ function exportCsv() {
             <div
               v-for="g in regular"
               :key="g.id ?? 'salary'"
-              :class="phone ? 'rcard' : 'rgrow'"
+              :class="
+                phone
+                  ? 'rcard flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3'
+                  : 'rgrow flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-t-line px-5 py-3.5 max-[760px]:px-3.5 max-[760px]:py-3 [.tfoot.top+&]:[border-top:0]'
+              "
               :data-testid="g.id === null ? 'reg-salary' : `reg-${g.id}`"
             >
-              <span class="nm"
-                ><b v-ell>{{ g.name }}</b
-                ><small v-ell
+              <span
+                class="nm [.rcard_&]:flex [.rcard_&]:min-w-0 [.rcard_&]:flex-col [.rcard_&]:gap-0.5 [.rgrow_&]:flex [.rgrow_&]:min-w-0 [.rgrow_&]:[flex:1_1_220px] [.rgrow_&]:flex-col [.rgrow_&]:gap-0.5"
+                ><b
+                  class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap [.rcard_.nm_&]:text-15 [.rcard_.nm_&]:font-semibold [.rcard_.nm_&]:wrap-anywhere [.rcard_.nm_&]:break-keep [.rgrow_.nm_&]:text-15 [.rgrow_.nm_&]:font-semibold [.rgrow_.nm_&]:wrap-anywhere [.rgrow_.nm_&]:break-keep"
+                  v-ell
+                  >{{ g.name }}</b
+                ><small
+                  class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap [.rcard_.nm_&]:text-12 [.rcard_.nm_&]:text-ink-3 [.rgrow_.nm_&]:text-12 [.rgrow_.nm_&]:text-ink-3"
+                  v-ell
                   >{{ g.rule
                   }}<template v-if="phone && accountName(g.accountId)">
                     · {{ accountName(g.accountId) }}</template
@@ -951,10 +1035,12 @@ function exportCsv() {
               >
               <span
                 v-if="!phone"
-                class="hint rga"
+                class="[flex:1_1_140px] text-12 text-ink-3"
                 ><Ell :text="accountName(g.accountId) || '—'"
               /></span>
-              <b class="num rgv">{{ fmtMoney(g.amount) }}</b>
+              <b class="text-15 font-semibold whitespace-nowrap text-income-ink tabular-nums">{{
+                fmtMoney(g.amount)
+              }}</b>
               <RowActions
                 :slots="2"
                 :items="[
@@ -988,7 +1074,11 @@ function exportCsv() {
           <!-- 예상과의 차이: the last six months -->
           <div
             v-if="tab === 'diff'"
-            :class="phone ? 'scard' : 'tbody'"
+            :class="
+              phone
+                ? 'scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3'
+                : '[.tcard_&]:flex [.tcard_&]:flex-col [.tcard_&]:gap-3.5 [.tcard_&]:px-5 [.tcard_&]:pt-4.5 [.tcard_&]:pb-5'
+            "
             data-testid="income-history"
           >
             <DiffBars
@@ -1006,7 +1096,7 @@ function exportCsv() {
                 })
               "
             />
-            <span class="hint num"
+            <span class="text-12 text-ink-3 tabular-nums"
               ><template v-if="avg"
                 >{{ t('income.avgLine', { n: avg.n }) }}
                 <b :style="{ color: diffInk(avg.avg) }">{{ signed(avg.avg) }}</b></template
@@ -1018,20 +1108,22 @@ function exportCsv() {
 
       <!-- the aside: shows only -->
       <aside
-        class="paside"
+        class="paside flex min-w-0 [flex:0_0_340px] flex-col gap-4"
         :aria-label="t('income.box.title', { month: monthName })"
         data-testid="income-box"
       >
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="income-salary"
         >
-          <h2>{{ salaryName }}</h2>
+          <h2 class="m-0 text-15 font-bold">{{ salaryName }}</h2>
           <KvList :items="salaryKv" />
         </section>
-        <section class="scard">
-          <div class="sch">
-            <h2>
+        <section
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+        >
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="m-0 text-15 font-bold">
               {{ t('income.aside.changeTitle') }}<HelpButton :text="t('income.aside.changeText')" />
             </h2>
             <OpenLink
@@ -1039,7 +1131,7 @@ function exportCsv() {
               :name="t('shell.pages.home')"
             />
           </div>
-          <span class="hint num"
+          <span class="text-12 text-ink-3 tabular-nums"
             >{{ t('income.aside.leftNow') }}
             <b
               data-testid="box-left"
@@ -1047,7 +1139,7 @@ function exportCsv() {
               >{{ fmtMoney(left) }}</b
             ></span
           >
-          <span class="hint num"
+          <span class="text-12 text-ink-3 tabular-nums"
             >{{ t('income.box.leftTitle') }}
             <b
               data-testid="box-diff"
@@ -1056,7 +1148,9 @@ function exportCsv() {
             ></span
           >
         </section>
-        <section class="scard">
+        <section
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+        >
           <!-- rule 5: the next three days; the link opens the 받은 돈 tab, which lists them all -->
           <CapList
             :rows="days"
@@ -1079,18 +1173,20 @@ function exportCsv() {
             /></template>
           </CapList>
         </section>
-        <section class="scard">
-          <div class="sch">
-            <h2>
+        <section
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+        >
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="m-0 text-15 font-bold">
               {{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) })
               }}<HelpButton :text="`${t('income.desc')}\n${t('income.box.foot')}`" />
             </h2>
-            <span class="hint">{{
+            <span class="text-12 text-ink-3">{{
               t('income.box.nextHint', { n: next.rows.filter((r) => r.expected > 0).length })
             }}</span>
           </div>
           <b
-            class="num"
+            class="tabular-nums"
             style="font-size: 22px; font-weight: 700"
             data-testid="box-next"
             >{{ fmtMoney(next.expected) }}</b

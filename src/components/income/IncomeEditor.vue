@@ -146,9 +146,9 @@ async function confirmDelete() {
         :placeholder="t('income.editor.namePh')"
         data-testid="inc-name"
     /></Field>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <span
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         id="inc-cycle-l"
         >{{ t('income.editor.cycle') }} <HelpButton :text="t('income.editor.cycleTip')"
       /></span>
@@ -160,8 +160,10 @@ async function confirmDelete() {
     </div>
     <!-- the day first: choosing 해마다 adds the month beside it; the pair stays two columns on a phone too (.g2.keep) and
          the day's hint runs under both, so neither the day nor anything under it (the amount, the save button) moves -->
-    <div class="fld">
-      <div class="g2 keep">
+    <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
+      >
         <Field
           v-slot="{ id, lid }"
           :label="t('income.editor.day')"
@@ -194,7 +196,7 @@ async function confirmDelete() {
           />
         </Field>
       </div>
-      <span class="hint">{{ t('income.editor.dayHint') }}</span>
+      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('income.editor.dayHint') }}</span>
     </div>
     <Field
       v-slot="{ id }"
@@ -252,7 +254,7 @@ async function confirmDelete() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('income.foot') }}</span
       >

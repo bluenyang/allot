@@ -128,7 +128,7 @@ async function remove() {
         >{{ t('common.delete') }}</Button
       >
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('income.foot') }}</span
       >
