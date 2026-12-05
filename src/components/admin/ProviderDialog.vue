@@ -10,6 +10,7 @@ import Button from '../ui/Button.vue'
 import ChoiceCards from '../ui/ChoiceCards.vue'
 import CopyRow from '../ui/CopyRow.vue'
 import Dialog from '../ui/Dialog.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import Field from '../ui/Field.vue'
 import Note from '../ui/Note.vue'
 import SettingsRow from '../ui/SettingsRow.vue'
@@ -118,7 +119,7 @@ async function save() {
         <b>{{ t('admin.pwPolicyTitle') }}</b>
         <Note v-if="pwPolicy && !pwPolicy.stored">{{ t('security.defaultNote') }}</Note>
         <Field v-slot="{ id }" :label="t('security.minLength')" :hint="t('security.minLengthHint')"><input :id="id" v-model.number="pwDraft.minLength" class="in num" type="number" inputmode="numeric" min="8" max="128" step="1" data-testid="pp-min"></Field>
-        <div class="fld"><span class="lbl">{{ t('security.signupRule') }}</span><span class="hint">{{ t('security.signupRuleHint') }}</span></div>
+        <div class="fld"><span class="lbl">{{ t('security.signupRule') }}<HelpButton :text="t('security.signupRuleHint')" /></span></div>
         <SettingsRow :title="t('security.lockout')" :desc="t('security.lockoutHint')"><Switch v-model="lockout" :label="t('security.lockout')" /></SettingsRow>
         <div v-if="pwDraft.lockout.enabled" class="setg2">
           <Field v-slot="{ id }" :label="t('security.attempts')" :hint="t('security.attemptsHint')"><input :id="id" v-model.number="pwDraft.lockout.attempts" class="in num" type="number" inputmode="numeric" min="3" max="20" step="1"></Field>

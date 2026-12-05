@@ -9,6 +9,7 @@ import DangerBox from '../ui/DangerBox.vue'
 import DateField from '../ui/DateField.vue'
 import Dialog from '../ui/Dialog.vue'
 import Dropdown from '../ui/Dropdown.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import Field from '../ui/Field.vue'
 import KvTiles from '../ui/KvTiles.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
@@ -148,10 +149,9 @@ async function confirmDelete() { askDel.value = false; await remove() }
         <Dropdown v-if="subOpts.length" :id="id" v-model="subId" :options="subOpts" :title="t('subscriptions.targetSub')" full :labelledby="lid" data-testid="pc-sub" />
       </Field>
       <div class="fld">
-        <span id="c-eff-l" class="lbl">{{ t('subscriptions.effective') }}</span>
+        <span id="c-eff-l" class="lbl">{{ t('subscriptions.effective') }}<HelpButton :text="undated ? t('subscriptions.dateHintUndated') : t('subscriptions.dateHintDated')" /></span>
         <span class="hrow"><Switch v-model="undated" :label="t('subscriptions.noDate')" /><span>{{ t('subscriptions.noDate') }}</span></span>
         <DateField v-if="!undated" id="c-eff" v-model="effective" labelledby="c-eff-l" :today="today" />
-        <span class="hint">{{ undated ? t('subscriptions.dateHintUndated') : t('subscriptions.dateHintDated') }}</span>
       </div>
     </template>
 

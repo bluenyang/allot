@@ -9,6 +9,7 @@ import Button from '../ui/Button.vue'
 import DangerBox from '../ui/DangerBox.vue'
 import DataTable from '../ui/DataTable.vue'
 import Dialog from '../ui/Dialog.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import Field from '../ui/Field.vue'
 import IconButton from '../ui/IconButton.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
@@ -79,8 +80,7 @@ async function confirmDelete() {
     </DataTable>
     <Note v-else>{{ t('payroll.splitEmpty') }}</Note>
     <Note v-if="rows.length && ratioSum !== 100" warn data-testid="split-sum">{{ t('payroll.ratioSum', { n: ratioSum }) }}</Note>
-    <span class="hint">{{ t('payroll.splitNote') }}</span>
-    <Button sm style="align-self:flex-start" data-testid="split-add" @click="open()">{{ t('payroll.addSplitBtn') }}</Button>
+    <span class="hrow" style="gap:6px"><Button sm data-testid="split-add" @click="open()">{{ t('payroll.addSplitBtn') }}</Button><HelpButton :text="t('payroll.splitNote')" /></span>
     <template #foot>
       <span style="flex-grow:1" />
       <Button sm kind="ghost" @click="emit('close')">{{ t('common.close') }}</Button>

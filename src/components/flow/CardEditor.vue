@@ -99,12 +99,11 @@ const usageNow = computed(() => {
       <Dropdown :id="id" v-model="day" :options="dayOpts" :title="t('accounts.cardEditor.day')" full :labelledby="lid" data-testid="cd-day" />
     </Field>
     <div class="fld">
-      <Field v-slot="{ id, lid }" :label="t('accounts.cardEditor.usage')" opt :hint="t('accounts.cardEditor.usageHint')" as-button>
+      <Field v-slot="{ id, lid }" :label="t('accounts.cardEditor.usage')" opt :hint="`${t('accounts.cardEditor.usageHint')}\n${t('accounts.cardEditor.usageNote')}`" as-button>
         <Dropdown :id="id" v-model="usage" :options="usageOpts" :title="t('accounts.cardEditor.usage')" full :labelledby="lid" data-testid="cd-usage" />
       </Field>
-      <!-- the line of today's period: held at one line's height so nothing under it moves when a day is picked -->
-      <span class="hint num" style="min-height:18px;color:var(--label)" data-testid="cd-usage-now">{{ usageNow }}</span>
-      <span class="hint">{{ t('accounts.cardEditor.usageNote') }}</span>
+      <!-- the line of today's period, only when a day is picked (no empty line held for it) -->
+      <span v-if="usageNow" class="hint num" style="color:var(--label)" data-testid="cd-usage-now">{{ usageNow }}</span>
     </div>
     <Field v-slot="{ id }" :label="t('accounts.cardEditor.note')" opt><TextArea :id="id" v-model="note" data-testid="cd-note" /></Field>
     <DangerBox v-if="!isNew" :title="t('fa.card.deleteHead')" :text="t('fa.card.deleteText')">

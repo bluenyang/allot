@@ -12,6 +12,7 @@ import Dropdown from '../ui/Dropdown.vue'
 import Field from '../ui/Field.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
 import MonthPicker from '../ui/MonthPicker.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import Note from '../ui/Note.vue'
 import Seg from '../ui/Seg.vue'
 import TextArea from '../ui/TextArea.vue'
@@ -107,14 +108,13 @@ async function save() {
     <Field v-slot="{ id }" :label="t('flow.send.name')" req><TextInput :id="id" v-model="name" autocomplete="off" :maxlength="60" :placeholder="t('flow.send.namePh')" data-testid="tr-name" /></Field>
     <template v-if="isPay">
       <div class="fld">
-        <span id="sd-how-l" class="lbl">{{ t('flow.send.how') }}</span>
+        <span id="sd-how-l" class="lbl">{{ t('flow.send.how') }}<HelpButton v-if="how !== 'amount'" :text="t('flow.send.outgoHint')" /></span>
         <Seg v-model="how" :items="HOWS" labelledby="sd-how-l" data-testid="send-how" />
       </div>
       <Field v-if="how === 'amount' && phase" v-slot="{ id }" :label="t('transfers.amount')" :hint="t('flow.send.fixedHint', { phase: phaseLabel })">
         <MoneyInput :id="id" v-model="amount" data-testid="tr-amount" />
       </Field>
       <Note v-else-if="how === 'amount'" data-testid="send-no-phase">{{ t('flow.send.noPhaseHint') }}</Note>
-      <Note v-else data-testid="send-outgo-hint">{{ t('flow.send.outgoHint') }}</Note>
       <span class="hint">{{ t('flow.send.payDay', { n: store.settings.transferDay }) }}</span>
     </template>
     <template v-else>

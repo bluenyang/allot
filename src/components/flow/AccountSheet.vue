@@ -17,6 +17,7 @@ import IconButton from '../ui/IconButton.vue'
 import ListBox from '../ui/ListBox.vue'
 import ListRow from '../ui/ListRow.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import Note from '../ui/Note.vue'
 import Pill from '../ui/Pill.vue'
 import TextArea from '../ui/TextArea.vue'
@@ -153,7 +154,7 @@ async function confirmBalDelete() {
     </div>
 
     <div class="fld" data-testid="account-forecast">
-      <b>{{ t('accounts.detail.projTitle') }}</b>
+      <b>{{ t('accounts.detail.projTitle') }}<HelpButton v-if="rows" :text="t('accounts.detail.projNote')" /></b>
       <span v-if="!rows" class="hint">{{ t('accounts.detail.noBalance') }}</span>
       <template v-else>
         <span v-if="acc.goal !== null && acc.goal !== undefined" class="hint num">{{ goalYm ? t('accounts.detail.goalLine', { goal: fmtMoney(acc.goal), ym: ymLabel(goalYm) }) : t('accounts.detail.goalNone', { goal: fmtMoney(acc.goal) }) }}</span>
@@ -169,7 +170,6 @@ async function confirmBalDelete() {
             <template v-else>{{ row[col] }}</template>
           </template>
         </DataTable>
-        <span class="hint">{{ t('accounts.detail.projNote') }}</span>
       </template>
     </div>
 

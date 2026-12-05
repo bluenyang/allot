@@ -12,6 +12,7 @@ import DangerBox from '../ui/DangerBox.vue'
 import Dialog from '../ui/Dialog.vue'
 import Dropdown from '../ui/Dropdown.vue'
 import Field from '../ui/Field.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import IconPicker from '../ui/IconPicker.vue'
 import MonthPicker from '../ui/MonthPicker.vue'
 import Note from '../ui/Note.vue'
@@ -115,6 +116,20 @@ const takenBy = computed(() => {
   const by = outgoCarriers(store.targets, store.accounts, props.ym).get(x.accountId)
   return by && by !== x.id ? store.targets.find((y) => y.id === by)?.name ?? '' : ''
 })
+/** two steps (user, 2026-12-06: a long dialog is split into steps and scrolls inside): the target, then its months and memo */
+const step = ref(1)
+const steps = computed(() => [t('flow.targetSteps.basic'), t('flow.targetSteps.more')])
+function next() {
+  const x = edit.value!
+  const err = !x.name.trim() ? t('payroll.needName') : !x.accountId ? t('payroll.needAccount') : ''
+  ed.error.value = err
+  if (!err) step.value = 2
+}
+/** the mode's explanation, in the ? help after its name (not a paragraph under the buttons) */
+const modeHelp = computed(() => `${!hasMode.value ? t(`payroll.kindHint.${edit.value!.kind}`) : t(`flow.modeHint.${mode.value}`)} ${t('payroll.onePerKind')}`)
+/** the one short line under the mode: who already sends it, or this month's amount */
+const modeLine = computed(() => (!hasMode.value ? '' : takenBy.value ? t('flow.modeTakenShort', { name: takenBy.value })
+  : mode.value === 'outgo' && outgoNow.value !== null ? t('flow.modeNowShort', { amount: fmtMoney(outgoNow.value) }) : ''))
 const modeHint = computed(() => {
   const x = edit.value!
   const head = !hasMode.value ? t(`payroll.kindHint.${x.kind}`)
@@ -153,7 +168,8 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <Dialog v-if="edit" :title="title" :hint="t('payroll.targetDesc')" @close="ed.close">
+  <Dialog v-if="edit" :title="title" :hint="t('payroll.targetDesc')" :steps="steps" :step="step" @close="ed.close">
+    <template v-if="step === 1">
     <Field v-slot="{ id }" :label="t('payroll.name')" req><TextInput :id="id" v-model="edit.name" autocomplete="off" data-testid="tg-name" /></Field>
     <Field :label="t('kit.icon')" as-button><IconPicker v-model="icon" :def="iconDef" can-def @def="edit.icon = null" /></Field>
     <!-- S-25, S-26: the label and the account, two to a row on a PC -->
@@ -168,11 +184,13 @@ async function confirmDelete() {
     <!-- the mode row is always there (저축·투자: their items' sum, read only), and its hint keeps one height, so nothing
          under it moves when the label or the mode changes -->
     <div class="fld">
-      <span id="tg-mode-l" class="lbl">{{ t('flow.modeLabel') }}</span>
+      <span id="tg-mode-l" class="lbl">{{ t('flow.modeLabel') }}<HelpButton :text="modeHelp" /></span>
       <Seg v-if="hasMode" v-model="mode" :items="MODES" labelledby="tg-mode-l" data-testid="target-mode" />
       <ReadValue v-else>{{ groupSum }}</ReadValue>
-      <span class="hint mhint" data-testid="mode-hint">{{ modeHint }}</span>
+      <span class="hint mhint" data-testid="mode-hint" :aria-description="modeHint" :style="takenBy ? { color: 'var(--warn-ink)' } : undefined">{{ modeLine }}</span>
     </div>
+    </template>
+    <template v-else>
     <Field v-slot="{ id }" :label="t('payroll.note')" opt><TextArea :id="id" v-model="note" data-testid="tg-note" /></Field>
     <div v-if="showMonths" class="fld">
       <div class="g2 keep">
@@ -184,11 +202,14 @@ async function confirmDelete() {
     <DangerBox v-if="!isNew" :title="t('fd.target.delHead')" :text="t('fd.target.delText')">
       <Button sm kind="bad" icon="trash" @click="askDel = true">{{ t('common.delete') }}</Button>
     </DangerBox>
+    </template>
     <Note v-if="ed.error.value" warn role="alert">{{ ed.error.value }}</Note>
     <template #foot>
-      <span class="hint" style="flex-grow:1" :style="pastWarn ? { color: 'var(--warn-ink)' } : undefined" data-testid="tg-past">{{ pastWarn }}</span>
+      <Button v-if="step > 1" sm icon="chev-l" @click="step = 1">{{ t('common.back') }}</Button>
+      <span class="hint" style="flex-grow:1" :style="pastWarn ? { color: 'var(--warn-ink)' } : undefined" data-testid="tg-past">{{ pastWarn || t('common.stepOf', { n: step, total: 2 }) }}</span>
       <Button sm kind="ghost" @click="ed.close">{{ t('common.cancel') }}</Button>
-      <Button sm kind="pri" :disabled="ed.busy.value" @click="ed.save">{{ t('common.save') }}</Button>
+      <Button v-if="step < 2" sm kind="pri" icon-end="chev-r" data-testid="tg-next" @click="next">{{ t('common.next') }}</Button>
+      <Button v-else sm kind="pri" :disabled="ed.busy.value" @click="ed.save">{{ t('common.save') }}</Button>
     </template>
   </Dialog>
 
@@ -203,7 +224,6 @@ async function confirmDelete() {
 </template>
 
 <style scoped>
-/* the mode hint held at the height of its longest text, so the fields under it never move */
-.mhint{min-height:calc(1.45em * 4)}
-@media (max-width:760px){.mhint{min-height:calc(1.45em * 7)}}
+/* the mode's one short line keeps its height, so the fields under it never move */
+.mhint{min-height:1.45em}
 </style>

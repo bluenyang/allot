@@ -11,6 +11,7 @@ import CheckList from '../ui/CheckList.vue'
 import DangerBox from '../ui/DangerBox.vue'
 import Dialog from '../ui/Dialog.vue'
 import Dropdown from '../ui/Dropdown.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import Field from '../ui/Field.vue'
 import IconPicker from '../ui/IconPicker.vue'
 import Note from '../ui/Note.vue'
@@ -139,8 +140,7 @@ async function confirmDelete() {
       <Dropdown :id="id" v-model="deposit" :options="depositOpts" :title="t('flow.ocEd.deposit')" full :labelledby="lid" data-testid="oc-dep" />
     </Field>
     <div v-else class="fld">
-      <span class="lbl">{{ t('flow.ocEd.items') }}</span>
-      <span class="hint">{{ t('flow.ocEd.itemsHint') }}</span>
+      <span class="lbl">{{ t('flow.ocEd.items') }}<HelpButton :text="t('flow.ocEd.itemsHint')" /></span>
       <div v-for="g in groups" :key="g.type" class="fld" style="margin-top:6px" :data-group="g.type">
         <span :id="`oc-g-${g.type}`" class="lbl" style="margin:0;color:var(--ink-3)">{{ t(`flow.ocEd.group.${g.type}`) }}</span>
         <span v-if="!g.rows.length" class="hint">{{ t('flow.ocEd.noItems') }}</span>

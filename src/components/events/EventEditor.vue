@@ -84,8 +84,7 @@ async function remove() {
           <span class="hint">{{ t('timeline.rangeHint') }}</span>
         </template>
         <template v-else>
-          <TextInput v-model="parts.raw" placeholder="2026-11~2027-02" :aria-label="t('timeline.whenRaw')" data-testid="ev-raw" />
-          <span class="hint">{{ t('timeline.whenRawHint') }}</span>
+          <TextInput v-model="parts.raw" placeholder="2026-11~2027-02" :aria-label="t('timeline.whenRaw')" :aria-description="t('timeline.whenRawHint')" data-testid="ev-raw" />
         </template>
       </div>
     </Field>
