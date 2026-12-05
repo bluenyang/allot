@@ -322,7 +322,7 @@ export const budgetKo = {
     v: {
       ym: '{year}년 {month}',
       tilesLabel: '이 달 숫자',
-      srcTitle: '분배',
+      srcTitle: '월급에서 받는 돈',
       asideLabel: '고른 항목',
       descSaving: '항목 {n}개 · 매달 {day}일 분배',
       descInvest: '계좌 {n}개 · 매달 {day}일 분배',

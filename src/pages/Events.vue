@@ -218,8 +218,9 @@ function exportCsv() {
         <section class="scard" :aria-label="v('calLabel', { month: monthName })" data-testid="events-cal">
           <CalendarGrid
             v-model:selected="selected" :ym="ym" :events="chips" :holidays="holidays" :today="today" :weekdays="weekdays" :label="t('timeline.calendarLabel')"
-            :day-label="dayText" :more="(n: number) => v('more', { n })" :count="(n: number) => v('count', { n })" :legend="legend" :help="t('timeline.calNote')"
+            :day-label="dayText" :more="(n: number) => v('more', { n })" :count="(n: number) => v('count', { n })" :legend="legend"
           />
+          <p class="hint" style="margin:0">{{ t('timeline.calNote') }}</p>
         </section>
 
         <!-- the chosen day on a phone, right under the grid (the design's phone board) -->
@@ -273,7 +274,7 @@ function exportCsv() {
         <Dropdown v-model="kindFilter" :options="kindOpts" :title="t('timeline.category')" data-testid="ev-filter" />
         <Switch v-model="hideDone" :label="t('timeline.hideDone')" />
         <span class="hint" aria-hidden="true">{{ t('timeline.hideDone') }}</span>
-        <span class="hint num" style="margin-left:auto">{{ t('timeline.count', { n: filtered.length }) }}</span><HelpButton :text="t('timeline.lede')" />
+        <span class="hint num" style="margin-left:auto">{{ t('timeline.count', { n: filtered.length }) }}</span>
         <Button sm icon="plus" data-testid="event-add" @click="evEd = null">{{ t('timeline.addEvent') }}</Button>
       </div>
       <template v-for="[y, list] in years" :key="y">
@@ -284,6 +285,7 @@ function exportCsv() {
         </div>
       </template>
       <EmptyState v-if="!years.length" :title="isFiltered ? t('timeline.emptyFiltered') : t('timeline.empty')" :hint="isFiltered ? t('timeline.emptyFilteredHint') : undefined" />
+      <p class="hint" style="margin:0">{{ t('timeline.lede') }}</p>
     </section>
 
     <section v-else class="scard evday" data-testid="events-debts">

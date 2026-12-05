@@ -39,7 +39,6 @@ import { expectedOf } from '../lib/actuals'
 import { localToday } from '../lib/now'
 import { spendChecks, spendSummary, type SpendCheck } from '../lib/spend-checks'
 import type { PlanChange, Spending, Subscription } from '../data/types'
-import HelpButton from '../components/ui/HelpButton.vue'
 
 const props = defineProps<{ sub?: string }>()
 const KINDS = ['general', 'inst', 'subs'] as const
@@ -78,7 +77,7 @@ const splits = computed(() => [
 // the line under the tabs: what the tab's month comes to
 const xfer = computed(() => monthMoney(store, ym.value).transfer)
 const tabNote = computed(() => {
-  if (kind.value === 'general') return { text: t('spending.d22.noteGeneral', { month: monthShort(monthNo.value) }), v: sum.value.general.sum, help: t('spending.gen.foot', { day: store.settings.billingDay }) }
+  if (kind.value === 'general') return { text: t('spending.d22.noteGeneral', { month: monthShort(monthNo.value) }), v: sum.value.general.sum }
   if (kind.value === 'inst') return { text: t('spending.d22.noteInst', { month: monthShort(monthNo.value) }), v: sum.value.inst.sum }
   return { text: t('spending.d22.noteSubs', { now: fmtMoney(xfer.value.monthlySum), yearly: fmtMoney(xfer.value.yearlyMonthly) }), v: xfer.value.monthlySum + xfer.value.yearlyMonthly }
 })
@@ -142,6 +141,7 @@ const instTab = ref<Exporter | null>(null)
 const subsTab = ref<Exporter | null>(null)
 const exportCsv = () => ({ general: genTab, inst: instTab, subs: subsTab })[kind.value].value?.exportCsv()
 const csvLabel = computed(() => t('spending.d22.csv', { tab: tabs.value.find((x) => x.id === kind.value)?.label ?? '' }))
+const adjustText = computed(() => t('spending.adjust').replace(/\s*→$/, ''))
 
 // ---------- actual amounts ----------
 const A = useActual()
@@ -189,21 +189,21 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
           <span v-if="!checks.length" class="hint">{{ t('spending.d22.noChecks') }}</span>
         </section>
         <section class="scard" data-testid="spend-goes">
-          <div class="sch"><h2>{{ t('spending.d22.goesTitle') }}<HelpButton :text="t('spending.d22.goesHelp')" /></h2><OpenLink :to="flowTo(ym)" :name="t('mf.title')" /></div>
+          <div class="sch"><h2>{{ t('spending.d22.goesTitle') }}</h2><OpenLink :to="flowTo(ym)" :name="t('mf.title')" /></div>
           <div>
             <PanelRow plain :name="t('spending.fromRemainder')" :sub="t('spending.stackLabel', { general: fmtMoney(goes.general), inst: fmtMoney(goes.inst) })" :dot="mark('spend')" :amount="fmtMoney(goes.out)" data-testid="strip-out" />
             <PanelRow plain :name="t('spending.toTransfer')" :sub="[`${t('spending.transferLine')} ${goes.add ? `${fmtMoney(goes.before)} → ${fmtMoney(goes.after)}` : fmtMoney(goes.after)}`, goes.itemText].filter(Boolean).join(' · ')" :dot="mark('out')" :amount="fmtMoney(goes.add)" />
-            <PanelRow plain :name="t('spending.remainderOf', { month: monthNo })" :sub="goes.out || goes.add ? t('spending.afterDist', { amount: fmtMoney(goes.remBefore) }) : ''"
+            <PanelRow plain :name="t('spending.remainderOf', { month: monthNo })" :sub="goes.out || goes.add ? t('spending.afterDist', { amount: fmtMoney(goes.remBefore) }) + (goes.short ? ` ${t('spending.keepOthers')}` : '') : ''"
               :dot="goes.short ? mark('warn') : mark('rest')" :amount="remText(goes.rem)" data-testid="spend-rest" />
           </div>
-          <span v-if="goes.short" class="hrow"><Pill tone="warn" icon="alert">{{ t('spending.short') }}</Pill></span>
+          <span v-if="goes.short" class="hrow"><Pill tone="warn" icon="alert">{{ t('spending.short') }}</Pill><span class="hint">{{ adjustText }}</span></span>
         </section>
         </CardGrid>
 
         <!-- rule 4 (user 2026-12-04): the page's tabs, outside the card -->
         <Tabs v-model="kind" :items="tabs" :label="t('spending.kindsLabel')" />
         <section class="card sptab">
-          <div class="spnote"><span>{{ tabNote.text }}<HelpButton v-if="tabNote.help" :text="tabNote.help" /></span><b class="num">{{ fmtMoney(tabNote.v) }}</b></div>
+          <div class="spnote"><span>{{ tabNote.text }}</span><b class="num">{{ fmtMoney(tabNote.v) }}</b></div>
           <!-- the 구독 tab keeps its view and filters across a tab switch and Back, as the screen before did (spec 011 review 3) -->
           <KeepAlive>
             <SubsTab v-if="kind === 'subs'" ref="subsTab" :ym="ym" :lines="lines.subs" @edit="(s) => (subEd = { item: s })" @edit-change="editChange" @actual="openAct" />

@@ -29,7 +29,6 @@ import { monthLine } from '../../lib/month'
 import { supportedZones, zoneOptions } from '../../lib/timezones'
 import { localToday } from '../../lib/now'
 import type { ForeignCurrency, MonthBasis, MonthNaming, Preferences, Settings } from '../../data/types'
-import HelpButton from '../ui/HelpButton.vue'
 
 const g = (k: string, vars?: Record<string, string | number>) => t(`settings.general.${k}` as MessageKey, vars)
 const c = (k: string, vars?: Record<string, string | number>) => t(`currency.${k}` as MessageKey, vars)
@@ -178,7 +177,7 @@ function pickBasis(v: MonthBasis) {
 <template>
   <div class="setcol">
     <section class="scard" data-testid="set-display">
-      <div class="sch"><h2>{{ g('sectionDisplay') }}<HelpButton :text="t('settings.d22.displayHint')" /></h2></div>
+      <div class="sch"><h2>{{ g('sectionDisplay') }}</h2><span class="hint">{{ t('settings.d22.displayHint') }}</span></div>
       <div class="setg2">
         <Field v-slot="{ id, lid }" :label="g('language')" :hint="g('languageDesc')" as-button>
           <Dropdown :id="id" v-model="langChoice" :options="LANGS" :title="g('language')" full :labelledby="lid" data-testid="set-lang" />
@@ -190,7 +189,7 @@ function pickBasis(v: MonthBasis) {
     </section>
 
     <section class="scard" data-testid="set-format">
-      <div class="sch"><h2>{{ g('sectionFormat') }}<HelpButton :text="t('settings.d22.formatHint')" /></h2></div>
+      <div class="sch"><h2>{{ g('sectionFormat') }}</h2><span class="hint">{{ t('settings.d22.formatHint') }}</span></div>
       <div class="setfmt">
         <div class="setfs">
           <div class="fld"><span id="g-date" class="lbl">{{ g('dateFormat') }}</span><Seg v-model="dateFormat" class="mono" :items="DATES" labelledby="g-date" /><span class="hint">{{ g('dateFormatDesc') }}</span></div>
@@ -213,9 +212,10 @@ function pickBasis(v: MonthBasis) {
     </section>
 
     <section class="scard" data-testid="set-currency">
-      <div class="sch"><h2>{{ g('sectionCurrency') }}<HelpButton :text="`${g('sectionCurrencyDesc')}\n${g('fxHint')}`" /></h2>
+      <div class="sch"><h2>{{ g('sectionCurrency') }}</h2>
         <span class="setbtns"><Button v-if="anyAuto" sm kind="ghost" icon="refresh" :disabled="refreshing" @click="refreshFx">{{ refreshing ? c('refreshing') : c('refresh') }}</Button>
           <Button sm icon="plus" data-testid="fx-add" @click="fxOpen = { row: null }">{{ t('settings.d22.addFx') }}</Button></span></div>
+      <span class="hint">{{ g('sectionCurrencyDesc') }}</span>
       <div class="fld"><span id="g-cur" class="lbl">{{ g('baseCurrency') }}</span><ReadValue aria-labelledby="g-cur">{{ c('baseFixed') }}</ReadValue><span class="hint">{{ c('baseNote') }}</span></div>
       <div class="fld"><span class="lbl">{{ g('otherCurrencies') }}</span>
         <ul class="setlist" :aria-label="g('otherCurrencies')">
@@ -226,13 +226,15 @@ function pickBasis(v: MonthBasis) {
             <IconButton icon="pencil" :label="c('editLabel', { code: r.code })" @click="fxOpen = { row: r }" />
             <small v-if="r.auto && r.autoError" class="hint err setwhy" role="status">{{ c('autoFailedWhy', { why: whyText(r.autoError) }) }}</small>
           </li>
-        </ul></div>
+        </ul>
+        <span class="hint">{{ g('fxHint') }}</span></div>
     </section>
 
     <ScheduleCard @ask="(a) => (mbAsk = a)" />
 
     <section class="scard" aria-labelledby="g-month" data-testid="month-basis">
-      <div class="sch"><h2 id="g-month">{{ g('monthBasis') }}<HelpButton :text="g('monthBasisDesc')" /></h2></div>
+      <div class="sch"><h2 id="g-month">{{ g('monthBasis') }}</h2></div>
+      <span class="hint">{{ g('monthBasisDesc') }}</span>
       <div class="fld"><span id="g-mbasis" class="lbl">{{ g('monthBasis') }}</span><Seg v-model="mbBasis" :items="BASES" labelledby="g-mbasis" /><span class="hint">{{ g(`monthBasisHint.${mbBasis}`) }}</span></div>
       <Field v-if="mbBasis === 'card'" v-slot="{ id, lid }" :label="g('monthCard')" as-button>
         <Dropdown :id="id" v-model="mbCardId" :options="mbCardOpts" :title="g('monthCard')" full :labelledby="lid" data-testid="month-card" />

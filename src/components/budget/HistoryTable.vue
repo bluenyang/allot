@@ -10,7 +10,6 @@ import { t } from '../../i18n'
 import { fmtMoney } from '../../lib/display'
 import { ymLabel } from '../../lib/calc'
 import type { MonthPlan } from '../../lib/budget-page'
-import HelpButton from '../ui/HelpButton.vue'
 
 const props = defineProps<{
   title: string
@@ -32,7 +31,7 @@ const columns = computed(() => [
 
 <template>
   <section class="scard" data-testid="budget-history">
-    <div class="sch"><h2>{{ props.title }}<HelpButton :text="t('budget.history.hint')" /></h2></div>
+    <div class="sch"><h2>{{ props.title }}</h2><span class="hint">{{ t('budget.history.hint') }}</span></div>
     <Note v-if="props.note" warn>{{ props.note }}</Note>
     <DataTable :columns="columns" :rows="list" row-key="ym">
       <template #cell="{ row, col }">

@@ -36,7 +36,6 @@ import { spendingCsvRows } from '../../lib/spending-csv'
 import { vTip } from '../../lib/tooltip'
 import type { ActualOf } from '../../lib/actuals'
 import type { Card, Spending, SpendingRound } from '../../data/types'
-import HelpButton from '../ui/HelpButton.vue'
 
 const props = defineProps<{ ym: string }>()
 const emit = defineEmits<{ edit: [s: Spending]; actual: [of: Extract<ActualOf, { kind: 'round' }>, name: string, when: string] }>()
@@ -357,7 +356,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) => emit
         <div><PanelRow v-for="g in k1.rows" :key="g.key" plain :name="g.name" :dot="mark('spend')" :amount="fmtMoney(g.v)" /></div>
       </div>
       <div class="spk">
-        <div class="sch"><h3>{{ t('spending.inst.k3') }}<HelpButton :text="t('spending.inst.k3Help')" /></h3><span class="hint">{{ t('spending.inst.k3Badge', { n: k3.n }) }}</span></div>
+        <div class="sch"><h3>{{ t('spending.inst.k3') }}</h3><span class="hint">{{ t('spending.inst.k3Badge', { n: k3.n }) }}</span></div>
         <b class="num spkv">{{ fmtMoney(k3.fee) }} <small class="hint">{{ k3.right }}</small></b>
         <span class="hint">{{ t('spending.inst.k3Sub', { free: k3.free }) }}</span>
         <RatioBar v-if="k3.n" :parts="k3.parts" :label="t('spending.inst.k3Aria', { p: fmtMoney(k3.principal), f: fmtMoney(k3.fee) })" />

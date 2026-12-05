@@ -320,7 +320,7 @@ export const budgetEn: BudgetMessages = {
     v: {
       ym: '{month} {year}',
       tilesLabel: 'This month’s numbers',
-      srcTitle: 'Split',
+      srcTitle: 'From the pay split',
       asideLabel: 'Chosen item',
       descSaving: '{n} items · split on day {day} each month',
       descInvest: '{n} accounts · split on day {day} each month',

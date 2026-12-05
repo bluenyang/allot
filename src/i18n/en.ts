@@ -865,6 +865,8 @@ export const en = {
     remainderOf: 'Left over in {month}',
     short: 'Short',
     afterDist: 'It comes off {amount} left after the split.',
+    keepOthers: 'No other amount is changed for you.',
+    adjust: 'Adjust in the pay split →',
     placeholderCount: '{n} items',
     paidIn: 'Paid from {month}\'s allocation',
     inst: {
@@ -1503,7 +1505,7 @@ export const en = {
     title: 'Schedule',
     desc: 'See pay, transfer and card billing days, subscription payments, plan changes and holidays on a calendar, and manage monthly plans and debts.',
     calendarLabel: 'This month schedule calendar',
-    calNote: 'Pay, transfer and card billing days and your own dates move according to the "If it falls on a weekend or holiday" set for each date in Settings › General. Monthly plans are under ‘Plans this month’ in the list below and in the Timeline tab.',
+    calNote: 'Pay, transfer and card billing days and your own dates move according to the "If it falls on a weekend or holiday" set for each date in Settings › General. Monthly plans are under ‘Plans this month’ in the list beside it and in the Timeline tab.',
     lede: 'Things like when a savings amount changes, signing up for a product, or paying off a loan. Click the status chip to cycle Planned → In progress → Done, and click the details to edit.',
     allCategories: 'All categories',
     hideDone: 'Hide done',
@@ -1986,8 +1988,7 @@ export const en = {
     },
     // spec 022 R-4: the design's layout
     headDesc: 'Confirm a change to put it into the plan',
-    notice: 'Changes an AI key or a connected app proposed, and goal and maturity notices, gather here. They go into the plan only when you confirm them.',
-    leftLabel: 'Left',
+    notice: 'Changes an AI key or a connected app proposed, and goal and maturity notices, gather here. They go into the plan only when you confirm them. Left',
     leftN: '{n}',
     ok: 'Confirm',
     no: 'Discard',

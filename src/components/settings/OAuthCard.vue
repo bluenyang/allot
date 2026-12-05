@@ -15,7 +15,6 @@ import { api, ApiError } from '../../lib/api'
 import { lang, t, type MessageKey } from '../../i18n'
 import { sessionScope } from '../../lib/store'
 import { showToast } from '../../lib/toast'
-import HelpButton from '../ui/HelpButton.vue'
 
 type Scope = 'allot:read' | 'allot:propose' | 'allot:apply'
 interface App { clientId: string; name: string; scope: Scope | null; connectedAt: string; lastUsedAt: string | null }
@@ -67,8 +66,8 @@ async function disconnect() {
 
 <template>
   <section class="scard" data-testid="oauth-apps">
-    <div class="sch"><span class="setht"><h2>{{ t('settings.d22.oauthTitle') }}<HelpButton :text="`${t('oauth.apps.intro')}\n${t('settings.d22.oauthSub')}`" /></h2><Pill tone="brand">{{ t('settings.d22.recommended') }}</Pill></span></div>
-    <span v-if="!enabled" class="hint">{{ t('oauth.apps.off') }}</span>
+    <div class="sch"><span class="setht"><h2>{{ t('settings.d22.oauthTitle') }}</h2><Pill tone="brand">{{ t('settings.d22.recommended') }}</Pill></span><span class="hint">{{ t('settings.d22.oauthSub') }}</span></div>
+    <span class="hint">{{ enabled ? t('oauth.apps.intro') : t('oauth.apps.off') }}</span>
     <Note v-if="error" warn role="alert">{{ error }}</Note>
     <ul v-if="apps.length" class="setlist">
       <li v-for="a in apps" :key="a.clientId">

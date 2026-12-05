@@ -28,7 +28,6 @@ import type { Scope } from '../lib/session-guard'
 import { showToast } from '../lib/toast'
 import { lang, t, type MessageKey } from '../i18n'
 import { getKeyPolicy, setKeyPolicy, type KeyPolicy } from '../lib/keys'
-import HelpButton from '../components/ui/HelpButton.vue'
 
 type Tab = 'users' | 'methods' | 'keys' | 'server'
 const tab = ref<Tab>('users')
@@ -190,30 +189,35 @@ async function providerDone(msg: string) {
 
     <template v-else-if="tab === 'keys'">
       <section class="scard" data-testid="admin-keys">
-        <div class="sch"><h2>{{ t('admin.noExpiryTitle') }}<HelpButton :text="t('admin.noExpiryNote')" /></h2><Pill v-if="keyPolicy" :tone="keyPolicy.noExpiry ? 'warn' : 'none'">{{ keyPolicy.noExpiry ? t('admin.allowed') : t('admin.notAllowed') }}</Pill></div>
+        <div class="sch"><h2>{{ t('admin.noExpiryTitle') }}</h2><Pill v-if="keyPolicy" :tone="keyPolicy.noExpiry ? 'warn' : 'none'">{{ keyPolicy.noExpiry ? t('admin.allowed') : t('admin.notAllowed') }}</Pill></div>
         <div v-if="keyPolicy" class="setsrow"><span class="setnm"><b>{{ t('admin.noExpiryLabel') }}</b><small>{{ t('admin.noExpiryDesc') }}</small></span>
           <Switch v-model="noExpiry" :label="t('admin.noExpiryLabel')" :disabled="keyPolicy.locked || busy" /></div>
         <span v-if="keyPolicy?.locked" class="hint">{{ t('admin.envLocked', { env: 'ALLOT_API_KEY_NO_EXPIRY' }) }}</span>
+        <Note v-else>{{ t('admin.noExpiryNote') }}</Note>
       </section>
     </template>
 
     <template v-else>
       <div class="admgrid" data-testid="admin-server">
         <section class="scard">
-          <div class="sch"><span class="setht"><IconTile icon="server" tone="none" size="sm" /><h2>{{ t('admin.d22.server') }}<HelpButton :text="t('admin.d22.serverDesc')" /></h2></span><Pill>{{ t('shell.soon') }}</Pill></div>
+          <div class="sch"><span class="setht"><IconTile icon="server" tone="none" size="sm" /><h2>{{ t('admin.d22.server') }}</h2></span><Pill>{{ t('shell.soon') }}</Pill></div>
+          <span class="hint">{{ t('admin.d22.serverDesc') }}</span>
           <span class="setbtns"><SoonButton sm>{{ t('admin.d22.changes') }}</SoonButton><SoonButton sm icon="download">{{ t('admin.d22.update') }}</SoonButton></span>
         </section>
         <section class="scard">
-          <div class="sch"><span class="setht"><IconTile icon="layers" tone="none" size="sm" /><h2>{{ t('admin.d22.backup') }}<HelpButton :text="t('admin.d22.backupDesc')" /></h2></span><Pill>{{ t('shell.soon') }}</Pill></div>
+          <div class="sch"><span class="setht"><IconTile icon="layers" tone="none" size="sm" /><h2>{{ t('admin.d22.backup') }}</h2></span><Pill>{{ t('shell.soon') }}</Pill></div>
+          <span class="hint">{{ t('admin.d22.backupDesc') }}</span>
           <div class="setsrow"><span class="setnm"><b>{{ t('admin.d22.autoBackup') }}</b><small>{{ t('shell.soon') }}</small></span><Switch :model-value="false" disabled :label="`${t('admin.d22.autoBackup')} · ${t('shell.soon')}`" /></div>
           <span class="setbtns"><SoonButton sm icon="download">{{ t('admin.d22.backupNow') }}</SoonButton><SoonButton sm icon="upload">{{ t('admin.d22.restore') }}</SoonButton></span>
         </section>
         <section class="scard">
-          <div class="sch"><span class="setht"><IconTile icon="shield" tone="none" size="sm" /><h2>{{ t('admin.d22.security') }}<HelpButton :text="t('admin.d22.securityDesc')" /></h2></span><OpenLink to="/settings/security" :name="t('admin.d22.mySecurity')" /></div>
+          <div class="sch"><span class="setht"><IconTile icon="shield" tone="none" size="sm" /><h2>{{ t('admin.d22.security') }}</h2></span><OpenLink to="/settings/security" :name="t('admin.d22.mySecurity')" /></div>
+          <span class="hint">{{ t('admin.d22.securityDesc') }}</span>
           <div class="setsrow"><span class="setnm"><b>{{ t('settings.d22.twoFactor') }}</b><small>{{ t('shell.soon') }}</small></span><Pill>{{ t('shell.soon') }}</Pill></div>
         </section>
         <section class="scard">
-          <div class="sch"><span class="setht"><IconTile icon="file" tone="none" size="sm" /><h2>{{ t('admin.d22.logs') }}<HelpButton :text="t('admin.d22.logsDesc')" /></h2></span><Pill>{{ t('shell.soon') }}</Pill></div>
+          <div class="sch"><span class="setht"><IconTile icon="file" tone="none" size="sm" /><h2>{{ t('admin.d22.logs') }}</h2></span><Pill>{{ t('shell.soon') }}</Pill></div>
+          <span class="hint">{{ t('admin.d22.logsDesc') }}</span>
           <span class="setbtns"><SoonButton sm icon="download">{{ t('admin.d22.logsDownload') }}</SoonButton></span>
         </section>
       </div>

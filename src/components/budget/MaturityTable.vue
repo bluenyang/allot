@@ -15,7 +15,6 @@ import { offDays } from '../../lib/holidays-lazy'
 import { addYm, lastBalance, maturityAmount, maturityOf, needsHolidays, ymLabel } from '../../lib/calc'
 import { store } from '../../lib/store'
 import type { Account } from '../../data/types'
-import HelpButton from '../ui/HelpButton.vue'
 
 const props = defineProps<{ items: Account[]; /** this month (past / this month marks) */ now: string }>()
 const emit = defineEmits<{ edit: [id: string] }>()
@@ -52,7 +51,7 @@ const columns = computed(() => [
 
 <template>
   <section class="scard" data-testid="maturity-table">
-    <div class="sch"><h2>{{ t('budget.maturity.title') }}<HelpButton :text="`${t('budget.maturity.hint')}\n${t('budget.maturity.rule')}`" /></h2></div>
+    <div class="sch"><h2>{{ t('budget.maturity.title') }}</h2><span class="hint">{{ t('budget.maturity.hint') }}</span></div>
     <DataTable v-if="rows.length" :columns="columns" :rows="rows" row-key="id">
       <template #cell="{ row, col }">
         <span v-if="col === 'ym'" :data-testid="`maturity-${row.id}`" style="white-space:nowrap">
@@ -72,6 +71,6 @@ const columns = computed(() => [
       </template>
     </DataTable>
     <EmptyState v-else :title="t('budget.maturity.empty')" />
-    <p v-if="unread.length" class="hint" style="margin:0">{{ t('budget.maturity.unread', { n: unread.length, names: unread.join(', ') }) }}</p>
+    <p class="hint" style="margin:0">{{ t('budget.maturity.rule') }}<template v-if="unread.length"> {{ t('budget.maturity.unread', { n: unread.length, names: unread.join(', ') }) }}</template></p>
   </section>
 </template>
