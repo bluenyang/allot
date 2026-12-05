@@ -96,6 +96,8 @@ export const ko = {
   },
   // the design-system kit's own words (src/components/ui, NextSystem board)
   kit: {
+    openOf: '{name} 열기',
+    seeAll: '전체보기',
     optional: '(선택)',
     help: '도움말',
     close: '닫기',

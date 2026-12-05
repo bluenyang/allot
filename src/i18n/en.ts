@@ -95,6 +95,8 @@ export const en = {
     offline: 'Could not reach the server.',
   },
   kit: {
+    openOf: 'Open {name}',
+    seeAll: 'See all',
     optional: '(optional)',
     help: 'Help',
     close: 'Close',
