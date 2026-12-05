@@ -4,7 +4,11 @@
 export class FailureLimiter {
   private hits = new Map<string, number[]>()
 
-  constructor(private max = 20, private windowMs = 600_000, private maxAddresses = 10_000) {}
+  constructor(
+    private max = 20,
+    private windowMs = 600_000,
+    private maxAddresses = 10_000,
+  ) {}
 
   private recent(ip: string, now: number): number[] {
     const list = (this.hits.get(ip) ?? []).filter((t) => now - t < this.windowMs)
@@ -26,6 +30,7 @@ export class FailureLimiter {
     // re-insert so the Map's first key is always the least recently failing address
     this.hits.delete(ip)
     this.hits.set(ip, list)
-    while (this.hits.size > this.maxAddresses) this.hits.delete(this.hits.keys().next().value as string)
+    while (this.hits.size > this.maxAddresses)
+      this.hits.delete(this.hits.keys().next().value as string)
   }
 }

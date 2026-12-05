@@ -6,19 +6,20 @@
 // amounts written that month (several add up): the difference counts them, a new one starts at what is still missing,
 // the line under the amount says so, and the revert removes this one alone ("이 금액 지우기"), as before the rebuild.
 import { computed, ref, watch } from 'vue'
+
+import { t } from '../../i18n'
 import DateField from './DateField.vue'
 import Dialog from './Dialog.vue'
 import Dropdown from './Dropdown.vue'
 import Field from './Field.vue'
 import Icon from './Icon.vue'
+import type { Actual } from './mark'
 import MoneyInput from './MoneyInput.vue'
 import Note from './Note.vue'
+import { won } from './num'
 import ResultBox from './ResultBox.vue'
 import SumLine from './SumLine.vue'
 import TextArea from './TextArea.vue'
-import type { Actual } from './mark'
-import { won } from './num'
-import { t } from '../../i18n'
 
 const props = defineProps<{
   name: string
@@ -38,19 +39,40 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; save: [act: Actual]; clear: [] }>()
 const others = computed(() => props.others ?? 0)
-const amt = ref<number | null>(props.act?.amt ?? (others.value ? Math.max(0, props.est - others.value) : props.est))
+const amt = ref<number | null>(
+  props.act?.amt ?? (others.value ? Math.max(0, props.est - others.value) : props.est),
+)
 const date = ref(props.act?.date ?? props.date ?? '')
 const src = ref<'receipt' | 'manual' | 'agent'>(props.act?.src ?? 'manual')
 const memo = ref(props.act?.memo ?? '')
 const d = computed(() => others.value + (amt.value ?? 0) - props.est)
 const bad = computed(() => (props.income ? d.value < 0 : d.value > 0))
-const diffLabel = computed(() => (d.value === 0 ? '예상과 같아요' : `예상보다 ${d.value > 0 ? '+' : '−'}₩${Math.abs(d.value).toLocaleString('ko-KR')}`)
-  + (others.value ? ` · ${t('actual.others', { amount: won(others.value) })}` : ''))
-const dfg = computed(() => (d.value === 0 ? 'var(--ink-3)' : bad.value ? (props.income ? 'var(--warn-ink)' : 'var(--out-ink)') : 'var(--in-ink)'))
+const diffLabel = computed(
+  () =>
+    (d.value === 0
+      ? '예상과 같아요'
+      : `예상보다 ${d.value > 0 ? '+' : '−'}₩${Math.abs(d.value).toLocaleString('ko-KR')}`) +
+    (others.value ? ` · ${t('actual.others', { amount: won(others.value) })}` : ''),
+)
+const dfg = computed(() =>
+  d.value === 0
+    ? 'var(--ink-3)'
+    : bad.value
+      ? props.income
+        ? 'var(--warn-ink)'
+        : 'var(--out-ink)'
+      : 'var(--in-ink)',
+)
 const eff = computed(() => props.effect?.(amt.value ?? 0) ?? null)
-const SRC = [['receipt', '영수증'], ['manual', '직접 입력'], ['agent', '에이전트']] as const
+const SRC = [
+  ['receipt', '영수증'],
+  ['manual', '직접 입력'],
+  ['agent', '에이전트'],
+] as const
 const error = ref('')
-watch(amt, () => { error.value = '' })
+watch(amt, () => {
+  error.value = ''
+})
 function save() {
   if (amt.value === null) return void (error.value = t('actual.needAmount'))
   emit('save', { amt: amt.value, date: date.value, src: src.value, memo: memo.value.trim() })
@@ -59,24 +81,122 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
 </script>
 
 <template>
-  <Dialog :title="title" :width="600" @close="emit('close')">
-    <div class="adlg" style="display:contents">
-      <SumLine :name="name" :sub="when" :label="t('kit.est')" :value="won(est)" />
+  <Dialog
+    :title="title"
+    :width="600"
+    @close="emit('close')"
+  >
+    <div
+      class="adlg"
+      style="display: contents"
+    >
+      <SumLine
+        :name="name"
+        :sub="when"
+        :label="t('kit.est')"
+        :value="won(est)"
+      />
       <div class="g2">
-        <Field v-slot="{ id }" label="실제 금액" req><MoneyInput :id="id" v-model="amt" /><span class="hint num" :style="{ color: dfg }">{{ diffLabel }}</span></Field>
-        <Field v-slot="{ id, lid }" label="날짜" hint="결제한 날 · 영수증의 날짜" as-button><DateField :id="id" v-model="date" :labelledby="lid" :today="today" clearable /></Field>
+        <Field
+          v-slot="{ id }"
+          label="실제 금액"
+          req
+          ><MoneyInput
+            :id="id"
+            v-model="amt"
+          /><span
+            class="hint num"
+            :style="{ color: dfg }"
+            >{{ diffLabel }}</span
+          ></Field
+        >
+        <Field
+          v-slot="{ id, lid }"
+          label="날짜"
+          hint="결제한 날 · 영수증의 날짜"
+          as-button
+          ><DateField
+            :id="id"
+            v-model="date"
+            :labelledby="lid"
+            :today="today"
+            clearable
+        /></Field>
       </div>
-      <div v-if="receiptSoon" class="drop soon" role="note" :aria-label="`${receiptSoon} · ${t('shell.soon')}`"><Icon name="receipt" /><b>{{ receiptSoon }}</b><span class="soonb">{{ t('shell.soon') }}</span></div>
-      <Field v-slot="{ id, lid }" label="출처" hint="영수증 분석 · 직접 입력 · 에이전트가 넣은 값" as-button><Dropdown :id="id" v-model="src" :options="SRC" title="출처" full :labelledby="lid" /></Field>
-      <Field v-slot="{ id }" label="메모" opt><TextArea :id="id" v-model="memo" placeholder="예: 부가세 포함 · 환율 차이" /></Field>
-      <ResultBox v-if="eff" :label="eff.k" :value="eff.v" :color="eff.fg" :hint="eff.sub" />
-      <Note v-if="error" warn role="alert">{{ error }}</Note>
+      <div
+        v-if="receiptSoon"
+        class="drop soon"
+        role="note"
+        :aria-label="`${receiptSoon} · ${t('shell.soon')}`"
+      >
+        <Icon name="receipt" /><b>{{ receiptSoon }}</b
+        ><span class="soonb">{{ t('shell.soon') }}</span>
+      </div>
+      <Field
+        v-slot="{ id, lid }"
+        label="출처"
+        hint="영수증 분석 · 직접 입력 · 에이전트가 넣은 값"
+        as-button
+        ><Dropdown
+          :id="id"
+          v-model="src"
+          :options="SRC"
+          title="출처"
+          full
+          :labelledby="lid"
+      /></Field>
+      <Field
+        v-slot="{ id }"
+        label="메모"
+        opt
+        ><TextArea
+          :id="id"
+          v-model="memo"
+          placeholder="예: 부가세 포함 · 환율 차이"
+      /></Field>
+      <ResultBox
+        v-if="eff"
+        :label="eff.k"
+        :value="eff.v"
+        :color="eff.fg"
+        :hint="eff.sub"
+      />
+      <Note
+        v-if="error"
+        warn
+        role="alert"
+        >{{ error }}</Note
+      >
     </div>
     <template #foot>
-      <button v-if="act" class="btn sm ghost" type="button" style="color:var(--warn-ink)" @click="emit('clear')">{{ others ? t('actual.removeOne') : salary ? t('actual.notYet') : t('actual.revert') }}</button>
-      <span class="hint" style="flex-grow:1">{{ act ? '고친 값은 변경 내역에 남아요' : '저장하면 이 금액으로 계산해요' }}</span>
-      <button class="btn sm" type="button" @click="emit('close')">{{ t('common.cancel') }}</button>
-      <button class="btn sm pri" type="button" @click="save">{{ t('common.save') }}</button>
+      <button
+        v-if="act"
+        class="btn sm ghost"
+        type="button"
+        style="color: var(--warn-ink)"
+        @click="emit('clear')"
+      >
+        {{ others ? t('actual.removeOne') : salary ? t('actual.notYet') : t('actual.revert') }}
+      </button>
+      <span
+        class="hint"
+        style="flex-grow: 1"
+        >{{ act ? '고친 값은 변경 내역에 남아요' : '저장하면 이 금액으로 계산해요' }}</span
+      >
+      <button
+        class="btn sm"
+        type="button"
+        @click="emit('close')"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      <button
+        class="btn sm pri"
+        type="button"
+        @click="save"
+      >
+        {{ t('common.save') }}
+      </button>
     </template>
   </Dialog>
 </template>

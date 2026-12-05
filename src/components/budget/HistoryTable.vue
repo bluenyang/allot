@@ -3,14 +3,15 @@
 // the planned amount (the menu target's value that month, `monthPlans`), and the spent / sent amount and the difference
 // as "—": they come with statements and transactions. It only draws.
 import { computed } from 'vue'
+
+import { t } from '../../i18n'
+import type { MonthPlan } from '../../lib/budget-page'
+import { ymLabel } from '../../lib/calc'
+import { fmtMoney } from '../../lib/display'
 import DataTable from '../ui/DataTable.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import Note from '../ui/Note.vue'
 import Pill from '../ui/Pill.vue'
-import { t } from '../../i18n'
-import { fmtMoney } from '../../lib/display'
-import { ymLabel } from '../../lib/calc'
-import type { MonthPlan } from '../../lib/budget-page'
-import HelpButton from '../ui/HelpButton.vue'
 
 const props = defineProps<{
   title: string
@@ -21,7 +22,16 @@ const props = defineProps<{
   /** a line when the menu has no target in the pay split ('' for none) */
   note?: string
 }>()
-const list = computed(() => props.rows.map((r) => ({ ym: r.ym, month: ymLabel(r.ym), planned: fmtMoney(r.planned), spent: '—', diff: '—', current: r.ym === props.now })))
+const list = computed(() =>
+  props.rows.map((r) => ({
+    ym: r.ym,
+    month: ymLabel(r.ym),
+    planned: fmtMoney(r.planned),
+    spent: '—',
+    diff: '—',
+    current: r.ym === props.now,
+  })),
+)
 const columns = computed(() => [
   { key: 'month' as const, label: props.cols[0] },
   { key: 'planned' as const, label: props.cols[1], right: true, strong: true },
@@ -31,14 +41,39 @@ const columns = computed(() => [
 </script>
 
 <template>
-  <section class="scard" data-testid="budget-history">
-    <div class="sch"><h2>{{ props.title }}<HelpButton :text="t('budget.history.hint')" /></h2></div>
-    <Note v-if="props.note" warn>{{ props.note }}</Note>
-    <DataTable :columns="columns" :rows="list" row-key="ym">
+  <section
+    class="scard"
+    data-testid="budget-history"
+  >
+    <div class="sch">
+      <h2>{{ props.title }}<HelpButton :text="t('budget.history.hint')" /></h2>
+    </div>
+    <Note
+      v-if="props.note"
+      warn
+      >{{ props.note }}</Note
+    >
+    <DataTable
+      :columns="columns"
+      :rows="list"
+      row-key="ym"
+    >
       <template #cell="{ row, col }">
-        <template v-if="col === 'month'"><span class="num">{{ row.month }}</span><Pill v-if="row.current" tone="brand" style="margin-left:8px">{{ t('budget.history.thisMonth') }}</Pill></template>
+        <template v-if="col === 'month'"
+          ><span class="num">{{ row.month }}</span
+          ><Pill
+            v-if="row.current"
+            tone="brand"
+            style="margin-left: 8px"
+            >{{ t('budget.history.thisMonth') }}</Pill
+          ></template
+        >
         <span v-else-if="col === 'planned'">{{ row.planned }}</span>
-        <span v-else class="hint">{{ row[col] }}</span>
+        <span
+          v-else
+          class="hint"
+          >{{ row[col] }}</span
+        >
       </template>
     </DataTable>
   </section>

@@ -5,15 +5,24 @@
 // (GET /api/oauth-apps/request). Allow or deny goes to Better Auth's /oauth2/consent, which answers with the address to
 // go to next. The requests are the ones the screen made before the 0.1.10 rebuild, unchanged.
 import { computed, onMounted, ref } from 'vue'
-import { authClient } from '../lib/auth-client'
-import { api, ApiError } from '../lib/api'
-import { t, type MessageKey } from '../i18n'
+
 import ChoiceCards from '../components/ui/ChoiceCards.vue'
 import Icon from '../components/ui/Icon.vue'
 import LoginCard from '../components/ui/LoginCard.vue'
+import { t, type MessageKey } from '../i18n'
+import { api, ApiError } from '../lib/api'
+import { authClient } from '../lib/auth-client'
 
 type Scope = 'allot:read' | 'allot:propose' | 'allot:apply'
-interface Request { clientId: string; name: string; redirectHost: string; redirectUri: string; localhostOnly: boolean; requested: Scope[]; extra: string[] }
+interface Request {
+  clientId: string
+  name: string
+  redirectHost: string
+  redirectUri: string
+  localhostOnly: boolean
+  requested: Scope[]
+  extra: string[]
+}
 
 const SCOPES: Scope[] = ['allot:read', 'allot:propose', 'allot:apply']
 const LABEL: Record<Scope, [MessageKey, MessageKey]> = {
@@ -31,7 +40,14 @@ const query = window.location.search.replace(/^\?/, '')
 const asked = (s: Scope) => req.value?.requested.includes(s) ?? false
 const canAllow = computed(() => !!chosen.value && asked(chosen.value) && !busy.value)
 // a permission the app did not ask for cannot be chosen (and none while the answer is on its way)
-const choices = computed(() => SCOPES.map((s) => ({ id: s, label: t(LABEL[s][0]), desc: asked(s) ? t(LABEL[s][1]) : t('oauth.consent.notAsked'), off: !asked(s) || busy.value })))
+const choices = computed(() =>
+  SCOPES.map((s) => ({
+    id: s,
+    label: t(LABEL[s][0]),
+    desc: asked(s) ? t(LABEL[s][1]) : t('oauth.consent.notAsked'),
+    off: !asked(s) || busy.value,
+  })),
+)
 
 onMounted(async () => {
   try {
@@ -53,10 +69,13 @@ async function decide(accept: boolean) {
   err.value = ''
   busy.value = true
   const scope = accept && chosen.value ? [chosen.value, ...req.value.extra].join(' ') : undefined
-  const { data, error } = await authClient.$fetch<{ redirect: boolean; url: string }>('/oauth2/consent', {
-    method: 'POST',
-    body: { accept, ...(scope ? { scope } : {}), oauth_query: query },
-  })
+  const { data, error } = await authClient.$fetch<{ redirect: boolean; url: string }>(
+    '/oauth2/consent',
+    {
+      method: 'POST',
+      body: { accept, ...(scope ? { scope } : {}), oauth_query: query },
+    },
+  )
   if (error || !data?.url) {
     busy.value = false
     err.value = t('oauth.consent.failed')
@@ -69,26 +88,88 @@ async function decide(accept: boolean) {
 <template>
   <div class="lg">
     <main class="lgm">
-      <LoginCard wide :title="req ? t('oauth.consent.asks', { name: req.name }) : t('oauth.consent.title')" :tagline="t('oauth.consent.title')" title-id="c-t" class="consent">
-        <p v-if="!req && !err" class="lnote">{{ t('oauth.consent.loading') }}</p>
+      <LoginCard
+        wide
+        :title="req ? t('oauth.consent.asks', { name: req.name }) : t('oauth.consent.title')"
+        :tagline="t('oauth.consent.title')"
+        title-id="c-t"
+        class="consent"
+      >
+        <p
+          v-if="!req && !err"
+          class="lnote"
+        >
+          {{ t('oauth.consent.loading') }}
+        </p>
         <template v-if="req">
-          <p v-if="session.data" class="lnote"><Icon name="user" />{{ t('oauth.consent.account', { email: session.data.user.email }) }}</p>
+          <p
+            v-if="session.data"
+            class="lnote"
+          >
+            <Icon name="user" />{{ t('oauth.consent.account', { email: session.data.user.email }) }}
+          </p>
           <div class="lback">
             <span class="hint">{{ t('oauth.consent.returnsTo') }}</span>
             <b class="mono">{{ req.redirectHost }}</b>
           </div>
-          <p v-if="req.localhostOnly" class="wnote" role="note"><Icon name="alert" /><span>{{ t('oauth.consent.localhostWarn') }}</span></p>
-          <p v-if="!req.requested.length" class="wnote" role="note"><Icon name="alert" /><span>{{ t('oauth.consent.noneAsked') }}</span></p>
-          <div v-else class="fld">
-            <p id="c-scope" class="lbl">{{ t('oauth.consent.choose') }}</p>
-            <ChoiceCards :model-value="chosen ?? ('' as Scope)" :items="choices" :cols="1" labelledby="c-scope" @update:model-value="pick" />
+          <p
+            v-if="req.localhostOnly"
+            class="wnote"
+            role="note"
+          >
+            <Icon name="alert" /><span>{{ t('oauth.consent.localhostWarn') }}</span>
+          </p>
+          <p
+            v-if="!req.requested.length"
+            class="wnote"
+            role="note"
+          >
+            <Icon name="alert" /><span>{{ t('oauth.consent.noneAsked') }}</span>
+          </p>
+          <div
+            v-else
+            class="fld"
+          >
+            <p
+              id="c-scope"
+              class="lbl"
+            >
+              {{ t('oauth.consent.choose') }}
+            </p>
+            <ChoiceCards
+              :model-value="chosen ?? ('' as Scope)"
+              :items="choices"
+              :cols="1"
+              labelledby="c-scope"
+              @update:model-value="pick"
+            />
           </div>
           <div class="lacts">
-            <button class="btn" type="button" :disabled="busy" @click="decide(false)">{{ t('oauth.consent.deny') }}</button>
-            <button class="btn pri" type="button" :disabled="!canAllow" @click="decide(true)">{{ busy ? t('oauth.consent.sending') : t('oauth.consent.allow') }}</button>
+            <button
+              class="btn"
+              type="button"
+              :disabled="busy"
+              @click="decide(false)"
+            >
+              {{ t('oauth.consent.deny') }}
+            </button>
+            <button
+              class="btn pri"
+              type="button"
+              :disabled="!canAllow"
+              @click="decide(true)"
+            >
+              {{ busy ? t('oauth.consent.sending') : t('oauth.consent.allow') }}
+            </button>
           </div>
         </template>
-        <p v-if="err" class="lerr" role="alert"><Icon name="alert" /><span>{{ err }}</span></p>
+        <p
+          v-if="err"
+          class="lerr"
+          role="alert"
+        >
+          <Icon name="alert" /><span>{{ err }}</span>
+        </p>
       </LoginCard>
     </main>
   </div>

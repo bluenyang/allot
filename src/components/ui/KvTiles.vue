@@ -4,5 +4,13 @@ defineProps<{ items: readonly { k: string; v: string; x?: string }[] }>()
 </script>
 
 <template>
-  <div class="kv"><div v-for="x in items" :key="x.k"><span class="k">{{ x.k }}</span><span class="v">{{ x.v }}</span><small v-if="x.x">{{ x.x }}</small></div></div>
+  <div class="kv">
+    <div
+      v-for="x in items"
+      :key="x.k"
+    >
+      <span class="k">{{ x.k }}</span><span class="v">{{ x.v }}</span
+      ><small v-if="x.x">{{ x.x }}</small>
+    </div>
+  </div>
 </template>

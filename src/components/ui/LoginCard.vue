@@ -5,8 +5,21 @@ defineProps<{ title: string; tagline: string; wide?: boolean; titleId?: string }
 </script>
 
 <template>
-  <section class="lcard" :aria-labelledby="titleId" :style="wide ? { width: '480px' } : undefined">
-    <div class="lbrand"><span class="logo" aria-hidden="true">A</span><span><b>Allot</b><small>{{ tagline }}</small></span></div>
-    <div class="lbody"><h1 :id="titleId">{{ title }}</h1><slot /></div>
+  <section
+    class="lcard"
+    :aria-labelledby="titleId"
+    :style="wide ? { width: '480px' } : undefined"
+  >
+    <div class="lbrand">
+      <span
+        class="logo"
+        aria-hidden="true"
+        >A</span
+      ><span><b>Allot</b><small>{{ tagline }}</small></span>
+    </div>
+    <div class="lbody">
+      <h1 :id="titleId">{{ title }}</h1>
+      <slot />
+    </div>
   </section>
 </template>

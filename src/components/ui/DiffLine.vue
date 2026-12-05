@@ -8,5 +8,8 @@ defineProps<{ from: string; to: string; box?: boolean }>()
 </script>
 
 <template>
-  <span :class="['dline', { box }]"><s class="dl-f num">{{ from }}</s><Icon name="chev-r" /><span class="vh">→</span><b class="dl-t num">{{ to }}</b></span>
+  <span :class="['dline', { box }]"
+    ><s class="dl-f num">{{ from }}</s><Icon name="chev-r" /><span class="vh">→</span
+    ><b class="dl-t num">{{ to }}</b></span
+  >
 </template>

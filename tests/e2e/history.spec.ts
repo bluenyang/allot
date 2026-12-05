@@ -1,8 +1,11 @@
 // spec 005 V-10 (W-4): the change history shows a save as one entry and can revert it.
 import { expect, test } from '@playwright/test'
+
 import { choose } from './helpers'
 
-test('history (A-18): a filter that matches nothing in the loaded page does not claim there is nothing while older changes exist', async ({ page }) => {
+test('history (A-18): a filter that matches nothing in the loaded page does not claim there is nothing while older changes exist', async ({
+  page,
+}) => {
   await page.goto('/history')
   const list = page.getByRole('list', { name: '변경 목록' })
   await expect(list.getByRole('listitem').first()).toBeVisible()

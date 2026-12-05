@@ -7,11 +7,12 @@
 // `trend` (2026-12-06, Tremor's KPI card): the tile's months as a spark area across its full width under the number, in
 // the tile's colour (src/lib/trend.ts).
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import Icon from './Icon.vue'
-import { mark, type Tone } from './tone'
+
 import { vTip } from '../../lib/tooltip'
-import SparkArea from './SparkArea.vue'
 import type { Trend } from '../../lib/trend'
+import Icon from './Icon.vue'
+import SparkArea from './SparkArea.vue'
+import { mark, type Tone } from './tone'
 
 const props = defineProps<{
   tone: Tone
@@ -26,15 +27,59 @@ const tag = props.link ? RouterLink : 'div'
 </script>
 
 <template>
-  <component :is="tag" :class="['stat', { warn: !!warn, act: !!link }]" v-bind="link ? { to: link.to, 'aria-label': `${label} · ${link.label}` } : {}">
-    <span class="sth"><span class="stn"><i class="dot" :style="{ background: mark(tone) }" />{{ label }}</span></span>
-    <Icon v-if="link" name="chev-r" class="stgo" :size="16" />
-    <b class="stv num" :style="{ color: warn ? 'var(--warn-ink)' : mark(tone) }">{{ value }}</b>
-    <span v-if="warn" class="stw"><Icon name="alert" :size="13" />{{ warn }}</span>
+  <component
+    :is="tag"
+    :class="['stat', { warn: !!warn, act: !!link }]"
+    v-bind="link ? { to: link.to, 'aria-label': `${label} · ${link.label}` } : {}"
+  >
+    <span class="sth"
+      ><span class="stn"
+        ><i
+          class="dot"
+          :style="{ background: mark(tone) }"
+        />{{ label }}</span
+      ></span
+    >
+    <Icon
+      v-if="link"
+      name="chev-r"
+      class="stgo"
+      :size="16"
+    />
+    <b
+      class="stv num"
+      :style="{ color: warn ? 'var(--warn-ink)' : mark(tone) }"
+      >{{ value }}</b
+    >
+    <span
+      v-if="warn"
+      class="stw"
+      ><Icon
+        name="alert"
+        :size="13"
+      />{{ warn }}</span
+    >
     <template v-if="sub">
-      <span v-if="typeof sub === 'string'" class="sts">{{ sub }}</span>
-      <span v-else v-tip="sub.tip" class="sts tipd" :tabindex="link ? undefined : 0">{{ sub.text }}</span>
+      <span
+        v-if="typeof sub === 'string'"
+        class="sts"
+        >{{ sub }}</span
+      >
+      <span
+        v-else
+        v-tip="sub.tip"
+        class="sts tipd"
+        :tabindex="link ? undefined : 0"
+        >{{ sub.text }}</span
+      >
     </template>
-    <SparkArea v-if="trend" :values="trend.values" :label="trend.label" :tip="trend.tip" :from="trend.from" :color="warn ? 'var(--warn)' : mark(tone)" />
+    <SparkArea
+      v-if="trend"
+      :values="trend.values"
+      :label="trend.label"
+      :tip="trend.tip"
+      :from="trend.from"
+      :color="warn ? 'var(--warn)' : mark(tone)"
+    />
   </component>
 </template>

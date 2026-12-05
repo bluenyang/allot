@@ -2,6 +2,7 @@
 // The old forms are those App.vue's read() and Spending.vue's checkAdd accepted before (git show
 // master:src/App.vue, master:src/pages/Spending.vue).
 import { expect, test, type Page } from '@playwright/test'
+
 import { menu, section, sheet } from './helpers'
 
 const ALL_SUBS = '구독 전체 →' // spec 019 S-13: on 현황's 예정 tab (was '구독 전체 보기' beside the payments)
@@ -10,14 +11,26 @@ const h1 = (page: Page) => page.locator('main h1').first()
 const tab = (page: Page, name: string | RegExp) => page.getByRole('tab', { name })
 const FLOW = '흐름' // spec 022 R-3: 돈의 흐름 is named 흐름 (user 2026-12-04: 자금 흐름 → 흐름)
 
-const pathOf = (page: Page) => { const u = new URL(page.url()); return u.pathname + u.search + u.hash }
+const pathOf = (page: Page) => {
+  const u = new URL(page.url())
+  return u.pathname + u.search + u.hash
+}
 
-test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward go between them, each from the top', async ({ page }) => {
+test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward go between them, each from the top', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   await expect(h1(page)).toHaveText(HOME)
   const side = page.locator('aside.side')
-  for (const [name, path] of [[FLOW, '/flow'], ['지출', '/spend/general'], ['일정', '/events'], ['변경 내역', '/history'], ['설정', '/settings/general'], ['현황', '/']] as const) {
+  for (const [name, path] of [
+    [FLOW, '/flow'],
+    ['지출', '/spend/general'],
+    ['일정', '/events'],
+    ['변경 내역', '/history'],
+    ['설정', '/settings/general'],
+    ['현황', '/'],
+  ] as const) {
     const link = side.getByRole('link', { name, exact: true })
     await link.click()
     await expect.poll(() => pathOf(page), name).toBe(path)
@@ -56,7 +69,9 @@ test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward g
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 
-test('(S-4) a page keeps its state when you come back; an editor closes when you leave its tab (spec 011 A-13)', async ({ page }) => {
+test('(S-4) a page keeps its state when you come back; an editor closes when you leave its tab (spec 011 A-13)', async ({
+  page,
+}) => {
   await page.goto('/spend/subs')
   const search = page.getByRole('searchbox', { name: '구독 검색' })
   await search.fill('E2E-router-kept')
@@ -67,7 +82,9 @@ test('(S-4) a page keeps its state when you come back; an editor closes when you
   await search.fill('')
   await page.getByRole('button', { name: '구독 추가', exact: true }).click()
   await expect(sheet(page, '구독 추가')).toBeVisible()
-  await page.evaluate(() => { location.hash = '#spend/general' }) // to another tab of the page
+  await page.evaluate(() => {
+    location.hash = '#spend/general'
+  }) // to another tab of the page
   await expect.poll(() => pathOf(page)).toBe('/spend/general')
   await expect(sheet(page, '구독 추가')).toHaveCount(0)
 })
@@ -81,21 +98,34 @@ test('(S-4) a page whose code cannot be loaded says so', async ({ page }) => {
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
-  test('(V-7) the bottom bar and the 더보기 sheet go to new addresses, with no sideways scroll', async ({ page }) => {
+  test('(V-7) the bottom bar and the 더보기 sheet go to new addresses, with no sideways scroll', async ({
+    page,
+  }) => {
     await page.goto('/')
     const bar = page.getByRole('navigation', { name: '메뉴' }).last()
-    for (const [label, path] of [[FLOW, '/flow'], ['일정', '/events'], ['현황', '/']] as const) {
+    for (const [label, path] of [
+      [FLOW, '/flow'],
+      ['일정', '/events'],
+      ['현황', '/'],
+    ] as const) {
       await bar.getByRole('link', { name: label }).click()
       await expect.poll(() => pathOf(page), label).toBe(path)
       await expect(bar.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page')
     }
     const more = page.getByRole('dialog', { name: '더보기' })
-    for (const [label, path] of [['지출', '/spend/subs'], ['변경 내역', '/history'], ['설정', '/settings/general']] as const) {
+    for (const [label, path] of [
+      ['지출', '/spend/subs'],
+      ['변경 내역', '/history'],
+      ['설정', '/settings/general'],
+    ] as const) {
       await bar.getByRole('button', { name: '더보기' }).click()
       await more.getByRole('link', { name: label }).click()
       await expect.poll(() => pathOf(page), label).toBe(path)
       await expect(more).toBeHidden()
-      const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth])
+      const [sw, cw] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.clientWidth,
+      ])
       expect(sw, `${path} scrollWidth`).toBeLessThanOrEqual(cw)
     }
   })

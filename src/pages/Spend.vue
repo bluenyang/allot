@@ -8,17 +8,8 @@
 // "/spend/<tab>?add" opens the tab's add editor (spec 012 S-3). Actual amounts go through the kit's ActualDialog.
 import { computed, onActivated, onDeactivated, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ActualDialog from '../components/ui/ActualDialog.vue'
-import ConfirmBar from '../components/ui/ConfirmBar.vue'
-import Icon from '../components/ui/Icon.vue'
-import MonthPicker from '../components/ui/MonthPicker.vue'
-import PageHead from '../components/ui/PageHead.vue'
-import { vEll } from '../lib/ell'
-import PanelRow from '../components/ui/PanelRow.vue'
-import Pill from '../components/ui/Pill.vue'
-import OpenLink from '../components/ui/OpenLink.vue'
-import Tabs from '../components/ui/Tabs.vue'
-import { mark } from '../components/ui/tone'
+
+import { flowTo } from '../components/home/useHome'
 import GeneralTab from '../components/spend/GeneralTab.vue'
 import InstTab from '../components/spend/InstTab.vue'
 import PlanChangeEditor from '../components/spend/PlanChangeEditor.vue'
@@ -26,19 +17,29 @@ import SpendEditor from '../components/spend/SpendEditor.vue'
 import SubEditor from '../components/spend/SubEditor.vue'
 import SubsTab from '../components/spend/SubsTab.vue'
 import { actualOf, useActual, type ActOpen } from '../components/spend/useActual'
-import { flowTo } from '../components/home/useHome'
+import ActualDialog from '../components/ui/ActualDialog.vue'
+import ConfirmBar from '../components/ui/ConfirmBar.vue'
+import HelpButton from '../components/ui/HelpButton.vue'
+import Icon from '../components/ui/Icon.vue'
+import MonthPicker from '../components/ui/MonthPicker.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
+import PageHead from '../components/ui/PageHead.vue'
+import PanelRow from '../components/ui/PanelRow.vue'
+import Pill from '../components/ui/Pill.vue'
+import Tabs from '../components/ui/Tabs.vue'
+import { mark } from '../components/ui/tone'
+import type { PlanChange, Spending, Subscription } from '../data/types'
 import { t } from '../i18n'
-import { store } from '../lib/store'
-import { view } from '../lib/view'
-import { fmtMoney } from '../lib/display'
-import { monthLong, monthShort } from '../lib/format'
-import { monthActuals, monthMoney, ymd } from '../lib/calc'
-import { periodLabel, ymOfDay } from '../lib/month'
 import { expectedOf } from '../lib/actuals'
+import { monthActuals, monthMoney, ymd } from '../lib/calc'
+import { fmtMoney } from '../lib/display'
+import { vEll } from '../lib/ell'
+import { monthLong, monthShort } from '../lib/format'
+import { periodLabel, ymOfDay } from '../lib/month'
 import { localToday } from '../lib/now'
 import { spendChecks, spendSummary, type SpendCheck } from '../lib/spend-checks'
-import type { PlanChange, Spending, Subscription } from '../data/types'
-import HelpButton from '../components/ui/HelpButton.vue'
+import { store } from '../lib/store'
+import { view } from '../lib/view'
 
 const props = defineProps<{ sub?: string }>()
 const KINDS = ['general', 'inst', 'subs'] as const
@@ -47,11 +48,18 @@ const route = useRoute()
 const router = useRouter()
 const kind = computed<Kind>({
   get: () => (KINDS.includes(props.sub as Kind) ? (props.sub as Kind) : 'general'),
-  set: (id: Kind) => { void router.push(`/spend/${id}`) },
+  set: (id: Kind) => {
+    void router.push(`/spend/${id}`)
+  },
 })
 const today = ymd(localToday())
 const nowYm = ymOfDay(today)
-const ym = computed({ get: () => view.ym, set: (v: string) => { if (v) view.ym = v } })
+const ym = computed({
+  get: () => view.ym,
+  set: (v: string) => {
+    if (v) view.ym = v
+  },
+})
 const monthNo = computed(() => Number(ym.value.slice(5, 7)))
 const monthName = computed(() => monthLong(monthNo.value))
 
@@ -60,26 +68,67 @@ const lines = computed(() => monthActuals(store, ym.value))
 const sum = computed(() => spendSummary(lines.value))
 const checks = computed(() => spendChecks(lines.value, today))
 const tabs = computed(() => [
-  { id: 'general' as Kind, label: t('spending.tabs.general'), count: store.spendings.filter((s) => s.how === 'lump').length },
-  { id: 'inst' as Kind, label: t('spending.tabs.inst'), count: store.spendings.filter((s) => s.how !== 'lump').length },
+  {
+    id: 'general' as Kind,
+    label: t('spending.tabs.general'),
+    count: store.spendings.filter((s) => s.how === 'lump').length,
+  },
+  {
+    id: 'inst' as Kind,
+    label: t('spending.tabs.inst'),
+    count: store.spendings.filter((s) => s.how !== 'lump').length,
+  },
   { id: 'subs' as Kind, label: t('spending.tabs.subs'), count: store.subscriptions.length },
 ])
-const headDesc = computed(() => [
-  [monthName.value, periodLabel(ym.value)].filter(Boolean).join(' '),
-  t('spending.d22.headN', { general: sum.value.general.n, inst: sum.value.inst.n, subs: sum.value.subs.n }),
-  t('spending.d22.headChecks', { n: checks.value.length }),
-].join(' · '))
+const headDesc = computed(() =>
+  [
+    [monthName.value, periodLabel(ym.value)].filter(Boolean).join(' '),
+    t('spending.d22.headN', {
+      general: sum.value.general.n,
+      inst: sum.value.inst.n,
+      subs: sum.value.subs.n,
+    }),
+    t('spending.d22.headChecks', { n: checks.value.length }),
+  ].join(' · '),
+)
 const splits = computed(() => [
-  { key: 'general', label: t('spending.d22.splitN', { kind: t('spending.tabs.general'), n: sum.value.general.n }), v: sum.value.general.sum },
-  { key: 'inst', label: t('spending.d22.splitN', { kind: t('spending.tabs.inst'), n: sum.value.inst.n }), v: sum.value.inst.sum },
-  { key: 'subs', label: t('spending.d22.splitN', { kind: t('spending.tabs.subs'), n: sum.value.subs.n }), v: sum.value.subs.sum },
+  {
+    key: 'general',
+    label: t('spending.d22.splitN', { kind: t('spending.tabs.general'), n: sum.value.general.n }),
+    v: sum.value.general.sum,
+  },
+  {
+    key: 'inst',
+    label: t('spending.d22.splitN', { kind: t('spending.tabs.inst'), n: sum.value.inst.n }),
+    v: sum.value.inst.sum,
+  },
+  {
+    key: 'subs',
+    label: t('spending.d22.splitN', { kind: t('spending.tabs.subs'), n: sum.value.subs.n }),
+    v: sum.value.subs.sum,
+  },
 ])
 // the line under the tabs: what the tab's month comes to
 const xfer = computed(() => monthMoney(store, ym.value).transfer)
 const tabNote = computed(() => {
-  if (kind.value === 'general') return { text: t('spending.d22.noteGeneral', { month: monthShort(monthNo.value) }), v: sum.value.general.sum, help: t('spending.gen.foot', { day: store.settings.billingDay }) }
-  if (kind.value === 'inst') return { text: t('spending.d22.noteInst', { month: monthShort(monthNo.value) }), v: sum.value.inst.sum }
-  return { text: t('spending.d22.noteSubs', { now: fmtMoney(xfer.value.monthlySum), yearly: fmtMoney(xfer.value.yearlyMonthly) }), v: xfer.value.monthlySum + xfer.value.yearlyMonthly }
+  if (kind.value === 'general')
+    return {
+      text: t('spending.d22.noteGeneral', { month: monthShort(monthNo.value) }),
+      v: sum.value.general.sum,
+      help: t('spending.gen.foot', { day: store.settings.billingDay }),
+    }
+  if (kind.value === 'inst')
+    return {
+      text: t('spending.d22.noteInst', { month: monthShort(monthNo.value) }),
+      v: sum.value.inst.sum,
+    }
+  return {
+    text: t('spending.d22.noteSubs', {
+      now: fmtMoney(xfer.value.monthlySum),
+      yearly: fmtMoney(xfer.value.yearlyMonthly),
+    }),
+    v: xfer.value.monthlySum + xfer.value.yearlyMonthly,
+  }
 })
 
 // ---------- where this money goes (spec 011 S-5): all numbers from monthMoney ----------
@@ -90,14 +139,26 @@ const goes = computed(() => {
   // one entry per spending (by id): two spendings with the same name are two items
   const list = [...new Map(items.map((i) => [i.spending.id, i.spending])).values()]
   const first = list[0]
-  const itemText = !list.length ? ''
-    : list.length === 1 ? t('spending.itemOne', { name: list[0]!.name }) + (first && first.currency !== 'KRW' ? t('currency.itemFx', { code: first.currency, amount: first.amount.toFixed(2) }) : '')
-    : t('spending.itemMany', { name: list[0]!.name, n: list.length - 1 })
+  const itemText = !list.length
+    ? ''
+    : list.length === 1
+      ? t('spending.itemOne', { name: list[0]!.name }) +
+        (first && first.currency !== 'KRW'
+          ? t('currency.itemFx', { code: first.currency, amount: first.amount.toFixed(2) })
+          : '')
+      : t('spending.itemMany', { name: list[0]!.name, n: list.length - 1 })
   const rem = now.dist.remainder
   return {
-    out: now.spend.remainder, general: now.spend.general, inst: now.spend.installment,
-    add: now.spend.subs, before: none.transfer.transfer, after: now.transfer.transfer, itemText,
-    rem, short: rem < 0, remBefore: none.dist.remainder,
+    out: now.spend.remainder,
+    general: now.spend.general,
+    inst: now.spend.installment,
+    add: now.spend.subs,
+    before: none.transfer.transfer,
+    after: now.transfer.transfer,
+    itemText,
+    rem,
+    short: rem < 0,
+    remBefore: none.dist.remainder,
   }
 })
 const remText = (n: number) => `${n < 0 ? '−' : ''}${fmtMoney(Math.abs(n))}`
@@ -110,13 +171,31 @@ function add() {
   if (kind.value === 'subs') subEd.value = { item: null }
   else spendEd.value = { item: null, start: kind.value }
 }
-const addLabel = computed(() => ({ general: t('spending.addGeneral'), inst: t('spending.addInst'), subs: t('subscriptions.addSub') })[kind.value])
-function editChange(c: PlanChange | null) { subEd.value = null; chEd.value = { item: c } }
+const addLabel = computed(
+  () =>
+    ({
+      general: t('spending.addGeneral'),
+      inst: t('spending.addInst'),
+      subs: t('subscriptions.addSub'),
+    })[kind.value],
+)
+function editChange(c: PlanChange | null) {
+  subEd.value = null
+  chEd.value = { item: c }
+}
 // spec 011 A-13: an editor belongs to its tab; going to another tab (a tab, a link, an old #spend/… address) closes it.
 // Declared before the `?add` watcher below, so an add address that also changes the tab opens its editor after this.
-watch(kind, () => { spendEd.value = null; subEd.value = null; chEd.value = null })
+watch(kind, () => {
+  spendEd.value = null
+  subEd.value = null
+  chEd.value = null
+})
 // and leaving the page (a menu entry, browser Back) closes it too: coming back does not find it open (spec 010 A-9)
-onDeactivated(() => { spendEd.value = null; subEd.value = null; chEd.value = null })
+onDeactivated(() => {
+  spendEd.value = null
+  subEd.value = null
+  chEd.value = null
+})
 
 // "/spend/<tab>?add" (Home's 기록 추가; the old #subs?add): the tab's add editor; only `add` is taken out of the address.
 // The key is `add` followed by nothing that is a word character (review 1 F-4).
@@ -139,84 +218,301 @@ type Exporter = { exportCsv: () => void }
 const genTab = ref<Exporter | null>(null)
 const instTab = ref<Exporter | null>(null)
 const subsTab = ref<Exporter | null>(null)
-const exportCsv = () => ({ general: genTab, inst: instTab, subs: subsTab })[kind.value].value?.exportCsv()
-const csvLabel = computed(() => t('spending.d22.csv', { tab: tabs.value.find((x) => x.id === kind.value)?.label ?? '' }))
+const exportCsv = () =>
+  ({ general: genTab, inst: instTab, subs: subsTab })[kind.value].value?.exportCsv()
+const csvLabel = computed(() =>
+  t('spending.d22.csv', { tab: tabs.value.find((x) => x.id === kind.value)?.label ?? '' }),
+)
 
 // ---------- actual amounts ----------
 const A = useActual()
 const openAct = (of: ActOpen['of'], name: string, when?: string) => A.open(of, name, when)
 const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`
 function openCheck(c: SpendCheck) {
-  if (c.line.kind === 'sub') openAct({ kind: 'sub', sub: c.line.sub.sub, ym: c.line.sub.ym }, c.name, c.line.sub.dates.map(md).join(', '))
-  else openAct({ kind: 'round', spending: c.line.round.spending, round: c.line.round.round }, c.name, md(c.date))
+  if (c.line.kind === 'sub')
+    openAct(
+      { kind: 'sub', sub: c.line.sub.sub, ym: c.line.sub.ym },
+      c.name,
+      c.line.sub.dates.map(md).join(', '),
+    )
+  else
+    openAct(
+      { kind: 'round', spending: c.line.round.spending, round: c.line.round.round },
+      c.name,
+      md(c.date),
+    )
 }
-const checkText = (c: SpendCheck) => c.kind === 'diff'
-  ? { title: t('spending.d22.checkDiff', { name: c.name }), sub: t('spending.d22.checkDiffSub', { est: fmtMoney(c.expected), act: fmtMoney(c.actual ?? 0), diff: `${c.diff > 0 ? '+' : '−'}${fmtMoney(Math.abs(c.diff))}` }) }
-  : { title: t('spending.d22.checkMissing', { name: c.name }), sub: t('spending.d22.checkMissingSub', { date: md(c.date), est: fmtMoney(c.expected) }) }
+const checkText = (c: SpendCheck) =>
+  c.kind === 'diff'
+    ? {
+        title: t('spending.d22.checkDiff', { name: c.name }),
+        sub: t('spending.d22.checkDiffSub', {
+          est: fmtMoney(c.expected),
+          act: fmtMoney(c.actual ?? 0),
+          diff: `${c.diff > 0 ? '+' : '−'}${fmtMoney(Math.abs(c.diff))}`,
+        }),
+      }
+    : {
+        title: t('spending.d22.checkMissing', { name: c.name }),
+        sub: t('spending.d22.checkMissingSub', { date: md(c.date), est: fmtMoney(c.expected) }),
+      }
 </script>
 
 <template>
-  <main class="main spend" data-testid="spend">
-    <PageHead :title="t('spending.title')" :desc="headDesc" :csv="{ label: csvLabel, testid: 'spend-csv' }"
-      :add="{ label: addLabel, icon: 'plus', testid: 'spend-add' }" @csv="exportCsv" @add="add">
-      <template #month><MonthPicker v-model="ym" :now="nowYm" /></template>
+  <main
+    class="main spend"
+    data-testid="spend"
+  >
+    <PageHead
+      :title="t('spending.title')"
+      :desc="headDesc"
+      :csv="{ label: csvLabel, testid: 'spend-csv' }"
+      :add="{ label: addLabel, icon: 'plus', testid: 'spend-add' }"
+      @csv="exportCsv"
+      @add="add"
+    >
+      <template #month
+        ><MonthPicker
+          v-model="ym"
+          :now="nowYm"
+      /></template>
     </PageHead>
 
     <div class="pgrid">
       <div class="pmain">
-        <section class="scard" data-testid="spend-month">
+        <section
+          class="scard"
+          data-testid="spend-month"
+        >
           <div class="spm1">
             <span class="spm0">
-              <span class="stn" style="font-size:13px;font-weight:600;color:var(--ink-3)"><i class="dot" :style="{ background: mark('spend') }" />{{ t('spending.d22.monthOut') }}</span>
+              <span
+                class="stn"
+                style="font-size: 13px; font-weight: 600; color: var(--ink-3)"
+                ><i
+                  class="dot"
+                  :style="{ background: mark('spend') }"
+                />{{ t('spending.d22.monthOut') }}</span
+              >
               <b class="num spmv">{{ fmtMoney(sum.total) }}</b>
             </span>
-            <span class="ph-only hint" style="align-self:flex-end">{{ t('spending.remainderOf', { month: monthNo }) }} <b class="num" :style="{ color: goes.short ? 'var(--warn-ink)' : 'var(--rest-ink)', marginLeft: '4px' }">{{ remText(goes.rem) }}</b></span>
+            <span
+              class="ph-only hint"
+              style="align-self: flex-end"
+              >{{ t('spending.remainderOf', { month: monthNo }) }}
+              <b
+                class="num"
+                :style="{
+                  color: goes.short ? 'var(--warn-ink)' : 'var(--rest-ink)',
+                  marginLeft: '4px',
+                }"
+                >{{ remText(goes.rem) }}</b
+              ></span
+            >
             <span class="spsplit">
-              <span v-for="x in splits" :key="x.key" :data-split="x.key"><span class="hint">{{ x.label }}</span><b class="num">{{ fmtMoney(x.v) }}</b></span>
+              <span
+                v-for="x in splits"
+                :key="x.key"
+                :data-split="x.key"
+                ><span class="hint">{{ x.label }}</span><b class="num">{{ fmtMoney(x.v) }}</b></span
+              >
             </span>
           </div>
-          <ConfirmBar :confirmed="sum.confirmed" :expected="sum.expected" :confirmed-label="t('spending.d22.confirmed')" :expected-label="t('spending.d22.expected')"
-            :label="t('spending.d22.barLabel', { ok: fmtMoney(sum.confirmed), est: fmtMoney(sum.expected) })" />
+          <ConfirmBar
+            :confirmed="sum.confirmed"
+            :expected="sum.expected"
+            :confirmed-label="t('spending.d22.confirmed')"
+            :expected-label="t('spending.d22.expected')"
+            :label="
+              t('spending.d22.barLabel', {
+                ok: fmtMoney(sum.confirmed),
+                est: fmtMoney(sum.expected),
+              })
+            "
+          />
         </section>
 
         <!-- rule 4 (user 2026-12-04): the page's tabs, outside the card -->
-        <Tabs v-model="kind" :items="tabs" :label="t('spending.kindsLabel')" />
+        <Tabs
+          v-model="kind"
+          :items="tabs"
+          :label="t('spending.kindsLabel')"
+        />
         <section class="card sptab">
-          <div class="spnote"><span>{{ tabNote.text }}<HelpButton v-if="tabNote.help" :text="tabNote.help" /></span><b class="num">{{ fmtMoney(tabNote.v) }}</b></div>
+          <div class="spnote">
+            <span
+              >{{ tabNote.text
+              }}<HelpButton
+                v-if="tabNote.help"
+                :text="tabNote.help" /></span
+            ><b class="num">{{ fmtMoney(tabNote.v) }}</b>
+          </div>
           <!-- the 구독 tab keeps its view and filters across a tab switch and Back, as the screen before did (spec 011 review 3) -->
           <KeepAlive>
-            <SubsTab v-if="kind === 'subs'" ref="subsTab" :ym="ym" :lines="lines.subs" @edit="(s) => (subEd = { item: s })" @edit-change="editChange" @actual="openAct" />
+            <SubsTab
+              v-if="kind === 'subs'"
+              ref="subsTab"
+              :ym="ym"
+              :lines="lines.subs"
+              @edit="(s) => (subEd = { item: s })"
+              @edit-change="editChange"
+              @actual="openAct"
+            />
           </KeepAlive>
-          <GeneralTab v-if="kind === 'general'" ref="genTab" :ym="ym" @edit="(s) => (spendEd = { item: s, start: 'general' })" @actual="openAct" />
-          <InstTab v-else-if="kind === 'inst'" ref="instTab" :ym="ym" @edit="(s) => (spendEd = { item: s, start: 'inst' })" @actual="openAct" />
+          <GeneralTab
+            v-if="kind === 'general'"
+            ref="genTab"
+            :ym="ym"
+            @edit="(s) => (spendEd = { item: s, start: 'general' })"
+            @actual="openAct"
+          />
+          <InstTab
+            v-else-if="kind === 'inst'"
+            ref="instTab"
+            :ym="ym"
+            @edit="(s) => (spendEd = { item: s, start: 'inst' })"
+            @actual="openAct"
+          />
         </section>
       </div>
 
-      <aside class="paside" :aria-label="t('spending.d22.asideLabel')">
-        <section class="scard" data-testid="spend-checks">
-          <h2>{{ t('spending.d22.checks') }} <span v-if="checks.length" class="num" style="font-size:13px;color:var(--warn-ink);font-weight:600">{{ checks.length }}</span></h2>
-          <button v-for="c in checks" :key="c.key" type="button" :class="['spchk', { warn: c.kind === 'diff' }]" :data-check="c.kind" @click="openCheck(c)">
-            <Icon :name="c.kind === 'diff' ? 'alert' : 'receipt'" :size="16" /><span class="nm"><b v-ell>{{ checkText(c).title }}</b><small v-ell>{{ checkText(c).sub }}</small></span>
+      <aside
+        class="paside"
+        :aria-label="t('spending.d22.asideLabel')"
+      >
+        <section
+          class="scard"
+          data-testid="spend-checks"
+        >
+          <h2>
+            {{ t('spending.d22.checks') }}
+            <span
+              v-if="checks.length"
+              class="num"
+              style="font-size: 13px; color: var(--warn-ink); font-weight: 600"
+              >{{ checks.length }}</span
+            >
+          </h2>
+          <button
+            v-for="c in checks"
+            :key="c.key"
+            type="button"
+            :class="['spchk', { warn: c.kind === 'diff' }]"
+            :data-check="c.kind"
+            @click="openCheck(c)"
+          >
+            <Icon
+              :name="c.kind === 'diff' ? 'alert' : 'receipt'"
+              :size="16"
+            /><span class="nm"
+              ><b v-ell>{{ checkText(c).title }}</b
+              ><small v-ell>{{ checkText(c).sub }}</small></span
+            >
           </button>
-          <span v-if="!checks.length" class="hint">{{ t('spending.d22.noChecks') }}</span>
+          <span
+            v-if="!checks.length"
+            class="hint"
+            >{{ t('spending.d22.noChecks') }}</span
+          >
         </section>
-        <section class="scard" data-testid="spend-goes">
-          <div class="sch"><h2>{{ t('spending.d22.goesTitle') }}<HelpButton :text="t('spending.d22.goesHelp')" /></h2><OpenLink :to="flowTo(ym)" :name="t('mf.title')" /></div>
-          <div>
-            <PanelRow plain :name="t('spending.fromRemainder')" :sub="t('spending.stackLabel', { general: fmtMoney(goes.general), inst: fmtMoney(goes.inst) })" :dot="mark('spend')" :amount="fmtMoney(goes.out)" data-testid="strip-out" />
-            <PanelRow plain :name="t('spending.toTransfer')" :sub="[`${t('spending.transferLine')} ${goes.add ? `${fmtMoney(goes.before)} → ${fmtMoney(goes.after)}` : fmtMoney(goes.after)}`, goes.itemText].filter(Boolean).join(' · ')" :dot="mark('out')" :amount="fmtMoney(goes.add)" />
-            <PanelRow plain :name="t('spending.remainderOf', { month: monthNo })" :sub="goes.out || goes.add ? t('spending.afterDist', { amount: fmtMoney(goes.remBefore) }) : ''"
-              :dot="goes.short ? mark('warn') : mark('rest')" :amount="remText(goes.rem)" data-testid="spend-rest" />
+        <section
+          class="scard"
+          data-testid="spend-goes"
+        >
+          <div class="sch">
+            <h2>
+              {{ t('spending.d22.goesTitle') }}<HelpButton :text="t('spending.d22.goesHelp')" />
+            </h2>
+            <OpenLink
+              :to="flowTo(ym)"
+              :name="t('mf.title')"
+            />
           </div>
-          <span v-if="goes.short" class="hrow"><Pill tone="warn" icon="alert">{{ t('spending.short') }}</Pill></span>
+          <div>
+            <PanelRow
+              plain
+              :name="t('spending.fromRemainder')"
+              :sub="
+                t('spending.stackLabel', {
+                  general: fmtMoney(goes.general),
+                  inst: fmtMoney(goes.inst),
+                })
+              "
+              :dot="mark('spend')"
+              :amount="fmtMoney(goes.out)"
+              data-testid="strip-out"
+            />
+            <PanelRow
+              plain
+              :name="t('spending.toTransfer')"
+              :sub="
+                [
+                  `${t('spending.transferLine')} ${goes.add ? `${fmtMoney(goes.before)} → ${fmtMoney(goes.after)}` : fmtMoney(goes.after)}`,
+                  goes.itemText,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              "
+              :dot="mark('out')"
+              :amount="fmtMoney(goes.add)"
+            />
+            <PanelRow
+              plain
+              :name="t('spending.remainderOf', { month: monthNo })"
+              :sub="
+                goes.out || goes.add
+                  ? t('spending.afterDist', { amount: fmtMoney(goes.remBefore) })
+                  : ''
+              "
+              :dot="goes.short ? mark('warn') : mark('rest')"
+              :amount="remText(goes.rem)"
+              data-testid="spend-rest"
+            />
+          </div>
+          <span
+            v-if="goes.short"
+            class="hrow"
+            ><Pill
+              tone="warn"
+              icon="alert"
+              >{{ t('spending.short') }}</Pill
+            ></span
+          >
         </section>
       </aside>
     </div>
 
-    <SpendEditor v-if="spendEd" :initial="spendEd.item" :start="spendEd.start" @close="spendEd = null" />
-    <SubEditor v-if="subEd" :initial="subEd.item" :ym="ym" @close="subEd = null" @edit-change="editChange" />
-    <PlanChangeEditor v-if="chEd" :initial="chEd.item" @close="chEd = null" />
-    <ActualDialog v-if="A.act.value" :key="JSON.stringify([A.act.value.of.kind, A.act.value.name])" :name="A.act.value.name" :when="A.act.value.when" :est="expectedOf(A.act.value.of)"
-      :act="actualOf(A.act.value.of)" :today="today" :effect="A.effectLine" :receipt-soon="t('spending.d22.receiptPhoto')" @close="A.act.value = null" @save="A.save" @clear="A.clear" />
+    <SpendEditor
+      v-if="spendEd"
+      :initial="spendEd.item"
+      :start="spendEd.start"
+      @close="spendEd = null"
+    />
+    <SubEditor
+      v-if="subEd"
+      :initial="subEd.item"
+      :ym="ym"
+      @close="subEd = null"
+      @edit-change="editChange"
+    />
+    <PlanChangeEditor
+      v-if="chEd"
+      :initial="chEd.item"
+      @close="chEd = null"
+    />
+    <ActualDialog
+      v-if="A.act.value"
+      :key="JSON.stringify([A.act.value.of.kind, A.act.value.name])"
+      :name="A.act.value.name"
+      :when="A.act.value.when"
+      :est="expectedOf(A.act.value.of)"
+      :act="actualOf(A.act.value.of)"
+      :today="today"
+      :effect="A.effectLine"
+      :receipt-soon="t('spending.d22.receiptPhoto')"
+      @close="A.act.value = null"
+      @save="A.save"
+      @clear="A.clear"
+    />
   </main>
 </template>

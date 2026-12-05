@@ -8,11 +8,15 @@
 //   the connected-apps screen uses Allot's own routes (server/oauth-apps.ts).
 // - the scopes (S-4) and how a scope becomes the key's confirmation method.
 import { eq } from 'drizzle-orm'
+
 import { db, type Db } from './db/client'
 import * as t from './db/schema'
 
 export type OAuthSource = 'default' | 'db' | 'env'
-export interface OAuthPolicy { enabled: boolean; source: OAuthSource }
+export interface OAuthPolicy {
+  enabled: boolean
+  source: OAuthSource
+}
 
 const ROW = 'oauth'
 const ENV = 'ALLOT_OAUTH_ENABLED'
@@ -23,7 +27,11 @@ export type AllotScope = (typeof ALLOT_SCOPES)[number]
 export const OAUTH_SCOPES = ['openid', 'offline_access', ...ALLOT_SCOPES]
 /** As server/keys.ts confirmOf: null = read-only, 'ui' = confirmed on the screen, 'chat' = in the chat. */
 export type Confirm = 'ui' | 'chat'
-const CONFIRM_OF: Record<AllotScope, Confirm | null> = { 'allot:read': null, 'allot:propose': 'ui', 'allot:apply': 'chat' }
+const CONFIRM_OF: Record<AllotScope, Confirm | null> = {
+  'allot:read': null,
+  'allot:propose': 'ui',
+  'allot:apply': 'chat',
+}
 
 /**
  * The token's permission: the narrowest Allot scope it holds (the consent screen grants exactly one), or
@@ -36,7 +44,10 @@ export function allotScopeOf(scopes: readonly string[]): AllotScope | undefined 
  * spec 015 S-7, S-9: what a token may do now: the narrower of what it was given and what the user's connection to that
  * app holds now (read < propose < apply). A later consent can narrow a token at once, never widen it.
  */
-export function effectiveScope(token: readonly string[], connection: readonly string[]): AllotScope | undefined {
+export function effectiveScope(
+  token: readonly string[],
+  connection: readonly string[],
+): AllotScope | undefined {
   const t = allotScopeOf(token)
   const c = allotScopeOf(connection)
   if (!t || !c) return undefined
@@ -48,7 +59,11 @@ export const confirmOfScope = (s: AllotScope): Confirm | null => CONFIRM_OF[s]
 /** The name an app goes by: its registered name, else the host of its client id when that is a URL (CIMD), else the id. */
 export function appName(c: { name: string | null; clientId: string }) {
   if (c.name?.trim()) return c.name.trim()
-  try { return new URL(c.clientId).host || c.clientId } catch { return c.clientId }
+  try {
+    return new URL(c.clientId).host || c.clientId
+  } catch {
+    return c.clientId
+  }
 }
 
 /** May a connection with these granted scopes propose changes (either confirmation method)? */
@@ -59,7 +74,11 @@ export const scopesCanWrite = (scopes: readonly string[]) => {
 
 /** The public origin (BETTER_AUTH_URL without a trailing slash), or '' when unset. */
 export const publicBase = (raw = process.env.BETTER_AUTH_URL) => {
-  try { return raw ? new URL(raw).origin : '' } catch { return '' }
+  try {
+    return raw ? new URL(raw).origin : ''
+  } catch {
+    return ''
+  }
 }
 /** The MCP resource that tokens are bound to (S-2). */
 export const mcpResource = (base = publicBase()) => `${base}/mcp`
@@ -85,7 +104,8 @@ export async function loadOAuthPolicy(q: Db = db): Promise<OAuthPolicy> {
   const env = envOAuthEnabled()
   if (env !== undefined) return { enabled: env, source: 'env' }
   const [row] = await q.select().from(t.appSetting).where(eq(t.appSetting.id, ROW))
-  if (row && typeof row.value.enabled === 'boolean') return { enabled: row.value.enabled, source: 'db' }
+  if (row && typeof row.value.enabled === 'boolean')
+    return { enabled: row.value.enabled, source: 'db' }
   return { enabled: false, source: 'default' }
 }
 
@@ -100,15 +120,22 @@ export const oauthPolicy = () => current
 export async function initOAuthPolicy() {
   current = await loadOAuthPolicy()
   if (current.enabled && !oauthPossible()) {
-    console.warn('WARNING: external app connections (OAuth) are on, but BETTER_AUTH_URL is not https (or http on localhost): they stay unavailable.')
+    console.warn(
+      'WARNING: external app connections (OAuth) are on, but BETTER_AUTH_URL is not https (or http on localhost): they stay unavailable.',
+    )
   }
 }
 
 /** Admin screen: store the switch. Turning it off takes effect at once: every OAuth token is refused from then on (S-10). */
 export async function saveOAuthEnabled(enabled: boolean, by: string): Promise<OAuthPolicy> {
   const value = { enabled }
-  await db.insert(t.appSetting).values({ id: ROW, value, updatedBy: by })
-    .onConflictDoUpdate({ target: t.appSetting.id, set: { value, updatedAt: new Date(), updatedBy: by } })
+  await db
+    .insert(t.appSetting)
+    .values({ id: ROW, value, updatedBy: by })
+    .onConflictDoUpdate({
+      target: t.appSetting.id,
+      set: { value, updatedAt: new Date(), updatedBy: by },
+    })
   current = await loadOAuthPolicy()
   return current
 }
@@ -119,14 +146,27 @@ export async function saveOAuthEnabled(enabled: boolean, by: string): Promise<OA
  * for HTTP; Allot calls what it needs on the server.
  */
 const OPEN = new Set([
-  '/oauth2/authorize', '/oauth2/consent', '/oauth2/continue', '/oauth2/token', '/oauth2/register',
-  '/oauth2/revoke', '/oauth2/introspect', '/oauth2/userinfo', '/oauth2/public-client', '/oauth2/end-session',
-  '/.well-known/oauth-authorization-server', '/.well-known/openid-configuration', '/jwks',
+  '/oauth2/authorize',
+  '/oauth2/consent',
+  '/oauth2/continue',
+  '/oauth2/token',
+  '/oauth2/register',
+  '/oauth2/revoke',
+  '/oauth2/introspect',
+  '/oauth2/userinfo',
+  '/oauth2/public-client',
+  '/oauth2/end-session',
+  '/.well-known/oauth-authorization-server',
+  '/.well-known/openid-configuration',
+  '/jwks',
 ])
 
 /** Is this a path of the OAuth plugins (not of the login methods or the API key plugin)? */
 export const isOAuthPath = (path: string) =>
-  path.startsWith('/oauth2/') || path.startsWith('/admin/oauth2/') || path.startsWith('/.well-known/') || path === '/jwks'
+  path.startsWith('/oauth2/') ||
+  path.startsWith('/admin/oauth2/') ||
+  path.startsWith('/.well-known/') ||
+  path === '/jwks'
 
 /** May an HTTP request reach this OAuth path now? (Allot's own server calls have no request and are not checked.) */
 export const oauthPathOpen = (path: string) => oauthOn() && OPEN.has(path)

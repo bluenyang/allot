@@ -1,59 +1,172 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { test } from 'node:test'
+
+// prettier-ignore
 // @ts-expect-error plain .mjs without types
 import { check, isCandidate, tokenize, decide, recordFile, riskFiles } from '../../scripts/guard-review.mjs'
-import { gitFreeEnv } from './git-env'
 // @ts-expect-error plain .mjs without types
 import { parseShell } from '../../scripts/shell-words.mjs'
+import { gitFreeEnv } from './git-env'
 
 test('parseShell: each word says whether its first character was quoted or escaped', () => {
   const [seg] = parseShell(`git fetch . "<" x 2>/dev/null \\< 'a'b c"d" <"/dev/null" 2>'f'`)
-  assert.deepEqual(seg.words, ['git', 'fetch', '.', '<', 'x', '2>/dev/null', '<', 'ab', 'cd', '</dev/null', '2>f'])
-  assert.deepEqual(seg.quoted, [false, false, false, true, false, false, true, true, false, false, false])
+  assert.deepEqual(seg.words, [
+    'git',
+    'fetch',
+    '.',
+    '<',
+    'x',
+    '2>/dev/null',
+    '<',
+    'ab',
+    'cd',
+    '</dev/null',
+    '2>f',
+  ])
+  assert.deepEqual(seg.quoted, [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    false,
+  ])
   // an unquoted < or > ends the word before it, but not a descriptor number or the operator itself
-  assert.deepEqual(parseShell(`x o/r> v ''>f .<g 2>>e 2>&1 &>/dev/null a>>b`)[0].words,
-    ['x', 'o/r', '>', 'v', '', '>f', '.', '<g', '2>>e', '2>&1', '&>/dev/null', 'a', '>>b'])
+  assert.deepEqual(parseShell(`x o/r> v ''>f .<g 2>>e 2>&1 &>/dev/null a>>b`)[0].words, [
+    'x',
+    'o/r',
+    '>',
+    'v',
+    '',
+    '>f',
+    '.',
+    '<g',
+    '2>>e',
+    '2>&1',
+    '&>/dev/null',
+    'a',
+    '>>b',
+  ])
 })
 
 const script = resolve('scripts/guard-review.mjs')
 
 test('check: canonical forms pass', () => {
-  assert.deepEqual(check('gh pr create --base master --head x --title "a b" --draft'), { kind: 'create', arg: null, head: 'x' })
-  assert.deepEqual(check("gh  pr   merge 24 --merge --subject 's t' --delete-branch"), { kind: 'merge', arg: '24', head: null })
+  assert.deepEqual(check('gh pr create --base master --head x --title "a b" --draft'), {
+    kind: 'create',
+    arg: null,
+    head: 'x',
+  })
+  assert.deepEqual(check("gh  pr   merge 24 --merge --subject 's t' --delete-branch"), {
+    kind: 'merge',
+    arg: '24',
+    head: null,
+  })
   assert.equal(check('gh pr mer\\ge 24').kind, 'merge') // the shell runs merge, so it is checked as merge
 })
 test('check: every other form is an error that names the allowed forms', () => {
   for (const c of [
-    '/usr/bin/gh pr merge 24', 'gh -R other/repo pr merge 24', 'gh -Rother/repo pr merge 24', 'gh pr merge 24 -R other/repo',
-    'GH_REPO=o/r gh pr merge 24', 'GH_HOST=h gh pr create --head x', 'gh pr create -Hother', 'gh pr create -H other', 'gh pr create --head=x',
-    'gh pr create --head owner:x', 'gh pr create', 'gh pr create --head x --fill', 'gh pr create --head x --head y',
-    'git push x && gh pr merge 24', 'gh pr merge 24; gh pr merge 25', 'gh pr merge 24\ngh pr merge 25', 'gh pr merge 24 | cat',
-    'cd /e && gh pr merge 24', 'gh pr merge $(echo 24)', 'gh pr merge 24 `x`', 'gh pr merge 24 > f', 'gh pr merge "24', "gh pr merge '24",
-    'gh pr merge feat/a', 'gh pr merge', 'gh pr merge 24 --admin', 'gh pr merge 24 --subject', 'gh pr merge https://x/pull/24',
-    'gh api --raw-field=title=x repos/o/r/pulls', 'gh api -X PUT repos/o/r/pulls/24/merge', 'gh pr create \\\n --head x',
+    '/usr/bin/gh pr merge 24',
+    'gh -R other/repo pr merge 24',
+    'gh -Rother/repo pr merge 24',
+    'gh pr merge 24 -R other/repo',
+    'GH_REPO=o/r gh pr merge 24',
+    'GH_HOST=h gh pr create --head x',
+    'gh pr create -Hother',
+    'gh pr create -H other',
+    'gh pr create --head=x',
+    'gh pr create --head owner:x',
+    'gh pr create',
+    'gh pr create --head x --fill',
+    'gh pr create --head x --head y',
+    'git push x && gh pr merge 24',
+    'gh pr merge 24; gh pr merge 25',
+    'gh pr merge 24\ngh pr merge 25',
+    'gh pr merge 24 | cat',
+    'cd /e && gh pr merge 24',
+    'gh pr merge $(echo 24)',
+    'gh pr merge 24 `x`',
+    'gh pr merge 24 > f',
+    'gh pr merge "24',
+    "gh pr merge '24",
+    'gh pr merge feat/a',
+    'gh pr merge',
+    'gh pr merge 24 --admin',
+    'gh pr merge 24 --subject',
+    'gh pr merge https://x/pull/24',
+    'gh api --raw-field=title=x repos/o/r/pulls',
+    'gh api -X PUT repos/o/r/pulls/24/merge',
+    'gh pr create \\\n --head x',
   ]) {
     const r = check(c)
     assert.ok(r.error?.includes('Allowed forms'), c)
   }
 })
 test('isCandidate: raw text, quotes and backslashes removed', () => {
-  for (const c of ['gh pr mer\\ge 24', 'gh api --raw-field=t=x repos/o/r/pulls', '"gh" "pr" "merge"', '{"tool_input":{"command":"gh pr merge 24"}'])
+  for (const c of [
+    'gh pr mer\\ge 24',
+    'gh api --raw-field=t=x repos/o/r/pulls',
+    '"gh" "pr" "merge"',
+    '{"tool_input":{"command":"gh pr merge 24"}',
+  ])
     assert.equal(isCandidate(c), true, c)
-  for (const c of ['git push -u origin x', 'gh pr view 24', 'gh pr checks 24', 'gh pr edit 24 --body-file f', 'gh pr close 22', 'git commit -F msg.txt', 'echo hi', '{}', 'not json'])
+  for (const c of [
+    'git push -u origin x',
+    'gh pr view 24',
+    'gh pr checks 24',
+    'gh pr edit 24 --body-file f',
+    'gh pr close 22',
+    'git commit -F msg.txt',
+    'echo hi',
+    '{}',
+    'not json',
+  ])
     assert.equal(isCandidate(c), false, c)
 })
 test('isCandidate: shell-quoting variants of merge and unknown gh pr subcommands', () => {
-  for (const c of ["gh $'pr' view 24", "gh $'\\x70r' view 24", "gh pr $'\\155erge' 24", "gh pr $'\\x6derge' 24", 'gh pr ${x}ge 24', "gh pr me''rge 24", 'gh pr $(echo merge) 24', 'gh pr "merge" 24', 'gh pr $"merge" 24'])
-    for (const raw of [c, JSON.stringify({ tool_name: 'Bash', tool_input: { command: c } })]) assert.equal(isCandidate(raw), true, raw)
-  for (const c of ['git push -u origin x', 'gh pr view 24', 'gh pr checks 24', 'gh pr edit 24 --body-file f', 'gh pr close 22', 'gh pr comment 24 --body-file f', 'gh pr list', 'git commit -F msg.txt', "printf '%s\\n' x"])
-    for (const raw of [c, JSON.stringify({ tool_name: 'Bash', tool_input: { command: c } })]) assert.equal(isCandidate(raw), false, raw)
+  for (const c of [
+    "gh $'pr' view 24",
+    "gh $'\\x70r' view 24",
+    "gh pr $'\\155erge' 24",
+    "gh pr $'\\x6derge' 24",
+    'gh pr ${x}ge 24',
+    "gh pr me''rge 24",
+    'gh pr $(echo merge) 24',
+    'gh pr "merge" 24',
+    'gh pr $"merge" 24',
+  ])
+    for (const raw of [c, JSON.stringify({ tool_name: 'Bash', tool_input: { command: c } })])
+      assert.equal(isCandidate(raw), true, raw)
+  for (const c of [
+    'git push -u origin x',
+    'gh pr view 24',
+    'gh pr checks 24',
+    'gh pr edit 24 --body-file f',
+    'gh pr close 22',
+    'gh pr comment 24 --body-file f',
+    'gh pr list',
+    'git commit -F msg.txt',
+    "printf '%s\\n' x",
+  ])
+    for (const raw of [c, JSON.stringify({ tool_name: 'Bash', tool_input: { command: c } })])
+      assert.equal(isCandidate(raw), false, raw)
 })
 test('check: quoting variants never pass as an allowed form', () => {
-  for (const c of ["gh pr $'\\155erge' 24", "gh pr $'\\x6derge' 24", 'gh pr ${x}ge 24', 'gh pr $(echo merge) 24'])
+  for (const c of [
+    "gh pr $'\\155erge' 24",
+    "gh pr $'\\x6derge' 24",
+    'gh pr ${x}ge 24',
+    'gh pr $(echo merge) 24',
+  ])
     assert.ok(check(c).error, c)
   assert.equal(check("gh pr me''rge 24").kind, 'merge') // the shell runs merge: goes through the review check
   assert.equal(check('gh pr "merge" 24').kind, 'merge')
@@ -62,51 +175,144 @@ const asInput = (command: string) => JSON.stringify({ tool_name: 'Bash', tool_in
 
 test('isCandidate: command words are found behind separators, wrappers, substitutions and shells', () => {
   for (const c of [
-    'git push x && gh pr merge 24', 'echo x; gh pr create --head x', 'echo x | gh pr merge 24', 'echo x\ngh pr merge 24',
-    '(gh pr merge 24)', 'if true; then gh pr merge 24; fi', 'for n in 1 2; do gh pr merge $n; done', 'x=1 gh pr merge 24',
-    '/usr/bin/gh pr merge 24', 'env GH_REPO=o/r gh pr merge 24', 'command gh pr merge 24', 'sudo -u x gh pr create --head b',
-    'xargs -I{} gh pr merge {}', 'timeout 5 gh pr merge 24', 'gh -R o/r pr merge 24', 'gh --repo o/r pr create --head b', 'gh pr -R o/r merge 24',
-    'sh -c "gh pr merge 24"', "bash -c 'git push x && gh pr merge 24'", 'eval "gh pr merge 24"', 'eval gh pr merge 24', 'env bash -c "gh pr merge 24"',
-    "bash <<'EOF'\ngh pr merge 24\nEOF", 'bash <<< "gh pr merge 24"', 'cat <<EOF\n$(gh pr merge 24)\nEOF',
-    'echo "$(gh pr merge 24)"', 'echo `gh pr merge 24`', 'echo "${x:-$(gh pr create --head b)}"',
-    'gh pr review 24', 'gh pr update-branch 24', 'gh api -X PUT repos/o/r/pulls/24/merge', 'gh api repos/o/r/pulls', 'gh api repos/o/r/pulls/24/merge -X PUT',
-    'gh pr ${x}ge 24', 'gh pr $(echo merge) 24', "gh pr $'\\155erge' 24", 'gh $x pr merge 24','"gh" "pr" "merge" 24',
-    'gh\npr\nmerge 24', 'g\\\nh pr merge 24',
-  ]) assert.equal(isCandidate(asInput(c)), true, c)
+    'git push x && gh pr merge 24',
+    'echo x; gh pr create --head x',
+    'echo x | gh pr merge 24',
+    'echo x\ngh pr merge 24',
+    '(gh pr merge 24)',
+    'if true; then gh pr merge 24; fi',
+    'for n in 1 2; do gh pr merge $n; done',
+    'x=1 gh pr merge 24',
+    '/usr/bin/gh pr merge 24',
+    'env GH_REPO=o/r gh pr merge 24',
+    'command gh pr merge 24',
+    'sudo -u x gh pr create --head b',
+    'xargs -I{} gh pr merge {}',
+    'timeout 5 gh pr merge 24',
+    'gh -R o/r pr merge 24',
+    'gh --repo o/r pr create --head b',
+    'gh pr -R o/r merge 24',
+    'sh -c "gh pr merge 24"',
+    "bash -c 'git push x && gh pr merge 24'",
+    'eval "gh pr merge 24"',
+    'eval gh pr merge 24',
+    'env bash -c "gh pr merge 24"',
+    "bash <<'EOF'\ngh pr merge 24\nEOF",
+    'bash <<< "gh pr merge 24"',
+    'cat <<EOF\n$(gh pr merge 24)\nEOF',
+    'echo "$(gh pr merge 24)"',
+    'echo `gh pr merge 24`',
+    'echo "${x:-$(gh pr create --head b)}"',
+    'gh pr review 24',
+    'gh pr update-branch 24',
+    'gh api -X PUT repos/o/r/pulls/24/merge',
+    'gh api repos/o/r/pulls',
+    'gh api repos/o/r/pulls/24/merge -X PUT',
+    'gh pr ${x}ge 24',
+    'gh pr $(echo merge) 24',
+    "gh pr $'\\155erge' 24",
+    'gh $x pr merge 24',
+    '"gh" "pr" "merge" 24',
+    'gh\npr\nmerge 24',
+    'g\\\nh pr merge 24',
+  ])
+    assert.equal(isCandidate(asInput(c)), true, c)
 })
 test('isCandidate: launchers, redirections and wrappers are scanned, not treated as data (review of 0.1.4 guards)', () => {
   for (const c of [
-    '2>/dev/null gh pr merge 1', '2> /dev/null gh pr merge 1', '>/dev/null 2>&1 gh pr merge 1', '< /dev/null gh pr create --head b', '>&2 gh pr merge 1',
-    'find . -exec gh pr merge 1 \\;', 'find . -name x -exec gh pr create --head b {} +', 'pnpm exec gh pr merge 1', 'npx gh pr merge 1',
-    "script -qc 'gh pr merge 1' /dev/null", "git -c alias.x='!gh pr merge 1' x", 'git -c alias.x="!gh pr merge 1" x',
-    `python3 -c 'import os; os.system("gh pr merge 1")'`, "node -e 'require(\"child_process\").execSync(\"gh pr merge 1\")'",
-    "perl -e 'system(\"gh pr merge 1\")'", "ruby -e 'system(\"gh pr merge 1\")'",
-    "python3 - <<'EOF'\nimport os\nos.system('gh pr merge 1')\nEOF", "node <<'EOF'\nrequire('child_process').execSync('gh pr merge 1')\nEOF",
-    'sudo -u root gh pr merge 1', 'env -u X gh pr merge 1', 'env -i PATH=/usr/bin gh pr merge 1', 'xargs -I X gh pr merge X', 'timeout 5 gh pr merge 1', 'nice -n 5 gh pr merge 1',
-    'ssh host gh pr merge 1', 'docker exec c gh pr merge 1', 'watch -n1 gh pr merge 1', 'time gh pr merge 1', 'nohup gh pr merge 1 &',
-    'echo x | sh -c "gh pr merge 1"', 'bash -lc "gh pr merge 1"', 'zsh -c "gh pr create --head b"', 'source <(echo "gh pr merge 1")',
-    'echo "gh pr merge 1" | sh', 'printf "gh pr merge 1\\n" | bash -s', 'cat <<EOF | sh\ngh pr merge 1\nEOF', 'echo "gh pr merge 1" | python3',
-    'echo ok && echo "$(gh pr merge 1)"', 'printf x > f; gh pr merge 1',
-  ]) assert.equal(isCandidate(asInput(c)), true, c)
+    '2>/dev/null gh pr merge 1',
+    '2> /dev/null gh pr merge 1',
+    '>/dev/null 2>&1 gh pr merge 1',
+    '< /dev/null gh pr create --head b',
+    '>&2 gh pr merge 1',
+    'find . -exec gh pr merge 1 \\;',
+    'find . -name x -exec gh pr create --head b {} +',
+    'pnpm exec gh pr merge 1',
+    'npx gh pr merge 1',
+    "script -qc 'gh pr merge 1' /dev/null",
+    "git -c alias.x='!gh pr merge 1' x",
+    'git -c alias.x="!gh pr merge 1" x',
+    `python3 -c 'import os; os.system("gh pr merge 1")'`,
+    'node -e \'require("child_process").execSync("gh pr merge 1")\'',
+    'perl -e \'system("gh pr merge 1")\'',
+    'ruby -e \'system("gh pr merge 1")\'',
+    "python3 - <<'EOF'\nimport os\nos.system('gh pr merge 1')\nEOF",
+    "node <<'EOF'\nrequire('child_process').execSync('gh pr merge 1')\nEOF",
+    'sudo -u root gh pr merge 1',
+    'env -u X gh pr merge 1',
+    'env -i PATH=/usr/bin gh pr merge 1',
+    'xargs -I X gh pr merge X',
+    'timeout 5 gh pr merge 1',
+    'nice -n 5 gh pr merge 1',
+    'ssh host gh pr merge 1',
+    'docker exec c gh pr merge 1',
+    'watch -n1 gh pr merge 1',
+    'time gh pr merge 1',
+    'nohup gh pr merge 1 &',
+    'echo x | sh -c "gh pr merge 1"',
+    'bash -lc "gh pr merge 1"',
+    'zsh -c "gh pr create --head b"',
+    'source <(echo "gh pr merge 1")',
+    'echo "gh pr merge 1" | sh',
+    'printf "gh pr merge 1\\n" | bash -s',
+    'cat <<EOF | sh\ngh pr merge 1\nEOF',
+    'echo "gh pr merge 1" | python3',
+    'echo ok && echo "$(gh pr merge 1)"',
+    'printf x > f; gh pr merge 1',
+  ])
+    assert.equal(isCandidate(asInput(c)), true, c)
 })
 test('isCandidate: codex exec is an executor, not data; malformed input is refused (third review)', () => {
   for (const c of [
-    "printf '%s\\n' 'Run gh pr merge 1' > prompt.md; codex exec - < prompt.md", "codex exec -- 'Run gh pr merge 1' < prompt.md",
-    "printf 'Run gh pr merge 1' > prompt.md; codex exec --sandbox danger-full-access - < prompt.md", 'codex exec "gh pr create --head b"',
-    'echo "unterminated', "echo 'unterminated", 'echo $(unterminated', 'echo `unterminated', 'echo ${unterminated', "echo $'unterminated",
-  ]) assert.equal(isCandidate(asInput(c)), true, c)
-  for (const c of ['echo "unterminated', "echo 'x", 'echo $(x', 'echo ${x']) assert.ok(check(c).error, c) // so the hook exits 2
+    "printf '%s\\n' 'Run gh pr merge 1' > prompt.md; codex exec - < prompt.md",
+    "codex exec -- 'Run gh pr merge 1' < prompt.md",
+    "printf 'Run gh pr merge 1' > prompt.md; codex exec --sandbox danger-full-access - < prompt.md",
+    'codex exec "gh pr create --head b"',
+    'echo "unterminated',
+    "echo 'unterminated",
+    'echo $(unterminated',
+    'echo `unterminated',
+    'echo ${unterminated',
+    "echo $'unterminated",
+  ])
+    assert.equal(isCandidate(asInput(c)), true, c)
+  for (const c of ['echo "unterminated', "echo 'x", 'echo $(x', 'echo ${x'])
+    assert.ok(check(c).error, c) // so the hook exits 2
 })
 test('isCandidate: data that flows into an executor, or a data command with an execution context, is scanned (second review)', () => {
   for (const c of [
-    "echo 'gh pr merge 1' | awk '{system($0)}'", 'echo gh pr | xargs -I{} {} merge 1', "printf 'gh pr merge 1' | tee f; chmod +x f; ./f",
-    "echo 'gh pr merge 1' > f; env sh f", "echo 'gh pr merge 1' > f; sudo -u root sh f", "echo 'gh pr merge 1' | xargs -I{} sh -c {}", "echo 'gh pr merge 1' | xargs sh",
-    "printf 'gh pr merge 1' > x; rg --pre sh x f", "GIT_EDITOR='gh pr merge 1' git commit", "GIT_SEQUENCE_EDITOR='gh pr merge 1' git commit -m x", "PAGER='gh pr merge 1' git commit -m x",
-    "GH_EDITOR='gh pr merge 1' gh pr edit 1", "GH_BROWSER='gh pr merge 1' gh pr view 1 --web", "GH_PAGER='gh pr merge 1' gh pr view 1", "GIT_EDITOR='gh pr merge 1' git commit -m x",
-    'echo "gh pr merge 1" | bash', 'echo "gh pr merge 1" | sh', 'echo "gh pr merge 1" | perl -e \'system(<>)\'', "echo 'gh pr merge 1' > f; env bash f", 'echo "gh pr merge 1" > f; bash f',
-    'echo x; (echo "gh pr merge 1")', 'echo "gh pr merge 1" &', 'echo "gh pr merge 1" |& sh', 'git commit -c HEAD -m "gh pr merge 1"', 'git -c core.editor="gh pr merge 1" commit -m x',
-    'git commit --template "gh pr merge 1" -m x', 'gh pr view 1 --web "gh pr merge 1"', 'gh pr edit 1 -F f "gh pr merge 1"', 'cat -x "gh pr merge 1"', 'echo "gh pr merge 1" && rg -z --pre sh x f',
-  ]) assert.equal(isCandidate(asInput(c)), true, c)
+    "echo 'gh pr merge 1' | awk '{system($0)}'",
+    'echo gh pr | xargs -I{} {} merge 1',
+    "printf 'gh pr merge 1' | tee f; chmod +x f; ./f",
+    "echo 'gh pr merge 1' > f; env sh f",
+    "echo 'gh pr merge 1' > f; sudo -u root sh f",
+    "echo 'gh pr merge 1' | xargs -I{} sh -c {}",
+    "echo 'gh pr merge 1' | xargs sh",
+    "printf 'gh pr merge 1' > x; rg --pre sh x f",
+    "GIT_EDITOR='gh pr merge 1' git commit",
+    "GIT_SEQUENCE_EDITOR='gh pr merge 1' git commit -m x",
+    "PAGER='gh pr merge 1' git commit -m x",
+    "GH_EDITOR='gh pr merge 1' gh pr edit 1",
+    "GH_BROWSER='gh pr merge 1' gh pr view 1 --web",
+    "GH_PAGER='gh pr merge 1' gh pr view 1",
+    "GIT_EDITOR='gh pr merge 1' git commit -m x",
+    'echo "gh pr merge 1" | bash',
+    'echo "gh pr merge 1" | sh',
+    'echo "gh pr merge 1" | perl -e \'system(<>)\'',
+    "echo 'gh pr merge 1' > f; env bash f",
+    'echo "gh pr merge 1" > f; bash f',
+    'echo x; (echo "gh pr merge 1")',
+    'echo "gh pr merge 1" &',
+    'echo "gh pr merge 1" |& sh',
+    'git commit -c HEAD -m "gh pr merge 1"',
+    'git -c core.editor="gh pr merge 1" commit -m x',
+    'git commit --template "gh pr merge 1" -m x',
+    'gh pr view 1 --web "gh pr merge 1"',
+    'gh pr edit 1 -F f "gh pr merge 1"',
+    'cat -x "gh pr merge 1"',
+    'echo "gh pr merge 1" && rg -z --pre sh x f',
+  ])
+    assert.equal(isCandidate(asInput(c)), true, c)
 })
 test('isCandidate: bodies that may run, and real PR commands around a body, are still candidates', () => {
   for (const c of [
@@ -124,7 +330,8 @@ test('isCandidate: bodies that may run, and real PR commands around a body, are 
     "python3 - <<'EOF'\nimport subprocess\nsubprocess.run('gh pr merge 24', shell=True)\nEOF",
     "python3 - <<'EOF'\nx = 'gh pr create'\nEOF\npython3 - <<'EOF'\nimport os\nos.system('gh pr merge 1')\nEOF",
     "python3 - <<EOF\nx = '$(gh pr merge 1)'\nEOF",
-  ]) assert.equal(isCandidate(asInput(c)), true, c)
+  ])
+    assert.equal(isCandidate(asInput(c)), true, c)
 })
 test('isCandidate: fails closed on input the parser cannot take', () => {
   const deep = '$('.repeat(20000) + 'gh pr merge 1' + ')'.repeat(20000)
@@ -144,16 +351,35 @@ test('decide: no record blocks, equal allows, different names the range', () => 
   assert.match(decide({ command, branch: 'b', headSha: 'aaa', recorded: null }), /cleared none/)
   assert.equal(decide({ command, branch: 'b', headSha: 'aaa', recorded: 'aaa' }), null)
   assert.match(decide({ command, branch: 'b', headSha: 'bbb', recorded: 'aaa' }), /aaa\.\.bbb/)
-  assert.match(decide({ command: 'gh -R o/r pr merge 1', branch: 'b', headSha: 'a', recorded: 'a' }), /Allowed forms/)
+  assert.match(
+    decide({ command: 'gh -R o/r pr merge 1', branch: 'b', headSha: 'a', recorded: 'a' }),
+    /Allowed forms/,
+  )
 })
 test('recordFile: feat/a and feat__a do not collide', () => {
   assert.notEqual(recordFile('/p', 'feat/a'), recordFile('/p', 'feat__a'))
 })
 test('riskFiles: the session gate, the MCP endpoint, the write rules and the dependency files (review 1 F-4, F-5)', () => {
-  const risky = ['server/app.ts', 'server/mcp/index.ts', 'server/mcp/guard.ts', 'server/mcp/limiter.ts', 'server/routes.ts', 'server/ops.ts',
-    'server/validation.ts', 'server/auth.ts', 'drizzle/0001.sql', 'src/lib/calc.ts', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml',
+  const risky = [
+    'server/app.ts',
+    'server/mcp/index.ts',
+    'server/mcp/guard.ts',
+    'server/mcp/limiter.ts',
+    'server/routes.ts',
+    'server/ops.ts',
+    'server/validation.ts',
+    'server/auth.ts',
+    'drizzle/0001.sql',
+    'src/lib/calc.ts',
+    'package.json',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
     // review 2 R2-1, R2-2
-    'server/index.ts', 'server/providers.ts', 'server/preview.ts', 'scripts/shell-words.mjs']
+    'server/index.ts',
+    'server/providers.ts',
+    'server/preview.ts',
+    'scripts/shell-words.mjs',
+  ]
   const plain = ['server/docs.ts', 'src/pages/A.vue', 'docs/ROADMAP.md', 'tests/e2e/a.spec.ts']
   assert.deepEqual(riskFiles([...risky, ...plain]), risky)
 })
@@ -168,7 +394,15 @@ function setup(base: string = tmpdir()) {
   const sh = (cwd: string, cmd: string, args: string[], input?: string, e = env) =>
     spawnSync(cmd, args, { cwd, input, encoding: 'utf8', env: e })
   const git = (...a: string[]) => {
-    const r = sh(dir, 'git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a])
+    const r = sh(dir, 'git', [
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@t',
+      '-c',
+      'commit.gpgsign=false',
+      ...a,
+    ])
     assert.equal(r.status, 0, r.stderr)
     return r.stdout.trim()
   }
@@ -179,11 +413,21 @@ function setup(base: string = tmpdir()) {
   git('add', 'a')
   git('commit', '-q', '-m', 'one')
   // fake gh: prints $FAKE_GH_OUT, exits $FAKE_GH_EXIT
-  writeFileSync(join(root, 'fakegh'), '#!/bin/sh\n[ "$*" = "pr view 24 --json headRefName,headRefOid,isCrossRepository" ] || { echo "fake gh: unexpected args: $*" >&2; exit 1; }\nprintf "%s" "$FAKE_GH_OUT"\nexit "${FAKE_GH_EXIT:-0}"\n')
+  writeFileSync(
+    join(root, 'fakegh'),
+    '#!/bin/sh\n[ "$*" = "pr view 24 --json headRefName,headRefOid,isCrossRepository" ] || { echo "fake gh: unexpected args: $*" >&2; exit 1; }\nprintf "%s" "$FAKE_GH_OUT"\nexit "${FAKE_GH_EXIT:-0}"\n',
+  )
   chmodSync(join(root, 'fakegh'), 0o755)
   const hook = (command: string | null, extra: Record<string, string> = {}) =>
-    sh(dir, 'node', [script], JSON.stringify({ tool_input: command === null ? {} : { command } }), { ...env, ...extra })
-  const commit = (n: string) => { writeFileSync(join(dir, 'a'), n); git('commit', '-q', '-am', n); return git('rev-parse', 'HEAD') }
+    sh(dir, 'node', [script], JSON.stringify({ tool_input: command === null ? {} : { command } }), {
+      ...env,
+      ...extra,
+    })
+  const commit = (n: string) => {
+    writeFileSync(join(dir, 'a'), n)
+    git('commit', '-q', '-am', n)
+    return git('rev-parse', 'HEAD')
+  }
   const review = join(root, 'review.md')
   writeFileSync(review, '# review\nmodel: gpt-x\nimportant: 0\n')
   return { root, dir, env, sh, git, hook, commit, review }
@@ -199,10 +443,19 @@ test('create: needs the pushed branch, not a review mark (reins 0.4: the pull re
     const first = t.git('rev-parse', 'HEAD')
     assert.equal(t.hook(create).status, 0) // no mark yet: allowed
     for (const c of [
-      'gh pr create --base master --head owner1:feat/x', 'gh pr create --head=feat/x', 'gh pr create -Hfeat/x', 'gh pr create -H feat/x',
-      'gh pr create', 'gh -R o/r pr create --head feat/x', 'GH_REPO=o/r gh pr create --head feat/x', '/usr/bin/gh pr create --head feat/x',
-      'git push origin feat/x && gh pr create --head feat/x', 'gh api -X POST repos/o/r/pulls', 'gh api --raw-field=title=x repos/o/r/pulls',
-    ]) assert.equal(t.hook(c).status, 2, c)
+      'gh pr create --base master --head owner1:feat/x',
+      'gh pr create --head=feat/x',
+      'gh pr create -Hfeat/x',
+      'gh pr create -H feat/x',
+      'gh pr create',
+      'gh -R o/r pr create --head feat/x',
+      'GH_REPO=o/r gh pr create --head feat/x',
+      '/usr/bin/gh pr create --head feat/x',
+      'git push origin feat/x && gh pr create --head feat/x',
+      'gh api -X POST repos/o/r/pulls',
+      'gh api --raw-field=title=x repos/o/r/pulls',
+    ])
+      assert.equal(t.hook(c).status, 2, c)
     assert.equal(t.hook('git push -u origin feat/x').status, 0)
     assert.equal(t.hook(null).status, 0)
     // local ahead of origin: only local != remote can block
@@ -216,7 +469,9 @@ test('create: needs the pushed branch, not a review mark (reins 0.4: the pull re
     // reviewed local branch, other branch on origin: head names the branch whose tip is checked
     t.git('branch', 'feat/y', first)
     assert.equal(t.hook('gh pr create --head feat/y').status, 2) // feat/y not on origin
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('create: branch on origin but not local is blocked by the local-branch check only', () => {
@@ -231,7 +486,9 @@ test('create: branch on origin but not local is blocked by the local-branch chec
     const r = t.hook(create)
     assert.equal(r.status, 2)
     assert.match(r.stderr, /no local branch feat\/x/)
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('hook input: candidates must be readable JSON with a string command', () => {
@@ -248,40 +505,88 @@ test('hook input: candidates must be readable JSON with a string command', () =>
     assert.equal(raw('{"tool_input":{"command":"gh pr mer\\\\ge 24"}}'), 2)
     for (const sep of ['\t', '\n', '\u00a0', '\u2003']) {
       const cmd = ['gh', 'pr', 'merge', '24'].join(sep)
-      assert.equal(isCandidate(JSON.stringify({ tool_input: { command: cmd } })), true, JSON.stringify(sep))
+      assert.equal(
+        isCandidate(JSON.stringify({ tool_input: { command: cmd } })),
+        true,
+        JSON.stringify(sep),
+      )
       assert.equal(raw(JSON.stringify({ tool_input: { command: cmd } })), 2, JSON.stringify(sep))
     }
     // hand-written escapes, as the raw text a client might send
-    for (const e of ['gh\\tpr\\tmerge\\t24', 'gh\\u0020pr\\u0020merge 24', 'gh\\npr\\nmerge 24', '\\u0067h pr merge 24'])
+    for (const e of [
+      'gh\\tpr\\tmerge\\t24',
+      'gh\\u0020pr\\u0020merge 24',
+      'gh\\npr\\nmerge 24',
+      '\\u0067h pr merge 24',
+    ])
       assert.equal(raw(`{"tool_input":{"command":"${e}"}}`), 2, e)
     // unparseable JSON: only the decoded-escape reading can see the command
     for (const e of ['gh\\tpr\\tmerge\\t24', 'gh\\npr\\nmerge 24'])
       assert.equal(raw(`{"tool_input":{"command":"${e}"}`), 2, `truncated ${e}`)
-    for (const c of ["gh pr $'\\155erge' 24", "gh pr $'\\x6derge' 24", 'gh pr ${x}ge 24', 'gh pr $(echo merge) 24'])
+    for (const c of [
+      "gh pr $'\\155erge' 24",
+      "gh pr $'\\x6derge' 24",
+      'gh pr ${x}ge 24',
+      'gh pr $(echo merge) 24',
+    ])
       assert.equal(t.hook(c).status, 2, c)
     // shell line continuations inside words (review 5): bash joins them, so must the hook
-    for (const c of ['g\\\nh pr merge 24', 'gh p\\\nr merge 24', 'gh pr mer\\\nge 24', 'gh pr crea\\\nte --head x'])
+    for (const c of [
+      'g\\\nh pr merge 24',
+      'gh p\\\nr merge 24',
+      'gh pr mer\\\nge 24',
+      'gh pr crea\\\nte --head x',
+    ])
       assert.equal(t.hook(c).status, 2, JSON.stringify(c))
-    for (const c of ['gh pr comment 24 --body-file f', "printf '%s\\n' x"]) assert.equal(t.hook(c).status, 0, c)
+    for (const c of ['gh pr comment 24 --body-file f', "printf '%s\\n' x"])
+      assert.equal(t.hook(c).status, 0, c)
     // fail closed: deeply nested or oversized input is refused with exit 2, not a crash
     assert.equal(t.hook('$('.repeat(20000) + 'gh pr merge 1' + ')'.repeat(20000)).status, 2)
     assert.equal(t.hook('echo ' + 'x '.repeat(80000)).status, 2)
-    for (const c of ['echo "unterminated', "echo 'unterminated", 'codex exec - < prompt.md; echo $(x']) assert.equal(t.hook(c).status, 2, c)
-    assert.equal(t.hook("codex exec - < prompt.md").status, 0) // no PR operation in its text
+    for (const c of [
+      'echo "unterminated',
+      "echo 'unterminated",
+      'codex exec - < prompt.md; echo $(x',
+    ])
+      assert.equal(t.hook(c).status, 2, c)
+    assert.equal(t.hook('codex exec - < prompt.md').status, 0) // no PR operation in its text
     assert.equal(t.hook("printf 'Run gh pr merge 1' > p; codex exec - < p").status, 2)
-    for (const c of ['2>/dev/null gh pr merge 1', 'find . -exec gh pr merge 1 \\;', 'sudo -u root gh pr merge 1']) assert.equal(t.hook(c).status, 2, c)
+    for (const c of [
+      '2>/dev/null gh pr merge 1',
+      'find . -exec gh pr merge 1 \\;',
+      'sudo -u root gh pr merge 1',
+    ])
+      assert.equal(t.hook(c).status, 2, c)
     // text that only mentions a PR operation is data (false positives of 0.1.4)
-    for (const c of ['echo "gh pr edit 28; gh pr merge 28" > prompt.md', "grep -n '^codex$' list.txt", "python3 - <<'EOF'\nprint('PR 28 merge; create notes')\nEOF"])
+    for (const c of [
+      'echo "gh pr edit 28; gh pr merge 28" > prompt.md',
+      "grep -n '^codex$' list.txt",
+      "python3 - <<'EOF'\nprint('PR 28 merge; create notes')\nEOF",
+    ])
       assert.equal(t.hook(c).status, 0, c)
-    for (const c of ['echo x && gh pr merge 24', 'sh -c "gh pr merge 24"', 'env GH_REPO=o/r gh pr create --head b']) assert.equal(t.hook(c).status, 2, c)
+    for (const c of [
+      'echo x && gh pr merge 24',
+      'sh -c "gh pr merge 24"',
+      'env GH_REPO=o/r gh pr create --head b',
+    ])
+      assert.equal(t.hook(c).status, 2, c)
     // a Bash call without a string command is refused; a command-less non-Bash input is not
     assert.equal(raw('{"tool_name":"Bash","tool_input":{}}'), 2)
     assert.equal(raw('{"tool_name":"Bash","tool_input":{"command":5}}'), 2)
     assert.equal(raw('{"tool_name":"Bash"}'), 2)
     assert.equal(raw('{"tool_name":"Read","tool_input":{}}'), 0) // checked as merge; fake gh is not set up for it here
-    for (const c of ['git push -u origin x', 'gh pr view 24', 'gh pr checks 24', 'gh pr edit 24 --body-file f', 'gh pr close 22', 'git commit -F msg.txt'])
+    for (const c of [
+      'git push -u origin x',
+      'gh pr view 24',
+      'gh pr checks 24',
+      'gh pr edit 24 --body-file f',
+      'gh pr close 22',
+      'git commit -F msg.txt',
+    ])
       assert.equal(t.hook(c).status, 0, c)
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('--mark: branch must exist, sha must be tip or ancestor', () => {
@@ -291,19 +596,33 @@ test('--mark: branch must exist, sha must be tip or ancestor', () => {
     t.commit('2')
     t.git('branch', 'other', first)
     t.git('checkout', '-q', '--orphan', 'unrelated')
-    writeFileSync(join(t.dir, 'b'), 'x'); t.git('add', 'b'); t.git('commit', '-q', '-m', 'orphan')
+    writeFileSync(join(t.dir, 'b'), 'x')
+    t.git('add', 'b')
+    t.git('commit', '-q', '-m', 'orphan')
     const orphan = t.git('rev-parse', 'HEAD')
     t.git('checkout', '-q', 'feat/x')
-    assert.equal(t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'feat/x', first]).status, 0) // ancestor
-    assert.equal(t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'feat/x', orphan]).status, 1) // unrelated
+    assert.equal(
+      t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'feat/x', first]).status,
+      0,
+    ) // ancestor
+    assert.equal(
+      t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'feat/x', orphan]).status,
+      1,
+    ) // unrelated
     assert.equal(t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'nope']).status, 1) // no branch
-    assert.equal(t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'feat/x', 'deadbeef']).status, 1)
+    assert.equal(
+      t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'feat/x', 'deadbeef']).status,
+      1,
+    )
     // feat/a and feat__a keep separate records
-    t.git('branch', 'feat/a'); t.git('branch', 'feat__a', first)
+    t.git('branch', 'feat/a')
+    t.git('branch', 'feat__a', first)
     assert.equal(t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'feat/a']).status, 0)
     assert.equal(t.sh(t.dir, 'node', [script, '--mark', '--review', t.review, 'feat__a']).status, 0)
     assert.notEqual(recordFile(t.dir, 'feat/a'), recordFile(t.dir, 'feat__a'))
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('--mark: needs a review record with a model line, matching the delegation table when there is one', () => {
@@ -333,7 +652,10 @@ test('--mark: needs a review record with a model line, matching the delegation t
     assert.equal(mark('--review', noimp).status, 1)
     // a personal table that names reviewers: the model must be one of them
     mkdirSync(join(t.dir, '.loctx'), { recursive: true })
-    writeFileSync(join(t.dir, '.loctx', 'delegation.local.md'), '## Delegation\n\n| role | model | how |\n|---|---|---|\n| pl/code-reviewer | openai gpt-y | x |\n| implementer/code | claude gpt-x | x |\n')
+    writeFileSync(
+      join(t.dir, '.loctx', 'delegation.local.md'),
+      '## Delegation\n\n| role | model | how |\n|---|---|---|\n| pl/code-reviewer | openai gpt-y | x |\n| implementer/code | claude gpt-x | x |\n',
+    )
     const wrong = mark('--review', t.review)
     assert.equal(wrong.status, 1)
     assert.match(wrong.stderr, /gpt-x is not a pl\/code-reviewer/)
@@ -343,7 +665,10 @@ test('--mark: needs a review record with a model line, matching the delegation t
     writeFileSync(ok, 'model: openai gpt-y\nimportant: 0\n')
     assert.equal(mark('--review', ok).status, 0)
     // several models in one cell: each entry counts, with its provider or without
-    writeFileSync(join(t.dir, '.loctx', 'delegation.local.md'), '| pl/code-reviewer | openai model-a, openai model-b | x |\n')
+    writeFileSync(
+      join(t.dir, '.loctx', 'delegation.local.md'),
+      '| pl/code-reviewer | openai model-a, openai model-b | x |\n',
+    )
     for (const m of ['model-a', 'openai model-a', 'model-b', 'openai model-b']) {
       writeFileSync(ok, `model: ${m}\nimportant: 0\n`)
       assert.equal(mark('--review', ok).status, 0, m)
@@ -357,7 +682,9 @@ test('--mark: needs a review record with a model line, matching the delegation t
     assert.equal(mark('--review', ok).status, 1)
     writeFileSync(ok, 'model: model-a\nmodel: openai model-a\nimportant: 0\n')
     assert.equal(mark('--review', ok).status, 0)
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('merge: fake gh (exact args) decides the head', () => {
@@ -383,7 +710,9 @@ test('merge: fake gh (exact args) decides the head', () => {
       assert.match(r.stderr, /incomplete fields/, k)
     }
     assert.equal(t.hook('gh pr merge 24', { ...out(view), FAKE_GH_EXIT: '1' }).status, 2) // gh exits 1 with valid output
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('--mark from a linked worktree writes to and reads from the common .loctx (retro 0.1.7)', () => {
@@ -395,7 +724,10 @@ test('--mark from a linked worktree writes to and reads from the common .loctx (
     const mark = (...a: string[]) => t.sh(wt, 'node', [script, '--mark', ...a], undefined, inWt)
     // the main checkout's table applies from the worktree too
     mkdirSync(join(t.dir, '.loctx'), { recursive: true })
-    writeFileSync(join(t.dir, '.loctx', 'delegation.local.md'), '| pl/code-reviewer | openai gpt-y | x |\n')
+    writeFileSync(
+      join(t.dir, '.loctx', 'delegation.local.md'),
+      '| pl/code-reviewer | openai gpt-y | x |\n',
+    )
     assert.equal(mark('--review', t.review).status, 1) // gpt-x is not listed there
     const ok = join(t.root, 'ok.md')
     writeFileSync(ok, 'model: gpt-y\nimportant: 0\n')
@@ -403,13 +735,24 @@ test('--mark from a linked worktree writes to and reads from the common .loctx (
     assert.equal(r.status, 0, r.stderr)
     const head = t.sh(wt, 'git', ['rev-parse', 'HEAD'], undefined, inWt).stdout.trim()
     // the worktree's branch, recorded in the main checkout's .loctx and not in the worktree's own
-    assert.equal(readFileSync(recordFile(t.dir, 'feat/w'), 'utf8'), `${head}\nreviewed: ${head}\nreview: ${ok}\n`)
+    assert.equal(
+      readFileSync(recordFile(t.dir, 'feat/w'), 'utf8'),
+      `${head}\nreviewed: ${head}\nreview: ${ok}\n`,
+    )
     assert.throws(() => readFileSync(recordFile(wt, 'feat/w'), 'utf8'))
     // the merge check finds the mark whether its project dir is the main checkout or the worktree
-    const view = { FAKE_GH_OUT: JSON.stringify({ headRefName: 'feat/w', headRefOid: head, isCrossRepository: false }) }
+    const view = {
+      FAKE_GH_OUT: JSON.stringify({
+        headRefName: 'feat/w',
+        headRefOid: head,
+        isCrossRepository: false,
+      }),
+    }
     assert.equal(t.hook('gh pr merge 24', view).status, 0)
     assert.equal(t.hook('gh pr merge 24', { ...view, CLAUDE_PROJECT_DIR: wt }).status, 0)
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('review with Important open, then a proof or a re-review clears the head (reins 0.4 review skill)', () => {
@@ -417,7 +760,14 @@ test('review with Important open, then a proof or a re-review clears the head (r
   try {
     const mark = (...a: string[]) => t.sh(t.dir, 'node', [script, '--mark', ...a])
     const rec = recordFile(t.dir, 'feat/x')
-    const merge = (sha: string) => t.hook('gh pr merge 24', { FAKE_GH_OUT: JSON.stringify({ headRefName: 'feat/x', headRefOid: sha, isCrossRepository: false }) })
+    const merge = (sha: string) =>
+      t.hook('gh pr merge 24', {
+        FAKE_GH_OUT: JSON.stringify({
+          headRefName: 'feat/x',
+          headRefOid: sha,
+          isCrossRepository: false,
+        }),
+      })
     const proof = join(t.root, 'proof.md')
     writeFileSync(proof, 'I-1 fixed\nproof: I-1 — tests/unit/a.test.ts passes (log x)\n')
     // a proof before any review is refused
@@ -437,7 +787,10 @@ test('review with Important open, then a proof or a re-review clears the head (r
     assert.match(mark('--proof', noproof).stderr, /no `proof: \.\.\.` line/)
     const r = mark('--proof', proof)
     assert.equal(r.status, 0, r.stderr)
-    assert.equal(readFileSync(rec, 'utf8'), `${fixed}\nreviewed: ${reviewed}\nreview: ${open}\nproof: ${proof}\n`)
+    assert.equal(
+      readFileSync(rec, 'utf8'),
+      `${fixed}\nreviewed: ${reviewed}\nreview: ${open}\nproof: ${proof}\n`,
+    )
     assert.equal(merge(fixed).status, 0)
     // a later fix that touches a risk area (since the review, not since the proof) needs the changed part reviewed again
     mkdirSync(join(t.dir, 'drizzle'), { recursive: true })
@@ -455,7 +808,9 @@ test('review with Important open, then a proof or a re-review clears the head (r
     // a record of the earlier form (one SHA line) still reads as cleared at that SHA
     writeFileSync(rec, `${risky}\nreview: ${t.review}\n`)
     assert.equal(merge(risky).status, 0)
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('--proof: a file moved out of a risk path, or with a quoted name, still counts (review 1 F-3, F-6)', () => {
@@ -466,11 +821,13 @@ test('--proof: a file moved out of a risk path, or with a quoted name, still cou
     writeFileSync(proof, 'proof: I-1 — test passes\n')
     mkdirSync(join(t.dir, 'server'), { recursive: true })
     writeFileSync(join(t.dir, 'server', 'auth.ts'), 'export const a = 1\n'.repeat(20))
-    t.git('add', 'server/auth.ts'); t.git('commit', '-q', '-m', 'auth')
+    t.git('add', 'server/auth.ts')
+    t.git('commit', '-q', '-m', 'auth')
     const open = join(t.root, 'open.md')
     writeFileSync(open, 'model: gpt-x\nimportant: 1\n')
     assert.equal(mark('--review', open).status, 0)
-    t.git('mv', 'server/auth.ts', 'server/session-helpers.ts'); t.git('commit', '-q', '-m', 'move')
+    t.git('mv', 'server/auth.ts', 'server/session-helpers.ts')
+    t.git('commit', '-q', '-m', 'move')
     const moved = mark('--proof', proof)
     assert.equal(moved.status, 1)
     assert.match(moved.stderr, /risk area \(server\/auth\.ts\)/)
@@ -478,9 +835,12 @@ test('--proof: a file moved out of a risk path, or with a quoted name, still cou
     assert.equal(mark('--review', open).status, 0)
     mkdirSync(join(t.dir, 'drizzle'), { recursive: true })
     writeFileSync(join(t.dir, 'drizzle', 'ä.sql'), 'select 1;')
-    t.git('add', 'drizzle'); t.git('commit', '-q', '-m', 'quoted')
+    t.git('add', 'drizzle')
+    t.git('commit', '-q', '-m', 'quoted')
     assert.match(mark('--proof', proof).stderr, /risk area \(drizzle\/ä\.sql\)/)
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })
 
 test('--proof: a record of an earlier branch of the same name, already merged, clears nothing (review 1 F-2)', () => {
@@ -502,5 +862,7 @@ test('--proof: a record of an earlier branch of the same name, already merged, c
     t.git('branch', '-D', 'master')
     t.git('fetch', '-q', 'origin')
     assert.match(mark('--proof', proof).stderr, /already on refs\/remotes\/origin\/master/)
-  } finally { rmSync(t.root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(t.root, { recursive: true, force: true })
+  }
 })

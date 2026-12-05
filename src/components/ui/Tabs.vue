@@ -6,12 +6,25 @@
 // view that already sits under page tabs (36px, 13px, the same underline).
 import { nextTick, ref } from 'vue'
 
-const props = defineProps<{ items: readonly { id: K; label: string; count?: number | string }[]; label: string; sub?: boolean }>()
+const props = defineProps<{
+  items: readonly { id: K; label: string; count?: number | string }[]
+  label: string
+  sub?: boolean
+}>()
 const model = defineModel<K>({ required: true })
 const box = ref<HTMLElement | null>(null)
 async function key(e: KeyboardEvent, i: number) {
   const n = props.items.length
-  const j = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1
+  const j =
+    e.key === 'ArrowRight'
+      ? (i + 1) % n
+      : e.key === 'ArrowLeft'
+        ? (i - 1 + n) % n
+        : e.key === 'Home'
+          ? 0
+          : e.key === 'End'
+            ? n - 1
+            : -1
   if (j < 0) return
   e.preventDefault()
   model.value = props.items[j]!.id
@@ -22,10 +35,25 @@ async function key(e: KeyboardEvent, i: number) {
 
 <template>
   <div :class="['ptabs', { sub }]">
-    <div ref="box" class="tabs" role="tablist" :aria-label="label">
-      <button v-for="(x, i) in items" :key="x.id" :class="['tab', { on: x.id === model }]" type="button" role="tab"
-        :aria-selected="x.id === model ? 'true' : 'false'" :tabindex="x.id === model ? 0 : -1"
-        @click="model = x.id" @keydown="key($event, i)">{{ x.label }}</button>
+    <div
+      ref="box"
+      class="tabs"
+      role="tablist"
+      :aria-label="label"
+    >
+      <button
+        v-for="(x, i) in items"
+        :key="x.id"
+        :class="['tab', { on: x.id === model }]"
+        type="button"
+        role="tab"
+        :aria-selected="x.id === model ? 'true' : 'false'"
+        :tabindex="x.id === model ? 0 : -1"
+        @click="model = x.id"
+        @keydown="key($event, i)"
+      >
+        {{ x.label }}
+      </button>
     </div>
     <template v-if="$slots.default"><span class="grow" /><slot /></template>
   </div>

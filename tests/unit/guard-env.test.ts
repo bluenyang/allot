@@ -1,7 +1,8 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { test } from 'node:test'
+
 // @ts-expect-error plain .mjs without types
 import { refuse } from '../../scripts/guard-env.mjs'
 
@@ -37,8 +38,8 @@ test('every compose variant keeps its old refusal, wherever it is written', () =
     'xargs -I X docker compose up -d',
     'timeout 5 docker compose up -d',
     "script -qc 'docker compose up -d' /dev/null",
-    "python3 -c 'import os; os.system(\"docker compose up -d\")'",
-    "node -e 'require(\"child_process\").execSync(\"docker compose up -d\")'",
+    'python3 -c \'import os; os.system("docker compose up -d")\'',
+    'node -e \'require("child_process").execSync("docker compose up -d")\'',
     'sh -c "docker compose up -d"',
     "bash -c 'cd x && docker compose -f docker/compose.yaml up'",
     'eval docker compose up -d',
@@ -54,7 +55,8 @@ test('every compose variant keeps its old refusal, wherever it is written', () =
     'GIT=1 docker rm -f c; docker compose up -d',
     'docker rm -f c &\ndocker compose up -d',
     'docker rm -f c | xargs docker compose up -d',
-  ]) assert.equal(refused(c), true, c)
+  ])
+    assert.equal(refused(c), true, c)
 })
 
 test('compose with the dev file or the example env stays allowed', () => {
@@ -65,18 +67,39 @@ test('compose with the dev file or the example env stays allowed', () => {
     'docker compose -f docker/compose.yaml --env-file docker/.env.example config --no-env-resolution',
     'docker compose -p x -f docker/compose.dev.yaml ps',
     'docker compose --file docker/compose.dev.yaml ps',
-  ]) assert.equal(refused(c), false, c)
+  ])
+    assert.equal(refused(c), false, c)
 })
 
 test('env files are still never read', () => {
-  for (const c of ['cat docker/.env', 'grep SECRET docker/.env', 'set -a; . docker/.env; set +a', 'source .env', 'docker compose --env-file docker/.env -f docker/compose.dev.yaml up', 'docker rm -f c; cat docker/.env'])
+  for (const c of [
+    'cat docker/.env',
+    'grep SECRET docker/.env',
+    'set -a; . docker/.env; set +a',
+    'source .env',
+    'docker compose --env-file docker/.env -f docker/compose.dev.yaml up',
+    'docker rm -f c; cat docker/.env',
+  ])
     assert.equal(refused(c), true, c)
-  for (const c of ['set -a; . docker/.env.dev; set +a', 'cat docker/.env.example', 'git status', 'pnpm typecheck'])
+  for (const c of [
+    'set -a; . docker/.env.dev; set +a',
+    'cat docker/.env.example',
+    'git status',
+    'pnpm typecheck',
+  ])
     assert.equal(refused(c), false, c)
 })
 
 test('malformed input is refused', () => {
-  for (const c of ['echo "unterminated', "echo 'unterminated", 'docker rm -f c "x', 'echo $(x', 'echo `x', 'echo ${x', "echo $'x"])
+  for (const c of [
+    'echo "unterminated',
+    "echo 'unterminated",
+    'docker rm -f c "x',
+    'echo $(x',
+    'echo `x',
+    'echo ${x',
+    "echo $'x",
+  ])
     assert.equal(refused(c), true, c)
   assert.equal(refused('echo "closed" $(echo ok)'), false)
 })
@@ -99,11 +122,36 @@ test('a recursive grep or rg over a folder holding env files is refused unless t
     writeFileSync(join(root, 'code', 'a.ts'), 'x\n')
     const r = (c: string) => refuse(c, { cwd: root }) !== null
     // rg skips dotfiles unless told to read hidden ones (retro review T-4)
-    for (const c of ['grep -rn X conf', 'grep -Rl X conf/', 'grep -r X', 'grep -r X .', 'rg --hidden X conf', 'rg -uu X', 'grep -d recurse X conf',
-      'grep -rn --exclude=*.yaml X conf', "rg --hidden -g '*.local' X conf", 'grep -rn X code conf', 'echo $(grep -r X conf)'])
+    for (const c of [
+      'grep -rn X conf',
+      'grep -Rl X conf/',
+      'grep -r X',
+      'grep -r X .',
+      'rg --hidden X conf',
+      'rg -uu X',
+      'grep -d recurse X conf',
+      'grep -rn --exclude=*.yaml X conf',
+      "rg --hidden -g '*.local' X conf",
+      'grep -rn X code conf',
+      'echo $(grep -r X conf)',
+    ])
       assert.equal(r(c), true, c)
-    for (const c of ["grep -rn --exclude='.env*' X conf", "grep -rn --include='*.yaml' X conf", "rg -g '!.env*' X conf", 'rg --glob=!.env* X conf',
-      'grep -rn X code', 'rg X code', 'rg X conf', 'rg X', 'grep -n X conf/a.yaml', 'grep X conf', 'grep -r X missing-folder', 'grep -r -e conf code'])
+    for (const c of [
+      "grep -rn --exclude='.env*' X conf",
+      "grep -rn --include='*.yaml' X conf",
+      "rg -g '!.env*' X conf",
+      'rg --glob=!.env* X conf',
+      'grep -rn X code',
+      'rg X code',
+      'rg X conf',
+      'rg X',
+      'grep -n X conf/a.yaml',
+      'grep X conf',
+      'grep -r X missing-folder',
+      'grep -r -e conf code',
+    ])
       assert.equal(r(c), false, c)
-  } finally { rmSync(root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

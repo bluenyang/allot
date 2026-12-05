@@ -6,12 +6,26 @@ export const SIDE = { min: 200, max: 360, default: 272, folded: 64 } as const
 const KEY_W = 'allot.side.width'
 const KEY_F = 'allot.side.folded'
 
-const read = (k: string): string | null => { try { return localStorage.getItem(k) } catch { return null } }
-const write = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* storage blocked: keep it for this page only */ } }
+const read = (k: string): string | null => {
+  try {
+    return localStorage.getItem(k)
+  } catch {
+    return null
+  }
+}
+const write = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v)
+  } catch {
+    /* storage blocked: keep it for this page only */
+  }
+}
 const clamp = (n: number) => Math.min(SIDE.max, Math.max(SIDE.min, Math.round(n)))
 
 const saved = Number(read(KEY_W))
-export const sideWidth = ref<number>(Number.isFinite(saved) && saved > 0 ? clamp(saved) : SIDE.default)
+export const sideWidth = ref<number>(
+  Number.isFinite(saved) && saved > 0 ? clamp(saved) : SIDE.default,
+)
 export const sideFolded = ref<boolean>(read(KEY_F) === '1')
 
 /** Set the open width (clamped to 200–360); `persist` false while a drag is still moving. */

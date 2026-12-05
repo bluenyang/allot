@@ -14,11 +14,14 @@ export const securityEn: SecurityMessages = {
     tempPwShort: 'The temporary password must be at least {min} characters.',
     minLine: 'Minimum password length on this server: {min} characters',
     minLength: 'Minimum length',
-    minLengthHint: '8 to 128 characters. Applies to passwords set from now on (an existing shorter password still signs in).',
+    minLengthHint:
+      '8 to 128 characters. Applies to passwords set from now on (an existing shorter password still signs in).',
     signupRule: 'Same rule at sign-up',
-    signupRuleHint: 'Password sign-up is closed, so the temporary password an admin gives a new account is its sign-up password. It follows the same minimum.',
+    signupRuleHint:
+      'Password sign-up is closed, so the temporary password an admin gives a new account is its sign-up password. It follows the same minimum.',
     lockout: 'Lock after failed attempts',
-    lockoutHint: 'When on, repeated wrong passwords for one email block sign-in with that email for a while. An email with no account is counted and answered the same way.',
+    lockoutHint:
+      'When on, repeated wrong passwords for one email block sign-in with that email for a while. An email with no account is counted and answered the same way.',
     attempts: 'Failed attempts',
     attemptsHint: '3 to 20',
     minutes: 'Lock time (minutes)',

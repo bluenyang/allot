@@ -636,7 +636,7 @@
     - file: "src/pages/Income.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
 - file: tests/e2e/income.spec.ts
-  title: "(A-47) a yearly income's \"다음\" is the month whose period holds its date — a pay basis of the 25th puts the 28th in the next month; the calendar basis the month of its number"
+  title: '(A-47) a yearly income''s "다음" is the month whose period holds its date — a pay basis of the 25th puts the 28th in the next month; the calendar basis the month of its number'
   reason: "spec 022 (design apply) spec.md:66 -> guards Income.vue"
   valid_while:
     - spec: "022"
@@ -802,7 +802,7 @@
     - spec: "022"
     - file: "src/components/spend/SpendEditor.vue"
 - file: tests/e2e/spending.spec.ts
-  title: "(S-4, W-7) 나눠 내기: every 2 weeks from a date, and \"날짜 직접 정하기\" with one date input per round"
+  title: '(S-4, W-7) 나눠 내기: every 2 weeks from a date, and "날짜 직접 정하기" with one date input per round'
   reason: "spec 022 (design apply) spec.md:68,77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
@@ -902,7 +902,7 @@
     - file: "src/components/spend/SubEditor.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
 - file: tests/e2e/subscriptions.spec.ts
-  title: "(V-6) a plan change keeps VAT, 상태 and \"그대로\": saved as given, nothing else written, same on reopening"
+  title: '(V-6) a plan change keeps VAT, 상태 and "그대로": saved as given, nothing else written, same on reopening'
   reason: "spec 022 (design apply) spec.md:77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards spend/PlanChangeEditor.vue"
   valid_while:
     - spec: "022"
@@ -958,7 +958,7 @@
     - spec: "022"
     - file: "src/components/spend/SubEditor.vue"
 - file: tests/e2e/subscriptions.spec.ts
-  title: "(A-36) plan change ${group}: an explicit value, back to \"그대로\", saved: the field is not written; an existing explicit value goes back to \"그대로\" too"
+  title: '(A-36) plan change ${group}: an explicit value, back to "그대로", saved: the field is not written; an existing explicit value goes back to "그대로" too'
   reason: "spec 022 (design apply) spec.md:77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards spend/PlanChangeEditor.vue"
   valid_while:
     - spec: "022"

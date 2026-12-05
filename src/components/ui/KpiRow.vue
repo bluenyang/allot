@@ -5,6 +5,18 @@ defineProps<{ n: 3 | 4 }>()
 </script>
 
 <template>
-  <div v-if="n === 4" class="wk n4" style="--n:4"><slot /></div>
-  <div v-else class="kpis" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><slot /></div>
+  <div
+    v-if="n === 4"
+    class="wk n4"
+    style="--n: 4"
+  >
+    <slot />
+  </div>
+  <div
+    v-else
+    class="kpis"
+    style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"
+  >
+    <slot />
+  </div>
 </template>

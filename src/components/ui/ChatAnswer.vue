@@ -7,8 +7,23 @@ defineProps<{ typing?: boolean; typingLabel?: string }>()
 </script>
 
 <template>
-  <div class="ma"><IconTile icon="sparkles" tone="brand" /><div class="mb">
-    <span v-if="typing" class="dots" role="status" :aria-label="typingLabel"><i /><i /><i /></span>
-    <template v-else><div class="mt"><slot /></div><slot name="extra" /></template>
-  </div></div>
+  <div class="ma">
+    <IconTile
+      icon="sparkles"
+      tone="brand"
+    />
+    <div class="mb">
+      <span
+        v-if="typing"
+        class="dots"
+        role="status"
+        :aria-label="typingLabel"
+        ><i /><i /><i
+      /></span>
+      <template v-else
+        ><div class="mt"><slot /></div>
+        <slot name="extra"
+      /></template>
+    </div>
+  </div>
 </template>

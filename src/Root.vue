@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import App from './App.vue'
-import Login from './pages/Login.vue'
-import OAuthConsent from './pages/OAuthConsent.vue'
 import Tooltip from './components/ui/Tooltip.vue'
-import { authClient, lastRetryAfter } from './lib/auth-client'
+import { applyPreference, languageBeforeSignIn, setLang, t } from './i18n'
 import { ApiError, api, onUnauthorized } from './lib/api'
-import { loadState, newSession, status, store } from './lib/store'
-import { hideToast } from './lib/toast'
+import { authClient, lastRetryAfter } from './lib/auth-client'
 import { loadMarks, refreshMarks, resetMarks } from './lib/notice-marks'
 import { resetProposals } from './lib/proposals'
+import { loadState, newSession, status, store } from './lib/store'
 import { applyTheme } from './lib/theme'
-import { applyPreference, languageBeforeSignIn, setLang, t } from './i18n'
+import { hideToast } from './lib/toast'
+import Login from './pages/Login.vue'
+import OAuthConsent from './pages/OAuthConsent.vue'
 
 const session = authClient.useSession()
 // Too many session checks (429) is not "signed out": say so and load the page again once the time
@@ -20,17 +21,41 @@ const session = authClient.useSession()
 // so there is no retry state to get wrong (reviews 6–9).
 const limited = computed(() => !session.value.data && session.value.error?.status === 429)
 let reload: ReturnType<typeof setTimeout> | undefined
-watch(limited, (on) => {
-  clearTimeout(reload)
-  if (on) reload = setTimeout(() => window.location.reload(), Math.min(Math.max(lastRetryAfter() || 5, 1), 120) * 1000)
-}, { immediate: true })
+watch(
+  limited,
+  (on) => {
+    clearTimeout(reload)
+    if (on)
+      reload = setTimeout(
+        () => window.location.reload(),
+        Math.min(Math.max(lastRetryAfter() || 5, 1), 120) * 1000,
+      )
+  },
+  { immediate: true },
+)
 onBeforeUnmount(() => clearTimeout(reload))
 // The user's theme (spec 007 S-7): applied whenever the saved settings change (load, save, revert).
-watch(() => status.loaded && { ...store.preferences }, (p) => { if (p) applyTheme(p) }, { deep: true })
+watch(
+  () => status.loaded && { ...store.preferences },
+  (p) => {
+    if (p) applyTheme(p)
+  },
+  { deep: true },
+)
 // The account's language (spec 008 S-9): applied when the saved settings load or change; the sign-in
 // screen speaks the language this browser last chose, or the browser's own.
-watch(() => status.loaded && store.preferences.language, (l) => { if (l !== false) applyPreference(l) })
-watch(() => status.loaded, (on) => { if (!on) setLang(languageBeforeSignIn()) })
+watch(
+  () => status.loaded && store.preferences.language,
+  (l) => {
+    if (l !== false) applyPreference(l)
+  },
+)
+watch(
+  () => status.loaded,
+  (on) => {
+    if (!on) setLang(languageBeforeSignIn())
+  },
+)
 // The API said the session is gone (expired or signed out elsewhere): show the login screen.
 onUnauthorized.handler = () => window.location.reload()
 
@@ -42,13 +67,20 @@ const appReturn = (() => {
 })()
 // spec 015 S-5: an external app's authorization sends the browser to /oauth/login (sign in, also when signed in
 // already: the app may ask for a fresh sign-in) and then to /oauth/consent. Neither shows the app shell.
-const oauthPage = window.location.pathname === '/oauth/consent' ? 'consent' : window.location.pathname === '/oauth/login' ? 'login' : ''
+const oauthPage =
+  window.location.pathname === '/oauth/consent'
+    ? 'consent'
+    : window.location.pathname === '/oauth/login'
+      ? 'login'
+      : ''
 const relay = ref<'idle' | 'sending' | 'error'>('idle')
 const relayError = ref('')
 async function handOver() {
   relay.value = 'sending'
   try {
-    const { url } = await api<{ url: string }>('POST', '/api/app-login/ticket', { returnTo: appReturn })
+    const { url } = await api<{ url: string }>('POST', '/api/app-login/ticket', {
+      returnTo: appReturn,
+    })
     window.location.href = url
   } catch (e) {
     relay.value = 'error'
@@ -74,31 +106,91 @@ watch(
 
 // review rc.2-1 R1-1: back in view (another tab, the phone app reopened), the bell's marks are read again
 const onVisible = () => {
-  if (document.visibilityState === 'visible' && session.value.data?.session.id && !oauthPage) void refreshMarks()
+  if (document.visibilityState === 'visible' && session.value.data?.session.id && !oauthPage)
+    void refreshMarks()
 }
 onMounted(() => document.addEventListener('visibilitychange', onVisible))
 onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible))
 </script>
 
 <template>
-  <p v-if="session.isPending" class="hint" style="padding:24px">{{ t('boot.session') }}</p>
-  <div v-else-if="limited" class="boot" role="status"><p class="hint">{{ t('boot.tooMany') }}</p></div>
-  <Login v-else-if="!session.data || oauthPage === 'login'" :app-return="!!appReturn" />
+  <p
+    v-if="session.isPending"
+    class="hint"
+    style="padding: 24px"
+  >
+    {{ t('boot.session') }}
+  </p>
+  <div
+    v-else-if="limited"
+    class="boot"
+    role="status"
+  >
+    <p class="hint">{{ t('boot.tooMany') }}</p>
+  </div>
+  <Login
+    v-else-if="!session.data || oauthPage === 'login'"
+    :app-return="!!appReturn"
+  />
   <OAuthConsent v-else-if="oauthPage === 'consent'" />
-  <div v-else-if="appReturn" class="boot" role="status">
-    <p v-if="relay === 'error'" class="err" role="alert">{{ relayError }}</p>
-    <p v-else class="hint">{{ t('boot.returning') }}</p>
+  <div
+    v-else-if="appReturn"
+    class="boot"
+    role="status"
+  >
+    <p
+      v-if="relay === 'error'"
+      class="err"
+      role="alert"
+    >
+      {{ relayError }}
+    </p>
+    <p
+      v-else
+      class="hint"
+    >
+      {{ t('boot.returning') }}
+    </p>
   </div>
   <App v-else-if="status.loaded" />
-  <div v-else class="boot">
-    <p v-if="status.error" class="err" role="alert">{{ status.error }}</p>
-    <p v-else class="hint">{{ t('boot.data') }}</p>
-    <button v-if="status.error" class="btn" type="button" @click="loadState">{{ t('boot.retry') }}</button>
+  <div
+    v-else
+    class="boot"
+  >
+    <p
+      v-if="status.error"
+      class="err"
+      role="alert"
+    >
+      {{ status.error }}
+    </p>
+    <p
+      v-else
+      class="hint"
+    >
+      {{ t('boot.data') }}
+    </p>
+    <button
+      v-if="status.error"
+      class="btn"
+      type="button"
+      @click="loadState"
+    >
+      {{ t('boot.retry') }}
+    </button>
   </div>
   <Tooltip />
 </template>
 
 <style scoped>
-.boot{padding:24px;display:grid;gap:10px;justify-items:start}
-.err{margin:0;color:var(--warn-ink)}
+.boot {
+  padding: 24px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.err {
+  margin: 0;
+  color: var(--warn-ink);
+}
 </style>

@@ -11,7 +11,15 @@
 //   has nowhere to keep a fixed target's amount);
 // - a regular transfer → another account: only its sending account changes.
 import type { AccountTransfer, AllocationTarget, Phase, Settings } from '../data/types'
-import { addYm, modeOf, phaseAt, sendKind, targetRuns, type MonthState, type TargetRun } from './calc'
+import {
+  addYm,
+  modeOf,
+  phaseAt,
+  sendKind,
+  targetRuns,
+  type MonthState,
+  type TargetRun,
+} from './calc'
 import type { BatchOp } from './store'
 
 export interface ChangePlan {
@@ -28,7 +36,9 @@ export interface ChangePlan {
   old?: 'stops' | 'goes'
 }
 
-type State = Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts' | 'transfers'> & { settings: Pick<Settings, 'transferDay' | 'transferShift'> }
+type State = Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts' | 'transfers'> & {
+  settings: Pick<Settings, 'transferDay' | 'transferShift'>
+}
 
 /** The body a target is saved with (the API's shape: no id). */
 const targetBody = (t: AllocationTarget) => {
@@ -42,12 +52,41 @@ const targetBody = (t: AllocationTarget) => {
  * of the phase its amount goes into. In the 고정 금액 mode with an amount, the amount goes into the phase of `ym` in the
  * same change set (`$new:0`); with no phase that month, or in the 나가는 만큼 mode, it is the target alone.
  */
-export function newTargetOps(phases: readonly Phase[], t: { name: string; accountId: string; amountMode: 'amount' | 'outgo'; amount: number; note: string }, ym: string): BatchOp[] {
-  const create: BatchOp = { key: 'targets', action: 'create', data: { name: t.name, kind: 'fixed', accountId: t.accountId, amountMode: t.amountMode, note: t.note, fromYm: ym } }
+export function newTargetOps(
+  phases: readonly Phase[],
+  t: {
+    name: string
+    accountId: string
+    amountMode: 'amount' | 'outgo'
+    amount: number
+    note: string
+  },
+  ym: string,
+): BatchOp[] {
+  const create: BatchOp = {
+    key: 'targets',
+    action: 'create',
+    data: {
+      name: t.name,
+      kind: 'fixed',
+      accountId: t.accountId,
+      amountMode: t.amountMode,
+      note: t.note,
+      fromYm: ym,
+    },
+  }
   const p = phaseAt([...phases], ym)
   if (t.amountMode !== 'amount' || !p || !(t.amount > 0)) return [create]
   const { id: _id, ...body } = p
-  return [create, { key: 'phases', action: 'update', id: p.id, data: { ...body, amounts: { ...p.amounts, '$new:0': t.amount } } }]
+  return [
+    create,
+    {
+      key: 'phases',
+      action: 'update',
+      id: p.id,
+      data: { ...body, amounts: { ...p.amounts, '$new:0': t.amount } },
+    },
+  ]
 }
 
 /**
@@ -57,9 +96,15 @@ export function newTargetOps(phases: readonly Phase[], t: { name: string; accoun
  * Null when there is nothing to change (the target stops at `ym` or earlier already).
  */
 export function mergeKept(target: AllocationTarget, ym: string): BatchOp | null {
-  if (target.fromYm && target.fromYm >= ym) return { key: 'targets', action: 'delete', id: target.id }
+  if (target.fromYm && target.fromYm >= ym)
+    return { key: 'targets', action: 'delete', id: target.id }
   if (target.stopYm && target.stopYm <= ym) return null
-  return { key: 'targets', action: 'update', id: target.id, data: { ...targetBody(target), stopYm: ym } }
+  return {
+    key: 'targets',
+    action: 'update',
+    id: target.id,
+    data: { ...targetBody(target), stopYm: ym },
+  }
 }
 
 /**
@@ -67,23 +112,44 @@ export function mergeKept(target: AllocationTarget, ym: string): BatchOp | null 
  * by an amount mode (생활 · 구독 · 기타, `sendKind`) in the 고정 mode (rc2-10 item 5: the label no longer decides the
  * amount, S-25); 저축 · 투자 are their items' sum and the left over is what is left ('notFixed').
  */
-export function targetToTransfers(state: State, target: AllocationTarget, fromId: string, ym: string): ChangePlan {
+export function targetToTransfers(
+  state: State,
+  target: AllocationTarget,
+  fromId: string,
+  ym: string,
+): ChangePlan {
   if (!sendKind(target)) return { why: 'notFixed', ops: [] }
   if (modeOf(target) !== 'amount') return { why: 'outgo', ops: [] }
-  if (!target.accountId || !(state.accounts ?? []).some((a) => a.id === target.accountId)) return { why: 'noAccount', ops: [] }
+  if (!target.accountId || !(state.accounts ?? []).some((a) => a.id === target.accountId))
+    return { why: 'noAccount', ops: [] }
   // a 고정 target sends only its own amount (spec 019 S-26: what leaves its account is a 나가는 만큼 target's)
   const runs = targetRuns(state, target.id, ym)
   if (!runs.length) return { why: 'noAmount', ops: [] }
   const goes = !!target.fromYm && target.fromYm >= ym
   const ops: BatchOp[] = [
     ...runs.map((r): BatchOp => ({
-      key: 'transfers', action: 'create',
+      key: 'transfers',
+      action: 'create',
       data: {
-        name: target.name.slice(0, 60), fromAccountId: fromId, toAccountId: target.accountId, amount: r.amount, day: state.settings.transferDay,
-        fromYm: r.fromYm, stopYm: r.stopYm, shift: state.settings.transferShift ?? 'none', note: (target.note ?? '').slice(0, 500),
+        name: target.name.slice(0, 60),
+        fromAccountId: fromId,
+        toAccountId: target.accountId,
+        amount: r.amount,
+        day: state.settings.transferDay,
+        fromYm: r.fromYm,
+        stopYm: r.stopYm,
+        shift: state.settings.transferShift ?? 'none',
+        note: (target.note ?? '').slice(0, 500),
       },
     })),
-    goes ? { key: 'targets', action: 'delete', id: target.id } : { key: 'targets', action: 'update', id: target.id, data: { ...targetBody(target), stopYm: ym } },
+    goes
+      ? { key: 'targets', action: 'delete', id: target.id }
+      : {
+          key: 'targets',
+          action: 'update',
+          id: target.id,
+          data: { ...targetBody(target), stopYm: ym },
+        },
   ]
   return { ops, runs, old: goes ? 'goes' : 'stops' }
 }
@@ -92,7 +158,11 @@ export function targetToTransfers(state: State, target: AllocationTarget, fromId
  * The phases that cover months `from` .. the month before `stop` (null = no end), in order, or null when a month there
  * has no phase.
  */
-export function phasesCovering(phases: readonly Phase[], from: string, stop: string | null): Phase[] | null {
+export function phasesCovering(
+  phases: readonly Phase[],
+  from: string,
+  stop: string | null,
+): Phase[] | null {
   const sorted = [...phases].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
   const out: Phase[] = []
   let cur = from
@@ -115,9 +185,31 @@ export function transferToTarget(state: State, x: AccountTransfer, ym: string): 
   const goes = x.fromYm >= from
   const { id: _id, ...xBody } = x
   const ops: BatchOp[] = [
-    { key: 'targets', action: 'create', data: { name: x.name, kind: 'fixed', accountId: x.toAccountId, amountMode: 'amount', note: x.note ?? '', fromYm: from, stopYm: x.stopYm } },
-    ...covering.map((p): BatchOp => { const { id: _pid, ...body } = p; return { key: 'phases', action: 'update', id: p.id, data: { ...body, amounts: { ...p.amounts, '$new:0': x.amount } } } }),
-    goes ? { key: 'transfers', action: 'delete', id: x.id } : { key: 'transfers', action: 'update', id: x.id, data: { ...xBody, stopYm: from } },
+    {
+      key: 'targets',
+      action: 'create',
+      data: {
+        name: x.name,
+        kind: 'fixed',
+        accountId: x.toAccountId,
+        amountMode: 'amount',
+        note: x.note ?? '',
+        fromYm: from,
+        stopYm: x.stopYm,
+      },
+    },
+    ...covering.map((p): BatchOp => {
+      const { id: _pid, ...body } = p
+      return {
+        key: 'phases',
+        action: 'update',
+        id: p.id,
+        data: { ...body, amounts: { ...p.amounts, '$new:0': x.amount } },
+      }
+    }),
+    goes
+      ? { key: 'transfers', action: 'delete', id: x.id }
+      : { key: 'transfers', action: 'update', id: x.id, data: { ...xBody, stopYm: from } },
   ]
   return { ops, phases: covering, fromYm: from, stopYm: x.stopYm, old: goes ? 'goes' : 'stops' }
 }

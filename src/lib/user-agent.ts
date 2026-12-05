@@ -2,7 +2,10 @@
 // the user's own sessions. Only the user agent: no address, no place. Pure (no DOM); an agent it cannot read gives
 // nulls and the screen says "알 수 없는 기기".
 
-export interface Device { os: string | null; browser: string | null }
+export interface Device {
+  os: string | null
+  browser: string | null
+}
 
 const OS: readonly (readonly [RegExp, string])[] = [
   [/iPhone|iPod/, 'iPhone'],

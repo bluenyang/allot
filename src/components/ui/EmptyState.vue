@@ -8,9 +8,35 @@ defineProps<{ title: string; hint?: string; big?: boolean; icon?: IconName }>()
 </script>
 
 <template>
-  <div v-if="big" class="empty2" style="padding:22px 16px">
-    <span v-if="icon" class="tile" style="background:var(--brand-bg);color:var(--brand)"><Icon :name="icon" :size="24" /></span>
-    <b style="font-size:17px;color:var(--ink)">{{ title }}</b><span v-if="hint" class="hint">{{ hint }}</span>
+  <div
+    v-if="big"
+    class="empty2"
+    style="padding: 22px 16px"
+  >
+    <span
+      v-if="icon"
+      class="tile"
+      style="background: var(--brand-bg); color: var(--brand)"
+      ><Icon
+        :name="icon"
+        :size="24"
+    /></span>
+    <b style="font-size: 17px; color: var(--ink)">{{ title }}</b
+    ><span
+      v-if="hint"
+      class="hint"
+      >{{ hint }}</span
+    >
   </div>
-  <div v-else class="empty"><b style="display:block;color:var(--ink)">{{ title }}</b><span v-if="hint" class="hint">{{ hint }}</span></div>
+  <div
+    v-else
+    class="empty"
+  >
+    <b style="display: block; color: var(--ink)">{{ title }}</b
+    ><span
+      v-if="hint"
+      class="hint"
+      >{{ hint }}</span
+    >
+  </div>
 </template>

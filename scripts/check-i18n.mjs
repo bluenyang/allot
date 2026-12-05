@@ -45,12 +45,18 @@ let bad = 0
 for (const file of files(join(ROOT, 'src'))) {
   const rel = relative(ROOT, file)
   if (ALLOWED.has(rel)) continue
-  code(readFileSync(file, 'utf8')).split('\n').forEach((line, i) => {
-    if (HANGUL.test(line)) {
-      bad++
-      console.log(`${rel}:${i + 1}: ${line.trim().slice(0, 120)}`)
-    }
-  })
+  code(readFileSync(file, 'utf8'))
+    .split('\n')
+    .forEach((line, i) => {
+      if (HANGUL.test(line)) {
+        bad++
+        console.log(`${rel}:${i + 1}: ${line.trim().slice(0, 120)}`)
+      }
+    })
 }
-console.log(bad ? `FAIL: ${bad} line(s) with Hangul outside the allowlist` : 'PASS: no Hangul outside the allowlist')
+console.log(
+  bad
+    ? `FAIL: ${bad} line(s) with Hangul outside the allowlist`
+    : 'PASS: no Hangul outside the allowlist',
+)
 process.exit(bad ? 1 : 0)

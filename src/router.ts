@@ -1,28 +1,33 @@
 // Routes (spec 012 S-1): history addresses with the names the hash addresses had. The shell (App.vue)
 // shows the matched page inside <KeepAlive>, keyed by `meta.page` (a page, not a tab, as before).
 import { defineAsyncComponent, type AsyncComponentLoader, type Component } from 'vue'
-import { loadSpendingMessages } from './i18n/spending'
 import { createRouter, createWebHistory, type LocationQuery, type RouteRecordRaw } from 'vue-router'
+
+import PageLoadError from './components/PageLoadError.vue'
+import { loadSpendingMessages } from './i18n/spending'
+import { fromOldHash, rawHashOf } from './lib/old-hash'
+import Flow from './pages/Flow.vue'
+import History from './pages/History.vue'
 import Home from './pages/Home.vue'
 import Income from './pages/Income.vue'
-import Flow from './pages/Flow.vue'
-import Living from './pages/Living.vue'
-import Saving from './pages/Saving.vue'
 import Invest from './pages/Invest.vue'
+import Living from './pages/Living.vue'
 import Pending from './pages/Pending.vue'
-import History from './pages/History.vue'
-import PageLoadError from './components/PageLoadError.vue'
-import { fromOldHash, rawHashOf } from './lib/old-hash'
+import Saving from './pages/Saving.vue'
 
 declare module 'vue-router' {
-  interface RouteMeta { page?: string; bare?: boolean }
+  interface RouteMeta {
+    page?: string
+    bare?: boolean
+  }
 }
 
 // Every screen in the design canvas's layout (spec 022). The addresses, tabs and redirects stay as they were.
 // A page loaded on first open; if its code cannot be downloaded, say so and offer a reload. Kept as an async component
 // (not a lazy route), so a failed download shows PageLoadError instead of failing the navigation (spec 012 S-4, spec 010
 // A-24).
-const lazyPage = (loader: AsyncComponentLoader) => defineAsyncComponent({ loader, errorComponent: PageLoadError, delay: 200 })
+const lazyPage = (loader: AsyncComponentLoader) =>
+  defineAsyncComponent({ loader, errorComponent: PageLoadError, delay: 200 })
 
 /** Every page by id. */
 export const PAGES: Record<string, Component> = {
@@ -55,9 +60,18 @@ export function payQuery(q: LocationQuery): LocationQuery {
   return id === 'accounts' ? { ...rest, tab: 'accounts' } : rest
 }
 const keepQuery = (path: string) => (to: { query: LocationQuery }) => ({ path, query: to.query })
-const page = (id: string, path = `/${id}`): RouteRecordRaw => ({ path, component: PAGES[id]!, meta: { page: id } })
+const page = (id: string, path = `/${id}`): RouteRecordRaw => ({
+  path,
+  component: PAGES[id]!,
+  meta: { page: id },
+})
 const tabbed = (id: string, tabs: string, first: string): RouteRecordRaw[] => [
-  { path: `/${id}/:tab(${tabs})`, component: PAGES[id]!, meta: { page: id }, props: (r) => ({ sub: r.params.tab }) },
+  {
+    path: `/${id}/:tab(${tabs})`,
+    component: PAGES[id]!,
+    meta: { page: id },
+    props: (r) => ({ sub: r.params.tab }),
+  },
   // no tab or an unknown one: the first tab's address
   { path: `/${id}/:rest(.*)*`, redirect: keepQuery(`/${id}/${first}`) },
 ]
@@ -90,7 +104,11 @@ export const routes: RouteRecordRaw[] = [
   { path: '/oauth/consent', component: OAuthBlank },
   // the kit gallery (0.1.10 UI rebuild): every kit part next to the design system board; signed-in users only (the app is
   // shown only after sign-in), not in the menu, without the shell
-  { path: '/_kit', component: () => import('./pages/KitGallery.vue'), meta: { page: 'kit', bare: true } },
+  {
+    path: '/_kit',
+    component: () => import('./pages/KitGallery.vue'),
+    meta: { page: 'kit', bare: true },
+  },
   // an unknown address shows the overview, as an unknown hash did
   { path: '/:rest(.*)*', redirect: keepQuery('/') },
 ]

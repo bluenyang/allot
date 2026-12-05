@@ -9,27 +9,50 @@
 // Demo rows: .loctx/reports/0.1.10/ui-rebuild/flow-demo.mjs (made-up names). Rows made here carry the run mark and are
 // removed in `finally`; settings changed here are put back.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+
 import { MARK as RUN } from './helpers'
 
 const TEST_SERVER = 'http://127.0.0.1:15174'
-if ((process.env.BASE ?? '') !== TEST_SERVER) throw new Error(`flow.spec runs only against ${TEST_SERVER} (BASE=${process.env.BASE ?? 'unset'})`)
+if ((process.env.BASE ?? '') !== TEST_SERVER)
+  throw new Error(
+    `flow.spec runs only against ${TEST_SERVER} (BASE=${process.env.BASE ?? 'unset'})`,
+  )
 const MARK = `${RUN}-flow`
 
-async function api(request: APIRequestContext, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown) {
+async function api(
+  request: APIRequestContext,
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  data?: unknown,
+) {
   const base = test.info().project.use.baseURL!
   const r = await request.fetch(path, { method, data, headers: { origin: base } })
   return { status: r.status(), json: await r.json().catch(() => null) }
 }
 type Row = Record<string, unknown> & { id: string; name: string }
-type State = Record<string, unknown> & { settings: Record<string, unknown> & { payAccountId: string | null; subRound: number }; accounts: Row[]; targets: (Row & { kind: string; accountId: string | null; note?: string })[]; phases: (Row & { from: string; to: string | null; amounts: Record<string, number> })[]; monthAdjusts: (Row & { ym: string; targetId: string; amount: number })[]; cards: (Row & { accountId: string | null })[]; outgoCards: Row[]; subscriptions: Row[] }
-const state = async (request: APIRequestContext) => (await api(request, 'GET', '/api/state')).json as State
-const digits = (s: string) => { const n = Number(s.replace(/[^\d]/g, '')); return /[−-]/.test(s) ? -n : n }
+type State = Record<string, unknown> & {
+  settings: Record<string, unknown> & { payAccountId: string | null; subRound: number }
+  accounts: Row[]
+  targets: (Row & { kind: string; accountId: string | null; note?: string })[]
+  phases: (Row & { from: string; to: string | null; amounts: Record<string, number> })[]
+  monthAdjusts: (Row & { ym: string; targetId: string; amount: number })[]
+  cards: (Row & { accountId: string | null })[]
+  outgoCards: Row[]
+  subscriptions: Row[]
+}
+const state = async (request: APIRequestContext) =>
+  (await api(request, 'GET', '/api/state')).json as State
+const digits = (s: string) => {
+  const n = Number(s.replace(/[^\d]/g, ''))
+  return /[−-]/.test(s) ? -n : n
+}
 const kst = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' })
 const thisYm = () => kst().slice(0, 7)
 
 const kpi = (page: Page, k: string) => page.locator(`.stat[data-kpi="${k}"] .stv`)
 const box = (page: Page) => page.getByTestId('flow-box')
-const node = (page: Page, key: string) => page.locator(`[data-testid=flow-map] [data-node="${key}"]`)
+const node = (page: Page, key: string) =>
+  page.locator(`[data-testid=flow-map] [data-node="${key}"]`)
 const dialog = (page: Page) => page.locator('.dlg').last()
 async function open(page: Page, path = '/flow') {
   await page.goto(path)
@@ -42,10 +65,16 @@ async function accId(request: APIRequestContext, name: string) {
 }
 
 test.describe.serial('자금 흐름', () => {
-  test('the numbers are the calculation’s, the same as 현황’s: 들어옴, 보냄, 여유', async ({ page }) => {
+  test('the numbers are the calculation’s, the same as 현황’s: 들어옴, 보냄, 여유', async ({
+    page,
+  }) => {
     await page.goto('/')
     await expect(page.getByTestId('home')).toBeVisible()
-    const home = { in: digits(await kpi(page, 'inc').innerText()), send: digits(await kpi(page, 'send').innerText()), rest: digits(await kpi(page, 'rest').innerText()) }
+    const home = {
+      in: digits(await kpi(page, 'inc').innerText()),
+      send: digits(await kpi(page, 'send').innerText()),
+      rest: digits(await kpi(page, 'rest').innerText()),
+    }
     await open(page)
     expect(digits(await kpi(page, 'in').innerText())).toBe(home.in)
     expect(digits(await kpi(page, 'send').innerText())).toBe(home.send)
@@ -56,7 +85,10 @@ test.describe.serial('자금 흐름', () => {
     await expect(box(page).getByTestId('left-here')).toHaveText(await kpi(page, 'rest').innerText())
   })
 
-  test('the map draws income → account → outgo cards; an account’s box: in, out, left; 나가는 만큼 adds up from its lines', async ({ page, request }) => {
+  test('the map draws income → account → outgo cards; an account’s box: in, out, left; 나가는 만큼 adds up from its lines', async ({
+    page,
+    request,
+  }) => {
     const subs = await accId(request, 'Demo Subs')
     await open(page)
     await expect(page.locator('[data-testid=flow-map] [data-node^="in:"]').first()).toBeVisible()
@@ -73,7 +105,9 @@ test.describe.serial('자금 흐름', () => {
     const total = digits(await needed.locator('.sh b').innerText())
     const lines = await needed.getByTestId('needed-line').locator('.am b').allInnerTexts()
     // each line is shown in whole won: the sum is within a won per line
-    expect(Math.abs(lines.reduce((a, s) => a + digits(s), 0) - total)).toBeLessThanOrEqual(lines.length)
+    expect(Math.abs(lines.reduce((a, s) => a + digits(s), 0) - total)).toBeLessThanOrEqual(
+      lines.length,
+    )
     // the currency margin and the round-up are lines of their own (R-4)
     await expect(needed.locator('[data-testid=needed-line][data-kind=fx]')).toHaveCount(1)
     await expect(needed.locator('[data-testid=needed-line][data-kind=round]')).toHaveCount(1)
@@ -81,7 +115,10 @@ test.describe.serial('자금 흐름', () => {
     expect(total).toBeGreaterThan(0)
   })
 
-  test('the user’s outgo card of card subscriptions: each is “in the card’s bill” with its amount, never ₩0; the bill is on its billing day', async ({ page, request }) => {
+  test('the user’s outgo card of card subscriptions: each is “in the card’s bill” with its amount, never ₩0; the bill is on its billing day', async ({
+    page,
+    request,
+  }) => {
     const st = await state(request)
     const media = st.outgoCards.find((c) => c.name === 'Demo Media')!
     const visa = st.cards.find((c) => c.name === 'Demo Visa')!
@@ -89,9 +126,12 @@ test.describe.serial('자금 흐름', () => {
     await node(page, `oc:${media.id}`).click()
     const moved = box(page).getByTestId('moved-item')
     await expect(moved.first()).toBeVisible()
-    for (const t of await moved.locator('.am b').allInnerTexts()) expect(digits(t)).toBeGreaterThan(0)
+    for (const t of await moved.locator('.am b').allInnerTexts())
+      expect(digits(t)).toBeGreaterThan(0)
     await expect(moved.first()).toHaveAttribute('data-where', `bill:${visa.id}`)
-    await expect(box(page).getByTestId('outgo-item').locator('.am b').filter({ hasText: /^₩0$/ })).toHaveCount(0)
+    await expect(
+      box(page).getByTestId('outgo-item').locator('.am b').filter({ hasText: /^₩0$/ }),
+    ).toHaveCount(0)
     // to the bill: dated the card's billing day (14)
     await moved.first().getByRole('button').click()
     await expect(box(page)).toHaveAttribute('data-pick', `bill:${visa.id}`)
@@ -103,24 +143,34 @@ test.describe.serial('자금 흐름', () => {
     const visa = st.cards.find((c) => c.name === 'Demo Visa')!
     const other = st.accounts.find((a) => a.name === 'Demo Living')!
     // the server takes a card's subscriptions out of an outgo card of another account when the card moves: put back after
-    const outgo = st.outgoCards.filter((c) => (c.items as { type: string; id: string }[] | undefined)?.length)
+    const outgo = st.outgoCards.filter(
+      (c) => (c.items as { type: string; id: string }[] | undefined)?.length,
+    )
     await open(page)
     await page.locator(`[data-node="bill:${visa.id}"]`).click()
     try {
       await box(page).getByTestId('card-pay-change').click()
       const d = dialog(page)
-      await d.getByRole('button', { name: /결제 통장/ }).first().click()
+      await d
+        .getByRole('button', { name: /결제 통장/ })
+        .first()
+        .click()
       await page.getByRole('option', { name: other.name, exact: true }).click()
       await d.getByRole('button', { name: '저장' }).click()
       await expect(d).toBeHidden()
-      await expect.poll(async () => (await state(request)).cards.find((c) => c.id === visa.id)!.accountId).toBe(other.id)
+      await expect
+        .poll(async () => (await state(request)).cards.find((c) => c.id === visa.id)!.accountId)
+        .toBe(other.id)
     } finally {
       await api(request, 'PUT', `/api/cards/${visa.id}`, { ...visa })
       for (const c of outgo) await api(request, 'PUT', `/api/outgo-cards/${c.id}`, c)
     }
   })
 
-  test('a target: every field is kept (two-line memo), the pay account cannot be chosen; deleted again', async ({ page, request }) => {
+  test('a target: every field is kept (two-line memo), the pay account cannot be chosen; deleted again', async ({
+    page,
+    request,
+  }) => {
     const trip = await accId(request, 'Demo Trip')
     await open(page)
     await page.getByTestId('add-target').click()
@@ -129,10 +179,16 @@ test.describe.serial('자금 흐름', () => {
     let id = ''
     try {
       await d.getByLabel(/^이름/).first().fill(name)
-      await d.getByRole('button', { name: /^통장|받는 통장|연결 통장/ }).first().click()
+      await d
+        .getByRole('button', { name: /^통장|받는 통장|연결 통장/ })
+        .first()
+        .click()
       const st0 = await state(request)
       const payName = st0.accounts.find((a) => a.id === st0.settings.payAccountId)!.name
-      await expect(page.getByRole('option', { name: new RegExp(payName) })).toHaveAttribute('aria-disabled', 'true')
+      await expect(page.getByRole('option', { name: new RegExp(payName) })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      )
       await page.getByRole('option', { name: 'Demo Trip', exact: true }).click()
       await d.locator('textarea').fill('first line\nsecond line')
       await d.getByRole('button', { name: '저장' }).click()
@@ -146,7 +202,10 @@ test.describe.serial('자금 흐름', () => {
     }
   })
 
-  test('a phase opened and saved unchanged keeps every value (name, months, amounts, memo)', async ({ page, request }) => {
+  test('a phase opened and saved unchanged keeps every value (name, months, amounts, memo)', async ({
+    page,
+    request,
+  }) => {
     const before = (await state(request)).phases
     const p = before.find((x) => x.from <= thisYm() && (x.to === null || x.to >= thisYm()))!
     await open(page)
@@ -159,7 +218,6 @@ test.describe.serial('자금 흐름', () => {
     await expect(d).toBeHidden()
     expect((await state(request)).phases).toEqual(before)
   })
-
 
   test('a take-home tried shows 임시 and is never saved', async ({ page, request }) => {
     const before = (await state(request)).settings
@@ -175,27 +233,48 @@ test.describe.serial('자금 흐름', () => {
     expect((await state(request)).settings).toEqual(before)
   })
 
-  test('/pay?tab=accounts comes here on the 통장·카드 tab; the round unit’s stored value is an option', async ({ page }) => {
+  test('/pay?tab=accounts comes here on the 통장·카드 tab; the round unit’s stored value is an option', async ({
+    page,
+  }) => {
     await page.goto('/pay?tab=accounts')
     await expect(page).toHaveURL(/\/flow\?tab=accounts/)
-    await expect(page.getByRole('tab', { name: /통장·카드/ })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tab', { name: /통장·카드/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
   })
 
-  test('the head’s controls do not move when a card is picked or the month moves; nothing cut, no sideways scroll', async ({ page, request }) => {
+  test('the head’s controls do not move when a card is picked or the month moves; nothing cut, no sideways scroll', async ({
+    page,
+    request,
+  }) => {
     const subs = await accId(request, 'Demo Subs')
     await open(page)
     // on the page (not the window: picking a card low on the map scrolls the window)
-    const where = async () => Promise.all([page.getByTestId('add-send'), page.getByTestId('add-account')].map((l) => l.evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x + scrollX), Math.round(r.y + scrollY)] })))
+    const where = async () =>
+      Promise.all(
+        [page.getByTestId('add-send'), page.getByTestId('add-account')].map((l) =>
+          l.evaluate((e) => {
+            const r = e.getBoundingClientRect()
+            return [Math.round(r.x + scrollX), Math.round(r.y + scrollY)]
+          }),
+        ),
+      )
     const before = await where()
     await node(page, `ac:${subs}`).click()
     expect(await where()).toEqual(before)
     await page.getByTestId('box-month').click()
     expect(await where()).toEqual(before)
-    const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    const o = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
     expect(o).toBeLessThanOrEqual(0)
   })
 
-  test('phone: the map is the two-stage maps; a card opens its box as a bottom sheet', async ({ page, request }) => {
+  test('phone: the map is the two-stage maps; a card opens its box as a bottom sheet', async ({
+    page,
+    request,
+  }) => {
     const subs = await accId(request, 'Demo Subs')
     await page.setViewportSize({ width: 390, height: 844 })
     await open(page)
@@ -204,7 +283,9 @@ test.describe.serial('자금 흐름', () => {
     await row.click()
     await expect(box(page)).toHaveClass(/sheet/)
     await expect(box(page).getByTestId('acc-in')).toBeVisible()
-    const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    const o = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
     expect(o).toBeLessThanOrEqual(0)
   })
 })

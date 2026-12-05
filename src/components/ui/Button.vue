@@ -6,10 +6,11 @@
 // label cut with … (the whole label in the tooltip) if it ever runs out of room. With `to` it is a router link, with `href` a link.
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
+
+import { vEll } from '../../lib/ell'
+import { vTip } from '../../lib/tooltip'
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
-import { vTip } from '../../lib/tooltip'
-import { vEll } from '../../lib/ell'
 
 const props = defineProps<{
   kind?: 'pri' | 'ghost' | 'bad' | 'danger'
@@ -24,12 +25,68 @@ const props = defineProps<{
   tip?: string
   head?: boolean
 }>()
-const cls = computed(() => ['btn', props.kind, { sm: props.sm, head: props.head, ghost: props.brand && !props.kind }])
+const cls = computed(() => [
+  'btn',
+  props.kind,
+  { sm: props.sm, head: props.head, ghost: props.brand && !props.kind },
+])
 const style = computed(() => (props.brand ? { color: 'var(--brand)', fontWeight: 700 } : undefined))
 </script>
 
 <template>
-  <RouterLink v-if="to" v-tip="tip" :to="to" :class="cls" :style="style"><Icon v-if="icon" :name="icon" /><span v-if="head" v-ell class="bl"><slot /></span><slot v-else /><Icon v-if="iconEnd" :name="iconEnd" /></RouterLink>
-  <a v-else-if="href" v-tip="tip" :href="href" :class="cls" :style="style"><Icon v-if="icon" :name="icon" /><span v-if="head" v-ell class="bl"><slot /></span><slot v-else /><Icon v-if="iconEnd" :name="iconEnd" /></a>
-  <button v-else v-tip="tip" :type="type ?? 'button'" :class="cls" :style="style" :disabled="disabled"><Icon v-if="icon" :name="icon" /><span v-if="head" v-ell class="bl"><slot /></span><slot v-else /><Icon v-if="iconEnd" :name="iconEnd" /></button>
+  <RouterLink
+    v-if="to"
+    v-tip="tip"
+    :to="to"
+    :class="cls"
+    :style="style"
+    ><Icon
+      v-if="icon"
+      :name="icon" /><span
+      v-if="head"
+      v-ell
+      class="bl"
+      ><slot /></span
+    ><slot v-else /><Icon
+      v-if="iconEnd"
+      :name="iconEnd"
+  /></RouterLink>
+  <a
+    v-else-if="href"
+    v-tip="tip"
+    :href="href"
+    :class="cls"
+    :style="style"
+    ><Icon
+      v-if="icon"
+      :name="icon" /><span
+      v-if="head"
+      v-ell
+      class="bl"
+      ><slot /></span
+    ><slot v-else /><Icon
+      v-if="iconEnd"
+      :name="iconEnd"
+  /></a>
+  <button
+    v-else
+    v-tip="tip"
+    :type="type ?? 'button'"
+    :class="cls"
+    :style="style"
+    :disabled="disabled"
+  >
+    <Icon
+      v-if="icon"
+      :name="icon"
+    /><span
+      v-if="head"
+      v-ell
+      class="bl"
+      ><slot /></span
+    ><slot v-else /><Icon
+      v-if="iconEnd"
+      :name="iconEnd"
+    />
+  </button>
 </template>

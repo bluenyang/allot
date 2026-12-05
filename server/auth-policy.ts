@@ -1,3 +1,9 @@
+import { APIError, getOAuthState } from 'better-auth/api'
+import { eq, sql } from 'drizzle-orm'
+
+import { usable, type AuthConfig, type ExternalId } from './auth-config'
+import * as a from './db/auth-schema'
+import { db } from './db/client'
 // Sign-up policy, rules, approval and account linking (spec 006 S-2, S-4, S-11).
 //
 // Better Auth calls user.validateUserInfo with the provider's raw profile whenever an external
@@ -10,21 +16,31 @@
 //                login yet, else account_not_linked
 // The bootstrap admin (ADMIN_OIDC_SUBJECT) gets in whatever the policy says.
 import { langOfCtx, text } from './messages'
-import { APIError, getOAuthState } from 'better-auth/api'
-import { eq, sql } from 'drizzle-orm'
-import { usable, type AuthConfig, type ExternalId } from './auth-config'
-import { db } from './db/client'
-import * as a from './db/auth-schema'
 
 export type Status = 'active' | 'pending'
 export type Admission = 'seed' | 'admin' | 'approval' | 'rule' | 'bootstrap'
-interface Decision { status: Status; admission: Admission; admin?: boolean }
+interface Decision {
+  status: Status
+  admission: Admission
+  admin?: boolean
+}
 
 type Profile = Record<string, unknown>
-const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' ? [v] : [])
+const strings = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? v.filter((x): x is string => typeof x === 'string')
+    : typeof v === 'string'
+      ? [v]
+      : []
 
 /** Does this login match any of the provider's rules? An empty rule set matches nobody. */
-export function ruleMatch(cfg: AuthConfig, id: ExternalId, profile: Profile, email: string | undefined, emailVerified: boolean): boolean {
+export function ruleMatch(
+  cfg: AuthConfig,
+  id: ExternalId,
+  profile: Profile,
+  email: string | undefined,
+  emailVerified: boolean,
+): boolean {
   const r = cfg.providers[id].rules
   const mail = email?.toLowerCase()
   if (mail && emailVerified && r.emails.includes(mail)) return true
@@ -63,7 +79,8 @@ export function makeValidateUserInfo(getCfg: () => AuthConfig) {
     if (src.method !== 'oauth' || !src.oauth) return // admin create-user; password sign-up is closed
     const id = src.oauth.providerId as ExternalId
     const cfg = getCfg()
-    if (!['oidc', 'github', 'google'].includes(id) || !usable(cfg, id)) return refuse('METHOD_DISABLED', text(lang, 'methodDisabled'))
+    if (!['oidc', 'github', 'google'].includes(id) || !usable(cfg, id))
+      return refuse('METHOD_DISABLED', text(lang, 'methodDisabled'))
     const profile = (src.oauth.profile ?? {}) as Profile
     const email = data.user.email ?? undefined
     const verified = data.user.emailVerified === true
@@ -80,14 +97,18 @@ export function makeValidateUserInfo(getCfg: () => AuthConfig) {
         decisions.set(ctx as object, { status: 'pending', admission: 'approval' })
         return
       }
-      if (!ruleMatch(cfg, id, profile, email, verified)) return refuse('NOT_ALLOWED', text(lang, 'notAllowed'))
+      if (!ruleMatch(cfg, id, profile, email, verified))
+        return refuse('NOT_ALLOWED', text(lang, 'notAllowed'))
       decisions.set(ctx as object, { status: 'active', admission: 'rule' })
       return
     }
 
     const uid = data.user.id
     if (!uid) return refuse('validation_failed', text(lang, 'userNotFound'))
-    const [row] = await db.select({ admission: a.user.admission }).from(a.user).where(eq(a.user.id, uid))
+    const [row] = await db
+      .select({ admission: a.user.admission })
+      .from(a.user)
+      .where(eq(a.user.id, uid))
     if (!row) return refuse('validation_failed', text(lang, 'userNotFound'))
 
     if (src.action === 'sign-in') {
@@ -106,7 +127,9 @@ export function makeValidateUserInfo(getCfg: () => AuthConfig) {
       const state = await getOAuthState()
       if (state?.link) return // link-social: the signed-in user links their own account
       // Found by email only: allowed for an account the admin created and nobody signed in to yet.
-      const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from "account" where "user_id" = ${uid}`) as unknown as [{ n: number }]
+      const [{ n }] = (await db.execute<{ n: number }>(
+        sql`select count(*)::int as n from "account" where "user_id" = ${uid}`,
+      )) as unknown as [{ n: number }]
       if (row.admission === 'admin' && n === 0) return
       return refuse('account_not_linked', text(lang, 'notLinked'))
     }
@@ -115,7 +138,8 @@ export function makeValidateUserInfo(getCfg: () => AuthConfig) {
 
 /** user.create.before: status and admission for the new user. */
 export function newUserFields(ctx: { path?: string } | null): Decision {
-  if (ctx?.path === '/callback/:id') return decisions.get(ctx) ?? { status: 'pending', admission: 'approval' }
+  if (ctx?.path === '/callback/:id')
+    return decisions.get(ctx) ?? { status: 'pending', admission: 'approval' }
   if (ctx?.path === '/admin/create-user') return { status: 'active', admission: 'admin' }
   return { status: 'pending', admission: 'approval' } // anything else starts closed
 }
@@ -130,9 +154,15 @@ export async function afterNewUser(user: { id: string }, ctx: { path?: string } 
 
 /** session.create.before: an account waiting for approval gets no session. */
 export async function refusePending(session: { userId: string }) {
-  const [row] = await db.select({ status: a.user.status }).from(a.user).where(eq(a.user.id, session.userId))
+  const [row] = await db
+    .select({ status: a.user.status })
+    .from(a.user)
+    .where(eq(a.user.id, session.userId))
   if (row?.status !== 'active') {
-    throw APIError.from('FORBIDDEN', { code: 'PENDING_APPROVAL', message: text('ko', 'pendingApproval') })
+    throw APIError.from('FORBIDDEN', {
+      code: 'PENDING_APPROVAL',
+      message: text('ko', 'pendingApproval'),
+    })
   }
 }
 
@@ -140,7 +170,10 @@ export async function refusePending(session: { userId: string }) {
 export async function promoteEnvAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
   if (!email) return
-  const done = await db.update(a.user).set({ role: 'admin', status: 'active' })
-    .where(eq(a.user.email, email)).returning({ id: a.user.id })
+  const done = await db
+    .update(a.user)
+    .set({ role: 'admin', status: 'active' })
+    .where(eq(a.user.email, email))
+    .returning({ id: a.user.id })
   if (done.length) console.log('auth: ADMIN_EMAIL account is admin')
 }

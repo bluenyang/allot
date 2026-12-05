@@ -2,16 +2,24 @@
 // 관리 › API 키 switches the "no expiry" policy. Run on the dev stack; it leaves no key behind and
 // puts the policy back. When ALLOT_API_KEY_NO_EXPIRY locks the policy the switch tests are skipped.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+
 import { MARK, menu } from './helpers'
 
 const NAME = `${MARK}-key`
 
 /** Reject every proposal and revoke every key this run made (whatever the test got to), and check each call. */
 async function cleanUp(request: APIRequestContext) {
-  const props = (await (await request.get('/api/proposals?status=pending')).json()) as { id: string; keyName: string }[]
-  for (const p of props.filter((x) => x.keyName.startsWith(MARK))) expect((await request.post(`/api/proposals/${p.id}/reject`)).ok()).toBe(true)
-  const list = (await (await request.get('/api/keys')).json()) as { keys: { id: string; name: string }[] }
-  for (const k of list.keys.filter((x) => x.name.startsWith(MARK))) expect((await request.delete(`/api/keys/${k.id}`)).ok()).toBe(true)
+  const props = (await (await request.get('/api/proposals?status=pending')).json()) as {
+    id: string
+    keyName: string
+  }[]
+  for (const p of props.filter((x) => x.keyName.startsWith(MARK)))
+    expect((await request.post(`/api/proposals/${p.id}/reject`)).ok()).toBe(true)
+  const list = (await (await request.get('/api/keys')).json()) as {
+    keys: { id: string; name: string }[]
+  }
+  for (const k of list.keys.filter((x) => x.name.startsWith(MARK)))
+    expect((await request.delete(`/api/keys/${k.id}`)).ok()).toBe(true)
 }
 
 async function openAi(page: Page) {
@@ -37,14 +45,20 @@ test.afterEach(async ({ request }) => {
   await cleanUp(request)
 })
 
-test('keys: an answer that comes after the screen was left does not bring the key text back (A-21)', async ({ page }) => {
+test('keys: an answer that comes after the screen was left does not bring the key text back (A-21)', async ({
+  page,
+}) => {
   await openAi(page)
   const s = await openNew(page)
   await s.getByLabel('이름').first().fill(`${NAME}-late`)
   let release!: () => void
-  const gate = new Promise<void>((r) => { release = r })
+  const gate = new Promise<void>((r) => {
+    release = r
+  })
   let sent!: () => void
-  const wasSent = new Promise<void>((r) => { sent = r })
+  const wasSent = new Promise<void>((r) => {
+    sent = r
+  })
   await page.route('**/api/keys', async (route) => {
     if (route.request().method() !== 'POST') return route.continue()
     const res = await route.fetch()
@@ -56,7 +70,9 @@ test('keys: an answer that comes after the screen was left does not bring the ke
   await wasSent
   // leave the screen inside the app while the dialog is open (it is kept alive): an address typed into
   // the open tab, as before — the dialog hides the menu from a click
-  await page.evaluate(() => { location.hash = '#home' })
+  await page.evaluate(() => {
+    location.hash = '#home'
+  })
   await expect.poll(() => new URL(page.url()).pathname).toBe('/') // the router has left the screen (review 2)
   release()
   await page.waitForTimeout(1500)
@@ -67,12 +83,21 @@ test('keys: an answer that comes after the screen was left does not bring the ke
   expect(await page.content()).not.toMatch(/allot_[A-Za-z]{64}/)
 })
 
-test('keys: made and revoked while the proposal count is still loading, the list is read again; the first visit reads it once (A-22)', async ({ page }) => {
+test('keys: made and revoked while the proposal count is still loading, the list is read again; the first visit reads it once (A-22)', async ({
+  page,
+}) => {
   let release!: () => void
-  const gate = new Promise<void>((r) => { release = r })
-  await page.route(/\/api\/proposals/, async (route) => { await gate; await route.continue() }) // the count never finishes until released
+  const gate = new Promise<void>((r) => {
+    release = r
+  })
+  await page.route(/\/api\/proposals/, async (route) => {
+    await gate
+    await route.continue()
+  }) // the count never finishes until released
   const listCalls: string[] = []
-  page.on('request', (r) => { if (r.method() === 'GET' && new URL(r.url()).pathname === '/api/keys') listCalls.push(r.url()) })
+  page.on('request', (r) => {
+    if (r.method() === 'GET' && new URL(r.url()).pathname === '/api/keys') listCalls.push(r.url())
+  })
   await openAi(page)
   await expect(page.getByText(/활성 \d+/).first()).toBeVisible()
   await page.waitForTimeout(500)

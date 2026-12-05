@@ -2,68 +2,197 @@
 //   pnpm test:unit
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+
+import type {
+  Account,
+  AllocationTarget,
+  Card,
+  LivingItem,
+  Phase,
+  Priced,
+  Spending,
+} from '../../src/data/types'
+import { accountMonthIn } from '../../src/lib/accounts'
 import {
-  bufferGauge, goalAlerts, goalMonth, groupAt, groupValue, itemSent, monthMoney, planRounds, projectAccount, yearContribution,
+  bufferGauge,
+  goalAlerts,
+  goalMonth,
+  groupAt,
+  groupValue,
+  itemSent,
+  monthMoney,
+  planRounds,
+  projectAccount,
+  yearContribution,
   type AccountState,
 } from '../../src/lib/calc'
-import type { Account, AllocationTarget, Card, LivingItem, Phase, Priced, Spending } from '../../src/data/types'
-import { accountMonthIn } from '../../src/lib/accounts'
 
-const S: Priced = { netPay: 3_000_000, fxRate: 1400, fxBuffer: 0, payDay: 25, transferDay: 26, billingDay: 16, subRound: 10_000, payShift: 'none', transferShift: 'none', billingShift: 'none', currencies: [] }
+const S: Priced = {
+  netPay: 3_000_000,
+  fxRate: 1400,
+  fxBuffer: 0,
+  payDay: 25,
+  transferDay: 26,
+  billingDay: 16,
+  subRound: 10_000,
+  payShift: 'none',
+  transferShift: 'none',
+  billingShift: 'none',
+  currencies: [],
+}
 const none: ReadonlySet<string> = new Set()
-const P1: Phase = { id: 'p1', label: '', name: 'one', from: '2026-01', to: '2026-12', amounts: { tf: 200_000, ts: 1_000_000, ti: 1_000_000 } }
-const P2: Phase = { id: 'p2', label: '', name: 'two', from: '2027-01', to: null, amounts: { tf: 300_000, ts: 600_000, ti: 1_200_000 } }
+const P1: Phase = {
+  id: 'p1',
+  label: '',
+  name: 'one',
+  from: '2026-01',
+  to: '2026-12',
+  amounts: { tf: 200_000, ts: 1_000_000, ti: 1_000_000 },
+}
+const P2: Phase = {
+  id: 'p2',
+  label: '',
+  name: 'two',
+  from: '2027-01',
+  to: null,
+  amounts: { tf: 300_000, ts: 600_000, ti: 1_200_000 },
+}
 const T: AllocationTarget[] = [
   { id: 'tl', name: 'Living', kind: 'living' },
   { id: 'tf', name: 'Fixed', kind: 'fixed', accountId: 'emergency' },
   { id: 'tr', name: 'Rest', kind: 'remainder' },
 ]
-const item = (id: string, amount: number, over: Partial<LivingItem> = {}): LivingItem =>
-  ({ id, name: id, kind: '', payMethod: '', amount, from: null, code: null, amounts: {}, ...over })
-const acc = (id: string, over: Partial<Account> = {}): Account =>
-  ({ id, name: id, role: '', inflow: '', outflow: '', buffer: 0, goal: null, annualLimit: null, use: 'other', amount: 0, ratio: null, from: null, stopFrom: null, goalAck: null, amounts: {}, ...over })
+const item = (id: string, amount: number, over: Partial<LivingItem> = {}): LivingItem => ({
+  id,
+  name: id,
+  kind: '',
+  payMethod: '',
+  amount,
+  from: null,
+  code: null,
+  amounts: {},
+  ...over,
+})
+const acc = (id: string, over: Partial<Account> = {}): Account => ({
+  id,
+  name: id,
+  role: '',
+  inflow: '',
+  outflow: '',
+  buffer: 0,
+  goal: null,
+  annualLimit: null,
+  use: 'other',
+  amount: 0,
+  ratio: null,
+  from: null,
+  stopFrom: null,
+  goalAck: null,
+  amounts: {},
+  ...over,
+})
 const state = (over: Partial<AccountState> = {}): AccountState => ({
-  settings: S, phases: [P1, P2], targets: T, living: { food: 0, transit: 0, allowance: 0 }, livingItems: [], subscriptions: [], planChanges: [],
-  spendings: [], accounts: [], balances: [], cards: [], ...over,
+  settings: S,
+  phases: [P1, P2],
+  targets: T,
+  living: { food: 0, transit: 0, allowance: 0 },
+  livingItems: [],
+  subscriptions: [],
+  planChanges: [],
+  spendings: [],
+  accounts: [],
+  balances: [],
+  cards: [],
+  ...over,
 })
 
 const CARD: Card = { id: 'c1', name: 'Card', last4: '', accountId: 'living-acc', billingDay: 12 }
 
 test('projection: from the last record, transfers in on the transfer day, the buffer bill out and refills in (S-6, S-8)', () => {
-  const r = planRounds({ bought: '2026-11-18', how: 'buffer', payBy: 'card', count: 2, principal: 400_000, refillFrom: '2026-12-25' }, S, none)
+  const r = planRounds(
+    {
+      bought: '2026-11-18',
+      how: 'buffer',
+      payBy: 'card',
+      count: 2,
+      principal: 400_000,
+      refillFrom: '2026-12-25',
+    },
+    S,
+    none,
+  )
   const sp: Spending = {
-    id: 's1', name: 'PC', category: 'home', bought: '2026-11-18', amount: 400_000, currency: 'KRW', fxRate: null, fxBuffer: null,
-    how: 'buffer', payBy: 'card', count: 2, fee: 0, interval: null, cancelled: false, cardId: 'c1', refillFrom: '2026-12-25', rounds: r,
+    id: 's1',
+    name: 'PC',
+    category: 'home',
+    bought: '2026-11-18',
+    amount: 400_000,
+    currency: 'KRW',
+    fxRate: null,
+    fxBuffer: null,
+    how: 'buffer',
+    payBy: 'card',
+    count: 2,
+    fee: 0,
+    interval: null,
+    cancelled: false,
+    cardId: 'c1',
+    refillFrom: '2026-12-25',
+    rounds: r,
   }
   const living = acc('living-acc', { buffer: 1_000_000 })
-  const targets: AllocationTarget[] = [{ id: 'tl', name: 'Living', kind: 'living', accountId: 'living-acc' }, { id: 'tr', name: 'Rest', kind: 'remainder' }]
+  const targets: AllocationTarget[] = [
+    { id: 'tl', name: 'Living', kind: 'living', accountId: 'living-acc' },
+    { id: 'tr', name: 'Rest', kind: 'remainder' },
+  ]
   const st = state({
-    targets, livingItems: [item('food', 500_000)], accounts: [living], cards: [CARD], spendings: [sp],
+    targets,
+    livingItems: [item('food', 500_000)],
+    accounts: [living],
+    cards: [CARD],
+    spendings: [sp],
     balances: [{ id: 'b1', accountId: 'living-acc', date: '2026-11-20', amount: 1_200_000 }],
   })
   const rows = projectAccount(living, st, none, '2026-11', 4)!
   // Nov: transfer 26th +500,000. Dec: bill 12th −400,000, transfer +500,000, refill 25th +200,000.
-  assert.deepEqual(rows.map((x) => [x.ym, x.inflow, x.outflow, x.end]), [
-    ['2026-11', 500_000, 0, 1_700_000],
-    ['2026-12', 700_000, 400_000, 2_000_000],
-    ['2027-01', 700_000, 0, 2_700_000],
-    ['2027-02', 500_000, 0, 3_200_000],
-  ])
+  assert.deepEqual(
+    rows.map((x) => [x.ym, x.inflow, x.outflow, x.end]),
+    [
+      ['2026-11', 500_000, 0, 1_700_000],
+      ['2026-12', 700_000, 400_000, 2_000_000],
+      ['2027-01', 700_000, 0, 2_700_000],
+      ['2027-02', 500_000, 0, 3_200_000],
+    ],
+  )
   assert.equal(projectAccount(acc('other'), st, none, '2026-11'), null)
   // the gauge: before any refill, the whole bill is used; after the first, half
-  assert.deepEqual(bufferGauge(living, st, '2026-12-01'), { buffer: 1_000_000, used: 400_000, left: 600_000 })
-  assert.deepEqual(bufferGauge(living, st, '2026-12-25'), { buffer: 1_000_000, used: 200_000, left: 800_000 })
+  assert.deepEqual(bufferGauge(living, st, '2026-12-01'), {
+    buffer: 1_000_000,
+    used: 400_000,
+    left: 600_000,
+  })
+  assert.deepEqual(bufferGauge(living, st, '2026-12-25'), {
+    buffer: 1_000_000,
+    used: 200_000,
+    left: 800_000,
+  })
 })
 
 test('review 1 F-4: without the menu target nothing is sent to its items, so the forecast adds nothing', () => {
   const cma = acc('cma', { use: 'saving', amount: 500_000, goal: 11_000_000 })
-  const st = state({ accounts: [cma], balances: [{ id: 'b1', accountId: 'cma', date: '2026-11-01', amount: 10_000_000 }] })
+  const st = state({
+    accounts: [cma],
+    balances: [{ id: 'b1', accountId: 'cma', date: '2026-11-01', amount: 10_000_000 }],
+  })
   const rows = projectAccount(cma, st, none, '2026-11', 2)!
-  assert.deepEqual(rows.map((r) => r.end), [10_000_000, 10_000_000])
+  assert.deepEqual(
+    rows.map((r) => r.end),
+    [10_000_000, 10_000_000],
+  )
   assert.deepEqual(goalAlerts(st, '2027-06-01', none), [])
 })
 
-test('review 1 F-9: a savings total linked to an account is not counted there; a remainder account pays its card bill once, on the bill\'s date', () => {
+test("review 1 F-9: a savings total linked to an account is not counted there; a remainder account pays its card bill once, on the bill's date", () => {
   const targets: AllocationTarget[] = [
     { id: 'ts', name: 'Savings', kind: 'saving', accountId: 'pay' },
     { id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'pay' },
@@ -72,11 +201,31 @@ test('review 1 F-9: a savings total linked to an account is not counted there; a
   const item = acc('cma', { use: 'saving', amount: 400_000 })
   const card: Card = { id: 'c1', name: 'Card', last4: '', accountId: 'pay', billingDay: 16 }
   const sp: Spending = {
-    id: 's1', name: 'TV', category: 'home', bought: '2026-11-02', amount: 100_000, currency: 'KRW', fxRate: null, fxBuffer: null,
-    how: 'lump', payBy: 'card', count: 1, fee: 0, interval: null, cancelled: false, cardId: 'c1', refillFrom: null,
+    id: 's1',
+    name: 'TV',
+    category: 'home',
+    bought: '2026-11-02',
+    amount: 100_000,
+    currency: 'KRW',
+    fxRate: null,
+    fxBuffer: null,
+    how: 'lump',
+    payBy: 'card',
+    count: 1,
+    fee: 0,
+    interval: null,
+    cancelled: false,
+    cardId: 'c1',
+    refillFrom: null,
     rounds: [{ no: 1, date: '2026-12-16', amount: 100_000, state: 'left', edited: false }],
   }
-  const st = state({ targets, accounts: [pay, item], cards: [card], spendings: [sp], balances: [{ id: 'b', accountId: 'pay', date: '2026-11-30', amount: 0 }] })
+  const st = state({
+    targets,
+    accounts: [pay, item],
+    cards: [card],
+    spendings: [sp],
+    balances: [{ id: 'b', accountId: 'pay', date: '2026-11-30', amount: 0 }],
+  })
   // the card bill of 12-16 is paid with the pay of 11-25, so it comes off November's remainder (spec 018 S-5):
   // 3,000,000 − 400,000 (savings) − 100,000 (card bill) = 2,500,000
   assert.equal(monthMoney(st, '2026-11').dist.remainder, 2_500_000)
@@ -86,8 +235,17 @@ test('review 1 F-9: a savings total linked to an account is not counted there; a
   const dec = projectAccount(pay, st, none, '2026-12', 1)![0]!
   assert.deepEqual([dec.inflow, dec.outflow, dec.end], [2_600_000, 100_000, 2_500_000])
   // a record before November's transfer sees both: 2,500,000 + 100,000 in on 11-26, 100,000 out on 12-16
-  const early = state({ ...st, balances: [{ id: 'b', accountId: 'pay', date: '2026-11-20', amount: 0 }] })
-  assert.deepEqual(projectAccount(pay, early, none, '2026-11', 2)!.map((r) => [r.inflow, r.outflow, r.end]), [[2_600_000, 0, 2_600_000], [2_600_000, 100_000, 5_100_000]])
+  const early = state({
+    ...st,
+    balances: [{ id: 'b', accountId: 'pay', date: '2026-11-20', amount: 0 }],
+  })
+  assert.deepEqual(
+    projectAccount(pay, early, none, '2026-11', 2)!.map((r) => [r.inflow, r.outflow, r.end]),
+    [
+      [2_600_000, 0, 2_600_000],
+      [2_600_000, 100_000, 5_100_000],
+    ],
+  )
 })
 
 // Review 3 F-1 (the reviewer's probe): the account that takes the left over pays a card. One bill of 100,000 dated
@@ -95,23 +253,66 @@ test('review 1 F-9: a savings total linked to an account is not counted there; a
 // month in all). A balance record is a real balance: it holds every transfer and bill dated on or before it. Whatever
 // the record's date, the end of January is the transfers after the record minus the bill if it comes after the record.
 test('review 3 F-1: a remainder account that pays a card ends where the real balance does, for every date of the record', () => {
-  const targets: AllocationTarget[] = [{ id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'rest' }]
+  const targets: AllocationTarget[] = [
+    { id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'rest' },
+  ]
   const rest = acc('rest')
   const card: Card = { id: 'c1', name: 'Card', last4: '', accountId: 'rest', billingDay: 14 }
   const sp: Spending = {
-    id: 's1', name: 'TV', category: 'home', bought: '2026-11-02', amount: 100_000, currency: 'KRW', fxRate: null, fxBuffer: null,
-    how: 'lump', payBy: 'card', count: 1, fee: 0, interval: null, cancelled: false, cardId: 'c1', refillFrom: null,
+    id: 's1',
+    name: 'TV',
+    category: 'home',
+    bought: '2026-11-02',
+    amount: 100_000,
+    currency: 'KRW',
+    fxRate: null,
+    fxBuffer: null,
+    how: 'lump',
+    payBy: 'card',
+    count: 1,
+    fee: 0,
+    interval: null,
+    cancelled: false,
+    cardId: 'c1',
+    refillFrom: null,
     rounds: [{ no: 1, date: '2026-12-14', amount: 100_000, state: 'left', edited: false }],
   }
-  const at = (rec: string) => state({ targets, accounts: [rest], cards: [card], spendings: [sp], balances: [{ id: 'b', accountId: 'rest', date: rec, amount: 0 }] })
-  const truth = (rec: string) => ['2026-11-26', '2026-12-26', '2027-01-26'].filter((d) => d > rec).length * 3_000_000 - ('2026-12-14' > rec ? 100_000 : 0)
-  for (const rec of ['2026-11-10', '2026-11-25', '2026-11-26', '2026-11-30', '2026-12-05', '2026-12-13', '2026-12-14', '2026-12-20', '2026-12-25', '2026-12-26', '2026-12-30']) {
-    assert.equal(projectAccount(rest, at(rec), none, '2026-11', 3)![2]!.end, truth(rec), `record ${rec}`)
+  const at = (rec: string) =>
+    state({
+      targets,
+      accounts: [rest],
+      cards: [card],
+      spendings: [sp],
+      balances: [{ id: 'b', accountId: 'rest', date: rec, amount: 0 }],
+    })
+  const truth = (rec: string) =>
+    ['2026-11-26', '2026-12-26', '2027-01-26'].filter((d) => d > rec).length * 3_000_000 -
+    ('2026-12-14' > rec ? 100_000 : 0)
+  for (const rec of [
+    '2026-11-10',
+    '2026-11-25',
+    '2026-11-26',
+    '2026-11-30',
+    '2026-12-05',
+    '2026-12-13',
+    '2026-12-14',
+    '2026-12-20',
+    '2026-12-25',
+    '2026-12-26',
+    '2026-12-30',
+  ]) {
+    assert.equal(
+      projectAccount(rest, at(rec), none, '2026-11', 3)![2]!.end,
+      truth(rec),
+      `record ${rec}`,
+    )
   }
   // the left over itself, the allocation rows and the paying-account block are what they were: only the projection moved
   const nov = monthMoney(at('2026-11-10'), '2026-11').dist
   assert.equal(nov.remainder, 2_900_000)
-  assert.deepEqual(nov.payouts, [{ accountId: 'rest', subscriptions: 0, card: 100_000, refill: 0, total: 100_000 }])
+  assert.deepEqual(nov.payouts, [
+    { accountId: 'rest', subscriptions: 0, card: 100_000, refill: 0, total: 100_000 },
+  ])
   assert.deepEqual(monthMoney(at('2026-11-10'), '2026-12').dist.payouts, [])
   // and the accounts table's "this month" is the same money as the projection's inflow: 2,900,000 + 100,000
   assert.equal(accountMonthIn(rest, at('2026-11-10'), '2026-11'), 3_000_000)
@@ -125,14 +326,46 @@ test('review 3 F-4: the yearly contribution does not count the card money that p
   const payer = acc('payer', { annualLimit: 1_000_000, goal: 1_050_000 })
   const card: Card = { id: 'c1', name: 'Card', last4: '', accountId: 'payer', billingDay: 14 }
   const bills: Spending = {
-    id: 's1', name: 'Year', category: 'home', bought: '2026-12-02', amount: 1_200_000, currency: 'KRW', fxRate: null, fxBuffer: null,
-    how: 'installment', payBy: 'card', count: 12, fee: 0, interval: null, cancelled: false, cardId: 'c1', refillFrom: null,
-    rounds: Array.from({ length: 12 }, (_, i) => ({ no: i + 1, date: `2027-${String(i + 1).padStart(2, '0')}-14`, amount: 100_000, state: 'left' as const, edited: false })),
+    id: 's1',
+    name: 'Year',
+    category: 'home',
+    bought: '2026-12-02',
+    amount: 1_200_000,
+    currency: 'KRW',
+    fxRate: null,
+    fxBuffer: null,
+    how: 'installment',
+    payBy: 'card',
+    count: 12,
+    fee: 0,
+    interval: null,
+    cancelled: false,
+    cardId: 'c1',
+    refillFrom: null,
+    rounds: Array.from({ length: 12 }, (_, i) => ({
+      no: i + 1,
+      date: `2027-${String(i + 1).padStart(2, '0')}-14`,
+      amount: 100_000,
+      state: 'left' as const,
+      edited: false,
+    })),
   }
-  const st = state({ accounts: [payer], cards: [card], spendings: [bills], balances: [{ id: 'b', accountId: 'payer', date: '2026-11-30', amount: 1_000_000 }] })
+  const st = state({
+    accounts: [payer],
+    cards: [card],
+    spendings: [bills],
+    balances: [{ id: 'b', accountId: 'payer', date: '2026-11-30', amount: 1_000_000 }],
+  })
   // the projection still moves the money: each bill's 100,000 comes in on the 26th of the month before and leaves on the 14th
   const rows = projectAccount(payer, st, none, '2026-12', 3)!
-  assert.deepEqual(rows.map((r) => [r.inflow, r.outflow, r.end]), [[100_000, 0, 1_100_000], [100_000, 100_000, 1_100_000], [100_000, 100_000, 1_100_000]])
+  assert.deepEqual(
+    rows.map((r) => [r.inflow, r.outflow, r.end]),
+    [
+      [100_000, 0, 1_100_000],
+      [100_000, 100_000, 1_100_000],
+      [100_000, 100_000, 1_100_000],
+    ],
+  )
   // but nothing was put into the account in 2027 (it was 1,100,000: eleven transfers of card money dated in the year)
   assert.equal(yearContribution(payer, st, none, 2027), 0)
   assert.equal(yearContribution(payer, st, none, 2026), 0)
@@ -141,24 +374,68 @@ test('review 3 F-4: the yearly contribution does not count the card money that p
   const onPay = { ...st, settings: { ...st.settings, monthBasis: 'pay' as const } }
   assert.equal(yearContribution(payer, onPay, none, 2027), 0)
   // what is put in still counts next to it: a deposit named by a balance record, and a transfer of a target linked to the account
-  const withDeposit = { ...st, balances: [...st.balances, { id: 'b2', accountId: 'payer', date: '2027-03-02', amount: 1_300_000, deposit: 200_000 }] }
+  const withDeposit = {
+    ...st,
+    balances: [
+      ...st.balances,
+      { id: 'b2', accountId: 'payer', date: '2027-03-02', amount: 1_300_000, deposit: 200_000 },
+    ],
+  }
   assert.equal(yearContribution(payer, withDeposit, none, 2027), 200_000)
-  const linked = state({ ...st, targets: [{ id: 'tf', name: 'Fixed', kind: 'fixed', accountId: 'payer' }], phases: [{ id: 'p', label: '', name: 'P', from: '2026-01', to: null, amounts: { tf: 50_000 } }] })
+  const linked = state({
+    ...st,
+    targets: [{ id: 'tf', name: 'Fixed', kind: 'fixed', accountId: 'payer' }],
+    phases: [{ id: 'p', label: '', name: 'P', from: '2026-01', to: null, amounts: { tf: 50_000 } }],
+  })
   assert.equal(yearContribution(payer, linked, none, 2027), 12 * 50_000)
   // goals are untouched: the projection's balance is what it is (the card money is in the account at the month's end)
   assert.equal(goalMonth(payer, st, none), '2026-12')
 })
 
 test('review 2 F-2: a remainder account still counts its buffer use: the bill out and the refills back in', () => {
-  const targets: AllocationTarget[] = [{ id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'pay' }]
+  const targets: AllocationTarget[] = [
+    { id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'pay' },
+  ]
   const pay = acc('pay', { buffer: 1_000_000 })
   const card: Card = { id: 'c1', name: 'Card', last4: '', accountId: 'pay', billingDay: 16 }
-  const r = planRounds({ bought: '2026-11-18', how: 'buffer', payBy: 'card', count: 3, principal: 300_000, refillFrom: '2026-12-25' }, S, none)
+  const r = planRounds(
+    {
+      bought: '2026-11-18',
+      how: 'buffer',
+      payBy: 'card',
+      count: 3,
+      principal: 300_000,
+      refillFrom: '2026-12-25',
+    },
+    S,
+    none,
+  )
   const sp: Spending = {
-    id: 's1', name: 'PC', category: 'home', bought: '2026-11-18', amount: 300_000, currency: 'KRW', fxRate: null, fxBuffer: null,
-    how: 'buffer', payBy: 'card', count: 3, fee: 0, interval: null, cancelled: false, cardId: 'c1', refillFrom: '2026-12-25', rounds: r,
+    id: 's1',
+    name: 'PC',
+    category: 'home',
+    bought: '2026-11-18',
+    amount: 300_000,
+    currency: 'KRW',
+    fxRate: null,
+    fxBuffer: null,
+    how: 'buffer',
+    payBy: 'card',
+    count: 3,
+    fee: 0,
+    interval: null,
+    cancelled: false,
+    cardId: 'c1',
+    refillFrom: '2026-12-25',
+    rounds: r,
   }
-  const st = state({ targets, accounts: [pay], cards: [card], spendings: [sp], balances: [{ id: 'b', accountId: 'pay', date: '2026-11-30', amount: 0 }] })
+  const st = state({
+    targets,
+    accounts: [pay],
+    cards: [card],
+    spendings: [sp],
+    balances: [{ id: 'b', accountId: 'pay', date: '2026-11-30', amount: 0 }],
+  })
   // December: remainder 3,000,000 − refill 100,000 = 2,900,000 in, the refill 100,000 back in, the bill 300,000 out
   const dec = projectAccount(pay, st, none, '2026-12', 1)![0]!
   assert.deepEqual([dec.inflow, dec.outflow, dec.end], [3_000_000, 300_000, 2_700_000])
@@ -177,22 +454,41 @@ test('review rc2-1 F-2: an amount-split adjustment is spread over the items, so 
   const st = state({ targets, accounts, monthAdjusts })
   const g = groupAt('saving', accounts, st.phases, targets, S, '2026-06', monthAdjusts)
   // 'late' does not send in June: the adjustment goes to a and b only
-  assert.deepEqual(g.rows.map((r) => r.amount), [75_000, 25_000, 0])
+  assert.deepEqual(
+    g.rows.map((r) => r.amount),
+    [75_000, 25_000, 0],
+  )
   assert.equal(g.sum, 100_000)
   assert.equal(groupValue(g, monthAdjusts[0]), g.sum)
   assert.equal(monthMoney(st, '2026-06').dist.rows.find((r) => r.key === 'ts')!.amount, 100_000)
   assert.equal(itemSent(accounts[0]!, st, '2026-06'), 75_000)
   assert.equal(itemSent(accounts[0]!, st, '2026-07'), 300_000)
   // the projection and the yearly contribution read the spread amount in June
-  const withRec = { ...st, balances: [{ id: 'b1', accountId: 'a', date: '2026-05-31', amount: 1_000_000 }] }
-  assert.deepEqual(projectAccount(accounts[0]!, withRec, none, '2026-06', 2)!.map((m) => [m.inflow, m.end]), [[75_000, 1_075_000], [300_000, 1_375_000]])
+  const withRec = {
+    ...st,
+    balances: [{ id: 'b1', accountId: 'a', date: '2026-05-31', amount: 1_000_000 }],
+  }
+  assert.deepEqual(
+    projectAccount(accounts[0]!, withRec, none, '2026-06', 2)!.map((m) => [m.inflow, m.end]),
+    [
+      [75_000, 1_075_000],
+      [300_000, 1_375_000],
+    ],
+  )
   const full = state({ targets, accounts })
-  assert.equal(yearContribution(accounts[0]!, full, none, 2026) - yearContribution(accounts[0]!, st, none, 2026), 225_000)
+  assert.equal(
+    yearContribution(accounts[0]!, full, none, 2026) -
+      yearContribution(accounts[0]!, st, none, 2026),
+    225_000,
+  )
   // a sum of 0 (no item sends that month): no item gets it, the target does, as before
   const none0 = [{ id: 'm2', ym: '2026-06', targetId: 'ts', amount: 80_000 }]
   const st0 = state({ targets, accounts: [accounts[2]!], monthAdjusts: none0 })
   const g0 = groupAt('saving', st0.accounts, st0.phases, targets, S, '2026-06', none0)
-  assert.deepEqual([g0.rows.map((r) => r.amount), g0.sum, groupValue(g0, none0[0])], [[0], 0, 80_000])
+  assert.deepEqual(
+    [g0.rows.map((r) => r.amount), g0.sum, groupValue(g0, none0[0])],
+    [[0], 0, 80_000],
+  )
   assert.equal(monthMoney(st0, '2026-06').dist.rows.find((r) => r.key === 'ts')!.amount, 80_000)
   assert.equal(itemSent(accounts[2]!, st0, '2026-06'), 0)
 })

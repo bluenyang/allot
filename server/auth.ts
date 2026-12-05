@@ -1,3 +1,7 @@
+import { apiKey } from '@better-auth/api-key'
+import { cimd } from '@better-auth/cimd'
+import { fetchClientMetadataResource } from '@better-auth/cimd/node'
+import { mcp } from '@better-auth/mcp'
 // Better Auth. Login and access methods are plugins and options on this instance.
 //
 // The instance is built from the login-method configuration (server/auth-config.ts: defaults ←
@@ -8,40 +12,52 @@
 // The password policy (server/password-policy.ts) is checked in the same hooks: its minimum on every path that sets a
 // password, and the lockout of an email after failed password sign-ins.
 import { betterAuth } from 'better-auth'
-import { apiKey } from '@better-auth/api-key'
-import { cimd } from '@better-auth/cimd'
-import { fetchClientMetadataResource } from '@better-auth/cimd/node'
-import { mcp } from '@better-auth/mcp'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { admin } from 'better-auth/plugins/admin'
 import { bearer } from 'better-auth/plugins/bearer'
-import { oneTimeToken } from 'better-auth/plugins/one-time-token'
 import { genericOAuth } from 'better-auth/plugins/generic-oauth'
 import { jwt } from 'better-auth/plugins/jwt'
+import { oneTimeToken } from 'better-auth/plugins/one-time-token'
+
 import { ADMIN_CLOSED_PATHS, adminCanSignInWithout, afterAdminPath, guardAdminPath } from './admin'
-import { EXTERNAL, loadAuthConfig, usable, type AuthConfig, type ProviderId } from './auth-config'
 import { APP_RETURN_URLS } from './app-login'
+import { EXTERNAL, loadAuthConfig, usable, type AuthConfig, type ProviderId } from './auth-config'
 import { afterNewUser, makeValidateUserInfo, newUserFields, refusePending } from './auth-policy'
+import * as authSchema from './db/auth-schema'
+import { db } from './db/client'
 import { m, MsgError, text, langOfCtx } from './messages'
+import {
+  isOAuthPath,
+  mcpResource,
+  OAUTH_SCOPES,
+  oauthPathOpen,
+  oauthPossible,
+  publicBase,
+} from './oauth'
 import { afterSignIn, guardPasswordPath } from './password-policy'
-import { isOAuthPath, mcpResource, OAUTH_SCOPES, oauthPathOpen, oauthPossible, publicBase } from './oauth'
 import { fetchDiscovery, oidcProviders, socialProviders, type Discovery } from './providers'
 import { dropTokenUpdates, sealNewAccountTokens } from './token-crypto'
-import { db } from './db/client'
-import * as authSchema from './db/auth-schema'
 
 const secret = process.env.BETTER_AUTH_SECRET
 if (!secret || secret.length < 32) throw new Error('BETTER_AUTH_SECRET must be set (32+ chars)')
 
 /** TRUSTED_ORIGINS: comma-separated origins (scheme://host[:port]); unset or empty = development behaviour. */
 export function parseOrigins(raw: string | undefined): string[] | undefined {
-  const list = (raw ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  const list = (raw ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
   if (!list.length) return undefined
   for (const o of list) {
     let u: URL
-    try { u = new URL(o) } catch { throw new Error(`TRUSTED_ORIGINS: not a URL: ${o}`) }
-    if (u.origin !== o.replace(/\/$/, '')) throw new Error(`TRUSTED_ORIGINS: give only scheme://host[:port], got ${o}`)
+    try {
+      u = new URL(o)
+    } catch {
+      throw new Error(`TRUSTED_ORIGINS: not a URL: ${o}`)
+    }
+    if (u.origin !== o.replace(/\/$/, ''))
+      throw new Error(`TRUSTED_ORIGINS: give only scheme://host[:port], got ${o}`)
   }
   return list.map((o) => o.replace(/\/$/, ''))
 }
@@ -59,11 +75,17 @@ export const getOidcIssuer = () => currentIssuer
 const deny = (code: string, message: string) => APIError.from('FORBIDDEN', { code, message })
 
 /** Which login method a Better Auth path starts or completes, if any. */
-function methodOf(ctx: { path: string; body?: unknown; params?: Record<string, string | undefined> }): ProviderId | 'unknown' | undefined {
+function methodOf(ctx: {
+  path: string
+  body?: unknown
+  params?: Record<string, string | undefined>
+}): ProviderId | 'unknown' | undefined {
   if (ctx.path === '/sign-in/email') return 'password'
   if (ctx.path === '/sign-in/social' || ctx.path === '/link-social') {
     const p = (ctx.body as { provider?: unknown } | undefined)?.provider
-    return typeof p === 'string' && ['oidc', 'github', 'google'].includes(p) ? (p as ProviderId) : 'unknown'
+    return typeof p === 'string' && ['oidc', 'github', 'google'].includes(p)
+      ? (p as ProviderId)
+      : 'unknown'
   }
   if (ctx.path === '/callback/:id') {
     const p = ctx.params?.id
@@ -105,7 +127,11 @@ function oauthPlugins() {
       accessTokenExpiresIn: 3600,
       refreshTokenExpiresIn: 30 * 24 * 3600,
       codeExpiresIn: 600,
-      rateLimit: { register: { window: 60, max: 5 }, token: { window: 60, max: 20 }, authorize: { window: 60, max: 30 } },
+      rateLimit: {
+        register: { window: 60, max: 5 },
+        token: { window: 60, max: 20 },
+        authorize: { window: 60, max: 30 },
+      },
     }),
     // S-3: Client ID Metadata Documents, fetched only through the package's Node transport (resolve once, public
     // addresses only, pinned connection, no redirects).
@@ -124,10 +150,12 @@ export function buildAuth(cfg: AuthConfig, discovery?: Discovery) {
     // keeps the browser's Host (changeOrigin: false), so trust the origin the request was sent
     // to; a page on another site sends a different Origin and is rejected.
     // The listed app URLs (ALLOT_APP_RETURN_URLS) are trusted as callback targets too.
-    trustedOrigins: TRUSTED_ORIGINS ? [...TRUSTED_ORIGINS, ...APP_RETURN_URLS] : ((req) => {
-      const host = req?.headers.get('host')
-      return [...(host ? [`http://${host}`, `https://${host}`] : []), ...APP_RETURN_URLS]
-    }),
+    trustedOrigins: TRUSTED_ORIGINS
+      ? [...TRUSTED_ORIGINS, ...APP_RETURN_URLS]
+      : (req) => {
+          const host = req?.headers.get('host')
+          return [...(host ? [`http://${host}`, `https://${host}`] : []), ...APP_RETURN_URLS]
+        },
     // transaction stays off: hooks write data keys in their own transaction after the user row is committed.
     database: drizzleAdapter(db, { provider: 'pg', schema: authSchema }),
     emailAndPassword: { enabled: password, disableSignUp: true, minPasswordLength: 8 },
@@ -198,7 +226,13 @@ export function buildAuth(cfg: AuthConfig, discovery?: Discovery) {
           after: async (u, ctx) => afterNewUser(u, ctx),
         },
       },
-      session: { create: { before: async (s) => { await refusePending(s) } } },
+      session: {
+        create: {
+          before: async (s) => {
+            await refusePending(s)
+          },
+        },
+      },
       account: {
         create: { before: async (acc) => ({ data: await sealNewAccountTokens(acc) }) },
         update: { before: async (data) => ({ data: dropTokenUpdates(data) }) },
@@ -226,11 +260,15 @@ export function buildAuth(cfg: AuthConfig, discovery?: Discovery) {
       before: createAuthMiddleware(async (ctx) => {
         await guardAdminPath(ctx)
         // The plugin's HTTP paths are closed (an HTTP request has ctx.request; our own routes call auth.api directly).
-        if (ctx.request && ctx.path.startsWith('/api-key/')) throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
-        if (ctx.path.startsWith('/one-time-token/') && !APP_RETURN_URLS.length) throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
-        if (CLOSED_PATHS.includes(ctx.path)) throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
+        if (ctx.request && ctx.path.startsWith('/api-key/'))
+          throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
+        if (ctx.path.startsWith('/one-time-token/') && !APP_RETURN_URLS.length)
+          throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
+        if (CLOSED_PATHS.includes(ctx.path))
+          throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
         // spec 015 S-10, S-12: the OAuth paths answer only while the switch is on, and only the listed ones.
-        if (ctx.request && isOAuthPath(ctx.path) && !oauthPathOpen(ctx.path)) throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
+        if (ctx.request && isOAuthPath(ctx.path) && !oauthPathOpen(ctx.path))
+          throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
         const m = methodOf(ctx)
         // spec 013 S-24: the policy's minimum wherever a password is set (server/password-policy.ts).
         if (!m) {
@@ -238,11 +276,15 @@ export function buildAuth(cfg: AuthConfig, discovery?: Discovery) {
           return
         }
         // Code flow only: a client-supplied ID token is never a way in.
-        if (ctx.path === '/sign-in/social' && (ctx.body as { idToken?: unknown } | undefined)?.idToken) {
+        if (
+          ctx.path === '/sign-in/social' &&
+          (ctx.body as { idToken?: unknown } | undefined)?.idToken
+        ) {
           throw deny('ID_TOKEN_SIGN_IN_DISABLED', text(langOfCtx(ctx), 'idTokenDisabled'))
         }
         const latest = currentConfig ?? cfg
-        if (m === 'unknown' || !usable(latest, m)) throw deny('METHOD_DISABLED', text(langOfCtx(ctx), 'methodDisabled'))
+        if (m === 'unknown' || !usable(latest, m))
+          throw deny('METHOD_DISABLED', text(langOfCtx(ctx), 'methodDisabled'))
         // spec 013 A-37: a password sign-in of a locked email is refused before the password is checked.
         if (m === 'password') await guardPasswordPath(ctx)
       }),
@@ -276,7 +318,12 @@ export function getAuthConfig(): AuthConfig {
 }
 
 /** Build the instance from the stored and env configuration and wait until it is ready. */
-async function build(): Promise<{ auth: Auth; cfg: AuthConfig; issuer?: string; discoveryFailed: boolean }> {
+async function build(): Promise<{
+  auth: Auth
+  cfg: AuthConfig
+  issuer?: string
+  discoveryFailed: boolean
+}> {
   const cfg = await loadAuthConfig()
   // The OIDC issuer is part of every OIDC account key: without a valid discovery, OIDC stays off.
   let discovery: Discovery | undefined
@@ -295,12 +342,19 @@ async function build(): Promise<{ auth: Auth; cfg: AuthConfig; issuer?: string; 
     if (!(await adminCanSignInWithout(externals, discovery?.issuer))) {
       cfg.providers.password.enabled = true
       delete cfg.problems.password
-      console.warn('WARNING: password login is set off, but no active admin has another login method linked: kept on.')
+      console.warn(
+        'WARNING: password login is set off, but no active admin has another login method linked: kept on.',
+      )
     }
   }
   const auth = buildAuth(cfg, discovery)
   await auth.$context // providers and plugins initialise here; errors surface now
-  return { auth, cfg, issuer: usable(cfg, 'oidc') ? discovery?.issuer : undefined, discoveryFailed }
+  return {
+    auth,
+    cfg,
+    issuer: usable(cfg, 'oidc') ? discovery?.issuer : undefined,
+    discoveryFailed,
+  }
 }
 
 // Saving the configuration, rebuilding and swapping the instance, and restoring after a failed
@@ -359,7 +413,8 @@ function retryDiscovery(failed: boolean) {
 /** First build at start. Problems with an enabled provider are logged; that provider stays off. */
 export async function initAuth() {
   const cfg = await withAuthLock(buildAndInstall)
-  for (const [id, why] of Object.entries(cfg.problems)) console.warn(`WARNING: login method ${id} is enabled but cannot be used: ${text('en', why)}`)
+  for (const [id, why] of Object.entries(cfg.problems))
+    console.warn(`WARNING: login method ${id} is enabled but cannot be used: ${text('en', why)}`)
 }
 
 /**

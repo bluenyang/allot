@@ -1,18 +1,48 @@
 /* The theme layer (spec 022 R-2): fixed to the design's brand. The user's own colours, corners and density are no
    longer applied (src/lib/theme.ts); the kit reads --brand from tokens.css and these names stay for older rules.
    The two dark blocks must stay identical. */
-:root{
-  --primary:#4547A9; --primary-soft:#EAEAF7; --primary-mid:#A2A3D4; --primary-text:#4547A9; --primary-ink:#FFFFFF;
-  --primary-hover:#373990; --primary-tint:#F5F5FB; --primary-line:#C9CAEC;
-  --accent:#A8511A; --accent-soft:#FAEBE0; --accent-line:#E5B796; --accent-text:#A8511A; --accent-ink:#FFFFFF;
+:root {
+  --primary: #4547a9;
+  --primary-soft: #eaeaf7;
+  --primary-mid: #a2a3d4;
+  --primary-text: #4547a9;
+  --primary-ink: #ffffff;
+  --primary-hover: #373990;
+  --primary-tint: #f5f5fb;
+  --primary-line: #c9caec;
+  --accent: #a8511a;
+  --accent-soft: #faebe0;
+  --accent-line: #e5b796;
+  --accent-text: #a8511a;
+  --accent-ink: #ffffff;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --primary:#8E90F0; --primary-soft:#1F2040; --primary-mid:#4C4E8C; --primary-text:#8E90F0; --primary-ink:#0F1116;
-  --primary-hover:#A9ABF4;
-  --accent:#E69460; --accent-soft:#2E1F15; --accent-line:#7A4C2E; --accent-text:#E69460; --accent-ink:#0F1116;
-}}
-:root[data-theme="dark"]{
-  --primary:#8E90F0; --primary-soft:#1F2040; --primary-mid:#4C4E8C; --primary-text:#8E90F0; --primary-ink:#0F1116;
-  --primary-hover:#A9ABF4;
-  --accent:#E69460; --accent-soft:#2E1F15; --accent-line:#7A4C2E; --accent-text:#E69460; --accent-ink:#0F1116;
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --primary: #8e90f0;
+    --primary-soft: #1f2040;
+    --primary-mid: #4c4e8c;
+    --primary-text: #8e90f0;
+    --primary-ink: #0f1116;
+    --primary-hover: #a9abf4;
+    --accent: #e69460;
+    --accent-soft: #2e1f15;
+    --accent-line: #7a4c2e;
+    --accent-text: #e69460;
+    --accent-ink: #0f1116;
+  }
+}
+
+:root[data-theme='dark'] {
+  --primary: #8e90f0;
+  --primary-soft: #1f2040;
+  --primary-mid: #4c4e8c;
+  --primary-text: #8e90f0;
+  --primary-ink: #0f1116;
+  --primary-hover: #a9abf4;
+  --accent: #e69460;
+  --accent-soft: #2e1f15;
+  --accent-line: #7a4c2e;
+  --accent-text: #e69460;
+  --accent-ink: #0f1116;
 }

@@ -4,8 +4,9 @@
 // tooltip on hover or Tab says the round. The legend under it (냄 · 다음 · 남음) carries the counts and amounts the page
 // gives. `tone` is the meaning colour (지출 by default); `off` fades the whole strip (a finished or cancelled one).
 import { computed } from 'vue'
-import { ink, mark, soft, type Tone } from './tone'
+
 import { vTip } from '../../lib/tooltip'
+import { ink, mark, soft, type Tone } from './tone'
 
 type RoundCell = 'paid' | 'next' | 'left'
 const props = defineProps<{
@@ -17,18 +18,51 @@ const props = defineProps<{
 }>()
 const tone = computed<Tone>(() => props.tone ?? 'spend')
 const cols = computed(() => Math.max(1, Math.min(12, props.cells.length)))
-const look = (s: RoundCell) => (s === 'paid' ? { background: mark(tone.value), borderColor: mark(tone.value) }
-  : s === 'next' ? { background: soft(tone.value), borderColor: mark(tone.value), borderWidth: '2px' }
-  : { background: 'var(--soft)', borderColor: 'var(--line)' })
+const look = (s: RoundCell) =>
+  s === 'paid'
+    ? { background: mark(tone.value), borderColor: mark(tone.value) }
+    : s === 'next'
+      ? { background: soft(tone.value), borderColor: mark(tone.value), borderWidth: '2px' }
+      : { background: 'var(--soft)', borderColor: 'var(--line)' }
 </script>
 
 <template>
   <div :class="['rstrip', { off }]">
-    <div class="rcells" role="group" :aria-label="label" :style="{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }">
-      <span v-for="(c, i) in cells" :key="i" v-tip="c.tip" class="rcell" tabindex="0" role="img" :aria-label="c.tip" :style="look(c.state)" />
+    <div
+      class="rcells"
+      role="group"
+      :aria-label="label"
+      :style="{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }"
+    >
+      <span
+        v-for="(c, i) in cells"
+        :key="i"
+        v-tip="c.tip"
+        class="rcell"
+        tabindex="0"
+        role="img"
+        :aria-label="c.tip"
+        :style="look(c.state)"
+      />
     </div>
-    <div v-if="legend?.length" class="rlegend">
-      <span v-for="l in legend" :key="l.state"><span class="rlk"><i class="rsw" :style="look(l.state)" />{{ l.label }}</span> <b class="num" :style="l.state === 'next' ? { color: ink(tone) } : undefined">{{ l.value }}</b></span>
+    <div
+      v-if="legend?.length"
+      class="rlegend"
+    >
+      <span
+        v-for="l in legend"
+        :key="l.state"
+        ><span class="rlk"
+          ><i
+            class="rsw"
+            :style="look(l.state)"
+          />{{ l.label }}</span
+        > <b
+          class="num"
+          :style="l.state === 'next' ? { color: ink(tone) } : undefined"
+          >{{ l.value }}</b
+        ></span
+      >
     </div>
   </div>
 </template>

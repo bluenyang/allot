@@ -1,3 +1,7 @@
+import { Hono, type Context } from 'hono'
+
+import type { AppEnv } from './app-env'
+import { body } from './body'
 // Data API. Every route sits behind the session check in app.ts and works on the session user's
 // rows only: every select, update and delete is filtered by user_id, and inserts set it here
 // (a client never sends it). Each request runs in one transaction as that user, so the
@@ -9,17 +13,33 @@
 //   PUT    /api/<resource>/:id        replace
 //   DELETE /api/<resource>/:id
 import { Conflict, getSet, listSets, NotFound, Recorder, revert, RuleBroken } from './changes'
-import { Hono, type Context } from 'hono'
-import type { AppEnv } from './app-env'
 import type { Db } from './db/client'
 import { asUser } from './db/scope'
-import { body } from './body'
-import { langOf, msg } from './messages'
-import { applyBatch, applyOp, OpInvalid, OpRejected, RESOURCES, Rejected, singleSchema, type ListName, type SingleName } from './ops'
-import * as v from './validation'
-import { applyProposal, getProposal, listProposals, pendingCount, ProposalError, proposalText, rejectProposal, type ProposalStatus } from './proposals'
-import { readState } from './state'
 import { fxRoutes } from './fx-routes'
+import { langOf, msg } from './messages'
+import {
+  applyBatch,
+  applyOp,
+  OpInvalid,
+  OpRejected,
+  RESOURCES,
+  Rejected,
+  singleSchema,
+  type ListName,
+  type SingleName,
+} from './ops'
+import {
+  applyProposal,
+  getProposal,
+  listProposals,
+  pendingCount,
+  ProposalError,
+  proposalText,
+  rejectProposal,
+  type ProposalStatus,
+} from './proposals'
+import { readState } from './state'
+import * as v from './validation'
 
 function pgCode(e: unknown): string | undefined {
   const err = e as { code?: string; cause?: { code?: string } }
@@ -33,7 +53,8 @@ function dbError(c: Context, e: unknown) {
   // unique violation, e.g. a second 'living' target (also when a revert would bring one back)
   if (code === '23505') return c.json({ error: msg(c, 'duplicate') }, 400)
   // check violation, bad text repr, numeric/integer overflow, bad or out-of-range date
-  if (['23514', '22P02', '22003', '22007', '22008'].includes(code ?? '')) return c.json({ error: msg(c, 'outOfRange') }, 400)
+  if (['23514', '22P02', '22003', '22007', '22008'].includes(code ?? ''))
+    return c.json({ error: msg(c, 'outOfRange') }, 400)
   throw e
 }
 
@@ -41,7 +62,12 @@ const uidOf = (c: Context<AppEnv>) => c.get('session').user.id
 
 /** The change set of this request (spec 005 S-3): one write request = one set. */
 const recorderFor = (c: Context<AppEnv>, q: Db) =>
-  new Recorder(q, uidOf(c), { kind: 'user', id: uidOf(c) }, { method: c.req.method, path: new URL(c.req.url).pathname })
+  new Recorder(
+    q,
+    uidOf(c),
+    { kind: 'user', id: uidOf(c) },
+    { method: c.req.method, path: new URL(c.req.url).pathname },
+  )
 
 /** One operation of this request, in one transaction; a rule it breaks becomes a 400. */
 async function run(c: Context<AppEnv>, op: Parameters<typeof applyOp>[3]) {
@@ -63,7 +89,12 @@ function crud(r: Hono<AppEnv>, path: string, resource: ListName) {
 
   r.put(`${path}/:id`, body(schema), async (c) => {
     try {
-      const res = await run(c, { resource, action: 'update', id: c.req.param('id'), data: c.req.valid('json' as never) })
+      const res = await run(c, {
+        resource,
+        action: 'update',
+        id: c.req.param('id'),
+        data: c.req.valid('json' as never),
+      })
       if (!res.found) return c.json({ error: msg(c, 'itemNotFound') }, 404)
       return c.json(res.row)
     } catch (e) {
@@ -99,23 +130,45 @@ function single(r: Hono<AppEnv>, path: string, resource: SingleName) {
 export const routes = new Hono<AppEnv>()
 
 // `pendingProposals` is the badge's number; it is not part of readState(), which is what a proposal's fingerprint covers.
-routes.get('/state', async (c) => c.json(await asUser(uidOf(c), async (q) => ({ ...(await readState(q, uidOf(c))), pendingProposals: await pendingCount(q, uidOf(c)) }))))
+routes.get('/state', async (c) =>
+  c.json(
+    await asUser(uidOf(c), async (q) => ({
+      ...(await readState(q, uidOf(c))),
+      pendingProposals: await pendingCount(q, uidOf(c)),
+    })),
+  ),
+)
 
 single(routes, '/settings', 'settings')
 single(routes, '/living', 'living')
 single(routes, '/preferences', 'preferences')
 
 for (const [path, resource] of [
-  ['/subscriptions', 'subscriptions'], ['/plan-changes', 'plan-changes'], ['/phases', 'phases'], ['/events', 'events'],
-  ['/checks', 'checks'], ['/accounts', 'accounts'], ['/debts', 'debts'], ['/remainder-split', 'remainder-split'],
-  ['/holiday-sets', 'holiday-sets'], ['/targets', 'targets'], ['/spendings', 'spendings'],
-  ['/living-items', 'living-items'], ['/balances', 'balances'], ['/cards', 'cards'], ['/month-adjusts', 'month-adjusts'], // spec 013
-  ['/currencies', 'currencies'], ['/schedules', 'schedules'], // spec 013 rc.3
-  ['/incomes', 'incomes'], ['/income-receipts', 'income-receipts'], ['/income-extras', 'income-extras'], // spec 014
+  ['/subscriptions', 'subscriptions'],
+  ['/plan-changes', 'plan-changes'],
+  ['/phases', 'phases'],
+  ['/events', 'events'],
+  ['/checks', 'checks'],
+  ['/accounts', 'accounts'],
+  ['/debts', 'debts'],
+  ['/remainder-split', 'remainder-split'],
+  ['/holiday-sets', 'holiday-sets'],
+  ['/targets', 'targets'],
+  ['/spendings', 'spendings'],
+  ['/living-items', 'living-items'],
+  ['/balances', 'balances'],
+  ['/cards', 'cards'],
+  ['/month-adjusts', 'month-adjusts'], // spec 013
+  ['/currencies', 'currencies'],
+  ['/schedules', 'schedules'], // spec 013 rc.3
+  ['/incomes', 'incomes'],
+  ['/income-receipts', 'income-receipts'],
+  ['/income-extras', 'income-extras'], // spec 014
   ['/transfers', 'transfers'], // spec 019 S-8
   ['/outgo-cards', 'outgo-cards'], // spec 019 S-35
   ['/actuals', 'actuals'], // spec 020 D-1
-] as const) crud(routes, path, resource)
+] as const)
+  crud(routes, path, resource)
 // A list of operations as one change set (spec 019 S-15, S-16): a target and the regular transfer it becomes, a new target
 // with its phase amount. `$new:<n>` names the row operation n created. Answers { rows } (null for a delete).
 routes.post('/batch', body(v.batch), async (c) => {
@@ -141,19 +194,27 @@ routes.route('/', fxRoutes) // spec 013 S-23: POST /api/currencies/refresh (serv
 //   POST /api/proposals/:id/reject
 const STATUSES = ['pending', 'applied', 'rejected', 'expired', 'stale', 'handled'] as const
 const proposalFail = (c: Context<AppEnv>, e: unknown) => {
-  if (e instanceof ProposalError) return c.json({ error: proposalText(e, langOf(c)), code: e.code }, e.status as 400 | 404 | 409)
+  if (e instanceof ProposalError)
+    return c.json({ error: proposalText(e, langOf(c)), code: e.code }, e.status as 400 | 404 | 409)
   return dbError(c, e)
 }
 
 routes.get('/proposals', async (c) => {
   const status = c.req.query('status')
-  if (status !== undefined && !(STATUSES as readonly string[]).includes(status)) return c.json({ error: msg(c, 'invalidInput'), path: 'status' }, 400)
+  if (status !== undefined && !(STATUSES as readonly string[]).includes(status))
+    return c.json({ error: msg(c, 'invalidInput'), path: 'status' }, 400)
   const at = c.req.query('before') || undefined
   const id = c.req.query('beforeId') || undefined
   if (at && Number.isNaN(Date.parse(at))) return c.json({ error: msg(c, 'beforeNotTime') }, 400)
   if (!!at !== !!id) return c.json({ error: msg(c, 'beforeBoth') }, 400)
   const limit = Number(c.req.query('limit') ?? 100) || 100
-  return c.json(await listProposals(uidOf(c), { status: status as ProposalStatus | 'handled' | undefined, limit, before: at && id ? { at, id } : undefined }))
+  return c.json(
+    await listProposals(uidOf(c), {
+      status: status as ProposalStatus | 'handled' | undefined,
+      limit,
+      before: at && id ? { at, id } : undefined,
+    }),
+  )
 })
 
 routes.get('/proposals/:id', async (c) => {
@@ -197,8 +258,13 @@ routes.get('/changes', async (c) => {
   // a period (spec 013 S-18): since (inclusive) and until (exclusive), ISO times
   const since = c.req.query('since') || undefined
   const until = c.req.query('until') || undefined
-  if ((since && Number.isNaN(Date.parse(since))) || (until && Number.isNaN(Date.parse(until)))) return c.json({ error: msg(c, 'beforeNotTime') }, 400)
-  return c.json(await asUser(uid, (q) => listSets(q, uid, at && id ? { at, id } : undefined, limit, { since, until })))
+  if ((since && Number.isNaN(Date.parse(since))) || (until && Number.isNaN(Date.parse(until))))
+    return c.json({ error: msg(c, 'beforeNotTime') }, 400)
+  return c.json(
+    await asUser(uid, (q) =>
+      listSets(q, uid, at && id ? { at, id } : undefined, limit, { since, until }),
+    ),
+  )
 })
 
 routes.get('/changes/:id', async (c) => {
@@ -212,14 +278,20 @@ routes.post('/changes/:id/revert', async (c) => {
   const id = c.req.param('id')
   try {
     const setId = await asUser(uid, async (q) => {
-      const rec = new Recorder(q, uid, { kind: 'user', id: uid }, { method: c.req.method, path: new URL(c.req.url).pathname, revertOf: id })
+      const rec = new Recorder(
+        q,
+        uid,
+        { kind: 'user', id: uid },
+        { method: c.req.method, path: new URL(c.req.url).pathname, revertOf: id },
+      )
       await revert(q, uid, id, rec)
       return rec.id
     })
     return c.json({ reverted: id, changeSet: setId })
   } catch (e) {
     if (e instanceof NotFound) return c.json({ error: msg(c, e.ref) }, 404)
-    if (e instanceof Conflict) return c.json({ error: msg(c, e.ref), table: e.table, key: e.key }, 409)
+    if (e instanceof Conflict)
+      return c.json({ error: msg(c, e.ref), table: e.table, key: e.key }, 409)
     if (e instanceof RuleBroken) return c.json({ error: msg(c, e.ref) }, 400)
     return dbError(c, e)
   }

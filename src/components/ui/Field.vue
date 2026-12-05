@@ -5,12 +5,20 @@
 // field: it is the ? help after the label (the user's rule, 2026-12-06), still the control's description for a screen
 // reader. A short hint, or one in a tone (a warning), stays under the field.
 import { computed } from 'vue'
-import HelpButton from './HelpButton.vue'
-import { uid } from './float'
+
 import { t } from '../../i18n'
+import { uid } from './float'
+import HelpButton from './HelpButton.vue'
 
 const LONG = 40
-const props = defineProps<{ label: string; req?: boolean; opt?: boolean; hint?: string; hintTone?: string; asButton?: boolean }>()
+const props = defineProps<{
+  label: string
+  req?: boolean
+  opt?: boolean
+  hint?: string
+  hintTone?: string
+  asButton?: boolean
+}>()
 const id = uid('f')
 const lid = `${id}-l`
 const hid = props.hint ? `${id}-h` : undefined
@@ -19,10 +27,58 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
 
 <template>
   <div class="fld">
-    <label v-if="!asButton" class="lbl" :for="id" :id="lid">{{ label }} <span v-if="req" class="req">*</span><span v-if="opt" class="opt">{{ t('kit.optional') }}</span><HelpButton v-if="asHelp" :text="hint!" /></label>
-    <span v-else class="lbl" :id="lid">{{ label }} <span v-if="req" class="req">*</span><span v-if="opt" class="opt">{{ t('kit.optional') }}</span><HelpButton v-if="asHelp" :text="hint!" /></span>
-    <slot :id="id" :lid="lid" :hid="hid" />
-    <span v-if="hint && asHelp" :id="hid" class="vh">{{ hint }}</span>
-    <span v-else-if="hint" :id="hid" class="hint" :style="hintTone ? { color: hintTone } : undefined"><slot name="hint">{{ hint }}</slot></span>
+    <label
+      v-if="!asButton"
+      class="lbl"
+      :for="id"
+      :id="lid"
+      >{{ label }}
+      <span
+        v-if="req"
+        class="req"
+        >*</span
+      ><span
+        v-if="opt"
+        class="opt"
+        >{{ t('kit.optional') }}</span
+      ><HelpButton
+        v-if="asHelp"
+        :text="hint!"
+    /></label>
+    <span
+      v-else
+      class="lbl"
+      :id="lid"
+      >{{ label }}
+      <span
+        v-if="req"
+        class="req"
+        >*</span
+      ><span
+        v-if="opt"
+        class="opt"
+        >{{ t('kit.optional') }}</span
+      ><HelpButton
+        v-if="asHelp"
+        :text="hint!"
+    /></span>
+    <slot
+      :id="id"
+      :lid="lid"
+      :hid="hid"
+    />
+    <span
+      v-if="hint && asHelp"
+      :id="hid"
+      class="vh"
+      >{{ hint }}</span
+    >
+    <span
+      v-else-if="hint"
+      :id="hid"
+      class="hint"
+      :style="hintTone ? { color: hintTone } : undefined"
+      ><slot name="hint">{{ hint }}</slot></span
+    >
   </div>
 </template>

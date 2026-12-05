@@ -3,7 +3,13 @@
 // forms are stored as they were; the form writes the long one only when the two months are in different years.
 // Pure; no UI.
 export type WhenMode = 'one' | 'range' | 'raw'
-export interface WhenParts { mode: WhenMode; one: string; from: string; to: string; raw: string }
+export interface WhenParts {
+  mode: WhenMode
+  one: string
+  from: string
+  to: string
+  raw: string
+}
 
 /** The pattern the server and the form accept (server/validation.ts, planEvent `when`). */
 export const WHEN_RE = /^\d{4}-\d{2}(~(\d{4}-)?\d{2})?$/
@@ -21,9 +27,23 @@ export function whenParts(when: string): WhenParts {
   const one = ONE.exec(when)
   if (one) return { mode: 'one', one: when, from: when, to: when, raw: when }
   const same = SAME.exec(when)
-  if (same) return { mode: 'range', one: `${same[1]}-${same[2]}`, from: `${same[1]}-${same[2]}`, to: `${same[1]}-${same[3]}`, raw: when }
+  if (same)
+    return {
+      mode: 'range',
+      one: `${same[1]}-${same[2]}`,
+      from: `${same[1]}-${same[2]}`,
+      to: `${same[1]}-${same[3]}`,
+      raw: when,
+    }
   const cross = CROSS.exec(when)
-  if (cross) return { mode: 'range', one: `${cross[1]}-${cross[2]}`, from: `${cross[1]}-${cross[2]}`, to: `${cross[3]}-${cross[4]}`, raw: when }
+  if (cross)
+    return {
+      mode: 'range',
+      one: `${cross[1]}-${cross[2]}`,
+      from: `${cross[1]}-${cross[2]}`,
+      to: `${cross[3]}-${cross[4]}`,
+      raw: when,
+    }
   return { mode: 'raw', one: '', from: '', to: '', raw: when }
 }
 
@@ -32,7 +52,9 @@ export function composeWhen(p: WhenParts): string {
   if (p.mode === 'one') return p.one
   if (p.mode === 'raw') return p.raw
   if (!isYm(p.to)) return p.from
-  return isYm(p.from) && p.from.slice(0, 4) !== p.to.slice(0, 4) ? `${p.from}~${p.to}` : `${p.from}~${p.to.slice(5)}`
+  return isYm(p.from) && p.from.slice(0, 4) !== p.to.slice(0, 4)
+    ? `${p.from}~${p.to}`
+    : `${p.from}~${p.to.slice(5)}`
 }
 
 /**
@@ -58,7 +80,8 @@ export function whenYears(when: string): string[] {
   const s = whenSpan(when)
   if (!s) return [when.slice(0, 4)]
   const out: string[] = []
-  for (let y = Number(s.from.slice(0, 4)); y <= Number(s.to.slice(0, 4)); y++) out.push(String(y).padStart(4, '0'))
+  for (let y = Number(s.from.slice(0, 4)); y <= Number(s.to.slice(0, 4)); y++)
+    out.push(String(y).padStart(4, '0'))
   return out
 }
 

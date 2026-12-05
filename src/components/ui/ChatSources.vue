@@ -6,5 +6,13 @@ defineProps<{ label: string; items: readonly { label: string; to: RouteLocationR
 </script>
 
 <template>
-  <div class="src"><span>{{ label }}</span><RouterLink v-for="x in items" :key="x.label" :to="x.to">{{ x.label }}</RouterLink></div>
+  <div class="src">
+    <span>{{ label }}</span
+    ><RouterLink
+      v-for="x in items"
+      :key="x.label"
+      :to="x.to"
+      >{{ x.label }}</RouterLink
+    >
+  </div>
 </template>

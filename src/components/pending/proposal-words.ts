@@ -2,15 +2,22 @@
 // when it applies and what it does to 여유. The rules are pure (src/lib/change-view.ts); this words them with the
 // state's names (src/lib/proposals.ts).
 import { t } from '../../i18n'
-import { fmtDate, fmtMoney } from '../../lib/display'
 import { applyWhen, areasOf, changePair, remainderEffect } from '../../lib/change-view'
-import { monthLabel, worded, type MonthPreview, type Proposal, type RowChange } from '../../lib/proposals'
+import { fmtDate, fmtMoney } from '../../lib/display'
+import {
+  monthLabel,
+  worded,
+  type MonthPreview,
+  type Proposal,
+  type RowChange,
+} from '../../lib/proposals'
 
 export const HIDDEN = new Set(['userId', 'seq', 'id'])
 
 export const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${fmtMoney(Math.abs(n))}`
 /** 여유 that grows reads in 여유's ink, one that shrinks in the warning ink. */
-export const deltaInk = (d: number) => (d > 0 ? 'var(--rest-ink)' : d < 0 ? 'var(--warn-ink)' : 'var(--ink-3)')
+export const deltaInk = (d: number) =>
+  d > 0 ? 'var(--rest-ink)' : d < 0 ? 'var(--warn-ink)' : 'var(--ink-3)'
 
 /** "지출", or "지출 외 1곳" for a proposal that changes rows in several areas. */
 export function areaText(rows: readonly RowChange[]): string {
@@ -21,13 +28,34 @@ export function areaText(rows: readonly RowChange[]): string {
 }
 
 /** The from → to of the card, or, when there is none, a line that says how much changes. */
-export function pairOf(rows: readonly RowChange[]): { diff?: { from: string; to: string }; count?: string } {
+export function pairOf(rows: readonly RowChange[]): {
+  diff?: { from: string; to: string }
+  count?: string
+} {
   const p = changePair(rows, HIDDEN)
   if (!p) return {}
   const c = rows[0]!
-  if (p.kind === 'pair') return { diff: { from: worded(p.field, p.b, c.before, c.table), to: worded(p.field, p.a, c.after, c.table) } }
-  if (p.kind === 'insert') return { diff: { from: t('history.none'), to: p.field ? worded(p.field, p.a, c.after, c.table) : t('history.added') } }
-  if (p.kind === 'delete') return { diff: { from: p.field ? worded(p.field, p.b, c.before, c.table) : t('history.none'), to: t('history.removed') } }
+  if (p.kind === 'pair')
+    return {
+      diff: {
+        from: worded(p.field, p.b, c.before, c.table),
+        to: worded(p.field, p.a, c.after, c.table),
+      },
+    }
+  if (p.kind === 'insert')
+    return {
+      diff: {
+        from: t('history.none'),
+        to: p.field ? worded(p.field, p.a, c.after, c.table) : t('history.added'),
+      },
+    }
+  if (p.kind === 'delete')
+    return {
+      diff: {
+        from: p.field ? worded(p.field, p.b, c.before, c.table) : t('history.none'),
+        to: t('history.removed'),
+      },
+    }
   return { count: t(p.kind === 'fields' ? 'history.fieldsN' : 'history.rowsN', { n: p.n }) }
 }
 
@@ -42,7 +70,12 @@ export function applyText(rows: readonly RowChange[]): string {
 /** The first month whose 여유 moves: "2027. 01 여유 −₩520,000" in its colour; else 여유는 그대로. */
 export function effectOf(p: Proposal): { text: string; color: string } {
   const e = remainderEffect(p.preview.months)
-  return e ? { text: t('pending.effLeft', { month: monthLabel(e.month), amount: signed(e.d) }), color: deltaInk(e.d) } : { text: t('pending.effNone'), color: 'var(--ink-3)' }
+  return e
+    ? {
+        text: t('pending.effLeft', { month: monthLabel(e.month), amount: signed(e.d) }),
+        color: deltaInk(e.d),
+      }
+    : { text: t('pending.effNone'), color: 'var(--ink-3)' }
 }
 
 /** The remainder target's name of a month and how much it moves: "투자 −₩60,000". */

@@ -4,15 +4,29 @@
 import type { HolidayRule } from '../data/types'
 
 export type SubChoice = '' | 'SU' | 'SA' | 'SA,SU'
-export interface RuleRow { name: string; kind: 'rrule' | 'dates'; rrule: string; dates: string; sub: SubChoice; orig?: HolidayRule }
+export interface RuleRow {
+  name: string
+  kind: 'rrule' | 'dates'
+  rrule: string
+  dates: string
+  sub: SubChoice
+  orig?: HolidayRule
+}
 
-const subOf = (r: HolidayRule): SubChoice => (r.substitute ? ([...r.substitute.on].sort().join(',') as SubChoice) : '')
+const subOf = (r: HolidayRule): SubChoice =>
+  r.substitute ? ([...r.substitute.on].sort().join(',') as SubChoice) : ''
 
 export const emptyRow = (): RuleRow => ({ name: '', kind: 'dates', rrule: '', dates: '', sub: '' })
 
-export const toRows = (rules: HolidayRule[]): RuleRow[] => rules.map((r) => ({
-  name: r.name, kind: r.rrule ? 'rrule' : 'dates', rrule: r.rrule ?? '', dates: (r.rdate ?? []).join(', '), sub: subOf(r), orig: r,
-}))
+export const toRows = (rules: HolidayRule[]): RuleRow[] =>
+  rules.map((r) => ({
+    name: r.name,
+    kind: r.rrule ? 'rrule' : 'dates',
+    rrule: r.rrule ?? '',
+    dates: (r.rdate ?? []).join(', '),
+    sub: subOf(r),
+    orig: r,
+  }))
 
 export function toRules(rows: RuleRow[]): HolidayRule[] {
   return rows.map((row) => {
@@ -24,7 +38,11 @@ export function toRules(rows: RuleRow[]): HolidayRule[] {
     } else {
       rule.rdate = row.dates.split(/[,\s]+/).filter(Boolean)
     }
-    if (row.sub) rule.substitute = { on: row.sub.split(',') as ('SA' | 'SU')[], ...(oldSub?.since ? { since: oldSub.since } : {}) }
+    if (row.sub)
+      rule.substitute = {
+        on: row.sub.split(',') as ('SA' | 'SU')[],
+        ...(oldSub?.since ? { since: oldSub.since } : {}),
+      }
     return rule
   })
 }

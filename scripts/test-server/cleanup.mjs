@@ -15,7 +15,21 @@ const isMarker = (name) => MARKERS.some((m) => name.startsWith(m))
 // API key names the checks give their keys: prefixes (E2E specs, password-keys.mjs, older runs) and the
 // exact names of tests/api/api-keys.mjs (its finally block) and mcp.mjs ('v4', the default of its key insert)
 const KEY_PREFIXES = ['E2E-', 'PK-', 'F3-', 'v4']
-const KEY_NAMES = new Set(['admin-key', 'first', 'y365', 'd1', 'forever', 'use', 'old', 'left', 'after-delete', 'eleventh', 'w-chat', 'w-default', 'w-ui'])
+const KEY_NAMES = new Set([
+  'admin-key',
+  'first',
+  'y365',
+  'd1',
+  'forever',
+  'use',
+  'old',
+  'left',
+  'after-delete',
+  'eleventh',
+  'w-chat',
+  'w-default',
+  'w-ui',
+])
 const isTestKey = (name) => KEY_NAMES.has(name) || KEY_PREFIXES.some((p) => name.startsWith(p))
 
 // emails of the users the checks create (tests/api/*.mjs, tests/e2e/*.ts): <prefix>-...@example.com
@@ -24,10 +38,16 @@ const TEST_EMAIL = /^(?:v\d+[a-z]*|v8-admin|w8|pk|iso-b|e2e|p9|ops|i18n)-[^@]*@e
 // a pending proposal is a test's when its key is a test key or one of its operations touches a test row
 const opNames = (op) => {
   const d = op && typeof op === 'object' ? op.data : null
-  return d && typeof d === 'object' ? [d.name, d.text, d.title, d.note].filter((x) => typeof x === 'string') : []
+  return d && typeof d === 'object'
+    ? [d.name, d.text, d.title, d.note].filter((x) => typeof x === 'string')
+    : []
 }
-const isTestProposal = (p) => isTestKey(String(p.keyName ?? '')) ||
-  (Array.isArray(p.ops) && p.ops.some((op) => opNames(op).some((n) => isMarker(n) || KEY_PREFIXES.some((k) => n.startsWith(k)))))
+const isTestProposal = (p) =>
+  isTestKey(String(p.keyName ?? '')) ||
+  (Array.isArray(p.ops) &&
+    p.ops.some((op) =>
+      opNames(op).some((n) => isMarker(n) || KEY_PREFIXES.some((k) => n.startsWith(k))),
+    ))
 
 const { api, state } = await connect()
 let bad = 0
@@ -40,16 +60,25 @@ const report = (what, r, okStatus = 204) => {
 let nProposals = 0
 const pending = []
 for (let before = null; ;) {
-  const q = before ? `&before=${encodeURIComponent(before.createdAt)}&beforeId=${encodeURIComponent(before.id)}` : ''
+  const q = before
+    ? `&before=${encodeURIComponent(before.createdAt)}&beforeId=${encodeURIComponent(before.id)}`
+    : ''
   const r = await api('GET', `/api/proposals?status=pending&limit=100${q}`)
-  if (r.status !== 200 || !Array.isArray(r.json)) { console.log(`FAIL list pending proposals → ${r.status}`); bad++; break }
+  if (r.status !== 200 || !Array.isArray(r.json)) {
+    console.log(`FAIL list pending proposals → ${r.status}`)
+    bad++
+    break
+  }
   pending.push(...r.json)
   if (r.json.length < 100) break
   before = r.json[r.json.length - 1]
 }
 for (const p of pending.filter(isTestProposal)) {
   nProposals++
-  report(`proposal ${p.id} (key ${p.keyName}, rejected)`, await api('POST', `/api/proposals/${p.id}/reject`))
+  report(
+    `proposal ${p.id} (key ${p.keyName}, rejected)`,
+    await api('POST', `/api/proposals/${p.id}/reject`),
+  )
 }
 console.log(`${nProposals} leftover pending proposal(s)`)
 
@@ -64,7 +93,9 @@ for (const [key, path] of Object.entries(LISTS)) {
     if (key === 'subscriptions') {
       const kept = (st.planChanges ?? []).filter((c) => c.subId === row.id && !isMarker(rowName(c)))
       if (kept.length > 0) {
-        console.log(`SKIP ${key} ${name}: it has ${kept.length} plan change(s) that are not test rows`)
+        console.log(
+          `SKIP ${key} ${name}: it has ${kept.length} plan change(s) that are not test rows`,
+        )
         bad++
         continue
       }
@@ -79,7 +110,10 @@ console.log(`${n} leftover row(s)`)
 // ── 3. the test account's test keys ──
 let nKeys = 0
 const keys = await api('GET', '/api/keys')
-if (keys.status !== 200 || !Array.isArray(keys.json?.keys)) { console.log(`FAIL list API keys → ${keys.status}`); bad++ } else {
+if (keys.status !== 200 || !Array.isArray(keys.json?.keys)) {
+  console.log(`FAIL list API keys → ${keys.status}`)
+  bad++
+} else {
   for (const k of keys.json.keys.filter((x) => isTestKey(String(x.name ?? '')))) {
     nKeys++
     report(`API key ${k.name}`, await api('DELETE', `/api/keys/${k.id}`))
@@ -94,13 +128,22 @@ const users = []
 for (let offset = 0; ; offset += 500) {
   const r = await api('GET', `/api/auth/admin/list-users?limit=500&offset=${offset}`)
   const page = r.json?.users
-  if (r.status !== 200 || !Array.isArray(page)) { console.log(`FAIL list users → ${r.status}`); bad++; break }
+  if (r.status !== 200 || !Array.isArray(page)) {
+    console.log(`FAIL list users → ${r.status}`)
+    bad++
+    break
+  }
   users.push(...page)
   if (page.length < 500) break
 }
-for (const u of users.filter((x) => TEST_EMAIL.test(String(x.email ?? '')) && String(x.email).toLowerCase() !== me)) {
+for (const u of users.filter(
+  (x) => TEST_EMAIL.test(String(x.email ?? '')) && String(x.email).toLowerCase() !== me,
+)) {
   nUsers++
-  report(`user ${u.email}`, await api('DELETE', `/api/admin/users/${u.id}`, { confirmEmail: u.email }))
+  report(
+    `user ${u.email}`,
+    await api('DELETE', `/api/admin/users/${u.id}`, { confirmEmail: u.email }),
+  )
 }
 console.log(`${nUsers} leftover test user(s)`)
 

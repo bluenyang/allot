@@ -6,9 +6,29 @@ defineProps<{ label: string }>()
 
 <template>
   <div class="lbox card">
-    <div v-if="$slots.tool" class="ltool"><slot name="tool" /></div>
-    <div role="list" :aria-label="label"><slot /></div>
-    <p v-if="$slots.note" class="lnote"><slot name="note" /></p>
-    <div v-if="$slots.foot" class="lfoot"><slot name="foot" /></div>
+    <div
+      v-if="$slots.tool"
+      class="ltool"
+    >
+      <slot name="tool" />
+    </div>
+    <div
+      role="list"
+      :aria-label="label"
+    >
+      <slot />
+    </div>
+    <p
+      v-if="$slots.note"
+      class="lnote"
+    >
+      <slot name="note" />
+    </p>
+    <div
+      v-if="$slots.foot"
+      class="lfoot"
+    >
+      <slot name="foot" />
+    </div>
   </div>
 </template>

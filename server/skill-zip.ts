@@ -18,7 +18,10 @@ const crc32 = (buf: Buffer) => {
   for (const b of buf) c = TABLE[(c ^ b) & 0xff] ^ (c >>> 8)
   return (c ^ 0xffffffff) >>> 0
 }
-const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : [join(dir, n)]))
+const files = (dir: string): string[] =>
+  readdirSync(dir).flatMap((n) =>
+    statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : [join(dir, n)],
+  )
 
 /** A ZIP of `entries` ([name, bytes]) with a fixed date. */
 export function zip(entries: readonly (readonly [string, Buffer])[]): Buffer {
@@ -30,23 +33,41 @@ export function zip(entries: readonly (readonly [string, Buffer])[]): Buffer {
     const packed = deflateRawSync(data)
     const crc = crc32(data)
     const head = Buffer.alloc(30)
-    head.writeUInt32LE(0x04034b50, 0); head.writeUInt16LE(20, 4); head.writeUInt16LE(0x0800, 6); head.writeUInt16LE(8, 8)
-    head.writeUInt16LE(0, 10); head.writeUInt16LE(0x5a21, 12) // 2025-01-01 00:00
-    head.writeUInt32LE(crc, 14); head.writeUInt32LE(packed.length, 18); head.writeUInt32LE(data.length, 22)
-    head.writeUInt16LE(nameBuf.length, 26); head.writeUInt16LE(0, 28)
+    head.writeUInt32LE(0x04034b50, 0)
+    head.writeUInt16LE(20, 4)
+    head.writeUInt16LE(0x0800, 6)
+    head.writeUInt16LE(8, 8)
+    head.writeUInt16LE(0, 10)
+    head.writeUInt16LE(0x5a21, 12) // 2025-01-01 00:00
+    head.writeUInt32LE(crc, 14)
+    head.writeUInt32LE(packed.length, 18)
+    head.writeUInt32LE(data.length, 22)
+    head.writeUInt16LE(nameBuf.length, 26)
+    head.writeUInt16LE(0, 28)
     local.push(head, nameBuf, packed)
     const cen = Buffer.alloc(46)
-    cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(20, 4); cen.writeUInt16LE(20, 6); cen.writeUInt16LE(0x0800, 8); cen.writeUInt16LE(8, 10)
-    cen.writeUInt16LE(0, 12); cen.writeUInt16LE(0x5a21, 14)
-    cen.writeUInt32LE(crc, 16); cen.writeUInt32LE(packed.length, 20); cen.writeUInt32LE(data.length, 24)
-    cen.writeUInt16LE(nameBuf.length, 28); cen.writeUInt32LE(offset, 42)
+    cen.writeUInt32LE(0x02014b50, 0)
+    cen.writeUInt16LE(20, 4)
+    cen.writeUInt16LE(20, 6)
+    cen.writeUInt16LE(0x0800, 8)
+    cen.writeUInt16LE(8, 10)
+    cen.writeUInt16LE(0, 12)
+    cen.writeUInt16LE(0x5a21, 14)
+    cen.writeUInt32LE(crc, 16)
+    cen.writeUInt32LE(packed.length, 20)
+    cen.writeUInt32LE(data.length, 24)
+    cen.writeUInt16LE(nameBuf.length, 28)
+    cen.writeUInt32LE(offset, 42)
     central.push(cen, nameBuf)
     offset += head.length + nameBuf.length + packed.length
   }
   const cenBuf = Buffer.concat(central)
   const end = Buffer.alloc(22)
-  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10)
-  end.writeUInt32LE(cenBuf.length, 12); end.writeUInt32LE(offset, 16)
+  end.writeUInt32LE(0x06054b50, 0)
+  end.writeUInt16LE(entries.length, 8)
+  end.writeUInt16LE(entries.length, 10)
+  end.writeUInt32LE(cenBuf.length, 12)
+  end.writeUInt32LE(offset, 16)
   return Buffer.concat([...local, cenBuf, end])
 }
 
@@ -55,7 +76,13 @@ export function skillNames(root: string): string[] {
   try {
     return readdirSync(root)
       .filter((n) => SKILL_NAME.test(n))
-      .filter((n) => { try { return statSync(join(root, n, 'SKILL.md')).isFile() } catch { return false } })
+      .filter((n) => {
+        try {
+          return statSync(join(root, n, 'SKILL.md')).isFile()
+        } catch {
+          return false
+        }
+      })
       .sort()
   } catch {
     return []
@@ -65,5 +92,9 @@ export function skillNames(root: string): string[] {
 /** The ZIP of one skill: its folder as `<name>/…`. */
 export function skillZip(root: string, name: string): Buffer {
   const dir = join(root, name)
-  return zip(files(dir).sort().map((f) => [`${name}/${relative(dir, f)}`, readFileSync(f)] as const))
+  return zip(
+    files(dir)
+      .sort()
+      .map((f) => [`${name}/${relative(dir, f)}`, readFileSync(f)] as const),
+  )
 }

@@ -4,14 +4,25 @@
 // in the change history and revertible like any set; the refresh columns (`*_auto_at`, `*_auto_error`) stay out of it.
 // ALLOT_FX_REFRESH=off switches the job off; POST /api/currencies/refresh (server/fx-routes.ts) runs one user now.
 import { and, eq } from 'drizzle-orm'
+
 import { Recorder } from './changes'
-import { db, type Db } from './db/client'
 import { user } from './db/auth-schema'
-import { asUser, lockFor } from './db/scope'
+import { db, type Db } from './db/client'
 import * as t from './db/schema'
-import { fxBase, fxEnabled, refreshAll, refreshUser, type FetchFn, type FxResult, type FxState, type FxStore, planWrites } from './fx-rates'
-import { readState } from './state'
+import { asUser, lockFor } from './db/scope'
 import { cachedFetch } from './fx-cache'
+import {
+  fxBase,
+  fxEnabled,
+  refreshAll,
+  refreshUser,
+  type FetchFn,
+  type FxResult,
+  type FxState,
+  type FxStore,
+  planWrites,
+} from './fx-rates'
+import { readState } from './state'
 
 /** The set's actor and its method and path (shown in the change history). */
 const ACTOR = { kind: 'system', id: 'fx-refresh' } as const
@@ -20,9 +31,19 @@ const START_DELAY_MS = 60_000
 const DAY_MS = 86_400_000
 
 async function readFx(q: Db, uid: string): Promise<FxState> {
-  const [s] = await q.select({ fxRate: t.settings.fxRate, fxAuto: t.settings.fxAuto }).from(t.settings).where(eq(t.settings.userId, uid))
-  const currencies = await q.select({ id: t.foreignCurrency.id, code: t.foreignCurrency.code, rate: t.foreignCurrency.rate, auto: t.foreignCurrency.auto })
-    .from(t.foreignCurrency).where(eq(t.foreignCurrency.userId, uid))
+  const [s] = await q
+    .select({ fxRate: t.settings.fxRate, fxAuto: t.settings.fxAuto })
+    .from(t.settings)
+    .where(eq(t.settings.userId, uid))
+  const currencies = await q
+    .select({
+      id: t.foreignCurrency.id,
+      code: t.foreignCurrency.code,
+      rate: t.foreignCurrency.rate,
+      auto: t.foreignCurrency.auto,
+    })
+    .from(t.foreignCurrency)
+    .where(eq(t.foreignCurrency.userId, uid))
   return { settings: s ?? null, currencies }
 }
 
@@ -34,8 +55,16 @@ async function writeFx(uid: string, results: ReadonlyMap<string, FxResult>) {
     const plan = planWrites(await readFx(q, uid), results, new Date().toISOString())
     const rec = new Recorder(q, uid, ACTOR, META)
     if (plan.settings) {
-      const [before] = await q.select().from(t.settings).where(eq(t.settings.userId, uid)).for('update')
-      const [after] = await q.update(t.settings).set(plan.settings).where(eq(t.settings.userId, uid)).returning()
+      const [before] = await q
+        .select()
+        .from(t.settings)
+        .where(eq(t.settings.userId, uid))
+        .for('update')
+      const [after] = await q
+        .update(t.settings)
+        .set(plan.settings)
+        .where(eq(t.settings.userId, uid))
+        .returning()
       // only the rate is recorded: the recorder leaves the refresh columns out (server/changes.ts)
       if (before && after) await rec.record(t.settings, {}, 'update', before, after)
     }

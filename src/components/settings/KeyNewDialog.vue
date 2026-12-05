@@ -5,6 +5,11 @@
 // back once and is shown here, in the dialog, with a copy button; closing the dialog (or leaving the screen, which
 // closes it) forgets it. The server checks everything again.
 import { computed, onBeforeUnmount, ref } from 'vue'
+
+import { lang, t } from '../../i18n'
+import { ApiError } from '../../lib/api'
+import { createKey } from '../../lib/keys'
+import { sessionScope } from '../../lib/store'
 import Button from '../ui/Button.vue'
 import ChoiceCards from '../ui/ChoiceCards.vue'
 import CopyRow from '../ui/CopyRow.vue'
@@ -13,10 +18,6 @@ import Field from '../ui/Field.vue'
 import Note from '../ui/Note.vue'
 import Seg from '../ui/Seg.vue'
 import TextInput from '../ui/TextInput.vue'
-import { ApiError } from '../../lib/api'
-import { lang, t } from '../../i18n'
-import { createKey } from '../../lib/keys'
-import { sessionScope } from '../../lib/store'
 
 const props = defineProps<{ noExpiry: boolean }>()
 const emit = defineEmits<{ close: []; made: [] }>()
@@ -28,23 +29,46 @@ const busy = ref(false)
 /** Shown once after the key is made; closing forgets it. */
 const fresh = ref<{ key: string; name: string } | null>(null)
 let gone = false
-onBeforeUnmount(() => { gone = true; fresh.value = null })
+onBeforeUnmount(() => {
+  gone = true
+  fresh.value = null
+})
 
-const expOptions = computed(() => [...DAYS.map((d) => ({ id: String(d), label: t('settingsAi.days', { n: d }) })), ...(props.noExpiry ? [{ id: 'none', label: t('settingsAi.noExpiry') }] : [])])
-const scope = computed<'read' | 'write'>({ get: () => (draft.value.write ? 'write' : 'read'), set: (v) => { draft.value.write = v === 'write' } })
+const expOptions = computed(() => [
+  ...DAYS.map((d) => ({ id: String(d), label: t('settingsAi.days', { n: d }) })),
+  ...(props.noExpiry ? [{ id: 'none', label: t('settingsAi.noExpiry') }] : []),
+])
+const scope = computed<'read' | 'write'>({
+  get: () => (draft.value.write ? 'write' : 'read'),
+  set: (v) => {
+    draft.value.write = v === 'write'
+  },
+})
 const SCOPES = computed(() => [
   { id: 'read' as const, label: t('settingsAi.scopeRead'), desc: t('settingsAi.scopeReadDesc') },
-  { id: 'write' as const, label: t('settingsAi.scopeWrite'), desc: t('settingsAi.scopeWriteDesc') },
+  {
+    id: 'write' as const,
+    label: t('settingsAi.scopeWrite'),
+    desc: t('settingsAi.scopeWriteDesc'),
+  },
 ])
 const CONFIRMS = computed(() => [
   { id: 'ui' as const, label: t('settingsAi.confirmUi'), desc: t('settingsAi.confirmUiNote') },
-  { id: 'chat' as const, label: t('settingsAi.confirmChat'), desc: t('settingsAi.confirmChatNote') },
+  {
+    id: 'chat' as const,
+    label: t('settingsAi.confirmChat'),
+    desc: t('settingsAi.confirmChatNote'),
+  },
 ])
 const loc = () => (lang.value === 'en' ? 'en-US' : 'ko-KR')
 const expFoot = computed(() => {
   const d = draft.value
   if (d.expires === 'none') return t('settingsAi.expiresNone')
-  return t('settingsAi.expiresOn', { date: new Date(Date.now() + Number(d.expires) * 86_400_000).toLocaleDateString(loc(), { dateStyle: 'medium' }) })
+  return t('settingsAi.expiresOn', {
+    date: new Date(Date.now() + Number(d.expires) * 86_400_000).toLocaleDateString(loc(), {
+      dateStyle: 'medium',
+    }),
+  })
 })
 
 async function make() {
@@ -57,7 +81,8 @@ async function make() {
   const s = sessionScope()
   try {
     const r = await createKey({
-      name, expiresInDays: d.expires === 'none' ? null : Number(d.expires),
+      name,
+      expiresInDays: d.expires === 'none' ? null : Number(d.expires),
       ...(d.write ? { write: true, confirm: d.confirm } : {}),
     })
     if (gone || !s.alive()) return // the screen was left (or the account changed): the key text is not kept
@@ -72,29 +97,126 @@ async function make() {
 </script>
 
 <template>
-  <Dialog :title="fresh ? t('settingsAi.made', { name: fresh.name }) : t('settingsAi.newKeyTitle')" :hint="fresh ? undefined : t('settingsAi.shownOnceNote')" :width="560" data-testid="key-new" @close="emit('close')">
+  <Dialog
+    :title="fresh ? t('settingsAi.made', { name: fresh.name }) : t('settingsAi.newKeyTitle')"
+    :hint="fresh ? undefined : t('settingsAi.shownOnceNote')"
+    :width="560"
+    data-testid="key-new"
+    @close="emit('close')"
+  >
     <template v-if="!fresh">
-      <Field v-slot="{ id }" :label="t('settingsAi.nameLabel')" req :hint="t('settingsAi.nameHint')"><TextInput :id="id" v-model="draft.name" :maxlength="32" autocomplete="off" :placeholder="t('settingsAi.namePh')" data-testid="key-name" /></Field>
-      <div class="fld"><span id="k-scope" class="lbl">{{ t('settingsAi.scopeLabel') }}</span><ChoiceCards v-model="scope" :items="SCOPES" labelledby="k-scope" :cols="1" /></div>
-      <div v-if="draft.write" class="fld"><span id="k-confirm" class="lbl">{{ t('settingsAi.confirmLabel') }}</span><ChoiceCards v-model="draft.confirm" :items="CONFIRMS" labelledby="k-confirm" :cols="1" />
-        <Note warn role="note">{{ t('settingsAi.writeWarn') }}</Note></div>
-      <div class="fld"><span id="k-exp" class="lbl">{{ t('settingsAi.expiry') }}</span><Seg v-model="draft.expires" :items="expOptions" labelledby="k-exp" />
-        <span v-if="!noExpiry" class="hint">{{ t('settingsAi.noExpiryOff') }}</span></div>
-      <Note v-if="error" warn role="alert">{{ error }}</Note>
+      <Field
+        v-slot="{ id }"
+        :label="t('settingsAi.nameLabel')"
+        req
+        :hint="t('settingsAi.nameHint')"
+        ><TextInput
+          :id="id"
+          v-model="draft.name"
+          :maxlength="32"
+          autocomplete="off"
+          :placeholder="t('settingsAi.namePh')"
+          data-testid="key-name"
+      /></Field>
+      <div class="fld">
+        <span
+          id="k-scope"
+          class="lbl"
+          >{{ t('settingsAi.scopeLabel') }}</span
+        ><ChoiceCards
+          v-model="scope"
+          :items="SCOPES"
+          labelledby="k-scope"
+          :cols="1"
+        />
+      </div>
+      <div
+        v-if="draft.write"
+        class="fld"
+      >
+        <span
+          id="k-confirm"
+          class="lbl"
+          >{{ t('settingsAi.confirmLabel') }}</span
+        ><ChoiceCards
+          v-model="draft.confirm"
+          :items="CONFIRMS"
+          labelledby="k-confirm"
+          :cols="1"
+        />
+        <Note
+          warn
+          role="note"
+          >{{ t('settingsAi.writeWarn') }}</Note
+        >
+      </div>
+      <div class="fld">
+        <span
+          id="k-exp"
+          class="lbl"
+          >{{ t('settingsAi.expiry') }}</span
+        ><Seg
+          v-model="draft.expires"
+          :items="expOptions"
+          labelledby="k-exp"
+        />
+        <span
+          v-if="!noExpiry"
+          class="hint"
+          >{{ t('settingsAi.noExpiryOff') }}</span
+        >
+      </div>
+      <Note
+        v-if="error"
+        warn
+        role="alert"
+        >{{ error }}</Note
+      >
     </template>
     <template v-else>
-      <Note warn role="status">{{ t('settingsAi.shownOnce') }}</Note>
-      <CopyRow :value="fresh.key" :label="t('settings.d22.copyKey')" :what="t('settingsAi.whatKey')" data-testid="key-fresh" />
+      <Note
+        warn
+        role="status"
+        >{{ t('settingsAi.shownOnce') }}</Note
+      >
+      <CopyRow
+        :value="fresh.key"
+        :label="t('settings.d22.copyKey')"
+        :what="t('settingsAi.whatKey')"
+        data-testid="key-fresh"
+      />
     </template>
     <template #foot>
       <template v-if="!fresh">
-        <span class="hint" style="flex-grow:1">{{ expFoot }}</span>
-        <Button sm kind="ghost" @click="emit('close')">{{ t('common.cancel') }}</Button>
-        <Button sm kind="pri" :disabled="busy" data-testid="key-make" @click="make">{{ t('settingsAi.makeBtn') }}</Button>
+        <span
+          class="hint"
+          style="flex-grow: 1"
+          >{{ expFoot }}</span
+        >
+        <Button
+          sm
+          kind="ghost"
+          @click="emit('close')"
+          >{{ t('common.cancel') }}</Button
+        >
+        <Button
+          sm
+          kind="pri"
+          :disabled="busy"
+          data-testid="key-make"
+          @click="make"
+          >{{ t('settingsAi.makeBtn') }}</Button
+        >
       </template>
       <template v-else>
-        <span style="flex-grow:1" />
-        <Button sm kind="pri" data-testid="key-done" @click="emit('close')">{{ t('settings.d22.done') }}</Button>
+        <span style="flex-grow: 1" />
+        <Button
+          sm
+          kind="pri"
+          data-testid="key-done"
+          @click="emit('close')"
+          >{{ t('settings.d22.done') }}</Button
+        >
       </template>
     </template>
   </Dialog>

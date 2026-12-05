@@ -5,19 +5,30 @@
 // (`maturityAmount`); 만기 후 = the account's `afterMaturity` (its "정해 두기" / 고치기 opens the item editor's second
 // step). Items without a readable term are not listed; the line under the table names them.
 import { computed } from 'vue'
+
+import type { Account } from '../../data/types'
+import { t } from '../../i18n'
+import {
+  addYm,
+  lastBalance,
+  maturityAmount,
+  maturityOf,
+  needsHolidays,
+  ymLabel,
+} from '../../lib/calc'
+import { fmtMoney } from '../../lib/display'
+import { offDays } from '../../lib/holidays-lazy'
+import { store } from '../../lib/store'
 import Button from '../ui/Button.vue'
 import DataTable from '../ui/DataTable.vue'
 import EmptyState from '../ui/EmptyState.vue'
-import Pill from '../ui/Pill.vue'
-import { t } from '../../i18n'
-import { fmtMoney } from '../../lib/display'
-import { offDays } from '../../lib/holidays-lazy'
-import { addYm, lastBalance, maturityAmount, maturityOf, needsHolidays, ymLabel } from '../../lib/calc'
-import { store } from '../../lib/store'
-import type { Account } from '../../data/types'
 import HelpButton from '../ui/HelpButton.vue'
+import Pill from '../ui/Pill.vue'
 
-const props = defineProps<{ items: Account[]; /** this month (past / this month marks) */ now: string }>()
+const props = defineProps<{
+  items: Account[]
+  /** this month (past / this month marks) */ now: string
+}>()
 const emit = defineEmits<{ edit: [id: string] }>()
 
 const read = computed(() => props.items.map((a) => ({ a, m: maturityOf(a) })))
@@ -33,15 +44,30 @@ const off = computed<ReadonlySet<string>>(() => {
     if (rec && rec.date < first) first = rec.date
     if (m!.ym > last) last = m!.ym
   }
-  return offDays(store.holidaySets, `${addYm(first.slice(0, 7), -1)}-01`, `${addYm(last, 1)}-01`) ?? new Set()
+  return (
+    offDays(store.holidaySets, `${addYm(first.slice(0, 7), -1)}-01`, `${addYm(last, 1)}-01`) ??
+    new Set()
+  )
 })
-const rows = computed(() => read.value.filter((x) => x.m).map(({ a, m }) => {
-  const got = maturityAmount(a, store, off.value, m!)
-  return {
-    id: a.id, name: a.name, ym: m!.ym, months: m!.months, amount: got.amount, projected: got.projected,
-    state: m!.ym < props.now ? 'past' : m!.ym === props.now ? 'now' : '', stopped: !!a.stopFrom, after: a.afterMaturity?.trim() ?? '',
-  }
-}).sort((x, y) => (x.ym < y.ym ? -1 : x.ym > y.ym ? 1 : 0)))
+const rows = computed(() =>
+  read.value
+    .filter((x) => x.m)
+    .map(({ a, m }) => {
+      const got = maturityAmount(a, store, off.value, m!)
+      return {
+        id: a.id,
+        name: a.name,
+        ym: m!.ym,
+        months: m!.months,
+        amount: got.amount,
+        projected: got.projected,
+        state: m!.ym < props.now ? 'past' : m!.ym === props.now ? 'now' : '',
+        stopped: !!a.stopFrom,
+        after: a.afterMaturity?.trim() ?? '',
+      }
+    })
+    .sort((x, y) => (x.ym < y.ym ? -1 : x.ym > y.ym ? 1 : 0)),
+)
 const columns = computed(() => [
   { key: 'ym' as const, label: t('budget.maturity.colWhen') },
   { key: 'name' as const, label: t('budget.maturity.colName') },
@@ -51,27 +77,90 @@ const columns = computed(() => [
 </script>
 
 <template>
-  <section class="scard" data-testid="maturity-table">
-    <div class="sch"><h2>{{ t('budget.maturity.title') }}<HelpButton :text="`${t('budget.maturity.hint')}\n${t('budget.maturity.rule')}`" /></h2></div>
-    <DataTable v-if="rows.length" :columns="columns" :rows="rows" row-key="id">
+  <section
+    class="scard"
+    data-testid="maturity-table"
+  >
+    <div class="sch">
+      <h2>
+        {{ t('budget.maturity.title')
+        }}<HelpButton :text="`${t('budget.maturity.hint')}\n${t('budget.maturity.rule')}`" />
+      </h2>
+    </div>
+    <DataTable
+      v-if="rows.length"
+      :columns="columns"
+      :rows="rows"
+      row-key="id"
+    >
       <template #cell="{ row, col }">
-        <span v-if="col === 'ym'" :data-testid="`maturity-${row.id}`" style="white-space:nowrap">
+        <span
+          v-if="col === 'ym'"
+          :data-testid="`maturity-${row.id}`"
+          style="white-space: nowrap"
+        >
           <span class="num">{{ ymLabel(row.ym) }}</span>
-          <Pill v-if="row.state === 'past'" tone="none" style="margin-left:8px">{{ t('budget.maturity.past') }}</Pill>
-          <Pill v-else-if="row.state === 'now'" tone="warn" style="margin-left:8px">{{ t('budget.maturity.thisMonth') }}</Pill>
+          <Pill
+            v-if="row.state === 'past'"
+            tone="none"
+            style="margin-left: 8px"
+            >{{ t('budget.maturity.past') }}</Pill
+          >
+          <Pill
+            v-else-if="row.state === 'now'"
+            tone="warn"
+            style="margin-left: 8px"
+            >{{ t('budget.maturity.thisMonth') }}</Pill
+          >
         </span>
-        <span v-else-if="col === 'name'"><b>{{ row.name }}</b><Pill v-if="row.stopped" tone="none" style="margin-left:8px">{{ t('budget.maturity.stopped') }}</Pill></span>
-        <span v-else-if="col === 'amount'" style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+        <span v-else-if="col === 'name'"
+          ><b>{{ row.name }}</b
+          ><Pill
+            v-if="row.stopped"
+            tone="none"
+            style="margin-left: 8px"
+            >{{ t('budget.maturity.stopped') }}</Pill
+          ></span
+        >
+        <span
+          v-else-if="col === 'amount'"
+          style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"
+        >
           <b class="num">{{ fmtMoney(row.amount) }}</b>
-          <small class="hint">{{ row.projected ? t('budget.maturity.projected') : t('budget.maturity.planned', { n: row.months }) }}</small>
+          <small class="hint">{{
+            row.projected
+              ? t('budget.maturity.projected')
+              : t('budget.maturity.planned', { n: row.months })
+          }}</small>
         </span>
-        <span v-else style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span :style="row.after ? undefined : { color: 'var(--ink-3)' }">{{ row.after || t('budget.maturity.afterNone') }}</span>
-          <Button sm kind="ghost" icon="pencil" :aria-label="t('budget.maturity.afterEdit', { name: row.name })" @click="emit('edit', row.id)">{{ row.after ? t('common.edit') : t('budget.maturity.afterSet') }}</Button>
+        <span
+          v-else
+          style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap"
+        >
+          <span :style="row.after ? undefined : { color: 'var(--ink-3)' }">{{
+            row.after || t('budget.maturity.afterNone')
+          }}</span>
+          <Button
+            sm
+            kind="ghost"
+            icon="pencil"
+            :aria-label="t('budget.maturity.afterEdit', { name: row.name })"
+            @click="emit('edit', row.id)"
+            >{{ row.after ? t('common.edit') : t('budget.maturity.afterSet') }}</Button
+          >
         </span>
       </template>
     </DataTable>
-    <EmptyState v-else :title="t('budget.maturity.empty')" />
-    <p v-if="unread.length" class="hint" style="margin:0">{{ t('budget.maturity.unread', { n: unread.length, names: unread.join(', ') }) }}</p>
+    <EmptyState
+      v-else
+      :title="t('budget.maturity.empty')"
+    />
+    <p
+      v-if="unread.length"
+      class="hint"
+      style="margin: 0"
+    >
+      {{ t('budget.maturity.unread', { n: unread.length, names: unread.join(', ') }) }}
+    </p>
   </section>
 </template>

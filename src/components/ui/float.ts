@@ -1,14 +1,20 @@
 // Where a popover goes (board _dd / _dp / _cpick `pref`): just under its trigger, above it when there is more room
 // there, kept 8px inside the screen. It floats (position: fixed), so it never pushes the fields around it.
-export function place(pop: HTMLElement, trigger: HTMLElement, o: { minWidth?: number; maxHeight?: [number, number]; gap?: number } = {}) {
+export function place(
+  pop: HTMLElement,
+  trigger: HTMLElement,
+  o: { minWidth?: number; maxHeight?: [number, number]; gap?: number } = {},
+) {
   const r = trigger.getBoundingClientRect()
   const vw = document.documentElement.clientWidth
   const vh = window.innerHeight
   const gap = o.gap ?? 4
   const below = vh - r.bottom - 12
   const above = r.top - 12
-  if (o.minWidth !== undefined) pop.style.minWidth = `${Math.max(o.minWidth, Math.round(r.width))}px`
-  if (o.maxHeight) pop.style.maxHeight = `${Math.max(o.maxHeight[0], Math.min(o.maxHeight[1], Math.floor(Math.max(below, above))))}px`
+  if (o.minWidth !== undefined)
+    pop.style.minWidth = `${Math.max(o.minWidth, Math.round(r.width))}px`
+  if (o.maxHeight)
+    pop.style.maxHeight = `${Math.max(o.maxHeight[0], Math.min(o.maxHeight[1], Math.floor(Math.max(below, above))))}px`
   const h = pop.offsetHeight
   const w = pop.offsetWidth
   const top = h > below && above > below ? Math.max(8, r.top - gap - h) : r.bottom + gap

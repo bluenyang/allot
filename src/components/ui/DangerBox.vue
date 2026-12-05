@@ -4,5 +4,7 @@ defineProps<{ title: string; text: string }>()
 </script>
 
 <template>
-  <div class="dangerbox"><span><b>{{ title }}</b>{{ text }}</span><slot /></div>
+  <div class="dangerbox">
+    <span><b>{{ title }}</b>{{ text }}</span><slot />
+  </div>
 </template>

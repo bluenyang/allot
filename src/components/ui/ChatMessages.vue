@@ -3,5 +3,10 @@
 </script>
 
 <template>
-  <div class="msgs" aria-live="polite"><slot /></div>
+  <div
+    class="msgs"
+    aria-live="polite"
+  >
+    <slot />
+  </div>
 </template>

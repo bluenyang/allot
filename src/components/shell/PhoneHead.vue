@@ -8,5 +8,11 @@ const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true
 </script>
 
 <template>
-  <div class="mbar mhead"><h1 style="flex-grow:1">{{ title }}</h1><slot /><ThemeSwitch v-model="theme" compact /></div>
+  <div class="mbar mhead">
+    <h1 style="flex-grow: 1">{{ title }}</h1>
+    <slot /><ThemeSwitch
+      v-model="theme"
+      compact
+    />
+  </div>
 </template>

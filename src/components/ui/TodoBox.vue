@@ -6,5 +6,12 @@ defineProps<{ title: string; reason: string }>()
 </script>
 
 <template>
-  <div class="todo"><Icon name="alert" /><span style="flex:1;min-width:0"><b>{{ title }}</b><small style="display:block;font-size:12px;color:var(--warn-ink)">{{ reason }}</small></span><slot /></div>
+  <div class="todo">
+    <Icon name="alert" /><span style="flex: 1; min-width: 0"
+      ><b>{{ title }}</b
+      ><small style="display: block; font-size: 12px; color: var(--warn-ink)">{{
+        reason
+      }}</small></span
+    ><slot />
+  </div>
 </template>

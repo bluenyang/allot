@@ -2,11 +2,24 @@
 // A user's data key is read and created as that user (row-level security on user_key); the
 // system key (provider client secrets) has no owner. Data keys are cached in memory, unwrapped.
 import { eq, sql } from 'drizzle-orm'
-import { db, type Db } from '../db/client'
-import { asUser } from '../db/scope'
-import * as t from '../db/schema'
+
 import * as a from '../db/auth-schema'
-import { CryptoError, fieldAad, kidOfSealed, masterKeys, newDataKey, open, seal, unwrapDataKey, wrapDataKey, type FieldRef, type MasterKeys } from './envelope'
+import { db, type Db } from '../db/client'
+import * as t from '../db/schema'
+import { asUser } from '../db/scope'
+import {
+  CryptoError,
+  fieldAad,
+  kidOfSealed,
+  masterKeys,
+  newDataKey,
+  open,
+  seal,
+  unwrapDataKey,
+  wrapDataKey,
+  type FieldRef,
+  type MasterKeys,
+} from './envelope'
 
 export const SYSTEM = 'system'
 const SYSTEM_KEY_ID = 'default'
@@ -29,7 +42,10 @@ async function userDek(uid: string): Promise<{ id: string; key: Buffer }> {
     const fresh = newDataKey()
     const w = wrapDataKey(mk, uid, fresh.id, fresh.key)
     // Two first uses at once: the second insert does nothing and the stored key wins.
-    await q.insert(t.userKey).values({ userId: uid, dekId: fresh.id, kid: w.kid, wrapped: w.wrapped }).onConflictDoNothing()
+    await q
+      .insert(t.userKey)
+      .values({ userId: uid, dekId: fresh.id, kid: w.kid, wrapped: w.wrapped })
+      .onConflictDoNothing()
     const [stored] = await q.select().from(t.userKey).where(eq(t.userKey.userId, uid))
     return { id: stored!.dekId, key: unwrapDataKey(mk, uid, stored!.dekId, stored!.wrapped) }
   })
@@ -41,13 +57,17 @@ async function systemDek(): Promise<{ id: string; key: Buffer }> {
   const hit = cache.get(SYSTEM)
   if (hit) return hit
   const mk = masterKeys()
-  const read = async () => (await db.select().from(t.systemKey).where(eq(t.systemKey.id, SYSTEM_KEY_ID)))[0]
+  const read = async () =>
+    (await db.select().from(t.systemKey).where(eq(t.systemKey.id, SYSTEM_KEY_ID)))[0]
   let row = await read()
   if (!row) {
     const fresh = newDataKey()
     const w = wrapDataKey(mk, SYSTEM, fresh.id, fresh.key)
     // Two first uses at once: the second insert does nothing and the stored key wins.
-    await db.insert(t.systemKey).values({ id: SYSTEM_KEY_ID, dekId: fresh.id, kid: w.kid, wrapped: w.wrapped }).onConflictDoNothing()
+    await db
+      .insert(t.systemKey)
+      .values({ id: SYSTEM_KEY_ID, dekId: fresh.id, kid: w.kid, wrapped: w.wrapped })
+      .onConflictDoNothing()
     row = await read()
   }
   const dek = { id: row!.dekId, key: unwrapDataKeyOrExplain(mk, SYSTEM, row!.dekId, row!.wrapped) }
@@ -56,12 +76,19 @@ async function systemDek(): Promise<{ id: string; key: Buffer }> {
 }
 
 /** Unwrap, or say what to do when the master key that wrapped it is not known. */
-function unwrapDataKeyOrExplain(mk: MasterKeys, owner: string, dekId: string, wrapped: string): Buffer {
+function unwrapDataKeyOrExplain(
+  mk: MasterKeys,
+  owner: string,
+  dekId: string,
+  wrapped: string,
+): Buffer {
   try {
     return unwrapDataKey(mk, owner, dekId, wrapped)
   } catch (e) {
-    throw new CryptoError(`${(e as Error).message}: a data key cannot be opened with the configured master keys. `
-      + 'Put the old key in ALLOT_MASTER_KEY_PREVIOUS, or give up what it protects with keys:forget-lost (README: 암호화 키).')
+    throw new CryptoError(
+      `${(e as Error).message}: a data key cannot be opened with the configured master keys. ` +
+        'Put the old key in ALLOT_MASTER_KEY_PREVIOUS, or give up what it protects with keys:forget-lost (README: 암호화 키).',
+    )
   }
 }
 
@@ -76,22 +103,42 @@ export async function forgetLostKeys(q: Db = db): Promise<{ users: number; syste
   // Lost means: no configured master key actually opens it — not only "its kid is unknown"
   // (review 2): a key that still opens is never dropped, whatever its kid column says.
   const opens = (owner: string, dekId: string, wrapped: string) => {
-    try { unwrapDataKey(mk, owner, dekId, wrapped); return true } catch { return false }
+    try {
+      unwrapDataKey(mk, owner, dekId, wrapped)
+      return true
+    } catch {
+      return false
+    }
   }
   let users = 0
   let system = 0
   const owners = await q.execute<{ id: string }>(sql`select id from "user"`)
   for (const { id: uid } of owners) {
-    await asUser(uid, async (tx) => {
-      const [row] = await tx.select().from(t.userKey).where(eq(t.userKey.userId, uid)).for('update')
-      if (!row || opens(uid, row.dekId, row.wrapped)) return
-      await tx.delete(t.userKey).where(eq(t.userKey.userId, uid))
-      await tx.update(a.account).set({ accessToken: null, refreshToken: null, idToken: null }).where(eq(a.account.userId, uid))
-      users++
-    }, q)
+    await asUser(
+      uid,
+      async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(t.userKey)
+          .where(eq(t.userKey.userId, uid))
+          .for('update')
+        if (!row || opens(uid, row.dekId, row.wrapped)) return
+        await tx.delete(t.userKey).where(eq(t.userKey.userId, uid))
+        await tx
+          .update(a.account)
+          .set({ accessToken: null, refreshToken: null, idToken: null })
+          .where(eq(a.account.userId, uid))
+        users++
+      },
+      q,
+    )
   }
   await q.transaction(async (tx) => {
-    const [row] = await tx.select().from(t.systemKey).where(eq(t.systemKey.id, SYSTEM_KEY_ID)).for('update')
+    const [row] = await tx
+      .select()
+      .from(t.systemKey)
+      .where(eq(t.systemKey.id, SYSTEM_KEY_ID))
+      .for('update')
     if (!row || opens(SYSTEM, row.dekId, row.wrapped)) return
     await tx.delete(t.systemKey).where(eq(t.systemKey.id, SYSTEM_KEY_ID))
     await tx.update(t.authProvider).set({ clientSecretEnc: null })
@@ -112,7 +159,9 @@ export async function encryptField(owner: string, f: FieldRef, plain: string): P
 /** Decrypt one field value sealed by encryptField for the same owner and place. */
 export async function decryptField(owner: string, f: FieldRef, sealed: string): Promise<string> {
   const dek = await dekFor(owner)
-  return open((kid) => (kid === dek.id ? dek.key : undefined), sealed, fieldAad(owner, f)).toString('utf8')
+  return open((kid) => (kid === dek.id ? dek.key : undefined), sealed, fieldAad(owner, f)).toString(
+    'utf8',
+  )
 }
 
 /** Is this value already sealed (format v1)? */
@@ -137,21 +186,39 @@ export async function rotateDataKeys(q: Db = db): Promise<{ users: number; syste
   // user_key is behind row-level security: list the accounts, then read each key as its owner.
   const owners = await q.execute<{ id: string }>(sql`select id from "user"`)
   for (const { id: uid } of owners) {
-    await asUser(uid, async (tx) => {
-      const [row] = await tx.select().from(t.userKey).where(eq(t.userKey.userId, uid)).for('update')
-      if (!row || row.kid === mk.current.kid) return
-      const dek = unwrapDataKey(mk, uid, row.dekId, row.wrapped)
-      const w = wrapDataKey(mk, uid, row.dekId, dek)
-      await tx.update(t.userKey).set({ kid: w.kid, wrapped: w.wrapped }).where(eq(t.userKey.userId, uid))
-      users++
-    }, q)
+    await asUser(
+      uid,
+      async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(t.userKey)
+          .where(eq(t.userKey.userId, uid))
+          .for('update')
+        if (!row || row.kid === mk.current.kid) return
+        const dek = unwrapDataKey(mk, uid, row.dekId, row.wrapped)
+        const w = wrapDataKey(mk, uid, row.dekId, dek)
+        await tx
+          .update(t.userKey)
+          .set({ kid: w.kid, wrapped: w.wrapped })
+          .where(eq(t.userKey.userId, uid))
+        users++
+      },
+      q,
+    )
   }
   await q.transaction(async (tx) => {
-    const [row] = await tx.select().from(t.systemKey).where(eq(t.systemKey.id, SYSTEM_KEY_ID)).for('update')
+    const [row] = await tx
+      .select()
+      .from(t.systemKey)
+      .where(eq(t.systemKey.id, SYSTEM_KEY_ID))
+      .for('update')
     if (!row || row.kid === mk.current.kid) return
     const dek = unwrapDataKey(mk, SYSTEM, row.dekId, row.wrapped)
     const w = wrapDataKey(mk, SYSTEM, row.dekId, dek)
-    await tx.update(t.systemKey).set({ kid: w.kid, wrapped: w.wrapped }).where(eq(t.systemKey.id, SYSTEM_KEY_ID))
+    await tx
+      .update(t.systemKey)
+      .set({ kid: w.kid, wrapped: w.wrapped })
+      .where(eq(t.systemKey.id, SYSTEM_KEY_ID))
     system++
   })
   clearKeyCache()

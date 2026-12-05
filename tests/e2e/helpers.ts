@@ -8,7 +8,12 @@ export async function go(page: Page, hash: keyof typeof PATH, tab?: string) {
   await page.goto(PATH[hash])
   await page.getByRole('tablist').first().waitFor()
   // a tab, or (spec 022) a view of a segmented control (구독's 목록 / 전환 미리보기 / 변경 일정 / 이체액 계산)
-  if (tab) await page.getByRole('tab', { name: tab }).or(page.locator('.seg').getByRole('button', { name: tab })).first().click()
+  if (tab)
+    await page
+      .getByRole('tab', { name: tab })
+      .or(page.locator('.seg').getByRole('button', { name: tab }))
+      .first()
+      .click()
 }
 
 /** Reload and come back to the same page/tab: proves the value came from the server. */
@@ -24,11 +29,16 @@ export async function reload(page: Page, hash: Parameters<typeof go>[1], tab?: s
  */
 export async function menu(page: Page, name: string) {
   // the name starts the link's name: 대기 중인 변경 carries its count ("대기 중 1건")
-  await page.locator('aside.side').getByRole('link', { name: new RegExp(`^${name}`) }).first().click()
+  await page
+    .locator('aside.side')
+    .getByRole('link', { name: new RegExp(`^${name}`) })
+    .first()
+    .click()
 }
 
 /** An editor: since spec 022 every editor is a Dialog (role=dialog, named by its title); before, a role=form sheet. */
-export const sheet = (page: Page, title: string | RegExp) => page.getByRole('dialog', { name: title })
+export const sheet = (page: Page, title: string | RegExp) =>
+  page.getByRole('dialog', { name: title })
 
 /** Save the open sheet and wait until it has closed (the API answered). */
 export async function saveSheet(page: Page, title: string | RegExp, button = '저장') {
@@ -46,13 +56,20 @@ export async function deleteInSheet(page: Page, title: string | RegExp) {
   const n = await all.count()
   await s.getByRole('button', { name: '삭제' }).click()
   await expect(all).toHaveCount(n + 1)
-  const [role, label] = await all.last().evaluate((e) => [e.getAttribute('role'), e.getAttribute('aria-label')])
-  const ask = page.getByRole(role === 'alertdialog' ? 'alertdialog' : 'dialog', label ? { name: label, exact: true } : {})
+  const [role, label] = await all
+    .last()
+    .evaluate((e) => [e.getAttribute('role'), e.getAttribute('aria-label')])
+  const ask = page.getByRole(
+    role === 'alertdialog' ? 'alertdialog' : 'dialog',
+    label ? { name: label, exact: true } : {},
+  )
   // Never trust "the sheet is hidden" alone: while a confirmation (a modal) is open the sheet is out of the accessibility
   // tree, so a role query reports it hidden before anything was deleted. SpendEditor keeps its own confirmation open
   // until the DELETE is answered; EditSheet's closes before it emits the delete. For every caller the DELETE response is
   // what says the item is gone, so wait for it, then for the question and the sheet to go.
-  const deleted = page.waitForResponse((r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname.startsWith('/api/'))
+  const deleted = page.waitForResponse(
+    (r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname.startsWith('/api/'),
+  )
   await ask.getByRole('button', { name: '삭제', exact: true }).click()
   expect((await deleted).ok()).toBe(true)
   await expect(ask).toBeHidden()
@@ -68,7 +85,10 @@ export async function choose(trigger: Locator, pick: string | { label: string })
   const page = trigger.page()
   await trigger.click()
   const list = page.getByRole('listbox')
-  const o = typeof pick === 'string' ? list.locator(`[role="option"][data-value="${pick}"]`) : list.getByRole('option', { name: pick.label, exact: true })
+  const o =
+    typeof pick === 'string'
+      ? list.locator(`[role="option"][data-value="${pick}"]`)
+      : list.getByRole('option', { name: pick.label, exact: true })
   await o.click()
   await expect(list).toBeHidden()
 }
@@ -86,7 +106,10 @@ export async function optionTexts(trigger: Locator) {
 }
 
 /** Months from `a` to `b` (`YYYY-MM`). */
-const monthsBetween = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7))
+const monthsBetween = (a: string, b: string) =>
+  (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 +
+  Number(b.slice(5, 7)) -
+  Number(a.slice(5, 7))
 
 /**
  * Pick a day in a DateField (kit, spec 022): open its card, step to the month (by years, then months) and press the day.
@@ -97,13 +120,29 @@ export async function fillDate(field: Locator, ymd: string) {
   await field.locator('.dptrig').first().click()
   const card = page.locator('.dppop')
   await expect(card).toBeVisible()
-  let diff = monthsBetween((await card.locator('[data-ym]').getAttribute('data-ym'))!, ymd.slice(0, 7))
-  const steps: [number, string][] = [[12, '뒤 해'], [-12, '앞 해'], [1, '뒤 달'], [-1, '앞 달']]
-  const en: Record<string, string> = { '뒤 해': 'Next year', '앞 해': 'Previous year', '뒤 달': 'Next month', '앞 달': 'Previous month' }
+  let diff = monthsBetween(
+    (await card.locator('[data-ym]').getAttribute('data-ym'))!,
+    ymd.slice(0, 7),
+  )
+  const steps: [number, string][] = [
+    [12, '뒤 해'],
+    [-12, '앞 해'],
+    [1, '뒤 달'],
+    [-1, '앞 달'],
+  ]
+  const en: Record<string, string> = {
+    '뒤 해': 'Next year',
+    '앞 해': 'Previous year',
+    '뒤 달': 'Next month',
+    '앞 달': 'Previous month',
+  }
   const ko = (await page.locator('html').getAttribute('lang')) !== 'en'
   for (const [n, name] of steps) {
     while (n > 0 ? diff >= n : diff <= n) {
-      await card.locator('.mphead').getByRole('button', { name: ko ? name : en[name], exact: true }).click()
+      await card
+        .locator('.mphead')
+        .getByRole('button', { name: ko ? name : en[name], exact: true })
+        .click()
       diff -= n
     }
   }
@@ -128,7 +167,10 @@ export async function fillMonth(field: Locator, ym: string) {
   const card = page.locator('.mppop')
   await expect(card).toBeVisible()
   const year = async () => Number(await card.locator('[data-year]').getAttribute('data-year'))
-  const [prev, next] = [card.locator('.mphead .mpstep').first(), card.locator('.mphead .mpstep').last()]
+  const [prev, next] = [
+    card.locator('.mphead .mpstep').first(),
+    card.locator('.mphead .mpstep').last(),
+  ]
   let d = Number(ym.slice(0, 4)) - (await year())
   for (; d > 0; d--) await next.click()
   for (; d < 0; d++) await prev.click()
@@ -148,12 +190,16 @@ export async function clearMonth(field: Locator) {
   const page = field.page()
   await field.locator('.mptrig').first().click()
   const card = page.locator('.mppop')
-  await card.locator('.mpfoot').getByRole('button', { name: /^(비우기|Clear)$/ }).click()
+  await card
+    .locator('.mpfoot')
+    .getByRole('button', { name: /^(비우기|Clear)$/ })
+    .click()
   await expect(card).toBeHidden()
 }
 
 /** A section of 설정 or 관리 (spec 022: a section menu of links, the shown one aria-current="page"; was a tab list). */
-export const section = (page: Page, name: string | RegExp) => page.locator('nav.snav').getByRole('link', { name })
+export const section = (page: Page, name: string | RegExp) =>
+  page.locator('nav.snav').getByRole('link', { name })
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /**
@@ -163,7 +209,15 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  */
 export const fld = (scope: Locator | Page, label: string) => {
   const page = 'context' in scope ? scope : scope.page() // the inner locator of `has` is relative: built from the page
-  return scope.locator('.fld').filter({ has: page.locator('.lbl', { hasText: new RegExp(`^\\s*${esc(label)}\\s*(\\*|\\(선택\\)|\\(optional\\))?\\s*$`, 'i') }) }).last()
+  return scope
+    .locator('.fld')
+    .filter({
+      has: page.locator('.lbl', {
+        hasText: new RegExp(`^\\s*${esc(label)}\\s*(\\*|\\(선택\\)|\\(optional\\))?\\s*$`, 'i'),
+      }),
+    })
+    .last()
 }
 /** A Seg or Chips group named by a field label, which may end in its 도움말 (Help) button's name. */
-export const grpOf = (scope: Locator | Page, label: string) => scope.getByRole('group', { name: new RegExp(`^${esc(label)}( \\*)?( (도움말|Help))?$`) })
+export const grpOf = (scope: Locator | Page, label: string) =>
+  scope.getByRole('group', { name: new RegExp(`^${esc(label)}( \\*)?( (도움말|Help))?$`) })

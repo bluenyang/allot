@@ -10,55 +10,69 @@
 // salary's day, account, split and the average difference; what a changed amount does; the days money comes in;
 // next month's expected amount. On a phone: one summary card, segmented tabs, a card per line, dialogs as sheets.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+
+import ExtraIncomeEditor from '../components/income/ExtraIncomeEditor.vue'
+import IncomeEditor from '../components/income/IncomeEditor.vue'
+import SalaryEditor from '../components/income/SalaryEditor.vue'
 import ActualDialog from '../components/ui/ActualDialog.vue'
 import Button from '../components/ui/Button.vue'
+import CapList from '../components/ui/CapList.vue'
 import Dialog from '../components/ui/Dialog.vue'
 import DiffBars, { type DiffBar } from '../components/ui/DiffBars.vue'
+import Ell from '../components/ui/Ell.vue'
 import EmptyState from '../components/ui/EmptyState.vue'
+import HelpButton from '../components/ui/HelpButton.vue'
 import KvList from '../components/ui/KvList.vue'
 import ListRow from '../components/ui/ListRow.vue'
+import { markOf, type Actual, type MarkView } from '../components/ui/mark'
 import Mark from '../components/ui/Mark.vue'
 import MonthPicker, { type MonthBand } from '../components/ui/MonthPicker.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import PageHead from '../components/ui/PageHead.vue'
 import PageSub from '../components/ui/PageSub.vue'
-import CapList from '../components/ui/CapList.vue'
-import RowActions, { type RowAct } from '../components/ui/RowActions.vue'
-import Ell from '../components/ui/Ell.vue'
-import { vEll } from '../lib/ell'
 import PanelRow from '../components/ui/PanelRow.vue'
 import Pill from '../components/ui/Pill.vue'
 import RatioBar from '../components/ui/RatioBar.vue'
-import OpenLink from '../components/ui/OpenLink.vue'
-import HelpButton from '../components/ui/HelpButton.vue'
+import RowActions, { type RowAct } from '../components/ui/RowActions.vue'
 import StatTile from '../components/ui/StatTile.vue'
 import SumLine from '../components/ui/SumLine.vue'
 import Tabs from '../components/ui/Tabs.vue'
-import { markOf, type Actual, type MarkView } from '../components/ui/mark'
 import { mark, soft } from '../components/ui/tone'
-import IncomeEditor from '../components/income/IncomeEditor.vue'
-import SalaryEditor from '../components/income/SalaryEditor.vue'
-import ExtraIncomeEditor from '../components/income/ExtraIncomeEditor.vue'
-import { incomeTab } from '../lib/income-tab'
-import { averageDiff, incomeFigures, incomeHistory, incomeLedger, newExtraDate, receiptsOf, type LedgerLine } from '../lib/income-page'
-import { deleteItem, saveItem, store } from '../lib/store'
-import { view } from '../lib/view'
-import { accName } from '../lib/flow-look'
-import { fmtDate, fmtMoney } from '../lib/display'
-import { manLegend, monthLong, monthShort, weekdayShort } from '../lib/format'
-import { showToast } from '../lib/toast'
-import { localToday } from '../lib/now'
-import { effectOf, expectedOf, type ActualOf } from '../lib/actuals'
-import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
-import { addYm, incomeNextYm, monthMoney, parseDate, phaseNumbers, ymd } from '../lib/calc'
-import { monthsAround, trendOf } from '../lib/trend'
-import { dayOfYm, monthDatesOf, periodLabel, periodOfYm, ymOfDay } from '../lib/month'
-import { t, type MessageKey } from '../i18n'
 import type { IncomeExtra, IncomeItem, IncomeReceipt } from '../data/types'
+import { t, type MessageKey } from '../i18n'
+import { effectOf, expectedOf, type ActualOf } from '../lib/actuals'
+import { addYm, incomeNextYm, monthMoney, parseDate, phaseNumbers, ymd } from '../lib/calc'
+import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
+import { fmtDate, fmtMoney } from '../lib/display'
+import { vEll } from '../lib/ell'
+import { accName } from '../lib/flow-look'
+import { manLegend, monthLong, monthShort, weekdayShort } from '../lib/format'
+import {
+  averageDiff,
+  incomeFigures,
+  incomeHistory,
+  incomeLedger,
+  newExtraDate,
+  receiptsOf,
+  type LedgerLine,
+} from '../lib/income-page'
+import { incomeTab } from '../lib/income-tab'
+import { dayOfYm, monthDatesOf, periodLabel, periodOfYm, ymOfDay } from '../lib/month'
+import { localToday } from '../lib/now'
+import { deleteItem, saveItem, store } from '../lib/store'
+import { showToast } from '../lib/toast'
+import { monthsAround, trendOf } from '../lib/trend'
+import { view } from '../lib/view'
 
 const now = localToday()
 const today = ymd(now)
 const thisYm = ymOfDay(today)
-const ym = computed({ get: () => view.ym, set: (v: string) => { if (v) view.ym = v } })
+const ym = computed({
+  get: () => view.ym,
+  set: (v: string) => {
+    if (v) view.ym = v
+  },
+})
 const month = computed(() => Number(ym.value.slice(5, 7)))
 const monthName = computed(() => monthLong(month.value))
 const monthNameOf = (m: string) => monthLong(Number(m.slice(5, 7)))
@@ -69,20 +83,35 @@ const income = computed(() => money.value.income)
 const left = computed(() => money.value.dist.remainder)
 const fig = computed(() => incomeFigures(income.value))
 // the tiles' trend (2026-12-06): what was expected, what came in and the difference, the last six months
-const incSeries = computed(() => monthsAround(ym.value, 5).map((m) => ({ ym: m, x: monthMoney(store, m).income })))
-const incTrend = (k: 'expected' | 'total' | 'diff') => trendOf(incSeries.value.map(({ ym: m, x }) => ({ ym: m, v: x[k] })), thisYm, `(${t('mf.expected')})`)
+const incSeries = computed(() =>
+  monthsAround(ym.value, 5).map((m) => ({ ym: m, x: monthMoney(store, m).income })),
+)
+const incTrend = (k: 'expected' | 'total' | 'diff') =>
+  trendOf(
+    incSeries.value.map(({ ym: m, x }) => ({ ym: m, v: x[k] })),
+    thisYm,
+    `(${t('mf.expected')})`,
+  )
 
 // phone: segmented tabs and cards instead of the table (the design's MIncome)
 const phoneMq = window.matchMedia('(max-width: 760px)')
 const phone = ref(phoneMq.matches)
-const onMq = () => { phone.value = phoneMq.matches }
+const onMq = () => {
+  phone.value = phoneMq.matches
+}
 phoneMq.addEventListener('change', onMq)
 onBeforeUnmount(() => phoneMq.removeEventListener('change', onMq))
 
 // ---------- the head: the month's line, the phase, the month's dates ----------
 const phase = computed(() => money.value.dist.phase)
-const phaseNo = computed(() => (phase.value ? phaseNumbers(store.phases)[phase.value.id] ?? 0 : 0))
-const phaseText = computed(() => (phase.value ? t('flow.phaseChip', { n: phaseNo.value, name: phase.value.name }) : t('shell.outOfPhase')))
+const phaseNo = computed(() =>
+  phase.value ? (phaseNumbers(store.phases)[phase.value.id] ?? 0) : 0,
+)
+const phaseText = computed(() =>
+  phase.value
+    ? t('flow.phaseChip', { n: phaseNo.value, name: phase.value.name })
+    : t('shell.outOfPhase'),
+)
 // the dates the month stands for, next to its name when the basis is not the calendar (spec 018 S-3)
 const period = computed(() => periodLabel(ym.value))
 const phaseTip = computed(() => [phaseText.value, period.value].filter(Boolean).join('\n'))
@@ -92,7 +121,12 @@ const band = (m: string): MonthBand | undefined => {
   if (!p) return undefined
   const n = phaseNumbers(store.phases)[p.id] ?? 0
   const two = n % 2 === 0
-  return { color: two ? 'var(--brand)' : 'var(--c-none)', note: p.from === m ? t('flow.phaseChip', { n, name: '' }).trim() : undefined, noteColor: two ? 'var(--brand)' : 'var(--ink-2)', aria: t('flow.phaseChip', { n, name: p.name }) }
+  return {
+    color: two ? 'var(--brand)' : 'var(--c-none)',
+    note: p.from === m ? t('flow.phaseChip', { n, name: '' }).trim() : undefined,
+    noteColor: two ? 'var(--brand)' : 'var(--ink-2)',
+    aria: t('flow.phaseChip', { n, name: p.name }),
+  }
 }
 const payDate = computed(() => monthDatesOf(ym.value).pay.date)
 /** "12월 · 정기 수입 1건 · 오늘 월급 들어올 날" */
@@ -100,7 +134,9 @@ const headDesc = computed(() => {
   const bits = [monthName.value, t('income.regularN', { n: fig.value.regular })]
   if (ym.value === thisYm) {
     const salary = income.value.rows.find((r) => r.key === 'salary')
-    const d = Math.round((parseDate(payDate.value).getTime() - parseDate(today).getTime()) / 86_400_000)
+    const d = Math.round(
+      (parseDate(payDate.value).getTime() - parseDate(today).getTime()) / 86_400_000,
+    )
     if (salary?.received !== null && salary?.received !== undefined) bits.push(t('income.payGot'))
     else if (d === 0) bits.push(t('income.payToday'))
     else if (d > 0) bits.push(t('income.payIn', { n: d }))
@@ -108,36 +144,67 @@ const headDesc = computed(() => {
   return bits.join(' · ')
 })
 
-const mdd = (s: string) => { const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}(${weekdayShort(d)})` }
+const mdd = (s: string) => {
+  const d = parseDate(s)
+  return `${d.getMonth() + 1}/${d.getDate()}(${weekdayShort(d)})`
+}
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmtMoney(Math.abs(n))
 /** A month's difference goes to its 여유: in 여유's ink, a shortfall in the warning ink, none plain (a line's own
  *  difference is the kit mark's, under its amount). */
-const diffInk = (n: number) => (n > 0 ? 'var(--rest-ink)' : n < 0 ? 'var(--warn-ink)' : 'var(--ink)')
-const accountName = (id: string | null | undefined) => (id ? store.accounts.find((a) => a.id === id)?.name ?? '' : '')
+const diffInk = (n: number) =>
+  n > 0 ? 'var(--rest-ink)' : n < 0 ? 'var(--warn-ink)' : 'var(--ink)'
+const accountName = (id: string | null | undefined) =>
+  id ? (store.accounts.find((a) => a.id === id)?.name ?? '') : ''
 const itemOf = (id: string) => store.incomes.find((x) => x.id === id) ?? null
-const cycleText = (i: Pick<IncomeItem, 'cycle' | 'month' | 'day'>) => (i.cycle === 'yearly' && i.month
-  ? t('income.yearly', { month: monthLong(i.month), day: i.day })
-  : t('income.monthly', { day: i.day }))
+const cycleText = (i: Pick<IncomeItem, 'cycle' | 'month' | 'day'>) =>
+  i.cycle === 'yearly' && i.month
+    ? t('income.yearly', { month: monthLong(i.month), day: i.day })
+    : t('income.monthly', { day: i.day })
 const salaryName = computed(() => t('income.salary'))
-const shiftText = computed(() => t(`income.aside.shift.${store.settings.payShift ?? 'none'}` as MessageKey))
-const salaryRule = computed(() => `${t('income.monthly', { day: store.settings.payDay })} · ${shiftText.value}`)
+const shiftText = computed(() =>
+  t(`income.aside.shift.${store.settings.payShift ?? 'none'}` as MessageKey),
+)
+const salaryRule = computed(
+  () => `${t('income.monthly', { day: store.settings.payDay })} · ${shiftText.value}`,
+)
 
 // ---------- the three numbers and the bar ----------
 /** The 받은 돈 tile's line: short, as the other tiles' lines; the full sentence is its tooltip. */
 const receivedNote = computed(() => {
   const f = fig.value
   const ex = f.extras ? t('income.extrasN', { n: f.extras }) : ''
-  const text = [f.waiting ? t('income.waitingShort', { n: f.waiting }) : t('income.gotAll', { n: f.confirmed }), ex].filter(Boolean).join(' · ')
-  const tip = [f.waiting ? t('income.waiting', { n: f.waiting }) : t('income.gotAll', { n: f.confirmed }), ex].filter(Boolean).join(' · ')
+  const text = [
+    f.waiting ? t('income.waitingShort', { n: f.waiting }) : t('income.gotAll', { n: f.confirmed }),
+    ex,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const tip = [
+    f.waiting ? t('income.waiting', { n: f.waiting }) : t('income.gotAll', { n: f.confirmed }),
+    ex,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return f.waiting ? { text, tip } : text
 })
 /** The 차이 tile's line: 여유 before → after once something is in, else that writing it changes 여유 at once. */
-const diffNote = computed(() => (fig.value.confirmed || fig.value.extras
-  ? t('income.diffNoteLeft', { before: fmtMoney(left.value - income.value.diff), after: fmtMoney(left.value) })
-  : t('income.diffNoteWait')))
+const diffNote = computed(() =>
+  fig.value.confirmed || fig.value.extras
+    ? t('income.diffNoteLeft', {
+        before: fmtMoney(left.value - income.value.diff),
+        after: fmtMoney(left.value),
+      })
+    : t('income.diffNoteWait'),
+)
 const bar = computed(() => [
   { label: t('income.barGot'), value: fig.value.got, color: mark('in') },
-  { label: t('income.barEst'), value: fig.value.est, color: mark('in'), dashed: true, bg: soft('in') },
+  {
+    label: t('income.barEst'),
+    value: fig.value.est,
+    color: mark('in'),
+    dashed: true,
+    bg: soft('in'),
+  },
 ])
 
 // ---------- tabs (kept outside the page: the shell re-creates it when the month basis moves) ----------
@@ -148,43 +215,129 @@ const tabs = computed(() => [
   { id: 'diff' as const, label: t('income.tabDiff6') },
 ])
 /** a table or card row's one icon action (rule 6): 실제 금액 (receipt) while it is open, else 고치기 (pencil) */
-const rowAct = (r: Row): RowAct => (r.open
-  ? { icon: 'receipt', label: t('actual.writeName', { name: rowName(r) }), tip: t('income.writeActual'), kind: 'pri', onClick: () => openRow(r) }
-  : { icon: 'pencil', label: r.extra ? t('income.fixName', { name: r.name }) : t('actual.fixName', { name: rowName(r) }), tip: t('kit.edit'), onClick: () => openRow(r) })
+const rowAct = (r: Row): RowAct =>
+  r.open
+    ? {
+        icon: 'receipt',
+        label: t('actual.writeName', { name: rowName(r) }),
+        tip: t('income.writeActual'),
+        kind: 'pri',
+        onClick: () => openRow(r),
+      }
+    : {
+        icon: 'pencil',
+        label: r.extra
+          ? t('income.fixName', { name: r.name })
+          : t('actual.fixName', { name: rowName(r) }),
+        tip: t('kit.edit'),
+        onClick: () => openRow(r),
+      }
 
 // ---------- the 받은 돈 table: the last six months ----------
 interface Row {
-  key: string; ym: string; date: string; name: string; note: string; accountId: string | null; expected: string; got: string
-  mark: MarkView; open: boolean; line?: LedgerLine; extra?: IncomeExtra; current: boolean
+  key: string
+  ym: string
+  date: string
+  name: string
+  note: string
+  accountId: string | null
+  expected: string
+  got: string
+  mark: MarkView
+  open: boolean
+  line?: LedgerLine
+  extra?: IncomeExtra
+  current: boolean
 }
-const lineDate = (l: LedgerLine) => (l.itemId === null ? monthDatesOf(l.ym).pay.date : l.date ?? dayOfYm(l.ym, l.day))
-const lineName = (l: LedgerLine) => (l.itemId === null ? salaryName.value : l.name ?? '')
-const lineAccount = (l: LedgerLine) => (l.itemId === null ? store.settings.payAccountId || null : itemOf(l.itemId)?.accountId ?? null)
-const lineWhen = (l: LedgerLine) => { const it = l.itemId ? itemOf(l.itemId) : null; return l.itemId === null ? t('income.monthly', { day: store.settings.payDay }) : it ? cycleText(it) : '' }
+const lineDate = (l: LedgerLine) =>
+  l.itemId === null ? monthDatesOf(l.ym).pay.date : (l.date ?? dayOfYm(l.ym, l.day))
+const lineName = (l: LedgerLine) => (l.itemId === null ? salaryName.value : (l.name ?? ''))
+const lineAccount = (l: LedgerLine) =>
+  l.itemId === null ? store.settings.payAccountId || null : (itemOf(l.itemId)?.accountId ?? null)
+const lineWhen = (l: LedgerLine) => {
+  const it = l.itemId ? itemOf(l.itemId) : null
+  return l.itemId === null
+    ? t('income.monthly', { day: store.settings.payDay })
+    : it
+      ? cycleText(it)
+      : ''
+}
 function lineMark(l: LedgerLine, name: string): MarkView {
   const last = l.receipts.at(-1)
-  const act: Actual | null = l.received === null ? null : { amt: l.received, date: l.got ?? '', src: last?.source ?? 'manual', memo: l.receipts.length === 1 ? last?.note ?? '' : '' }
+  const act: Actual | null =
+    l.received === null
+      ? null
+      : {
+          amt: l.received,
+          date: l.got ?? '',
+          src: last?.source ?? 'manual',
+          memo: l.receipts.length === 1 ? (last?.note ?? '') : '',
+        }
   return markOf(l.expected, act, { name, income: true })
 }
 /** A once-only income is in: 확인됨, its tooltip says what it is. */
-const extraMark = (x: IncomeExtra): MarkView => ({ ...markOf(x.amount, { amt: x.amount }, { name: x.name, income: true }), tip: t('income.extraMark'), aria: `${x.name} ${t('income.extraMark')}` })
+const extraMark = (x: IncomeExtra): MarkView => ({
+  ...markOf(x.amount, { amt: x.amount }, { name: x.name, income: true }),
+  tip: t('income.extraMark'),
+  aria: `${x.name} ${t('income.extraMark')}`,
+})
 /** How many months the 받은 돈 table shows: six, and six more each time 더 보기 is pressed (back to six on another month). */
 const ledgerMonths = ref(6)
-watch(ym, () => { ledgerMonths.value = 6 })
+watch(ym, () => {
+  ledgerMonths.value = 6
+})
 const ledger = computed(() => incomeLedger(store, ym.value, ledgerMonths.value))
-const rows = computed<Row[]>(() => ledger.value.flatMap((m) => {
-  const current = m.ym === ym.value
-  const lines = m.lines.map((l): Row => {
-    const name = lineName(l)
-    const memo = l.receipts.length === 1 ? l.receipts[0]!.note ?? '' : l.receipts.length > 1 ? t('income.receiptsN', { n: l.receipts.length }) : ''
-    const note = [lineWhen(l) || t('income.noteRegular'), current ? t('income.noteThisMonth') : '', l.got ? t('dashboard.home.gotOn', { date: mdd(l.got) }) : '', memo].filter(Boolean).join(' · ')
-    return { key: `${m.ym}:${l.key}`, ym: m.ym, date: lineDate(l), name, note, accountId: lineAccount(l), expected: fmtMoney(l.expected), got: l.received === null ? '—' : fmtMoney(l.received),
-      mark: lineMark(l, name), open: l.received === null, line: l, current }
-  })
-  const extras = m.extras.map((x): Row => ({ key: `${m.ym}:x:${x.id}`, ym: m.ym, date: x.date, name: x.name, note: `${t('income.extraPill')} · ${t('income.once')}`, accountId: null,
-    expected: '—', got: fmtMoney(x.amount), mark: extraMark(x), open: false, extra: x, current }))
-  return [...lines, ...extras].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-}))
+const rows = computed<Row[]>(() =>
+  ledger.value.flatMap((m) => {
+    const current = m.ym === ym.value
+    const lines = m.lines.map((l): Row => {
+      const name = lineName(l)
+      const memo =
+        l.receipts.length === 1
+          ? (l.receipts[0]!.note ?? '')
+          : l.receipts.length > 1
+            ? t('income.receiptsN', { n: l.receipts.length })
+            : ''
+      const note = [
+        lineWhen(l) || t('income.noteRegular'),
+        current ? t('income.noteThisMonth') : '',
+        l.got ? t('dashboard.home.gotOn', { date: mdd(l.got) }) : '',
+        memo,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      return {
+        key: `${m.ym}:${l.key}`,
+        ym: m.ym,
+        date: lineDate(l),
+        name,
+        note,
+        accountId: lineAccount(l),
+        expected: fmtMoney(l.expected),
+        got: l.received === null ? '—' : fmtMoney(l.received),
+        mark: lineMark(l, name),
+        open: l.received === null,
+        line: l,
+        current,
+      }
+    })
+    const extras = m.extras.map((x): Row => ({
+      key: `${m.ym}:x:${x.id}`,
+      ym: m.ym,
+      date: x.date,
+      name: x.name,
+      note: `${t('income.extraPill')} · ${t('income.once')}`,
+      accountId: null,
+      expected: '—',
+      got: fmtMoney(x.amount),
+      mark: extraMark(x),
+      open: false,
+      extra: x,
+      current,
+    }))
+    return [...lines, ...extras].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+  }),
+)
 const monthRows = computed(() => rows.value.filter((r) => r.current && r.line))
 /** a line's name in its buttons: the month's own lines by name, an earlier month's with its date */
 const rowName = (r: Row) => (r.current ? r.name : `${r.name} ${mdd(r.date)}`)
@@ -194,39 +347,76 @@ const rowName = (r: Row) => (r.current ? r.name : `${r.name} ${mdd(r.date)}`)
 // else the month incomeAt's `later` names (spec 018 S-4, review 6 finding 3).
 const nextYm = (i: IncomeItem) => incomeNextYm(income.value, i.id, ym.value) ?? ym.value
 const regular = computed(() => [
-  { id: null as string | null, name: salaryName.value, rule: salaryRule.value, accountId: store.settings.payAccountId || null, amount: store.settings.netPay, row: monthRows.value.find((r) => r.line!.itemId === null) },
+  {
+    id: null as string | null,
+    name: salaryName.value,
+    rule: salaryRule.value,
+    accountId: store.settings.payAccountId || null,
+    amount: store.settings.netPay,
+    row: monthRows.value.find((r) => r.line!.itemId === null),
+  },
   ...store.incomes.map((i) => ({
-    id: i.id as string | null, name: i.name, accountId: i.accountId,
-    rule: [cycleText(i), i.cycle === 'yearly' ? t('income.next', { ym: ymText(nextYm(i)) }) : ''].filter(Boolean).join(' · '),
-    amount: i.amount, row: monthRows.value.find((r) => r.line!.itemId === i.id),
+    id: i.id as string | null,
+    name: i.name,
+    accountId: i.accountId,
+    rule: [cycleText(i), i.cycle === 'yearly' ? t('income.next', { ym: ymText(nextYm(i)) }) : '']
+      .filter(Boolean)
+      .join(' · '),
+    amount: i.amount,
+    row: monthRows.value.find((r) => r.line!.itemId === i.id),
   })),
 ])
 
 // ---------- the last six months: two-sided bars (more / less than expected), each month's numbers in its tooltip ----------
 const history = computed(() => incomeHistory(store, ym.value))
-const hist = computed<DiffBar[]>(() => history.value.map((h) => ({
-  label: monthShort(Number(h.ym.slice(5, 7))),
-  value: h.diff,
-  current: h.ym === ym.value,
-  none: !h.written,
-  short: h.diff === 0 ? '0' : (h.diff > 0 ? '+' : '−') + manLegend(Math.abs(h.diff)),
-  tip: h.written ? t('income.histTip', { ym: ymText(h.ym), expected: fmtMoney(h.expected), total: fmtMoney(h.total), diff: signed(h.diff) }) : t('income.histTipNone', { ym: ymText(h.ym), expected: fmtMoney(h.expected) }),
-})))
+const hist = computed<DiffBar[]>(() =>
+  history.value.map((h) => ({
+    label: monthShort(Number(h.ym.slice(5, 7))),
+    value: h.diff,
+    current: h.ym === ym.value,
+    none: !h.written,
+    short: h.diff === 0 ? '0' : (h.diff > 0 ? '+' : '−') + manLegend(Math.abs(h.diff)),
+    tip: h.written
+      ? t('income.histTip', {
+          ym: ymText(h.ym),
+          expected: fmtMoney(h.expected),
+          total: fmtMoney(h.total),
+          diff: signed(h.diff),
+        })
+      : t('income.histTipNone', { ym: ymText(h.ym), expected: fmtMoney(h.expected) }),
+  })),
+)
 const histUp = computed(() => ({ label: t('income.histUp'), color: mark('rest') }))
 const histDown = computed(() => ({ label: t('income.histDown'), color: mark('warn') }))
 const avg = computed(() => averageDiff(history.value))
 
 // ---------- the aside ----------
-const days = computed(() => [...monthRows.value].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)))
+const days = computed(() =>
+  [...monthRows.value].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+)
 const next = computed(() => monthMoney(store, addYm(ym.value, 1)).income)
 const transferDay = computed(() => Number(monthDatesOf(ym.value).transfer.date.slice(8)))
-const sends = computed(() => money.value.dist.rows.filter((r) => r.kind !== 'remainder' && r.amount > 0).length)
+const sends = computed(
+  () => money.value.dist.rows.filter((r) => r.kind !== 'remainder' && r.amount > 0).length,
+)
 const salaryKv = computed(() => [
   { k: t('income.aside.payDay'), v: salaryRule.value },
-  { k: t('income.aside.account'), v: accountName(store.settings.payAccountId) || t('income.aside.noAccount') },
-  { k: t('income.aside.split'), v: t('income.aside.splitV', { day: transferDay.value, n: sends.value }) },
+  {
+    k: t('income.aside.account'),
+    v: accountName(store.settings.payAccountId) || t('income.aside.noAccount'),
+  },
+  {
+    k: t('income.aside.split'),
+    v: t('income.aside.splitV', { day: transferDay.value, n: sends.value }),
+  },
   avg.value
-    ? { k: t('income.aside.avg', { n: avg.value.n }), v: signed(avg.value.avg), color: diffInk(avg.value.avg), strong: true, testid: 'income-avg' }
+    ? {
+        k: t('income.aside.avg', { n: avg.value.n }),
+        v: signed(avg.value.avg),
+        color: diffInk(avg.value.avg),
+        strong: true,
+        testid: 'income-avg',
+      }
     : { k: t('income.aside.avgK'), v: t('income.aside.avgNone'), testid: 'income-avg' },
 ])
 
@@ -241,21 +431,41 @@ const editRegular = (id: string | null) => {
 }
 
 // ---------- receipts: none yet → the actual-amount dialog; some → that month's list (several add up, spec 014 S-3) ----------
-interface RcRow { itemId: string | null; name: string; when: string; ym: string }
+interface RcRow {
+  itemId: string | null
+  name: string
+  when: string
+  ym: string
+}
 const rcList = ref<RcRow | null>(null)
-const act = ref<{ row: RcRow; of: Extract<ActualOf, { kind: 'income' }>; back: boolean } | null>(null)
-const listed = computed(() => (rcList.value ? receiptsOf(store, rcList.value.itemId, rcList.value.ym) : []))
+const act = ref<{ row: RcRow; of: Extract<ActualOf, { kind: 'income' }>; back: boolean } | null>(
+  null,
+)
+const listed = computed(() =>
+  rcList.value ? receiptsOf(store, rcList.value.itemId, rcList.value.ym) : [],
+)
 const listedSum = computed(() => listed.value.reduce((a, r) => a + r.amount, 0))
-const ofReceipt = (row: RcRow, receipt: IncomeReceipt | null) => ({ kind: 'income' as const, itemId: row.itemId, ym: row.ym, receipt })
+const ofReceipt = (row: RcRow, receipt: IncomeReceipt | null) => ({
+  kind: 'income' as const,
+  itemId: row.itemId,
+  ym: row.ym,
+  receipt,
+})
 function openLine(l: LedgerLine) {
   const row = { itemId: l.itemId, name: lineName(l), when: lineWhen(l), ym: l.ym }
   if (receiptsOf(store, l.itemId, l.ym).length) rcList.value = row
   else act.value = { row, of: ofReceipt(row, null), back: false }
 }
-const openRow = (r: Row) => { if (r.line) openLine(r.line); else if (r.extra) extraEdit.value = r.extra }
+const openRow = (r: Row) => {
+  if (r.line) openLine(r.line)
+  else if (r.extra) extraEdit.value = r.extra
+}
 /** The head's 실제 금액 넣기: the first line of the month still expected, else the salary's line. */
 function writeFirst() {
-  const r = monthRows.value.find((x) => x.open && x.line!.expected > 0) ?? monthRows.value.find((x) => x.line!.itemId === null) ?? monthRows.value[0]
+  const r =
+    monthRows.value.find((x) => x.open && x.line!.expected > 0) ??
+    monthRows.value.find((x) => x.line!.itemId === null) ??
+    monthRows.value[0]
   if (r?.line) openLine(r.line)
   else salaryOpen.value = true
 }
@@ -270,19 +480,43 @@ function actClosed() {
   if (e?.back && receiptsOf(store, e.row.itemId, e.row.ym).length) rcList.value = e.row
 }
 const srcText = (r: IncomeReceipt) => t(`actual.src.${r.source ?? 'manual'}`)
-const actOf = (r: IncomeReceipt | null): Actual | null => (r ? { amt: r.amount, date: r.date ?? '', src: r.source ?? 'manual', memo: r.note ?? '' } : null)
+const actOf = (r: IncomeReceipt | null): Actual | null =>
+  r ? { amt: r.amount, date: r.date ?? '', src: r.source ?? 'manual', memo: r.note ?? '' } : null
 /** The other amounts written for the same line that month (the dialog adds this one to them). */
-const others = computed(() => (act.value ? receiptsOf(store, act.value.of.itemId, act.value.of.ym).filter((r) => r.id !== act.value!.of.receipt?.id).reduce((a, r) => a + r.amount, 0) : 0))
+const others = computed(() =>
+  act.value
+    ? receiptsOf(store, act.value.of.itemId, act.value.of.ym)
+        .filter((r) => r.id !== act.value!.of.receipt?.id)
+        .reduce((a, r) => a + r.amount, 0)
+    : 0,
+)
 function effectLine(amt: number) {
   if (!act.value) return null
   const e = effectOf(act.value.of, amt)
   if (e.kind === 'left') {
     const d = e.after - e.before
-    return { k: t('actual.effect'), v: t('actual.leftLine', { month: monthNameOf(e.ym), before: fmtMoney(e.before), after: fmtMoney(e.after) }), sub: t('actual.leftNote'), fg: d > 0 ? 'var(--in-ink)' : d < 0 ? 'var(--warn-ink)' : undefined }
+    return {
+      k: t('actual.effect'),
+      v: t('actual.leftLine', {
+        month: monthNameOf(e.ym),
+        before: fmtMoney(e.before),
+        after: fmtMoney(e.after),
+      }),
+      sub: t('actual.leftNote'),
+      fg: d > 0 ? 'var(--in-ink)' : d < 0 ? 'var(--warn-ink)' : undefined,
+    }
   }
   const name = e.accountId ? accName(e.accountId) : t('actual.noAccount')
-  const v = e.before !== null && e.after !== null ? t('actual.accountLine', { name, before: fmtMoney(e.before), after: fmtMoney(e.after) }) : t('actual.accountDiff', { name, amount: signed(-e.diff) })
-  return { k: t('actual.effect'), v, sub: t('actual.accountNote'), fg: -e.diff > 0 ? 'var(--in-ink)' : -e.diff < 0 ? 'var(--warn-ink)' : undefined }
+  const v =
+    e.before !== null && e.after !== null
+      ? t('actual.accountLine', { name, before: fmtMoney(e.before), after: fmtMoney(e.after) })
+      : t('actual.accountDiff', { name, amount: signed(-e.diff) })
+  return {
+    k: t('actual.effect'),
+    v,
+    sub: t('actual.accountNote'),
+    fg: -e.diff > 0 ? 'var(--in-ink)' : -e.diff < 0 ? 'var(--warn-ink)' : undefined,
+  }
 }
 async function runAct(fn: () => Promise<unknown>) {
   try {
@@ -295,8 +529,18 @@ async function runAct(fn: () => Promise<unknown>) {
 function saveAct(a: Actual) {
   const x = act.value?.of
   if (!x) return
-  const body = { amount: a.amt, date: a.date || null, source: a.src ?? 'manual', note: a.memo ?? '' }
-  return runAct(() => saveItem('incomeReceipts', { ...(x.receipt ?? { id: '', itemId: x.itemId, ym: x.ym }), ...body }))
+  const body = {
+    amount: a.amt,
+    date: a.date || null,
+    source: a.src ?? 'manual',
+    note: a.memo ?? '',
+  }
+  return runAct(() =>
+    saveItem('incomeReceipts', {
+      ...(x.receipt ?? { id: '', itemId: x.itemId, ym: x.ym }),
+      ...body,
+    }),
+  )
 }
 function clearAct() {
   const id = act.value?.of.receipt?.id
@@ -306,177 +550,635 @@ function clearAct() {
 // ---------- CSV (spec 022 R-7): the 받은 돈 table as shown, then the regular incomes ----------
 function exportCsv() {
   const H = (k: string) => t(`income.csv.${k}` as MessageKey)
-  const out: CsvCell[][] = [[H('section'), H('ym'), H('date'), H('name'), H('account'), H('expected'), H('received'), H('state'), H('note')]]
+  const out: CsvCell[][] = [
+    [
+      H('section'),
+      H('ym'),
+      H('date'),
+      H('name'),
+      H('account'),
+      H('expected'),
+      H('received'),
+      H('state'),
+      H('note'),
+    ],
+  ]
   for (const r of rows.value) {
     const l = r.line
-    out.push([r.extra ? H('extra') : H('got'), r.ym, r.date, r.name, accountName(r.accountId), l ? wonCell(l.expected) : null,
-      l ? (l.received === null ? null : wonCell(l.received)) : wonCell(r.extra!.amount), r.mark.cls === 'ok' ? H('confirmed') : H('expectedState'),
-      l && l.receipts.length > 1 ? t('income.receiptsN', { n: l.receipts.length }) : l?.receipts[0]?.note ?? ''])
+    out.push([
+      r.extra ? H('extra') : H('got'),
+      r.ym,
+      r.date,
+      r.name,
+      accountName(r.accountId),
+      l ? wonCell(l.expected) : null,
+      l ? (l.received === null ? null : wonCell(l.received)) : wonCell(r.extra!.amount),
+      r.mark.cls === 'ok' ? H('confirmed') : H('expectedState'),
+      l && l.receipts.length > 1
+        ? t('income.receiptsN', { n: l.receipts.length })
+        : (l?.receipts[0]?.note ?? ''),
+    ])
   }
-  for (const g of regular.value) out.push([H('regular'), '', '', g.name, accountName(g.accountId), wonCell(g.amount), null, '', g.rule])
+  for (const g of regular.value)
+    out.push([
+      H('regular'),
+      '',
+      '',
+      g.name,
+      accountName(g.accountId),
+      wonCell(g.amount),
+      null,
+      '',
+      g.rule,
+    ])
   downloadCsv(`allot-income-${ym.value}.csv`, out)
 }
 </script>
 
 <template>
-  <main class="main income" data-testid="income">
-    <PageHead :title="t('income.title')" :desc="headDesc" :csv="{ label: t('income.csvLabel', { month: monthName }), testid: 'income-csv' }"
-      :add="{ label: t('income.writeActual'), icon: 'plus', testid: 'income-write' }" @csv="exportCsv" @add="writeFirst">
-      <template #month><MonthPicker v-model="ym" :now="thisYm" :band="band" :group="t('income.monthNav')" /></template>
+  <main
+    class="main income"
+    data-testid="income"
+  >
+    <PageHead
+      :title="t('income.title')"
+      :desc="headDesc"
+      :csv="{ label: t('income.csvLabel', { month: monthName }), testid: 'income-csv' }"
+      :add="{ label: t('income.writeActual'), icon: 'plus', testid: 'income-write' }"
+      @csv="exportCsv"
+      @add="writeFirst"
+    >
+      <template #month
+        ><MonthPicker
+          v-model="ym"
+          :now="thisYm"
+          :band="band"
+          :group="t('income.monthNav')"
+      /></template>
     </PageHead>
     <PageSub>
-      <Pill tone="none" :tip="phaseTip" data-testid="income-phase">{{ phaseText }}</Pill>
-      <span v-if="period" class="hint num" data-testid="income-period">{{ period }}</span>
+      <Pill
+        tone="none"
+        :tip="phaseTip"
+        data-testid="income-phase"
+        >{{ phaseText }}</Pill
+      >
+      <span
+        v-if="period"
+        class="hint num"
+        data-testid="income-period"
+        >{{ period }}</span
+      >
       <template #actions>
-        <Button sm icon="plus" data-testid="income-add-extra" @click="extraEdit = null">{{ t('income.addExtra') }}</Button>
-        <Button sm icon="plus" data-testid="income-add" @click="incEdit = null">{{ t('income.add') }}</Button>
+        <Button
+          sm
+          icon="plus"
+          data-testid="income-add-extra"
+          @click="extraEdit = null"
+          >{{ t('income.addExtra') }}</Button
+        >
+        <Button
+          sm
+          icon="plus"
+          data-testid="income-add"
+          @click="incEdit = null"
+          >{{ t('income.add') }}</Button
+        >
       </template>
     </PageSub>
 
     <div class="pgrid">
       <div class="pmain">
         <!-- the three numbers and the bar (a phone: one card) -->
-        <section v-if="phone" class="scard" data-testid="income-summary" :aria-label="t('income.summaryLabel', { month: monthName })">
+        <section
+          v-if="phone"
+          class="scard"
+          data-testid="income-summary"
+          :aria-label="t('income.summaryLabel', { month: monthName })"
+        >
           <div class="isum">
-            <span data-kpi="expected"><small>{{ t('income.expectedShort') }}</small><b class="num">{{ fmtMoney(income.expected) }}</b></span>
-            <span data-kpi="received"><small>{{ t('income.received') }}</small><b class="num" style="color:var(--in-ink)">{{ fmtMoney(income.total) }}</b></span>
-            <span data-kpi="diff"><small>{{ t('income.diffToLeft') }}</small><b class="num" :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b></span>
+            <span data-kpi="expected"
+              ><small>{{ t('income.expectedShort') }}</small
+              ><b class="num">{{ fmtMoney(income.expected) }}</b></span
+            >
+            <span data-kpi="received"
+              ><small>{{ t('income.received') }}</small
+              ><b
+                class="num"
+                style="color: var(--in-ink)"
+                >{{ fmtMoney(income.total) }}</b
+              ></span
+            >
+            <span data-kpi="diff"
+              ><small>{{ t('income.diffToLeft') }}</small
+              ><b
+                class="num"
+                :style="{ color: diffInk(income.diff) }"
+                >{{ signed(income.diff) }}</b
+              ></span
+            >
           </div>
           <span class="hint num">{{ diffNote }}</span>
-          <RatioBar v-if="fig.got + fig.est > 0" :parts="bar" :label="t('income.barLabel', { month: monthName })" />
+          <RatioBar
+            v-if="fig.got + fig.est > 0"
+            :parts="bar"
+            :label="t('income.barLabel', { month: monthName })"
+          />
         </section>
         <template v-else>
-          <section class="stats" data-testid="income-summary" :aria-label="t('income.summaryLabel', { month: monthName })">
-            <StatTile data-kpi="expected" tone="in" :label="t('income.expected', { month: monthName })" :value="fmtMoney(income.expected)" :sub="t('income.regularN', { n: fig.regular })" :trend="incTrend('expected')" />
-            <StatTile data-kpi="received" tone="in" :label="t('income.received')" :value="fmtMoney(income.total)" :sub="receivedNote" :trend="incTrend('total')" />
-            <StatTile data-kpi="diff" :tone="income.diff < 0 ? 'warn' : 'rest'" :label="t('income.diffToLeft')" :value="signed(income.diff)" :sub="diffNote"
-              :link="{ label: t('income.seeLeftShort'), to: '/' }" :trend="incTrend('diff')" />
+          <section
+            class="stats"
+            data-testid="income-summary"
+            :aria-label="t('income.summaryLabel', { month: monthName })"
+          >
+            <StatTile
+              data-kpi="expected"
+              tone="in"
+              :label="t('income.expected', { month: monthName })"
+              :value="fmtMoney(income.expected)"
+              :sub="t('income.regularN', { n: fig.regular })"
+              :trend="incTrend('expected')"
+            />
+            <StatTile
+              data-kpi="received"
+              tone="in"
+              :label="t('income.received')"
+              :value="fmtMoney(income.total)"
+              :sub="receivedNote"
+              :trend="incTrend('total')"
+            />
+            <StatTile
+              data-kpi="diff"
+              :tone="income.diff < 0 ? 'warn' : 'rest'"
+              :label="t('income.diffToLeft')"
+              :value="signed(income.diff)"
+              :sub="diffNote"
+              :link="{ label: t('income.seeLeftShort'), to: '/' }"
+              :trend="incTrend('diff')"
+            />
           </section>
-          <section class="scard" data-testid="income-bar">
-            <div class="sch"><h2>{{ t('income.barTitle') }}<HelpButton :text="t('income.barHelp')" /></h2><span class="hint num">{{ t('income.barBase', { amount: fmtMoney(income.expected) }) }}</span></div>
-            <RatioBar v-if="fig.got + fig.est > 0" :parts="bar" :label="t('income.barLabel', { month: monthName })" />
-            <span v-else class="hint">{{ t('income.barNone') }}</span>
+          <section
+            class="scard"
+            data-testid="income-bar"
+          >
+            <div class="sch">
+              <h2>{{ t('income.barTitle') }}<HelpButton :text="t('income.barHelp')" /></h2>
+              <span class="hint num">{{
+                t('income.barBase', { amount: fmtMoney(income.expected) })
+              }}</span>
+            </div>
+            <RatioBar
+              v-if="fig.got + fig.est > 0"
+              :parts="bar"
+              :label="t('income.barLabel', { month: monthName })"
+            />
+            <span
+              v-else
+              class="hint"
+              >{{ t('income.barNone') }}</span
+            >
           </section>
         </template>
 
         <!-- rule 4 (user 2026-12-04): the page's tabs, outside the card, the same on a phone -->
-        <Tabs v-model="tab" :items="tabs" :label="t('income.tabsLabel')" />
+        <Tabs
+          v-model="tab"
+          :items="tabs"
+          :label="t('income.tabsLabel')"
+        />
         <section :class="phone ? 'icol' : 'scard tcard'">
-
           <!-- 받은 돈: the last six months -->
-          <div v-if="tab === 'got'" data-testid="income-month" :class="phone ? 'icol' : ''">
-            <div v-if="!phone" class="tw"><table class="tbl itbl">
-              <thead><tr>
-                <th scope="col">{{ t('income.colDate') }}</th><th scope="col">{{ t('income.colName') }}</th><th scope="col">{{ t('income.colAccount') }}</th>
-                <th scope="col" class="r">{{ t('income.colExpected') }}</th><th scope="col" class="r">{{ t('income.colGot') }}</th><th scope="col">{{ t('income.colState') }}</th><th scope="col"><span class="vh">{{ t('income.colAction') }}</span></th>
-              </tr></thead>
-              <tbody>
-                <tr v-for="r in rows" :key="r.key" :data-testid="r.line ? (r.current ? `inc-row-${r.line.key}` : `inc-row-${r.ym}-${r.line.key}`) : `inc-extra-${r.extra!.id}`" :class="{ cur: r.current }">
-                  <td class="num nw" style="color:var(--ink-3)">{{ mdd(r.date) }}</td>
-                  <td class="nmc"><b v-ell class="nm">{{ r.name }}</b><small v-ell class="hint">{{ r.note }}</small></td>
-                  <td class="accc"><Ell :text="accountName(r.accountId) || '—'" /></td>
-                  <td class="r num nw" style="color:var(--ink-3)">{{ r.expected }}</td>
-                  <td class="r num nw" style="font-weight:600;color:var(--in-ink)">{{ r.got }}</td>
-                  <td class="nw"><Mark :mark="r.mark" focusable /></td>
-                  <td class="r nw"><RowActions :slots="1" :items="[rowAct(r)]" /></td>
-                </tr>
-              </tbody>
-            </table></div>
+          <div
+            v-if="tab === 'got'"
+            data-testid="income-month"
+            :class="phone ? 'icol' : ''"
+          >
+            <div
+              v-if="!phone"
+              class="tw"
+            >
+              <table class="tbl itbl">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t('income.colDate') }}</th>
+                    <th scope="col">{{ t('income.colName') }}</th>
+                    <th scope="col">{{ t('income.colAccount') }}</th>
+                    <th
+                      scope="col"
+                      class="r"
+                    >
+                      {{ t('income.colExpected') }}
+                    </th>
+                    <th
+                      scope="col"
+                      class="r"
+                    >
+                      {{ t('income.colGot') }}
+                    </th>
+                    <th scope="col">{{ t('income.colState') }}</th>
+                    <th scope="col"><span class="vh">{{ t('income.colAction') }}</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="r in rows"
+                    :key="r.key"
+                    :data-testid="
+                      r.line
+                        ? r.current
+                          ? `inc-row-${r.line.key}`
+                          : `inc-row-${r.ym}-${r.line.key}`
+                        : `inc-extra-${r.extra!.id}`
+                    "
+                    :class="{ cur: r.current }"
+                  >
+                    <td
+                      class="num nw"
+                      style="color: var(--ink-3)"
+                    >
+                      {{ mdd(r.date) }}
+                    </td>
+                    <td class="nmc">
+                      <b
+                        v-ell
+                        class="nm"
+                        >{{ r.name }}</b
+                      ><small
+                        v-ell
+                        class="hint"
+                        >{{ r.note }}</small
+                      >
+                    </td>
+                    <td class="accc"><Ell :text="accountName(r.accountId) || '—'" /></td>
+                    <td
+                      class="r num nw"
+                      style="color: var(--ink-3)"
+                    >
+                      {{ r.expected }}
+                    </td>
+                    <td
+                      class="r num nw"
+                      style="font-weight: 600; color: var(--in-ink)"
+                    >
+                      {{ r.got }}
+                    </td>
+                    <td class="nw">
+                      <Mark
+                        :mark="r.mark"
+                        focusable
+                      />
+                    </td>
+                    <td class="r nw">
+                      <RowActions
+                        :slots="1"
+                        :items="[rowAct(r)]"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
             <template v-else>
-              <div v-for="r in rows" :key="r.key" class="rcard" :data-testid="r.line ? (r.current ? `inc-row-${r.line.key}` : `inc-row-${r.ym}-${r.line.key}`) : `inc-extra-${r.extra!.id}`">
-                <div class="rch"><span class="nm"><b v-ell>{{ r.name }}</b><small v-ell>{{ mdd(r.date) }} · {{ r.note }}</small></span><Mark :mark="r.mark" focusable /></div>
+              <div
+                v-for="r in rows"
+                :key="r.key"
+                class="rcard"
+                :data-testid="
+                  r.line
+                    ? r.current
+                      ? `inc-row-${r.line.key}`
+                      : `inc-row-${r.ym}-${r.line.key}`
+                    : `inc-extra-${r.extra!.id}`
+                "
+              >
+                <div class="rch">
+                  <span class="nm"
+                    ><b v-ell>{{ r.name }}</b
+                    ><small v-ell>{{ mdd(r.date) }} · {{ r.note }}</small></span
+                  ><Mark
+                    :mark="r.mark"
+                    focusable
+                  />
+                </div>
                 <div class="rcb">
-                  <span class="nm"><small>{{ t('income.colExpected') }} {{ r.expected }}</small><b class="num" style="color:var(--in-ink)">{{ r.got }}</b></span>
-                  <RowActions :slots="1" :items="[rowAct(r)]" />
+                  <span class="nm"
+                    ><small>{{ t('income.colExpected') }} {{ r.expected }}</small
+                    ><b
+                      class="num"
+                      style="color: var(--in-ink)"
+                      >{{ r.got }}</b
+                    ></span
+                  >
+                  <RowActions
+                    :slots="1"
+                    :items="[rowAct(r)]"
+                  />
                 </div>
               </div>
             </template>
-            <EmptyState v-if="!rows.length" :title="t('income.noRows')" />
-            <div class="lmore"><Button sm icon="chev-d" data-testid="inc-more" @click="ledgerMonths += 6">{{ t('income.moreMonths', { n: 6 }) }}</Button><span class="hint">{{ t('income.shownMonths', { n: ledgerMonths }) }}</span></div>
-            <div class="tfoot" data-testid="inc-total">
+            <EmptyState
+              v-if="!rows.length"
+              :title="t('income.noRows')"
+            />
+            <div class="lmore">
+              <Button
+                sm
+                icon="chev-d"
+                data-testid="inc-more"
+                @click="ledgerMonths += 6"
+                >{{ t('income.moreMonths', { n: 6 }) }}</Button
+              ><span class="hint">{{ t('income.shownMonths', { n: ledgerMonths }) }}</span>
+            </div>
+            <div
+              class="tfoot"
+              data-testid="inc-total"
+            >
               <span class="tot num">
-                <b>{{ t('income.totalOf', { month: monthName }) }}<HelpButton :text="t('income.footHint')" /></b>
-                <span class="hint">{{ t('income.colExpected') }} {{ fmtMoney(income.expected) }}</span>
+                <b
+                  >{{ t('income.totalOf', { month: monthName })
+                  }}<HelpButton :text="t('income.footHint')"
+                /></b>
+                <span class="hint"
+                  >{{ t('income.colExpected') }} {{ fmtMoney(income.expected) }}</span
+                >
                 <b>{{ fmtMoney(income.total) }}</b>
                 <b :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b>
-                <span class="hint" data-testid="confirmed-n">{{ t('income.confirmedN', { n: fig.confirmed, m: monthRows.length }) }}</span>
+                <span
+                  class="hint"
+                  data-testid="confirmed-n"
+                  >{{ t('income.confirmedN', { n: fig.confirmed, m: monthRows.length }) }}</span
+                >
               </span>
-              <span style="flex-grow:1" />
-              <Button sm icon="plus" @click="extraEdit = null">{{ t('income.writeExtra') }}</Button>
+              <span style="flex-grow: 1" />
+              <Button
+                sm
+                icon="plus"
+                @click="extraEdit = null"
+                >{{ t('income.writeExtra') }}</Button
+              >
             </div>
           </div>
 
           <!-- 정기 수입 -->
-          <div v-if="tab === 'regular'" data-testid="income-regular" :class="phone ? 'icol' : ''">
+          <div
+            v-if="tab === 'regular'"
+            data-testid="income-regular"
+            :class="phone ? 'icol' : ''"
+          >
             <div :class="phone ? 'rhead' : 'tfoot top'">
-              <b>{{ t('income.regularTitle') }}</b><span style="flex-grow:1" />
-              <Button sm icon="plus" @click="incEdit = null">{{ t('income.regularAdd') }}</Button>
+              <b>{{ t('income.regularTitle') }}</b><span style="flex-grow: 1" />
+              <Button
+                sm
+                icon="plus"
+                @click="incEdit = null"
+                >{{ t('income.regularAdd') }}</Button
+              >
             </div>
-            <div v-for="g in regular" :key="g.id ?? 'salary'" :class="phone ? 'rcard' : 'rgrow'" :data-testid="g.id === null ? 'reg-salary' : `reg-${g.id}`">
-              <span class="nm"><b v-ell>{{ g.name }}</b><small v-ell>{{ g.rule }}<template v-if="phone && accountName(g.accountId)"> · {{ accountName(g.accountId) }}</template></small></span>
-              <span v-if="!phone" class="hint rga"><Ell :text="accountName(g.accountId) || '—'" /></span>
+            <div
+              v-for="g in regular"
+              :key="g.id ?? 'salary'"
+              :class="phone ? 'rcard' : 'rgrow'"
+              :data-testid="g.id === null ? 'reg-salary' : `reg-${g.id}`"
+            >
+              <span class="nm"
+                ><b v-ell>{{ g.name }}</b
+                ><small v-ell
+                  >{{ g.rule
+                  }}<template v-if="phone && accountName(g.accountId)">
+                    · {{ accountName(g.accountId) }}</template
+                  ></small
+                ></span
+              >
+              <span
+                v-if="!phone"
+                class="hint rga"
+                ><Ell :text="accountName(g.accountId) || '—'"
+              /></span>
               <b class="num rgv">{{ fmtMoney(g.amount) }}</b>
-              <RowActions :slots="2" :items="[
-                g.row?.open ? { icon: 'receipt', label: t('actual.writeName', { name: g.name }), tip: t('income.writeActual'), kind: 'pri', onClick: () => openRow(g.row!) }
-                : g.row ? { icon: 'receipt', label: t('actual.fixName', { name: g.name }), tip: t('actual.fix'), onClick: () => openRow(g.row!) } : null,
-                { icon: 'pencil', label: t('income.fixName', { name: g.name }), tip: t('kit.edit'), onClick: () => editRegular(g.id) }]" />
+              <RowActions
+                :slots="2"
+                :items="[
+                  g.row?.open
+                    ? {
+                        icon: 'receipt',
+                        label: t('actual.writeName', { name: g.name }),
+                        tip: t('income.writeActual'),
+                        kind: 'pri',
+                        onClick: () => openRow(g.row!),
+                      }
+                    : g.row
+                      ? {
+                          icon: 'receipt',
+                          label: t('actual.fixName', { name: g.name }),
+                          tip: t('actual.fix'),
+                          onClick: () => openRow(g.row!),
+                        }
+                      : null,
+                  {
+                    icon: 'pencil',
+                    label: t('income.fixName', { name: g.name }),
+                    tip: t('kit.edit'),
+                    onClick: () => editRegular(g.id),
+                  },
+                ]"
+              />
             </div>
           </div>
 
           <!-- 예상과의 차이: the last six months -->
-          <div v-if="tab === 'diff'" :class="phone ? 'scard' : 'tbody'" data-testid="income-history">
-            <DiffBars :bars="hist" :up="histUp" :down="histDown" :empty="{ label: t('income.histNone') }" :side="phone ? 80 : 96" data-testid="income-history-bars"
-              :label="t('income.historyLabel', { list: hist.map((h) => `${h.label} ${h.none ? t('income.histNone') : h.short}`).join(', ') })" />
-            <span class="hint num"><template v-if="avg">{{ t('income.avgLine', { n: avg.n }) }} <b :style="{ color: diffInk(avg.avg) }">{{ signed(avg.avg) }}</b></template><HelpButton :text="t('income.historyNote')" /></span>
+          <div
+            v-if="tab === 'diff'"
+            :class="phone ? 'scard' : 'tbody'"
+            data-testid="income-history"
+          >
+            <DiffBars
+              :bars="hist"
+              :up="histUp"
+              :down="histDown"
+              :empty="{ label: t('income.histNone') }"
+              :side="phone ? 80 : 96"
+              data-testid="income-history-bars"
+              :label="
+                t('income.historyLabel', {
+                  list: hist
+                    .map((h) => `${h.label} ${h.none ? t('income.histNone') : h.short}`)
+                    .join(', '),
+                })
+              "
+            />
+            <span class="hint num"
+              ><template v-if="avg"
+                >{{ t('income.avgLine', { n: avg.n }) }}
+                <b :style="{ color: diffInk(avg.avg) }">{{ signed(avg.avg) }}</b></template
+              ><HelpButton :text="t('income.historyNote')"
+            /></span>
           </div>
         </section>
       </div>
 
       <!-- the aside: shows only -->
-      <aside class="paside" :aria-label="t('income.box.title', { month: monthName })" data-testid="income-box">
-        <section class="scard" data-testid="income-salary">
+      <aside
+        class="paside"
+        :aria-label="t('income.box.title', { month: monthName })"
+        data-testid="income-box"
+      >
+        <section
+          class="scard"
+          data-testid="income-salary"
+        >
           <h2>{{ salaryName }}</h2>
           <KvList :items="salaryKv" />
         </section>
         <section class="scard">
-          <div class="sch"><h2>{{ t('income.aside.changeTitle') }}<HelpButton :text="t('income.aside.changeText')" /></h2><OpenLink to="/" :name="t('shell.pages.home')" /></div>
-          <span class="hint num">{{ t('income.aside.leftNow') }} <b data-testid="box-left" :style="{ color: left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }">{{ fmtMoney(left) }}</b></span>
-          <span class="hint num">{{ t('income.box.leftTitle') }} <b data-testid="box-diff" :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b></span>
+          <div class="sch">
+            <h2>
+              {{ t('income.aside.changeTitle') }}<HelpButton :text="t('income.aside.changeText')" />
+            </h2>
+            <OpenLink
+              to="/"
+              :name="t('shell.pages.home')"
+            />
+          </div>
+          <span class="hint num"
+            >{{ t('income.aside.leftNow') }}
+            <b
+              data-testid="box-left"
+              :style="{ color: left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
+              >{{ fmtMoney(left) }}</b
+            ></span
+          >
+          <span class="hint num"
+            >{{ t('income.box.leftTitle') }}
+            <b
+              data-testid="box-diff"
+              :style="{ color: diffInk(income.diff) }"
+              >{{ signed(income.diff) }}</b
+            ></span
+          >
         </section>
         <section class="scard">
           <!-- rule 5: the next three days; the link opens the 받은 돈 tab, which lists them all -->
-          <CapList :rows="days" :max="3" :key-of="(r) => r.key" :title="t('income.box.days')" :hint="t('income.box.count', { n: days.length })" :more-label="t('income.box.daysAll')" @more="tab = 'got'">
-            <template #default="{ row: r }"><PanelRow :data-income="r.line!.key" :name="r.name" :sub="`${mdd(r.date)} · ${r.accountId ? accountName(r.accountId) : t('income.box.toLeft')}`"
-              :dot="mark('in')" :amount="r.mark.main" :mark="r.mark" @receipt="openRow(r)" /></template>
+          <CapList
+            :rows="days"
+            :max="3"
+            :key-of="(r) => r.key"
+            :title="t('income.box.days')"
+            :hint="t('income.box.count', { n: days.length })"
+            :more-label="t('income.box.daysAll')"
+            @more="tab = 'got'"
+          >
+            <template #default="{ row: r }"
+              ><PanelRow
+                :data-income="r.line!.key"
+                :name="r.name"
+                :sub="`${mdd(r.date)} · ${r.accountId ? accountName(r.accountId) : t('income.box.toLeft')}`"
+                :dot="mark('in')"
+                :amount="r.mark.main"
+                :mark="r.mark"
+                @receipt="openRow(r)"
+            /></template>
           </CapList>
         </section>
         <section class="scard">
-          <div class="sch"><h2>{{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) }) }}<HelpButton :text="`${t('income.desc')}\n${t('income.box.foot')}`" /></h2><span class="hint">{{ t('income.box.nextHint', { n: next.rows.filter((r) => r.expected > 0).length }) }}</span></div>
-          <b class="num" style="font-size:22px;font-weight:700" data-testid="box-next">{{ fmtMoney(next.expected) }}</b>
+          <div class="sch">
+            <h2>
+              {{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) })
+              }}<HelpButton :text="`${t('income.desc')}\n${t('income.box.foot')}`" />
+            </h2>
+            <span class="hint">{{
+              t('income.box.nextHint', { n: next.rows.filter((r) => r.expected > 0).length })
+            }}</span>
+          </div>
+          <b
+            class="num"
+            style="font-size: 22px; font-weight: 700"
+            data-testid="box-next"
+            >{{ fmtMoney(next.expected) }}</b
+          >
         </section>
       </aside>
     </div>
 
-    <IncomeEditor v-if="incEdit !== undefined" :initial="incEdit" :month="month" @close="incEdit = undefined" />
-    <SalaryEditor v-if="salaryOpen" @close="salaryOpen = false" />
-    <ExtraIncomeEditor v-if="extraEdit !== undefined" :initial="extraEdit" :date="extraDate" :today="today" @close="extraEdit = undefined" />
+    <IncomeEditor
+      v-if="incEdit !== undefined"
+      :initial="incEdit"
+      :month="month"
+      @close="incEdit = undefined"
+    />
+    <SalaryEditor
+      v-if="salaryOpen"
+      @close="salaryOpen = false"
+    />
+    <ExtraIncomeEditor
+      v-if="extraEdit !== undefined"
+      :initial="extraEdit"
+      :date="extraDate"
+      :today="today"
+      @close="extraEdit = undefined"
+    />
 
     <!-- 실제 금액 넣기 (spec 020 R-3, R-5) -->
-    <ActualDialog v-if="act" :key="act.of.receipt?.id ?? `new-${act.row.ym}-${act.row.itemId}`" :name="act.row.name" :when="act.row.when" :est="expectedOf(act.of)" :act="actOf(act.of.receipt)"
-      income :salary="act.row.itemId === null" :others="others" :today="today" :effect="effectLine" @close="actClosed" @save="saveAct" @clear="clearAct" />
+    <ActualDialog
+      v-if="act"
+      :key="act.of.receipt?.id ?? `new-${act.row.ym}-${act.row.itemId}`"
+      :name="act.row.name"
+      :when="act.row.when"
+      :est="expectedOf(act.of)"
+      :act="actOf(act.of.receipt)"
+      income
+      :salary="act.row.itemId === null"
+      :others="others"
+      :today="today"
+      :effect="effectLine"
+      @close="actClosed"
+      @save="saveAct"
+      @clear="clearAct"
+    />
 
     <!-- the month's receipts of one line -->
-    <Dialog v-if="rcList" :title="t('income.receipt.title', { name: rcList.name, month: monthNameOf(rcList.ym) })" :hint="t('income.receipt.listDesc')" @close="rcList = null">
-      <div role="list" data-testid="receipt-list" style="display:flex;flex-direction:column">
-        <ListRow v-for="r in listed" :key="r.id" icon="receipt" tone="in" :name="r.date ? fmtDate(r.date) : t('income.receipt.noDate')"
-          :sub="[srcText(r), r.note].filter(Boolean).join(' · ')" :amount="fmtMoney(r.amount)"
-          :edit-label="t('income.receipt.editName', { amount: fmtMoney(r.amount) })" @pick="openReceipt(r)" @edit="openReceipt(r)" />
+    <Dialog
+      v-if="rcList"
+      :title="t('income.receipt.title', { name: rcList.name, month: monthNameOf(rcList.ym) })"
+      :hint="t('income.receipt.listDesc')"
+      @close="rcList = null"
+    >
+      <div
+        role="list"
+        data-testid="receipt-list"
+        style="display: flex; flex-direction: column"
+      >
+        <ListRow
+          v-for="r in listed"
+          :key="r.id"
+          icon="receipt"
+          tone="in"
+          :name="r.date ? fmtDate(r.date) : t('income.receipt.noDate')"
+          :sub="[srcText(r), r.note].filter(Boolean).join(' · ')"
+          :amount="fmtMoney(r.amount)"
+          :edit-label="t('income.receipt.editName', { amount: fmtMoney(r.amount) })"
+          @pick="openReceipt(r)"
+          @edit="openReceipt(r)"
+        />
       </div>
-      <SumLine :name="t('income.total')" :value="fmtMoney(listedSum)" data-testid="receipt-sum" />
+      <SumLine
+        :name="t('income.total')"
+        :value="fmtMoney(listedSum)"
+        data-testid="receipt-sum"
+      />
       <template #foot>
-        <Button sm icon="plus" @click="openReceipt(null)">{{ t('income.receipt.add') }}</Button>
-        <span style="flex-grow:1" />
-        <Button sm kind="ghost" @click="rcList = null">{{ t('common.close') }}</Button>
+        <Button
+          sm
+          icon="plus"
+          @click="openReceipt(null)"
+          >{{ t('income.receipt.add') }}</Button
+        >
+        <span style="flex-grow: 1" />
+        <Button
+          sm
+          kind="ghost"
+          @click="rcList = null"
+          >{{ t('common.close') }}</Button
+        >
       </template>
     </Dialog>
   </main>

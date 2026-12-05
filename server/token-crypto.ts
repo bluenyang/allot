@@ -4,19 +4,34 @@
 // refresh-token, account-info) are closed in server/auth.ts.
 import { encryptField, isSealed } from './crypto/keys'
 
-const TOKENS = { accessToken: 'access_token', refreshToken: 'refresh_token', idToken: 'id_token' } as const
+const TOKENS = {
+  accessToken: 'access_token',
+  refreshToken: 'refresh_token',
+  idToken: 'id_token',
+} as const
 type TokenField = keyof typeof TOKENS
 
-export const tokenRef = (providerId: string, accountId: string, column: string) =>
-  ({ table: 'account', column, row: `${providerId}/${accountId}` })
+export const tokenRef = (providerId: string, accountId: string, column: string) => ({
+  table: 'account',
+  column,
+  row: `${providerId}/${accountId}`,
+})
 
 /** account.create.before: seal every token the new row carries. */
-export async function sealNewAccountTokens<A extends { userId: string; providerId: string; accountId: string } & Partial<Record<TokenField, string | null>>>(acc: A): Promise<A> {
+export async function sealNewAccountTokens<
+  A extends { userId: string; providerId: string; accountId: string } & Partial<
+    Record<TokenField, string | null>
+  >,
+>(acc: A): Promise<A> {
   const out = { ...acc }
   for (const [field, column] of Object.entries(TOKENS) as [TokenField, string][]) {
     const v = acc[field]
     if (typeof v === 'string' && v !== '' && !isSealed(v)) {
-      out[field] = await encryptField(acc.userId, tokenRef(acc.providerId, acc.accountId, column), v) as A[TokenField]
+      out[field] = (await encryptField(
+        acc.userId,
+        tokenRef(acc.providerId, acc.accountId, column),
+        v,
+      )) as A[TokenField]
     }
   }
   return out
@@ -30,6 +45,7 @@ export async function sealNewAccountTokens<A extends { userId: string; providerI
  */
 export function dropTokenUpdates<D extends Record<string, unknown>>(data: D): D {
   const out: Record<string, unknown> = { ...data }
-  for (const field of Object.keys(TOKENS)) if (field in out && !isSealed(out[field])) out[field] = undefined
+  for (const field of Object.keys(TOKENS))
+    if (field in out && !isSealed(out[field])) out[field] = undefined
   return out as D
 }

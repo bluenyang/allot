@@ -6,32 +6,93 @@
 // can restyle the head. On a phone the shell's head shows the name: the line, then the month and CSV on one row, then
 // the buttons on the next, left-aligned.
 import type { RouteLocationRaw } from 'vue-router'
+
 import Button from './Button.vue'
 import IconButton from './IconButton.vue'
-import SoonButton from './SoonButton.vue'
 import type { IconName } from './icons'
+import SoonButton from './SoonButton.vue'
 
-export interface HeadAction { label: string; icon?: IconName; to?: RouteLocationRaw; disabled?: boolean; testid?: string; soon?: boolean }
-defineProps<{ title: string; desc?: string; csv?: { label: string; testid?: string }; add?: HeadAction | false | null; secondary?: HeadAction | false | null }>()
+export interface HeadAction {
+  label: string
+  icon?: IconName
+  to?: RouteLocationRaw
+  disabled?: boolean
+  testid?: string
+  soon?: boolean
+}
+defineProps<{
+  title: string
+  desc?: string
+  csv?: { label: string; testid?: string }
+  add?: HeadAction | false | null
+  secondary?: HeadAction | false | null
+}>()
 defineEmits<{ csv: []; add: []; secondary: [] }>()
 </script>
 
 <template>
   <header class="phead">
-    <div class="pht"><h1>{{ title }}</h1><p v-if="desc || $slots.desc"><slot name="desc">{{ desc }}</slot></p></div>
-    <div v-if="$slots.month || csv || add || secondary" class="pha">
-      <div v-if="$slots.month || csv" class="phm">
+    <div class="pht">
+      <h1>{{ title }}</h1>
+      <p v-if="desc || $slots.desc"><slot name="desc">{{ desc }}</slot></p>
+    </div>
+    <div
+      v-if="$slots.month || csv || add || secondary"
+      class="pha"
+    >
+      <div
+        v-if="$slots.month || csv"
+        class="phm"
+      >
         <slot name="month" />
-        <IconButton v-if="csv" head icon="download" :label="csv.label" :data-testid="csv.testid" @click="$emit('csv')" />
+        <IconButton
+          v-if="csv"
+          head
+          icon="download"
+          :label="csv.label"
+          :data-testid="csv.testid"
+          @click="$emit('csv')"
+        />
       </div>
-      <div v-if="add || secondary" class="phb">
+      <div
+        v-if="add || secondary"
+        class="phb"
+      >
         <template v-if="secondary">
-          <SoonButton v-if="secondary.soon" head>{{ secondary.label }}</SoonButton>
-          <Button v-else head :to="secondary.to" :disabled="secondary.disabled" :data-testid="secondary.testid" @click="$emit('secondary')">{{ secondary.label }}</Button>
+          <SoonButton
+            v-if="secondary.soon"
+            head
+            >{{ secondary.label }}</SoonButton
+          >
+          <Button
+            v-else
+            head
+            :to="secondary.to"
+            :disabled="secondary.disabled"
+            :data-testid="secondary.testid"
+            @click="$emit('secondary')"
+            >{{ secondary.label }}</Button
+          >
         </template>
         <template v-if="add">
-          <SoonButton v-if="add.soon" head pri :icon="add.icon">{{ add.label }}</SoonButton>
-          <Button v-else head kind="pri" :icon="add.icon" :to="add.to" :disabled="add.disabled" :data-testid="add.testid" @click="$emit('add')">{{ add.label }}</Button>
+          <SoonButton
+            v-if="add.soon"
+            head
+            pri
+            :icon="add.icon"
+            >{{ add.label }}</SoonButton
+          >
+          <Button
+            v-else
+            head
+            kind="pri"
+            :icon="add.icon"
+            :to="add.to"
+            :disabled="add.disabled"
+            :data-testid="add.testid"
+            @click="$emit('add')"
+            >{{ add.label }}</Button
+          >
         </template>
       </div>
     </div>

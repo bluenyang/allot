@@ -1,11 +1,16 @@
 import { ref } from 'vue'
+
 import { deleteItem, saveItem, type ListKey, type State } from './store'
 
 /**
  * Editing state for one list: open a copy, save it through the API, delete it.
  * The copy is edited, never the stored item, so "취소" leaves the data alone.
  */
-export function useEditor<K extends ListKey>(key: K, blank: () => State[K][number], validate?: (x: State[K][number]) => string | null) {
+export function useEditor<K extends ListKey>(
+  key: K,
+  blank: () => State[K][number],
+  validate?: (x: State[K][number]) => string | null,
+) {
   type Item = State[K][number]
   const item = ref<Item | null>(null)
   const error = ref('')

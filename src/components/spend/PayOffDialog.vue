@@ -3,18 +3,19 @@
 // (the sum of the rounds left, which can be lowered when the rest of the fee is waived). Every round left is merged into
 // one new round (`payOffEarly`); the merged ones stay in the list. Saved as the whole spending.
 import { computed, ref, watch } from 'vue'
+
+import type { Spending } from '../../data/types'
 import { t } from '../../i18n'
+import { payOffEarly, ymd } from '../../lib/calc'
+import { fmtMoney } from '../../lib/display'
+import { localToday } from '../../lib/now'
+import { useEditor } from '../../lib/useEditor'
 import Button from '../ui/Button.vue'
 import DateField from '../ui/DateField.vue'
 import Dialog from '../ui/Dialog.vue'
 import HelpButton from '../ui/HelpButton.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
 import Note from '../ui/Note.vue'
-import { useEditor } from '../../lib/useEditor'
-import { fmtMoney } from '../../lib/display'
-import { payOffEarly, ymd } from '../../lib/calc'
-import { localToday } from '../../lib/now'
-import type { Spending } from '../../data/types'
 
 const props = defineProps<{ spending: Spending }>()
 const emit = defineEmits<{ close: [] }>()
@@ -26,34 +27,92 @@ const sum = left.reduce((a, r) => a + r.amount, 0)
 const date = ref(today)
 const amount = ref<number | null>(sum)
 
-const { item: edit, error, busy, open, close, save } = useEditor('spendings', () => props.spending, (x) => {
-  if (!DATE.test(date.value)) return t('spending.inst.pay2.needDate')
-  if (typeof amount.value !== 'number' || !Number.isInteger(amount.value) || amount.value < 0) return t('spending.inst.pay2.needAmount')
-  x.rounds = payOffEarly(props.spending.rounds, date.value, amount.value) // from the saved rounds, so a retry after a refusal does not merge twice
-  return null
-})
+const {
+  item: edit,
+  error,
+  busy,
+  open,
+  close,
+  save,
+} = useEditor(
+  'spendings',
+  () => props.spending,
+  (x) => {
+    if (!DATE.test(date.value)) return t('spending.inst.pay2.needDate')
+    if (typeof amount.value !== 'number' || !Number.isInteger(amount.value) || amount.value < 0)
+      return t('spending.inst.pay2.needAmount')
+    x.rounds = payOffEarly(props.spending.rounds, date.value, amount.value) // from the saved rounds, so a retry after a refusal does not merge twice
+    return null
+  },
+)
 open(props.spending)
-watch(edit, (v) => { if (!v) emit('close') })
+watch(edit, (v) => {
+  if (!v) emit('close')
+})
 const title = t('spending.inst.pay2.title', { name: props.spending.name })
-const tip = computed(() => t('spending.inst.pay2.amountTip', { n: left.length, sum: fmtMoney(sum) }))
+const tip = computed(() =>
+  t('spending.inst.pay2.amountTip', { n: left.length, sum: fmtMoney(sum) }),
+)
 </script>
 
 <template>
-  <Dialog v-if="edit" :title="title" :width="480" @close="close">
+  <Dialog
+    v-if="edit"
+    :title="title"
+    :width="480"
+    @close="close"
+  >
     <Note>{{ t('spending.inst.pay2.note', { n: left.length }) }}</Note>
     <div class="fld">
-      <span id="po-date-l" class="lbl">{{ t('spending.inst.pay2.date') }}</span>
-      <DateField id="po-date" v-model="date" labelledby="po-date-l" :today="today" />
+      <span
+        id="po-date-l"
+        class="lbl"
+        >{{ t('spending.inst.pay2.date') }}</span
+      >
+      <DateField
+        id="po-date"
+        v-model="date"
+        labelledby="po-date-l"
+        :today="today"
+      />
     </div>
     <div class="fld">
-      <label class="lbl" for="po-amt">{{ t('spending.inst.pay2.amount') }} <HelpButton :text="tip" /></label>
-      <MoneyInput id="po-amt" v-model="amount" prefix="" />
+      <label
+        class="lbl"
+        for="po-amt"
+        >{{ t('spending.inst.pay2.amount') }} <HelpButton :text="tip"
+      /></label>
+      <MoneyInput
+        id="po-amt"
+        v-model="amount"
+        prefix=""
+      />
     </div>
-    <Note v-if="error" warn role="alert">{{ error }}</Note>
+    <Note
+      v-if="error"
+      warn
+      role="alert"
+      >{{ error }}</Note
+    >
     <template #foot>
-      <span class="hint" style="flex-grow:1">{{ t('spending.inst.pay2.hint') }}</span>
-      <Button sm kind="ghost" @click="close">{{ t('common.cancel') }}</Button>
-      <Button sm kind="pri" :disabled="busy" @click="save">{{ t('spending.inst.pay2.save') }}</Button>
+      <span
+        class="hint"
+        style="flex-grow: 1"
+        >{{ t('spending.inst.pay2.hint') }}</span
+      >
+      <Button
+        sm
+        kind="ghost"
+        @click="close"
+        >{{ t('common.cancel') }}</Button
+      >
+      <Button
+        sm
+        kind="pri"
+        :disabled="busy"
+        @click="save"
+        >{{ t('spending.inst.pay2.save') }}</Button
+      >
     </template>
   </Dialog>
 </template>

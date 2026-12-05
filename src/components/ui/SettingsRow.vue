@@ -4,5 +4,8 @@ defineProps<{ title: string; desc?: string; titleId?: string }>()
 </script>
 
 <template>
-  <div class="srow"><div class="sl"><b :id="titleId">{{ title }}</b><small v-if="desc">{{ desc }}</small></div><div class="sc"><slot /></div></div>
+  <div class="srow">
+    <div class="sl"><b :id="titleId">{{ title }}</b><small v-if="desc">{{ desc }}</small></div>
+    <div class="sc"><slot /></div>
+  </div>
 </template>

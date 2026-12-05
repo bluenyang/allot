@@ -5,21 +5,32 @@
 // and 허용한 리디렉션 주소 have no feature yet (the lifetime is fixed, clients register themselves): shown, 준비 중.
 // "새 연결은 매번 승인" is not built: the consent screen always runs.
 import { onActivated, onMounted, ref } from 'vue'
+
+import { lang, t, type MessageKey } from '../../i18n'
+import { api, ApiError } from '../../lib/api'
+import { sessionScope } from '../../lib/store'
+import { showToast } from '../../lib/toast'
 import Button from '../ui/Button.vue'
 import Dialog from '../ui/Dialog.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import IconTile from '../ui/IconTile.vue'
 import Note from '../ui/Note.vue'
 import Pill from '../ui/Pill.vue'
 import SoonButton from '../ui/SoonButton.vue'
-import { api, ApiError } from '../../lib/api'
-import { lang, t, type MessageKey } from '../../i18n'
-import { sessionScope } from '../../lib/store'
-import { showToast } from '../../lib/toast'
-import HelpButton from '../ui/HelpButton.vue'
 
 type Scope = 'allot:read' | 'allot:propose' | 'allot:apply'
-interface App { clientId: string; name: string; scope: Scope | null; connectedAt: string; lastUsedAt: string | null }
-const SCOPE: Record<Scope, MessageKey> = { 'allot:read': 'oauth.apps.read', 'allot:propose': 'oauth.apps.propose', 'allot:apply': 'oauth.apps.apply' }
+interface App {
+  clientId: string
+  name: string
+  scope: Scope | null
+  connectedAt: string
+  lastUsedAt: string | null
+}
+const SCOPE: Record<Scope, MessageKey> = {
+  'allot:read': 'oauth.apps.read',
+  'allot:propose': 'oauth.apps.propose',
+  'allot:apply': 'oauth.apps.apply',
+}
 const apps = ref<App[]>([])
 const enabled = ref(false)
 const loaded = ref(false)
@@ -29,7 +40,10 @@ const asking = ref<App | null>(null)
 
 const loc = () => (lang.value === 'en' ? 'en-US' : 'ko-KR')
 const day = (at: string) => new Date(at).toLocaleDateString(loc(), { dateStyle: 'medium' })
-const used = (at: string | null) => (at ? new Date(at).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' }) : t('oauth.apps.neverUsed'))
+const used = (at: string | null) =>
+  at
+    ? new Date(at).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' })
+    : t('oauth.apps.neverUsed')
 const scopeText = (s: Scope | null) => (s ? t(SCOPE[s]) : '—')
 
 async function load() {
@@ -66,30 +80,110 @@ async function disconnect() {
 </script>
 
 <template>
-  <section class="scard" data-testid="oauth-apps">
-    <div class="sch"><span class="setht"><h2>{{ t('settings.d22.oauthTitle') }}<HelpButton :text="`${t('oauth.apps.intro')}\n${t('settings.d22.oauthSub')}`" /></h2><Pill tone="brand">{{ t('settings.d22.recommended') }}</Pill></span></div>
-    <span v-if="!enabled" class="hint">{{ t('oauth.apps.off') }}</span>
-    <Note v-if="error" warn role="alert">{{ error }}</Note>
-    <ul v-if="apps.length" class="setlist">
-      <li v-for="a in apps" :key="a.clientId">
-        <IconTile icon="sparkles" tone="none" />
-        <span class="setnm"><b>{{ a.name }} <Pill :tone="a.scope === 'allot:read' ? 'none' : 'in'">{{ scopeText(a.scope) }}</Pill></b>
-          <small>{{ t('oauth.apps.colConnected') }} {{ day(a.connectedAt) }} · {{ t('oauth.apps.colLastUsed') }} {{ used(a.lastUsedAt) }}</small></span>
-        <Button sm :disabled="busy" :aria-label="t('oauth.apps.disconnectLabel', { name: a.name })" @click="asking = a">{{ t('settings.d22.disconnect') }}</Button>
+  <section
+    class="scard"
+    data-testid="oauth-apps"
+  >
+    <div class="sch">
+      <span class="setht"
+        ><h2>
+          {{ t('settings.d22.oauthTitle')
+          }}<HelpButton :text="`${t('oauth.apps.intro')}\n${t('settings.d22.oauthSub')}`" />
+        </h2>
+        <Pill tone="brand">{{ t('settings.d22.recommended') }}</Pill></span
+      >
+    </div>
+    <span
+      v-if="!enabled"
+      class="hint"
+      >{{ t('oauth.apps.off') }}</span
+    >
+    <Note
+      v-if="error"
+      warn
+      role="alert"
+      >{{ error }}</Note
+    >
+    <ul
+      v-if="apps.length"
+      class="setlist"
+    >
+      <li
+        v-for="a in apps"
+        :key="a.clientId"
+      >
+        <IconTile
+          icon="sparkles"
+          tone="none"
+        />
+        <span class="setnm"
+          ><b
+            >{{ a.name }}
+            <Pill :tone="a.scope === 'allot:read' ? 'none' : 'in'">{{
+              scopeText(a.scope)
+            }}</Pill></b
+          >
+          <small
+            >{{ t('oauth.apps.colConnected') }} {{ day(a.connectedAt) }} ·
+            {{ t('oauth.apps.colLastUsed') }} {{ used(a.lastUsedAt) }}</small
+          ></span
+        >
+        <Button
+          sm
+          :disabled="busy"
+          :aria-label="t('oauth.apps.disconnectLabel', { name: a.name })"
+          @click="asking = a"
+          >{{ t('settings.d22.disconnect') }}</Button
+        >
       </li>
     </ul>
-    <span v-else-if="loaded" class="hint">{{ t('oauth.apps.none') }}</span>
+    <span
+      v-else-if="loaded"
+      class="hint"
+      >{{ t('oauth.apps.none') }}</span
+    >
     <div class="setsub">
-      <div class="setsrow"><span class="setnm"><b>{{ t('settings.d22.tokenLife') }}</b><small>{{ t('settings.d22.tokenLifeNow') }}</small></span><SoonButton sm>{{ t('settings.d22.change') }}</SoonButton></div>
-      <div class="setsrow"><span class="setnm"><b>{{ t('settings.d22.redirects') }}</b><small>{{ t('settings.d22.redirectsNow') }}</small></span><SoonButton sm icon="plus">{{ t('settings.d22.addRedirect') }}</SoonButton></div>
+      <div class="setsrow">
+        <span class="setnm"
+          ><b>{{ t('settings.d22.tokenLife') }}</b
+          ><small>{{ t('settings.d22.tokenLifeNow') }}</small></span
+        ><SoonButton sm>{{ t('settings.d22.change') }}</SoonButton>
+      </div>
+      <div class="setsrow">
+        <span class="setnm"
+          ><b>{{ t('settings.d22.redirects') }}</b
+          ><small>{{ t('settings.d22.redirectsNow') }}</small></span
+        ><SoonButton
+          sm
+          icon="plus"
+          >{{ t('settings.d22.addRedirect') }}</SoonButton
+        >
+      </div>
     </div>
   </section>
-  <Dialog v-if="asking" :title="t('oauth.apps.confirmTitle', { name: asking.name })" :width="480" @close="asking = null">
+  <Dialog
+    v-if="asking"
+    :title="t('oauth.apps.confirmTitle', { name: asking.name })"
+    :width="480"
+    @close="asking = null"
+  >
     <Note>{{ t('oauth.apps.confirmBody') }}</Note>
     <template #foot>
-      <span style="flex-grow:1" />
-      <Button sm kind="ghost" @click="asking = null">{{ t('common.cancel') }}</Button>
-      <Button sm kind="danger" :disabled="busy" data-testid="oauth-disconnect" @click="disconnect">{{ t('oauth.apps.disconnect') }}</Button>
+      <span style="flex-grow: 1" />
+      <Button
+        sm
+        kind="ghost"
+        @click="asking = null"
+        >{{ t('common.cancel') }}</Button
+      >
+      <Button
+        sm
+        kind="danger"
+        :disabled="busy"
+        data-testid="oauth-disconnect"
+        @click="disconnect"
+        >{{ t('oauth.apps.disconnect') }}</Button
+      >
     </template>
   </Dialog>
 </template>

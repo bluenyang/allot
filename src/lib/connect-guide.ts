@@ -37,10 +37,19 @@ export interface ConnectApp {
 }
 
 const REPO = 'bluenyang/allot'
-const marketplace: ConnectStep = { text: 'connect.step.marketplace', code: () => `/plugin marketplace add ${REPO}` }
+const marketplace: ConnectStep = {
+  text: 'connect.step.marketplace',
+  code: () => `/plugin marketplace add ${REPO}`,
+}
 const address: ConnectStep = { text: 'connect.step.address', code: (f) => f.url }
-const CLAUDE_PLUGINS = { title: 'Install and manage plugins — Claude Code Docs', url: 'https://code.claude.com/docs/en/discover-plugins' }
-const CLAUDE_MCP = { title: 'Connect Claude Code to tools via MCP — Claude Code Docs', url: 'https://code.claude.com/docs/en/mcp' }
+const CLAUDE_PLUGINS = {
+  title: 'Install and manage plugins — Claude Code Docs',
+  url: 'https://code.claude.com/docs/en/discover-plugins',
+}
+const CLAUDE_MCP = {
+  title: 'Connect Claude Code to tools via MCP — Claude Code Docs',
+  url: 'https://code.claude.com/docs/en/mcp',
+}
 
 export const CONNECT_APPS: readonly ConnectApp[] = [
   {
@@ -83,8 +92,14 @@ export const CONNECT_APPS: readonly ConnectApp[] = [
     notes: ['connect.note.publicHttps'],
     skills: true,
     help: [
-      { title: 'Get started with custom connectors using remote MCP — Claude Help Center', url: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp' },
-      { title: 'Use skills in Claude — Claude Help Center', url: 'https://support.claude.com/en/articles/12512180-using-skills-in-claude' },
+      {
+        title: 'Get started with custom connectors using remote MCP — Claude Help Center',
+        url: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
+      },
+      {
+        title: 'Use skills in Claude — Claude Help Center',
+        url: 'https://support.claude.com/en/articles/12512180-using-skills-in-claude',
+      },
     ],
   },
   {
@@ -97,7 +112,12 @@ export const CONNECT_APPS: readonly ConnectApp[] = [
       { text: 'connect.step.consent', mode: 'oauth' },
     ],
     notes: ['connect.note.chatgptPlans', 'connect.note.publicHttps'],
-    help: [{ title: 'Connecting custom MCP servers in ChatGPT — OpenAI Help Center', url: 'https://help.openai.com/en/articles/12584461' }],
+    help: [
+      {
+        title: 'Connecting custom MCP servers in ChatGPT — OpenAI Help Center',
+        url: 'https://help.openai.com/en/articles/12584461',
+      },
+    ],
   },
   {
     id: 'codex',
@@ -106,13 +126,24 @@ export const CONNECT_APPS: readonly ConnectApp[] = [
     steps: [
       { text: 'connect.step.codexMarketplace', code: () => `codex plugin marketplace add ${REPO}` },
       { text: 'connect.step.codexPlugin', code: () => 'codex plugin add allot@allot' },
-      { text: 'connect.step.codexOauth', code: (f) => `codex mcp add allot --url ${f.url}`, mode: 'oauth' },
+      {
+        text: 'connect.step.codexOauth',
+        code: (f) => `codex mcp add allot --url ${f.url}`,
+        mode: 'oauth',
+      },
       { text: 'connect.step.codexLogin', code: () => 'codex mcp login allot', mode: 'oauth' },
-      { text: 'connect.step.codexKey', code: (f) => `codex mcp add allot --url ${f.url} --bearer-token-env-var ALLOT_API_KEY`, mode: 'key' },
+      {
+        text: 'connect.step.codexKey',
+        code: (f) => `codex mcp add allot --url ${f.url} --bearer-token-env-var ALLOT_API_KEY`,
+        mode: 'key',
+      },
     ],
     notes: ['connect.note.makeKey'],
     help: [
-      { title: 'Model Context Protocol — ChatGPT Learn', url: 'https://learn.chatgpt.com/docs/extend/mcp?surface=cli' },
+      {
+        title: 'Model Context Protocol — ChatGPT Learn',
+        url: 'https://learn.chatgpt.com/docs/extend/mcp?surface=cli',
+      },
       { title: 'Plugins — ChatGPT Learn', url: 'https://learn.chatgpt.com/docs/plugins' },
     ],
   },
@@ -121,15 +152,30 @@ export const CONNECT_APPS: readonly ConnectApp[] = [
     name: 'connect.app.geminiCli',
     auth: 'both',
     steps: [
-      { text: 'connect.step.geminiExtension', code: () => `gemini extensions install https://github.com/${REPO}` },
-      { text: 'connect.step.geminiOauth', code: (f) => `gemini mcp add --transport http allot ${f.url}`, mode: 'oauth' },
-      { text: 'connect.step.geminiKey', code: (f) => `gemini mcp add --transport http --header "Authorization: Bearer ${f.keyPh}" allot ${f.url}`, mode: 'key' },
+      {
+        text: 'connect.step.geminiExtension',
+        code: () => `gemini extensions install https://github.com/${REPO}`,
+      },
+      {
+        text: 'connect.step.geminiOauth',
+        code: (f) => `gemini mcp add --transport http allot ${f.url}`,
+        mode: 'oauth',
+      },
+      {
+        text: 'connect.step.geminiKey',
+        code: (f) =>
+          `gemini mcp add --transport http --header "Authorization: Bearer ${f.keyPh}" allot ${f.url}`,
+        mode: 'key',
+      },
     ],
     notes: ['connect.note.geminiMoved', 'connect.note.makeKey'],
     help: [
       { title: 'MCP servers with Gemini CLI', url: 'https://geminicli.com/docs/tools/mcp-server' },
       { title: 'Gemini CLI extensions', url: 'https://geminicli.com/docs/extensions/' },
-      { title: 'Transitioning Gemini CLI to Antigravity CLI — Google Developers Blog', url: 'https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli' },
+      {
+        title: 'Transitioning Gemini CLI to Antigravity CLI — Google Developers Blog',
+        url: 'https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli',
+      },
     ],
   },
   {
@@ -140,12 +186,19 @@ export const CONNECT_APPS: readonly ConnectApp[] = [
       { text: 'connect.step.agyClone', code: () => `git clone https://github.com/${REPO}` },
       { text: 'connect.step.agyPlugin', code: () => 'agy plugin install ./allot/plugins/allot' },
       { text: 'connect.step.agyOauth', code: (f) => `agy mcp add allot ${f.url}`, mode: 'oauth' },
-      { text: 'connect.step.agyKey', code: (f) => `agy mcp add --header "Authorization: Bearer ${f.keyPh}" allot ${f.url}`, mode: 'key' },
+      {
+        text: 'connect.step.agyKey',
+        code: (f) => `agy mcp add --header "Authorization: Bearer ${f.keyPh}" allot ${f.url}`,
+        mode: 'key',
+      },
     ],
     notes: ['connect.note.makeKey'],
     help: [
       { title: 'MCP — Google Antigravity Docs', url: 'https://antigravity.google/docs/mcp' },
-      { title: 'Plugins — Google Antigravity Docs', url: 'https://antigravity.google/docs/plugins' },
+      {
+        title: 'Plugins — Google Antigravity Docs',
+        url: 'https://antigravity.google/docs/plugins',
+      },
     ],
   },
   {
@@ -153,7 +206,12 @@ export const CONNECT_APPS: readonly ConnectApp[] = [
     name: 'connect.app.apiKey',
     auth: 'key',
     steps: [
-      { text: 'connect.step.keyCommand', code: (f) => `claude mcp add --transport http allot ${f.url} --header "Authorization: Bearer ${f.keyPh}"`, mode: 'key' },
+      {
+        text: 'connect.step.keyCommand',
+        code: (f) =>
+          `claude mcp add --transport http allot ${f.url} --header "Authorization: Bearer ${f.keyPh}"`,
+        mode: 'key',
+      },
     ],
     notes: ['connect.note.makeKey', 'connect.note.keyScope'],
     help: [CLAUDE_MCP],
@@ -165,21 +223,36 @@ export const CONNECT_APPS: readonly ConnectApp[] = [
     steps: [
       address,
       { text: 'connect.step.manualTransport' },
-      { text: 'connect.step.manualOauth', code: (f) => `${f.origin}/.well-known/oauth-protected-resource/mcp`, mode: 'oauth' },
-      { text: 'connect.step.manualKey', code: (f) => `Authorization: Bearer ${f.keyPh}`, mode: 'key' },
+      {
+        text: 'connect.step.manualOauth',
+        code: (f) => `${f.origin}/.well-known/oauth-protected-resource/mcp`,
+        mode: 'oauth',
+      },
+      {
+        text: 'connect.step.manualKey',
+        code: (f) => `Authorization: Bearer ${f.keyPh}`,
+        mode: 'key',
+      },
       { text: 'connect.step.manualSkills' },
     ],
     notes: ['connect.note.makeKey'],
     skills: true,
     help: [
-      { title: 'Transports — Model Context Protocol', url: 'https://modelcontextprotocol.io/specification/latest/basic/transports' },
-      { title: 'Authorization — Model Context Protocol', url: 'https://modelcontextprotocol.io/specification/latest/basic/authorization' },
+      {
+        title: 'Transports — Model Context Protocol',
+        url: 'https://modelcontextprotocol.io/specification/latest/basic/transports',
+      },
+      {
+        title: 'Authorization — Model Context Protocol',
+        url: 'https://modelcontextprotocol.io/specification/latest/basic/authorization',
+      },
     ],
   },
 ]
 
 /** The steps of an app with its codes filled in (pure; the screen and the tests use it). */
-export const filled = (app: ConnectApp, f: Fill) => app.steps.map((s) => ({ ...s, value: s.code?.(f) }))
+export const filled = (app: ConnectApp, f: Fill) =>
+  app.steps.map((s) => ({ ...s, value: s.code?.(f) }))
 
 /** OAuth is not possible on this server: the app cannot connect at all (it needs OAuth only). */
 export const blockedWithoutOauth = (app: ConnectApp) => app.auth === 'oauth'

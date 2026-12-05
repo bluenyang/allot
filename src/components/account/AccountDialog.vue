@@ -13,6 +13,36 @@
 // as it did) — the dialog says so first. A stopped account (stopFrom) can be sent to again (다시 보내기). The API decides
 // what is valid and its message is shown; delete asks first and says what goes with the account.
 import { computed, ref, watch } from 'vue'
+
+import type { Account, AccountUse, BudgetGroup } from '../../data/types'
+import { t, type MessageKey } from '../../i18n'
+import { targetsOf, transfersOf } from '../../lib/accounts'
+import {
+  chipOf,
+  chipValue,
+  fromChoice,
+  fromOf,
+  percentOfRatio,
+  ratioAmount,
+  ratioOfPercent,
+  type Chip,
+  type ChipPick,
+  type FromChoice,
+} from '../../lib/budget-page'
+import {
+  ACCOUNT_USES,
+  addYm,
+  groupAt,
+  groupOf,
+  phaseNumbers,
+  splitOf,
+  ymLabel,
+} from '../../lib/calc'
+import { wonText } from '../../lib/format'
+import { accountDefault, knownIcon } from '../../lib/icon-pick'
+import { thisYm } from '../../lib/month'
+import { store } from '../../lib/store'
+import { useEditor } from '../../lib/useEditor'
 import Button from '../ui/Button.vue'
 import Chips from '../ui/Chips.vue'
 import DangerBox from '../ui/DangerBox.vue'
@@ -20,23 +50,13 @@ import Dialog from '../ui/Dialog.vue'
 import Field from '../ui/Field.vue'
 import HelpButton from '../ui/HelpButton.vue'
 import IconPicker from '../ui/IconPicker.vue'
+import type { IconName } from '../ui/icons'
 import MoneyInput from '../ui/MoneyInput.vue'
 import Note from '../ui/Note.vue'
 import ReadValue from '../ui/ReadValue.vue'
 import Seg from '../ui/Seg.vue'
 import TextArea from '../ui/TextArea.vue'
 import TextInput from '../ui/TextInput.vue'
-import type { IconName } from '../ui/icons'
-import { t, type MessageKey } from '../../i18n'
-import { accountDefault, knownIcon } from '../../lib/icon-pick'
-import { targetsOf, transfersOf } from '../../lib/accounts'
-import { ACCOUNT_USES, addYm, groupAt, groupOf, phaseNumbers, splitOf, ymLabel } from '../../lib/calc'
-import { chipOf, chipValue, fromChoice, fromOf, percentOfRatio, ratioAmount, ratioOfPercent, type Chip, type ChipPick, type FromChoice } from '../../lib/budget-page'
-import { wonText } from '../../lib/format'
-import { useEditor } from '../../lib/useEditor'
-import { store } from '../../lib/store'
-import { thisYm } from '../../lib/month'
-import type { Account, AccountUse, BudgetGroup } from '../../data/types'
 
 const props = defineProps<{
   initial: Account | null
@@ -53,16 +73,42 @@ const now = thisYm()
 const startUse: AccountUse = props.initial?.use ?? props.use ?? 'other'
 const startGroup = groupOf({ use: startUse })
 const blank = (): Account => ({
-  id: '', name: '', role: '', inflow: '', outflow: '', bank: '', last4: '', kind: '', rate: '', term: '', buffer: 0, goal: null, annualLimit: null,
-  use: startUse, amount: (startGroup && splitOf(startGroup, store.settings) === 'amount' ? '' : 0) as number, ratio: null,
-  from: startGroup ? addYm(now, 1) : null, stopFrom: null, goalAck: null, note: '', amounts: {}, afterMaturity: '', icon: null,
+  id: '',
+  name: '',
+  role: '',
+  inflow: '',
+  outflow: '',
+  bank: '',
+  last4: '',
+  kind: '',
+  rate: '',
+  term: '',
+  buffer: 0,
+  goal: null,
+  annualLimit: null,
+  use: startUse,
+  amount: (startGroup && splitOf(startGroup, store.settings) === 'amount' ? '' : 0) as number,
+  ratio: null,
+  from: startGroup ? addYm(now, 1) : null,
+  stopFrom: null,
+  goalAck: null,
+  note: '',
+  amounts: {},
+  afterMaturity: '',
+  icon: null,
 })
 const step = ref(props.startStep ?? 1)
 const group = computed<BudgetGroup | null>(() => groupOf(edit.value))
 const mode = computed(() => (group.value ? splitOf(group.value, store.settings) : 'amount'))
 function validate(x: Account) {
-  if (!x.name.trim()) { step.value = 1; return t('payroll.needAccountName') }
-  if (group.value && mode.value === 'amount' && typeof x.amount !== 'number') { step.value = 2; return t('budget.editor.needAmount') }
+  if (!x.name.trim()) {
+    step.value = 1
+    return t('payroll.needAccountName')
+  }
+  if (group.value && mode.value === 'amount' && typeof x.amount !== 'number') {
+    step.value = 2
+    return t('budget.editor.needAmount')
+  }
   return null
 }
 const ed = useEditor('accounts', blank, validate)
@@ -74,22 +120,43 @@ if (edit.value) {
   edit.value.afterMaturity ??= ''
   edit.value.use ??= startUse
 }
-watch(edit, (v) => { if (!v) emit('close') })
+watch(edit, (v) => {
+  if (!v) emit('close')
+})
 const isNew = !props.initial
 const title = props.initial
-  ? (startGroup ? t(startGroup === 'saving' ? 'budget.editor.editSaving' : 'budget.editor.editInvest', { name: props.initial.name }) : t('accounts.editor.editTitle'))
-  : (startGroup ? t(startGroup === 'saving' ? 'budget.editor.addSaving' : 'budget.editor.addInvest') : t('accounts.editor.addTitle'))
+  ? startGroup
+    ? t(startGroup === 'saving' ? 'budget.editor.editSaving' : 'budget.editor.editInvest', {
+        name: props.initial.name,
+      })
+    : t('accounts.editor.editTitle')
+  : startGroup
+    ? t(startGroup === 'saving' ? 'budget.editor.addSaving' : 'budget.editor.addInvest')
+    : t('accounts.editor.addTitle')
 const steps = computed(() => [t('accounts.editor.stepBasic'), t('accounts.editor.stepMoney')])
 const isPay = computed(() => !!edit.value?.id && edit.value.id === store.settings.payAccountId)
 
 // ---------- 종류 (R-1) ----------
-const uses = computed<Chip[]>(() => ACCOUNT_USES.map((id) => ({ id, label: t(`mf.kind.${id}` as MessageKey) })))
-const useModel = computed({ get: () => edit.value?.use ?? 'other', set: (v: string) => { edit.value!.use = v as AccountUse } })
+const uses = computed<Chip[]>(() =>
+  ACCOUNT_USES.map((id) => ({ id, label: t(`mf.kind.${id}` as MessageKey) })),
+)
+const useModel = computed({
+  get: () => edit.value?.use ?? 'other',
+  set: (v: string) => {
+    edit.value!.use = v as AccountUse
+  },
+})
 /** a saved item that leaves the menu loses its monthly amount, ratio and phase amounts (said before the save) */
 const leaves = computed(() => !!props.initial && !!groupOf(props.initial) && !group.value)
 
 // text fields the stored row may lack (an account saved before the field existed): shown empty, written only when typed
-const text = (k: 'bank' | 'last4' | 'rate' | 'note' | 'afterMaturity' | 'role') => computed({ get: () => edit.value?.[k] ?? '', set: (v: string) => { edit.value![k] = v } })
+const text = (k: 'bank' | 'last4' | 'rate' | 'note' | 'afterMaturity' | 'role') =>
+  computed({
+    get: () => edit.value?.[k] ?? '',
+    set: (v: string) => {
+      edit.value![k] = v
+    },
+  })
 const bank = text('bank')
 const last4 = text('last4')
 const rate = text('rate')
@@ -100,14 +167,23 @@ const memo = text('role')
 // S-19: null = the default of its kind; a stored name the picker does not know is kept until another is picked (S-22)
 const fallback = computed(() => accountDefault(edit.value ?? {}))
 const iconDef = computed(() => !knownIcon(edit.value?.icon))
-const icon = computed({ get: (): IconName => knownIcon(edit.value?.icon) ?? fallback.value, set: (v: IconName) => { edit.value!.icon = v } })
+const icon = computed({
+  get: (): IconName => knownIcon(edit.value?.icon) ?? fallback.value,
+  set: (v: IconName) => {
+    edit.value!.icon = v
+  },
+})
 const receives = computed(() => (edit.value?.id ? targetsOf(store.targets, edit.value.id) : []))
 
 // ---------- the product kind of a Savings / Investment item (spec 013 S-5) ----------
-const KIND_IDS: Record<BudgetGroup, string[]> = { saving: ['fixed', 'free', 'parking', 'deposit', 'other'], invest: ['isa', 'pension', 'irp', 'cma', 'stock', 'other'] }
+const KIND_IDS: Record<BudgetGroup, string[]> = {
+  saving: ['fixed', 'free', 'parking', 'deposit', 'other'],
+  invest: ['isa', 'pension', 'irp', 'cma', 'stock', 'other'],
+}
 /** The annual limits a kind chip fills in when the field is empty (S-5; the user can change them). */
 const LIMITS: Record<string, number> = { isa: 20_000_000, pension: 6_000_000, irp: 9_000_000 }
-const kindsOf = (g: BudgetGroup): Chip[] => KIND_IDS[g].map((id) => ({ id, label: t(`budget.kinds.${g}.${id}` as MessageKey) }))
+const kindsOf = (g: BudgetGroup): Chip[] =>
+  KIND_IDS[g].map((id) => ({ id, label: t(`budget.kinds.${g}.${id}` as MessageKey) }))
 const kinds = computed(() => (group.value ? kindsOf(group.value) : []))
 const otherKind = computed(() => kinds.value.find((k) => k.id === 'other')?.label ?? '')
 const kindPick = ref<ChipPick>({ id: null, text: '' })
@@ -115,7 +191,11 @@ const limitFilled = ref('')
 function pickKind(id: string) {
   kindPick.value = { id, text: kindPick.value.text }
   const x = edit.value!
-  if (group.value === 'invest' && LIMITS[id] !== undefined && (x.annualLimit === null || x.annualLimit === undefined)) {
+  if (
+    group.value === 'invest' &&
+    LIMITS[id] !== undefined &&
+    (x.annualLimit === null || x.annualLimit === undefined)
+  ) {
     x.annualLimit = LIMITS[id]!
     limitFilled.value = kinds.value.find((k) => k.id === id)!.label
   }
@@ -125,19 +205,34 @@ function readKind(g: BudgetGroup | null) {
   if (!g) return
   const stored = edit.value?.kind ?? ''
   if (stored) kindPick.value = chipOf(stored, kindsOf(g), 'other')
-  else if (isNew) { kindPick.value = { id: null, text: kindPick.value.text }; pickKind(kindsOf(g)[0]!.id) }
-  else kindPick.value = { id: null, text: '' }
+  else if (isNew) {
+    kindPick.value = { id: null, text: kindPick.value.text }
+    pickKind(kindsOf(g)[0]!.id)
+  } else kindPick.value = { id: null, text: '' }
 }
 readKind(group.value)
 watch(group, (g) => readKind(g))
 /** the typed text is kept for a later 기타; pressing the chosen chip again chooses none (an empty kind, as the API takes) */
-const clearKind = () => { kindPick.value = { id: null, text: kindPick.value.text } }
-const kindModel = computed({ get: () => kindPick.value.id ?? '', set: (id: string) => pickKind(id) })
-const kindText = computed({ get: () => kindPick.value.text, set: (v: string) => { kindPick.value = { id: kindPick.value.id, text: v } } })
+const clearKind = () => {
+  kindPick.value = { id: null, text: kindPick.value.text }
+}
+const kindModel = computed({
+  get: () => kindPick.value.id ?? '',
+  set: (id: string) => pickKind(id),
+})
+const kindText = computed({
+  get: () => kindPick.value.text,
+  set: (v: string) => {
+    kindPick.value = { id: kindPick.value.id, text: v }
+  },
+})
 const cat = computed(() => (group.value ? t(`budget.${group.value}.cat` as MessageKey) : ''))
 
 function next() {
-  if (!edit.value!.name.trim()) { ed.error.value = t('payroll.needAccountName'); return }
+  if (!edit.value!.name.trim()) {
+    ed.error.value = t('payroll.needAccountName')
+    return
+  }
   ed.error.value = ''
   step.value = 2
 }
@@ -145,33 +240,85 @@ function next() {
 // ---------- step 2 ----------
 const amount = computed({
   get: () => (typeof edit.value!.amount === 'number' ? edit.value!.amount : null),
-  set: (v: number | null) => { edit.value!.amount = (v ?? '') as number },
+  set: (v: number | null) => {
+    edit.value!.amount = (v ?? '') as number
+  },
 })
-const buffer = computed({ get: () => edit.value?.buffer ?? null, set: (v: number | null) => { edit.value!.buffer = v as number } })
-const goal = computed({ get: () => edit.value?.goal ?? null, set: (v: number | null) => { edit.value!.goal = v } })
-const limit = computed({ get: () => edit.value?.annualLimit ?? null, set: (v: number | null) => { edit.value!.annualLimit = v; limitFilled.value = '' } })
+const buffer = computed({
+  get: () => edit.value?.buffer ?? null,
+  set: (v: number | null) => {
+    edit.value!.buffer = v as number
+  },
+})
+const goal = computed({
+  get: () => edit.value?.goal ?? null,
+  set: (v: number | null) => {
+    edit.value!.goal = v
+  },
+})
+const limit = computed({
+  get: () => edit.value?.annualLimit ?? null,
+  set: (v: number | null) => {
+    edit.value!.annualLimit = v
+    limitFilled.value = ''
+  },
+})
 const pct = ref<number | null>(((p) => (p === '' ? null : p))(percentOfRatio(props.initial?.ratio)))
-const month = computed(() => (group.value ? groupAt(group.value, store.accounts, store.phases, store.targets, store.settings, now) : null))
+const month = computed(() =>
+  group.value
+    ? groupAt(group.value, store.accounts, store.phases, store.targets, store.settings, now)
+    : null,
+)
 const total = computed(() => props.total ?? month.value?.total ?? 0)
 const monthlyOfPct = computed(() => ratioAmount(total.value, ratioOfPercent(pct.value)))
-const others = computed(() => (month.value?.rows ?? []).filter((r) => r.account.id !== edit.value?.id).reduce((a, r) => a + r.amount, 0))
+const others = computed(() =>
+  (month.value?.rows ?? [])
+    .filter((r) => r.account.id !== edit.value?.id)
+    .reduce((a, r) => a + r.amount, 0),
+)
 
 const TERM_IDS = ['m6', 'm12', 'm24', 'none', 'other'] as const
-const terms: Chip[] = TERM_IDS.map((id) => ({ id, label: t(`budget.terms.${id}` as MessageKey) }))
-const termPick = ref<ChipPick>(isNew ? { id: 'm12', text: '' } : chipOf(props.initial!.term, terms, 'other'))
-const termModel = computed({ get: () => termPick.value.id ?? '', set: (id: string) => { termPick.value = { id, text: termPick.value.text } } })
-const termText = computed({ get: () => termPick.value.text, set: (v: string) => { termPick.value = { id: termPick.value.id, text: v } } })
+const terms: Chip[] = TERM_IDS.map((id) => ({
+  id,
+  label: t(`budget.terms.${id}` as MessageKey),
+}))
+const termPick = ref<ChipPick>(
+  isNew ? { id: 'm12', text: '' } : chipOf(props.initial!.term, terms, 'other'),
+)
+const termModel = computed({
+  get: () => termPick.value.id ?? '',
+  set: (id: string) => {
+    termPick.value = { id, text: termPick.value.text }
+  },
+})
+const termText = computed({
+  get: () => termPick.value.text,
+  set: (v: string) => {
+    termPick.value = { id: termPick.value.id, text: v }
+  },
+})
 
 const keptFrom = props.initial ? (props.initial.from ?? null) : null
 const fromSel = ref<FromChoice>(props.initial ? fromChoice(props.initial.from, now) : 'next')
 const fromOpts = computed(() => [
-  ...(props.initial && fromChoice(keptFrom, now) === 'kept' ? [{ id: 'kept' as FromChoice, label: keptFrom ? t('budget.editor.fromKept', { ym: keptFrom }) : t('budget.editor.fromStart') }] : []),
+  ...(props.initial && fromChoice(keptFrom, now) === 'kept'
+    ? [
+        {
+          id: 'kept' as FromChoice,
+          label: keptFrom
+            ? t('budget.editor.fromKept', { ym: keptFrom })
+            : t('budget.editor.fromStart'),
+        },
+      ]
+    : []),
   { id: 'now' as FromChoice, label: t('budget.editor.fromNow') },
   { id: 'next' as FromChoice, label: t('budget.editor.fromNext') },
 ])
 
 const numbers = computed(() => phaseNumbers(store.phases))
-const phaseList = computed(() => [...store.phases].sort((a, b) => (numbers.value[a.id] ?? 0) - (numbers.value[b.id] ?? 0)))
+const phaseList = computed(() =>
+  [...store.phases].sort((a, b) => (numbers.value[a.id] ?? 0) - (numbers.value[b.id] ?? 0)),
+)
 const phaseValue = (id: string) => edit.value!.amounts?.[id] ?? null
 function setPhase(id: string, v: number | null) {
   const a = (edit.value!.amounts ??= {})
@@ -208,8 +355,12 @@ function resume() {
 
 // ---------- delete ----------
 const askDel = ref(false)
-const delTransfers = computed(() => (props.initial ? transfersOf(store.transfers, props.initial.id).length : 0))
-const delAmount = computed(() => month.value?.rows.find((r) => r.account.id === props.initial?.id)?.amount ?? 0)
+const delTransfers = computed(() =>
+  props.initial ? transfersOf(store.transfers, props.initial.id).length : 0,
+)
+const delAmount = computed(
+  () => month.value?.rows.find((r) => r.account.id === props.initial?.id)?.amount ?? 0,
+)
 async function confirmDelete() {
   askDel.value = false
   await ed.remove()
@@ -217,194 +368,534 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <Dialog v-if="edit" :title="title" :hint="t('accounts.editor.desc')" :width="680" :steps="steps" :step="step"
-    data-testid="account-dialog" @close="ed.close">
-    <Note v-if="edit.stopFrom" warn data-testid="account-stopped">
+  <Dialog
+    v-if="edit"
+    :title="title"
+    :hint="t('accounts.editor.desc')"
+    :width="680"
+    :steps="steps"
+    :step="step"
+    data-testid="account-dialog"
+    @close="ed.close"
+  >
+    <Note
+      v-if="edit.stopFrom"
+      warn
+      data-testid="account-stopped"
+    >
       {{ t('accounts.editor.stoppedText', { ym: ymLabel(edit.stopFrom) }) }}
-      <Button sm :disabled="ed.busy.value" style="margin-left:8px" @click="resume">{{ t('accounts.editor.resume')
-        }}</Button>
+      <Button
+        sm
+        :disabled="ed.busy.value"
+        style="margin-left: 8px"
+        @click="resume"
+        >{{ t('accounts.editor.resume') }}</Button
+      >
     </Note>
 
     <template v-if="step === 1">
       <div class="fld">
-        <span id="ac-use-l" class="lbl">{{ t('accounts.editor.use') }}<span class="req" aria-hidden="true">*</span>
+        <span
+          id="ac-use-l"
+          class="lbl"
+          >{{ t('accounts.editor.use')
+          }}<span
+            class="req"
+            aria-hidden="true"
+            >*</span
+          >
           <HelpButton
-            :text="group ? `${t('accounts.editor.useTip')}\n${t('accounts.editor.useItem')}` : t('accounts.editor.useTip')" />
+            :text="
+              group
+                ? `${t('accounts.editor.useTip')}\n${t('accounts.editor.useItem')}`
+                : t('accounts.editor.useTip')
+            "
+          />
         </span>
-        <Chips v-model="useModel" :items="uses" labelledby="ac-use-l" data-testid="ac-use" />
-        <span v-if="isPay" class="hint">{{ t('accounts.editor.usePay') }}</span>
+        <Chips
+          v-model="useModel"
+          :items="uses"
+          labelledby="ac-use-l"
+          data-testid="ac-use"
+        />
+        <span
+          v-if="isPay"
+          class="hint"
+          >{{ t('accounts.editor.usePay') }}</span
+        >
       </div>
-      <Note v-if="leaves" warn data-testid="ac-leaves">{{ t('accounts.editor.leaveItem', {
-        cat:
-          t(`budget.${groupOf(props.initial)}.cat` as MessageKey) }) }}</Note>
-      <Field v-slot="{ id }" :label="t('payroll.account')" req>
-        <TextInput :id="id" v-model="edit.name" autocomplete="off"
-          :placeholder="group ? t(group === 'saving' ? 'budget.editor.namePhSaving' : 'budget.editor.namePhInvest') : undefined"
-          data-testid="ac-name" />
+      <Note
+        v-if="leaves"
+        warn
+        data-testid="ac-leaves"
+        >{{
+          t('accounts.editor.leaveItem', {
+            cat: t(`budget.${groupOf(props.initial)}.cat` as MessageKey),
+          })
+        }}</Note
+      >
+      <Field
+        v-slot="{ id }"
+        :label="t('payroll.account')"
+        req
+      >
+        <TextInput
+          :id="id"
+          v-model="edit.name"
+          autocomplete="off"
+          :placeholder="
+            group
+              ? t(group === 'saving' ? 'budget.editor.namePhSaving' : 'budget.editor.namePhInvest')
+              : undefined
+          "
+          data-testid="ac-name"
+        />
       </Field>
-      <Field :label="t('kit.icon')" as-button>
-        <IconPicker v-model="icon" :def="iconDef" can-def :note="t('fa.acc.iconNote')" @def="edit.icon = null" />
+      <Field
+        :label="t('kit.icon')"
+        as-button
+      >
+        <IconPicker
+          v-model="icon"
+          :def="iconDef"
+          can-def
+          :note="t('fa.acc.iconNote')"
+          @def="edit.icon = null"
+        />
       </Field>
-      <div v-if="group" class="fld">
-        <span id="bi-kind-l" class="lbl">{{ t(group === 'saving' ? 'budget.editor.kindSaving' :
-          'budget.editor.kindInvest') }}</span>
-        <Chips :key="group" v-model="kindModel" :items="kinds" labelledby="bi-kind-l" clearable data-testid="bi-kind"
-          @clear="clearKind" />
-        <TextInput v-if="kindPick.id === 'other'" v-model="kindText" autocomplete="off"
-          :placeholder="t('budget.editor.kindOther')" data-testid="bi-kind-other"
-          :aria-label="t('budget.editor.kindOther')" />
-        <span v-if="limitFilled" class="hint">{{ t('budget.editor.limitFilled', { kind: limitFilled }) }}</span>
+      <div
+        v-if="group"
+        class="fld"
+      >
+        <span
+          id="bi-kind-l"
+          class="lbl"
+          >{{
+            t(group === 'saving' ? 'budget.editor.kindSaving' : 'budget.editor.kindInvest')
+          }}</span
+        >
+        <Chips
+          :key="group"
+          v-model="kindModel"
+          :items="kinds"
+          labelledby="bi-kind-l"
+          clearable
+          data-testid="bi-kind"
+          @clear="clearKind"
+        />
+        <TextInput
+          v-if="kindPick.id === 'other'"
+          v-model="kindText"
+          autocomplete="off"
+          :placeholder="t('budget.editor.kindOther')"
+          data-testid="bi-kind-other"
+          :aria-label="t('budget.editor.kindOther')"
+        />
+        <span
+          v-if="limitFilled"
+          class="hint"
+          >{{ t('budget.editor.limitFilled', { kind: limitFilled }) }}</span
+        >
       </div>
       <div class="fld">
         <div class="g2">
-          <Field v-slot="{ id }" :label="t(group === 'invest' ? 'budget.editor.bankInvest' : 'accounts.editor.bank')"
-            opt>
-            <TextInput :id="id" v-model="bank" autocomplete="off"
-              :placeholder="group ? t(group === 'saving' ? 'budget.editor.bankPh' : 'budget.editor.bankPhInvest') : undefined"
-              data-testid="ac-bank" />
+          <Field
+            v-slot="{ id }"
+            :label="t(group === 'invest' ? 'budget.editor.bankInvest' : 'accounts.editor.bank')"
+            opt
+          >
+            <TextInput
+              :id="id"
+              v-model="bank"
+              autocomplete="off"
+              :placeholder="
+                group
+                  ? t(group === 'saving' ? 'budget.editor.bankPh' : 'budget.editor.bankPhInvest')
+                  : undefined
+              "
+              data-testid="ac-bank"
+            />
           </Field>
-          <Field v-slot="{ id }" :label="t('accounts.editor.last4')" opt>
-            <TextInput :id="id" v-model="last4" inputmode="numeric" autocomplete="off"
-              :placeholder="t('accounts.editor.last4Ph')" data-testid="ac-last4" />
+          <Field
+            v-slot="{ id }"
+            :label="t('accounts.editor.last4')"
+            opt
+          >
+            <TextInput
+              :id="id"
+              v-model="last4"
+              inputmode="numeric"
+              autocomplete="off"
+              :placeholder="t('accounts.editor.last4Ph')"
+              data-testid="ac-last4"
+            />
           </Field>
         </div>
         <span class="hint">{{ t('accounts.editor.bankHint') }}</span>
       </div>
-      <Field v-slot="{ id }" :label="t('accounts.editor.memo')" opt :hint="t('accounts.editor.memoHint')">
-        <TextInput :id="id" v-model="memo" autocomplete="off" data-testid="ac-role" />
+      <Field
+        v-slot="{ id }"
+        :label="t('accounts.editor.memo')"
+        opt
+        :hint="t('accounts.editor.memoHint')"
+      >
+        <TextInput
+          :id="id"
+          v-model="memo"
+          autocomplete="off"
+          data-testid="ac-role"
+        />
       </Field>
       <div class="g2">
-        <Field v-slot="{ id }" :label="t('payroll.inflow')" opt>
-          <TextInput :id="id" v-model="edit.inflow" autocomplete="off" data-testid="ac-in" />
+        <Field
+          v-slot="{ id }"
+          :label="t('payroll.inflow')"
+          opt
+        >
+          <TextInput
+            :id="id"
+            v-model="edit.inflow"
+            autocomplete="off"
+            data-testid="ac-in"
+          />
         </Field>
-        <Field v-slot="{ id }" :label="t('payroll.outflow')" opt>
-          <TextInput :id="id" v-model="edit.outflow" autocomplete="off" data-testid="ac-out" />
+        <Field
+          v-slot="{ id }"
+          :label="t('payroll.outflow')"
+          opt
+        >
+          <TextInput
+            :id="id"
+            v-model="edit.outflow"
+            autocomplete="off"
+            data-testid="ac-out"
+          />
         </Field>
       </div>
-      <Field v-if="edit.id" :label="t('accounts.editor.receives')" :hint="t('accounts.editor.receivesHint')" as-button>
-        <ReadValue>{{receives.length ? receives.map((x) => x.name).join(', ') : t('accounts.editor.receivesNone')}}
+      <Field
+        v-if="edit.id"
+        :label="t('accounts.editor.receives')"
+        :hint="t('accounts.editor.receivesHint')"
+        as-button
+      >
+        <ReadValue
+          >{{
+            receives.length
+              ? receives.map((x) => x.name).join(', ')
+              : t('accounts.editor.receivesNone')
+          }}
         </ReadValue>
       </Field>
     </template>
 
     <template v-else>
       <template v-if="group">
-        <div v-if="mode === 'amount'" class="fld">
-          <span class="lbl"><label for="bi-amount">{{ t('budget.editor.amountGroup') }}</label><span class="req"
-              aria-hidden="true">*</span>
-            <HelpButton :text="t('budget.editor.amountTipGroup', { others: wonText(others), cat })" />
+        <div
+          v-if="mode === 'amount'"
+          class="fld"
+        >
+          <span class="lbl"
+            ><label for="bi-amount">{{ t('budget.editor.amountGroup') }}</label
+            ><span
+              class="req"
+              aria-hidden="true"
+              >*</span
+            >
+            <HelpButton
+              :text="t('budget.editor.amountTipGroup', { others: wonText(others), cat })"
+            />
           </span>
-          <MoneyInput id="bi-amount" v-model="amount" data-testid="bi-amount" />
+          <MoneyInput
+            id="bi-amount"
+            v-model="amount"
+            data-testid="bi-amount"
+          />
           <span class="hint">{{ t('budget.v.splitIsAmount', { cat }) }}</span>
         </div>
-        <div v-else class="fld">
-          <span class="lbl"><label for="bi-pct">{{ t('budget.editor.ratio', { cat }) }}</label><span class="req"
-              aria-hidden="true">*</span>
+        <div
+          v-else
+          class="fld"
+        >
+          <span class="lbl"
+            ><label for="bi-pct">{{ t('budget.editor.ratio', { cat }) }}</label
+            ><span
+              class="req"
+              aria-hidden="true"
+              >*</span
+            >
             <HelpButton :text="t('budget.editor.ratioTip', { cat, total: wonText(total) })" />
           </span>
-          <MoneyInput id="bi-pct" v-model="pct" decimal prefix="" suffix="%" describedby="bi-pct-h"
-            data-testid="bi-pct" />
-          <span id="bi-pct-h" class="hint num">{{ t('budget.editor.ratioMonthly', { amount: wonText(monthlyOfPct) }) }}
-            · {{ t('budget.v.splitIsRatio', { cat }) }}</span>
+          <MoneyInput
+            id="bi-pct"
+            v-model="pct"
+            decimal
+            prefix=""
+            suffix="%"
+            describedby="bi-pct-h"
+            data-testid="bi-pct"
+          />
+          <span
+            id="bi-pct-h"
+            class="hint num"
+            >{{ t('budget.editor.ratioMonthly', { amount: wonText(monthlyOfPct) }) }} ·
+            {{ t('budget.v.splitIsRatio', { cat }) }}</span
+          >
         </div>
-        <div v-if="mode === 'amount' && phaseList.length" class="fld">
-          <span class="lbl">{{ t('budget.editor.phases') }} <span class="opt">{{ t('kit.optional') }}</span></span>
+        <div
+          v-if="mode === 'amount' && phaseList.length"
+          class="fld"
+        >
+          <span class="lbl"
+            >{{ t('budget.editor.phases') }} <span class="opt">{{ t('kit.optional') }}</span></span
+          >
           <span class="hint">{{ t('budget.editor.phasesHint') }}</span>
           <div class="g2">
-            <Field v-for="p in phaseList" :key="p.id" v-slot="{ id }"
+            <Field
+              v-for="p in phaseList"
+              :key="p.id"
+              v-slot="{ id }"
               :label="t('budget.editor.phaseLabel', { n: numbers[p.id] ?? 0, name: p.name })"
-              :hint="p.to ? t('budget.editor.phaseRange', { from: p.from, to: p.to }) : t('budget.editor.phaseOpen', { from: p.from })">
-              <MoneyInput :id="id" :model-value="phaseValue(p.id)" :data-testid="`bi-ph-${p.id}`"
-                @update:model-value="setPhase(p.id, $event)" />
+              :hint="
+                p.to
+                  ? t('budget.editor.phaseRange', { from: p.from, to: p.to })
+                  : t('budget.editor.phaseOpen', { from: p.from })
+              "
+            >
+              <MoneyInput
+                :id="id"
+                :model-value="phaseValue(p.id)"
+                :data-testid="`bi-ph-${p.id}`"
+                @update:model-value="setPhase(p.id, $event)"
+              />
             </Field>
           </div>
         </div>
         <template v-if="group === 'saving'">
           <div class="fld">
-            <span class="lbl"><label for="bi-rate">{{ t('budget.editor.rate') }}</label> <span class="opt">{{
-              t('kit.optional') }}</span>
+            <span class="lbl"
+              ><label for="bi-rate">{{ t('budget.editor.rate') }}</label> <span class="opt">{{
+                t('kit.optional')
+              }}</span>
               <HelpButton :text="t('budget.editor.rateTip')" />
             </span>
-            <TextInput id="bi-rate" v-model="rate" autocomplete="off" :placeholder="t('budget.editor.ratePh')"
-              data-testid="bi-rate" />
+            <TextInput
+              id="bi-rate"
+              v-model="rate"
+              autocomplete="off"
+              :placeholder="t('budget.editor.ratePh')"
+              data-testid="bi-rate"
+            />
           </div>
           <div class="fld">
-            <span id="bi-term-l" class="lbl">{{ t('budget.editor.term') }} <span class="opt">{{ t('kit.optional')
-                }}</span></span>
-            <Chips v-model="termModel" :items="terms" labelledby="bi-term-l" data-testid="bi-term" />
-            <TextInput v-if="termPick.id === 'other'" v-model="termText" autocomplete="off"
-              :placeholder="t('budget.editor.termPh')" :aria-label="t('budget.editor.termOther')"
-              data-testid="bi-term-other" />
+            <span
+              id="bi-term-l"
+              class="lbl"
+              >{{ t('budget.editor.term') }} <span class="opt">{{ t('kit.optional') }}</span></span
+            >
+            <Chips
+              v-model="termModel"
+              :items="terms"
+              labelledby="bi-term-l"
+              data-testid="bi-term"
+            />
+            <TextInput
+              v-if="termPick.id === 'other'"
+              v-model="termText"
+              autocomplete="off"
+              :placeholder="t('budget.editor.termPh')"
+              :aria-label="t('budget.editor.termOther')"
+              data-testid="bi-term-other"
+            />
           </div>
-          <Field v-slot="{ id, hid }" :label="t('budget.editor.afterMaturity')" opt
-            :hint="t('budget.editor.afterMaturityHint')">
-            <TextInput :id="id" v-model="after" autocomplete="off" :placeholder="t('budget.editor.afterMaturityPh')"
-              :describedby="hid" data-testid="bi-after" />
+          <Field
+            v-slot="{ id, hid }"
+            :label="t('budget.editor.afterMaturity')"
+            opt
+            :hint="t('budget.editor.afterMaturityHint')"
+          >
+            <TextInput
+              :id="id"
+              v-model="after"
+              autocomplete="off"
+              :placeholder="t('budget.editor.afterMaturityPh')"
+              :describedby="hid"
+              data-testid="bi-after"
+            />
           </Field>
         </template>
       </template>
       <div class="g2">
         <div class="fld">
-          <span class="lbl">{{ t('accounts.editor.buffer') }}
+          <span class="lbl"
+            >{{ t('accounts.editor.buffer') }}
             <HelpButton :text="t('accounts.editor.bufferTip')" />
           </span>
-          <MoneyInput v-model="buffer" :label="t('accounts.editor.buffer')" data-testid="ac-buffer" />
+          <MoneyInput
+            v-model="buffer"
+            :label="t('accounts.editor.buffer')"
+            data-testid="ac-buffer"
+          />
           <span class="hint">{{ t('accounts.editor.bufferHint') }}</span>
         </div>
-        <Field v-slot="{ id }" :label="t('accounts.editor.goal')" opt :hint="t('accounts.editor.goalHint')">
-          <MoneyInput :id="id" v-model="goal" data-testid="ac-goal" />
+        <Field
+          v-slot="{ id }"
+          :label="t('accounts.editor.goal')"
+          opt
+          :hint="t('accounts.editor.goalHint')"
+        >
+          <MoneyInput
+            :id="id"
+            v-model="goal"
+            data-testid="ac-goal"
+          />
         </Field>
       </div>
       <div class="fld">
-        <span class="lbl"><label for="ac-limit">{{ t('accounts.editor.annualLimit') }}</label> <span class="opt">{{
-          t('kit.optional') }}</span>
+        <span class="lbl"
+          ><label for="ac-limit">{{ t('accounts.editor.annualLimit') }}</label> <span class="opt">{{
+            t('kit.optional')
+          }}</span>
           <HelpButton :text="t('budget.editor.limitTip')" />
         </span>
-        <MoneyInput id="ac-limit" v-model="limit" data-testid="ac-limit" />
-        <span class="hint">{{ limitFilled ? t('budget.editor.limitFilled', { kind: limitFilled }) :
-          t('accounts.editor.limitHint') }}</span>
+        <MoneyInput
+          id="ac-limit"
+          v-model="limit"
+          data-testid="ac-limit"
+        />
+        <span class="hint">{{
+          limitFilled
+            ? t('budget.editor.limitFilled', { kind: limitFilled })
+            : t('accounts.editor.limitHint')
+        }}</span>
       </div>
-      <div v-if="group" class="fld">
-        <span id="bi-from-l" class="lbl">{{ t('budget.editor.from') }}</span>
-        <Seg v-model="fromSel" :items="fromOpts" labelledby="bi-from-l" data-testid="bi-from" />
+      <div
+        v-if="group"
+        class="fld"
+      >
+        <span
+          id="bi-from-l"
+          class="lbl"
+          >{{ t('budget.editor.from') }}</span
+        >
+        <Seg
+          v-model="fromSel"
+          :items="fromOpts"
+          labelledby="bi-from-l"
+          data-testid="bi-from"
+        />
         <span class="hint">{{ t('budget.v.fromHint') }}</span>
       </div>
-      <Field v-slot="{ id }" :label="t('accounts.editor.note')" opt><TextArea :id="id" v-model="note"
-          :placeholder="group ? t('budget.editor.notePh') : undefined" data-testid="ac-note" /></Field>
+      <Field
+        v-slot="{ id }"
+        :label="t('accounts.editor.note')"
+        opt
+        ><TextArea
+          :id="id"
+          v-model="note"
+          :placeholder="group ? t('budget.editor.notePh') : undefined"
+          data-testid="ac-note"
+      /></Field>
     </template>
 
-    <DangerBox v-if="!isNew" :title="t('fa.acc.deleteHead')"
-      :text="startGroup ? t('budget.editor.deleteGroupText') : t('fa.acc.deleteText')">
-      <Button sm kind="bad" icon="trash" data-testid="ac-delete" @click="askDel = true">{{ t('common.delete')
-        }}</Button>
+    <DangerBox
+      v-if="!isNew"
+      :title="t('fa.acc.deleteHead')"
+      :text="startGroup ? t('budget.editor.deleteGroupText') : t('fa.acc.deleteText')"
+    >
+      <Button
+        sm
+        kind="bad"
+        icon="trash"
+        data-testid="ac-delete"
+        @click="askDel = true"
+        >{{ t('common.delete') }}</Button
+      >
     </DangerBox>
-    <Note v-if="ed.error.value" warn role="alert">{{ ed.error.value }}</Note>
+    <Note
+      v-if="ed.error.value"
+      warn
+      role="alert"
+      >{{ ed.error.value }}</Note
+    >
     <template #foot>
-      <Button v-if="step > 1" sm icon="chev-l" @click="step = 1">{{ t('common.back') }}</Button>
-      <span class="hint" style="flex-grow:1">{{ t('common.stepOf', { n: step, total: 2 }) }}</span>
-      <Button sm kind="ghost" @click="ed.close">{{ t('common.cancel') }}</Button>
-      <Button v-if="step < 2" sm kind="pri" icon-end="chev-r" data-testid="ac-next" @click="next">{{ t('common.next')
-        }}</Button>
-      <Button v-else sm kind="pri" :disabled="ed.busy.value" data-testid="ac-save" @click="save">{{ t('common.save')
-        }}</Button>
+      <Button
+        v-if="step > 1"
+        sm
+        icon="chev-l"
+        @click="step = 1"
+        >{{ t('common.back') }}</Button
+      >
+      <span
+        class="hint"
+        style="flex-grow: 1"
+        >{{ t('common.stepOf', { n: step, total: 2 }) }}</span
+      >
+      <Button
+        sm
+        kind="ghost"
+        @click="ed.close"
+        >{{ t('common.cancel') }}</Button
+      >
+      <Button
+        v-if="step < 2"
+        sm
+        kind="pri"
+        icon-end="chev-r"
+        data-testid="ac-next"
+        @click="next"
+        >{{ t('common.next') }}</Button
+      >
+      <Button
+        v-else
+        sm
+        kind="pri"
+        :disabled="ed.busy.value"
+        data-testid="ac-save"
+        @click="save"
+        >{{ t('common.save') }}</Button
+      >
     </template>
   </Dialog>
 
-  <Dialog v-if="askDel && edit && props.initial" :title="t('common.deleteAsk', { name: props.initial.name })"
-    :width="480" @close="askDel = false">
-    <Note v-if="startGroup">{{ splitOf(startGroup, store.settings) === 'ratio' ? t('budget.editor.deleteBodyRatio', {
-      amount: wonText(delAmount)
-    }) : t('budget.editor.deleteBodyAmount', {
-      amount: wonText(delAmount), cat:
-        t(`budget.${startGroup}.cat` as MessageKey) }) }}</Note>
+  <Dialog
+    v-if="askDel && edit && props.initial"
+    :title="t('common.deleteAsk', { name: props.initial.name })"
+    :width="480"
+    @close="askDel = false"
+  >
+    <Note v-if="startGroup">{{
+      splitOf(startGroup, store.settings) === 'ratio'
+        ? t('budget.editor.deleteBodyRatio', {
+            amount: wonText(delAmount),
+          })
+        : t('budget.editor.deleteBodyAmount', {
+            amount: wonText(delAmount),
+            cat: t(`budget.${startGroup}.cat` as MessageKey),
+          })
+    }}</Note>
     <Note v-if="startGroup">{{ t('budget.editor.deleteBodyRecords') }}</Note>
-    <Note v-if="delTransfers" data-testid="delete-note">{{ t('transfers.deleteNote', { n: delTransfers }) }}</Note>
+    <Note
+      v-if="delTransfers"
+      data-testid="delete-note"
+      >{{ t('transfers.deleteNote', { n: delTransfers }) }}</Note
+    >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow:1" />
-      <Button sm kind="ghost" @click="askDel = false">{{ t('fa.keep') }}</Button>
-      <Button sm kind="danger" :disabled="ed.busy.value" data-testid="ac-delete-yes" @click="confirmDelete">{{
-        t('common.delete') }}</Button>
+      <span style="flex-grow: 1" />
+      <Button
+        sm
+        kind="ghost"
+        @click="askDel = false"
+        >{{ t('fa.keep') }}</Button
+      >
+      <Button
+        sm
+        kind="danger"
+        :disabled="ed.busy.value"
+        data-testid="ac-delete-yes"
+        @click="confirmDelete"
+        >{{ t('common.delete') }}</Button
+      >
     </template>
   </Dialog>
 </template>

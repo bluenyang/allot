@@ -5,5 +5,15 @@ const model = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <button class="swb" type="button" role="switch" :aria-checked="model ? 'true' : 'false'" :aria-label="label" :disabled="disabled" @click="model = !model"><i aria-hidden="true" /></button>
+  <button
+    class="swb"
+    type="button"
+    role="switch"
+    :aria-checked="model ? 'true' : 'false'"
+    :aria-label="label"
+    :disabled="disabled"
+    @click="model = !model"
+  >
+    <i aria-hidden="true" />
+  </button>
 </template>

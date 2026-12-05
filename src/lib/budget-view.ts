@@ -3,9 +3,9 @@
 // CSV rows of a menu. No store, no messages: the pages give the labels and turn the codes into text.
 // Tested without a database (tests/unit/budget-view.test.ts).
 import type { Account, Balance, LivingItem, SplitMode } from '../data/types'
+import { pctOf } from './budget-page'
 import { lastBalance } from './calc'
 import type { CsvCell } from './csv'
-import { pctOf } from './budget-page'
 
 // ---------- 투자: 목표 비중 · 지금 비중 ----------
 export interface WeightRow {
@@ -31,7 +31,11 @@ const one = (n: number) => Math.round(n * 10) / 10
  * ratios added up (a ratio sum under 100% sends the rest to the remainder, which is not held here); only in the ratio
  * split. The gap is the largest difference, with its sign.
  */
-export function weightsNow(items: readonly Pick<Account, 'id' | 'ratio'>[], balances: Balance[], mode: SplitMode): Weights {
+export function weightsNow(
+  items: readonly Pick<Account, 'id' | 'ratio'>[],
+  balances: Balance[],
+  mode: SplitMode,
+): Weights {
   const recs = items.map((a) => lastBalance(balances, a.id))
   const missing = items.filter((_, i) => !recs[i]).map((a) => a.id)
   const held = recs.reduce((s, r) => s + (r?.amount ?? 0), 0)
@@ -51,7 +55,12 @@ export function weightsNow(items: readonly Pick<Account, 'id' | 'ratio'>[], bala
 }
 
 // ---------- 가까운 목표 ----------
-export interface GoalEvent { id: string; ym: string; kind: 'goal' | 'maturity'; amount: number }
+export interface GoalEvent {
+  id: string
+  ym: string
+  kind: 'goal' | 'maturity'
+  amount: number
+}
 /** The first goal reached or maturity in month `from` or later (earliest month; on the same month the list order). */
 export function nearestEvent(list: readonly GoalEvent[], from: string): GoalEvent | null {
   let best: GoalEvent | null = null
@@ -62,8 +71,23 @@ export function nearestEvent(list: readonly GoalEvent[], from: string): GoalEven
 // ---------- CSV (inventory B G9) ----------
 /** The column names of a Savings / Investment CSV (the page gives them in the screen language). */
 export interface GroupCsvHead {
-  name: string; kind: string; bank: string; last4: string; amount: string; ratio: string; month: string; from: string; stop: string
-  rate: string; term: string; goal: string; limit: string; afterMaturity: string; balance: string; end: string; note: string
+  name: string
+  kind: string
+  bank: string
+  last4: string
+  amount: string
+  ratio: string
+  month: string
+  from: string
+  stop: string
+  rate: string
+  term: string
+  goal: string
+  limit: string
+  afterMaturity: string
+  balance: string
+  end: string
+  note: string
 }
 export interface GroupCsvItem {
   account: Account
@@ -80,21 +104,76 @@ export interface GroupCsvItem {
  */
 export function groupCsvRows(head: GroupCsvHead, items: readonly GroupCsvItem[]): CsvCell[][] {
   const h = head
-  const rows: CsvCell[][] = [[h.name, h.kind, h.bank, h.last4, h.amount, h.ratio, h.month, h.from, h.stop, h.rate, h.term, h.goal, h.limit, h.afterMaturity, h.balance, h.end, h.note]]
+  const rows: CsvCell[][] = [
+    [
+      h.name,
+      h.kind,
+      h.bank,
+      h.last4,
+      h.amount,
+      h.ratio,
+      h.month,
+      h.from,
+      h.stop,
+      h.rate,
+      h.term,
+      h.goal,
+      h.limit,
+      h.afterMaturity,
+      h.balance,
+      h.end,
+      h.note,
+    ],
+  ]
   for (const { account: a, amount, balance, end } of items) {
     rows.push([
-      a.name, a.kind ?? '', a.bank ?? '', a.last4 ?? '', a.amount ?? null, a.ratio === null || a.ratio === undefined ? null : pctOf(a.ratio), Math.round(amount),
-      a.from ?? '', a.stopFrom ?? '', a.rate ?? '', a.term ?? '', a.goal ?? null, a.annualLimit ?? null, a.afterMaturity ?? '', balance, end === null ? null : Math.round(end), a.note ?? '',
+      a.name,
+      a.kind ?? '',
+      a.bank ?? '',
+      a.last4 ?? '',
+      a.amount ?? null,
+      a.ratio === null || a.ratio === undefined ? null : pctOf(a.ratio),
+      Math.round(amount),
+      a.from ?? '',
+      a.stopFrom ?? '',
+      a.rate ?? '',
+      a.term ?? '',
+      a.goal ?? null,
+      a.annualLimit ?? null,
+      a.afterMaturity ?? '',
+      balance,
+      end === null ? null : Math.round(end),
+      a.note ?? '',
     ])
   }
   return rows
 }
 
-export interface LivingCsvHead { name: string; kind: string; method: string; amount: string; month: string; from: string; note: string }
+export interface LivingCsvHead {
+  name: string
+  kind: string
+  method: string
+  amount: string
+  month: string
+  from: string
+  note: string
+}
 /** The living items as CSV rows (a head row first): the stored fields and what each sends in the month shown. */
-export function livingCsvRows(head: LivingCsvHead, items: readonly { item: LivingItem; amount: number }[]): CsvCell[][] {
+export function livingCsvRows(
+  head: LivingCsvHead,
+  items: readonly { item: LivingItem; amount: number }[],
+): CsvCell[][] {
   const h = head
   const rows: CsvCell[][] = [[h.name, h.kind, h.method, h.amount, h.month, h.from, h.note]]
-  for (const { item: x, amount } of items) rows.push([x.name, x.kind, x.payMethod, x.amount, Math.round(amount), x.from ?? '', x.note ?? ''])
+  for (const { item: x, amount } of items)
+    rows.push([
+      x.name,
+      x.kind,
+      x.payMethod,
+      x.amount,
+      Math.round(amount),
+      x.from ?? '',
+      x.note ?? '',
+    ])
   return rows
 }

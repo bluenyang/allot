@@ -8,6 +8,7 @@ export const SERVER_INFO = {
   name: 'allot',
   version: SERVER_VERSION,
   title: 'Allot',
-  description: 'Your self-hosted Allot: read your salary split, income, budgets, accounts, subscriptions and schedule, and propose changes you confirm.',
+  description:
+    'Your self-hosted Allot: read your salary split, income, budgets, accounts, subscriptions and schedule, and propose changes you confirm.',
   websiteUrl: 'https://github.com/bluenyang/allot',
 }

@@ -7,5 +7,17 @@ defineProps<{ title: string; help?: string }>()
 </script>
 
 <template>
-  <div class="sec"><div class="sh"><h3>{{ title }}<HelpButton v-if="help" :text="help" /></h3><slot name="right" /></div><slot /></div>
+  <div class="sec">
+    <div class="sh">
+      <h3>
+        {{ title
+        }}<HelpButton
+          v-if="help"
+          :text="help"
+        />
+      </h3>
+      <slot name="right" />
+    </div>
+    <slot />
+  </div>
 </template>

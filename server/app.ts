@@ -1,22 +1,23 @@
-import { Hono, type Context } from 'hono'
 import { getConnInfo } from '@hono/node-server/conninfo'
 import { serveStatic } from '@hono/node-server/serve-static'
+import { Hono, type Context } from 'hono'
+
+import { accountPasswordRoutes } from './account-password'
 import { adminRoutes } from './admin-routes'
+import type { AppEnv } from './app-env'
 import { allowedReturn } from './app-login'
+import { CLIENT_IP_HEADER, getAuth, getAuthConfig } from './auth'
 import { publicMethods } from './auth-config'
 import { docsPage } from './docs'
 import { keyRoutes } from './keys'
-import { skillRoutes } from './skills'
-import { oauthAppRoutes } from './oauth-apps'
-import { noticeMarkRoutes } from './notice-marks'
-import { accountPasswordRoutes } from './account-password'
 import { mountMcp, mountRootMcp } from './mcp'
-import { oauthOn } from './oauth'
-import { CLIENT_IP_HEADER, getAuth, getAuthConfig } from './auth'
-import type { AppEnv } from './app-env'
-import { routes } from './routes'
 import { msg } from './messages'
+import { noticeMarkRoutes } from './notice-marks'
+import { oauthOn } from './oauth'
+import { oauthAppRoutes } from './oauth-apps'
 import { loadPasswordPolicy } from './password-policy'
+import { routes } from './routes'
+import { skillRoutes } from './skills'
 
 /**
  * The client IP that the login rate limit counts by (Better Auth reads only CLIENT_IP_HEADER).
@@ -29,7 +30,11 @@ export function clientIp(c: Context): string {
   const trusted = process.env.TRUSTED_PROXY_IP_HEADER?.trim()
   if (trusted) {
     const v = c.req.header(trusted)
-    const last = v?.split(',').map((s) => s.trim()).filter(Boolean).at(-1)
+    const last = v
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .at(-1)
     if (last) return last
   }
   try {
@@ -65,7 +70,8 @@ app.use('*', async (c, next) => {
   const session = await getAuth().api.getSession({ headers: c.req.raw.headers })
   if (!session) return c.json({ error: 'unauthorized' }, 401)
   // Second layer (spec 006 S-2): a session of an account that is not active never reaches data.
-  if (session.user.status !== 'active') return c.json({ error: msg(c, 'pendingApproval'), code: 'PENDING_APPROVAL' }, 403)
+  if (session.user.status !== 'active')
+    return c.json({ error: msg(c, 'pendingApproval'), code: 'PENDING_APPROVAL' }, 403)
   c.set('session', session)
   await next()
 })
@@ -73,18 +79,23 @@ app.use('*', async (c, next) => {
 app.get('/me', (c) => c.json({ user: c.get('session').user }))
 
 // spec 013 S-24: the minimum length of a new password, for any signed-in user (nothing else of the policy).
-app.get('/password-policy', async (c) => c.json({ minLength: (await loadPasswordPolicy()).policy.minLength }))
+app.get('/password-policy', async (c) =>
+  c.json({ minLength: (await loadPasswordPolicy()).policy.minLength }),
+)
 
 // spec 013 S-21: the API documentation, a page for the signed-in user (server/docs.ts), listing this app's routes.
 // No script on it: the policy allows inline styles only.
-app.get('/docs', async (c) => c.html(await docsPage(app.routes), 200, {
-  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-  'Cache-Control': 'no-store',
-}))
+app.get('/docs', async (c) =>
+  c.html(await docsPage(app.routes), 200, {
+    'Content-Security-Policy':
+      "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    'Cache-Control': 'no-store',
+  }),
+)
 
 // spec 006 S-6: a one-time token for a listed app URL, for the signed-in browser (server/app-login.ts).
 app.post('/app-login/ticket', async (c) => {
-  const body = await c.req.json().catch(() => null) as { returnTo?: unknown } | null
+  const body = (await c.req.json().catch(() => null)) as { returnTo?: unknown } | null
   const to = allowedReturn(body?.returnTo)
   if (!to) return c.json({ error: msg(c, 'appUnlisted') }, 400)
   const { token } = await getAuth().api.generateOneTimeToken({ headers: c.req.raw.headers })

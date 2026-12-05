@@ -7,6 +7,16 @@
 // preview of the first month's bar with only this phase. The stored phase `label` is never shown and is sent back as it
 // was; the phase number is automatic. Saved through useEditor; the API decides what is valid and its message is shown.
 import { computed, ref, watch } from 'vue'
+
+import type { AllocationKind, BudgetGroup, Phase } from '../../data/types'
+import { t } from '../../i18n'
+import { modeOf, monthMoney, phaseAt, sendKind, splitOf, ymLabel } from '../../lib/calc'
+import { fmtMoney } from '../../lib/display'
+import { barName } from '../../lib/flow-look'
+import { homeBar, homeFigures } from '../../lib/home'
+import { thisYm } from '../../lib/month'
+import { store } from '../../lib/store'
+import { useEditor } from '../../lib/useEditor'
 import Button from '../ui/Button.vue'
 import DangerBox from '../ui/DangerBox.vue'
 import Dialog from '../ui/Dialog.vue'
@@ -15,20 +25,11 @@ import Icon from '../ui/Icon.vue'
 import MoneyInput from '../ui/MoneyInput.vue'
 import MonthPicker from '../ui/MonthPicker.vue'
 import Note from '../ui/Note.vue'
-import RatioBar from '../ui/RatioBar.vue'
 import OpenLink from '../ui/OpenLink.vue'
+import RatioBar from '../ui/RatioBar.vue'
 import TextArea from '../ui/TextArea.vue'
 import TextInput from '../ui/TextInput.vue'
 import { mark } from '../ui/tone'
-import { t } from '../../i18n'
-import { useEditor } from '../../lib/useEditor'
-import { store } from '../../lib/store'
-import { modeOf, monthMoney, phaseAt, sendKind, splitOf, ymLabel } from '../../lib/calc'
-import { homeBar, homeFigures } from '../../lib/home'
-import { barName } from '../../lib/flow-look'
-import { fmtMoney } from '../../lib/display'
-import { thisYm } from '../../lib/month'
-import type { AllocationKind, BudgetGroup, Phase } from '../../data/types'
 
 const props = defineProps<{
   initial: Phase | null
@@ -46,10 +47,13 @@ const ed = useEditor(
   (p) => {
     // An emptied amount field means 0, as the number field did.
     for (const k of Object.keys(p.amounts)) if (typeof p.amounts[k] !== 'number') p.amounts[k] = 0
-    return !p.name.trim() ? t('payroll.needPhaseName')
-      : !YM.test(p.from) ? t('payroll.needStart')
-      : p.to !== null && (!YM.test(p.to) || p.to < p.from) ? t('payroll.endAfterStart')
-      : null
+    return !p.name.trim()
+      ? t('payroll.needPhaseName')
+      : !YM.test(p.from)
+        ? t('payroll.needStart')
+        : p.to !== null && (!YM.test(p.to) || p.to < p.from)
+          ? t('payroll.endAfterStart')
+          : null
   },
 )
 const edit = ed.item
@@ -58,28 +62,54 @@ if (edit.value && !props.initial && props.draft) {
   edit.value.from = props.draft.from
   edit.value.amounts = { ...props.draft.amounts }
 }
-watch(edit, (v) => { if (!v) emit('close') })
+watch(edit, (v) => {
+  if (!v) emit('close')
+})
 const isNew = !props.initial
 const title = props.initial ? t('payroll.editPhase') : t('payroll.addPhase')
 const now = thisYm()
 
-const note = computed({ get: () => edit.value!.note ?? '', set: (v: string) => { edit.value!.note = v } })
+const note = computed({
+  get: () => edit.value!.note ?? '',
+  set: (v: string) => {
+    edit.value!.note = v
+  },
+})
 // the month field gives '' for "no end"; the API wants null (the start month: '' is sent as typed and the check answers)
-const to = computed({ get: () => edit.value!.to ?? '', set: (v: string) => { edit.value!.to = v || null } })
+const to = computed({
+  get: () => edit.value!.to ?? '',
+  set: (v: string) => {
+    edit.value!.to = v || null
+  },
+})
 
 // ---------- the amounts ----------
 const isGroup = (k: AllocationKind): k is BudgetGroup => k === 'saving' || k === 'invest'
 // a target in the 고정 mode takes a phase amount, whatever its label (S-25, S-26); one in the 나가는 만큼 mode has none to set
-const amountTargets = computed(() => store.targets.filter((x) => (sendKind(x) && modeOf(x) === 'amount') || (isGroup(x.kind) && splitOf(x.kind, store.settings) === 'ratio')))
-const itemSumTargets = computed(() => store.targets.filter((x) => isGroup(x.kind) && splitOf(x.kind, store.settings) === 'amount'))
+const amountTargets = computed(() =>
+  store.targets.filter(
+    (x) =>
+      (sendKind(x) && modeOf(x) === 'amount') ||
+      (isGroup(x.kind) && splitOf(x.kind, store.settings) === 'ratio'),
+  ),
+)
+const itemSumTargets = computed(() =>
+  store.targets.filter((x) => isGroup(x.kind) && splitOf(x.kind, store.settings) === 'amount'),
+)
 const amountOf = (id: string) => (edit.value!.amounts[id] ?? 0) as number | null
 // an emptied field holds null until the save, which makes it 0 (the validate step above)
-const setAmount = (id: string, v: number | null) => { edit.value!.amounts[id] = v as number }
+const setAmount = (id: string, v: number | null) => {
+  edit.value!.amounts[id] = v as number
+}
 
 // S-17: the editor opens the targets with an amount in that phase (a new phase: in the phase of the month looked at);
 // the others wait behind '+ 이 구간에 넣기'
-const base: Pick<Phase, 'amounts'> | null = props.initial ?? (props.draft ? { amounts: props.draft.amounts } : phaseAt(store.phases, props.ym))
-const shownIds = ref<Set<string>>(new Set(amountTargets.value.filter((tg) => (base?.amounts[tg.id] ?? 0) !== 0).map((tg) => tg.id)))
+const base: Pick<Phase, 'amounts'> | null =
+  props.initial ??
+  (props.draft ? { amounts: props.draft.amounts } : phaseAt(store.phases, props.ym))
+const shownIds = ref<Set<string>>(
+  new Set(amountTargets.value.filter((tg) => (base?.amounts[tg.id] ?? 0) !== 0).map((tg) => tg.id)),
+)
 const addOpen = ref(false)
 const shown = computed(() => amountTargets.value.filter((tg) => shownIds.value.has(tg.id)))
 const hidden = computed(() => amountTargets.value.filter((tg) => !shownIds.value.has(tg.id)))
@@ -88,10 +118,13 @@ function showTarget(id: string) {
   if (!hidden.value.length) addOpen.value = false
 }
 
-const MENUS: Record<BudgetGroup, { key: 'payroll.menuSaving' | 'payroll.menuInvest'; to: string }> = {
-  saving: { key: 'payroll.menuSaving', to: '/saving' }, invest: { key: 'payroll.menuInvest', to: '/invest' },
-}
-const menuOf = (k: AllocationKind) => (isGroup(k) ? { label: t(MENUS[k].key), to: MENUS[k].to } : null)
+const MENUS: Record<BudgetGroup, { key: 'payroll.menuSaving' | 'payroll.menuInvest'; to: string }> =
+  {
+    saving: { key: 'payroll.menuSaving', to: '/saving' },
+    invest: { key: 'payroll.menuInvest', to: '/invest' },
+  }
+const menuOf = (k: AllocationKind) =>
+  isGroup(k) ? { label: t(MENUS[k].key), to: MENUS[k].to } : null
 
 // ---------- the preview of the first month ----------
 // The same month's spendings as the real distribution: the preview differs only by the draft phase (the only phase).
@@ -100,10 +133,18 @@ const preview = computed(() => {
   const p = edit.value
   if (!p) return null
   const ymP = YM.test(p.from) ? p.from : now
-  const draft: Phase = { ...p, from: '0000-01', to: null, amounts: Object.fromEntries(Object.entries(p.amounts).map(([k, v]) => [k, Number(v) || 0])) }
+  const draft: Phase = {
+    ...p,
+    from: '0000-01',
+    to: null,
+    amounts: Object.fromEntries(Object.entries(p.amounts).map(([k, v]) => [k, Number(v) || 0])),
+  }
   const m = monthMoney({ ...store, phases: [draft] }, ymP)
   const f = homeFigures(m)
-  const tip = homeBar(m).filter((x) => x.key !== 'spend' && x.key !== 'rest').map((x) => `${barName(x.key)} ${fmtMoney(x.value)}`).join('\n')
+  const tip = homeBar(m)
+    .filter((x) => x.key !== 'spend' && x.key !== 'rest')
+    .map((x) => `${barName(x.key)} ${fmtMoney(x.value)}`)
+    .join('\n')
   const parts = [
     { label: t('dashboard.home.kpi.send'), value: f.send, color: mark('out'), tip },
     { label: t('dashboard.home.kpi.out'), value: f.out, color: mark('spend') },
@@ -111,7 +152,9 @@ const preview = computed(() => {
   ].filter((x) => x.value > 0)
   const d = m.dist
   const rt = store.targets.find((x) => x.kind === 'remainder')
-  const line = rt ? `${rt.name} ${fmtMoney(d.remainder)}` : `${d.remainder < 0 ? t('payroll.leftoverShort') : t('payroll.leftoverName')} ${fmtMoney(Math.abs(d.remainder))}`
+  const line = rt
+    ? `${rt.name} ${fmtMoney(d.remainder)}`
+    : `${d.remainder < 0 ? t('payroll.leftoverShort') : t('payroll.leftoverName')} ${fmtMoney(Math.abs(d.remainder))}`
   return { ym: ymP, parts, line }
 })
 
@@ -124,54 +167,198 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <Dialog v-if="edit" :title="title" @close="ed.close">
-    <Field v-slot="{ id }" :label="t('payroll.name')" req><TextInput :id="id" v-model="edit.name" autocomplete="off" :placeholder="t('payroll.phaseNamePh')" data-testid="ph-name" /></Field>
-    <Field v-slot="{ id }" :label="t('payroll.note')" opt><TextArea :id="id" v-model="note" data-testid="ph-note" /></Field>
+  <Dialog
+    v-if="edit"
+    :title="title"
+    @close="ed.close"
+  >
+    <Field
+      v-slot="{ id }"
+      :label="t('payroll.name')"
+      req
+      ><TextInput
+        :id="id"
+        v-model="edit.name"
+        autocomplete="off"
+        :placeholder="t('payroll.phaseNamePh')"
+        data-testid="ph-name"
+    /></Field>
+    <Field
+      v-slot="{ id }"
+      :label="t('payroll.note')"
+      opt
+      ><TextArea
+        :id="id"
+        v-model="note"
+        data-testid="ph-note"
+    /></Field>
     <div class="g2 keep">
-      <Field :label="t('payroll.startMonth')" req as-button><MonthPicker v-model="edit.from" :now="now" field clearable :group="t('payroll.startMonth')" data-testid="ph-from" /></Field>
-      <Field :label="t('payroll.endMonth')" as-button><MonthPicker v-model="to" :now="now" field clearable :placeholder="t('common.noMonth')" :group="t('payroll.endMonth')" data-testid="ph-to" /></Field>
+      <Field
+        :label="t('payroll.startMonth')"
+        req
+        as-button
+        ><MonthPicker
+          v-model="edit.from"
+          :now="now"
+          field
+          clearable
+          :group="t('payroll.startMonth')"
+          data-testid="ph-from"
+      /></Field>
+      <Field
+        :label="t('payroll.endMonth')"
+        as-button
+        ><MonthPicker
+          v-model="to"
+          :now="now"
+          field
+          clearable
+          :placeholder="t('common.noMonth')"
+          :group="t('payroll.endMonth')"
+          data-testid="ph-to"
+      /></Field>
     </div>
-    <div v-if="amountTargets.length || itemSumTargets.length" class="fld">
+    <div
+      v-if="amountTargets.length || itemSumTargets.length"
+      class="fld"
+    >
       <span class="lbl">{{ t('fd.phase.amounts') }}</span>
       <!-- two to a row on a PC -->
-      <div v-if="shown.length" class="g2">
-        <Field v-for="tg in shown" :key="tg.id" v-slot="{ id }" :label="tg.kind === 'fixed' ? tg.name : t('payroll.phaseTotal', { name: tg.name })">
-          <MoneyInput :id="id" :model-value="amountOf(tg.id)" :data-testid="`ph-amt-${tg.id}`" @update:model-value="setAmount(tg.id, $event)" />
+      <div
+        v-if="shown.length"
+        class="g2"
+      >
+        <Field
+          v-for="tg in shown"
+          :key="tg.id"
+          v-slot="{ id }"
+          :label="tg.kind === 'fixed' ? tg.name : t('payroll.phaseTotal', { name: tg.name })"
+        >
+          <MoneyInput
+            :id="id"
+            :model-value="amountOf(tg.id)"
+            :data-testid="`ph-amt-${tg.id}`"
+            @update:model-value="setAmount(tg.id, $event)"
+          />
         </Field>
       </div>
-      <div v-if="hidden.length" class="fld" data-testid="phase-add">
-        <Button sm icon="plus" style="justify-self:start;align-self:flex-start" :aria-expanded="addOpen ? 'true' : 'false'" @click="addOpen = !addOpen">{{ t('flow.phaseAdd') }} · {{ hidden.length }}</Button>
-        <div v-if="addOpen" class="chips" role="group" :aria-label="t('flow.phaseAddLabel')">
-          <button v-for="tg in hidden" :key="tg.id" class="chip" type="button" @click="showTarget(tg.id)"><Icon name="plus" />{{ tg.name }}</button>
+      <div
+        v-if="hidden.length"
+        class="fld"
+        data-testid="phase-add"
+      >
+        <Button
+          sm
+          icon="plus"
+          style="justify-self: start; align-self: flex-start"
+          :aria-expanded="addOpen ? 'true' : 'false'"
+          @click="addOpen = !addOpen"
+          >{{ t('flow.phaseAdd') }} · {{ hidden.length }}</Button
+        >
+        <div
+          v-if="addOpen"
+          class="chips"
+          role="group"
+          :aria-label="t('flow.phaseAddLabel')"
+        >
+          <button
+            v-for="tg in hidden"
+            :key="tg.id"
+            class="chip"
+            type="button"
+            @click="showTarget(tg.id)"
+          >
+            <Icon name="plus" />{{ tg.name }}
+          </button>
         </div>
       </div>
-      <div v-for="tg in itemSumTargets" :key="tg.id" class="fld">
+      <div
+        v-for="tg in itemSumTargets"
+        :key="tg.id"
+        class="fld"
+      >
         <span class="lbl">{{ tg.name }}</span>
-        <span class="hrow" style="gap:8px"><span class="hint">{{ t('payroll.phaseItemSum') }}</span><OpenLink :to="menuOf(tg.kind)!.to" :name="menuOf(tg.kind)!.label" /></span>
+        <span
+          class="hrow"
+          style="gap: 8px"
+          ><span class="hint">{{ t('payroll.phaseItemSum') }}</span
+          ><OpenLink
+            :to="menuOf(tg.kind)!.to"
+            :name="menuOf(tg.kind)!.label"
+        /></span>
       </div>
     </div>
-    <div v-if="preview" class="fld" data-testid="phase-preview">
+    <div
+      v-if="preview"
+      class="fld"
+      data-testid="phase-preview"
+    >
       <span class="lbl">{{ t('payroll.phasePreview', { ym: ymLabel(preview.ym) }) }}</span>
-      <RatioBar :parts="preview.parts" :label="t('payroll.phasePreview', { ym: ymLabel(preview.ym) })" />
+      <RatioBar
+        :parts="preview.parts"
+        :label="t('payroll.phasePreview', { ym: ymLabel(preview.ym) })"
+      />
       <span class="hint">{{ preview.line }}</span>
     </div>
-    <DangerBox v-if="!isNew" :title="t('fd.phase.delHead')" :text="t('fd.phase.delText')">
-      <Button sm kind="bad" icon="trash" @click="askDel = true">{{ t('common.delete') }}</Button>
+    <DangerBox
+      v-if="!isNew"
+      :title="t('fd.phase.delHead')"
+      :text="t('fd.phase.delText')"
+    >
+      <Button
+        sm
+        kind="bad"
+        icon="trash"
+        @click="askDel = true"
+        >{{ t('common.delete') }}</Button
+      >
     </DangerBox>
-    <Note v-if="ed.error.value" warn role="alert">{{ ed.error.value }}</Note>
+    <Note
+      v-if="ed.error.value"
+      warn
+      role="alert"
+      >{{ ed.error.value }}</Note
+    >
     <template #foot>
-      <span style="flex-grow:1" />
-      <Button sm kind="ghost" @click="ed.close">{{ t('common.cancel') }}</Button>
-      <Button sm kind="pri" :disabled="ed.busy.value" @click="ed.save">{{ t('common.save') }}</Button>
+      <span style="flex-grow: 1" />
+      <Button
+        sm
+        kind="ghost"
+        @click="ed.close"
+        >{{ t('common.cancel') }}</Button
+      >
+      <Button
+        sm
+        kind="pri"
+        :disabled="ed.busy.value"
+        @click="ed.save"
+        >{{ t('common.save') }}</Button
+      >
     </template>
   </Dialog>
 
-  <Dialog v-if="askDel && edit && props.initial" :title="t('common.deleteAsk', { name: props.initial.name })" :width="480" @close="askDel = false">
+  <Dialog
+    v-if="askDel && edit && props.initial"
+    :title="t('common.deleteAsk', { name: props.initial.name })"
+    :width="480"
+    @close="askDel = false"
+  >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow:1" />
-      <Button sm kind="ghost" @click="askDel = false">{{ t('common.cancel') }}</Button>
-      <Button sm kind="danger" :disabled="ed.busy.value" @click="confirmDelete">{{ t('common.delete') }}</Button>
+      <span style="flex-grow: 1" />
+      <Button
+        sm
+        kind="ghost"
+        @click="askDel = false"
+        >{{ t('common.cancel') }}</Button
+      >
+      <Button
+        sm
+        kind="danger"
+        :disabled="ed.busy.value"
+        @click="confirmDelete"
+        >{{ t('common.delete') }}</Button
+      >
     </template>
   </Dialog>
 </template>

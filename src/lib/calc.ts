@@ -1,6 +1,41 @@
 import type {
-  ActualAmount, Account, AccountTransfer, AccountUse, AllocationKind, AllocationTarget, Balance, BudgetGroup, Card, Currency, Cycle, DayShift, ForeignCurrency, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, MonthAdjust, MonthBasis, MonthNaming, OutgoCard, OutgoItemType, PayBy, Phase, Plan, PlanChange, Priced,
-  RemainderSplit, Settings, SpendHow, Spending, SpendingRound, SpendInterval, SplitMode, Subscription, TargetAmountMode,
+  ActualAmount,
+  Account,
+  AccountTransfer,
+  AccountUse,
+  AllocationKind,
+  AllocationTarget,
+  Balance,
+  BudgetGroup,
+  Card,
+  Currency,
+  Cycle,
+  DayShift,
+  ForeignCurrency,
+  IncomeExtra,
+  IncomeItem,
+  IncomeReceipt,
+  Living,
+  LivingItem,
+  MonthAdjust,
+  MonthBasis,
+  MonthNaming,
+  OutgoCard,
+  OutgoItemType,
+  PayBy,
+  Phase,
+  Plan,
+  PlanChange,
+  Priced,
+  RemainderSplit,
+  Settings,
+  SpendHow,
+  Spending,
+  SpendingRound,
+  SpendInterval,
+  SplitMode,
+  Subscription,
+  TargetAmountMode,
 } from '../data/types'
 
 export const DAY = 86_400_000
@@ -27,7 +62,8 @@ export const DEFAULT_TIMEZONE = 'Asia/Seoul'
  * anything else, a UTC offset like '+09:00' included (spec 013 S-26: an IANA name).
  */
 export function timeZoneName(tz: string): string | null {
-  if (typeof tz !== 'string' || !/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+)*$/.test(tz)) return null
+  if (typeof tz !== 'string' || !/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+)*$/.test(tz))
+    return null
   try {
     return new Intl.DateTimeFormat('en-US', { timeZone: tz }).resolvedOptions().timeZone
   } catch {
@@ -42,7 +78,12 @@ export const isTimeZone = (tz: string): boolean => timeZoneName(tz) !== null
  */
 export function todayIn(tz: string | null | undefined, now: Date = new Date()): Date {
   const zone = tz && isTimeZone(tz) ? tz : DEFAULT_TIMEZONE
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now)
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(now)
   const n = (type: string) => Number(parts.find((p) => p.type === type)!.value)
   return new Date(n('year'), n('month') - 1, n('day'))
 }
@@ -75,7 +116,12 @@ export interface MonthDate {
  */
 /** How far a monthly date may move (review 2, F1/F3): callers supply the holidays of the month before and after. */
 export const SHIFT_LIMIT = 31
-export function monthDay(ym: string, day: number, shift: DayShift, off: ReadonlySet<string>): MonthDate {
+export function monthDay(
+  ym: string,
+  day: number,
+  shift: DayShift,
+  off: ReadonlySet<string>,
+): MonthDate {
   const first = parseDate(ym + '-01')
   const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
   const nominal = new Date(first.getFullYear(), first.getMonth(), Math.min(day, last))
@@ -83,9 +129,11 @@ export function monthDay(ym: string, day: number, shift: DayShift, off: Readonly
   let d = nominal
   if (shift !== 'none') {
     const step = shift === 'before' ? -1 : 1
-    for (let i = 0; closed(d) && i < SHIFT_LIMIT; i++) d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step)
+    for (let i = 0; closed(d) && i < SHIFT_LIMIT; i++)
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step)
     // Never hand back a closed day as the result (review 1, R5).
-    if (closed(d)) return { nominal: ymd(nominal), date: ymd(nominal), shifted: null, unresolved: true }
+    if (closed(d))
+      return { nominal: ymd(nominal), date: ymd(nominal), shifted: null, unresolved: true }
   }
   const moved = ymd(d) !== ymd(nominal)
   return { nominal: ymd(nominal), date: ymd(d), shifted: moved && shift !== 'none' ? shift : null }
@@ -97,16 +145,26 @@ type Shifts = Pick<Settings, 'payShift' | 'transferShift' | 'billingShift'>
 
 /** The rule of one of the three dates ('none' when it is not set). A card's own billing day uses the billing rule. */
 export function shiftOf(s: Partial<Shifts>, which: ShiftDate): DayShift {
-  return (which === 'pay' ? s.payShift : which === 'transfer' ? s.transferShift : s.billingShift) ?? 'none'
+  return (
+    (which === 'pay' ? s.payShift : which === 'transfer' ? s.transferShift : s.billingShift) ??
+    'none'
+  )
 }
 
 /**
  * Does any rule move a date off weekends and holidays — one of the three dates', or a schedule item's own? When none
  * does, no holiday list is needed: every caller that skips loading one asks this (spec 018 S-1).
  */
-export function needsHolidays(s: Partial<Shifts>, schedules: readonly { shift?: DayShift }[] = []): boolean {
-  return shiftOf(s, 'pay') !== 'none' || shiftOf(s, 'transfer') !== 'none' || shiftOf(s, 'billing') !== 'none'
-    || schedules.some((x) => (x.shift ?? 'none') !== 'none')
+export function needsHolidays(
+  s: Partial<Shifts>,
+  schedules: readonly { shift?: DayShift }[] = [],
+): boolean {
+  return (
+    shiftOf(s, 'pay') !== 'none' ||
+    shiftOf(s, 'transfer') !== 'none' ||
+    shiftOf(s, 'billing') !== 'none' ||
+    schedules.some((x) => (x.shift ?? 'none') !== 'none')
+  )
 }
 
 /** Pay day, transfer day and card billing day of `ym`, each moved by its own rule (spec 007 S-10, spec 018 S-1). */
@@ -123,7 +181,12 @@ export function monthDates(ym: string, s: Settings, off: ReadonlySet<string>) {
  * 해당 월까지 발효된 변경을 순서대로 적용한 플랜. A change counts from the month its effective date lies in: the month of
  * the basis `ctx` (spec 018 S-3), the calendar month without one.
  */
-export function planAt(sub: Subscription, changes: PlanChange[], ym: string, ctx: MonthCtx = CALENDAR): Subscription {
+export function planAt(
+  sub: Subscription,
+  changes: PlanChange[],
+  ym: string,
+  ctx: MonthCtx = CALENDAR,
+): Subscription {
   return changes
     .filter((c) => c.subId === sub.id && c.effective && ymOfDate(c.effective, ctx) <= ym)
     .sort((a, b) => (a.effective! < b.effective! ? -1 : 1))
@@ -143,7 +206,10 @@ export function planOn(sub: Subscription, changes: PlanChange[], date: string): 
 }
 
 /** Settings and the foreign currencies together (spec 013 S-23): what the subscription sums take. */
-export const priced = (s: Settings, currencies: ForeignCurrency[] = []): Priced => ({ ...s, currencies })
+export const priced = (s: Settings, currencies: ForeignCurrency[] = []): Priced => ({
+  ...s,
+  currencies,
+})
 
 /**
  * KRW per unit and the transfer buffer % of a currency (spec 013 S-23): 1 and 0 for KRW, the settings' for USD, the
@@ -181,7 +247,14 @@ export interface TransferCalc {
  * 구독료 통장 계산기와 같은 식. `extra`: one-off spending paid from the subscription account that month (spec 011 S-5), added
  * before the round-ups. `ctx`: the month basis the plan changes are placed by (`planAt`).
  */
-export function transferAt(subs: Subscription[], changes: PlanChange[], s: Priced, ym: string, extra = 0, ctx: MonthCtx = CALENDAR): TransferCalc {
+export function transferAt(
+  subs: Subscription[],
+  changes: PlanChange[],
+  s: Priced,
+  ym: string,
+  extra = 0,
+  ctx: MonthCtx = CALENDAR,
+): TransferCalc {
   let monthlySum = 0
   let yearlyMonthly = 0
   let usdMonthly = 0
@@ -212,7 +285,11 @@ export function transferAt(subs: Subscription[], changes: PlanChange[], s: Price
 }
 
 /** 해당 월에 처음 발효되는 변경 목록: the changes whose effective date lies in month `ym` of the basis `ctx` (the calendar month without one). */
-export function changesIn(changes: PlanChange[], ym: string, ctx: MonthCtx = CALENDAR): PlanChange[] {
+export function changesIn(
+  changes: PlanChange[],
+  ym: string,
+  ctx: MonthCtx = CALENDAR,
+): PlanChange[] {
   return changes.filter((c) => c.effective && ymOfDate(c.effective, ctx) === ym)
 }
 
@@ -240,7 +317,13 @@ export interface Payment {
 }
 
 /** One stretch of the schedule with one plan: the dates `start` (included) to `end` (not included), as local-midnight times. */
-interface Seg { start: number; end: number; cycle: Cycle; bill: number; active: boolean }
+interface Seg {
+  start: number
+  end: number
+  cycle: Cycle
+  bill: number
+  active: boolean
+}
 const dateIn = (i: number, day: number) => {
   const y = Math.floor(i / 12)
   const m = i % 12
@@ -261,7 +344,9 @@ const okDate = (base: Subscription) => /^\d{4}-\d{2}-\d{2}$/.test(base.nextDate)
 function frame(base: Subscription, changes: PlanChange[]) {
   const anchor = parseDate(base.nextDate)
   const day = anchor.getDate()
-  const cuts = [...new Set(changes.filter((c) => c.subId === base.id && c.effective).map((c) => c.effective!))].sort()
+  const cuts = [
+    ...new Set(changes.filter((c) => c.subId === base.id && c.effective).map((c) => c.effective!)),
+  ].sort()
   const segs: Seg[] = []
   let bill = anchor.getMonth()
   for (let i = 0; i <= cuts.length; i++) {
@@ -272,7 +357,13 @@ function frame(base: Subscription, changes: PlanChange[]) {
       const m = monthIdx(from)
       bill = (dateIn(m, day) < from ? m + 1 : m) % 12
     }
-    segs.push({ start: from ? from.getTime() : -Infinity, end: i < cuts.length ? parseDate(cuts[i]!).getTime() : Infinity, cycle: plan.cycle, bill, active: plan.status === 'active' })
+    segs.push({
+      start: from ? from.getTime() : -Infinity,
+      end: i < cuts.length ? parseDate(cuts[i]!).getTime() : Infinity,
+      cycle: plan.cycle,
+      bill,
+      active: plan.status === 'active',
+    })
   }
   return { day, segs, floor: addMonths(anchor, base.cycle === 'yearly' ? -12 : -1) }
 }
@@ -291,7 +382,12 @@ function frame(base: Subscription, changes: PlanChange[]) {
  * Only the months of the window are visited, so an old anchor or a far window costs the same. Nothing
  * before one cycle ahead of the anchor is charged (the date the user entered is the next one).
  */
-export function paymentDates(base: Subscription, changes: PlanChange[], from: Date, end: Date): Date[] {
+export function paymentDates(
+  base: Subscription,
+  changes: PlanChange[],
+  from: Date,
+  end: Date,
+): Date[] {
   if (!okDate(base)) return []
   const { day, segs, floor } = frame(base, changes)
   const lo = new Date(Math.max(from.getTime(), floor.getTime()))
@@ -333,28 +429,45 @@ export function nextPayment(base: Subscription, changes: PlanChange[], from: Dat
 }
 
 /** The charges from `from` over `days` days, the soonest first: each with the plan in force on its date and that plan's amount. */
-export function upcomingPayments(subs: Subscription[], changes: PlanChange[], s: Priced, from: Date, days: number): Payment[] {
+export function upcomingPayments(
+  subs: Subscription[],
+  changes: PlanChange[],
+  s: Priced,
+  from: Date,
+  days: number,
+): Payment[] {
   const end = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days)
   const out: Payment[] = []
   for (const base of subs) {
     for (const d of paymentDates(base, changes, from, end)) {
       // the plan in force on the charge's own date: a change dated after it in the same month does not price it (spec 018 S-7)
       const p = planOn(base, changes, ymd(d))
-      out.push({ date: d, sub: p, krw: chargeKrw(p, s), dday: Math.round((d.getTime() - from.getTime()) / DAY) })
+      out.push({
+        date: d,
+        sub: p,
+        krw: chargeKrw(p, s),
+        dday: Math.round((d.getTime() - from.getTime()) / DAY),
+      })
     }
   }
   return out.sort((a, b) => a.date.getTime() - b.date.getTime())
 }
 
 /** Where a payment sits on the 31-day strip, in percent of its width (kept 2..97 so a dot stays inside). */
-export const dotPercent = (dday: number, days = 31) => Math.min(97, Math.max(2, (dday / days) * 100))
+export const dotPercent = (dday: number, days = 31) =>
+  Math.min(97, Math.max(2, (dday / days) * 100))
 
 /**
  * The dots of the 31-day strip: payments (sorted by date) whose dots would sit closer than `dotPx` on a strip
  * `widthPx` wide share one dot. A cluster keeps all its members (indexes into `ddays`); its dot sits where its
  * first member does (spec 010 A-27).
  */
-export function clusterDots(ddays: number[], widthPx: number, dotPx: number, days = 31): { pct: number; members: number[] }[] {
+export function clusterDots(
+  ddays: number[],
+  widthPx: number,
+  dotPx: number,
+  days = 31,
+): { pct: number; members: number[] }[] {
   const out: { pct: number; members: number[] }[] = []
   let anchor = -Infinity
   ddays.forEach((d, i) => {
@@ -362,13 +475,17 @@ export function clusterDots(ddays: number[], widthPx: number, dotPx: number, day
     const x = (pct / 100) * widthPx
     const last = out[out.length - 1]
     if (last && x - anchor < dotPx) last.members.push(i)
-    else { out.push({ pct, members: [i] }); anchor = x }
+    else {
+      out.push({ pct, members: [i] })
+      anchor = x
+    }
   })
   return out
 }
 
 /** The first calendar day after `from` + `days` (local dates; no millisecond math, so a clock change cannot move it). */
-const dayPlus = (from: Date, days: number) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + days)
+const dayPlus = (from: Date, days: number) =>
+  new Date(from.getFullYear(), from.getMonth(), from.getDate() + days)
 
 export interface LaterPayment {
   date: Date
@@ -384,7 +501,13 @@ export interface LaterPayment {
  * that comes in), at most `max` rows (3), the soonest first. A subscription whose only payments
  * are the plain monthly ones it pays now is left out.
  */
-export function paysAfter31(subs: Subscription[], changes: PlanChange[], s: Priced, from: Date, max = 3): LaterPayment[] {
+export function paysAfter31(
+  subs: Subscription[],
+  changes: PlanChange[],
+  s: Priced,
+  from: Date,
+  max = 3,
+): LaterPayment[] {
   const start = dayPlus(from, 31)
   const end = dayPlus(from, 365)
   const out: LaterPayment[] = []
@@ -426,7 +549,14 @@ export interface Leftover {
  * state's settings and `cards`), the transfer day is the one inside the month's period.
  */
 export function leftoverAfterTransfer(
-  state: { subscriptions: Subscription[]; planChanges: PlanChange[]; settings: Settings; currencies?: ForeignCurrency[]; cards?: readonly Card[]; off?: ReadonlySet<string> },
+  state: {
+    subscriptions: Subscription[]
+    planChanges: PlanChange[]
+    settings: Settings
+    currencies?: ForeignCurrency[]
+    cards?: readonly Card[]
+    off?: ReadonlySet<string>
+  },
   ym: string,
   off: ReadonlySet<string> = new Set(),
   spendings: Spending[] = [],
@@ -442,11 +572,23 @@ export function leftoverAfterTransfer(
   const to = last < from ? from : last
   // Ask for a few days more than the window, then cut by date: no clock arithmetic decides the edge.
   const span = Math.round((parseDate(to).getTime() - startD.getTime()) / DAY) + 3
-  const inWindow = upcomingPayments(subscriptions, planChanges, s, startD, span).filter((p) => ymd(p.date) >= from && ymd(p.date) <= to)
+  const inWindow = upcomingPayments(subscriptions, planChanges, s, startD, span).filter(
+    (p) => ymd(p.date) >= from && ymd(p.date) <= to,
+  )
   // One-off rounds paid from the subscription account count as paid too (spec 011 S-5).
-  const spent = liveRounds(spendings).filter((x) => x.spending.payBy === 'subs' && x.round.date >= from && x.round.date <= to)
-  const paid = inWindow.reduce((a, p) => a + p.krw, 0) + spent.reduce((a, x) => a + x.round.amount, 0)
-  const transfer = transferAt(subscriptions, planChanges, s, ym, spendingIn(spendings, ym, ctx).subs, ctx).transfer
+  const spent = liveRounds(spendings).filter(
+    (x) => x.spending.payBy === 'subs' && x.round.date >= from && x.round.date <= to,
+  )
+  const paid =
+    inWindow.reduce((a, p) => a + p.krw, 0) + spent.reduce((a, x) => a + x.round.amount, 0)
+  const transfer = transferAt(
+    subscriptions,
+    planChanges,
+    s,
+    ym,
+    spendingIn(spendings, ym, ctx).subs,
+    ctx,
+  ).transfer
   return { transfer, from, to, paid, count: inWindow.length + spent.length, left: transfer - paid }
 }
 
@@ -455,7 +597,10 @@ export function leftoverAfterTransfer(
  * takes it or the user's 여유 나누기 split places it — the split is the user's setting and applies with or without a 여유
  * 전부 target (rc2-15c, review rc2-r10 F-1: migration 0064 deletes the targets with no account, the split stays).
  */
-export function unallocated(dist: Pick<Distribution, 'remainder' | 'remainderTarget'>, split: readonly RemainderSplit[] = []): number {
+export function unallocated(
+  dist: Pick<Distribution, 'remainder' | 'remainderTarget'>,
+  split: readonly RemainderSplit[] = [],
+): number {
   return dist.remainderTarget || split.length ? 0 : dist.remainder
 }
 
@@ -473,7 +618,9 @@ export function phaseNumbers(phases: Pick<Phase, 'id' | 'from'>[]): Record<strin
   phases
     .map((p, i) => ({ p, i }))
     .sort((a, b) => (a.p.from < b.p.from ? -1 : a.p.from > b.p.from ? 1 : a.i - b.i))
-    .forEach((x, n) => { out[x.p.id] = n + 1 })
+    .forEach((x, n) => {
+      out[x.p.id] = n + 1
+    })
   return out
 }
 
@@ -497,7 +644,13 @@ export interface AllocRow {
  * `card` = the month's rounds paid through its cards (the card bills the month counts, `roundYm`); `refill` = the
  * month's buffer refills through its cards; `total` = the three added up.
  */
-export interface Payout { accountId: string; subscriptions: number; card: number; refill: number; total: number }
+export interface Payout {
+  accountId: string
+  subscriptions: number
+  card: number
+  refill: number
+  total: number
+}
 
 export interface Distribution {
   phase: Phase | null
@@ -544,7 +697,8 @@ export function modeOf(t: Pick<AllocationTarget, 'kind' | 'amountMode'>): Target
 }
 
 /** A target that sends to an account by an amount mode (spec 019 S-25, S-26): the labels 생활, 구독 and 기타 (fixed). */
-export const sendKind = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions' || t.kind === 'fixed'
+export const sendKind = (t: Pick<AllocationTarget, 'kind'>) =>
+  t.kind === 'living' || t.kind === 'subscriptions' || t.kind === 'fixed'
 
 /**
  * Does a target of a sending kind send in month `ym`: inside its own months (`targetSends`), and — a 고정 target — while
@@ -552,7 +706,11 @@ export const sendKind = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'livin
  * 멈추기, `stopFrom`) ends only what a 고정 target sends it, as up to rc.1 it ended only the fixed targets' (review rc2-r6
  * F-2): a 나가는 만큼 target keeps sending what leaves its account (the living and subscription money is still spent).
  */
-export function targetLive(t: AllocationTarget, accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym: string): boolean {
+export function targetLive(
+  t: AllocationTarget,
+  accounts: readonly Pick<Account, 'id' | 'stopFrom'>[],
+  ym: string,
+): boolean {
   if (!sendKind(t) || !targetSends(t, ym)) return false
   if (modeOf(t) !== 'amount') return true
   const a = t.accountId ? accounts.find((x) => x.id === t.accountId) : undefined
@@ -564,11 +722,22 @@ export function targetLive(t: AllocationTarget, accounts: readonly Pick<Account,
  * that is linked to it, is in the 나가는 만큼 mode and sends that month. One target per account, so no money is sent
  * twice: a second 나가는 만큼 target of the same account gets nothing (W-18, the rule asked of the PM).
  */
-export function outgoCarriers(targets: readonly AllocationTarget[], accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym: string): Map<string, string> {
+export function outgoCarriers(
+  targets: readonly AllocationTarget[],
+  accounts: readonly Pick<Account, 'id' | 'stopFrom'>[],
+  ym: string,
+): Map<string, string> {
   const out = new Map<string, string>()
   for (const t of targets) {
     const acc = t.accountId
-    if (!acc || out.has(acc) || modeOf(t) !== 'outgo' || !accounts.some((a) => a.id === acc) || !targetLive(t, accounts, ym)) continue
+    if (
+      !acc ||
+      out.has(acc) ||
+      modeOf(t) !== 'outgo' ||
+      !accounts.some((a) => a.id === acc) ||
+      !targetLive(t, accounts, ym)
+    )
+      continue
     out.set(acc, t.id)
   }
   return out
@@ -600,11 +769,20 @@ export interface OutItem {
  * part of what leaves it (review rc2-r6 F-1): it comes off `own` first, then off `card`; `cover` = the card money it pays
  * that way (so the pay account does not send that card money, and the left over keeps it).
  */
-export interface TargetOutgo { own: number; card: number; cover?: number; items: OutItem[] }
+export interface TargetOutgo {
+  own: number
+  card: number
+  cover?: number
+  items: OutItem[]
+}
 
 /** One charge, round or refill of a card's bill (spec 019 S-27, the card's box). */
 export interface BillItem {
-  kind: 'sub' | 'spend' | 'refill'; id: string; name: string; amount: number; date: string
+  kind: 'sub' | 'spend' | 'refill'
+  id: string
+  name: string
+  amount: number
+  date: string
   /**
    * A subscription charge: what was really charged, when written down (spec 020 D-3). `amount` stays the expected charge
    * (what is sent for it); the difference is the account's (`actualDiffs`).
@@ -624,7 +802,14 @@ export interface BillItem {
  * 나가는 만큼 target of the paying account, if any (else the spend and refills come from the pay account, off the left over).
  */
 export interface CardBill {
-  cardId: string; accountId: string; date: string; subs: number; spend: number; refill: number; items: BillItem[]; carrier?: string
+  cardId: string
+  accountId: string
+  date: string
+  subs: number
+  spend: number
+  refill: number
+  items: BillItem[]
+  carrier?: string
   /** who sends the money of its subscriptions: the carrier, else the subscriptions target (the subscriptions of an account nobody carries go with it) */
   subsBy?: string
 }
@@ -634,7 +819,9 @@ export interface SubsOut {
   accountId: string | null
   /** the target that sends their money; none for the account the salary comes into (S-31: off the left over) */
   carrier?: string
-  amount: number; date: string; items: BillItem[]
+  amount: number
+  date: string
+  items: BillItem[]
 }
 
 /** What leaves the account the salary comes into in a month (spec 019 S-31): off that month's left over, no target sends it. */
@@ -649,7 +836,15 @@ export interface PayOut {
    * (kind 'sub'), and the living items of an outgo card attached to it or to an income card (kind 'living', spec 019 S-35;
    * on the transfer date)
    */
-  items: { kind: 'transfer' | 'sub' | 'living'; id: string; name: string; amount: number; date: string; cardId?: string; expected?: number }[]
+  items: {
+    kind: 'transfer' | 'sub' | 'living'
+    id: string
+    name: string
+    amount: number
+    date: string
+    cardId?: string
+    expected?: number
+  }[]
 }
 
 export interface OutgoPlan {
@@ -667,19 +862,33 @@ export interface OutgoPlan {
  * The account an outgo card hangs off (S-35): its source account; for a card attached to an income card, the account the
  * salary comes into (the incomes are split there, S-10). '' = the unnamed pay account (no such account named, or gone).
  */
-export function outgoCardSource(state: Pick<MonthState, 'settings' | 'accounts'>, card: Pick<OutgoCard, 'sourceAccountId' | 'sourceIncome'>): string {
-  const has = (id: string | null | undefined): id is string => !!id && (state.accounts ?? []).some((a) => a.id === id)
+export function outgoCardSource(
+  state: Pick<MonthState, 'settings' | 'accounts'>,
+  card: Pick<OutgoCard, 'sourceAccountId' | 'sourceIncome'>,
+): string {
+  const has = (id: string | null | undefined): id is string =>
+    !!id && (state.accounts ?? []).some((a) => a.id === id)
   if (card.sourceAccountId) return has(card.sourceAccountId) ? card.sourceAccountId : ''
   return has(state.settings.payAccountId) ? state.settings.payAccountId : ''
 }
 
 /** The outgo card (regular or general) that holds item `type`/`id`, if any (one item is in one card only, S-35). */
-export function outgoCardOf(state: Pick<MonthState, 'outgoCards'>, type: OutgoItemType, id: string): OutgoCard | undefined {
-  return state.outgoCards?.find((c) => c.kind !== 'deposit' && c.items.some((i) => i.type === type && i.id === id))
+export function outgoCardOf(
+  state: Pick<MonthState, 'outgoCards'>,
+  type: OutgoItemType,
+  id: string,
+): OutgoCard | undefined {
+  return state.outgoCards?.find(
+    (c) => c.kind !== 'deposit' && c.items.some((i) => i.type === type && i.id === id),
+  )
 }
 
 /** Where an item of an outgo card leaves (`outgoCardSource` of its card); undefined = it is in no card. */
-export function outgoSourceOf(state: Pick<MonthState, 'outgoCards' | 'settings' | 'accounts'>, type: OutgoItemType, id: string): string | undefined {
+export function outgoSourceOf(
+  state: Pick<MonthState, 'outgoCards' | 'settings' | 'accounts'>,
+  type: OutgoItemType,
+  id: string,
+): string | undefined {
   const card = outgoCardOf(state, type, id)
   return card ? outgoCardSource(state, card) : undefined
 }
@@ -690,7 +899,10 @@ export function outgoSourceOf(state: Pick<MonthState, 'outgoCards' | 'settings' 
  * target — and what leaves from each outgo card of another account than the living target's (the pay account's, another
  * account's): the living items in it that month, in the cards' order; cards with nothing this month are left out.
  */
-export function livingSplitAt(state: MonthState, ym: string): { byTarget: number; cards: { id: string; name: string; amount: number }[] } {
+export function livingSplitAt(
+  state: MonthState,
+  ym: string,
+): { byTarget: number; cards: { id: string; name: string; amount: number }[] } {
   const target = state.targets.find((t) => t.kind === 'living') ?? null
   const home = target?.accountId ?? null
   const byCard = new Map<string, number>()
@@ -699,8 +911,12 @@ export function livingSplitAt(state: MonthState, ym: string): { byTarget: number
     if (!card || (home && outgoCardSource(state, card) === home)) continue
     byCard.set(card.id, (byCard.get(card.id) ?? 0) + r.amount)
   }
-  const byTarget = target ? monthMoney(state, ym).dist.rows.find((r) => r.key === target.id)?.amount ?? 0 : 0
-  const cards = (state.outgoCards ?? []).filter((c) => (byCard.get(c.id) ?? 0) !== 0).map((c) => ({ id: c.id, name: c.name, amount: byCard.get(c.id)! }))
+  const byTarget = target
+    ? (monthMoney(state, ym).dist.rows.find((r) => r.key === target.id)?.amount ?? 0)
+    : 0
+  const cards = (state.outgoCards ?? [])
+    .filter((c) => (byCard.get(c.id) ?? 0) !== 0)
+    .map((c) => ({ id: c.id, name: c.name, amount: byCard.get(c.id)! }))
   return { byTarget, cards }
 }
 
@@ -712,11 +928,21 @@ const CARD_BILL = { how: 'lump', payBy: 'card' } as const
  * the settings') in a calendar month near `ym`, moved by the billing rule, that `roundYm` counts in `ym` — so a bill the
  * month's money pays may fall in the next month. Only the data decides it.
  */
-export function cardBillIn(card: BillCard, ym: string, s: Pick<Settings, 'billingDay'> & Partial<Shifts>, ctx: MonthCtx): string {
+export function cardBillIn(
+  card: BillCard,
+  ym: string,
+  s: Pick<Settings, 'billingDay'> & Partial<Shifts>,
+  ctx: MonthCtx,
+): string {
   return cardBillDayIn(card, ym, s, ctx).date
 }
 /** `cardBillIn` with what the billing rule did (`MonthDate`: the set day, the moved one, which way). */
-export function cardBillDayIn(card: BillCard, ym: string, s: Pick<Settings, 'billingDay'> & Partial<Shifts>, ctx: MonthCtx): MonthDate {
+export function cardBillDayIn(
+  card: BillCard,
+  ym: string,
+  s: Pick<Settings, 'billingDay'> & Partial<Shifts>,
+  ctx: MonthCtx,
+): MonthDate {
   const day = billingDayOf(card, s)
   const shift = shiftOf(s, 'billing')
   for (const k of [-1, 0, 1, 2]) {
@@ -729,8 +955,14 @@ export function cardBillDayIn(card: BillCard, ym: string, s: Pick<Settings, 'bil
  * The bills of the user's cards that month `ym`'s money pays (rc2-10 A, the head of 현황): each card's own `cardBillDayIn`,
  * nearest first (then by the card list's order). Empty without a card — the settings' billing day alone is no card's bill.
  */
-export function cardBillsIn<C extends BillCard>(cards: readonly C[], ym: string, s: Pick<Settings, 'billingDay'> & Partial<Shifts>, ctx: MonthCtx): { card: C; at: MonthDate }[] {
-  return cards.map((card, i) => ({ card, at: cardBillDayIn(card, ym, s, ctx), i }))
+export function cardBillsIn<C extends BillCard>(
+  cards: readonly C[],
+  ym: string,
+  s: Pick<Settings, 'billingDay'> & Partial<Shifts>,
+  ctx: MonthCtx,
+): { card: C; at: MonthDate }[] {
+  return cards
+    .map((card, i) => ({ card, at: cardBillDayIn(card, ym, s, ctx), i }))
     .sort((a, b) => (a.at.date < b.at.date ? -1 : a.at.date > b.at.date ? 1 : a.i - b.i))
     .map(({ card, at }) => ({ card, at }))
 }
@@ -748,10 +980,16 @@ export function cardBillsIn<C extends BillCard>(cards: readonly C[], ym: string,
  * - The subscriptions paid straight from an account (`subs`), for the map's card of them.
  * The card money of an account nobody carries still comes from the pay account (off the left over, as before).
  */
-export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: SpendingMonth): OutgoPlan {
+export function outgoPlan(
+  state: MonthState,
+  ym: string,
+  ctx: MonthCtx,
+  spend: SpendingMonth,
+): OutgoPlan {
   const accounts = state.accounts ?? []
   const cards = state.cards ?? []
-  const has = (id: string | null | undefined): id is string => !!id && accounts.some((a) => a.id === id)
+  const has = (id: string | null | undefined): id is string =>
+    !!id && accounts.some((a) => a.id === id)
   const carriers = outgoCarriers(state.targets, accounts, ym)
   const home = (kind: AllocationKind) => {
     const t = state.targets.find((x) => x.kind === kind)
@@ -766,13 +1004,23 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
   const period = periodOf(ym, ctx)
   const first = parseDate(period.start)
   const last = parseDate(period.end)
-  const cardOf = (id: string | null | undefined) => (id ? cards.find((c) => c.id === id) : undefined)
+  const cardOf = (id: string | null | undefined) =>
+    id ? cards.find((c) => c.id === id) : undefined
   // what was really charged for a subscription's charge: its share of the actual of the month whose period holds the
   // charge (spec 020 D-1, review 1 F-2: the month's charges together are the actual, `subChargeActual`)
-  const subActual = (sub: Subscription, charged: string) => subChargeActual(state, sub, charged, ctx, s)
+  const subActual = (sub: Subscription, charged: string) =>
+    subChargeActual(state, sub, charged, ctx, s)
   // where a subscription leaves: the paying account of its card, or its account; null = not said (or gone)
-  const leaves = (sub: Subscription): string | null => (sub.cardId ? (has(cardOf(sub.cardId)?.accountId) ? cardOf(sub.cardId)!.accountId! : null) : has(sub.accountId) ? sub.accountId : null)
-  const chargeOn = (sub: Subscription, from: Date, to: Date) => paymentDates(sub, state.planChanges, from, to).map((d) => ymd(d))
+  const leaves = (sub: Subscription): string | null =>
+    sub.cardId
+      ? has(cardOf(sub.cardId)?.accountId)
+        ? cardOf(sub.cardId)!.accountId!
+        : null
+      : has(sub.accountId)
+        ? sub.accountId
+        : null
+  const chargeOn = (sub: Subscription, from: Date, to: Date) =>
+    paymentDates(sub, state.planChanges, from, to).map((d) => ymd(d))
   // spec 019 S-31 (the user's answer "여유에서 뺌"): what leaves the account the salary comes into — its regular transfers
   // out, the subscriptions paid straight from it and on the cards it pays, its cards' bills (their spendings already) —
   // comes off that month's left over; no target sends it (S-30: no target carries the pay account). Only data from before
@@ -803,7 +1051,9 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     if (by) groups.set(by, [...(groups.get(by) ?? []), sub])
   }
   const subsAcc = state.targets.find((t) => t.kind === 'subscriptions' && t.accountId)?.accountId
-  const spendSubsBy = spend.subs ? (has(subsAcc) ? carriers.get(subsAcc) : undefined) ?? subsHome : undefined
+  const spendSubsBy = spend.subs
+    ? ((has(subsAcc) ? carriers.get(subsAcc) : undefined) ?? subsHome)
+    : undefined
   if (spendSubsBy && !groups.has(spendSubsBy)) groups.set(spendSubsBy, [])
   for (const [by, subs] of groups) {
     const extra = by === spendSubsBy ? spend.subs : 0
@@ -816,7 +1066,14 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
       const card = cardOf(base.cardId)
       const charged = chargeOn(base, first, last)[0]
       const date = card && charged ? cardBillDate(charged, card, state.settings, ctx.off) : charged
-      o.items.push({ kind: 'sub', id: base.id, name: base.name, amount: it.monthly, ...(date ? { date } : {}), ...(card ? { cardId: card.id } : {}) })
+      o.items.push({
+        kind: 'sub',
+        id: base.id,
+        name: base.name,
+        amount: it.monthly,
+        ...(date ? { date } : {}),
+        ...(card ? { cardId: card.id } : {}),
+      })
       listed += it.monthly
     }
     if (extra) o.items.push({ kind: 'spendSubs', id: '', name: '', amount: extra })
@@ -828,11 +1085,22 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
   // the money that came in (off the left over), the 나가는 만큼 target of that account, or nobody (the account's own money)
   const livingRows = state.livingItems ? livingAt(state.livingItems, state.phases, ym).rows : null
   const transferOn = dayIn(ym, state.settings.transferDay, 'transfer', ctx).date
-  const loose = livingRows ? livingRows.filter((r) => viaCard('living', r.item.id) === undefined) : null
+  const loose = livingRows
+    ? livingRows.filter((r) => viaCard('living', r.item.id) === undefined)
+    : null
   for (const r of livingRows ?? []) {
     const src = viaCard('living', r.item.id)
     if (src === undefined || !r.amount) continue
-    if (offPay(src)) { toPayOut({ kind: 'living', id: r.item.id, name: r.item.name, amount: r.amount, date: transferOn }); continue }
+    if (offPay(src)) {
+      toPayOut({
+        kind: 'living',
+        id: r.item.id,
+        name: r.item.name,
+        amount: r.amount,
+        date: transferOn,
+      })
+      continue
+    }
     const by = carriers.get(src)
     if (!by) continue
     const o = of(by)
@@ -840,10 +1108,14 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     o.items.push({ kind: 'living', id: r.item.id, name: r.item.name, amount: r.amount })
   }
   if (livingHome) {
-    const sum = loose ? loose.reduce((a, r) => a + r.amount, 0) : state.living.food + state.living.transit + state.living.allowance
+    const sum = loose
+      ? loose.reduce((a, r) => a + r.amount, 0)
+      : state.living.food + state.living.transit + state.living.allowance
     const o = of(livingHome)
     o.own += sum
-    for (const r of loose ?? []) if (r.amount) o.items.push({ kind: 'living', id: r.item.id, name: r.item.name, amount: r.amount })
+    for (const r of loose ?? [])
+      if (r.amount)
+        o.items.push({ kind: 'living', id: r.item.id, name: r.item.name, amount: r.amount })
   }
 
   // the regular transfers out of a carried account — not one back to the account the salary comes into while no 나가는
@@ -871,8 +1143,15 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     const items: BillItem[] = []
     const date = cardBillIn(card, ym, state.settings, ctx)
     for (const o of spend.items) {
-      if (o.from !== 'remainder' || o.spending.cardId !== card.id || o.accountId !== card.accountId) continue
-      items.push({ kind: o.kind === 'refill' ? 'refill' : 'spend', id: o.spending.id, name: o.spending.name, amount: o.amount, date: o.round.date })
+      if (o.from !== 'remainder' || o.spending.cardId !== card.id || o.accountId !== card.accountId)
+        continue
+      items.push({
+        kind: o.kind === 'refill' ? 'refill' : 'spend',
+        id: o.spending.id,
+        name: o.spending.name,
+        amount: o.amount,
+        date: o.round.date,
+      })
     }
     for (const sub of state.subscriptions) {
       if (sub.cardId !== card.id) continue
@@ -881,11 +1160,28 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
         if (roundYm(CARD_BILL, { date: bill }, ctx) !== ym) continue
         const amount = chargeKrw(planOn(sub, state.planChanges, charged), s)
         const actual = subActual(sub, charged)
-        if (amount) items.push({ kind: 'sub', id: sub.id, name: sub.name, amount, date: charged, ...(actual !== undefined ? { actual } : {}) })
+        if (amount)
+          items.push({
+            kind: 'sub',
+            id: sub.id,
+            name: sub.name,
+            amount,
+            date: charged,
+            ...(actual !== undefined ? { actual } : {}),
+          })
       }
     }
-    const sum = (k: BillItem['kind']) => items.filter((i) => i.kind === k).reduce((a, i) => a + i.amount, 0)
-    const bill: CardBill = { cardId: card.id, accountId: card.accountId, date, subs: sum('sub'), spend: sum('spend'), refill: sum('refill'), items }
+    const sum = (k: BillItem['kind']) =>
+      items.filter((i) => i.kind === k).reduce((a, i) => a + i.amount, 0)
+    const bill: CardBill = {
+      cardId: card.id,
+      accountId: card.accountId,
+      date,
+      subs: sum('sub'),
+      spend: sum('spend'),
+      refill: sum('refill'),
+      items,
+    }
     if (!bill.subs && !bill.spend && !bill.refill) continue
     const by = carriers.get(card.accountId)
     // S-31: the subscriptions on a card the pay account pays come off the left over, each charge as billed
@@ -894,10 +1190,19 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
       for (const i of items) {
         if (i.kind !== 'sub') continue
         if (i.actual !== undefined) i.offPay = true
-        toPayOut({ kind: 'sub', id: i.id, name: i.name, amount: i.actual ?? i.amount, date: i.date, cardId: card.id, ...(i.actual !== undefined ? { expected: i.amount } : {}) })
+        toPayOut({
+          kind: 'sub',
+          id: i.id,
+          name: i.name,
+          amount: i.actual ?? i.amount,
+          date: i.date,
+          cardId: card.id,
+          ...(i.actual !== undefined ? { expected: i.amount } : {}),
+        })
       }
     }
-    if (bill.subs && !(payFree && card.accountId === payAcc) && (by ?? subsHome)) bill.subsBy = by ?? subsHome
+    if (bill.subs && !(payFree && card.accountId === payAcc) && (by ?? subsHome))
+      bill.subsBy = by ?? subsHome
     if (by) {
       bill.carrier = by
       const money = bill.spend + bill.refill
@@ -915,23 +1220,52 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
   for (const sub of state.subscriptions) {
     if (sub.cardId) continue
     const inCard = has(sub.accountId) ? undefined : viaCard('subscription', sub.id)
-    const acc = has(sub.accountId) ? sub.accountId : inCard !== undefined ? inCard || null : has(subsAcc) ? subsAcc : null
+    const acc = has(sub.accountId)
+      ? sub.accountId
+      : inCard !== undefined
+        ? inCard || null
+        : has(subsAcc)
+          ? subsAcc
+          : null
     // S-31: paid straight from the pay account: off the left over, each charge on its date; drawn from the pay card (also
     // one with no way of paying said in an outgo card of the pay account or of an income card, S-35)
-    const fromPay = (payFree && acc === payAcc && (has(sub.accountId) || inCard !== undefined)) || inCard === ''
-    const by = fromPay ? undefined : (acc ? carriers.get(acc) : undefined) ?? subsHome
+    const fromPay =
+      (payFree && acc === payAcc && (has(sub.accountId) || inCard !== undefined)) || inCard === ''
+    const by = fromPay ? undefined : ((acc ? carriers.get(acc) : undefined) ?? subsHome)
     if (!by && !fromPay) continue
     for (const charged of chargeOn(sub, first, last)) {
       const amount = chargeKrw(planOn(sub, state.planChanges, charged), s)
       if (!amount) continue
       const actual = subActual(sub, charged)
       // spec 020 Q-7: paid straight from the pay account, what was really charged is off the left over
-      if (fromPay) toPayOut({ kind: 'sub', id: sub.id, name: sub.name, amount: actual ?? amount, date: charged, ...(actual !== undefined ? { expected: amount } : {}) })
+      if (fromPay)
+        toPayOut({
+          kind: 'sub',
+          id: sub.id,
+          name: sub.name,
+          amount: actual ?? amount,
+          date: charged,
+          ...(actual !== undefined ? { expected: amount } : {}),
+        })
       const key = acc ?? ''
-      const out = direct.get(key) ?? { accountId: acc, ...(by ? { carrier: by } : {}), amount: 0, date: charged, items: [] }
+      const out = direct.get(key) ?? {
+        accountId: acc,
+        ...(by ? { carrier: by } : {}),
+        amount: 0,
+        date: charged,
+        items: [],
+      }
       out.amount += amount
       if (charged < out.date) out.date = charged
-      out.items.push({ kind: 'sub', id: sub.id, name: sub.name, amount, date: charged, ...(actual !== undefined ? { actual } : {}), ...(actual !== undefined && fromPay ? { offPay: true as const } : {}) })
+      out.items.push({
+        kind: 'sub',
+        id: sub.id,
+        name: sub.name,
+        amount,
+        date: charged,
+        ...(actual !== undefined ? { actual } : {}),
+        ...(actual !== undefined && fromPay ? { offPay: true as const } : {}),
+      })
       direct.set(key, out)
     }
   }
@@ -951,9 +1285,16 @@ export function outgoPlan(state: MonthState, ym: string, ctx: MonthCtx, spend: S
     o.own -= fromOwn
     o.card -= cover
     if (cover) o.cover = (o.cover ?? 0) + cover
-    o.items.push({ kind: 'transferIn', id: x.id, name: x.name, amount: -(fromOwn + cover), date: at.date })
+    o.items.push({
+      kind: 'transferIn',
+      id: x.id,
+      name: x.name,
+      amount: -(fromOwn + cover),
+      date: at.date,
+    })
   }
-  for (const o of Object.values(byTarget)) o.items = o.items.filter((i) => Math.round(i.amount) !== 0)
+  for (const o of Object.values(byTarget))
+    o.items = o.items.filter((i) => Math.round(i.amount) !== 0)
   payOut.items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
   return { carriers, byTarget, cards: bills, subs: [...direct.values()], payOut }
 }
@@ -997,26 +1338,33 @@ export function distributionAt(
   const phase = phaseAt(phases, ym)
   // one month's amount of a target, in place of its phase amount (spec 013 S-14)
   const adjustOf = (t: AllocationTarget) => adjusts.find((a) => a.ym === ym && a.targetId === t.id)
-  const livingSum = Array.isArray(living) ? livingAt(living, phases, ym).sum : living.food + living.transit + living.allowance
+  const livingSum = Array.isArray(living)
+    ? livingAt(living, phases, ym).sum
+    : living.food + living.transit + living.allowance
   const subsTransfer = transferAt(subs, changes, s, ym, spendSubs, ctx).transfer
-  const legacy = (t: AllocationTarget) => (t.kind === 'living' ? livingSum : t.kind === 'subscriptions' ? subsTransfer : outgo[t.id] ?? 0)
-  const carries = (t: AllocationTarget) => sendKind(t) && modeOf(t) === 'outgo' && targetLive(t, accounts, ym)
-  const cardOf = (t: AllocationTarget) => (carries(t) ? parts?.[t.id]?.card ?? 0 : 0)
+  const legacy = (t: AllocationTarget) =>
+    t.kind === 'living' ? livingSum : t.kind === 'subscriptions' ? subsTransfer : (outgo[t.id] ?? 0)
+  const carries = (t: AllocationTarget) =>
+    sendKind(t) && modeOf(t) === 'outgo' && targetLive(t, accounts, ym)
+  const cardOf = (t: AllocationTarget) => (carries(t) ? (parts?.[t.id]?.card ?? 0) : 0)
   // the card money a transfer into its account pays (review rc2-r6 F-1): not off the left over, not in the target's amount
-  const coverOf = (t: AllocationTarget) => (carries(t) ? parts?.[t.id]?.cover ?? 0 : 0)
+  const coverOf = (t: AllocationTarget) => (carries(t) ? (parts?.[t.id]?.cover ?? 0) : 0)
   const baseOf = (t: AllocationTarget) => {
     // a 저축 / 투자 target sends the items it covers (spec 019 S-25, rc2-15b; one target: every item of the menu)
-    if (t.kind === 'saving' || t.kind === 'invest') return groupAt(t.kind, accounts, phases, targets, s, ym, adjusts).byTarget[t.id] ?? 0
+    if (t.kind === 'saving' || t.kind === 'invest')
+      return groupAt(t.kind, accounts, phases, targets, s, ym, adjusts).byTarget[t.id] ?? 0
     if (!sendKind(t) || !targetLive(t, accounts, ym)) return 0
     const adj = adjustOf(t)
     if (adj) return adj.amount
     if (modeOf(t) === 'amount') return phase?.amounts[t.id] ?? 0
-    return parts ? parts[t.id]?.own ?? 0 : legacy(t)
+    return parts ? (parts[t.id]?.own ?? 0) : legacy(t)
   }
   const amountOf = (t: AllocationTarget) => baseOf(t) + cardOf(t)
   const alongCard = targets.reduce((sum, t) => sum + cardOf(t) + coverOf(t), 0)
   const remainderTarget = targets.find((t) => t.kind === 'remainder') ?? null
-  const others = targets.filter((t) => t.kind !== 'remainder').reduce((sum, t) => sum + amountOf(t), 0)
+  const others = targets
+    .filter((t) => t.kind !== 'remainder')
+    .reduce((sum, t) => sum + amountOf(t), 0)
   // S-31: what leaves the pay account and no target sends (`outgoPlan().payOut`) is off the left over too
   const remainder = netPay - others - spendRemainder + alongCard - payOut
   const rows: AllocRow[] = targets
@@ -1038,20 +1386,27 @@ export function distributionAt(
   const payouts: Payout[] = []
   const payout = (accountId: string) => {
     let p = payouts.find((x) => x.accountId === accountId)
-    if (!p) payouts.push(p = { accountId, subscriptions: 0, card: 0, refill: 0, total: 0 })
+    if (!p) payouts.push((p = { accountId, subscriptions: 0, card: 0, refill: 0, total: 0 }))
     return p
   }
-  for (const t of targets) if (t.kind === 'subscriptions' && t.accountId) payout(t.accountId).subscriptions += subsTransfer
+  for (const t of targets)
+    if (t.kind === 'subscriptions' && t.accountId) payout(t.accountId).subscriptions += subsTransfer
   for (const x of paid) {
     const p = payout(x.accountId)
     p.card += x.card
     p.refill += x.refill
   }
   for (const p of payouts) p.total = p.subscriptions + p.card + p.refill
-  const place = (p: Payout) => { const i = accounts.findIndex((a) => a.id === p.accountId); return i < 0 ? accounts.length : i }
+  const place = (p: Payout) => {
+    const i = accounts.findIndex((a) => a.id === p.accountId)
+    return i < 0 ? accounts.length : i
+  }
   payouts.sort((a, b) => place(a) - place(b))
   return {
-    phase, rows, remainder, remainderTarget,
+    phase,
+    rows,
+    remainder,
+    remainderTarget,
     living: targets.some((t) => t.kind === 'living') ? livingSum : 0,
     subscriptions: targets.some((t) => t.kind === 'subscriptions') ? subsTransfer : 0,
     payouts: payouts.filter((p) => p.total !== 0),
@@ -1071,19 +1426,24 @@ const amountIn = (base: number, amounts: Record<string, number> | undefined, pha
 /** Living items in month `ym` (S-2, S-4): an item counts from its `from` month on. */
 export function livingAt(items: LivingItem[], phases: Phase[], ym: string) {
   const phase = phaseAt(phases, ym)
-  const rows = items.map((item) => ({ item, amount: item.from && ym < item.from ? 0 : amountIn(item.amount, item.amounts, phase) }))
+  const rows = items.map((item) => ({
+    item,
+    amount: item.from && ym < item.from ? 0 : amountIn(item.amount, item.amounts, phase),
+  }))
   return { rows, sum: rows.reduce((a, r) => a + r.amount, 0) }
 }
 
 /** Is a Savings / Investment account sending in month `ym` (from its `from` month, until `stopFrom`, S-3, S-7)? */
-export const accountSends = (a: Account, ym: string) => (!a.from || ym >= a.from) && (!a.stopFrom || ym < a.stopFrom)
+export const accountSends = (a: Account, ym: string) =>
+  (!a.from || ym >= a.from) && (!a.stopFrom || ym < a.stopFrom)
 
 /**
  * What a Savings / Investment target gets in a month: its items added up, in both splits (`groupAt` spreads a month
  * adjustment over the items; S-14, review rc2-1 F-2). The one exception: an amount split whose items send nothing that
  * month has no item to carry an adjustment, so the target gets the adjustment itself.
  */
-export const groupValue = (g: GroupMonth, _adjust?: MonthAdjust) => (g.target ? Object.values(g.byTarget).reduce((a, x) => a + x, 0) : g.sum)
+export const groupValue = (g: GroupMonth, _adjust?: MonthAdjust) =>
+  g.target ? Object.values(g.byTarget).reduce((a, x) => a + x, 0) : g.sum
 
 /**
  * `total` spread over `amounts` in proportion to them (review rc2-1 F-2): each gets ⌊amount × total ÷ sum⌋ and the last
@@ -1093,7 +1453,8 @@ export function spreadOver(amounts: number[], total: number): number[] {
   const sum = amounts.reduce((a, x) => a + x, 0)
   if (sum <= 0) return [...amounts]
   const exact = Number.isInteger(sum) && Number.isInteger(total) && amounts.every(Number.isInteger)
-  const share = (x: number) => (exact ? Number((BigInt(x) * BigInt(total)) / BigInt(sum)) : Math.floor((x * total) / sum))
+  const share = (x: number) =>
+    exact ? Number((BigInt(x) * BigInt(total)) / BigInt(sum)) : Math.floor((x * total) / sum)
   const last = amounts.reduce((at, x, i) => (x > 0 ? i : at), -1)
   const parts = amounts.map((x, i) => (i === last || x <= 0 ? 0 : share(x)))
   parts[last] = total - parts.reduce((a, x) => a + x, 0)
@@ -1103,11 +1464,14 @@ export function spreadOver(amounts: number[], total: number): number[] {
 /** Every account use, in the order the account dialog shows them (spec 023 R-1). */
 export const ACCOUNT_USES: readonly AccountUse[] = ['living', 'subs', 'saving', 'invest', 'other']
 /** The Savings or Investment menu an account is an item of (spec 023 R-1: its `use`; up to 0.1.10 its `group`), or null. */
-export const groupOf = (a: Pick<Account, 'use'> | null | undefined): BudgetGroup | null => (a?.use === 'saving' || a?.use === 'invest' ? a.use : null)
+export const groupOf = (a: Pick<Account, 'use'> | null | undefined): BudgetGroup | null =>
+  a?.use === 'saving' || a?.use === 'invest' ? a.use : null
 
 /** The split of a menu (S-3): saving defaults to amount, invest to ratio. */
-export const splitOf = (group: BudgetGroup, s: Pick<Settings, 'savingSplit' | 'investSplit'>): SplitMode =>
-  (group === 'saving' ? s.savingSplit ?? 'amount' : s.investSplit ?? 'ratio')
+export const splitOf = (
+  group: BudgetGroup,
+  s: Pick<Settings, 'savingSplit' | 'investSplit'>,
+): SplitMode => (group === 'saving' ? (s.savingSplit ?? 'amount') : (s.investSplit ?? 'ratio'))
 
 export interface GroupMonth {
   group: BudgetGroup
@@ -1135,7 +1499,15 @@ export interface GroupMonth {
  * rounded to the nearest 1,000. The target gets the items added up, so a ratio sum under 100% leaves
  * the rest in the remainder. An item counts from `from` until `stopFrom`.
  */
-export function groupAt(group: BudgetGroup, accounts: Account[], phases: Phase[], targets: AllocationTarget[], s: Pick<Settings, 'savingSplit' | 'investSplit'>, ym: string, adjusts: MonthAdjust[] = []): GroupMonth {
+export function groupAt(
+  group: BudgetGroup,
+  accounts: Account[],
+  phases: Phase[],
+  targets: AllocationTarget[],
+  s: Pick<Settings, 'savingSplit' | 'investSplit'>,
+  ym: string,
+  adjusts: MonthAdjust[] = [],
+): GroupMonth {
   const phase = phaseAt(phases, ym)
   const mode = splitOf(group, s)
   // the menu's targets (spec 019 S-25, rc2-15b: one per item account allowed); the first is the menu's own — its phase
@@ -1149,11 +1521,19 @@ export function groupAt(group: BudgetGroup, accounts: Account[], phases: Phase[]
   // target is spread over the items it covers in proportion to their amounts, so every view of the items follows it
   // (review rc2-1 F-2)
   const adjust = target ? adjustOf(target) : undefined
-  const ratioTotal = mode === 'ratio' && adjust ? adjust.amount : target && phase ? (phase.amounts[target.id] ?? 0) : 0
+  const ratioTotal =
+    mode === 'ratio' && adjust
+      ? adjust.amount
+      : target && phase
+        ? (phase.amounts[target.id] ?? 0)
+        : 0
   const amounts = items.map((account) =>
-    !accountSends(account, ym) ? 0
-    : mode === 'ratio' ? Math.round((ratioTotal * (account.ratio ?? 0)) / 1000) * 1000
-    : amountIn(account.amount ?? 0, account.amounts, phase))
+    !accountSends(account, ym)
+      ? 0
+      : mode === 'ratio'
+        ? Math.round((ratioTotal * (account.ratio ?? 0)) / 1000) * 1000
+        : amountIn(account.amount ?? 0, account.amounts, phase),
+  )
   const spread = [...amounts]
   const byTarget: Record<string, number> = {}
   for (const t of gTargets) {
@@ -1162,26 +1542,57 @@ export function groupAt(group: BudgetGroup, accounts: Account[], phases: Phase[]
     const own = idx.reduce((a, i) => a + amounts[i]!, 0)
     if (adj && !(mode === 'ratio' && t === target)) {
       // an amount split's adjustment whose items send nothing that month has no item to carry it: the target gets it itself
-      if (own <= 0) { byTarget[t.id] = adj.amount; continue }
-      const parts = spreadOver(idx.map((i) => amounts[i]!), adj.amount)
-      idx.forEach((i, k) => { spread[i] = parts[k]! })
+      if (own <= 0) {
+        byTarget[t.id] = adj.amount
+        continue
+      }
+      const parts = spreadOver(
+        idx.map((i) => amounts[i]!),
+        adj.amount,
+      )
+      idx.forEach((i, k) => {
+        spread[i] = parts[k]!
+      })
     }
     byTarget[t.id] = idx.reduce((a, i) => a + spread[i]!, 0)
   }
   const rows = items.map((account, i) => ({ account, amount: spread[i]! }))
   const sum = rows.reduce((a, r) => a + r.amount, 0)
   const ratioSum = Math.round(items.reduce((a, x) => a + (x.ratio ?? 0), 0) * 10_000) / 10_000
-  return { group, mode, target, total: mode === 'ratio' ? ratioTotal : sum, rows, sum, ratioSum, byTarget }
+  return {
+    group,
+    mode,
+    target,
+    total: mode === 'ratio' ? ratioTotal : sum,
+    rows,
+    sum,
+    ratioSum,
+    byTarget,
+  }
 }
 
 /**
  * What a Savings / Investment item really gets in month `ym`: its item amount, but only while the menu has its
  * target — without one, the salary split sends nothing to the items (the remainder keeps it; review 1 F-4).
  */
-export function itemSent(acc: Account, st: Pick<MonthState, 'phases' | 'targets' | 'settings' | 'monthAdjusts'> & { accounts?: Account[] }, ym: string): number {
+export function itemSent(
+  acc: Account,
+  st: Pick<MonthState, 'phases' | 'targets' | 'settings' | 'monthAdjusts'> & {
+    accounts?: Account[]
+  },
+  ym: string,
+): number {
   const group = groupOf(acc)
   if (!group) return 0
-  const g = groupAt(group, st.accounts ?? [acc], st.phases, st.targets, st.settings, ym, st.monthAdjusts ?? [])
+  const g = groupAt(
+    group,
+    st.accounts ?? [acc],
+    st.phases,
+    st.targets,
+    st.settings,
+    ym,
+    st.monthAdjusts ?? [],
+  )
   return g.target ? (g.rows.find((r) => r.account.id === acc.id)?.amount ?? 0) : 0
 }
 
@@ -1191,16 +1602,22 @@ export function itemSent(acc: Account, st: Pick<MonthState, 'phases' | 'targets'
  * target sends to an account; up to W-20 a fixed target with no account was money kept in the pay account, S-18's 남김,
  * gone). The remainder target is the left over, and the Savings / Investment totals go to their items.
  */
-export const needsAccount = (t: Pick<AllocationTarget, 'kind'>) => t.kind === 'living' || t.kind === 'subscriptions' || t.kind === 'fixed'
+export const needsAccount = (t: Pick<AllocationTarget, 'kind'>) =>
+  t.kind === 'living' || t.kind === 'subscriptions' || t.kind === 'fixed'
 
 /**
  * Does a fixed target send in month `ym` (spec 019 S-16, rc2-7b): from its `fromYm` (none = from the start) until the
  * month before its `stopYm` (none = no end). Outside them it gets nothing; other kinds do not read them.
  */
-export const targetSends = (t: Pick<AllocationTarget, 'fromYm' | 'stopYm'>, ym: string) => (!t.fromYm || ym >= t.fromYm) && (!t.stopYm || ym < t.stopYm)
+export const targetSends = (t: Pick<AllocationTarget, 'fromYm' | 'stopYm'>, ym: string) =>
+  (!t.fromYm || ym >= t.fromYm) && (!t.stopYm || ym < t.stopYm)
 
 /** A run of months in which a 고정 target (any label that sends, rc2-10 item 5) gets one amount: from `fromYm` until the month before `stopYm` (null = no end). */
-export interface TargetRun { fromYm: string; stopYm: string | null; amount: number }
+export interface TargetRun {
+  fromYm: string
+  stopYm: string | null
+  amount: number
+}
 
 /**
  * What a fixed target gets from month `from` on (spec 019 S-16, rc2-7b: a target whose sending account changes keeps
@@ -1211,7 +1628,11 @@ export interface TargetRun { fromYm: string; stopYm: string | null; amount: numb
  * last phase does (no end when that phase has none). A target in the 나가는 만큼 mode follows what leaves its account
  * month by month: it has no runs.
  */
-export function targetRuns(state: Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts'>, targetId: string, from: string): TargetRun[] {
+export function targetRuns(
+  state: Pick<MonthState, 'phases' | 'targets' | 'monthAdjusts' | 'accounts'>,
+  targetId: string,
+  from: string,
+): TargetRun[] {
   const t = state.targets.find((x) => x.id === targetId)
   if (!t || !sendKind(t) || modeOf(t) !== 'amount') return []
   const accounts = state.accounts ?? []
@@ -1224,10 +1645,20 @@ export function targetRuns(state: Pick<MonthState, 'phases' | 'targets' | 'month
     return phaseAt(state.phases, ym)?.amounts[t.id] ?? 0
   }
   const marks = new Set<string>([from])
-  const mark = (ym: string | null | undefined) => { if (ym && ym > from) marks.add(ym) }
-  for (const p of state.phases) { mark(p.from); if (p.to) mark(addYm(p.to, 1)) }
-  for (const a of adjusts) { mark(a.ym); mark(addYm(a.ym, 1)) }
-  mark(acc?.stopFrom); mark(t.fromYm); mark(t.stopYm)
+  const mark = (ym: string | null | undefined) => {
+    if (ym && ym > from) marks.add(ym)
+  }
+  for (const p of state.phases) {
+    mark(p.from)
+    if (p.to) mark(addYm(p.to, 1))
+  }
+  for (const a of adjusts) {
+    mark(a.ym)
+    mark(addYm(a.ym, 1))
+  }
+  mark(acc?.stopFrom)
+  mark(t.fromYm)
+  mark(t.stopYm)
   const points = [...marks].sort()
   const runs: TargetRun[] = []
   for (const [i, ym] of points.entries()) {
@@ -1247,7 +1678,10 @@ export const sendsToLinked = (t: AllocationTarget) => t.kind !== 'saving' && t.k
 export type BillCard = { billingDay?: number | null; usageFrom?: number | null }
 
 /** The billing day of a card spending: the card's own, else the settings' (S-13). */
-export const billingDayOf = (card: Pick<BillCard, 'billingDay'> | null | undefined, s: Pick<Settings, 'billingDay'>) => card?.billingDay ?? s.billingDay
+export const billingDayOf = (
+  card: Pick<BillCard, 'billingDay'> | null | undefined,
+  s: Pick<Settings, 'billingDay'>,
+) => card?.billingDay ?? s.billingDay
 
 /** Day `day` of month `ym` as set, or the month's last day when it is shorter: before any weekend and holiday rule. */
 const NO_DAYS: ReadonlySet<string> = new Set()
@@ -1258,13 +1692,19 @@ const nominalDay = (ym: string, day: number) => monthDay(ym, day, 'none', NO_DAY
  * the day before day `usageFrom` of the next month. A month shorter than `usageFrom` starts on its last day, as a
  * billing day does. Without a first day the period is the calendar month, which is also what a first day of 1 gives.
  */
-export function usagePeriod(date: string, usageFrom: number | null | undefined): { start: string; end: string } {
+export function usagePeriod(
+  date: string,
+  usageFrom: number | null | undefined,
+): { start: string; end: string } {
   const from = usageFrom ?? 1
   const ym = date.slice(0, 7)
   const here = nominalDay(ym, from)
   const startYm = date >= here ? ym : addYm(ym, -1)
   const next = nominalDay(addYm(startYm, 1), from)
-  return { start: date >= here ? here : nominalDay(startYm, from), end: ymd(dayPlus(parseDate(next), -1)) }
+  return {
+    start: date >= here ? here : nominalDay(startYm, from),
+    end: ymd(dayPlus(parseDate(next), -1)),
+  }
 }
 
 /**
@@ -1272,7 +1712,11 @@ export function usagePeriod(date: string, usageFrom: number | null | undefined):
  * usage period that holds the purchase has ended. The month is found by the billing day as set (not moved for weekends
  * and holidays). A card without a usage period, or no card: the month after the purchase (spec 011 S-4).
  */
-export function cardBillYm(bought: string, card: BillCard | null | undefined, s: Pick<Settings, 'billingDay'>): string {
+export function cardBillYm(
+  bought: string,
+  card: BillCard | null | undefined,
+  s: Pick<Settings, 'billingDay'>,
+): string {
   if (card?.usageFrom == null) return addYm(bought.slice(0, 7), 1)
   const end = usagePeriod(bought, card.usageFrom).end
   const ym = end.slice(0, 7)
@@ -1283,8 +1727,14 @@ export function cardBillYm(bought: string, card: BillCard | null | undefined, s:
  * The date a card bill for something bought on `bought` is paid (spec 011 S-4, S-13; spec 018 S-2): the billing day
  * (the card's own, else the settings') of `cardBillYm`, moved by the billing rule.
  */
-export function cardBillDate(bought: string, card: BillCard | null | undefined, s: Settings, off: ReadonlySet<string>): string {
-  return monthDay(cardBillYm(bought, card, s), billingDayOf(card, s), shiftOf(s, 'billing'), off).date
+export function cardBillDate(
+  bought: string,
+  card: BillCard | null | undefined,
+  s: Settings,
+  off: ReadonlySet<string>,
+): string {
+  return monthDay(cardBillYm(bought, card, s), billingDayOf(card, s), shiftOf(s, 'billing'), off)
+    .date
 }
 
 /**
@@ -1316,7 +1766,8 @@ export interface MonthCtx {
   bills: Map<string, string>
 }
 
-type MonthSettings = Pick<Settings, 'payDay' | 'monthBasis' | 'monthBasisCardId' | 'monthNaming'> & Partial<Shifts>
+type MonthSettings = Pick<Settings, 'payDay' | 'monthBasis' | 'monthBasisCardId' | 'monthNaming'> &
+  Partial<Shifts>
 
 /**
  * The month basis of the settings (spec 018 S-3). A card basis needs its card and that card's first day of the usage
@@ -1324,15 +1775,38 @@ type MonthSettings = Pick<Settings, 'payDay' | 'monthBasis' | 'monthBasisCardId'
  * pay day, or the card's first day) is the 15th or earlier, 'end' from the 16th. `off` holds the holidays (a pay basis
  * starts on the actual pay date); the calendar and card bases do not read it.
  */
-export function monthCtx(s: MonthSettings, cards: readonly Pick<Card, 'id' | 'usageFrom'>[], off: ReadonlySet<string>): MonthCtx {
-  const settings = { payDay: s.payDay, payShift: s.payShift, transferShift: s.transferShift, billingShift: s.billingShift }
-  const calendar: MonthCtx = { basis: 'calendar', naming: 'start', day: 1, settings, off, firsts: new Map(), bills: new Map() }
+export function monthCtx(
+  s: MonthSettings,
+  cards: readonly Pick<Card, 'id' | 'usageFrom'>[],
+  off: ReadonlySet<string>,
+): MonthCtx {
+  const settings = {
+    payDay: s.payDay,
+    payShift: s.payShift,
+    transferShift: s.transferShift,
+    billingShift: s.billingShift,
+  }
+  const calendar: MonthCtx = {
+    basis: 'calendar',
+    naming: 'start',
+    day: 1,
+    settings,
+    off,
+    firsts: new Map(),
+    bills: new Map(),
+  }
   const basis = s.monthBasis ?? 'calendar'
-  const usageFrom = basis === 'card' ? cards.find((c) => c.id === s.monthBasisCardId)?.usageFrom ?? null : null
+  const usageFrom =
+    basis === 'card' ? (cards.find((c) => c.id === s.monthBasisCardId)?.usageFrom ?? null) : null
   if (basis === 'calendar' || (basis === 'card' && usageFrom === null)) return calendar
   const day = basis === 'pay' ? s.payDay : usageFrom!
   const picked = s.monthNaming ?? 'auto'
-  return { ...calendar, basis, naming: picked === 'auto' ? (day <= 15 ? 'start' : 'end') : picked, day }
+  return {
+    ...calendar,
+    basis,
+    naming: picked === 'auto' ? (day <= 15 ? 'start' : 'end') : picked,
+    day,
+  }
 }
 
 /**
@@ -1340,7 +1814,15 @@ export function monthCtx(s: MonthSettings, cards: readonly Pick<Card, 'id' | 'us
  * moved, so one value serves every call: a card bill (`roundYm`) counts in the calendar month of its date, one dated on
  * the 1st in the month before. Every sum of the app passes the user's own basis, which carries their pay day.
  */
-const CALENDAR: MonthCtx = { basis: 'calendar', naming: 'start', day: 1, settings: { payDay: 1 }, off: NO_DAYS, firsts: new Map(), bills: new Map() }
+const CALENDAR: MonthCtx = {
+  basis: 'calendar',
+  naming: 'start',
+  day: 1,
+  settings: { payDay: 1 },
+  off: NO_DAYS,
+  firsts: new Map(),
+  bills: new Map(),
+}
 
 /**
  * The month basis of a state (spec 018 S-3): its settings, its cards (a card basis reads its card's usage period) and
@@ -1348,7 +1830,14 @@ const CALENDAR: MonthCtx = { basis: 'calendar', naming: 'start', day: 1, setting
  * store holds one list for every question, so a month has the same dates on every screen), else the ones the caller
  * passes. A state without cards and holidays, with settings that name no basis, counts by the calendar month.
  */
-export function ctxOf(st: { settings: MonthSettings; cards?: readonly Pick<Card, 'id' | 'usageFrom'>[]; off?: ReadonlySet<string> }, off?: ReadonlySet<string>): MonthCtx {
+export function ctxOf(
+  st: {
+    settings: MonthSettings
+    cards?: readonly Pick<Card, 'id' | 'usageFrom'>[]
+    off?: ReadonlySet<string>
+  },
+  off?: ReadonlySet<string>,
+): MonthCtx {
   return monthCtx(st.settings, st.cards ?? [], st.off ?? off ?? NO_DAYS)
 }
 
@@ -1364,14 +1853,21 @@ function monthStart(ym: string, ctx: MonthCtx): string {
   const known = ctx.firsts.get(ym)
   if (known) return known
   const m0 = baseYm(ym, ctx)
-  const first = ctx.basis === 'pay' ? monthDay(m0, ctx.day, shiftOf(ctx.settings, 'pay'), ctx.off).date : nominalDay(m0, ctx.day)
+  const first =
+    ctx.basis === 'pay'
+      ? monthDay(m0, ctx.day, shiftOf(ctx.settings, 'pay'), ctx.off).date
+      : nominalDay(m0, ctx.day)
   ctx.firsts.set(ym, first)
   return first
 }
 
 /** The dates of month `ym`, both included (spec 018 S-3): from its first day to the day before the next month's. */
 export function periodOf(ym: string, ctx: MonthCtx): { ym: string; start: string; end: string } {
-  return { ym, start: monthStart(ym, ctx), end: ymd(dayPlus(parseDate(monthStart(addYm(ym, 1), ctx)), -1)) }
+  return {
+    ym,
+    start: monthStart(ym, ctx),
+    end: ymd(dayPlus(parseDate(monthStart(addYm(ym, 1), ctx)), -1)),
+  }
 }
 
 /** The name of the month whose period holds `date` (spec 018 S-3). Calendar: the date's own month. */
@@ -1416,8 +1912,16 @@ export function dayOn(ym: string, day: number, shift: DayShift, ctx: MonthCtx): 
  * Pay day, transfer day and card billing day of the month named `ym`, each the one inside the month's period and moved
  * by its own rule (spec 018 S-3). The calendar basis gives `monthDates`.
  */
-export function monthDatesIn(ym: string, s: Pick<Settings, 'payDay' | 'transferDay' | 'billingDay'>, ctx: MonthCtx) {
-  return { pay: dayIn(ym, s.payDay, 'pay', ctx), transfer: dayIn(ym, s.transferDay, 'transfer', ctx), billing: dayIn(ym, s.billingDay, 'billing', ctx) }
+export function monthDatesIn(
+  ym: string,
+  s: Pick<Settings, 'payDay' | 'transferDay' | 'billingDay'>,
+  ctx: MonthCtx,
+) {
+  return {
+    pay: dayIn(ym, s.payDay, 'pay', ctx),
+    transfer: dayIn(ym, s.transferDay, 'transfer', ctx),
+    billing: dayIn(ym, s.billingDay, 'billing', ctx),
+  }
 }
 
 /** What `projectAccount` and the goal and limit checks read. */
@@ -1432,7 +1936,11 @@ export interface AccountState extends MonthState {
  * (spec 018 S-6): it only passes through — it leaves again with the bills — so it is no money put into the account
  * (`yearContribution`, review 3 F-4).
  */
-interface Move { date: string; amount: number; through?: true }
+interface Move {
+  date: string
+  amount: number
+  through?: true
+}
 
 /**
  * The movements of account `acc` in month `ym`: transfers in on the transfer day, refills in, card bills out (S-6, S-8, S-13).
@@ -1447,7 +1955,13 @@ interface Move { date: string; amount: number; through?: true }
  *   month's transfer already carries it);
  * - a subscription that says how it is paid leaves with each of its charges (`subCharges`, spec 018 S-9).
  */
-function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<string>, ctx: MonthCtx): Move[] {
+function movesIn(
+  acc: Account,
+  st: AccountState,
+  ym: string,
+  off: ReadonlySet<string>,
+  ctx: MonthCtx,
+): Move[] {
   const s = st.settings
   const moves: Move[] = []
   const transfer = dayIn(ym, s.transferDay, 'transfer', ctx).date
@@ -1468,7 +1982,8 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
       const t = st.targets.find((x) => x.id === r.key)
       // the card part a target carries (spec 019 S-23) comes in below with the card money, as when no target carries it
       const own = r.amount - (r.along?.card ?? 0)
-      if (t?.accountId === acc.id && sendsToLinked(t) && r.amount > 0 && own > 0) moves.push({ date: transfer, amount: own })
+      if (t?.accountId === acc.id && sendsToLinked(t) && r.amount > 0 && own > 0)
+        moves.push({ date: transfer, amount: own })
     }
   }
   // An account that takes the remainder is a paying account like any other (spec 018 S-6 as changed on 2026-11-27,
@@ -1478,7 +1993,8 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
   // balance record between that month's transfer and the bill then lost the bill.)
   let cardIn = 0
   // the card money a regular transfer into this account pays (review rc2-r6 F-1) does not come from the pay account
-  if (!isPay && !groupOf(acc)) cardIn -= coverInto(monthPlan(st, ym, ctx), st.targets, (id) => id === acc.id)
+  if (!isPay && !groupOf(acc))
+    cardIn -= coverInto(monthPlan(st, ym, ctx), st.targets, (id) => id === acc.id)
   for (const o of outgoOf(st, ctx)) {
     if (o.accountId !== acc.id) continue
     const dated = here(o.round.date)
@@ -1500,7 +2016,8 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
     const card = st.cards.find((c) => c.id === sp.cardId)
     if (card?.accountId !== acc.id) continue
     const bill = cardBillDate(sp.bought, card, s, off)
-    if (here(bill)) moves.push({ date: bill, amount: -liveRounds([sp]).reduce((a, x) => a + x.round.amount, 0) })
+    if (here(bill))
+      moves.push({ date: bill, amount: -liveRounds([sp]).reduce((a, x) => a + x.round.amount, 0) })
   }
   moves.push(...subCharges(acc, st, ym, off, ctx))
   // a regular transfer between two accounts (spec 019 S-8): out of the one it leaves, into the other, on its date
@@ -1512,15 +2029,23 @@ function movesIn(acc: Account, st: AccountState, ym: string, off: ReadonlySet<st
 }
 
 /** What leaves each account in month `ym` and who sends it (`outgoPlan`), with the month's spendings worked out here. */
-export const monthPlan = (state: MonthState, ym: string, ctx: MonthCtx) => outgoPlan(state, ym, ctx, spendingIn(state.spendings ?? [], ym, ctx, state))
+export const monthPlan = (state: MonthState, ym: string, ctx: MonthCtx) =>
+  outgoPlan(state, ym, ctx, spendingIn(state.spendings ?? [], ym, ctx, state))
 
 /**
  * The card money that regular transfers into accounts pay that month (review rc2-r6 F-1, `TargetOutgo.cover`), summed
  * over the 나가는 만큼 targets linked to an account `which` picks. Read from the plan, not from the distribution's rows: a
  * target the transfers pay in full gets 0 and has no row (review rc2-r6f F-1).
  */
-export function coverInto(plan: Pick<OutgoPlan, 'byTarget'>, targets: readonly Pick<AllocationTarget, 'id' | 'accountId'>[], which: (accountId: string | null | undefined) => boolean): number {
-  return targets.reduce((sum, t) => sum + (which(t.accountId) ? plan.byTarget[t.id]?.cover ?? 0 : 0), 0)
+export function coverInto(
+  plan: Pick<OutgoPlan, 'byTarget'>,
+  targets: readonly Pick<AllocationTarget, 'id' | 'accountId'>[],
+  which: (accountId: string | null | undefined) => boolean,
+): number {
+  return targets.reduce(
+    (sum, t) => sum + (which(t.accountId) ? (plan.byTarget[t.id]?.cover ?? 0) : 0),
+    0,
+  )
 }
 
 /**
@@ -1537,7 +2062,14 @@ export function coverInto(plan: Pick<OutgoPlan, 'byTarget'>, targets: readonly P
  *   from the salary (a spending paid with `payBy` salary; A-4).
  * Its own card bills and subscription charges leave it as they leave any account (`movesIn`).
  */
-function payMoves(acc: Account, st: AccountState, ym: string, ctx: MonthCtx, transfer: string, here: (date: string) => boolean): Move[] {
+function payMoves(
+  acc: Account,
+  st: AccountState,
+  ym: string,
+  ctx: MonthCtx,
+  transfer: string,
+  here: (date: string) => boolean,
+): Move[] {
   const moves: Move[] = []
   const { dist, income } = monthMoney(st, ym, { ctx })
   const plan = monthPlan(st, ym, ctx)
@@ -1550,29 +2082,38 @@ function payMoves(acc: Account, st: AccountState, ym: string, ctx: MonthCtx, tra
     moves.push({ date: r.date ?? dayOn(ym, r.day, 'none', ctx).date, amount: r.used })
   }
   for (const x of income.extras) if (x.amount) moves.push({ date: x.date, amount: x.amount })
-  const elsewhere = (id: string | null | undefined) => !!id && id !== acc.id && st.accounts.some((a) => a.id === id)
+  const elsewhere = (id: string | null | undefined) =>
+    !!id && id !== acc.id && st.accounts.some((a) => a.id === id)
   let out = 0
   for (const r of dist.rows) {
     const t = st.targets.find((x) => x.id === r.key)
     // the card part a target carries (spec 019 S-23) is the card money counted below
-    if (t && sendsToLinked(t) && r.amount > 0 && elsewhere(t.accountId)) out += Math.max(0, r.amount - (r.along?.card ?? 0))
+    if (t && sendsToLinked(t) && r.amount > 0 && elsewhere(t.accountId))
+      out += Math.max(0, r.amount - (r.along?.card ?? 0))
   }
   // the card money of another account that a transfer into it pays (review rc2-r6 F-1) is not sent from here
   out -= coverInto(plan, st.targets, elsewhere)
   for (const a of st.accounts) if (groupOf(a) && a.id !== acc.id) out += itemSent(a, st, ym)
   for (const o of outgoOf(st, ctx)) {
     if (o.from !== 'remainder') continue
-    if (o.kind === 'direct') { if (here(o.round.date)) moves.push({ date: o.round.date, amount: -o.amount }); continue }
+    if (o.kind === 'direct') {
+      if (here(o.round.date)) moves.push({ date: o.round.date, amount: -o.amount })
+      continue
+    }
     if (!elsewhere(o.accountId)) continue
-    if (o.kind === 'refill') { if (here(o.round.date)) moves.push({ date: o.round.date, amount: -o.amount }) }
-    else if (o.ym === ym) out += o.amount
+    if (o.kind === 'refill') {
+      if (here(o.round.date)) moves.push({ date: o.round.date, amount: -o.amount })
+    } else if (o.ym === ym) out += o.amount
   }
   if (out) moves.push({ date: transfer, amount: -out })
   return moves
 }
 
 /** A regular transfer of a month with its date (spec 019 S-8). */
-export interface TransferOnDate { transfer: AccountTransfer; at: MonthDate }
+export interface TransferOnDate {
+  transfer: AccountTransfer
+  at: MonthDate
+}
 
 /**
  * The regular transfers of the month named `ym` (spec 019 S-8, S-9), by date (the saved order on the same date): each one
@@ -1581,12 +2122,30 @@ export interface TransferOnDate { transfer: AccountTransfer; at: MonthDate }
  * `day` inside the month's period (`dayOn`: past a month's end, its last day), moved by its own rule. The balance
  * projection, the accounts' month column, the calendar and the MCP tools read it.
  */
-export function transfersIn(transfers: readonly AccountTransfer[], accounts: readonly Pick<Account, 'id' | 'stopFrom'>[], ym: string, ctx: MonthCtx = CALENDAR): TransferOnDate[] {
-  const stopped = (id: string) => { const a = accounts.find((x) => x.id === id); return !!a?.stopFrom && ym >= a.stopFrom }
+export function transfersIn(
+  transfers: readonly AccountTransfer[],
+  accounts: readonly Pick<Account, 'id' | 'stopFrom'>[],
+  ym: string,
+  ctx: MonthCtx = CALENDAR,
+): TransferOnDate[] {
+  const stopped = (id: string) => {
+    const a = accounts.find((x) => x.id === id)
+    return !!a?.stopFrom && ym >= a.stopFrom
+  }
   return transfers
     .map((transfer, i) => ({ transfer, i }))
-    .filter(({ transfer: x }) => ym >= x.fromYm && (!x.stopYm || ym < x.stopYm) && !stopped(x.fromAccountId) && !stopped(x.toAccountId))
-    .map(({ transfer, i }) => ({ transfer, at: dayOn(ym, transfer.day, transfer.shift ?? 'none', ctx), i }))
+    .filter(
+      ({ transfer: x }) =>
+        ym >= x.fromYm &&
+        (!x.stopYm || ym < x.stopYm) &&
+        !stopped(x.fromAccountId) &&
+        !stopped(x.toAccountId),
+    )
+    .map(({ transfer, i }) => ({
+      transfer,
+      at: dayOn(ym, transfer.day, transfer.shift ?? 'none', ctx),
+      i,
+    }))
     .sort((a, b) => (a.at.date < b.at.date ? -1 : a.at.date > b.at.date ? 1 : a.i - b.i))
     .map(({ transfer, at }) => ({ transfer, at }))
 }
@@ -1603,19 +2162,27 @@ export function transfersIn(transfers: readonly AccountTransfer[], accounts: rea
  * Nothing comes in for them here: subscriptions are never off the left over, their money is the subscription transfer,
  * wherever its target sends it.
  */
-function subCharges(acc: Account, st: AccountState, ym: string, off: ReadonlySet<string>, ctx: MonthCtx): Move[] {
+function subCharges(
+  acc: Account,
+  st: AccountState,
+  ym: string,
+  off: ReadonlySet<string>,
+  ctx: MonthCtx,
+): Move[] {
   const moves: Move[] = []
   let period: { start: string; end: string } | null = null
   let s: Priced | null = null
   for (const base of st.subscriptions) {
-    const card = base.cardId ? st.cards.find((c) => c.id === base.cardId) ?? null : null
+    const card = base.cardId ? (st.cards.find((c) => c.id === base.cardId) ?? null) : null
     if (base.cardId ? card?.accountId !== acc.id : base.accountId !== acc.id) continue
     period ??= periodOf(ym, ctx)
     s ??= priced(st.settings, st.currencies)
     const [first, last] = [parseDate(period.start), parseDate(period.end)]
     // A bill comes after its charge: up to a usage period and a billing cycle later, and the billing rule may move it
     // either way. The charges of four months back to a month ahead are looked at and the bill's own date decides.
-    const dates = card ? paymentDates(base, st.planChanges, addMonths(first, -4), dayPlus(last, SHIFT_LIMIT)) : paymentDates(base, st.planChanges, first, last)
+    const dates = card
+      ? paymentDates(base, st.planChanges, addMonths(first, -4), dayPlus(last, SHIFT_LIMIT))
+      : paymentDates(base, st.planChanges, first, last)
     for (const d of dates) {
       const charged = ymd(d)
       const date = card ? cardBillDate(charged, card, st.settings, off) : charged
@@ -1634,11 +2201,17 @@ function subCharges(acc: Account, st: AccountState, ym: string, off: ReadonlySet
 /** The last balance record of an account (latest date; on the same date, the later one). */
 export function lastBalance(balances: Balance[], accountId: string): Balance | null {
   let last: Balance | null = null
-  for (const b of balances) if (b.accountId === accountId && (!last || b.date >= last.date)) last = b
+  for (const b of balances)
+    if (b.accountId === accountId && (!last || b.date >= last.date)) last = b
   return last
 }
 
-export interface ProjectedMonth { ym: string; inflow: number; outflow: number; end: number }
+export interface ProjectedMonth {
+  ym: string
+  inflow: number
+  outflow: number
+  end: number
+}
 
 /**
  * The balance of an account month by month (S-6), no interest: from its last record, every movement dated
@@ -1646,7 +2219,13 @@ export interface ProjectedMonth { ym: string; inflow: number; outflow: number; e
  * The months are the ones of the state's basis (spec 018 S-3: its settings and cards, with the holidays `off`); the
  * record belongs to the month whose period holds its date.
  */
-export function projectAccount(acc: Account, st: AccountState, off: ReadonlySet<string>, from: string, months = 12): ProjectedMonth[] | null {
+export function projectAccount(
+  acc: Account,
+  st: AccountState,
+  off: ReadonlySet<string>,
+  from: string,
+  months = 12,
+): ProjectedMonth[] | null {
   const rec = lastBalance(st.balances, acc.id)
   if (!rec) return null
   const ctx = ctxOf(st, off)
@@ -1692,20 +2271,28 @@ export function goalMonth(acc: Account, st: AccountState, off: ReadonlySet<strin
  * its dates differ, so the movements are taken by their date: the twelve months and one on either side are looked
  * through, and what is dated in the year counts.
  */
-export function yearContribution(acc: Account, st: AccountState, off: ReadonlySet<string>, year: number): number {
+export function yearContribution(
+  acc: Account,
+  st: AccountState,
+  off: ReadonlySet<string>,
+  year: number,
+): number {
   let total = 0
   const ctx = ctxOf(st, off)
   if (ctx.basis === 'calendar') {
     for (let m = 1; m <= 12; m++) {
       const ym = `${year}-${String(m).padStart(2, '0')}`
-      for (const mv of movesIn(acc, st, ym, off, ctx)) if (mv.amount > 0 && !mv.through) total += mv.amount
+      for (const mv of movesIn(acc, st, ym, off, ctx))
+        if (mv.amount > 0 && !mv.through) total += mv.amount
     }
   } else {
     for (let ym = `${year - 1}-12`; ym <= `${year + 1}-01`; ym = addYm(ym, 1)) {
-      for (const mv of movesIn(acc, st, ym, off, ctx)) if (mv.amount > 0 && !mv.through && mv.date.slice(0, 4) === String(year)) total += mv.amount
+      for (const mv of movesIn(acc, st, ym, off, ctx))
+        if (mv.amount > 0 && !mv.through && mv.date.slice(0, 4) === String(year)) total += mv.amount
     }
   }
-  for (const r of st.balances) if (r.accountId === acc.id && r.date.slice(0, 4) === String(year)) total += r.deposit ?? 0
+  for (const r of st.balances)
+    if (r.accountId === acc.id && r.date.slice(0, 4) === String(year)) total += r.deposit ?? 0
   return total
 }
 
@@ -1716,11 +2303,23 @@ export interface BufferGauge {
   left: number
 }
 /** The buffer of an account on `today` (S-8): its buffer, minus what buffer uses through its cards took and have not refilled yet. */
-export function bufferGauge(acc: Account, st: Pick<AccountState, 'cards' | 'spendings'>, today: string, exceptId?: string): BufferGauge {
+export function bufferGauge(
+  acc: Account,
+  st: Pick<AccountState, 'cards' | 'spendings'>,
+  today: string,
+  exceptId?: string,
+): BufferGauge {
   const cards = new Set(st.cards.filter((c) => c.accountId === acc.id).map((c) => c.id))
   let used = 0
   for (const sp of st.spendings ?? []) {
-    if (sp.how !== 'buffer' || sp.cancelled || !sp.cardId || !cards.has(sp.cardId) || sp.id === exceptId) continue
+    if (
+      sp.how !== 'buffer' ||
+      sp.cancelled ||
+      !sp.cardId ||
+      !cards.has(sp.cardId) ||
+      sp.id === exceptId
+    )
+      continue
     for (const r of sp.rounds) if (r.state !== 'merged' && r.date > today) used += r.amount
   }
   const buffer = acc.buffer ?? 0
@@ -1732,7 +2331,12 @@ export function bufferGauge(acc: Account, st: Pick<AccountState, 'cards' | 'spen
  * the month of the basis that holds `today` (spec 018 S-3; `cards` for a card basis), and the transfer day the one
  * inside that month's period.
  */
-export function nextTransferYm(today: string, s: Settings, off: ReadonlySet<string>, cards: readonly Pick<Card, 'id' | 'usageFrom'>[] = []): string {
+export function nextTransferYm(
+  today: string,
+  s: Settings,
+  off: ReadonlySet<string>,
+  cards: readonly Pick<Card, 'id' | 'usageFrom'>[] = [],
+): string {
   const ctx = monthCtx(s, cards, off)
   const transfer = (ym: string) => dayIn(ym, s.transferDay, 'transfer', ctx).date
   const ym = ymOfDate(today, ctx)
@@ -1743,7 +2347,11 @@ export function nextTransferYm(today: string, s: Settings, off: ReadonlySet<stri
   return ctx.basis !== 'calendar' && transfer(next) <= today ? addYm(next, 1) : next
 }
 
-export interface GoalAlert { account: Account; month: string; stopFrom: string }
+export interface GoalAlert {
+  account: Account
+  month: string
+  stopFrom: string
+}
 /**
  * The goal cards of 대기 중인 변경 (S-7): an account with a goal whose projected balance has reached it by this
  * month, still sending (no stop), and whose goal the user has not chosen to keep sending past.
@@ -1755,13 +2363,23 @@ export function goalAlerts(st: AccountState, today: string, off: ReadonlySet<str
     if (a.goal === null || a.goal === undefined || a.stopFrom || a.goalAck === a.goal) continue
     const month = goalMonthBy(a, st, off, now)
     // the next transfer month reads the same holidays as this month does (the state's own, else the caller's)
-    if (month) out.push({ account: a, month, stopFrom: nextTransferYm(today, st.settings, st.off ?? off, st.cards) })
+    if (month)
+      out.push({
+        account: a,
+        month,
+        stopFrom: nextTransferYm(today, st.settings, st.off ?? off, st.cards),
+      })
   }
   return out
 }
 
 /** The goal month if it is `until` or earlier: projects only up to `until`, so the badge does not work out decades (review 1 F-15). */
-function goalMonthBy(acc: Account, st: AccountState, off: ReadonlySet<string>, until: string): string | null {
+function goalMonthBy(
+  acc: Account,
+  st: AccountState,
+  off: ReadonlySet<string>,
+  until: string,
+): string | null {
   const rec = lastBalance(st.balances, acc.id)
   if (acc.goal === null || acc.goal === undefined || !rec) return null
   const from = ymOfDate(rec.date, ctxOf(st, off))
@@ -1796,7 +2414,11 @@ export interface SpendInput {
 }
 
 /** The KRW principal of a spending: USD = amount × rate × (1 + buffer%), rounded to the won (S-3). */
-export function spendingKrw(amount: number, currency: Currency, s: Pick<Settings, 'fxRate' | 'fxBuffer'>): number {
+export function spendingKrw(
+  amount: number,
+  currency: Currency,
+  s: Pick<Settings, 'fxRate' | 'fxBuffer'>,
+): number {
   return currency !== 'KRW' ? Math.round(amount * s.fxRate * (1 + s.fxBuffer / 100)) : amount
 }
 
@@ -1805,10 +2427,15 @@ export function spendingKrw(amount: number, currency: Currency, s: Pick<Settings
  * A buffer use (spec 013 S-8) has no fee; its rounds are the refills: the first on `refillFrom`, then the pay day of each month after.
  * A card's rounds are its billing dates: the first is the bill of the purchase (`cardBillYm`, spec 018 S-2).
  */
-export function planRounds(input: SpendInput, s: Settings, off: ReadonlySet<string>): SpendingRound[] {
+export function planRounds(
+  input: SpendInput,
+  s: Settings,
+  off: ReadonlySet<string>,
+): SpendingRound[] {
   const { how, payBy } = input
   const n = how === 'lump' ? 1 : input.count
-  if (!Number.isInteger(n) || n < 1 || n > 60) throw new RangeError(`rounds must be 1..60, got ${n}`)
+  if (!Number.isInteger(n) || n < 1 || n > 60)
+    throw new RangeError(`rounds must be 1..60, got ${n}`)
   const fee = how === 'installment' && payBy === 'card' ? (input.fee ?? 0) : 0
   const total = input.principal + fee
   const each = Math.floor(total / n / 10) * 10
@@ -1818,11 +2445,16 @@ export function planRounds(input: SpendInput, s: Settings, off: ReadonlySet<stri
     const first = input.refillFrom ?? payDayFrom(input.bought, s, off)
     // the refills are pay days: the pay day's rule. Like the billing dates below they are a run of dates, one in each
     // calendar month, the same on every month basis (spec 018 S-3): which month a round counts in is decided when it is summed
-    dates = Array.from({ length: n }, (_, i) => (i === 0 ? first : monthDay(addYm(first.slice(0, 7), i), s.payDay, shiftOf(s, 'pay'), off).date))
+    dates = Array.from({ length: n }, (_, i) =>
+      i === 0
+        ? first
+        : monthDay(addYm(first.slice(0, 7), i), s.payDay, shiftOf(s, 'pay'), off).date,
+    )
   } else if (how === 'split') {
     const first = input.first ?? input.bought
     if (input.interval === 'custom') {
-      if (!input.dates || input.dates.length !== n) throw new RangeError(`custom dates must have ${n} entries`)
+      if (!input.dates || input.dates.length !== n)
+        throw new RangeError(`custom dates must have ${n} entries`)
       dates = [...input.dates]
     } else if (input.interval === 'biweekly') {
       dates = Array.from({ length: n }, (_, i) => ymd(dayPlus(parseDate(first), 14 * i)))
@@ -1834,15 +2466,28 @@ export function planRounds(input: SpendInput, s: Settings, off: ReadonlySet<stri
     const from = cardBillYm(input.bought, input, s)
     const day = billingDayOf(input, s)
     // card rounds are billing dates: the billing rule, also for a card's own billing day
-    dates = Array.from({ length: n }, (_, i) => monthDay(addYm(from, i), day, shiftOf(s, 'billing'), off).date)
+    dates = Array.from(
+      { length: n },
+      (_, i) => monthDay(addYm(from, i), day, shiftOf(s, 'billing'), off).date,
+    )
   } else {
     dates = Array.from({ length: n }, () => input.bought)
   }
-  return amounts.map((amount, i) => ({ no: i + 1, date: dates[i]!, amount, state: 'left' as const, edited: false }))
+  return amounts.map((amount, i) => ({
+    no: i + 1,
+    date: dates[i]!,
+    amount,
+    state: 'left' as const,
+    edited: false,
+  }))
 }
 
 /** Early payoff (S-6): every left round is merged into one new left round on `date` (the sum, or `amount`). Paid rounds stay. */
-export function payOffEarly(rounds: SpendingRound[], date: string, amount?: number): SpendingRound[] {
+export function payOffEarly(
+  rounds: SpendingRound[],
+  date: string,
+  amount?: number,
+): SpendingRound[] {
   const left = rounds.filter((r) => r.state === 'left')
   if (!left.length) return rounds.map((r) => ({ ...r }))
   // The rounds still to count add up to at most ROUND_MAX (server rule), so the sum fits one round; an `amount` the user types is checked by the server.
@@ -1855,7 +2500,9 @@ export function payOffEarly(rounds: SpendingRound[], date: string, amount?: numb
 }
 
 /** Rounds that count in the month sums: not merged; a cancelled spending keeps only its paid rounds (S-5). */
-export function liveRounds(spendings: readonly Spending[]): { spending: Spending; round: SpendingRound }[] {
+export function liveRounds(
+  spendings: readonly Spending[],
+): { spending: Spending; round: SpendingRound }[] {
   const out: { spending: Spending; round: SpendingRound }[] = []
   for (const spending of spendings)
     for (const round of spending.rounds) {
@@ -1879,7 +2526,8 @@ export interface SpendingItem {
  * back is November's pay dated 10-30). A date that is itself a pay date gets the pay date before it.
  */
 function payBefore(date: string, ctx: MonthCtx): { date: string; ym: string } {
-  const pay = (ym: string) => monthDay(ym, ctx.settings.payDay, shiftOf(ctx.settings, 'pay'), ctx.off).date
+  const pay = (ym: string) =>
+    monthDay(ym, ctx.settings.payDay, shiftOf(ctx.settings, 'pay'), ctx.off).date
   // from the month after the date's, back until a pay date comes before the date. The count only keeps a malformed date from looping.
   let ym = addYm(date.slice(0, 7), 1)
   let p = pay(ym)
@@ -1891,7 +2539,8 @@ function payBefore(date: string, ctx: MonthCtx): { date: string; ym: string } {
 }
 
 /** A card bill: a round of a lump sum or an installment paid by card. A buffer use's rounds are refills, a split's the dates the user pays on. */
-const isCardBill = (sp: Pick<Spending, 'how' | 'payBy'>) => sp.payBy === 'card' && (sp.how === 'lump' || sp.how === 'installment')
+const isCardBill = (sp: Pick<Spending, 'how' | 'payBy'>) =>
+  sp.payBy === 'card' && (sp.how === 'lump' || sp.how === 'installment')
 
 /**
  * The month a round counts in (spec 018 S-5, A-14). A card bill is paid with the pay that came in last before it: it
@@ -1900,7 +2549,11 @@ const isCardBill = (sp: Pick<Spending, 'how' | 'payBy'>) => sp.payBy === 'card' 
  * Every other round — a buffer refill, a split, a round paid from the salary or the subscription account — counts in
  * the month whose period holds its date.
  */
-export function roundYm(spending: Pick<Spending, 'how' | 'payBy'>, round: Pick<SpendingRound, 'date'>, ctx: MonthCtx): string {
+export function roundYm(
+  spending: Pick<Spending, 'how' | 'payBy'>,
+  round: Pick<SpendingRound, 'date'>,
+  ctx: MonthCtx,
+): string {
   if (!isCardBill(spending)) return ymOfDate(round.date, ctx)
   const known = ctx.bills.get(round.date)
   if (known) return known
@@ -1911,7 +2564,10 @@ export function roundYm(spending: Pick<Spending, 'how' | 'payBy'>, round: Pick<S
   // 10-30); on a card basis the same holds at the edge of the card's period (review 3 F-2: first day 12, pay day 12
   // moved back to 04-10 is still the pay of the month that starts on 04-12).
   const pay = payBefore(round.date, ctx)
-  const ym = ctx.basis === 'pay' ? ymOfDate(pay.date, ctx) : ymOfDate(nominalDay(pay.ym, ctx.settings.payDay), ctx)
+  const ym =
+    ctx.basis === 'pay'
+      ? ymOfDate(pay.date, ctx)
+      : ymOfDate(nominalDay(pay.ym, ctx.settings.payDay), ctx)
   ctx.bills.set(round.date, ym)
   return ym
 }
@@ -1949,7 +2605,8 @@ export interface OutgoState {
 /** Every round that counts (`liveRounds`: not merged, and of a cancelled spending only the paid ones) with the month it counts in and how it is paid. */
 export function outgoOf(state: OutgoState, ctx: MonthCtx): Outgo[] {
   const cards = state.cards ?? []
-  const subsAccount = (state.targets ?? []).find((t) => t.kind === 'subscriptions' && t.accountId)?.accountId ?? null
+  const subsAccount =
+    (state.targets ?? []).find((t) => t.kind === 'subscriptions' && t.accountId)?.accountId ?? null
   return liveRounds(state.spendings ?? []).map(({ spending, round }) => {
     const byCard = spending.payBy === 'card'
     // spec 020 D-3: the actual of a round off the left over takes its place; one paid from the subscription account
@@ -1957,10 +2614,25 @@ export function outgoOf(state: OutgoState, ctx: MonthCtx): Outgo[] {
     const actual = roundActual(state.actuals, spending, round)?.amount
     const counted = actual !== undefined && spending.payBy !== 'subs' ? actual : round.amount
     return {
-      spending, round, amount: counted, ym: roundYm(spending, round, ctx), ...(actual !== undefined ? { actual } : {}),
-      from: spending.payBy === 'subs' ? 'subs' as const : 'remainder' as const,
-      kind: spending.how === 'buffer' ? 'refill' as const : byCard ? 'card' as const : 'direct' as const,
-      accountId: byCard ? (spending.cardId ? cards.find((c) => c.id === spending.cardId)?.accountId ?? null : null) : spending.payBy === 'subs' ? subsAccount : null,
+      spending,
+      round,
+      amount: counted,
+      ym: roundYm(spending, round, ctx),
+      ...(actual !== undefined ? { actual } : {}),
+      from: spending.payBy === 'subs' ? ('subs' as const) : ('remainder' as const),
+      kind:
+        spending.how === 'buffer'
+          ? ('refill' as const)
+          : byCard
+            ? ('card' as const)
+            : ('direct' as const),
+      accountId: byCard
+        ? spending.cardId
+          ? (cards.find((c) => c.id === spending.cardId)?.accountId ?? null)
+          : null
+        : spending.payBy === 'subs'
+          ? subsAccount
+          : null,
     }
   })
 }
@@ -1975,7 +2647,11 @@ export function monthOutgo(state: OutgoState, ym: string, ctx: MonthCtx): Outgo[
 }
 
 /** What an account gets in a month for the rounds paid through its cards: the card rounds and the buffer refills. */
-export interface PaidThrough { accountId: string; card: number; refill: number }
+export interface PaidThrough {
+  accountId: string
+  card: number
+  refill: number
+}
 
 export interface SpendingMonth {
   /** paid from the subscription account: added to the month's subscription transfer */
@@ -1995,17 +2671,36 @@ export interface SpendingMonth {
  * the rounds that count in it by the basis `ctx` (`roundYm`: a card bill by the pay date before it, the others by
  * their date). `links` are the state's cards and targets, for the account each round goes through (`byAccount`).
  */
-export function spendingIn(spendings: readonly Spending[], ym: string, ctx: MonthCtx = CALENDAR, links: Pick<OutgoState, 'cards' | 'targets' | 'actuals'> = {}): SpendingMonth {
-  const out: SpendingMonth = { subs: 0, remainder: 0, general: 0, installment: 0, items: [], byAccount: [] }
-  for (const o of monthOutgo({ spendings, cards: links.cards, targets: links.targets, actuals: links.actuals }, ym, ctx)) {
+export function spendingIn(
+  spendings: readonly Spending[],
+  ym: string,
+  ctx: MonthCtx = CALENDAR,
+  links: Pick<OutgoState, 'cards' | 'targets' | 'actuals'> = {},
+): SpendingMonth {
+  const out: SpendingMonth = {
+    subs: 0,
+    remainder: 0,
+    general: 0,
+    installment: 0,
+    items: [],
+    byAccount: [],
+  }
+  for (const o of monthOutgo(
+    { spendings, cards: links.cards, targets: links.targets, actuals: links.actuals },
+    ym,
+    ctx,
+  )) {
     out.items.push(o)
-    if (o.from === 'subs') { out.subs += o.amount; continue }
+    if (o.from === 'subs') {
+      out.subs += o.amount
+      continue
+    }
     out.remainder += o.amount
     if (o.spending.how === 'lump') out.general += o.amount
     else out.installment += o.amount
     if (!o.accountId) continue
     let a = out.byAccount.find((x) => x.accountId === o.accountId)
-    if (!a) out.byAccount.push(a = { accountId: o.accountId, card: 0, refill: 0 })
+    if (!a) out.byAccount.push((a = { accountId: o.accountId, card: 0, refill: 0 }))
     if (o.kind === 'refill') a.refill += o.amount
     else a.card += o.amount
   }
@@ -2020,20 +2715,37 @@ export type ActualKey =
   | { subject: 'round'; spendingId: string; roundNo: number }
 
 /** The actual amount written down for `key` (one per key, D-1), or undefined. The one place a key is matched. */
-export function actualFor(actuals: readonly ActualAmount[] | undefined, key: ActualKey): ActualAmount | undefined {
+export function actualFor(
+  actuals: readonly ActualAmount[] | undefined,
+  key: ActualKey,
+): ActualAmount | undefined {
   if (!actuals?.length) return undefined
-  return actuals.find((a) => a.subject === key.subject && (key.subject === 'sub' ? a.subId === key.subId && a.ym === key.ym
-    : key.subject === 'spend' ? a.spendingId === key.spendingId
-    : a.spendingId === key.spendingId && a.roundNo === key.roundNo))
+  return actuals.find(
+    (a) =>
+      a.subject === key.subject &&
+      (key.subject === 'sub'
+        ? a.subId === key.subId && a.ym === key.ym
+        : key.subject === 'spend'
+          ? a.spendingId === key.spendingId
+          : a.spendingId === key.spendingId && a.roundNo === key.roundNo),
+  )
 }
 
 /**
  * The actual amount of a spending's round (D-1): a lump sum's is its 'spend' row (else a 'round' row of round 1, as a
  * lump sum is one round); every other spending's is the 'round' row of that round.
  */
-export function roundActual(actuals: readonly ActualAmount[] | undefined, spending: Pick<Spending, 'id' | 'how'>, round: Pick<SpendingRound, 'no'>): ActualAmount | undefined {
+export function roundActual(
+  actuals: readonly ActualAmount[] | undefined,
+  spending: Pick<Spending, 'id' | 'how'>,
+  round: Pick<SpendingRound, 'no'>,
+): ActualAmount | undefined {
   if (!actuals?.length) return undefined
-  if (spending.how === 'lump') return actualFor(actuals, { subject: 'spend', spendingId: spending.id }) ?? actualFor(actuals, { subject: 'round', spendingId: spending.id, roundNo: round.no })
+  if (spending.how === 'lump')
+    return (
+      actualFor(actuals, { subject: 'spend', spendingId: spending.id }) ??
+      actualFor(actuals, { subject: 'round', spendingId: spending.id, roundNo: round.no })
+    )
   return actualFor(actuals, { subject: 'round', spendingId: spending.id, roundNo: round.no })
 }
 
@@ -2046,12 +2758,23 @@ export function roundActual(actuals: readonly ActualAmount[] | undefined, spendi
  * are the actual — the difference counts once. With an expected sum of 0 the last charge takes it all. undefined when
  * nothing was written down for that month.
  */
-export function subChargeActual(state: Pick<MonthState, 'actuals' | 'planChanges' | 'settings' | 'currencies'>, sub: Subscription, charged: string, ctx: MonthCtx, s: Priced = priced(state.settings, state.currencies)): number | undefined {
+export function subChargeActual(
+  state: Pick<MonthState, 'actuals' | 'planChanges' | 'settings' | 'currencies'>,
+  sub: Subscription,
+  charged: string,
+  ctx: MonthCtx,
+  s: Priced = priced(state.settings, state.currencies),
+): number | undefined {
   const ym = ymOfDate(charged, ctx)
   const total = actualFor(state.actuals, { subject: 'sub', subId: sub.id, ym })?.amount
   if (total === undefined) return undefined
   const period = periodOf(ym, ctx)
-  const dates = paymentDates(sub, state.planChanges, parseDate(period.start), parseDate(period.end)).map((d) => ymd(d))
+  const dates = paymentDates(
+    sub,
+    state.planChanges,
+    parseDate(period.start),
+    parseDate(period.end),
+  ).map((d) => ymd(d))
   const at = dates.indexOf(charged)
   if (dates.length < 2 || at < 0) return total
   const expected = dates.map((d) => chargeKrw(planOn(sub, state.planChanges, d), s))
@@ -2069,30 +2792,66 @@ export function subChargeActual(state: Pick<MonthState, 'actuals' | 'planChanges
  * `diff` = actual − expected (0 while 예상), `confirmed` (확인됨), and the row written down (`record`) when there is one.
  * A round in state paid with nothing written down is confirmed at its round amount (D-4: the same number as before).
  */
-export interface ActualLine { expected: number; actual: number | null; diff: number; confirmed: boolean; record?: ActualAmount }
+export interface ActualLine {
+  expected: number
+  actual: number | null
+  diff: number
+  confirmed: boolean
+  record?: ActualAmount
+}
 
-export function actualLine(expected: number, record: ActualAmount | undefined, paid = false): ActualLine {
-  if (record) return { expected, actual: record.amount, diff: record.amount - expected, confirmed: true, record }
+export function actualLine(
+  expected: number,
+  record: ActualAmount | undefined,
+  paid = false,
+): ActualLine {
+  if (record)
+    return {
+      expected,
+      actual: record.amount,
+      diff: record.amount - expected,
+      confirmed: true,
+      record,
+    }
   if (paid) return { expected, actual: expected, diff: 0, confirmed: true }
   return { expected, actual: null, diff: 0, confirmed: false }
 }
 
 /** A spending's round as a line (D-1, D-4): expected its round amount, confirmed by an actual or by the paid state. */
-export const roundLine = (state: Pick<MonthState, 'actuals'>, spending: Pick<Spending, 'id' | 'how'>, round: Pick<SpendingRound, 'no' | 'amount' | 'state'>): ActualLine =>
+export const roundLine = (
+  state: Pick<MonthState, 'actuals'>,
+  spending: Pick<Spending, 'id' | 'how'>,
+  round: Pick<SpendingRound, 'no' | 'amount' | 'state'>,
+): ActualLine =>
   actualLine(round.amount, roundActual(state.actuals, spending, round), round.state === 'paid')
 
 /** An income line as a line (D-2: the receipts are its actual): confirmed once something was received for it. */
 export const incomeActualLine = (line: Pick<IncomeLine, 'expected' | 'received'>): ActualLine =>
-  line.received === null ? { expected: line.expected, actual: null, diff: 0, confirmed: false } : { expected: line.expected, actual: line.received, diff: line.received - line.expected, confirmed: true }
+  line.received === null
+    ? { expected: line.expected, actual: null, diff: 0, confirmed: false }
+    : {
+        expected: line.expected,
+        actual: line.received,
+        diff: line.received - line.expected,
+        confirmed: true,
+      }
 
 /** A subscription's month: its charges in the month's period and the expected sum (in KRW at the rate, no buffer), with its line. */
 export interface SubActual extends ActualLine {
-  sub: Subscription; ym: string; dates: string[]
+  sub: Subscription
+  ym: string
+  dates: string[]
   /** charged from the account the salary comes into, which no transfer fills (`subOffPay`): its difference is the left over's (Q-7) */
   offPay: boolean
 }
 /** A round of the month (`monthOutgo`) with its line; `from` says where a difference goes (D-3). */
-export interface RoundActual extends ActualLine { spending: Spending; round: SpendingRound; ym: string; from: 'remainder' | 'subs'; accountId: string | null }
+export interface RoundActual extends ActualLine {
+  spending: Spending
+  round: SpendingRound
+  ym: string
+  from: 'remainder' | 'subs'
+  accountId: string | null
+}
 
 /**
  * Month `ym` line by line (spec 020 R-3, for the screens and the tools): every subscription charged in its period (by
@@ -2112,22 +2871,47 @@ export function monthActuals(state: MonthState, ym: string, ctx: MonthCtx = ctxO
   const period = periodOf(ym, ctx)
   const subs: SubActual[] = []
   for (const sub of state.subscriptions) {
-    const dates = paymentDates(sub, state.planChanges, parseDate(period.start), parseDate(period.end)).map((d) => ymd(d))
+    const dates = paymentDates(
+      sub,
+      state.planChanges,
+      parseDate(period.start),
+      parseDate(period.end),
+    ).map((d) => ymd(d))
     if (!dates.length) continue
     const expected = dates.reduce((a, d) => a + chargeKrw(planOn(sub, state.planChanges, d), s), 0)
-    subs.push({ ...actualLine(expected, actualFor(state.actuals, { subject: 'sub', subId: sub.id, ym })), sub, ym, dates, offPay: subOffPay(state, sub, ym) })
+    subs.push({
+      ...actualLine(expected, actualFor(state.actuals, { subject: 'sub', subId: sub.id, ym })),
+      sub,
+      ym,
+      dates,
+      offPay: subOffPay(state, sub, ym),
+    })
   }
   const rounds: RoundActual[] = monthOutgo(state, ym, ctx).map((o) => ({
-    ...actualLine(o.round.amount, roundActual(state.actuals, o.spending, o.round), o.round.state === 'paid'),
-    spending: o.spending, round: o.round, ym: o.ym, from: o.from, accountId: o.accountId,
+    ...actualLine(
+      o.round.amount,
+      roundActual(state.actuals, o.spending, o.round),
+      o.round.state === 'paid',
+    ),
+    spending: o.spending,
+    round: o.round,
+    ym: o.ym,
+    from: o.from,
+    accountId: o.accountId,
   }))
   const income = incomeAt(state, ym, ctx)
   const incomes = income.rows.map((r) => ({ ...incomeActualLine(r), key: r.key, name: r.name }))
   const spend = spendingIn(state.spendings ?? [], ym, ctx, state)
   const plan = outgoPlan(state, ym, ctx, spend)
   // Q-7: the subscriptions charged from the pay account count what was really charged (`payOut`)
-  const offPay = plan.payOut.items.reduce((a, i) => a + (i.kind === 'sub' && i.expected !== undefined ? i.amount - i.expected : 0), 0)
-  const leftOver = incomes.reduce((a, l) => a + l.diff, 0) - rounds.filter((r) => r.from === 'remainder').reduce((a, r) => a + r.diff, 0) - offPay
+  const offPay = plan.payOut.items.reduce(
+    (a, i) => a + (i.kind === 'sub' && i.expected !== undefined ? i.amount - i.expected : 0),
+    0,
+  )
+  const leftOver =
+    incomes.reduce((a, l) => a + l.diff, 0) -
+    rounds.filter((r) => r.from === 'remainder').reduce((a, r) => a + r.diff, 0) -
+    offPay
   const accounts = actualDiffs(plan, spend)
   return { ym, subs, rounds, incomes, leftOver, accounts }
 }
@@ -2138,9 +2922,14 @@ export function monthActuals(state: MonthState, ym: string, ctx: MonthCtx = ctxO
  * in an outgo card of it or of an income card. Its actual difference is then the left over's (spec 020 Q-7); any other
  * subscription's stays in the account it leaves (D-3).
  */
-export function subOffPay(state: MonthState, sub: Pick<Subscription, 'id' | 'cardId' | 'accountId'>, ym: string): boolean {
+export function subOffPay(
+  state: MonthState,
+  sub: Pick<Subscription, 'id' | 'cardId' | 'accountId'>,
+  ym: string,
+): boolean {
   const accounts = state.accounts ?? []
-  const has = (id: string | null | undefined): id is string => !!id && accounts.some((a) => a.id === id)
+  const has = (id: string | null | undefined): id is string =>
+    !!id && accounts.some((a) => a.id === id)
   const payAcc = has(state.settings.payAccountId) ? state.settings.payAccountId : null
   const payFree = payAcc !== null && !outgoCarriers(state.targets, accounts, ym).has(payAcc)
   if (sub.cardId) {
@@ -2157,12 +2946,23 @@ export function subOffPay(state: MonthState, sub: Pick<Subscription, 'id' | 'car
  * subscription charges of the cards' bills and of the subscriptions paid straight from an account, and the rounds paid
  * from the subscription account. A round off the left over is not here: the left over counts its actual already.
  */
-export function actualDiffs(plan: Pick<OutgoPlan, 'cards' | 'subs'>, spend: Pick<SpendingMonth, 'items'>): Record<string, number> {
+export function actualDiffs(
+  plan: Pick<OutgoPlan, 'cards' | 'subs'>,
+  spend: Pick<SpendingMonth, 'items'>,
+): Record<string, number> {
   const out: Record<string, number> = {}
-  const add = (acc: string | null | undefined, d: number) => { if (acc && d) out[acc] = (out[acc] ?? 0) + d }
-  for (const b of plan.cards) for (const i of b.items) if (i.kind === 'sub' && i.actual !== undefined && !i.offPay) add(b.accountId, i.actual - i.amount)
-  for (const x of plan.subs) for (const i of x.items) if (i.actual !== undefined && !i.offPay) add(x.accountId, i.actual - i.amount)
-  for (const o of spend.items) if (o.from === 'subs' && o.actual !== undefined) add(o.accountId, o.actual - o.amount)
+  const add = (acc: string | null | undefined, d: number) => {
+    if (acc && d) out[acc] = (out[acc] ?? 0) + d
+  }
+  for (const b of plan.cards)
+    for (const i of b.items)
+      if (i.kind === 'sub' && i.actual !== undefined && !i.offPay)
+        add(b.accountId, i.actual - i.amount)
+  for (const x of plan.subs)
+    for (const i of x.items)
+      if (i.actual !== undefined && !i.offPay) add(x.accountId, i.actual - i.amount)
+  for (const o of spend.items)
+    if (o.from === 'subs' && o.actual !== undefined) add(o.accountId, o.actual - o.amount)
   return out
 }
 
@@ -2189,9 +2989,15 @@ export interface Replan {
  * - a lump sum is one round: `lump` says its state (paid, or left / cancelled = left, A-38); without it, `lumpDefault`.
  *   A lump sum worked out again as a lump sum (one old round) keeps whatever `lump` says and counts nothing as dropped.
  */
-export function replan(old: SpendingRound[], next: SpendingRound[], toHow: SpendHow, lump?: 'left' | 'paid' | 'cancelled'): Replan {
+export function replan(
+  old: SpendingRound[],
+  next: SpendingRound[],
+  toHow: SpendHow,
+  lump?: 'left' | 'paid' | 'cancelled',
+): Replan {
   const counted = old.filter((r) => r.state !== 'merged')
-  const lumpDefault = counted.length > 0 && counted.every((r) => r.state === 'paid') ? 'paid' : 'left'
+  const lumpDefault =
+    counted.length > 0 && counted.every((r) => r.state === 'paid') ? 'paid' : 'left'
   const oldPaid = old.filter((r) => r.state === 'paid')
   const droppedEdited = old.filter((r) => r.edited && r.state !== 'merged').length
   const droppedMerged = old.length - counted.length
@@ -2202,13 +3008,26 @@ export function replan(old: SpendingRound[], next: SpendingRound[], toHow: Spend
       rounds: next.map((r) => ({ ...r, state, edited: false })),
       keptPaid: again || state !== 'paid' ? 0 : oldPaid.length,
       droppedPaid: again || state === 'paid' ? 0 : oldPaid.length,
-      droppedEdited, droppedMerged, lumpDefault,
+      droppedEdited,
+      droppedMerged,
+      lumpDefault,
     }
   }
   const keep = new Set(oldPaid.map((r) => r.no))
-  const rounds = next.map((r) => ({ ...r, state: keep.has(r.no) ? ('paid' as const) : ('left' as const), edited: false }))
+  const rounds = next.map((r) => ({
+    ...r,
+    state: keep.has(r.no) ? ('paid' as const) : ('left' as const),
+    edited: false,
+  }))
   const keptPaid = rounds.filter((r) => r.state === 'paid').length
-  return { rounds, keptPaid, droppedPaid: oldPaid.length - keptPaid, droppedEdited, droppedMerged, lumpDefault }
+  return {
+    rounds,
+    keptPaid,
+    droppedPaid: oldPaid.length - keptPaid,
+    droppedEdited,
+    droppedMerged,
+    lumpDefault,
+  }
 }
 
 export interface SpendDue {
@@ -2229,9 +3048,21 @@ export function upcomingSpendRounds(spendings: Spending[], from: Date, days: num
   for (const { spending, round } of liveRounds(spendings)) {
     if (round.state !== 'left' || !/^\d{4}-\d{2}-\d{2}$/.test(round.date)) continue
     const d = parseDate(round.date)
-    if (d >= lo && d <= end) out.push({ date: d, spending, round, krw: round.amount, dday: Math.round((d.getTime() - lo.getTime()) / DAY) })
+    if (d >= lo && d <= end)
+      out.push({
+        date: d,
+        spending,
+        round,
+        krw: round.amount,
+        dday: Math.round((d.getTime() - lo.getTime()) / DAY),
+      })
   }
-  return out.sort((a, b) => a.date.getTime() - b.date.getTime() || a.spending.name.localeCompare(b.spending.name) || a.round.no - b.round.no)
+  return out.sort(
+    (a, b) =>
+      a.date.getTime() - b.date.getTime() ||
+      a.spending.name.localeCompare(b.spending.name) ||
+      a.round.no - b.round.no,
+  )
 }
 
 /**
@@ -2294,7 +3125,12 @@ export interface IncomeLine {
 }
 
 /** A yearly income of another month, with the month it comes next (after the month asked for). */
-export interface IncomeLater { id: string; name: string; amount: number; ym: string }
+export interface IncomeLater {
+  id: string
+  name: string
+  amount: number
+  ym: string
+}
 
 /**
  * What comes in in month `ym` (spec 014 S-5): the salary (settings.netPay on payDay) and every regular income of that
@@ -2307,25 +3143,51 @@ export interface IncomeLater { id: string; name: string; amount: number; ym: str
  * (month 12, day 28 is 12-28 of some year; review 2 F-5), so with a pay basis of the 25th it belongs to the month named
  * for 12-25 … 01-24, not to "day 28 of the period named 12". With the calendar basis that is the month of that number.
  */
-export function incomeAt(state: Pick<MonthState, 'settings' | 'incomes' | 'incomeReceipts' | 'incomeExtras' | 'cards' | 'off'>, ym: string, ctx: MonthCtx = ctxOf(state)) {
+export function incomeAt(
+  state: Pick<
+    MonthState,
+    'settings' | 'incomes' | 'incomeReceipts' | 'incomeExtras' | 'cards' | 'off'
+  >,
+  ym: string,
+  ctx: MonthCtx = ctxOf(state),
+) {
   const receipts = (state.incomeReceipts ?? []).filter((r) => r.ym === ym)
   const got = (itemId: string | null) => {
     const mine = receipts.filter((r) => r.itemId === itemId)
     return mine.length ? mine.reduce((a, r) => a + r.amount, 0) : null
   }
-  const line = (key: string, itemId: string | null, name: string | null, day: number, expected: number, date?: string): IncomeLine => {
+  const line = (
+    key: string,
+    itemId: string | null,
+    name: string | null,
+    day: number,
+    expected: number,
+    date?: string,
+  ): IncomeLine => {
     const received = got(itemId)
     const used = received ?? expected
-    return { key, name, day, ...(date ? { date } : {}), expected, received, used, diff: used - expected }
+    return {
+      key,
+      name,
+      day,
+      ...(date ? { date } : {}),
+      expected,
+      received,
+      used,
+      diff: used - expected,
+    }
   }
   const year = Number(ym.slice(0, 4))
   const items = state.incomes ?? []
   /** The calendar date of a yearly income in year `y` (a month without that day uses its last day). */
-  const dateIn = (i: IncomeItem, y: number) => nominalDay(`${y}-${String(i.month).padStart(2, '0')}`, i.day)
+  const dateIn = (i: IncomeItem, y: number) =>
+    nominalDay(`${y}-${String(i.month).padStart(2, '0')}`, i.day)
   /** The date on which a yearly income falls in this month's period, or null: the year of the name, or the one next to it. */
-  const dueOn = (i: IncomeItem): string | null => (i.cycle === 'yearly' && i.month
-    ? [year - 1, year, year + 1].map((y) => dateIn(i, y)).find((d) => ymOfDate(d, ctx) === ym) ?? null
-    : null)
+  const dueOn = (i: IncomeItem): string | null =>
+    i.cycle === 'yearly' && i.month
+      ? ([year - 1, year, year + 1].map((y) => dateIn(i, y)).find((d) => ymOfDate(d, ctx) === ym) ??
+        null)
+      : null
   const rows: IncomeLine[] = [
     line('salary', null, null, state.settings.payDay, state.settings.netPay),
     // an income of another month (yearly) shows only when something was written down for it in this month: it counts
@@ -2333,7 +3195,9 @@ export function incomeAt(state: Pick<MonthState, 'settings' | 'incomes' | 'incom
     ...items.flatMap((i) => {
       const due = dueOn(i)
       const counts = i.cycle === 'monthly' || due !== null
-      return counts || got(i.id) !== null ? [line(i.id, i.id, i.name, i.day, counts ? i.amount : 0, due ?? undefined)] : []
+      return counts || got(i.id) !== null
+        ? [line(i.id, i.id, i.name, i.day, counts ? i.amount : 0, due ?? undefined)]
+        : []
     }),
   ]
   const extras = (state.incomeExtras ?? []).filter((x) => ymOfDate(x.date, ctx) === ym)
@@ -2341,11 +3205,25 @@ export function incomeAt(state: Pick<MonthState, 'settings' | 'incomes' | 'incom
   const expected = rows.reduce((a, r) => a + r.expected, 0)
   const total = rows.reduce((a, r) => a + r.used, 0) + extraSum
   // the yearly incomes of other months, each with the next month it comes in (after ym): the month of its next date
-  const later: IncomeLater[] = items.filter((i) => i.cycle === 'yearly' && i.month && dueOn(i) === null).map((i) => {
-    const next = [year - 1, year, year + 1, year + 2].map((y) => ymOfDate(dateIn(i, y), ctx)).find((m) => m > ym)!
-    return { id: i.id, name: i.name, amount: i.amount, ym: next }
-  }).sort((a, b) => a.ym.localeCompare(b.ym))
-  return { rows, extras, extraSum, expected, total, diff: total - expected, allReceived: rows.every((r) => r.received !== null), later }
+  const later: IncomeLater[] = items
+    .filter((i) => i.cycle === 'yearly' && i.month && dueOn(i) === null)
+    .map((i) => {
+      const next = [year - 1, year, year + 1, year + 2]
+        .map((y) => ymOfDate(dateIn(i, y), ctx))
+        .find((m) => m > ym)!
+      return { id: i.id, name: i.name, amount: i.amount, ym: next }
+    })
+    .sort((a, b) => a.ym.localeCompare(b.ym))
+  return {
+    rows,
+    extras,
+    extraSum,
+    expected,
+    total,
+    diff: total - expected,
+    allReceived: rows.every((r) => r.received !== null),
+    later,
+  }
 }
 
 /**
@@ -2353,8 +3231,12 @@ export function incomeAt(state: Pick<MonthState, 'settings' | 'incomes' | 'incom
  * when `incomeAt` counts it there (its calendar date lies in the month's period), else the month `later` names. Null
  * for an income that is in neither list (a monthly one).
  */
-export const incomeNextYm = (at: Pick<ReturnType<typeof incomeAt>, 'rows' | 'later'>, id: string, ym: string): string | null =>
-  (at.rows.some((r) => r.key === id && r.date) ? ym : at.later.find((l) => l.id === id)?.ym ?? null)
+export const incomeNextYm = (
+  at: Pick<ReturnType<typeof incomeAt>, 'rows' | 'later'>,
+  id: string,
+  ym: string,
+): string | null =>
+  at.rows.some((r) => r.key === id && r.date) ? ym : (at.later.find((l) => l.id === id)?.ym ?? null)
 
 /**
  * The month's real money in one call (spec 011 S-5): the subscription transfer with the month's
@@ -2366,7 +3248,11 @@ export const incomeNextYm = (at: Pick<ReturnType<typeof incomeAt>, 'rows' | 'lat
  * a date counts in the month whose period holds it, what is saved by month name stays with that name (S-4). `ctx` is
  * for a caller that has worked the basis out already.
  */
-export function monthMoney(state: MonthState, ym: string, opt: { pay?: number; phases?: Phase[]; ctx?: MonthCtx } = {}) {
+export function monthMoney(
+  state: MonthState,
+  ym: string,
+  opt: { pay?: number; phases?: Phase[]; ctx?: MonthCtx } = {},
+) {
   const ctx = opt.ctx ?? ctxOf(state)
   const spend = spendingIn(state.spendings ?? [], ym, ctx, state)
   const s = priced(state.settings, state.currencies)
@@ -2376,8 +3262,25 @@ export function monthMoney(state: MonthState, ym: string, opt: { pay?: number; p
   // what each 나가는 만큼 target pays for (spec 019 S-26), with the phases the distribution uses (a living item's amount is by phase)
   const plan = outgoPlan(phases === state.phases ? state : { ...state, phases }, ym, ctx, spend)
   const dist = distributionAt(
-    ym, opt.pay ?? income.total, phases, state.targets, state.livingItems ?? state.living,
-    state.subscriptions, state.planChanges, s, spend.remainder, spend.subs, state.accounts ?? [], state.monthAdjusts ?? [], ctx, spend.byAccount, {}, plan.byTarget, plan.payOut.total, plan.payOut.sent, plan.payOut.living,
+    ym,
+    opt.pay ?? income.total,
+    phases,
+    state.targets,
+    state.livingItems ?? state.living,
+    state.subscriptions,
+    state.planChanges,
+    s,
+    spend.remainder,
+    spend.subs,
+    state.accounts ?? [],
+    state.monthAdjusts ?? [],
+    ctx,
+    spend.byAccount,
+    {},
+    plan.byTarget,
+    plan.payOut.total,
+    plan.payOut.sent,
+    plan.payOut.living,
   )
   return { transfer, dist, spend, income }
 }
@@ -2385,7 +3288,13 @@ export function monthMoney(state: MonthState, ym: string, opt: { pay?: number; p
 export type SpendStateName = 'cancelled' | 'paid' | 'billing' | 'planned'
 
 /** The state shown in the general tab (S-6). `today` is YYYY-MM-DD; `card` is the spending's card, for one that has no round. */
-export function spendState(sp: Spending, today: string, s: Settings, off: ReadonlySet<string>, card?: BillCard | null): SpendStateName {
+export function spendState(
+  sp: Spending,
+  today: string,
+  s: Settings,
+  off: ReadonlySet<string>,
+  card?: BillCard | null,
+): SpendStateName {
   if (sp.cancelled) return 'cancelled'
   const live = sp.rounds.filter((r) => r.state !== 'merged')
   if (live.length && live.every((r) => r.state === 'paid')) return 'paid'
@@ -2472,7 +3381,12 @@ export interface FlowNode {
 }
 
 /** A ribbon of the money flow: `amount` moves from one node to another (never negative). */
-export interface FlowLink { from: string; to: string; amount: number; tone: FlowTone }
+export interface FlowLink {
+  from: string
+  to: string
+  amount: number
+  tone: FlowTone
+}
 
 export interface Flow {
   ym: string
@@ -2519,18 +3433,37 @@ export interface Flow {
  * The parts of the month's ratio bar (rc2-10 item 3): one per label (spec 019 S-25 — the kind is the label, and the label
  * names the colour and the group), then the month's spendings no target sends, then the left over. In this order.
  */
-export const BAR_KEYS = ['living', 'subscriptions', 'saving', 'invest', 'other', 'spend', 'rest'] as const
+export const BAR_KEYS = [
+  'living',
+  'subscriptions',
+  'saving',
+  'invest',
+  'other',
+  'spend',
+  'rest',
+] as const
 export type BarKey = (typeof BAR_KEYS)[number]
 export type BarParts = Record<BarKey, number>
 /** The bar part of a label: 기타 is a fixed target (the remainder target is the left over's part). */
-export const barKeyOf = (kind: AllocationKind): BarKey => (kind === 'fixed' ? 'other' : kind === 'remainder' ? 'rest' : kind)
+export const barKeyOf = (kind: AllocationKind): BarKey =>
+  kind === 'fixed' ? 'other' : kind === 'remainder' ? 'rest' : kind
 /**
  * The colour of each label (spec 019 S-1, S-25; rc2-10 item 3): 생활 living, 구독 spend, 저축 saving, 투자 invest, 기타 out
  * (보냄), 여유 rest. The label alone decides it (up to rc2-10 a fixed target took the group of its account).
  */
-export const LABEL_TONE: Record<AllocationKind, FlowTone> = { living: 'living', subscriptions: 'spend', saving: 'saving', invest: 'invest', fixed: 'out', remainder: 'rest' }
+export const LABEL_TONE: Record<AllocationKind, FlowTone> = {
+  living: 'living',
+  subscriptions: 'spend',
+  saving: 'saving',
+  invest: 'invest',
+  fixed: 'out',
+  remainder: 'rest',
+}
 /** The tone of a target (S-1 "one colour per meaning"): its label's (`LABEL_TONE`), on the map, 현황 and the bar alike. */
-export function targetTone(t: Pick<AllocationTarget, 'kind'> & { accountId?: string | null }, _accounts?: readonly Pick<Account, 'id' | 'use'>[]): FlowTone {
+export function targetTone(
+  t: Pick<AllocationTarget, 'kind'> & { accountId?: string | null },
+  _accounts?: readonly Pick<Account, 'id' | 'use'>[],
+): FlowTone {
   return LABEL_TONE[t.kind]
 }
 
@@ -2544,9 +3477,16 @@ export function targetTone(t: Pick<AllocationTarget, 'kind'> & { accountId?: str
  * leaves, by date. Every date is the data's (S-28). `pay` is a take-home tried on the screen (never saved).
  * Totals: in = sent + spend + rest, and rest is the distribution's remainder.
  */
-export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string, opt: { pay?: number; ctx?: MonthCtx } = {}): Flow {
+export function flowAt(
+  state: MonthState & { accounts?: Account[] },
+  ym: string,
+  opt: { pay?: number; ctx?: MonthCtx } = {},
+): Flow {
   const ctx = opt.ctx ?? ctxOf(state)
-  const { dist, income, spend } = monthMoney(state, ym, { ctx, ...(opt.pay === undefined ? {} : { pay: opt.pay }) })
+  const { dist, income, spend } = monthMoney(state, ym, {
+    ctx,
+    ...(opt.pay === undefined ? {} : { pay: opt.pay }),
+  })
   const plan = outgoPlan(state, ym, ctx, spend)
   const accounts = state.accounts ?? []
   const has = (id: string | null | undefined) => !!id && accounts.some((a) => a.id === id)
@@ -2555,9 +3495,22 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   const transferDate = dayIn(ym, state.settings.transferDay, 'transfer', ctx).date
   const payDate = dayIn(ym, state.settings.payDay, 'pay', ctx).date
   const amountOf = (id: string) => dist.rows.find((r) => r.key === id)?.amount ?? 0
-  const nodes: FlowNode[] = [{ id: 'pay', col: 0, kind: 'pay', amount: pay, tone: 'in', accountId: payAccountId, date: payDate }]
+  const nodes: FlowNode[] = [
+    {
+      id: 'pay',
+      col: 0,
+      kind: 'pay',
+      amount: pay,
+      tone: 'in',
+      accountId: payAccountId,
+      date: payDate,
+    },
+  ]
   const links: FlowLink[] = []
-  const ordered = [...state.targets.filter((t) => t.kind !== 'remainder'), ...state.targets.filter((t) => t.kind === 'remainder')]
+  const ordered = [
+    ...state.targets.filter((t) => t.kind !== 'remainder'),
+    ...state.targets.filter((t) => t.kind === 'remainder'),
+  ]
   for (const t of ordered) {
     const amount = t.kind === 'remainder' ? dist.remainder : amountOf(t.id)
     const tone = targetTone(t, accounts)
@@ -2566,8 +3519,17 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const along = dist.rows.find((r) => r.key === t.id)?.along
     const outgo = plan.byTarget[t.id]
     nodes.push({
-      id: `t:${t.id}`, col: 1, kind: 'target', amount, tone, targetId: t.id, name: t.name, targetKind: t.kind,
-      accountId: has(t.accountId) ? t.accountId! : null, unlinked: wantsAccount && !has(t.accountId), date: transferDate,
+      id: `t:${t.id}`,
+      col: 1,
+      kind: 'target',
+      amount,
+      tone,
+      targetId: t.id,
+      name: t.name,
+      targetKind: t.kind,
+      accountId: has(t.accountId) ? t.accountId! : null,
+      unlinked: wantsAccount && !has(t.accountId),
+      date: transferDate,
       ...(t.kind === 'subscriptions' && spend.subs ? { addedSpend: spend.subs } : {}),
       ...(kept ? { kept: true as const } : {}),
       ...(along ? { along } : {}),
@@ -2578,11 +3540,15 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   // column 2, after the node it leaves: the target that sends what leaves the account (S-26), else a target that sends it
   // money this month (not the Savings / Investment totals, whose money goes to their items; never one with nothing this
   // month — rc2-11 item 3: a stopped ₩0 target is not what funds it), else the pay account, else the account itself
-  const drawnTarget = (id: string | undefined) => (id ? nodes.find((x) => x.id === `t:${id}` && !x.kept) : undefined)
+  const drawnTarget = (id: string | undefined) =>
+    id ? nodes.find((x) => x.id === `t:${id}` && !x.kept) : undefined
   const own: FlowNode[] = []
   const ownOf = (accountId: string) => {
     let a = own.find((x) => x.accountId === accountId)
-    if (!a) own.push(a = { id: `ac:${accountId}`, col: 1, kind: 'account', amount: 0, tone: 'bal', accountId })
+    if (!a)
+      own.push(
+        (a = { id: `ac:${accountId}`, col: 1, kind: 'account', amount: 0, tone: 'bal', accountId }),
+      )
     return a.id
   }
   // `back`: a transfer to the pay account, which the carrier does not send (rc2-10 item 12) — review rc2-r6 F-4 (a)
@@ -2592,7 +3558,16 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     if (accountId === payAccountId) return 'pay'
     const carrier = drawnTarget(plan.carriers.get(accountId))
     if (carrier && !back) return carrier.id
-    const n = nodes.find((x) => x.kind === 'target' && !x.kept && x.id !== carrier?.id && x.accountId === accountId && x.targetKind !== 'saving' && x.targetKind !== 'invest' && x.amount > 0)
+    const n = nodes.find(
+      (x) =>
+        x.kind === 'target' &&
+        !x.kept &&
+        x.id !== carrier?.id &&
+        x.accountId === accountId &&
+        x.targetKind !== 'saving' &&
+        x.targetKind !== 'invest' &&
+        x.amount > 0,
+    )
     if (n) return n.id
     return has(accountId) ? ownOf(accountId) : null
   }
@@ -2607,29 +3582,82 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     // S-31: a card the pay account pays brings its subscriptions too (off the left over, nobody sends them)
     const amount = money + (b.subsBy || b.accountId === payAccountId ? b.subs : 0)
     // S-30: a card paid from the account the salary comes into is paid from the pay card, never from a target
-    const from = b.accountId === payAccountId ? 'pay' : b.carrier ? drawnTarget(b.carrier)?.id ?? 'pay' : money ? 'pay' : b.subsBy ? drawnTarget(b.subsBy)?.id ?? 'pay' : null
+    const from =
+      b.accountId === payAccountId
+        ? 'pay'
+        : b.carrier
+          ? (drawnTarget(b.carrier)?.id ?? 'pay')
+          : money
+            ? 'pay'
+            : b.subsBy
+              ? (drawnTarget(b.subsBy)?.id ?? 'pay')
+              : null
     if (!from || !amount) continue
-    next.push({ from, node: { id: `cd:${b.cardId}`, col: 2, kind: 'card', amount, tone: 'spend', accountId: b.accountId, cardId: b.cardId, date: b.date, ...(b.carrier ? { carrier: b.carrier } : {}) } })
+    next.push({
+      from,
+      node: {
+        id: `cd:${b.cardId}`,
+        col: 2,
+        kind: 'card',
+        amount,
+        tone: 'spend',
+        accountId: b.accountId,
+        cardId: b.cardId,
+        date: b.date,
+        ...(b.carrier ? { carrier: b.carrier } : {}),
+      },
+    })
   }
   for (const x of plan.subs) {
     const by = drawnTarget(x.carrier)
     if (!x.amount) continue
     const dates = [...new Set(x.items.map((i) => i.date))].sort()
-    next.push({ from: by?.id ?? 'pay', node: { id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount: x.amount, tone: 'spend', accountId: x.accountId, date: x.date, dates, carrier: x.carrier } })
+    next.push({
+      from: by?.id ?? 'pay',
+      node: {
+        id: `sb:${x.accountId ?? ''}`,
+        col: 2,
+        kind: 'subs',
+        amount: x.amount,
+        tone: 'spend',
+        accountId: x.accountId,
+        date: x.date,
+        dates,
+        carrier: x.carrier,
+      },
+    })
   }
   for (const { transfer: x, at } of transfers) {
-    const from = sourceOf(x.fromAccountId, !!payAccountId && x.toAccountId === payAccountId && !plan.carriers.has(payAccountId))
+    const from = sourceOf(
+      x.fromAccountId,
+      !!payAccountId && x.toAccountId === payAccountId && !plan.carriers.has(payAccountId),
+    )
     if (!from) continue
     const to = accounts.find((a) => a.id === x.toAccountId)
     const tone: FlowTone = to?.use === 'invest' ? 'invest' : to?.use === 'saving' ? 'saving' : 'out'
-    next.push({ from, node: { id: `tr:${x.id}`, col: 2, kind: 'transfer', amount: x.amount, tone, accountId: x.toAccountId, transferId: x.id, date: at.date } })
+    next.push({
+      from,
+      node: {
+        id: `tr:${x.id}`,
+        col: 2,
+        kind: 'transfer',
+        amount: x.amount,
+        tone,
+        accountId: x.toAccountId,
+        transferId: x.id,
+        date: at.date,
+      },
+    })
   }
   // the ribbons out of a target never carry more than it gets (review rc2-r6 F-4): what leaves its account beyond that —
   // a yearly subscription's whole charge on a card while the target sends its twelfth, what a transfer into the account
   // pays (rc2-11b F-1) — leaves the account's own balance, so that part of the ribbon starts at the account itself. In
   // date order: the first of them come with the target.
-  const byDate = (a: { node: FlowNode }, b: { node: FlowNode }) => (a.node.date! < b.node.date! ? -1 : a.node.date! > b.node.date! ? 1 : 0)
-  const left = new Map(nodes.filter((n) => n.kind === 'target').map((n) => [n.id, Math.max(0, n.amount)] as const))
+  const byDate = (a: { node: FlowNode }, b: { node: FlowNode }) =>
+    a.node.date! < b.node.date! ? -1 : a.node.date! > b.node.date! ? 1 : 0
+  const left = new Map(
+    nodes.filter((n) => n.kind === 'target').map((n) => [n.id, Math.max(0, n.amount)] as const),
+  )
   for (const e of [...next].sort(byDate)) {
     const room = left.get(e.from)
     const acc = room === undefined ? null : nodes.find((n) => n.id === e.from)?.accountId
@@ -2638,14 +3666,20 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     const give = Math.min(want, room)
     left.set(e.from, room - give)
     if (give === want) continue
-    if (give === 0) { e.from = ownOf(acc); continue }
+    if (give === 0) {
+      e.from = ownOf(acc)
+      continue
+    }
     e.amount = give
     next.push({ from: ownOf(acc), node: e.node, amount: want - give })
   }
   // the accounts whose money leaves their own balance: column 1, after the targets, in the account list's order; each is
   // what leaves it that way
   const at = (n: FlowNode) => accounts.findIndex((a) => a.id === n.accountId)
-  for (const a of own) a.amount = next.filter((e) => e.from === a.id).reduce((sum, e) => sum + (e.amount ?? Math.max(0, e.node.amount)), 0)
+  for (const a of own)
+    a.amount = next
+      .filter((e) => e.from === a.id)
+      .reduce((sum, e) => sum + (e.amount ?? Math.max(0, e.node.amount)), 0)
   nodes.push(...own.sort((a, b) => at(a) - at(b)))
   // in the order the money moves (S-27): beside the card it leaves, by date
   const place = (id: string) => nodes.findIndex((n) => n.id === id)
@@ -2654,7 +3688,14 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
     if (!nodes.includes(node)) nodes.push(node)
     links.push({ from, to: node.id, amount: amount ?? Math.max(0, node.amount), tone: node.tone })
   }
-  for (const n of nodes) if (n.kind === 'target' && n.targetKind !== 'remainder' && n.amount === 0 && !links.some((l) => l.from === n.id)) n.absent = true
+  for (const n of nodes)
+    if (
+      n.kind === 'target' &&
+      n.targetKind !== 'remainder' &&
+      n.amount === 0 &&
+      !links.some((l) => l.from === n.id)
+    )
+      n.absent = true
   // a stopped target (its own stop month, or its account's) is '이번 달에 없음' only in the month it stopped and the next,
   // and never once its account is gone (rc2-10 item 10): after that it is nowhere on the map, the box or 현황
   for (const n of nodes) {
@@ -2667,27 +3708,67 @@ export function flowAt(state: MonthState & { accounts?: Account[] }, ym: string,
   }
   // 보냄: the targets but the remainder, and the regular transfers out of the pay account (S-31, rc2-13c: money sent to
   // another account, in the send colour — the bar's 기타)
-  const sent = dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0) + (dist.payOutSent ?? 0)
+  const sent =
+    dist.rows.filter((r) => r.kind !== 'remainder').reduce((a, r) => a + r.amount, 0) +
+    (dist.payOutSent ?? 0)
   // the bar by label (rc2-10 item 3, S-25): each target's whole amount under its label — the card money a target sends
   // (S-26) is in it — and 지출 the month's spendings no target sends (`totals.spend`)
   // 지출 also holds the subscriptions paid from the pay account that no target sends (S-31: off the left over); its
   // regular transfers out are 보냄 (above, rc2-13c)
-  const spent = spend.remainder - (dist.alongCard ?? 0) + (dist.payOut ?? 0) - (dist.payOutSent ?? 0)
+  const spent =
+    spend.remainder - (dist.alongCard ?? 0) + (dist.payOut ?? 0) - (dist.payOutSent ?? 0)
   // the living items of outgo cards on the pay account (S-35) are spending, drawn in the living colour
-  const parts: BarParts = { living: dist.payOutLiving ?? 0, subscriptions: 0, saving: 0, invest: 0, other: dist.payOutSent ?? 0, spend: spent - (dist.payOutLiving ?? 0), rest: Math.max(0, dist.remainder) }
+  const parts: BarParts = {
+    living: dist.payOutLiving ?? 0,
+    subscriptions: 0,
+    saving: 0,
+    invest: 0,
+    other: dist.payOutSent ?? 0,
+    spend: spent - (dist.payOutLiving ?? 0),
+    rest: Math.max(0, dist.remainder),
+  }
   for (const n of nodes) {
-    if (n.kind !== 'target' || !n.targetKind || n.targetKind === 'remainder' || n.amount <= 0) continue
+    if (n.kind !== 'target' || !n.targetKind || n.targetKind === 'remainder' || n.amount <= 0)
+      continue
     parts[barKeyOf(n.targetKind)] += n.amount
   }
   // the card money a target sends is in `sent`, so 이 달 지출 is the rest of the month's spendings
   const period = periodOf(ym, ctx)
   const outgo = outgoCardsAt(state, ym, ctx, { plan, spend, dist })
-  const map = flowMap(state, ym, ctx, { nodes, transfers, plan, outgo, income, payAccountId, payDate })
+  const map = flowMap(state, ym, ctx, {
+    nodes,
+    transfers,
+    plan,
+    outgo,
+    income,
+    payAccountId,
+    payDate,
+  })
   return {
-    ym, nodes, links, transfers, payAccountId, transferDate, payDate, dist, income, spend, parts, plan, map, outgo,
+    ym,
+    nodes,
+    links,
+    transfers,
+    payAccountId,
+    transferDate,
+    payDate,
+    dist,
+    income,
+    spend,
+    parts,
+    plan,
+    map,
+    outgo,
     actualDiff: actualDiffs(plan, spend),
     period: { start: period.start, end: period.end },
-    totals: { in: pay, sent, left: pay - sent, spend: spent, rest: dist.remainder, ...(dist.payOut ? { payOut: dist.payOut } : {}) },
+    totals: {
+      in: pay,
+      sent,
+      left: pay - sent,
+      spend: spent,
+      rest: dist.remainder,
+      ...(dist.payOut ? { payOut: dist.payOut } : {}),
+    },
   }
 }
 
@@ -2721,7 +3802,12 @@ export interface OutgoCardMonth {
  * a spending paid with a credit card that is itself an item of an outgo card (this one or another) is in that card's
  * bill, so it adds nothing of its own.
  */
-export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { plan: OutgoPlan; spend: SpendingMonth; dist: Distribution }): OutgoCardMonth[] {
+export function outgoCardsAt(
+  state: MonthState,
+  ym: string,
+  ctx: MonthCtx,
+  m: { plan: OutgoPlan; spend: SpendingMonth; dist: Distribution },
+): OutgoCardMonth[] {
   const cards = state.outgoCards ?? []
   if (!cards.length) return []
   const s = priced(state.settings, state.currencies)
@@ -2730,22 +3816,30 @@ export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { 
   const living = state.livingItems ? livingAt(state.livingItems, state.phases, ym).rows : []
   const accounts = state.accounts ?? []
   // the credit cards whose bill an outgo card holds: what is paid with them is in that bill already
-  const billed = new Set(cards.filter((c) => c.kind !== 'deposit').flatMap((c) => c.items.filter((i) => i.type === 'card').map((i) => i.id))
-    .filter((id) => m.plan.cards.some((b) => b.cardId === id)))
+  const billed = new Set(
+    cards
+      .filter((c) => c.kind !== 'deposit')
+      .flatMap((c) => c.items.filter((i) => i.type === 'card').map((i) => i.id))
+      .filter((id) => m.plan.cards.some((b) => b.cardId === id)),
+  )
   const inBill = (cardId: string | null | undefined) => !!cardId && billed.has(cardId)
   const partsOf = (c: OutgoCard): OutgoPart[] => {
     if (c.kind === 'deposit') {
       const acc = c.depositAccountId
       if (!acc) return []
       const out: OutgoPart[] = []
-      for (const { transfer: x, at } of transfersIn(state.transfers ?? [], accounts, ym, ctx)) if (x.toAccountId === acc) out.push({ type: 'transfer', id: x.id, name: x.name, amount: x.amount, date: at.date })
+      for (const { transfer: x, at } of transfersIn(state.transfers ?? [], accounts, ym, ctx))
+        if (x.toAccountId === acc)
+          out.push({ type: 'transfer', id: x.id, name: x.name, amount: x.amount, date: at.date })
       for (const r of m.dist.rows) {
         const t = state.targets.find((x) => x.id === r.key)
-        if (t && t.accountId === acc && sendsToLinked(t) && r.amount > 0) out.push({ type: 'target', id: t.id, name: t.name, amount: r.amount, date: transferOn })
+        if (t && t.accountId === acc && sendsToLinked(t) && r.amount > 0)
+          out.push({ type: 'target', id: t.id, name: t.name, amount: r.amount, date: transferOn })
       }
       const a = accounts.find((x) => x.id === acc)
       const sent = a ? itemSent(a, state, ym) : 0
-      if (a && sent) out.push({ type: 'target', id: a.id, name: a.name, amount: sent, date: transferOn })
+      if (a && sent)
+        out.push({ type: 'target', id: a.id, name: a.name, amount: sent, date: transferOn })
       return out
     }
     const out: OutgoPart[] = []
@@ -2753,16 +3847,40 @@ export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { 
       if (i.type === 'subscription') {
         const sub = state.subscriptions.find((x) => x.id === i.id)
         if (!sub || inBill(sub.cardId)) continue
-        for (const d of paymentDates(sub, state.planChanges, parseDate(period.start), parseDate(period.end))) {
+        for (const d of paymentDates(
+          sub,
+          state.planChanges,
+          parseDate(period.start),
+          parseDate(period.end),
+        )) {
           const date = ymd(d)
           const amount = chargeKrw(planOn(sub, state.planChanges, date), s)
           if (amount) out.push({ type: 'subscription', id: sub.id, name: sub.name, amount, date })
         }
       } else if (i.type === 'living') {
         const r = living.find((x) => x.item.id === i.id)
-        if (r?.amount) out.push({ type: 'living', id: r.item.id, name: r.item.name, amount: r.amount, date: transferOn })
+        if (r?.amount)
+          out.push({
+            type: 'living',
+            id: r.item.id,
+            name: r.item.name,
+            amount: r.amount,
+            date: transferOn,
+          })
       } else if (i.type === 'spending') {
-        for (const o of m.spend.items) if (o.spending.id === i.id && o.amount && !(o.spending.payBy === 'card' && inBill(o.spending.cardId))) out.push({ type: 'spending', id: o.spending.id, name: o.spending.name, amount: o.amount, date: o.round.date })
+        for (const o of m.spend.items)
+          if (
+            o.spending.id === i.id &&
+            o.amount &&
+            !(o.spending.payBy === 'card' && inBill(o.spending.cardId))
+          )
+            out.push({
+              type: 'spending',
+              id: o.spending.id,
+              name: o.spending.name,
+              amount: o.amount,
+              date: o.round.date,
+            })
       } else {
         const b = m.plan.cards.find((x) => x.cardId === i.id)
         const name = (state.cards ?? []).find((x) => x.id === i.id)?.name ?? ''
@@ -2774,7 +3892,13 @@ export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { 
   }
   return cards.map((card) => {
     const parts = partsOf(card).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    return { card, source: outgoCardSource(state, card), amount: parts.reduce((a, x) => a + x.amount, 0), date: parts[0]?.date ?? transferOn, parts }
+    return {
+      card,
+      source: outgoCardSource(state, card),
+      amount: parts.reduce((a, x) => a + x.amount, 0),
+      date: parts[0]?.date ?? transferOn,
+      parts,
+    }
   })
 }
 
@@ -2792,33 +3916,78 @@ export function outgoCardsAt(state: MonthState, ym: string, ctx: MonthCtx, m: { 
  *   before (`cd:`, `sb:`) on the card of their account.
  * A card's column is the column of the card it hangs off + 1 (S-32); inside a column, by date (S-27). Display only.
  */
-export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
-  nodes: FlowNode[]; transfers: TransferOnDate[]; plan: OutgoPlan; outgo: OutgoCardMonth[]; income: ReturnType<typeof incomeAt>; payAccountId: string | null; payDate: string
-}): { cards: FlowNode[]; links: FlowLink[] } {
+export function flowMap(
+  state: MonthState,
+  ym: string,
+  ctx: MonthCtx,
+  f: {
+    nodes: FlowNode[]
+    transfers: TransferOnDate[]
+    plan: OutgoPlan
+    outgo: OutgoCardMonth[]
+    income: ReturnType<typeof incomeAt>
+    payAccountId: string | null
+    payDate: string
+  },
+): { cards: FlowNode[]; links: FlowLink[] } {
   const accounts = state.accounts ?? []
-  const has = (id: string | null | undefined): id is string => !!id && accounts.some((a) => a.id === id)
+  const has = (id: string | null | undefined): id is string =>
+    !!id && accounts.some((a) => a.id === id)
   const cards: FlowNode[] = []
   const links: FlowLink[] = []
   const byId = new Map<string, FlowNode>()
-  const add = (n: FlowNode) => { cards.push(n); byId.set(n.id, n); return n }
-  const link = (from: string, to: string, amount: number, tone: FlowTone) => { if (amount > 0) links.push({ from, to, amount, tone }) }
+  const add = (n: FlowNode) => {
+    cards.push(n)
+    byId.set(n.id, n)
+    return n
+  }
+  const link = (from: string, to: string, amount: number, tone: FlowTone) => {
+    if (amount > 0) links.push({ from, to, amount, tone })
+  }
   const pay = f.nodes.find((n) => n.id === 'pay')!
   // income cards
   for (const r of f.income.rows) {
     if (!r.used) continue
     const item = (state.incomes ?? []).find((i) => i.id === r.key)
-    const date = r.key === 'salary' ? f.payDate : r.date ?? dayOn(ym, r.day, 'none', ctx).date
-    add({ id: `in:${r.key}`, col: 0, kind: 'income', amount: r.used, tone: 'in', incomeKey: r.key, ...(r.name ? { name: r.name } : {}), date, accountId: r.key === 'salary' ? f.payAccountId : has(item?.accountId) ? item!.accountId! : null })
+    const date = r.key === 'salary' ? f.payDate : (r.date ?? dayOn(ym, r.day, 'none', ctx).date)
+    add({
+      id: `in:${r.key}`,
+      col: 0,
+      kind: 'income',
+      amount: r.used,
+      tone: 'in',
+      incomeKey: r.key,
+      ...(r.name ? { name: r.name } : {}),
+      date,
+      accountId:
+        r.key === 'salary' ? f.payAccountId : has(item?.accountId) ? item!.accountId! : null,
+    })
   }
-  for (const x of f.income.extras) if (x.amount) add({ id: `in:x:${x.id}`, col: 0, kind: 'income', amount: x.amount, tone: 'in', incomeKey: `x:${x.id}`, name: x.name, date: x.date, accountId: null })
+  for (const x of f.income.extras)
+    if (x.amount)
+      add({
+        id: `in:x:${x.id}`,
+        col: 0,
+        kind: 'income',
+        amount: x.amount,
+        tone: 'in',
+        incomeKey: `x:${x.id}`,
+        name: x.name,
+        date: x.date,
+        accountId: null,
+      })
   // the pay card: the account the salary comes into (수입통장), one of the allotment cards (rc2-15b: no hub before them);
   // its amount is what stays in it — set below, once the targets' money is known
   const payCard = add({ ...pay, col: 1 })
   // the pay card is the account the salary comes into: its account card is the pay card
   const cardOfAccount = (id: string) => (id === f.payAccountId ? 'pay' : `ac:${id}`)
   // the source card of an outgo card: its account's card, else its income card, else the pay card
-  const outgoFrom = (c: OutgoCard) => c.sourceAccountId && has(c.sourceAccountId) ? cardOfAccount(c.sourceAccountId)
-    : c.sourceIncome && byId.has(`in:${c.sourceIncome}`) ? `in:${c.sourceIncome}` : 'pay'
+  const outgoFrom = (c: OutgoCard) =>
+    c.sourceAccountId && has(c.sourceAccountId)
+      ? cardOfAccount(c.sourceAccountId)
+      : c.sourceIncome && byId.has(`in:${c.sourceIncome}`)
+        ? `in:${c.sourceIncome}`
+        : 'pay'
   // an outgo card on an income card is drawn once, from that income card (rc2-15c, review rc2-r10 F-2): its money (off
   // the left over in the calc, S-35) is not also in the pay card, and that income feeds the allotment cards with the rest
   const onIncome = new Map<string, number>()
@@ -2836,26 +4005,57 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     if (amount <= 0 || inSum <= 0) return
     for (const c of incomes) link(c.id, to, (amount * availOf(c)) / inSum, tone)
   }
-  const deposits = new Set((state.outgoCards ?? []).filter((c) => c.kind === 'deposit' && has(c.depositAccountId)).map((c) => c.depositAccountId!))
+  const deposits = new Set(
+    (state.outgoCards ?? [])
+      .filter((c) => c.kind === 'deposit' && has(c.depositAccountId))
+      .map((c) => c.depositAccountId!),
+  )
   const allot = (id: string) => {
     const key = cardOfAccount(id)
     const have = byId.get(key)
     if (have) return have
     const acc = accounts.find((a) => a.id === id)
-    return add({ id: key, col: 2, kind: 'account', amount: 0, tone: acc?.use === 'invest' ? 'invest' : acc?.use === 'saving' ? 'saving' : 'bal', accountId: id, targetIds: [] })
+    return add({
+      id: key,
+      col: 2,
+      kind: 'account',
+      amount: 0,
+      tone: acc?.use === 'invest' ? 'invest' : acc?.use === 'saving' ? 'saving' : 'bal',
+      accountId: id,
+      targetIds: [],
+    })
   }
   // the targets: summed by account (S-34)
   for (const n of f.nodes) {
     if (n.kind !== 'target' || n.absent) continue
     // the 여유 전부 target with an account keeps its account card also when the left over is 0 or short (it stays reachable)
-    if (n.amount <= 0 && !(n.targetKind === 'remainder' && has(n.accountId) && !deposits.has(n.accountId))) continue
+    if (
+      n.amount <= 0 &&
+      !(n.targetKind === 'remainder' && has(n.accountId) && !deposits.has(n.accountId))
+    )
+      continue
     // a Savings / Investment total sends to its items' accounts (`groupAt`), whatever account it names
     if (n.targetKind === 'saving' || n.targetKind === 'invest') {
-      const g = groupAt(n.targetKind, accounts, state.phases, state.targets, state.settings, ym, state.monthAdjusts ?? [])
+      const g = groupAt(
+        n.targetKind,
+        accounts,
+        state.phases,
+        state.targets,
+        state.settings,
+        ym,
+        state.monthAdjusts ?? [],
+      )
       const gt = state.targets.filter((t) => t.kind === n.targetKind)
-      const covers = (a: Account) => (gt.find((t) => t.accountId === a.id) ?? g.target)?.id === n.targetId
+      const covers = (a: Account) =>
+        (gt.find((t) => t.accountId === a.id) ?? g.target)?.id === n.targetId
       for (const r of g.rows) {
-        if (!covers(r.account) || r.amount <= 0 || deposits.has(r.account.id) || r.account.id === f.payAccountId) continue
+        if (
+          !covers(r.account) ||
+          r.amount <= 0 ||
+          deposits.has(r.account.id) ||
+          r.account.id === f.payAccountId
+        )
+          continue
         const a = allot(r.account.id)
         a.amount += r.amount
         if (!a.targetIds!.includes(n.targetId!)) a.targetIds!.push(n.targetId!)
@@ -2875,10 +4075,19 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     a.targetIds!.push(n.targetId!)
     a.date = n.date
   }
-  for (const c of cards) if ((c.kind === 'account' || c.kind === 'target') && c.amount > 0) fromIncomes(c.id, c.amount, c.tone)
+  for (const c of cards)
+    if ((c.kind === 'account' || c.kind === 'target') && c.amount > 0)
+      fromIncomes(c.id, c.amount, c.tone)
   // what stays in the pay card: what came in less what the targets send to the other cards (the left over, and what
   // leaves the pay account itself — S-31, its outgo cards, the card money off the left over)
-  payCard.amount = Math.max(0, pay.amount - incomeOut - cards.filter((c) => c.kind === 'account' || c.kind === 'target').reduce((a, c) => a + Math.max(0, c.amount), 0))
+  payCard.amount = Math.max(
+    0,
+    pay.amount -
+      incomeOut -
+      cards
+        .filter((c) => c.kind === 'account' || c.kind === 'target')
+        .reduce((a, c) => a + Math.max(0, c.amount), 0),
+  )
   fromIncomes('pay', payCard.amount, 'in')
   // the regular transfers: a ribbon from one account card to the other (into a deposit card's account: inside that card)
   for (const { transfer: x, at } of f.transfers) {
@@ -2887,7 +4096,17 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     if (from !== 'pay') allot(x.fromAccountId)
     if (x.toAccountId === f.payAccountId) {
       // back into the pay card (to its left): a card of its own beside the account it leaves, as up to W-19
-      add({ id: `tr:${x.id}`, col: 2, kind: 'transfer', amount: x.amount, tone: 'out', accountId: x.toAccountId, transferId: x.id, date: at.date, source: from })
+      add({
+        id: `tr:${x.id}`,
+        col: 2,
+        kind: 'transfer',
+        amount: x.amount,
+        tone: 'out',
+        accountId: x.toAccountId,
+        transferId: x.id,
+        date: at.date,
+        source: from,
+      })
       link(from, `tr:${x.id}`, x.amount, 'out')
       continue
     }
@@ -2898,13 +4117,28 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     link(from, to.id, x.amount, to.tone)
   }
   // the outgo cards, each on the card it hangs off (S-35)
-  const inOutgo = (type: OutgoItemType, id: string) => (state.outgoCards ?? []).some((c) => c.kind !== 'deposit' && c.items.some((i) => i.type === type && i.id === id))
+  const inOutgo = (type: OutgoItemType, id: string) =>
+    (state.outgoCards ?? []).some(
+      (c) => c.kind !== 'deposit' && c.items.some((i) => i.type === type && i.id === id),
+    )
   for (const m of f.outgo) {
     const c = m.card
     const from = outgoFrom(c)
     if (from.startsWith('ac:')) allot(c.sourceAccountId!)
     const tone: FlowTone = c.kind === 'deposit' ? 'saving' : 'spend'
-    add({ id: `oc:${c.id}`, col: 2, kind: 'outgo', amount: m.amount, tone, outgoId: c.id, outgoKind: c.kind, name: c.name, date: m.date, accountId: c.kind === 'deposit' ? c.depositAccountId ?? null : null, source: from })
+    add({
+      id: `oc:${c.id}`,
+      col: 2,
+      kind: 'outgo',
+      amount: m.amount,
+      tone,
+      outgoId: c.id,
+      outgoKind: c.kind,
+      name: c.name,
+      date: m.date,
+      accountId: c.kind === 'deposit' ? (c.depositAccountId ?? null) : null,
+      source: from,
+    })
     link(from, `oc:${c.id}`, m.amount, tone)
   }
   // a card's bill and the subscriptions paid from an account that are in no outgo card: as before, on their account's card
@@ -2912,11 +4146,25 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     if (inOutgo('card', b.cardId)) continue
     // the bill's spendings and subscriptions that are items of an outgo card are drawn there, not here too: each won
     // once (rc2-16c, review rc2-r12 F-1, as `sb:` below)
-    const amount = b.items.filter((i) => !(i.kind === 'sub' ? inOutgo('subscription', i.id) : inOutgo('spending', i.id))).reduce((a, i) => a + i.amount, 0)
+    const amount = b.items
+      .filter(
+        (i) => !(i.kind === 'sub' ? inOutgo('subscription', i.id) : inOutgo('spending', i.id)),
+      )
+      .reduce((a, i) => a + i.amount, 0)
     if (!amount || deposits.has(b.accountId)) continue
     const from = cardOfAccount(b.accountId)
     if (from !== 'pay') allot(b.accountId)
-    add({ id: `cd:${b.cardId}`, col: 2, kind: 'card', amount, tone: 'spend', accountId: b.accountId, cardId: b.cardId, date: b.date, source: from })
+    add({
+      id: `cd:${b.cardId}`,
+      col: 2,
+      kind: 'card',
+      amount,
+      tone: 'spend',
+      accountId: b.accountId,
+      cardId: b.cardId,
+      date: b.date,
+      source: from,
+    })
     link(from, `cd:${b.cardId}`, amount, 'spend')
   }
   for (const x of f.plan.subs) {
@@ -2926,12 +4174,24 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
     const from = x.accountId && has(x.accountId) ? cardOfAccount(x.accountId) : 'pay'
     if (from !== 'pay') allot(x.accountId!)
     const dates = [...new Set(items.map((i) => i.date))].sort()
-    add({ id: `sb:${x.accountId ?? ''}`, col: 2, kind: 'subs', amount, tone: 'spend', accountId: x.accountId, date: dates[0], dates, source: from })
+    add({
+      id: `sb:${x.accountId ?? ''}`,
+      col: 2,
+      kind: 'subs',
+      amount,
+      tone: 'spend',
+      accountId: x.accountId,
+      date: dates[0],
+      dates,
+      source: from,
+    })
     link(from, `sb:${x.accountId ?? ''}`, amount, 'spend')
   }
   // an account card nothing comes into this month (only its own money goes out): its amount is what leaves it, as up to
   // W-19 (rc2-11 item 3, '잔액에서')
-  for (const c of cards) if (c.kind === 'account' && !links.some((l) => l.to === c.id)) c.amount = links.filter((l) => l.from === c.id).reduce((a, l) => a + l.amount, 0)
+  for (const c of cards)
+    if (c.kind === 'account' && !links.some((l) => l.to === c.id))
+      c.amount = links.filter((l) => l.from === c.id).reduce((a, l) => a + l.amount, 0)
   // the columns: the card it hangs off + 1 (the ribbons into a card; a card with none — an account with only money of its
   // own going out — sits in the allotment column), a few passes so a chain of transfers moves along
   const colOf = new Map<string, number>(cards.map((c) => [c.id, c.kind === 'income' ? 0 : 1]))
@@ -2942,12 +4202,17 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
       const ins = links.filter((l) => l.to === c.id).map((l) => (colOf.get(l.from) ?? 0) + 1)
       const src = c.source && byId.has(c.source) ? (colOf.get(c.source) ?? 0) + 1 : 1
       const want = Math.min(8, Math.max(src, ...ins))
-      if (want !== colOf.get(c.id)) { colOf.set(c.id, want); moved = true }
+      if (want !== colOf.get(c.id)) {
+        colOf.set(c.id, want)
+        moved = true
+      }
     }
     if (!moved) break
   }
   for (const c of cards) c.col = colOf.get(c.id)!
-  const byDate = (a: FlowNode, b: FlowNode) => a.col - b.col || ((a.date ?? '') < (b.date ?? '') ? -1 : (a.date ?? '') > (b.date ?? '') ? 1 : 0)
+  const byDate = (a: FlowNode, b: FlowNode) =>
+    a.col - b.col ||
+    ((a.date ?? '') < (b.date ?? '') ? -1 : (a.date ?? '') > (b.date ?? '') ? 1 : 0)
   return { cards: [...cards].sort(byDate), links }
 }
 
@@ -2956,7 +4221,12 @@ export function flowMap(state: MonthState, ym: string, ctx: MonthCtx, f: {
  * (nothing this month) or kept (money that stays in the pay account), and the ribbons between the nodes drawn. `kept` are
  * the kept targets with money this month (drawn inside the pay card), `absent` the targets with nothing ('이번 달에 없음').
  */
-export function drawnOf(f: Pick<Flow, 'nodes' | 'links'>): { nodes: FlowNode[]; links: FlowLink[]; kept: FlowNode[]; absent: FlowNode[] } {
+export function drawnOf(f: Pick<Flow, 'nodes' | 'links'>): {
+  nodes: FlowNode[]
+  links: FlowLink[]
+  kept: FlowNode[]
+  absent: FlowNode[]
+} {
   const nodes = f.nodes.filter((n) => !n.absent && !n.kept)
   const ids = new Set(nodes.map((n) => n.id))
   return {
@@ -2968,7 +4238,10 @@ export function drawnOf(f: Pick<Flow, 'nodes' | 'links'>): { nodes: FlowNode[]; 
 }
 
 /** The remainder split by ratio: every item but the last is rounded to 10,000; the last takes what is left. */
-export function splitRemainder(remainder: number, split: RemainderSplit[]): (RemainderSplit & { amount: number })[] {
+export function splitRemainder(
+  remainder: number,
+  split: RemainderSplit[],
+): (RemainderSplit & { amount: number })[] {
   const total = Math.max(remainder, 0)
   let left = total
   return split.map((x, i) => {
@@ -2981,14 +4254,17 @@ export function splitRemainder(remainder: number, split: RemainderSplit[]): (Rem
 // ---------- format ----------
 // Plain numbers only. Amounts with a unit (원, 만, ₩ …) are in src/lib/format.ts, which follows the screen language.
 export const num = (n: number) => Math.round(n).toLocaleString('ko-KR')
-export const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export const usd = (n: number) =>
+  '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const ymLabel = (ym: string) => `${ym.slice(0, 4)}.${ym.slice(5, 7)}`
 export const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`
 
 // ---------- maturity (spec 013 S-15, rc.2) ----------
 /** How many months from `from` to `to` (YYYY-MM each; negative when `to` is earlier). */
 export const monthsBetween = (from: string, to: string) =>
-  (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5, 7)) - Number(from.slice(5, 7))
+  (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 +
+  Number(to.slice(5, 7)) -
+  Number(from.slice(5, 7))
 
 export interface Maturity {
   /** the maturity month */
@@ -3031,12 +4307,20 @@ export interface MaturityAmount {
  * balance after the last transfer before the maturity month (`projectAccount`); without one, what the pay split sends
  * it from `from` up to that month (its monthly amount × the months, with its phase amounts, stop month and adjustments).
  */
-export function maturityAmount(acc: Account, st: AccountState, off: ReadonlySet<string>, m: Maturity): MaturityAmount {
+export function maturityAmount(
+  acc: Account,
+  st: AccountState,
+  off: ReadonlySet<string>,
+  m: Maturity,
+): MaturityAmount {
   const last = addYm(m.ym, -1)
-  if (lastBalance(st.balances, acc.id)) return { amount: projectAccount(acc, st, off, last, 1)?.[0]?.end ?? 0, projected: true }
+  if (lastBalance(st.balances, acc.id))
+    return { amount: projectAccount(acc, st, off, last, 1)?.[0]?.end ?? 0, projected: true }
   let amount = 0
   // the whole account list: an amount-split month adjustment is spread over all of the month's items (review rc2-2 F-1)
-  const all = st.accounts.some((a) => a.id === acc.id) ? st : { ...st, accounts: [...st.accounts, acc] }
+  const all = st.accounts.some((a) => a.id === acc.id)
+    ? st
+    : { ...st, accounts: [...st.accounts, acc] }
   for (let ym = acc.from ?? m.ym; ym < m.ym; ym = addYm(ym, 1)) amount += itemSent(acc, all, ym)
   return { amount, projected: false }
 }
@@ -3046,7 +4330,12 @@ export function maturityAmount(acc: Account, st: AccountState, off: ReadonlySet<
  * or past and which still sends (no stop month), unless `handled` says the user chose to keep sending for that maturity.
  * 멈추기 writes `stopFrom` = the next transfer month, as a goal card does.
  */
-export function maturityAlerts(st: AccountState, today: string, off: ReadonlySet<string>, handled: (accountId: string, ym: string) => boolean = () => false): GoalAlert[] {
+export function maturityAlerts(
+  st: AccountState,
+  today: string,
+  off: ReadonlySet<string>,
+  handled: (accountId: string, ym: string) => boolean = () => false,
+): GoalAlert[] {
   // this month by the basis; the maturity month is a name (the item's start month + its term) and is compared as one
   const now = ymOfDate(today, ctxOf(st, off))
   const out: GoalAlert[] = []
@@ -3054,7 +4343,11 @@ export function maturityAlerts(st: AccountState, today: string, off: ReadonlySet
     if (a.use !== 'saving' || a.stopFrom) continue
     const m = maturityOf(a)
     if (!m || m.ym > now || handled(a.id, m.ym)) continue
-    out.push({ account: a, month: m.ym, stopFrom: nextTransferYm(today, st.settings, st.off ?? off, st.cards) })
+    out.push({
+      account: a,
+      month: m.ym,
+      stopFrom: nextTransferYm(today, st.settings, st.off ?? off, st.cards),
+    })
   }
   return out
 }

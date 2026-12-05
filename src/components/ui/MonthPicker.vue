@@ -5,12 +5,18 @@
 // `sm`: the small one of a tool row ("2026. 11"); `field`: a month used as an input (may be empty: `placeholder`,
 // `clearable`; no bands; in `.fmp`). In a dialog the year floats over the dialog (fixed, kit.css `.dlg .mppop`).
 import { computed, nextTick, ref } from 'vue'
-import Icon from './Icon.vue'
-import { addMonths, monthCell, monthFull, monthShortNum, parseYm } from './dates'
+
 import { lang, t } from '../../i18n'
 import { vTip } from '../../lib/tooltip'
+import { addMonths, monthCell, monthFull, monthShortNum, parseYm } from './dates'
+import Icon from './Icon.vue'
 
-export interface MonthBand { color?: string; note?: string; noteColor?: string; aria?: string }
+export interface MonthBand {
+  color?: string
+  note?: string
+  noteColor?: string
+  aria?: string
+}
 const props = defineProps<{
   now: string
   sm?: boolean
@@ -32,26 +38,45 @@ const shown = computed(() => (parseYm(model.value) ? model.value : props.now))
 const label = computed(() => {
   if (!parseYm(model.value)) return props.placeholder ?? t('kit.pickMonth')
   if (props.sm) return monthShortNum(model.value)
-  return monthFull(model.value, lang.value) + (model.value === props.now && !props.field ? ` · ${t('kit.now')}` : '')
+  return (
+    monthFull(model.value, lang.value) +
+    (model.value === props.now && !props.field ? ` · ${t('kit.now')}` : '')
+  )
 })
 // faint on this month, and on an empty field (it shows this month's place)
 const atNow = computed(() => shown.value === props.now)
-const cells = computed(() => Array.from({ length: 12 }, (_, i) => {
-  const ym = `${String(year.value).padStart(4, '0')}-${String(i + 1).padStart(2, '0')}`
-  const b = props.field ? undefined : props.band?.(ym)
-  const ch = !props.field && !!props.changed?.(ym)
-  const note = ym === props.now ? t('kit.now') : b?.note ?? (ch ? t('kit.changed') : '')
-  return {
-    ym, label: monthCell(i + 1, lang.value), note,
-    nfg: ym === props.now ? 'var(--brand)' : b?.note ? (b.noteColor ?? 'var(--label)') : 'var(--label)',
-    band: b?.color ?? 'transparent',
-    on: ym === model.value, isNow: ym === props.now,
-    aria: monthFull(ym, lang.value) + (b?.aria ? `, ${b.aria}` : '') + (note === t('kit.now') || note === t('kit.changed') ? `, ${note}` : ''),
-  }
-}))
+const cells = computed(() =>
+  Array.from({ length: 12 }, (_, i) => {
+    const ym = `${String(year.value).padStart(4, '0')}-${String(i + 1).padStart(2, '0')}`
+    const b = props.field ? undefined : props.band?.(ym)
+    const ch = !props.field && !!props.changed?.(ym)
+    const note = ym === props.now ? t('kit.now') : (b?.note ?? (ch ? t('kit.changed') : ''))
+    return {
+      ym,
+      label: monthCell(i + 1, lang.value),
+      note,
+      nfg:
+        ym === props.now
+          ? 'var(--brand)'
+          : b?.note
+            ? (b.noteColor ?? 'var(--label)')
+            : 'var(--label)',
+      band: b?.color ?? 'transparent',
+      on: ym === model.value,
+      isNow: ym === props.now,
+      aria:
+        monthFull(ym, lang.value) +
+        (b?.aria ? `, ${b.aria}` : '') +
+        (note === t('kit.now') || note === t('kit.changed') ? `, ${note}` : ''),
+    }
+  }),
+)
 
 async function toggle() {
-  if (open.value) { open.value = false; return }
+  if (open.value) {
+    open.value = false
+    return
+  }
   year.value = Number(shown.value.slice(0, 4))
   open.value = true
   await nextTick()
@@ -66,7 +91,10 @@ async function toggle() {
   p.style.top = `${Math.round(p.offsetHeight > below && b.top - 12 > below ? Math.max(8, b.top - 6 - p.offsetHeight) : b.bottom + 6)}px`
   p.style.left = `${Math.round(Math.max(8, Math.min(b.left, vw - 8 - p.offsetWidth)))}px`
 }
-function go(ym: string) { model.value = ym; open.value = false }
+function go(ym: string) {
+  model.value = ym
+  open.value = false
+}
 function esc(e: KeyboardEvent) {
   if (e.key !== 'Escape' || !open.value) return
   e.preventDefault()
@@ -77,32 +105,148 @@ function esc(e: KeyboardEvent) {
 </script>
 
 <template>
-  <component :is="field ? 'div' : 'span'" :class="{ fmp: field }"><span ref="root" :class="['mp', { sm, r: right }]" @keydown="esc">
-    <span class="mpbox" role="group" :aria-label="group ?? t('kit.month')">
-      <button class="mpstep" type="button" :aria-label="t('kit.prevMonth')" @click="go(addMonths(shown, -1))"><Icon name="chev-l" :size="16" /></button>
-      <button ref="trig" class="mptrig" type="button" :data-value="model ?? ''" aria-haspopup="dialog" :aria-expanded="open ? 'true' : 'false'" @click="toggle"><Icon name="calendar" :size="16" /><span>{{ label }}</span><Icon name="chev-d" :size="14" /></button>
-      <button class="mpstep" type="button" :aria-label="t('kit.nextMonth')" @click="go(addMonths(shown, 1))"><Icon name="chev-r" :size="16" /></button>
-      <button v-tip="t('kit.thisMonth')" class="mpstep mphome" type="button" :aria-label="t('kit.thisMonth')" :aria-disabled="atNow ? 'true' : 'false'" @click="go(now)"><Icon name="undo" :size="16" /></button>
-    </span>
-    <template v-if="open">
-      <span class="mpbg" @click="open = false" />
-      <span ref="pop" class="mppop" role="dialog" :aria-label="t('kit.pickMonth')">
-        <span class="mphead" :data-year="year">
-          <button class="mpstep" type="button" :aria-label="t('kit.prevYear')" @click="year--"><Icon name="chev-l" :size="16" /></button>
-          <b class="num">{{ lang === 'en' ? year : `${year}년` }}</b>
-          <button class="mpstep" type="button" :aria-label="t('kit.nextYear')" @click="year++"><Icon name="chev-r" :size="16" /></button>
-        </span>
-        <span class="mpgrid">
-          <button v-for="c in cells" :key="c.ym" :class="['mpc', { on: c.on, now: c.isNow }]" type="button" :data-ym="c.ym" :aria-pressed="c.on ? 'true' : 'false'" :aria-label="c.aria" @click="go(c.ym)">
-            <span>{{ c.label }}</span><small :style="{ color: c.nfg }">{{ c.note }}</small><i :style="{ background: c.band }" />
-          </button>
-        </span>
-        <span class="mpfoot">
-          <button class="btn sm ghost" type="button" style="padding:0 6px;color:var(--brand);font-weight:700" @click="go(now)">{{ t('kit.thisMonth') }}</button>
-          <button v-if="clearable && model" class="btn sm ghost" type="button" style="padding:0 6px" @click="go('')">{{ t('kit.clear') }}</button>
-          <slot name="legend" />
-        </span>
+  <component
+    :is="field ? 'div' : 'span'"
+    :class="{ fmp: field }"
+    ><span
+      ref="root"
+      :class="['mp', { sm, r: right }]"
+      @keydown="esc"
+    >
+      <span
+        class="mpbox"
+        role="group"
+        :aria-label="group ?? t('kit.month')"
+      >
+        <button
+          class="mpstep"
+          type="button"
+          :aria-label="t('kit.prevMonth')"
+          @click="go(addMonths(shown, -1))"
+        >
+          <Icon
+            name="chev-l"
+            :size="16"
+          />
+        </button>
+        <button
+          ref="trig"
+          class="mptrig"
+          type="button"
+          :data-value="model ?? ''"
+          aria-haspopup="dialog"
+          :aria-expanded="open ? 'true' : 'false'"
+          @click="toggle"
+        >
+          <Icon
+            name="calendar"
+            :size="16"
+          /><span>{{ label }}</span
+          ><Icon
+            name="chev-d"
+            :size="14"
+          />
+        </button>
+        <button
+          class="mpstep"
+          type="button"
+          :aria-label="t('kit.nextMonth')"
+          @click="go(addMonths(shown, 1))"
+        >
+          <Icon
+            name="chev-r"
+            :size="16"
+          />
+        </button>
+        <button
+          v-tip="t('kit.thisMonth')"
+          class="mpstep mphome"
+          type="button"
+          :aria-label="t('kit.thisMonth')"
+          :aria-disabled="atNow ? 'true' : 'false'"
+          @click="go(now)"
+        >
+          <Icon
+            name="undo"
+            :size="16"
+          />
+        </button>
       </span>
-    </template>
-  </span></component>
+      <template v-if="open">
+        <span
+          class="mpbg"
+          @click="open = false"
+        />
+        <span
+          ref="pop"
+          class="mppop"
+          role="dialog"
+          :aria-label="t('kit.pickMonth')"
+        >
+          <span
+            class="mphead"
+            :data-year="year"
+          >
+            <button
+              class="mpstep"
+              type="button"
+              :aria-label="t('kit.prevYear')"
+              @click="year--"
+            >
+              <Icon
+                name="chev-l"
+                :size="16"
+              />
+            </button>
+            <b class="num">{{ lang === 'en' ? year : `${year}년` }}</b>
+            <button
+              class="mpstep"
+              type="button"
+              :aria-label="t('kit.nextYear')"
+              @click="year++"
+            >
+              <Icon
+                name="chev-r"
+                :size="16"
+              />
+            </button>
+          </span>
+          <span class="mpgrid">
+            <button
+              v-for="c in cells"
+              :key="c.ym"
+              :class="['mpc', { on: c.on, now: c.isNow }]"
+              type="button"
+              :data-ym="c.ym"
+              :aria-pressed="c.on ? 'true' : 'false'"
+              :aria-label="c.aria"
+              @click="go(c.ym)"
+            >
+              <span>{{ c.label }}</span><small :style="{ color: c.nfg }">{{ c.note }}</small
+              ><i :style="{ background: c.band }" />
+            </button>
+          </span>
+          <span class="mpfoot">
+            <button
+              class="btn sm ghost"
+              type="button"
+              style="padding: 0 6px; color: var(--brand); font-weight: 700"
+              @click="go(now)"
+            >
+              {{ t('kit.thisMonth') }}
+            </button>
+            <button
+              v-if="clearable && model"
+              class="btn sm ghost"
+              type="button"
+              style="padding: 0 6px"
+              @click="go('')"
+            >
+              {{ t('kit.clear') }}
+            </button>
+            <slot name="legend" />
+          </span>
+        </span>
+      </template> </span
+  ></component>
 </template>

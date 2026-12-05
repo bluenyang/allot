@@ -7,8 +7,16 @@ const reload = () => location.reload()
 </script>
 
 <template>
-  <section class="scard page-load-error" role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:12px">
-    <p style="margin:0">{{ t('common.pageLoadFailed') }}</p>
-    <Button kind="pri" @click="reload">{{ t('common.reload') }}</Button>
+  <section
+    class="scard page-load-error"
+    role="alert"
+    style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px"
+  >
+    <p style="margin: 0">{{ t('common.pageLoadFailed') }}</p>
+    <Button
+      kind="pri"
+      @click="reload"
+      >{{ t('common.reload') }}</Button
+    >
   </section>
 </template>

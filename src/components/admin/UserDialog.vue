@@ -6,6 +6,11 @@
 // request is the one the screen before sent; the session is noted when an action starts and checked before each
 // request, so a change of account in between sends nothing more (spec 010 A-21). The server checks every action again.
 import { computed, ref } from 'vue'
+
+import { lang, t, type MessageKey } from '../../i18n'
+import { ApiError, api } from '../../lib/api'
+import { generatePassword } from '../../lib/password-gen'
+import { sessionScope } from '../../lib/store'
 import Button from '../ui/Button.vue'
 import CopyRow from '../ui/CopyRow.vue'
 import DangerBox from '../ui/DangerBox.vue'
@@ -16,39 +21,69 @@ import PasswordInput from '../ui/PasswordInput.vue'
 import Seg from '../ui/Seg.vue'
 import TextInput from '../ui/TextInput.vue'
 import { ADMISSION, type User } from './admin'
-import { ApiError, api } from '../../lib/api'
-import { generatePassword } from '../../lib/password-gen'
-import { sessionScope } from '../../lib/store'
-import { lang, t, type MessageKey } from '../../i18n'
 
-const props = defineProps<{ user: User | null; meId: string; users: readonly User[]; pwMin: number }>()
+const props = defineProps<{
+  user: User | null
+  meId: string
+  users: readonly User[]
+  pwMin: number
+}>()
 const emit = defineEmits<{ close: []; done: [msg: string] }>()
 
 type Status = 'active' | 'pending' | 'banned'
 const statusOf = (u: User): Status => (u.banned ? 'banned' : u.status)
 const u = props.user
-const e = ref({ email: u?.email ?? '', name: u?.name ?? '', role: u?.role ?? 'user' as 'admin' | 'user', status: u ? statusOf(u) : 'active' as Status, password: '', typePw: false, confirm: '', asking: false })
+const e = ref({
+  email: u?.email ?? '',
+  name: u?.name ?? '',
+  role: u?.role ?? ('user' as 'admin' | 'user'),
+  status: u ? statusOf(u) : ('active' as Status),
+  password: '',
+  typePw: false,
+  confirm: '',
+  asking: false,
+})
 const error = ref('')
 const busy = ref(false)
 const made = ref('')
 const askBan = ref(false)
-const fmt = (at: string) => new Date(at).toLocaleDateString(lang.value === 'en' ? 'en-US' : 'ko-KR', { dateStyle: 'medium' })
-const lastAdmin = computed(() => props.users.filter((x) => x.role === 'admin' && !x.banned).length <= 1)
+const fmt = (at: string) =>
+  new Date(at).toLocaleDateString(lang.value === 'en' ? 'en-US' : 'ko-KR', {
+    dateStyle: 'medium',
+  })
+const lastAdmin = computed(
+  () => props.users.filter((x) => x.role === 'admin' && !x.banned).length <= 1,
+)
 const ROLES = computed(() => {
   const lock = !!u && u.id === props.meId && u.role === 'admin' && lastAdmin.value
-  return [{ id: 'user' as const, label: t('shell.roleUser'), off: lock }, { id: 'admin' as const, label: t('shell.roleAdmin'), off: lock }]
+  return [
+    { id: 'user' as const, label: t('shell.roleUser'), off: lock },
+    { id: 'admin' as const, label: t('shell.roleAdmin'), off: lock },
+  ]
 })
 const roleHint = (r: string) => t(r === 'admin' ? 'admin.roleHintAdmin' : 'admin.roleHintUser')
-const STATES = computed(() => (u ? [
-  { id: 'active' as const, label: t('admin.statusActive') },
-  { id: 'pending' as const, label: t('admin.statusPending'), off: statusOf(u) !== 'pending' },
-  { id: 'banned' as const, label: t('admin.statusBanned'), off: u.id === props.meId },
-] : []))
+const STATES = computed(() =>
+  u
+    ? [
+        { id: 'active' as const, label: t('admin.statusActive') },
+        {
+          id: 'pending' as const,
+          label: t('admin.statusPending'),
+          off: statusOf(u) !== 'pending',
+        },
+        { id: 'banned' as const, label: t('admin.statusBanned'), off: u.id === props.meId },
+      ]
+    : [],
+)
 const stateHint = (s: Status) => t(`admin.stateHint.${s}` as MessageKey)
 
 class SessionChanged extends Error {}
 type Step = (request: () => Promise<unknown>) => Promise<unknown>
-async function act(fn: (step: Step) => Promise<unknown>, done: string | (() => string), keepOpen = false) {
+async function act(
+  fn: (step: Step) => Promise<unknown>,
+  done: string | (() => string),
+  keepOpen = false,
+) {
   const scope = sessionScope()
   const step: Step = async (request) => {
     if (!scope.alive()) throw new SessionChanged()
@@ -73,13 +108,25 @@ function save() {
   if (!u) {
     if (!/^\S+@\S+\.\S+$/.test(x.email.trim())) return (error.value = t('admin.checkEmail'))
     if (!x.name.trim()) return (error.value = t('admin.needName'))
-    if (x.password && x.password.length < props.pwMin) return (error.value = t('security.tempPwShort', { min: props.pwMin }))
-    return act((step) => step(() => api('POST', '/api/auth/admin/create-user', {
-      email: x.email.trim(), name: x.name.trim(), role: x.role, ...(x.password ? { password: x.password } : {}),
-    })), x.password ? t('admin.created') : t('admin.createdLink'))
+    if (x.password && x.password.length < props.pwMin)
+      return (error.value = t('security.tempPwShort', { min: props.pwMin }))
+    return act(
+      (step) =>
+        step(() =>
+          api('POST', '/api/auth/admin/create-user', {
+            email: x.email.trim(),
+            name: x.name.trim(),
+            role: x.role,
+            ...(x.password ? { password: x.password } : {}),
+          }),
+        ),
+      x.password ? t('admin.created') : t('admin.createdLink'),
+    )
   }
-  if (x.typePw && x.password && x.password.length < props.pwMin) return (error.value = t('security.pwShort', { min: props.pwMin }))
-  if (x.status === 'banned' && statusOf(u) !== 'banned' && !askBan.value) return (askBan.value = true)
+  if (x.typePw && x.password && x.password.length < props.pwMin)
+    return (error.value = t('security.pwShort', { min: props.pwMin }))
+  if (x.status === 'banned' && statusOf(u) !== 'banned' && !askBan.value)
+    return (askBan.value = true)
   return update()
 }
 function update() {
@@ -88,22 +135,66 @@ function update() {
   const x = e.value
   const from = statusOf(u)
   let done = t('settings.general.saved')
-  return act(async (step) => {
-    if (x.name.trim() && x.name.trim() !== u.name) await step(() => api('POST', '/api/auth/admin/update-user', { userId: u.id, data: { name: x.name.trim() } }))
-    if (x.role !== u.role) await step(() => api('POST', `/api/admin/users/${u.id}/role`, { role: x.role }))
-    if (x.status !== from) {
-      if (x.status === 'banned') { await step(() => api('POST', `/api/admin/users/${u.id}/ban`, {})); done = t('admin.banned') }
-      else if (from === 'banned') { await step(() => api('POST', '/api/auth/admin/unban-user', { userId: u.id })); done = t('admin.unbanned') }
-      else if (x.status === 'active' && from === 'pending') { await step(() => api('POST', '/api/auth/admin/update-user', { userId: u.id, data: { status: 'active' } })); done = t('admin.approved', { email: u.email }) }
-    }
-    if (x.typePw && x.password) { await step(() => api('POST', '/api/auth/admin/set-user-password', { userId: u.id, newPassword: x.password })); done = t('admin.pwReset') }
-  }, () => done)
+  return act(
+    async (step) => {
+      if (x.name.trim() && x.name.trim() !== u.name)
+        await step(() =>
+          api('POST', '/api/auth/admin/update-user', {
+            userId: u.id,
+            data: { name: x.name.trim() },
+          }),
+        )
+      if (x.role !== u.role)
+        await step(() => api('POST', `/api/admin/users/${u.id}/role`, { role: x.role }))
+      if (x.status !== from) {
+        if (x.status === 'banned') {
+          await step(() => api('POST', `/api/admin/users/${u.id}/ban`, {}))
+          done = t('admin.banned')
+        } else if (from === 'banned') {
+          await step(() => api('POST', '/api/auth/admin/unban-user', { userId: u.id }))
+          done = t('admin.unbanned')
+        } else if (x.status === 'active' && from === 'pending') {
+          await step(() =>
+            api('POST', '/api/auth/admin/update-user', {
+              userId: u.id,
+              data: { status: 'active' },
+            }),
+          )
+          done = t('admin.approved', { email: u.email })
+        }
+      }
+      if (x.typePw && x.password) {
+        await step(() =>
+          api('POST', '/api/auth/admin/set-user-password', {
+            userId: u.id,
+            newPassword: x.password,
+          }),
+        )
+        done = t('admin.pwReset')
+      }
+    },
+    () => done,
+  )
 }
-const endSessions = () => { if (u) void act((step) => step(() => api('POST', '/api/auth/admin/revoke-user-sessions', { userId: u.id })), t('admin.sessionsEnded'), true) }
+const endSessions = () => {
+  if (u)
+    void act(
+      (step) => step(() => api('POST', '/api/auth/admin/revoke-user-sessions', { userId: u.id })),
+      t('admin.sessionsEnded'),
+      true,
+    )
+}
 function remove() {
   if (!u) return
-  if (e.value.confirm.trim().toLowerCase() !== u.email.toLowerCase()) return (error.value = t('admin.confirmEmailText'))
-  return act((step) => step(() => api('DELETE', `/api/admin/users/${u.id}`, { confirmEmail: e.value.confirm.trim() })), t('admin.deleted', { email: u.email }))
+  if (e.value.confirm.trim().toLowerCase() !== u.email.toLowerCase())
+    return (error.value = t('admin.confirmEmailText'))
+  return act(
+    (step) =>
+      step(() =>
+        api('DELETE', `/api/admin/users/${u.id}`, { confirmEmail: e.value.confirm.trim() }),
+      ),
+    t('admin.deleted', { email: u.email }),
+  )
 }
 function makePassword() {
   made.value = generatePassword()
@@ -113,39 +204,223 @@ function makePassword() {
 </script>
 
 <template>
-  <Dialog v-if="!askBan" :title="u ? u.email : t('admin.newAccount')" :hint="u ? t('admin.userSub', { via: ADMISSION(u.admission), date: fmt(u.createdAt) }) : t('admin.newAccountSub')" :width="600" data-testid="user-dialog" @close="emit('close')">
-    <Field v-if="!u" v-slot="{ id }" :label="t('login.email')" req><TextInput :id="id" v-model="e.email" type="email" autocomplete="off" placeholder="name@example.com" data-testid="u-email" /></Field>
-    <Field v-slot="{ id }" :label="t('admin.name')"><TextInput :id="id" v-model="e.name" :placeholder="u ? undefined : t('admin.namePh')" data-testid="u-name" /></Field>
-    <div class="fld"><span id="u-role" class="lbl">{{ t('admin.role') }}</span><Seg v-model="e.role" :items="ROLES" labelledby="u-role" /><span class="hint">{{ roleHint(e.role) }}</span></div>
-    <div v-if="u" class="fld"><span id="u-st" class="lbl">{{ t('admin.status') }}</span><Seg v-model="e.status" :items="STATES" labelledby="u-st" /><span class="hint">{{ stateHint(e.status) }}</span></div>
-    <span v-if="u"><Button sm icon="logout" :disabled="busy" data-testid="u-end" @click="endSessions">{{ t('admin.endSessions') }}</Button></span>
+  <Dialog
+    v-if="!askBan"
+    :title="u ? u.email : t('admin.newAccount')"
+    :hint="
+      u
+        ? t('admin.userSub', { via: ADMISSION(u.admission), date: fmt(u.createdAt) })
+        : t('admin.newAccountSub')
+    "
+    :width="600"
+    data-testid="user-dialog"
+    @close="emit('close')"
+  >
+    <Field
+      v-if="!u"
+      v-slot="{ id }"
+      :label="t('login.email')"
+      req
+      ><TextInput
+        :id="id"
+        v-model="e.email"
+        type="email"
+        autocomplete="off"
+        placeholder="name@example.com"
+        data-testid="u-email"
+    /></Field>
+    <Field
+      v-slot="{ id }"
+      :label="t('admin.name')"
+      ><TextInput
+        :id="id"
+        v-model="e.name"
+        :placeholder="u ? undefined : t('admin.namePh')"
+        data-testid="u-name"
+    /></Field>
+    <div class="fld">
+      <span
+        id="u-role"
+        class="lbl"
+        >{{ t('admin.role') }}</span
+      ><Seg
+        v-model="e.role"
+        :items="ROLES"
+        labelledby="u-role"
+      /><span class="hint">{{ roleHint(e.role) }}</span>
+    </div>
+    <div
+      v-if="u"
+      class="fld"
+    >
+      <span
+        id="u-st"
+        class="lbl"
+        >{{ t('admin.status') }}</span
+      ><Seg
+        v-model="e.status"
+        :items="STATES"
+        labelledby="u-st"
+      /><span class="hint">{{ stateHint(e.status) }}</span>
+    </div>
+    <span v-if="u"
+      ><Button
+        sm
+        icon="logout"
+        :disabled="busy"
+        data-testid="u-end"
+        @click="endSessions"
+        >{{ t('admin.endSessions') }}</Button
+      ></span
+    >
 
-    <Field v-if="e.typePw" v-slot="{ id }" :label="u ? t('admin.newPw') : t('admin.tempPw')" :hint="u ? t('admin.newPwHint') : t('admin.tempPwNote')">
-      <div class="setline"><PasswordInput :id="id" v-model="e.password" autocomplete="new-password" /><Button @click="makePassword">{{ t('security.generate') }}</Button></div>
+    <Field
+      v-if="e.typePw"
+      v-slot="{ id }"
+      :label="u ? t('admin.newPw') : t('admin.tempPw')"
+      :hint="u ? t('admin.newPwHint') : t('admin.tempPwNote')"
+    >
+      <div class="setline">
+        <PasswordInput
+          :id="id"
+          v-model="e.password"
+          autocomplete="new-password"
+        /><Button @click="makePassword">{{ t('security.generate') }}</Button>
+      </div>
     </Field>
-    <div v-else-if="!u" class="fld"><div class="setline wrap"><span class="grow">{{ t('admin.noPwBox') }}</span><Button sm kind="ghost" @click="e.typePw = true">{{ t('admin.pickPw') }}</Button><Button sm kind="ghost" @click="makePassword">{{ t('admin.autoPw') }}</Button></div>
-      <span class="hint">{{ t('admin.noPwHint') }}</span></div>
-    <span v-else class="setbtns"><Button sm icon="key" @click="makePassword">{{ t('admin.makePw') }}</Button><Button sm kind="ghost" @click="e.typePw = true">{{ t('admin.typePw') }}</Button></span>
-    <div v-if="made && e.typePw && e.password === made" class="fld"><span class="lbl">{{ t('security.generated') }}</span><CopyRow :value="made" :label="t('security.copy')" :what="t('security.generated')" /><span class="hint">{{ t('security.generatedNote') }}</span></div>
+    <div
+      v-else-if="!u"
+      class="fld"
+    >
+      <div class="setline wrap">
+        <span class="grow">{{ t('admin.noPwBox') }}</span
+        ><Button
+          sm
+          kind="ghost"
+          @click="e.typePw = true"
+          >{{ t('admin.pickPw') }}</Button
+        ><Button
+          sm
+          kind="ghost"
+          @click="makePassword"
+          >{{ t('admin.autoPw') }}</Button
+        >
+      </div>
+      <span class="hint">{{ t('admin.noPwHint') }}</span>
+    </div>
+    <span
+      v-else
+      class="setbtns"
+      ><Button
+        sm
+        icon="key"
+        @click="makePassword"
+        >{{ t('admin.makePw') }}</Button
+      ><Button
+        sm
+        kind="ghost"
+        @click="e.typePw = true"
+        >{{ t('admin.typePw') }}</Button
+      ></span
+    >
+    <div
+      v-if="made && e.typePw && e.password === made"
+      class="fld"
+    >
+      <span class="lbl">{{ t('security.generated') }}</span
+      ><CopyRow
+        :value="made"
+        :label="t('security.copy')"
+        :what="t('security.generated')"
+      /><span class="hint">{{ t('security.generatedNote') }}</span>
+    </div>
 
     <template v-if="u">
-      <DangerBox :title="t('admin.deleteTitle')" :text="t('admin.deleteNote')">
-        <Button sm kind="bad" icon="trash" :disabled="u.id === meId" @click="e.asking = true">{{ t('admin.delete') }}</Button>
+      <DangerBox
+        :title="t('admin.deleteTitle')"
+        :text="t('admin.deleteNote')"
+      >
+        <Button
+          sm
+          kind="bad"
+          icon="trash"
+          :disabled="u.id === meId"
+          @click="e.asking = true"
+          >{{ t('admin.delete') }}</Button
+        >
       </DangerBox>
       <template v-if="e.asking && u.id !== meId">
-        <Field v-slot="{ id }" :label="t('admin.deleteLabel')"><TextInput :id="id" v-model="e.confirm" autocomplete="off" data-testid="u-del-email" /></Field>
-        <span><Button sm kind="danger" icon="trash" :disabled="busy" data-testid="u-del" @click="remove">{{ t('admin.deleteBtn') }}</Button></span>
+        <Field
+          v-slot="{ id }"
+          :label="t('admin.deleteLabel')"
+          ><TextInput
+            :id="id"
+            v-model="e.confirm"
+            autocomplete="off"
+            data-testid="u-del-email"
+        /></Field>
+        <span
+          ><Button
+            sm
+            kind="danger"
+            icon="trash"
+            :disabled="busy"
+            data-testid="u-del"
+            @click="remove"
+            >{{ t('admin.deleteBtn') }}</Button
+          ></span
+        >
       </template>
     </template>
-    <Note v-if="error" warn role="alert">{{ error }}</Note>
+    <Note
+      v-if="error"
+      warn
+      role="alert"
+      >{{ error }}</Note
+    >
     <template #foot>
-      <span class="hint" style="flex-grow:1">{{ u && u.id === meId ? t('admin.ownNoDelete') : '' }}</span>
-      <Button sm kind="ghost" @click="emit('close')">{{ t('common.cancel') }}</Button>
-      <Button sm kind="pri" :disabled="busy" data-testid="u-save" @click="save">{{ t('common.save') }}</Button>
+      <span
+        class="hint"
+        style="flex-grow: 1"
+        >{{ u && u.id === meId ? t('admin.ownNoDelete') : '' }}</span
+      >
+      <Button
+        sm
+        kind="ghost"
+        @click="emit('close')"
+        >{{ t('common.cancel') }}</Button
+      >
+      <Button
+        sm
+        kind="pri"
+        :disabled="busy"
+        data-testid="u-save"
+        @click="save"
+        >{{ t('common.save') }}</Button
+      >
     </template>
   </Dialog>
-  <Dialog v-else-if="u" :title="t('admin.ban')" :width="480" @close="askBan = false">
+  <Dialog
+    v-else-if="u"
+    :title="t('admin.ban')"
+    :width="480"
+    @close="askBan = false"
+  >
     <Note warn>{{ t('admin.confirmBan', { email: u.email }) }}</Note>
-    <template #foot><span style="flex-grow:1" /><Button sm kind="ghost" @click="askBan = false">{{ t('common.cancel') }}</Button><Button sm kind="danger" :disabled="busy" data-testid="u-ban-ok" @click="update">{{ t('admin.ban') }}</Button></template>
+    <template #foot
+      ><span style="flex-grow: 1" /><Button
+        sm
+        kind="ghost"
+        @click="askBan = false"
+        >{{ t('common.cancel') }}</Button
+      ><Button
+        sm
+        kind="danger"
+        :disabled="busy"
+        data-testid="u-ban-ok"
+        @click="update"
+        >{{ t('admin.ban') }}</Button
+      ></template
+    >
   </Dialog>
 </template>

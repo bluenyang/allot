@@ -11,12 +11,19 @@ export const SERVER_ONLY = new Set(['fxAutoAt', 'fxAutoError', 'autoAt', 'autoEr
 /** JSON-safe copy (what jsonb will hold) without the server-only columns, so comparisons see the same values. */
 export const plain = (r: Row): Row => JSON.parse(JSON.stringify(userColumns(r))) as Row
 /** The row without the server-only columns (top level only). */
-export const userColumns = (r: Row): Row => Object.fromEntries(Object.entries(r).filter(([k]) => !SERVER_ONLY.has(k)))
+export const userColumns = (r: Row): Row =>
+  Object.fromEntries(Object.entries(r).filter(([k]) => !SERVER_ONLY.has(k)))
 
 /** Same row content, key order ignored. The owner is not content (data can move to another account). */
 export function same(a: Row | null | undefined, b: Row | null | undefined): boolean {
   if (!a || !b) return !a && !b
-  const norm = (r: Row) => JSON.stringify(Object.keys(r).filter((k) => k !== 'userId').sort().map((k) => [k, r[k]]))
+  const norm = (r: Row) =>
+    JSON.stringify(
+      Object.keys(r)
+        .filter((k) => k !== 'userId')
+        .sort()
+        .map((k) => [k, r[k]]),
+    )
   return norm(plain(a)) === norm(plain(b))
 }
 
@@ -25,7 +32,10 @@ export function same(a: Row | null | undefined, b: Row | null | undefined): bool
  * migration (e.g. settings.fx_auto, preference.timezone in 0.1.7-rc.3) is not in logs written before it, and its value
  * now is no later change of this set (review rc3-1 F-1, A-44). A revert writes only the logged columns too.
  */
-export function stillAsLogged(current: Row | null | undefined, logged: Row | null | undefined): boolean {
+export function stillAsLogged(
+  current: Row | null | undefined,
+  logged: Row | null | undefined,
+): boolean {
   if (!current || !logged) return !current && !logged
   const keys = new Set(Object.keys(logged))
   return same(Object.fromEntries(Object.entries(current).filter(([k]) => keys.has(k))), logged)
@@ -41,11 +51,22 @@ export function asNow(table: string, logged: Row | null | undefined): Row | null
   if (!logged) return null
   if (table !== 'settings' || !('dayShift' in logged)) return logged
   const { dayShift: all, ...row } = logged
-  return { ...row, payShift: row.payShift ?? all, transferShift: row.transferShift ?? all, billingShift: row.billingShift ?? all }
+  return {
+    ...row,
+    payShift: row.payShift ?? all,
+    transferShift: row.transferShift ?? all,
+    billingShift: row.billingShift ?? all,
+  }
 }
 
 /** A logged row change, as the change log holds it (the part the comparisons read). */
-export interface LoggedChange { tableName: string; op: string; rowKey: Record<string, string>; before: unknown; after: unknown }
+export interface LoggedChange {
+  tableName: string
+  op: string
+  rowKey: Record<string, string>
+  before: unknown
+  after: unknown
+}
 
 /**
  * Is `log` the settings change a card's delete makes in its own set to let go of the month basis card (spec 018 S-3,
@@ -59,15 +80,22 @@ export function isBasisDrop(log: LoggedChange, set: readonly LoggedChange[]): bo
   const [before, after] = [log.before as Row, log.after as Row]
   const cardId = before.monthBasisCardId
   if (typeof cardId !== 'string' || after.monthBasisCardId !== null) return false
-  if (!set.some((l) => l.tableName === 'card' && l.op === 'delete' && l.rowKey.id === cardId)) return false
+  if (!set.some((l) => l.tableName === 'card' && l.op === 'delete' && l.rowKey.id === cardId))
+    return false
   const keys = new Set([...Object.keys(before), ...Object.keys(after)])
-  return [...keys].every((k) => k === 'monthBasis' || k === 'monthBasisCardId' || JSON.stringify(before[k]) === JSON.stringify(after[k]))
+  return [...keys].every(
+    (k) =>
+      k === 'monthBasis' ||
+      k === 'monthBasisCardId' ||
+      JSON.stringify(before[k]) === JSON.stringify(after[k]),
+  )
 }
 
 /** Are the settings' month keys still what that change left them (so the revert may put the basis back)? */
 export const basisAsLeft = (current: Row | null | undefined, after: Row): boolean =>
-  !!current && current.monthBasis === after.monthBasis && (current.monthBasisCardId ?? null) === null
-
+  !!current &&
+  current.monthBasis === after.monthBasis &&
+  (current.monthBasisCardId ?? null) === null
 
 /**
  * Is `log` the settings change an account's delete makes in its own set to let go of the account the salary comes into
@@ -80,7 +108,14 @@ export function isPayAccountDrop(log: LoggedChange, set: readonly LoggedChange[]
   const [before, after] = [log.before as Row, log.after as Row]
   const accountId = before.payAccountId
   if (typeof accountId !== 'string' || after.payAccountId !== null) return false
-  if (!set.some((l) => l.tableName === 'bank_account' && l.op === 'delete' && l.rowKey.id === accountId)) return false
+  if (
+    !set.some(
+      (l) => l.tableName === 'bank_account' && l.op === 'delete' && l.rowKey.id === accountId,
+    )
+  )
+    return false
   const keys = new Set([...Object.keys(before), ...Object.keys(after)])
-  return [...keys].every((k) => k === 'payAccountId' || JSON.stringify(before[k]) === JSON.stringify(after[k]))
+  return [...keys].every(
+    (k) => k === 'payAccountId' || JSON.stringify(before[k]) === JSON.stringify(after[k]),
+  )
 }

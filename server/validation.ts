@@ -1,16 +1,20 @@
 // Request bodies, one schema per resource. The same rules as the UI editors.
 // Messages are keys of server/messages.ts (server/body.ts picks the language per request).
 import { z } from 'zod'
+
+import { isTimeZone, timeZoneName } from '../src/lib/calc'
 import { ruleProblem } from '../src/lib/holidays'
 import { ROUND_MAX, roundsProblem } from '../src/lib/spending-rules'
-import { isTimeZone, timeZoneName } from '../src/lib/calc'
 import { m, type MsgKey } from './messages'
 
 /** A real calendar date (rejects 2031-02-30), YYYY-MM-DD. */
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'dateFormat').refine((s) => {
-  const d = new Date(`${s}T00:00:00Z`)
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
-}, 'dateInvalid')
+const date = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'dateFormat')
+  .refine((s) => {
+    const d = new Date(`${s}T00:00:00Z`)
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
+  }, 'dateInvalid')
 const ym = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'monthFormat')
 // Bounds match the column types: integer, numeric(12,2), numeric(8,2) (the USD settings rate), numeric(14,6) (listed and spending rates, A-43), numeric(5,2).
 const INT_MAX = 2_147_483_647
@@ -92,7 +96,9 @@ export const scheduleItem = z.object({
  * of 0.1.9 sends back the whole row it read with only `dayShift` changed, and that rule is what it means (review 1
  * finding 1, A-21). A rule that differs from the saved one is named and wins.
  */
-export function settingsRow<T extends { dayShift?: Shift; payShift?: Shift; transferShift?: Shift; billingShift?: Shift }>(input: T, saved?: Partial<Record<ShiftKey, unknown>> | null): Omit<T, 'dayShift'> {
+export function settingsRow<
+  T extends { dayShift?: Shift; payShift?: Shift; transferShift?: Shift; billingShift?: Shift },
+>(input: T, saved?: Partial<Record<ShiftKey, unknown>> | null): Omit<T, 'dayShift'> {
   const { dayShift: all, ...row } = input
   if (all === undefined) return row
   const named: { [K in ShiftKey]?: Shift } = row
@@ -100,55 +106,93 @@ export function settingsRow<T extends { dayShift?: Shift; payShift?: Shift; tran
     const own = named[k]
     return own === undefined || (saved != null && saved[k] === own) ? all : own
   }
-  return { ...row, payShift: rule('payShift'), transferShift: rule('transferShift'), billingShift: rule('billingShift') }
+  return {
+    ...row,
+    payShift: rule('payShift'),
+    transferShift: rule('transferShift'),
+    billingShift: rule('billingShift'),
+  }
 }
 type ShiftKey = 'payShift' | 'transferShift' | 'billingShift'
 type Shift = z.infer<typeof dayShift>
 
 // ── Display settings and holiday sets (spec 007 S-7, S-8, S-9) ──
-const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'hexColor').transform((x) => x.toUpperCase())
+const hex = z
+  .string()
+  .regex(/^#[0-9A-Fa-f]{6}$/, 'hexColor')
+  .transform((x) => x.toUpperCase())
 
-export const preferences = z.object({
-  themeMode: z.enum(['system', 'light', 'dark']),
-  primary: hex.nullable(),
-  accent: hex.nullable(),
-  radius: z.enum(['sharp', 'base', 'soft']),
-  density: z.enum(['base', 'compact']),
-  dateFormat: z.enum(['iso', 'dot', 'us']),
-  amountUnit: z.enum(['won', 'thousand', 'man']),
-  negative: z.enum(['minus', 'paren', 'red']),
-  // Optional so a client that does not know it keeps the saved value (spec 008 S-9).
-  language: z.enum(['ko', 'en']).nullable().optional(),
-  // IANA time zone (spec 013 S-22, S-26); left out = keep the saved one.
-  timezone: z.string().refine(isTimeZone, 'timezoneInvalid').transform((x) => timeZoneName(x)!).optional(),
-}).strict()
+export const preferences = z
+  .object({
+    themeMode: z.enum(['system', 'light', 'dark']),
+    primary: hex.nullable(),
+    accent: hex.nullable(),
+    radius: z.enum(['sharp', 'base', 'soft']),
+    density: z.enum(['base', 'compact']),
+    dateFormat: z.enum(['iso', 'dot', 'us']),
+    amountUnit: z.enum(['won', 'thousand', 'man']),
+    negative: z.enum(['minus', 'paren', 'red']),
+    // Optional so a client that does not know it keeps the saved value (spec 008 S-9).
+    language: z.enum(['ko', 'en']).nullable().optional(),
+    // IANA time zone (spec 013 S-22, S-26); left out = keep the saved one.
+    timezone: z
+      .string()
+      .refine(isTimeZone, 'timezoneInvalid')
+      .transform((x) => timeZoneName(x)!)
+      .optional(),
+  })
+  .strict()
 
-const holidayRule = z.object({
-  name: text.min(1, 'holidayNameReq').max(40),
-  rrule: z.string().trim().min(1).max(200).superRefine((r, ctx) => {
-    const problem = ruleProblem(r)
-    if (problem) ctx.addIssue({ code: 'custom', message: JSON.stringify(m(`rule_${problem.code}` as MsgKey, problem.vars)) })
-  }).optional(),
-  rdate: z.array(date).max(100).optional(),
-  exdate: z.array(date).max(100).optional(),
-  substitute: z.object({
-    on: z.array(z.enum(['SA', 'SU'])).min(1).max(2),
-    since: z.number().int().min(1900).max(2200).optional(),
-  }).strict().optional(),
-}).strict().refine((x) => !!x.rrule || !!x.rdate?.length, 'ruleOrDate')
+const holidayRule = z
+  .object({
+    name: text.min(1, 'holidayNameReq').max(40),
+    rrule: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .superRefine((r, ctx) => {
+        const problem = ruleProblem(r)
+        if (problem)
+          ctx.addIssue({
+            code: 'custom',
+            message: JSON.stringify(m(`rule_${problem.code}` as MsgKey, problem.vars)),
+          })
+      })
+      .optional(),
+    rdate: z.array(date).max(100).optional(),
+    exdate: z.array(date).max(100).optional(),
+    substitute: z
+      .object({
+        on: z
+          .array(z.enum(['SA', 'SU']))
+          .min(1)
+          .max(2),
+        since: z.number().int().min(1900).max(2200).optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .refine((x) => !!x.rrule || !!x.rdate?.length, 'ruleOrDate')
 
 export const BUILTIN_HOLIDAY_SETS = ['kr'] as const
 
-export const holidaySet = z.object({
-  name: text.min(1, 'setNameReq').max(40),
-  enabled: z.boolean(),
-  builtin: z.enum(BUILTIN_HOLIDAY_SETS).nullable(),
-  rules: z.array(holidayRule).max(100, 'rulesMax'),
-}).strict().superRefine((x, ctx) => {
-  // A built-in set's rules live in code; a user's own set needs at least one rule.
-  if (x.builtin && x.rules.length) ctx.addIssue({ code: 'custom', path: ['rules'], message: 'builtinRules' })
-  if (!x.builtin && !x.rules.length) ctx.addIssue({ code: 'custom', path: ['rules'], message: 'rulesNeeded' })
-})
+export const holidaySet = z
+  .object({
+    name: text.min(1, 'setNameReq').max(40),
+    enabled: z.boolean(),
+    builtin: z.enum(BUILTIN_HOLIDAY_SETS).nullable(),
+    rules: z.array(holidayRule).max(100, 'rulesMax'),
+  })
+  .strict()
+  .superRefine((x, ctx) => {
+    // A built-in set's rules live in code; a user's own set needs at least one rule.
+    if (x.builtin && x.rules.length)
+      ctx.addIssue({ code: 'custom', path: ['rules'], message: 'builtinRules' })
+    if (!x.builtin && !x.rules.length)
+      ctx.addIssue({ code: 'custom', path: ['rules'], message: 'rulesNeeded' })
+  })
 
 export const living = z.object({ food: won, transit: won, allowance: won })
 
@@ -158,7 +202,11 @@ const short = z.string().trim().max(40)
 const memo = z.string().trim().max(200).nullable().optional()
 const last4 = z.string().regex(/^(\d{4})?$/, 'last4Format')
 /** A ratio of 0..1 with at most 4 decimals (0.01%), as numeric(5,4) stores it. */
-const ratio = z.number().min(0).max(1).refine((n) => Math.round(n * 10_000) / 10_000 === n, 'ratioDecimals')
+const ratio = z
+  .number()
+  .min(0)
+  .max(1)
+  .refine((n) => Math.round(n * 10_000) / 10_000 === n, 'ratioDecimals')
 const phaseAmounts = z.record(z.string().min(1), won) // phaseId → amount
 
 // No maximum on names, like the other names (S-9 "이름은 지금 규칙"); unknown keys are dropped, as for accounts in 0.1.6 (review 1 F-2, F-3).
@@ -182,21 +230,24 @@ const plan = z.object({
   status: subStatus,
 })
 
-export const subscription = plan.extend({
-  name: text.min(1, 'serviceNameReq'),
-  category,
-  nextDate: date,
-  path: payPath,
-  verified: z.boolean(),
-  note: optText,
-  // How it is paid (spec 018 S-8, S-12): a card, an account, or neither. Optional, so a client that does not know them
-  // keeps the stored ones; null clears one. Never both in one body; a body that names one with a value means that one,
-  // and the other is cleared (`payRow`).
-  cardId: text.min(1).nullable().optional(),
-  accountId: text.min(1).nullable().optional(),
-}).superRefine((x, ctx) => {
-  if (x.cardId && x.accountId) ctx.addIssue({ code: 'custom', path: ['accountId'], message: 'payOneOf' satisfies MsgKey })
-})
+export const subscription = plan
+  .extend({
+    name: text.min(1, 'serviceNameReq'),
+    category,
+    nextDate: date,
+    path: payPath,
+    verified: z.boolean(),
+    note: optText,
+    // How it is paid (spec 018 S-8, S-12): a card, an account, or neither. Optional, so a client that does not know them
+    // keeps the stored ones; null clears one. Never both in one body; a body that names one with a value means that one,
+    // and the other is cleared (`payRow`).
+    cardId: text.min(1).nullable().optional(),
+    accountId: text.min(1).nullable().optional(),
+  })
+  .superRefine((x, ctx) => {
+    if (x.cardId && x.accountId)
+      ctx.addIssue({ code: 'custom', path: ['accountId'], message: 'payOneOf' satisfies MsgKey })
+  })
 
 /**
  * The way of paying a subscription body writes (spec 018 S-8, S-12): it is one of the two, a card or an account. A body
@@ -218,14 +269,16 @@ export const planChange = z.object({
   note: z.string().trim(),
 })
 
-export const phase = z.object({
-  label: text,
-  name: text.min(1),
-  from: ym,
-  to: ym.nullable(),
-  amounts: z.record(z.string().min(1), won), // targetId → amount, fixed targets only
-  note: optText,
-}).refine((p) => p.to === null || p.to >= p.from, { message: 'phaseEndEarly', path: ['to'] })
+export const phase = z
+  .object({
+    label: text,
+    name: text.min(1),
+    from: ym,
+    to: ym.nullable(),
+    amounts: z.record(z.string().min(1), won), // targetId → amount, fixed targets only
+    note: optText,
+  })
+  .refine((p) => p.to === null || p.to >= p.from, { message: 'phaseEndEarly', path: ['to'] })
 
 export const planEvent = z.object({
   // YYYY-MM, YYYY-MM~MM, and a range into a later year YYYY-MM~YYYY-MM (spec 013 S-18)
@@ -250,77 +303,104 @@ const icon = z.string().trim().min(1).max(40)
  */
 export const BATCH_MAX = 500
 export const batch = z.object({
-  ops: z.array(z.object({
-    resource: z.string().min(1),
-    action: z.enum(['create', 'update', 'delete']),
-    id: z.string().min(1).optional(),
-    data: z.unknown().optional(),
-  })).min(1).max(BATCH_MAX),
+  ops: z
+    .array(
+      z.object({
+        resource: z.string().min(1),
+        action: z.enum(['create', 'update', 'delete']),
+        id: z.string().min(1).optional(),
+        data: z.unknown().optional(),
+      }),
+    )
+    .min(1)
+    .max(BATCH_MAX),
 })
 
 export const checkItem = z.object({ text: text.min(1), done: z.boolean() })
 
 // The fields up to 0.1.6 stay as they were (name, role, inflow, outflow); the rest are optional, so a
 // client that sends only those keeps the stored values of the others (spec 013 S-11).
-export const account = z.object({
-  name: text.min(1),
-  role: z.string(),
-  inflow: z.string(),
-  outflow: z.string(),
-  bank: short.optional(),
-  last4: last4.optional(),
-  kind: short.optional(),
-  rate: short.optional(),
-  term: short.optional(),
-  buffer: won.optional(),
-  goal: won.nullable().optional(),
-  annualLimit: won.nullable().optional(),
-  // spec 023 R-1: what the account is for, the one value every screen reads. `group` (up to 0.1.10) is still taken: left
-  // without `use`, saving or invest is that use, and null leaves the stored use unless it is saving or invest (then
-  // other) — the server works it out with the saved row (ops `accounts.prepare`). `use` wins when a body has both.
-  use: z.enum(['living', 'subs', 'saving', 'invest', 'other']).optional(),
-  group: z.enum(['saving', 'invest']).nullable().optional(),
-  amount: won.optional(),
-  ratio: ratio.nullable().optional(),
-  from: ym.nullable().optional(),
-  stopFrom: ym.nullable().optional(),
-  goalAck: won.nullable().optional(),
-  afterMaturity: z.string().trim().max(200).optional(),
-  note: memo,
-  amounts: phaseAmounts.optional(),
-  icon: icon.nullable().optional(),
-}).superRefine((x, ctx) => {
-  // Only a Savings / Investment item carries a monthly amount, a ratio or phase amounts.
-  const notItem = x.use !== undefined ? x.use !== 'saving' && x.use !== 'invest' : x.group === null
-  if (notItem && ((x.amount ?? 0) !== 0 || (x.ratio ?? null) !== null || Object.keys(x.amounts ?? {}).length)) {
-    ctx.addIssue({ code: 'custom', path: [x.use !== undefined ? 'use' : 'group'], message: 'groupOnly' })
-  }
-})
+export const account = z
+  .object({
+    name: text.min(1),
+    role: z.string(),
+    inflow: z.string(),
+    outflow: z.string(),
+    bank: short.optional(),
+    last4: last4.optional(),
+    kind: short.optional(),
+    rate: short.optional(),
+    term: short.optional(),
+    buffer: won.optional(),
+    goal: won.nullable().optional(),
+    annualLimit: won.nullable().optional(),
+    // spec 023 R-1: what the account is for, the one value every screen reads. `group` (up to 0.1.10) is still taken: left
+    // without `use`, saving or invest is that use, and null leaves the stored use unless it is saving or invest (then
+    // other) — the server works it out with the saved row (ops `accounts.prepare`). `use` wins when a body has both.
+    use: z.enum(['living', 'subs', 'saving', 'invest', 'other']).optional(),
+    group: z.enum(['saving', 'invest']).nullable().optional(),
+    amount: won.optional(),
+    ratio: ratio.nullable().optional(),
+    from: ym.nullable().optional(),
+    stopFrom: ym.nullable().optional(),
+    goalAck: won.nullable().optional(),
+    afterMaturity: z.string().trim().max(200).optional(),
+    note: memo,
+    amounts: phaseAmounts.optional(),
+    icon: icon.nullable().optional(),
+  })
+  .superRefine((x, ctx) => {
+    // Only a Savings / Investment item carries a monthly amount, a ratio or phase amounts.
+    const notItem =
+      x.use !== undefined ? x.use !== 'saving' && x.use !== 'invest' : x.group === null
+    if (
+      notItem &&
+      ((x.amount ?? 0) !== 0 || (x.ratio ?? null) !== null || Object.keys(x.amounts ?? {}).length)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [x.use !== undefined ? 'use' : 'group'],
+        message: 'groupOnly',
+      })
+    }
+  })
 
 /**
  * A regular transfer between two accounts (spec 019 S-8, S-9 — the limits the user approved with the spec): a whole KRW
  * amount of 1 or more, a day 1..31, two different accounts (that both are the user's is checked by the foreign keys), a
  * start month, a stop month after it or none (null or left out), a name of 1..60 characters and a memo of up to 500.
  */
-export const transfer = z.object({
-  name: text.min(1, 'nameReq').max(60),
-  fromAccountId: text.min(1),
-  toAccountId: text.min(1),
-  amount: z.number().int().min(1).max(INT_MAX, 'amountTooBig'),
-  day,
-  fromYm: ym,
-  // left out of a create = null = no end, of an update = the saved stop month (review rc2-r2 F-4, rc2-f1 N-1: S-9 names
-  // no stop month as "비움", so a body without the key passes)
-  stopYm: ym.nullable().optional(),
-  // left out = 'none' for a new one, the saved rule on an update
-  shift: dayShift.optional(),
-  note: z.string().trim().max(500).nullable().optional(),
-  // spec 019 S-24 (the S-19 rule, S-22's one limit): left out = the saved icon, null = none
-  icon: icon.nullable().optional(),
-}).superRefine((x, ctx) => {
-  if (x.fromAccountId === x.toAccountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'transferSameAccount' satisfies MsgKey })
-  if (x.stopYm != null && x.stopYm <= x.fromYm) ctx.addIssue({ code: 'custom', path: ['stopYm'], message: 'transferStopEarly' satisfies MsgKey })
-})
+export const transfer = z
+  .object({
+    name: text.min(1, 'nameReq').max(60),
+    fromAccountId: text.min(1),
+    toAccountId: text.min(1),
+    amount: z.number().int().min(1).max(INT_MAX, 'amountTooBig'),
+    day,
+    fromYm: ym,
+    // left out of a create = null = no end, of an update = the saved stop month (review rc2-r2 F-4, rc2-f1 N-1: S-9 names
+    // no stop month as "비움", so a body without the key passes)
+    stopYm: ym.nullable().optional(),
+    // left out = 'none' for a new one, the saved rule on an update
+    shift: dayShift.optional(),
+    note: z.string().trim().max(500).nullable().optional(),
+    // spec 019 S-24 (the S-19 rule, S-22's one limit): left out = the saved icon, null = none
+    icon: icon.nullable().optional(),
+  })
+  .superRefine((x, ctx) => {
+    if (x.fromAccountId === x.toAccountId)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['toAccountId'],
+        message: 'transferSameAccount' satisfies MsgKey,
+      })
+    if (x.stopYm != null && x.stopYm <= x.fromYm)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['stopYm'],
+        message: 'transferStopEarly' satisfies MsgKey,
+      })
+  })
 
 /**
  * An outgo card (spec 019 S-35): its kind, a name, an icon (the S-19 rule), exactly one source — an account
@@ -331,21 +411,36 @@ export const transfer = z.object({
  * every id is the user's are checked in the API (`server/ops.ts`).
  */
 export const OUTGO_ITEM_TYPES = ['subscription', 'living', 'spending', 'card'] as const
-export const outgoCard = z.object({
-  kind: z.enum(['regular', 'general', 'deposit']),
-  name: text.min(1, 'nameReq').max(60),
-  icon: icon.nullable().optional(),
-  sourceAccountId: text.min(1).nullable().optional(),
-  sourceIncome: text.min(1).nullable().optional(),
-  depositAccountId: text.min(1).nullable().optional(),
-  items: z.array(z.object({ type: z.enum(OUTGO_ITEM_TYPES), id: text.min(1) })).optional(),
-}).superRefine((x, ctx) => {
-  if (!x.sourceAccountId === !x.sourceIncome) ctx.addIssue({ code: 'custom', path: ['sourceAccountId'], message: 'outgoOneSource' satisfies MsgKey })
-  if (x.kind === 'deposit' && !x.depositAccountId) ctx.addIssue({ code: 'custom', path: ['depositAccountId'], message: 'outgoDepositAccount' satisfies MsgKey })
-})
+export const outgoCard = z
+  .object({
+    kind: z.enum(['regular', 'general', 'deposit']),
+    name: text.min(1, 'nameReq').max(60),
+    icon: icon.nullable().optional(),
+    sourceAccountId: text.min(1).nullable().optional(),
+    sourceIncome: text.min(1).nullable().optional(),
+    depositAccountId: text.min(1).nullable().optional(),
+    items: z.array(z.object({ type: z.enum(OUTGO_ITEM_TYPES), id: text.min(1) })).optional(),
+  })
+  .superRefine((x, ctx) => {
+    if (!x.sourceAccountId === !x.sourceIncome)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sourceAccountId'],
+        message: 'outgoOneSource' satisfies MsgKey,
+      })
+    if (x.kind === 'deposit' && !x.depositAccountId)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['depositAccountId'],
+        message: 'outgoDepositAccount' satisfies MsgKey,
+      })
+  })
 
 /** The items of an outgo card body as they are kept (spec 019 S-35): none for a deposit card, each item once, in order. */
-export function outgoItemsOf(x: { kind: string; items?: { type: string; id: string }[] }): { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string }[] {
+export function outgoItemsOf(x: {
+  kind: string
+  items?: { type: string; id: string }[]
+}): { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string }[] {
   if (x.kind === 'deposit') return []
   const seen = new Set<string>()
   const out: { type: (typeof OUTGO_ITEM_TYPES)[number]; id: string }[] = []
@@ -375,19 +470,23 @@ export const balance = z.object({
 })
 
 /** A regular income (spec 014 S-2): a yearly one names its month, a monthly one has none. */
-export const income = z.object({
-  name: text.min(1, 'nameReq'),
-  cycle,
-  month: z.number().int().min(1).max(12).nullable().optional(),
-  day,
-  amount: won,
-  accountId: text.min(1).nullable().optional(),
-  note: memo,
-}).superRefine((x, ctx) => {
-  const has = x.month !== null && x.month !== undefined
-  if (x.cycle === 'yearly' && !has) ctx.addIssue({ code: 'custom', path: ['month'], message: 'incomeMonthReq' })
-  if (x.cycle === 'monthly' && has) ctx.addIssue({ code: 'custom', path: ['month'], message: 'incomeMonthMonthly' })
-})
+export const income = z
+  .object({
+    name: text.min(1, 'nameReq'),
+    cycle,
+    month: z.number().int().min(1).max(12).nullable().optional(),
+    day,
+    amount: won,
+    accountId: text.min(1).nullable().optional(),
+    note: memo,
+  })
+  .superRefine((x, ctx) => {
+    const has = x.month !== null && x.month !== undefined
+    if (x.cycle === 'yearly' && !has)
+      ctx.addIssue({ code: 'custom', path: ['month'], message: 'incomeMonthReq' })
+    if (x.cycle === 'monthly' && has)
+      ctx.addIssue({ code: 'custom', path: ['month'], message: 'incomeMonthMonthly' })
+  })
 
 /** Money received for an income in a month (spec 014 S-3); itemId null = the salary. */
 export const incomeReceipt = z.object({
@@ -410,21 +509,30 @@ export const actualSource = z.enum(['receipt', 'manual', 'agent'])
  * paid, shown only), the source (left out = manual for a new one, the saved one on an update) and a memo. The fields
  * of another subject are not stored. A second write for the same key changes the first (server/ops.ts), never a refusal.
  */
-export const actual = z.object({
-  subject: z.enum(['sub', 'spend', 'round']),
-  subId: text.min(1).nullable().optional(),
-  spendingId: text.min(1).nullable().optional(),
-  roundNo: z.number().int().nullable().optional(),
-  ym: ym.nullable().optional(),
-  amount: won,
-  date: date.nullable().optional(),
-  source: actualSource.optional(),
-  note: memo,
-}).superRefine((x, ctx) => {
-  const miss = (k: 'subId' | 'spendingId' | 'roundNo' | 'ym') => x[k] === null || x[k] === undefined
-  const need: ('subId' | 'spendingId' | 'roundNo' | 'ym')[] = x.subject === 'sub' ? ['subId', 'ym'] : x.subject === 'spend' ? ['spendingId'] : ['spendingId', 'roundNo']
-  for (const k of need) if (miss(k)) ctx.addIssue({ code: 'custom', path: [k], message: 'actualKeyReq' })
-})
+export const actual = z
+  .object({
+    subject: z.enum(['sub', 'spend', 'round']),
+    subId: text.min(1).nullable().optional(),
+    spendingId: text.min(1).nullable().optional(),
+    roundNo: z.number().int().nullable().optional(),
+    ym: ym.nullable().optional(),
+    amount: won,
+    date: date.nullable().optional(),
+    source: actualSource.optional(),
+    note: memo,
+  })
+  .superRefine((x, ctx) => {
+    const miss = (k: 'subId' | 'spendingId' | 'roundNo' | 'ym') =>
+      x[k] === null || x[k] === undefined
+    const need: ('subId' | 'spendingId' | 'roundNo' | 'ym')[] =
+      x.subject === 'sub'
+        ? ['subId', 'ym']
+        : x.subject === 'spend'
+          ? ['spendingId']
+          : ['spendingId', 'roundNo']
+    for (const k of need)
+      if (miss(k)) ctx.addIssue({ code: 'custom', path: [k], message: 'actualKeyReq' })
+  })
 
 /** Money that came in once (spec 014 S-4). */
 export const incomeExtra = z.object({
@@ -444,9 +552,19 @@ export const card = z.object({
   note: memo,
 })
 
-export const debt = z.object({ name: text.min(1), principal: won, rate: z.string(), method: z.string(), plan: z.string() })
+export const debt = z.object({
+  name: text.min(1),
+  principal: won,
+  rate: z.string(),
+  method: z.string(),
+  plan: z.string(),
+})
 
-export const remainderSplit = z.object({ name: text.min(1), code: z.string(), ratio: z.number().min(0).max(1) })
+export const remainderSplit = z.object({
+  name: text.min(1),
+  code: z.string(),
+  ratio: z.number().min(0).max(1),
+})
 
 export const target = z.object({
   name: text.min(1, 'nameReq'),
@@ -479,7 +597,9 @@ export const target = z.object({
  * `/api/state` answered — a client up to rc.1 that sends back what it read with only its kind changed. Before W-18 that
  * body moved the target to that kind, so it still does, with the mode the kind meant up to rc.2 (`targetMode`).
  */
-export function targetBody<X extends { kind: string; amountMode?: 'amount' | 'outgo' | 'remainder' }>(x: X, before: Record<string, unknown> | null): X {
+export function targetBody<
+  X extends { kind: string; amountMode?: 'amount' | 'outgo' | 'remainder' },
+>(x: X, before: Record<string, unknown> | null): X {
   if (x.amountMode !== 'remainder' || x.kind === 'remainder') return x
   if (before?.kind === 'remainder') {
     const { amountMode: _left, ...rest } = x
@@ -492,7 +612,11 @@ export function targetBody<X extends { kind: string; amountMode?: 'amount' | 'ou
  * Would a target body send to the account the salary comes into (spec 019 S-30, the user's rule: no money into the
  * account it comes from)? `accountId` left out (undefined) keeps the saved link `saved`, so that is the one compared.
  */
-export function sendsToPayAccount(accountId: string | null | undefined, saved: string | null | undefined, payAccountId: string | null | undefined): boolean {
+export function sendsToPayAccount(
+  accountId: string | null | undefined,
+  saved: string | null | undefined,
+  payAccountId: string | null | undefined,
+): boolean {
   const a = accountId === undefined ? (saved ?? null) : accountId
   return !!a && a === payAccountId
 }
@@ -508,7 +632,10 @@ export const AMOUNT_KINDS = ['fixed', 'saving', 'invest', 'living', 'subscriptio
  * saved one; else the mode its kind meant up to rc.2 — living and subscriptions 'outgo', the remainder 'remainder', the
  * others 'amount' (migration 0058's mapping). The remainder target is always 'remainder'.
  */
-export function targetMode(x: { kind: string; amountMode?: 'amount' | 'outgo' | 'remainder' }, before: Record<string, unknown> | null): 'amount' | 'outgo' | 'remainder' {
+export function targetMode(
+  x: { kind: string; amountMode?: 'amount' | 'outgo' | 'remainder' },
+  before: Record<string, unknown> | null,
+): 'amount' | 'outgo' | 'remainder' {
   if (x.kind === 'remainder') return 'remainder'
   if (x.amountMode && x.amountMode !== 'remainder') return x.amountMode
   const saved = before?.amountMode
@@ -522,13 +649,15 @@ export const payBy = z.enum(['card', 'salary', 'subs'])
 export const spendInterval = z.enum(['monthly', 'biweekly', 'custom'])
 export const roundState = z.enum(['left', 'paid', 'merged'])
 
-const spendingRound = z.object({
-  no: z.number().int().min(1).max(120),
-  date,
-  amount: won,
-  state: roundState,
-  edited: z.boolean(),
-}).strict()
+const spendingRound = z
+  .object({
+    no: z.number().int().min(1).max(120),
+    date,
+    amount: won,
+    state: roundState,
+    edited: z.boolean(),
+  })
+  .strict()
 
 /** Up to 60 rounds, plus those an early payoff adds (each payoff merges at least one round and adds one). */
 export const MAX_ROUNDS = 120
@@ -538,74 +667,99 @@ export const twoDecimals = (n: number | null) => n === null || Math.round(n * 10
 /** At most 6 decimals: a spending's exchange rate, numeric(14,6) (review rc3-1 F-2, A-43). */
 export const sixDecimals = (n: number | null) => n === null || Math.round(n * 1e6) / 1e6 === n
 
-export const spending = z.object({
-  name: text.min(1, 'nameReq'),
-  note: optText,
-  category: text.min(1, 'nameReq').max(40),
-  bought: date,
-  amount: z.number().min(0).max(9_999_999_999.99, 'amountTooBig'),
-  currency,
-  fxRate: z.number().positive().max(999_999.99).nullable(),
-  fxBuffer: z.number().min(0).max(100).nullable().default(null),
-  how: spendHow,
-  payBy,
-  count: z.number().int().min(1).max(60),
-  fee: won,
-  interval: spendInterval.nullable(),
-  cancelled: z.boolean(),
-  // Optional, so a client that does not know them keeps the stored ones (spec 013 S-8, S-13).
-  cardId: text.min(1).nullable().optional(),
-  refillFrom: date.nullable().optional(),
-  rounds: z.array(spendingRound).min(1).max(MAX_ROUNDS),
-}).strict().superRefine((x, ctx) => {
-  const bad = (path: string, message: MsgKey) => ctx.addIssue({ code: 'custom', path: [path], message })
-  // A buffer use is a card purchase with a card, no fee and no interval, and a refill start (S-8, S-9);
-  // the card must have a paying account (checked in the API, it needs the card row).
-  if (x.how === 'buffer') {
-    if (x.payBy !== 'card' || !x.cardId) bad('cardId', 'bufferNeedsCard')
-    if (!x.refillFrom) bad('refillFrom', 'spendHow')
-  } else if (x.refillFrom) bad('refillFrom', 'refillOnlyBuffer')
-  if (x.cardId && x.payBy !== 'card') bad('cardId', 'cardOnlyCard')
-  // any foreign currency carries its rate and buffer, as USD did (spec 013 S-23)
-  if (x.currency !== 'KRW' ? x.fxRate === null : x.fxRate !== null) bad('fxRate', 'spendFx')
-  // the columns are numeric(14,6) and numeric(5,2) (A-43): what is stored must be what the rounds were worked out with
-  if (!sixDecimals(x.fxRate)) bad('fxRate', 'spendFxDecimals')
-  if (!twoDecimals(x.fxBuffer)) bad('fxBuffer', 'spendFxDecimals')
-  if (x.currency !== 'KRW' ? x.fxBuffer === null : x.fxBuffer !== null) bad('fxBuffer', 'spendFx')
-  if (x.currency === 'KRW' && !Number.isInteger(x.amount)) bad('amount', 'spendKrwWhole')
-  // Only a card installment carries a fee; only a split an interval.
-  if (x.fee !== 0 && !(x.how === 'installment' && x.payBy === 'card')) bad('fee', 'spendHow')
-  if ((x.how === 'split') !== (x.interval !== null)) bad('interval', 'spendHow')
-  // A KRW amount and its fee are one total that must fit a round (the same bound as the rounds' sum).
-  if (x.currency === 'KRW' && x.amount + x.fee > ROUND_MAX) bad('amount', 'amountTooBig')
-  // The count, the numbering and the sums of the rounds: one rule, also checked after a revert (src/lib/spending-rules.ts).
-  const problem = roundsProblem(x)
-  if (problem) bad(problem, problem === 'count' ? 'spendHow' : 'spendRounds')
-})
+export const spending = z
+  .object({
+    name: text.min(1, 'nameReq'),
+    note: optText,
+    category: text.min(1, 'nameReq').max(40),
+    bought: date,
+    amount: z.number().min(0).max(9_999_999_999.99, 'amountTooBig'),
+    currency,
+    fxRate: z.number().positive().max(999_999.99).nullable(),
+    fxBuffer: z.number().min(0).max(100).nullable().default(null),
+    how: spendHow,
+    payBy,
+    count: z.number().int().min(1).max(60),
+    fee: won,
+    interval: spendInterval.nullable(),
+    cancelled: z.boolean(),
+    // Optional, so a client that does not know them keeps the stored ones (spec 013 S-8, S-13).
+    cardId: text.min(1).nullable().optional(),
+    refillFrom: date.nullable().optional(),
+    rounds: z.array(spendingRound).min(1).max(MAX_ROUNDS),
+  })
+  .strict()
+  .superRefine((x, ctx) => {
+    const bad = (path: string, message: MsgKey) =>
+      ctx.addIssue({ code: 'custom', path: [path], message })
+    // A buffer use is a card purchase with a card, no fee and no interval, and a refill start (S-8, S-9);
+    // the card must have a paying account (checked in the API, it needs the card row).
+    if (x.how === 'buffer') {
+      if (x.payBy !== 'card' || !x.cardId) bad('cardId', 'bufferNeedsCard')
+      if (!x.refillFrom) bad('refillFrom', 'spendHow')
+    } else if (x.refillFrom) bad('refillFrom', 'refillOnlyBuffer')
+    if (x.cardId && x.payBy !== 'card') bad('cardId', 'cardOnlyCard')
+    // any foreign currency carries its rate and buffer, as USD did (spec 013 S-23)
+    if (x.currency !== 'KRW' ? x.fxRate === null : x.fxRate !== null) bad('fxRate', 'spendFx')
+    // the columns are numeric(14,6) and numeric(5,2) (A-43): what is stored must be what the rounds were worked out with
+    if (!sixDecimals(x.fxRate)) bad('fxRate', 'spendFxDecimals')
+    if (!twoDecimals(x.fxBuffer)) bad('fxBuffer', 'spendFxDecimals')
+    if (x.currency !== 'KRW' ? x.fxBuffer === null : x.fxBuffer !== null) bad('fxBuffer', 'spendFx')
+    if (x.currency === 'KRW' && !Number.isInteger(x.amount)) bad('amount', 'spendKrwWhole')
+    // Only a card installment carries a fee; only a split an interval.
+    if (x.fee !== 0 && !(x.how === 'installment' && x.payBy === 'card')) bad('fee', 'spendHow')
+    if ((x.how === 'split') !== (x.interval !== null)) bad('interval', 'spendHow')
+    // A KRW amount and its fee are one total that must fit a round (the same bound as the rounds' sum).
+    if (x.currency === 'KRW' && x.amount + x.fee > ROUND_MAX) bad('amount', 'amountTooBig')
+    // The count, the numbering and the sums of the rounds: one rule, also checked after a revert (src/lib/spending-rules.ts).
+    const problem = roundsProblem(x)
+    if (problem) bad(problem, problem === 'count' ? 'spendHow' : 'spendRounds')
+  })
 
 // ── Admin (spec 006 S-3) ──
 const ruleList = (item: z.ZodString) => z.array(item).max(200)
-const domain = z.string().trim().toLowerCase().regex(/^(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$/, 'domainFormat')
+const domain = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$/, 'domainFormat')
 
 /** PUT /api/admin/providers/:id — only the fields sent change; clientSecret null removes it. */
-export const providerUpdate = z.object({
-  enabled: z.boolean().optional(),
-  signup: z.enum(['closed', 'approval', 'rules']).optional(),
-  rules: z.object({
-    emails: ruleList(z.string().trim().toLowerCase().email('emailFormat').max(254)).optional(),
-    groups: ruleList(z.string().trim().min(1).max(200)).optional(),
-    orgs: ruleList(z.string().trim().regex(/^[A-Za-z0-9-]{1,39}$/, 'orgFormat')).optional(),
-    domains: ruleList(domain).optional(),
-  }).strict().optional(),
-  options: z.object({
-    name: z.string().trim().min(1).max(40).optional(),
-    clientId: z.string().trim().min(1).max(500).optional(),
-    discoveryUrl: z.string().trim().url('urlFormat').max(2000).optional(),
-    scopes: z.array(z.string().regex(/^[\x21-\x7e]{1,100}$/, 'scopeFormat')).min(1).max(20).optional(),
-    groupsClaim: z.string().trim().min(1).max(100).optional(),
-  }).strict().optional(),
-  clientSecret: z.union([z.string().min(1).max(2000), z.null()]).optional(),
-}).strict()
+export const providerUpdate = z
+  .object({
+    enabled: z.boolean().optional(),
+    signup: z.enum(['closed', 'approval', 'rules']).optional(),
+    rules: z
+      .object({
+        emails: ruleList(z.string().trim().toLowerCase().email('emailFormat').max(254)).optional(),
+        groups: ruleList(z.string().trim().min(1).max(200)).optional(),
+        orgs: ruleList(
+          z
+            .string()
+            .trim()
+            .regex(/^[A-Za-z0-9-]{1,39}$/, 'orgFormat'),
+        ).optional(),
+        domains: ruleList(domain).optional(),
+      })
+      .strict()
+      .optional(),
+    options: z
+      .object({
+        name: z.string().trim().min(1).max(40).optional(),
+        clientId: z.string().trim().min(1).max(500).optional(),
+        discoveryUrl: z.string().trim().url('urlFormat').max(2000).optional(),
+        scopes: z
+          .array(z.string().regex(/^[\x21-\x7e]{1,100}$/, 'scopeFormat'))
+          .min(1)
+          .max(20)
+          .optional(),
+        groupsClaim: z.string().trim().min(1).max(100).optional(),
+      })
+      .strict()
+      .optional(),
+    clientSecret: z.union([z.string().min(1).max(2000), z.null()]).optional(),
+  })
+  .strict()
 
 /** POST /api/admin/users/:id/role */
 export const userRole = z.object({ role: z.enum(['admin', 'user']) }).strict()
@@ -622,52 +776,92 @@ export const userDelete = z.object({ confirmEmail: z.string().trim().min(1).max(
  * `write` adds the write scope (spec 009 S-5); `confirm` says where its proposals are confirmed
  * (default 'ui') and belongs to a write key only. Neither can be changed after the key is made.
  */
-export const keyCreate = z.object({
-  name: z.string().trim().min(1, 'keyNameReq').max(32, 'keyNameMax'),
-  expiresInDays: z.number().int('keyDaysInt').min(1, 'keyDaysMin').max(365, 'keyDaysMax').nullable().optional(),
-  write: z.boolean().optional(),
-  confirm: z.enum(['ui', 'chat']).optional(),
-}).strict().refine((k) => k.confirm === undefined || k.write === true, { message: 'keyConfirmNeedsWrite', path: ['confirm'] })
+export const keyCreate = z
+  .object({
+    name: z.string().trim().min(1, 'keyNameReq').max(32, 'keyNameMax'),
+    expiresInDays: z
+      .number()
+      .int('keyDaysInt')
+      .min(1, 'keyDaysMin')
+      .max(365, 'keyDaysMax')
+      .nullable()
+      .optional(),
+    write: z.boolean().optional(),
+    confirm: z.enum(['ui', 'chat']).optional(),
+  })
+  .strict()
+  .refine((k) => k.confirm === undefined || k.write === true, {
+    message: 'keyConfirmNeedsWrite',
+    path: ['confirm'],
+  })
 
 /** PUT /api/admin/api-keys */
 export const keyPolicy = z.object({ noExpiry: z.boolean() }).strict()
 /** spec 016 S-5: a new password; its minimum is the admin's policy, checked by the auth hook (server/password-policy.ts). */
-export const newPassword = z.object({ newPassword: z.string().min(1, 'invalidInput').max(1024, 'invalidInput') }).strict()
+export const newPassword = z
+  .object({ newPassword: z.string().min(1, 'invalidInput').max(1024, 'invalidInput') })
+  .strict()
 
 /** spec 016 S-8: a mark is a notice id or `accountId@YYYY-MM`, 1–200 characters; one request adds and drops at most 500. */
 const markKey = z.string().min(1, 'invalidInput').max(200, 'invalidInput')
 const markList = z.array(markKey).max(500, 'invalidInput')
-export const noticeMarks = z.object({
-  read: z.object({ add: markList.optional(), drop: markList.optional() }).strict().optional(),
-  maturityKept: z.object({ add: markList.optional() }).strict().optional(),
-}).strict().refine((b) => (b.read?.add?.length ?? 0) + (b.read?.drop?.length ?? 0) + (b.maturityKept?.add?.length ?? 0) <= 500, 'invalidInput')
+export const noticeMarks = z
+  .object({
+    read: z.object({ add: markList.optional(), drop: markList.optional() }).strict().optional(),
+    maturityKept: z.object({ add: markList.optional() }).strict().optional(),
+  })
+  .strict()
+  .refine(
+    (b) =>
+      (b.read?.add?.length ?? 0) +
+        (b.read?.drop?.length ?? 0) +
+        (b.maturityKept?.add?.length ?? 0) <=
+      500,
+    'invalidInput',
+  )
 
 /** spec 015 S-10: the external app connection (OAuth) switch. */
 export const oauthSwitch = z.object({ enabled: z.boolean() }).strict()
 
 // ── Password policy and API key management (spec 013 rc.3 W-20: S-24, S-25, S-26) ──
-const wholeIn = (lo: number, hi: number, msg: MsgKey) => z.number(msg).int(msg).min(lo, msg).max(hi, msg)
+const wholeIn = (lo: number, hi: number, msg: MsgKey) =>
+  z.number(msg).int(msg).min(lo, msg).max(hi, msg)
 
 /** PUT /api/admin/password-policy — the whole policy (S-26: minimum 8..128, attempts 3..20, minutes 1..1440). */
-export const passwordPolicy = z.object({
-  minLength: wholeIn(8, 128, 'pwMinLengthRange'),
-  lockout: z.object({
-    enabled: z.boolean(),
-    attempts: wholeIn(3, 20, 'pwAttemptsRange'),
-    minutes: wholeIn(1, 1440, 'pwMinutesRange'),
-  }).strict(),
-}).strict()
+export const passwordPolicy = z
+  .object({
+    minLength: wholeIn(8, 128, 'pwMinLengthRange'),
+    lockout: z
+      .object({
+        enabled: z.boolean(),
+        attempts: wholeIn(3, 20, 'pwAttemptsRange'),
+        minutes: wholeIn(1, 1440, 'pwMinutesRange'),
+      })
+      .strict(),
+  })
+  .strict()
 
 /**
  * PATCH /api/keys/:id — any of: `name` (the key name rule), `write` (true: read + write proposals, false: read only),
  * `confirm` (for a write key, as at create), `extendDays` (the expiry becomes now + that many days; null = no expiry,
  * only while the server allows it). `write: false` with `confirm` is refused like at create.
  */
-export const keyUpdate = z.object({
-  name: z.string().trim().min(1, 'keyNameReq').max(32, 'keyNameMax').optional(),
-  write: z.boolean().optional(),
-  confirm: z.enum(['ui', 'chat']).optional(),
-  extendDays: z.number().int('keyExtendInt').min(1, 'keyExtendRange').max(365, 'keyExtendRange').nullable().optional(),
-}).strict()
+export const keyUpdate = z
+  .object({
+    name: z.string().trim().min(1, 'keyNameReq').max(32, 'keyNameMax').optional(),
+    write: z.boolean().optional(),
+    confirm: z.enum(['ui', 'chat']).optional(),
+    extendDays: z
+      .number()
+      .int('keyExtendInt')
+      .min(1, 'keyExtendRange')
+      .max(365, 'keyExtendRange')
+      .nullable()
+      .optional(),
+  })
+  .strict()
   .refine((k) => Object.keys(k).length > 0, { message: 'nothingToChange' })
-  .refine((k) => k.confirm === undefined || k.write !== false, { message: 'keyConfirmNeedsWrite', path: ['confirm'] })
+  .refine((k) => k.confirm === undefined || k.write !== false, {
+    message: 'keyConfirmNeedsWrite',
+    path: ['confirm'],
+  })

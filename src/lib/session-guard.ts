@@ -12,7 +12,9 @@ export interface Scope {
 export function createSessionGuard() {
   let generation = 0
   return {
-    next() { generation++ },
+    next() {
+      generation++
+    },
     begin(): Scope {
       const g = generation
       return {

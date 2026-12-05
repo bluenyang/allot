@@ -25,26 +25,48 @@ export function incomeFigures(at: MonthIncome) {
 }
 
 /** The receipts written for one line (`itemId` null = the salary) in month `ym`, in the order they were written. */
-export const receiptsOf = (st: { incomeReceipts?: readonly IncomeReceipt[] }, itemId: string | null, ym: string): IncomeReceipt[] =>
-  (st.incomeReceipts ?? []).filter((r) => r.itemId === itemId && r.ym === ym)
+export const receiptsOf = (
+  st: { incomeReceipts?: readonly IncomeReceipt[] },
+  itemId: string | null,
+  ym: string,
+): IncomeReceipt[] => (st.incomeReceipts ?? []).filter((r) => r.itemId === itemId && r.ym === ym)
 
 /** The latest date written among receipts (null when none has a date). */
 export const lastDate = (rs: readonly Pick<IncomeReceipt, 'date'>[]): string | null =>
-  rs.map((r) => r.date).filter((d): d is string => !!d).sort().at(-1) ?? null
+  rs
+    .map((r) => r.date)
+    .filter((d): d is string => !!d)
+    .sort()
+    .at(-1) ?? null
 
 /**
  * The `n` months up to `ym` (the last one): what was expected, what counts as in, and the difference; `written` when
  * something was written for the month (a receipt or a once-only income), else it still counts the expected amounts.
  */
-export function incomeHistory(st: Parameters<typeof incomeAt>[0], ym: string, n = 6): { ym: string; expected: number; total: number; diff: number; written: boolean }[] {
+export function incomeHistory(
+  st: Parameters<typeof incomeAt>[0],
+  ym: string,
+  n = 6,
+): { ym: string; expected: number; total: number; diff: number; written: boolean }[] {
   return ymRange(addYm(ym, -(n - 1)), n).map((m) => {
     const x = incomeAt(st, m)
-    return { ym: m, expected: x.expected, total: x.total, diff: x.diff, written: x.rows.some((r) => r.received !== null) || x.extras.length > 0 }
+    return {
+      ym: m,
+      expected: x.expected,
+      total: x.total,
+      diff: x.diff,
+      written: x.rows.some((r) => r.received !== null) || x.extras.length > 0,
+    }
   })
 }
 
 /** The day a new 기타 수입 starts on: today when the month shown is this month, else the first day of its period. */
-export const newExtraDate = (ym: string, thisYm: string, today: string, periodStart: string): string => (ym === thisYm ? today : periodStart)
+export const newExtraDate = (
+  ym: string,
+  thisYm: string,
+  today: string,
+  periodStart: string,
+): string => (ym === thisYm ? today : periodStart)
 
 /** One line of the 받은 돈 table (spec 022 R-4): a regular line of month `ym` with its receipts. */
 export interface LedgerLine {
@@ -68,22 +90,41 @@ export interface LedgerLine {
  * that expect something or had something written, and that month's once-only incomes.
  */
 export function incomeLedger(st: Parameters<typeof incomeAt>[0], ym: string, n = 6) {
-  return ymRange(addYm(ym, -(n - 1)), n).reverse().map((m) => {
-    const at = incomeAt(st, m)
-    const lines: LedgerLine[] = at.rows.filter((r) => r.expected > 0 || r.received !== null).map((r) => {
-      const itemId = r.key === 'salary' ? null : r.key
-      const receipts = receiptsOf(st, itemId, m)
-      return { ym: m, key: r.key, itemId, name: r.name, day: r.day, ...(r.date ? { date: r.date } : {}), expected: r.expected, received: r.received, receipts, got: lastDate(receipts) }
+  return ymRange(addYm(ym, -(n - 1)), n)
+    .reverse()
+    .map((m) => {
+      const at = incomeAt(st, m)
+      const lines: LedgerLine[] = at.rows
+        .filter((r) => r.expected > 0 || r.received !== null)
+        .map((r) => {
+          const itemId = r.key === 'salary' ? null : r.key
+          const receipts = receiptsOf(st, itemId, m)
+          return {
+            ym: m,
+            key: r.key,
+            itemId,
+            name: r.name,
+            day: r.day,
+            ...(r.date ? { date: r.date } : {}),
+            expected: r.expected,
+            received: r.received,
+            receipts,
+            got: lastDate(receipts),
+          }
+        })
+      return { ym: m, lines, extras: at.extras }
     })
-    return { ym: m, lines, extras: at.extras }
-  })
 }
 
 /**
  * The average difference of the months before the last one in `hist` that have something written (a receipt or a
  * once-only income; spec 022 R-4, 수입's "지난 N개월 평균 차이"), with how many months it counts; null when none has.
  */
-export function averageDiff(hist: readonly { diff: number; written: boolean }[]): { avg: number; n: number } | null {
+export function averageDiff(
+  hist: readonly { diff: number; written: boolean }[],
+): { avg: number; n: number } | null {
   const past = hist.slice(0, -1).filter((h) => h.written)
-  return past.length ? { avg: Math.round(past.reduce((a, h) => a + h.diff, 0) / past.length), n: past.length } : null
+  return past.length
+    ? { avg: Math.round(past.reduce((a, h) => a + h.diff, 0) / past.length), n: past.length }
+    : null
 }

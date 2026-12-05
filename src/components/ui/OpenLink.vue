@@ -6,20 +6,50 @@
 // icon buttons already explains it. Without `to` it is a button (a whole list in another view of the same screen,
 // e.g. a tab), drawn the same; both emit `click` (a dialog closes on it).
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import Icon from './Icon.vue'
-import { vTip } from '../../lib/tooltip'
+
 import { t } from '../../i18n'
+import { vTip } from '../../lib/tooltip'
+import Icon from './Icon.vue'
 
 defineEmits<{ click: [] }>()
-const props = defineProps<{ to?: RouteLocationRaw; /** the screen or list it opens, e.g. '구독' */ name: string; bare?: boolean; testid?: string }>()
+const props = defineProps<{
+  to?: RouteLocationRaw
+  /** the screen or list it opens, e.g. '구독' */ name: string
+  bare?: boolean
+  testid?: string
+}>()
 const label = t('kit.openOf', { name: props.name })
 </script>
 
 <template>
-  <RouterLink v-if="to" v-tip="label" :to="to" :class="['olink', { wide: !bare }]" :aria-label="label" :data-testid="testid" @click="$emit('click')">
-    <span v-if="!bare">{{ t('kit.seeAll') }}</span><Icon name="go" :size="16" />
+  <RouterLink
+    v-if="to"
+    v-tip="label"
+    :to="to"
+    :class="['olink', { wide: !bare }]"
+    :aria-label="label"
+    :data-testid="testid"
+    @click="$emit('click')"
+  >
+    <span v-if="!bare">{{ t('kit.seeAll') }}</span
+    ><Icon
+      name="go"
+      :size="16"
+    />
   </RouterLink>
-  <button v-else v-tip="label" type="button" :class="['olink', { wide: !bare }]" :aria-label="label" :data-testid="testid" @click="$emit('click')">
-    <span v-if="!bare">{{ t('kit.seeAll') }}</span><Icon name="go" :size="16" />
+  <button
+    v-else
+    v-tip="label"
+    type="button"
+    :class="['olink', { wide: !bare }]"
+    :aria-label="label"
+    :data-testid="testid"
+    @click="$emit('click')"
+  >
+    <span v-if="!bare">{{ t('kit.seeAll') }}</span
+    ><Icon
+      name="go"
+      :size="16"
+    />
   </button>
 </template>

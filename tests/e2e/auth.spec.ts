@@ -3,7 +3,9 @@
 // It sets the OIDC login method through the admin screen's API, so run it on a test database.
 import { expect, test } from '@playwright/test'
 
-test('admin screen: create an account without a password, then delete it completely', async ({ page }) => {
+test('admin screen: create an account without a password, then delete it completely', async ({
+  page,
+}) => {
   const email = `e2e-${Date.now().toString(36)}@example.com`
   await page.goto('/admin')
   await page.getByRole('button', { name: '계정 만들기' }).click()
@@ -28,7 +30,9 @@ test('admin screen: create an account without a password, then delete it complet
   await expect(page.getByRole('row', { name: new RegExp(email) })).toHaveCount(0)
 })
 
-test('login methods tab: env-free fields are editable, the secret is never shown', async ({ page }) => {
+test('login methods tab: env-free fields are editable, the secret is never shown', async ({
+  page,
+}) => {
   await page.goto('/admin')
   await page.getByRole('tab', { name: '로그인 방식' }).click()
   await page.getByRole('button', { name: 'OIDC 설정' }).click()
@@ -37,5 +41,3 @@ test('login methods tab: env-free fields are editable, the secret is never shown
   await expect(s.getByLabel(/client secret/)).toHaveAttribute('type', 'password')
   await s.getByRole('button', { name: '취소' }).click()
 })
-
-

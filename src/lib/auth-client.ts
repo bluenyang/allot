@@ -1,5 +1,5 @@
-import { createAuthClient } from 'better-auth/vue'
 import { oauthProviderClient } from '@better-auth/oauth-provider/client'
+import { createAuthClient } from 'better-auth/vue'
 
 /** Seconds the server asked to wait in its last 429 (X-Retry-After), for the session wait (spec 007 S-14). */
 let retryAfter = 0
@@ -14,7 +14,8 @@ export const authClient = createAuthClient({
   plugins: [oauthProviderClient()],
   fetchOptions: {
     onResponse(ctx) {
-      if (ctx.response.status === 429) retryAfter = Number(ctx.response.headers.get('X-Retry-After')) || 0
+      if (ctx.response.status === 429)
+        retryAfter = Number(ctx.response.headers.get('X-Retry-After')) || 0
     },
   },
 })

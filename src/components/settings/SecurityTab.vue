@@ -5,28 +5,45 @@
 // server's minimum), 로그인한 기기 (SessionsCard) and 2단계 인증 (no feature yet: 준비 중). Every call is the one the screen
 // before made; the server checks each again.
 import { onActivated, onMounted, ref } from 'vue'
+
+import { t } from '../../i18n'
+import { ApiError, api } from '../../lib/api'
+import { authClient } from '../../lib/auth-client'
+import {
+  loadMethods,
+  providerName,
+  startSocial,
+  takeErrorFromUrl,
+  type Method,
+} from '../../lib/auth-ui'
+import { generatePassword } from '../../lib/password-gen'
+import { showToast } from '../../lib/toast'
 import Button from '../ui/Button.vue'
-import OpenLink from '../ui/OpenLink.vue'
 import CopyRow from '../ui/CopyRow.vue'
 import Dialog from '../ui/Dialog.vue'
 import Field from '../ui/Field.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import IconTile from '../ui/IconTile.vue'
 import KvList from '../ui/KvList.vue'
 import Note from '../ui/Note.vue'
+import OpenLink from '../ui/OpenLink.vue'
 import PasswordInput from '../ui/PasswordInput.vue'
 import Pill from '../ui/Pill.vue'
 import SoonButton from '../ui/SoonButton.vue'
 import SessionsCard from './SessionsCard.vue'
-import { t } from '../../i18n'
-import { ApiError, api } from '../../lib/api'
-import { generatePassword } from '../../lib/password-gen'
-import { loadMethods, providerName, startSocial, takeErrorFromUrl, type Method } from '../../lib/auth-ui'
-import { authClient } from '../../lib/auth-client'
-import { showToast } from '../../lib/toast'
-import HelpButton from '../ui/HelpButton.vue'
 
-interface Me { id: string; email: string; name: string; role: string }
-interface Linked { id: string; providerId: string; accountId: string; createdAt: string }
+interface Me {
+  id: string
+  email: string
+  name: string
+  role: string
+}
+interface Linked {
+  id: string
+  providerId: string
+  accountId: string
+  createdAt: string
+}
 
 const me = ref<Me | null>(null)
 const linked = ref<Linked[]>([])
@@ -40,8 +57,13 @@ const minLength = ref(8)
 const made = ref('')
 /** The linked sign-ins and the server's methods have answered: until then the screen cannot tell if a password exists. */
 const listed = ref(false)
-const fail = (e: unknown, fallback: string) => { error.value = e instanceof ApiError ? e.message : fallback }
-const say = (m: string) => { error.value = ''; showToast(m) }
+const fail = (e: unknown, fallback: string) => {
+  error.value = e instanceof ApiError ? e.message : fallback
+}
+const say = (m: string) => {
+  error.value = ''
+  showToast(m)
+}
 
 async function load() {
   error.value ||= takeErrorFromUrl()
@@ -61,7 +83,10 @@ onActivated(load)
 
 const hasPassword = () => linked.value.some((a) => a.providerId === 'credential')
 const passwordOn = () => methods.value.some((m) => m.id === 'password')
-const linkable = () => methods.value.filter((m) => m.id !== 'password' && !linked.value.some((a) => a.providerId === m.id))
+const linkable = () =>
+  methods.value.filter(
+    (m) => m.id !== 'password' && !linked.value.some((a) => a.providerId === m.id),
+  )
 const nameOf = (id: string) => methods.value.find((m) => m.id === id)?.name ?? providerName(id)
 const fmt = (at: string) => new Date(at).toLocaleDateString('ko-KR', { dateStyle: 'medium' })
 
@@ -84,7 +109,10 @@ function askUnlink(a: Linked) {
 async function unlink() {
   const a = unlinking.value
   if (!a) return
-  if (linked.value.length <= 1) { unlinking.value = null; return (error.value = t('account.lastMethod')) }
+  if (linked.value.length <= 1) {
+    unlinking.value = null
+    return (error.value = t('account.lastMethod'))
+  }
   error.value = ''
   busy.value = true
   try {
@@ -102,11 +130,16 @@ async function unlink() {
 
 async function changePassword() {
   error.value = ''
-  if (pw.value.next.length < minLength.value) return (error.value = t('security.pwShort', { min: minLength.value }))
+  if (pw.value.next.length < minLength.value)
+    return (error.value = t('security.pwShort', { min: minLength.value }))
   if (pw.value.next !== pw.value.again) return (error.value = t('account.pwMismatch'))
   busy.value = true
   try {
-    await api('POST', '/api/auth/change-password', { currentPassword: pw.value.current, newPassword: pw.value.next, revokeOtherSessions: true })
+    await api('POST', '/api/auth/change-password', {
+      currentPassword: pw.value.current,
+      newPassword: pw.value.next,
+      revokeOtherSessions: true,
+    })
     pw.value = { current: '', next: '', again: '' }
     made.value = ''
     say(t('account.pwChanged'))
@@ -124,7 +157,8 @@ const reauth = ref(false)
 async function addPassword() {
   error.value = ''
   reauth.value = false
-  if (np.value.next.length < minLength.value) return (error.value = t('security.pwShort', { min: minLength.value }))
+  if (np.value.next.length < minLength.value)
+    return (error.value = t('security.pwShort', { min: minLength.value }))
   if (np.value.next !== np.value.again) return (error.value = t('account.pwMismatch'))
   busy.value = true
   try {
@@ -153,63 +187,252 @@ const signInAgain = () => authClient.signOut()
 
 <template>
   <div class="setcol">
-    <Note v-if="error" warn role="alert">{{ error }}</Note>
+    <Note
+      v-if="error"
+      warn
+      role="alert"
+      >{{ error }}</Note
+    >
 
-    <section v-if="me" class="scard" data-testid="my-info">
-      <div class="sch"><h2>{{ t('account.myInfo') }}</h2><OpenLink v-if="me.role === 'admin'" to="/admin" :name="t('shell.pages.admin')" /></div>
-      <KvList :items="[{ k: t('login.email'), v: me.email }, { k: t('account.name'), v: me.name }, { k: t('account.role'), v: me.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }]" />
+    <section
+      v-if="me"
+      class="scard"
+      data-testid="my-info"
+    >
+      <div class="sch">
+        <h2>{{ t('account.myInfo') }}</h2>
+        <OpenLink
+          v-if="me.role === 'admin'"
+          to="/admin"
+          :name="t('shell.pages.admin')"
+        />
+      </div>
+      <KvList
+        :items="[
+          { k: t('login.email'), v: me.email },
+          { k: t('account.name'), v: me.name },
+          {
+            k: t('account.role'),
+            v: me.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser'),
+          },
+        ]"
+      />
     </section>
 
-    <section class="scard" data-testid="my-methods">
-      <div class="sch"><h2>{{ t('account.methods') }}<HelpButton :text="t('account.lede')" /></h2></div>
+    <section
+      class="scard"
+      data-testid="my-methods"
+    >
+      <div class="sch">
+        <h2>{{ t('account.methods') }}<HelpButton :text="t('account.lede')" /></h2>
+      </div>
       <ul class="setlist">
-        <li v-for="a in linked" :key="a.id">
-          <IconTile icon="shield" tone="none" />
-          <span class="setnm"><b>{{ nameOf(a.providerId) }}</b><small class="num">{{ t('account.since', { date: fmt(a.createdAt) }) }}</small></span>
-          <Button sm :disabled="busy || linked.length <= 1" @click="askUnlink(a)">{{ t('account.unlink') }}</Button>
+        <li
+          v-for="a in linked"
+          :key="a.id"
+        >
+          <IconTile
+            icon="shield"
+            tone="none"
+          />
+          <span class="setnm"
+            ><b>{{ nameOf(a.providerId) }}</b
+            ><small class="num">{{ t('account.since', { date: fmt(a.createdAt) }) }}</small></span
+          >
+          <Button
+            sm
+            :disabled="busy || linked.length <= 1"
+            @click="askUnlink(a)"
+            >{{ t('account.unlink') }}</Button
+          >
         </li>
       </ul>
-      <span v-if="linkable().length" class="setbtns">
-        <Button v-for="m in linkable()" :key="m.id" sm icon="link" :disabled="busy" @click="link(m.id)">{{ t('account.link', { name: m.name }) }}</Button>
+      <span
+        v-if="linkable().length"
+        class="setbtns"
+      >
+        <Button
+          v-for="m in linkable()"
+          :key="m.id"
+          sm
+          icon="link"
+          :disabled="busy"
+          @click="link(m.id)"
+          >{{ t('account.link', { name: m.name }) }}</Button
+        >
       </span>
     </section>
 
-    <form v-if="listed && !hasPassword() && me" class="scard" :aria-label="t('account.addPw')" data-testid="add-password" @submit.prevent="addPassword">
+    <form
+      v-if="listed && !hasPassword() && me"
+      class="scard"
+      :aria-label="t('account.addPw')"
+      data-testid="add-password"
+      @submit.prevent="addPassword"
+    >
       <div class="sch"><h2>{{ t('account.addPw') }}</h2></div>
-      <span class="hint">{{ passwordOn() ? t('account.addPwNote', { email: me.email }) : t('account.addPwOff') }}</span>
-      <Field v-slot="{ id }" :label="t('account.newPw')" :hint="t('security.minLine', { min: minLength })">
-        <div class="setline"><PasswordInput :id="id" v-model="np.next" autocomplete="new-password" required /><Button :disabled="!passwordOn()" @click="generateNew">{{ t('security.generate') }}</Button></div>
+      <span class="hint">{{
+        passwordOn() ? t('account.addPwNote', { email: me.email }) : t('account.addPwOff')
+      }}</span>
+      <Field
+        v-slot="{ id }"
+        :label="t('account.newPw')"
+        :hint="t('security.minLine', { min: minLength })"
+      >
+        <div class="setline">
+          <PasswordInput
+            :id="id"
+            v-model="np.next"
+            autocomplete="new-password"
+            required
+          /><Button
+            :disabled="!passwordOn()"
+            @click="generateNew"
+            >{{ t('security.generate') }}</Button
+          >
+        </div>
       </Field>
-      <div v-if="made && np.next === made" class="fld"><span class="lbl">{{ t('security.generated') }}</span><CopyRow :value="made" :label="t('security.copy')" :what="t('security.generated')" /><span class="hint">{{ t('security.generatedNote') }}</span></div>
-      <Field v-slot="{ id }" :label="t('account.newPwAgain')"><PasswordInput :id="id" v-model="np.again" autocomplete="new-password" required /></Field>
-      <span v-if="reauth"><Button sm @click="signInAgain">{{ t('account.signInAgain') }}</Button></span>
-      <div class="setfoot"><span class="grow" /><Button sm kind="pri" type="submit" :disabled="busy || !passwordOn()">{{ t('account.addPwSubmit') }}</Button></div>
+      <div
+        v-if="made && np.next === made"
+        class="fld"
+      >
+        <span class="lbl">{{ t('security.generated') }}</span
+        ><CopyRow
+          :value="made"
+          :label="t('security.copy')"
+          :what="t('security.generated')"
+        /><span class="hint">{{ t('security.generatedNote') }}</span>
+      </div>
+      <Field
+        v-slot="{ id }"
+        :label="t('account.newPwAgain')"
+        ><PasswordInput
+          :id="id"
+          v-model="np.again"
+          autocomplete="new-password"
+          required
+      /></Field>
+      <span v-if="reauth"
+        ><Button
+          sm
+          @click="signInAgain"
+          >{{ t('account.signInAgain') }}</Button
+        ></span
+      >
+      <div class="setfoot">
+        <span class="grow" /><Button
+          sm
+          kind="pri"
+          type="submit"
+          :disabled="busy || !passwordOn()"
+          >{{ t('account.addPwSubmit') }}</Button
+        >
+      </div>
     </form>
 
-    <form v-if="hasPassword() && passwordOn()" class="scard" :aria-label="t('account.changePw')" data-testid="change-password" @submit.prevent="changePassword">
+    <form
+      v-if="hasPassword() && passwordOn()"
+      class="scard"
+      :aria-label="t('account.changePw')"
+      data-testid="change-password"
+      @submit.prevent="changePassword"
+    >
       <div class="sch"><h2>{{ t('account.changePw') }}</h2></div>
-      <Field v-slot="{ id }" :label="t('account.currentPw')"><PasswordInput :id="id" v-model="pw.current" autocomplete="current-password" required /></Field>
-      <Field v-slot="{ id }" :label="t('account.newPw')" :hint="t('security.minLine', { min: minLength })">
-        <div class="setline"><PasswordInput :id="id" v-model="pw.next" autocomplete="new-password" required /><Button @click="generate">{{ t('security.generate') }}</Button></div>
+      <Field
+        v-slot="{ id }"
+        :label="t('account.currentPw')"
+        ><PasswordInput
+          :id="id"
+          v-model="pw.current"
+          autocomplete="current-password"
+          required
+      /></Field>
+      <Field
+        v-slot="{ id }"
+        :label="t('account.newPw')"
+        :hint="t('security.minLine', { min: minLength })"
+      >
+        <div class="setline">
+          <PasswordInput
+            :id="id"
+            v-model="pw.next"
+            autocomplete="new-password"
+            required
+          /><Button @click="generate">{{ t('security.generate') }}</Button>
+        </div>
       </Field>
-      <div v-if="made && pw.next === made" class="fld"><span class="lbl">{{ t('security.generated') }}</span><CopyRow :value="made" :label="t('security.copy')" :what="t('security.generated')" /><span class="hint">{{ t('security.generatedNote') }}</span></div>
-      <Field v-slot="{ id }" :label="t('account.newPwAgain')"><PasswordInput :id="id" v-model="pw.again" autocomplete="new-password" required /></Field>
-      <div class="setfoot"><span class="grow" /><Button sm kind="pri" type="submit" :disabled="busy">{{ t('account.change') }}</Button></div>
+      <div
+        v-if="made && pw.next === made"
+        class="fld"
+      >
+        <span class="lbl">{{ t('security.generated') }}</span
+        ><CopyRow
+          :value="made"
+          :label="t('security.copy')"
+          :what="t('security.generated')"
+        /><span class="hint">{{ t('security.generatedNote') }}</span>
+      </div>
+      <Field
+        v-slot="{ id }"
+        :label="t('account.newPwAgain')"
+        ><PasswordInput
+          :id="id"
+          v-model="pw.again"
+          autocomplete="new-password"
+          required
+      /></Field>
+      <div class="setfoot">
+        <span class="grow" /><Button
+          sm
+          kind="pri"
+          type="submit"
+          :disabled="busy"
+          >{{ t('account.change') }}</Button
+        >
+      </div>
     </form>
 
     <SessionsCard />
 
-    <section class="scard" data-testid="two-factor">
-      <div class="sch"><h2>{{ t('settings.d22.twoFactor') }}</h2><Pill>{{ t('shell.soon') }}</Pill></div>
-      <div class="setsrow"><span class="setnm"><b>{{ t('settings.d22.twoFactorApp') }}</b><small>{{ t('settings.d22.twoFactorDesc') }}</small></span><SoonButton sm>{{ t('settings.d22.turnOn') }}</SoonButton></div>
+    <section
+      class="scard"
+      data-testid="two-factor"
+    >
+      <div class="sch">
+        <h2>{{ t('settings.d22.twoFactor') }}</h2>
+        <Pill>{{ t('shell.soon') }}</Pill>
+      </div>
+      <div class="setsrow">
+        <span class="setnm"
+          ><b>{{ t('settings.d22.twoFactorApp') }}</b
+          ><small>{{ t('settings.d22.twoFactorDesc') }}</small></span
+        ><SoonButton sm>{{ t('settings.d22.turnOn') }}</SoonButton>
+      </div>
     </section>
 
-    <Dialog v-if="unlinking" :title="t('account.confirmUnlink', { name: nameOf(unlinking.providerId) })" :width="480" @close="unlinking = null">
+    <Dialog
+      v-if="unlinking"
+      :title="t('account.confirmUnlink', { name: nameOf(unlinking.providerId) })"
+      :width="480"
+      @close="unlinking = null"
+    >
       <Note>{{ t('settings.d22.unlinkNote') }}</Note>
       <template #foot>
-        <span style="flex-grow:1" />
-        <Button sm kind="ghost" @click="unlinking = null">{{ t('common.cancel') }}</Button>
-        <Button sm kind="bad" :disabled="busy" data-testid="unlink-ok" @click="unlink">{{ t('account.unlink') }}</Button>
+        <span style="flex-grow: 1" />
+        <Button
+          sm
+          kind="ghost"
+          @click="unlinking = null"
+          >{{ t('common.cancel') }}</Button
+        >
+        <Button
+          sm
+          kind="bad"
+          :disabled="busy"
+          data-testid="unlink-ok"
+          @click="unlink"
+          >{{ t('account.unlink') }}</Button
+        >
       </template>
     </Dialog>
   </div>

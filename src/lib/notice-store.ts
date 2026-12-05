@@ -2,13 +2,14 @@
 // read marks are the account's (spec 016 S-1, src/lib/notice-marks.ts), so every browser and device shows the same.
 // Shared by every bell (the phone bar's and the header's).
 import { computed } from 'vue'
+
 import { needsHolidays, ymd } from './calc'
 import { goalCards, maturityCards, maturityKey } from './goals'
 import { offDays } from './holidays-lazy'
-import { buildNotices, keptMarks, unreadCount } from './notices'
-import { store } from './store'
-import { localToday } from './now'
 import { marks, saveMarks } from './notice-marks'
+import { buildNotices, keptMarks, unreadCount } from './notices'
+import { localToday } from './now'
+import { store } from './store'
 
 /** The notifications now. The yearly contribution needs the holidays only when dates move off them (as the goal check). */
 export const notices = computed(() => {
@@ -16,7 +17,7 @@ export const notices = computed(() => {
   const year = Number(now.slice(0, 4))
   const off: ReadonlySet<string> = !needsHolidays(store.settings, store.schedules)
     ? new Set()
-    : offDays(store.holidaySets, `${year - 1}-11-01`, `${year + 1}-03-01`) ?? new Set()
+    : (offDays(store.holidaySets, `${year - 1}-11-01`, `${year + 1}-03-01`) ?? new Set())
   return buildNotices(store, now, off, {
     proposals: store.pendingProposals,
     goalAccounts: goalCards.value.map((c) => c.alert.account.id),

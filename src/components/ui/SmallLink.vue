@@ -6,5 +6,9 @@ defineProps<{ to: RouteLocationRaw }>()
 </script>
 
 <template>
-  <RouterLink class="slink" :to="to"><slot /> →</RouterLink>
+  <RouterLink
+    class="slink"
+    :to="to"
+    ><slot /> →</RouterLink
+  >
 </template>

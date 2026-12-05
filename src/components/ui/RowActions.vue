@@ -5,11 +5,12 @@
 // never mixed into them. `slots` keeps the icon zone as wide as that many icons, so a row with fewer does not move the
 // columns. An item with `to` is a link (a router link drawn as the icon button).
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
+
+import { vTip } from '../../lib/tooltip'
 import Button from './Button.vue'
 import Icon from './Icon.vue'
 import IconButton from './IconButton.vue'
 import type { IconName } from './icons'
-import { vTip } from '../../lib/tooltip'
 
 export interface RowAct {
   icon: IconName
@@ -22,19 +23,65 @@ export interface RowAct {
   testid?: string
   onClick?: () => void
 }
-export interface RowPrimary { label: string; icon?: IconName; disabled?: boolean; testid?: string; onClick?: () => void }
+export interface RowPrimary {
+  label: string
+  icon?: IconName
+  disabled?: boolean
+  testid?: string
+  onClick?: () => void
+}
 
-defineProps<{ items?: readonly (RowAct | false | null | undefined)[]; primary?: RowPrimary | false | null; slots?: number }>()
+defineProps<{
+  items?: readonly (RowAct | false | null | undefined)[]
+  primary?: RowPrimary | false | null
+  slots?: number
+}>()
 </script>
 
 <template>
   <span class="racts">
-    <span v-if="primary" class="rap"><Button sm kind="pri" :icon="primary.icon" :disabled="primary.disabled" :data-testid="primary.testid" @click.stop="primary.onClick?.()">{{ primary.label }}</Button></span>
-    <span class="rai" :style="slots ? { minWidth: `${slots * 34 - 2}px` } : undefined">
-      <template v-for="(a, i) in items ?? []" :key="i">
+    <span
+      v-if="primary"
+      class="rap"
+      ><Button
+        sm
+        kind="pri"
+        :icon="primary.icon"
+        :disabled="primary.disabled"
+        :data-testid="primary.testid"
+        @click.stop="primary.onClick?.()"
+        >{{ primary.label }}</Button
+      ></span
+    >
+    <span
+      class="rai"
+      :style="slots ? { minWidth: `${slots * 34 - 2}px` } : undefined"
+    >
+      <template
+        v-for="(a, i) in items ?? []"
+        :key="i"
+      >
         <template v-if="a">
-          <RouterLink v-if="a.to" v-tip="a.tip ?? a.label" :to="a.to" :class="['ib', 'sm', a.kind]" :aria-label="a.label" :data-testid="a.testid"><Icon :name="a.icon" /></RouterLink>
-          <IconButton v-else sm :icon="a.icon" :label="a.label" :tip="a.tip" :kind="a.kind" :disabled="a.disabled" :data-testid="a.testid" @click.stop="a.onClick?.()" />
+          <RouterLink
+            v-if="a.to"
+            v-tip="a.tip ?? a.label"
+            :to="a.to"
+            :class="['ib', 'sm', a.kind]"
+            :aria-label="a.label"
+            :data-testid="a.testid"
+            ><Icon :name="a.icon"
+          /></RouterLink>
+          <IconButton
+            v-else
+            sm
+            :icon="a.icon"
+            :label="a.label"
+            :tip="a.tip"
+            :kind="a.kind"
+            :disabled="a.disabled"
+            :data-testid="a.testid"
+            @click.stop="a.onClick?.()"
+          />
         </template>
       </template>
     </span>

@@ -1,3 +1,5 @@
+import { join } from 'node:path'
+
 // The skills download (spec 017 S-4), behind the session check in app.ts:
 //   GET /api/skills             → { skills: [{ name, file, bytes }] }  (empty when this server has no skills/ folder)
 //   GET /api/skills/<name>.zip  → application/zip, one skill for claude.ai (Customize › Skills › Upload)
@@ -5,7 +7,7 @@
 // staging snapshot and a checkout have it. A name is served only when it is one of the folders found there; the
 // request's text never becomes a path by itself. ZIPs are made once per process (the folder does not change).
 import { Hono } from 'hono'
-import { join } from 'node:path'
+
 import type { AppEnv } from './app-env'
 import { msg } from './messages'
 import { skillNames, skillZip } from './skill-zip'
@@ -20,7 +22,15 @@ const zipOf = (name: string) => {
 
 export const skillRoutes = new Hono<AppEnv>()
 
-skillRoutes.get('/', (c) => c.json({ skills: skillNames(root()).map((name) => ({ name, file: `${name}.zip`, bytes: zipOf(name).length })) }))
+skillRoutes.get('/', (c) =>
+  c.json({
+    skills: skillNames(root()).map((name) => ({
+      name,
+      file: `${name}.zip`,
+      bytes: zipOf(name).length,
+    })),
+  }),
+)
 
 skillRoutes.get('/:file', (c) => {
   const m = /^(.+)\.zip$/.exec(c.req.param('file'))

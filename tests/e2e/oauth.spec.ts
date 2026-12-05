@@ -4,18 +4,29 @@
 // in 관리 › 로그인 방식. Run on the test server (:15174): it turns external app connections on and registers fake apps.
 // With ALLOT_OAUTH_ENABLED set on the server the switch is locked: the switch test then only checks that it is.
 import { expect, test, type APIRequestContext } from '@playwright/test'
+
 import { MARK } from './helpers'
 
 type Switch = { enabled: boolean; locked: boolean; possible: boolean }
 
 async function disconnectAll(request: APIRequestContext) {
-  const r = (await (await request.get('/api/oauth-apps')).json()) as { apps: { clientId: string; name: string }[] }
-  for (const a of r.apps.filter((x) => x.name.startsWith(MARK))) expect((await request.delete(`/api/oauth-apps/${encodeURIComponent(a.clientId)}`)).ok()).toBe(true)
+  const r = (await (await request.get('/api/oauth-apps')).json()) as {
+    apps: { clientId: string; name: string }[]
+  }
+  for (const a of r.apps.filter((x) => x.name.startsWith(MARK)))
+    expect((await request.delete(`/api/oauth-apps/${encodeURIComponent(a.clientId)}`)).ok()).toBe(
+      true,
+    )
 }
 
-test.afterAll(async ({ request }) => { await disconnectAll(request) })
+test.afterAll(async ({ request }) => {
+  await disconnectAll(request)
+})
 
-test('관리 › 로그인 방식: the external app connection switch (locked when env sets it)', async ({ page, request }) => {
+test('관리 › 로그인 방식: the external app connection switch (locked when env sets it)', async ({
+  page,
+  request,
+}) => {
   const cur = (await (await request.get('/api/admin/oauth')).json()) as Switch
   await page.goto('/admin')
   await page.getByRole('tab', { name: '로그인 방식' }).click()

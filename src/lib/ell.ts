@@ -2,9 +2,13 @@
 // two lines, then "…"), and shows the whole text in the drawn tooltip only when it is actually cut. The text stays in the
 // DOM whole, so a screen reader reads all of it.
 import type { Directive } from 'vue'
+
 import { hideTip, showTip } from './tooltip'
 
-interface St { lines: number; h: Record<string, () => void> }
+interface St {
+  lines: number
+  h: Record<string, () => void>
+}
 const st = new WeakMap<HTMLElement, St>()
 
 function isCut(el: HTMLElement, lines: number) {
@@ -16,7 +20,9 @@ export const vEll: Directive<HTMLElement, number | undefined> = {
     const s: St = { lines: b.value ?? 1, h: {} }
     el.classList.add(s.lines > 1 ? 'ell2' : 'ell')
     s.h = {
-      mouseenter: () => { if (isCut(el, s.lines)) showTip(el, (el.textContent ?? '').trim()) },
+      mouseenter: () => {
+        if (isCut(el, s.lines)) showTip(el, (el.textContent ?? '').trim())
+      },
       mouseleave: () => hideTip(el),
       pointerdown: () => hideTip(el),
     }

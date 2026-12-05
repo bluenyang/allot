@@ -4,5 +4,11 @@ defineEmits<{ click: [e: MouseEvent] }>()
 </script>
 
 <template>
-  <button class="lnkbtn" type="button" @click="$emit('click', $event)"><slot /></button>
+  <button
+    class="lnkbtn"
+    type="button"
+    @click="$emit('click', $event)"
+  >
+    <slot />
+  </button>
 </template>

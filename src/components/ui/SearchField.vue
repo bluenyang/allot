@@ -8,5 +8,11 @@ const model = defineModel<string>({ required: true })
 </script>
 
 <template>
-  <label class="sfield"><Icon name="search" /><input v-model="model" type="search" :aria-label="label" :placeholder="placeholder"></label>
+  <label class="sfield"
+    ><Icon name="search" /><input
+      v-model="model"
+      type="search"
+      :aria-label="label"
+      :placeholder="placeholder"
+  /></label>
 </template>

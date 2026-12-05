@@ -8,22 +8,37 @@
 // kind first, then opens that kind's editor on the chosen day. Rows made here carry the run mark and are removed in
 // `finally`.
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
+
 import { MARK as RUN } from './helpers'
 
 // It writes rows: only on the throwaway test server (:15174), never the staging stack the user uses.
 const TEST_SERVER = 'http://127.0.0.1:15174'
-if ((process.env.BASE ?? '') !== TEST_SERVER) throw new Error(`events.spec runs only against ${TEST_SERVER} (BASE=${process.env.BASE ?? 'unset'})`)
+if ((process.env.BASE ?? '') !== TEST_SERVER)
+  throw new Error(
+    `events.spec runs only against ${TEST_SERVER} (BASE=${process.env.BASE ?? 'unset'})`,
+  )
 
 const MARK = `${RUN}-ev`
 
-async function api(request: APIRequestContext, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown) {
+async function api(
+  request: APIRequestContext,
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  data?: unknown,
+) {
   const base = test.info().project.use.baseURL!
   const r = await request.fetch(path, { method, data, headers: { origin: base } })
   return { status: r.status(), json: await r.json().catch(() => null) }
 }
 type Row = Record<string, unknown> & { id: string }
-type State = { events: (Row & { when: string; title: string; kind: string; state: string })[]; debts: (Row & { name: string; principal: number; rate: string; method: string; plan: string })[]; schedules: (Row & { name: string })[]; incomeExtras: (Row & { name: string; date: string; amount: number })[] }
-const state = async (request: APIRequestContext) => (await api(request, 'GET', '/api/state')).json as State
+type State = {
+  events: (Row & { when: string; title: string; kind: string; state: string })[]
+  debts: (Row & { name: string; principal: number; rate: string; method: string; plan: string })[]
+  schedules: (Row & { name: string })[]
+  incomeExtras: (Row & { name: string; date: string; amount: number })[]
+}
+const state = async (request: APIRequestContext) =>
+  (await api(request, 'GET', '/api/state')).json as State
 const kst = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' })
 const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name })
 async function save(page: Page, name: string, testid: string) {
@@ -41,7 +56,11 @@ async function pickMonth(field: Locator, ym: string) {
   for (let d = Number(ym.slice(0, 4)) - (await year()); d !== 0; d += d > 0 ? -1 : 1) {
     await pop.getByRole('button', { name: d > 0 ? '뒤 해' : '앞 해', exact: true }).click()
   }
-  await pop.getByRole('button', { name: new RegExp(`^${Number(ym.slice(0, 4))}년 ${Number(ym.slice(5))}월`) }).click()
+  await pop
+    .getByRole('button', {
+      name: new RegExp(`^${Number(ym.slice(0, 4))}년 ${Number(ym.slice(5))}월`),
+    })
+    .click()
   await expect(pop).toBeHidden()
 }
 async function emptyMonth(field: Locator) {
@@ -51,14 +70,21 @@ async function emptyMonth(field: Locator) {
 async function confirmDelete(page: Page, editor: string) {
   await dialog(page, editor).getByRole('button', { name: '삭제', exact: true }).click()
   const ask = page.getByRole('dialog', { name: /삭제할까요/ })
-  const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname.startsWith('/api/'))
+  const gone = page.waitForResponse(
+    (r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname.startsWith('/api/'),
+  )
   await ask.getByRole('button', { name: '삭제', exact: true }).click()
   expect((await gone).ok()).toBe(true)
 }
 
-test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }) })
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+})
 
-test('(R-5) 일정 추가 → 월 계획: one month, a range, a range ending before it starts, a range into the next year, a cleared end; state cycle; delete asks first', async ({ page, request }) => {
+test('(R-5) 일정 추가 → 월 계획: one month, a range, a range ending before it starts, a range into the next year, a cleared end; state cycle; delete asks first', async ({
+  page,
+  request,
+}) => {
   const mine = async () => (await state(request)).events.filter((e) => e.title.startsWith(MARK))
   try {
     await page.goto('/events')
@@ -68,12 +94,18 @@ test('(R-5) 일정 추가 → 월 계획: one month, a range, a range ending bef
       await add.getByRole('button', { name: '메모', exact: true }).click()
       await add.locator('[data-kind="plan"]').click()
     }
-    const cases = [['one', ['2031-03'], '2031-03'], ['rng', ['2031-01', '2031-02'], '2031-01~02'], ['rev', ['2031-05', '2031-03'], '2031-05~03'], ['x', ['2031-12', '2032-02'], '2031-12~2032-02']] as const
+    const cases = [
+      ['one', ['2031-03'], '2031-03'],
+      ['rng', ['2031-01', '2031-02'], '2031-01~02'],
+      ['rev', ['2031-05', '2031-03'], '2031-05~03'],
+      ['x', ['2031-12', '2032-02'], '2031-12~2032-02'],
+    ] as const
     for (const [k, months, when] of cases) {
       await addPlan()
       const d = dialog(page, '이벤트 추가')
       await d.getByLabel('내용').fill(`${MARK}-${k}`)
-      if (months.length === 1) await pickMonth(d.getByRole('group', { name: '월', exact: true }), months[0])
+      if (months.length === 1)
+        await pickMonth(d.getByRole('group', { name: '월', exact: true }), months[0])
       else {
         await d.getByRole('button', { name: '기간', exact: true }).click()
         await pickMonth(d.getByRole('group', { name: '시작 월', exact: true }), months[0])
@@ -97,19 +129,29 @@ test('(R-5) 일정 추가 → 월 계획: one month, a range, a range ending bef
 
     // the 타임라인 tab: reopened, the range is back in its two months; the state chip cycles 예정 → 진행 and is saved
     await page.getByRole('tab', { name: /^타임라인/ }).click()
-    await page.getByRole('button', { name: `${MARK}-x 수정` }).first().click() // a range into the next year shows in both years
+    await page
+      .getByRole('button', { name: `${MARK}-x 수정` })
+      .first()
+      .click() // a range into the next year shows in both years
     const ed = dialog(page, '이벤트 수정')
-    await expect(ed.getByRole('group', { name: '시작 월', exact: true }).locator('.mptrig')).toContainText('2031')
+    await expect(
+      ed.getByRole('group', { name: '시작 월', exact: true }).locator('.mptrig'),
+    ).toContainText('2031')
     await page.keyboard.press('Escape')
     const row = page.locator('.evrow').filter({ hasText: `${MARK}-one` })
     await row.getByRole('button', { name: /^상태 예정/ }).click()
     await expect(row.getByRole('button', { name: /^상태 진행/ })).toBeVisible()
-    await expect.poll(async () => (await mine()).find((e) => e.title === `${MARK}-one`)?.state).toBe('doing')
+    await expect
+      .poll(async () => (await mine()).find((e) => e.title === `${MARK}-one`)?.state)
+      .toBe('doing')
 
     // delete asks first; cancel keeps it
     await page.getByRole('button', { name: `${MARK}-one 수정` }).click()
     await dialog(page, '이벤트 수정').getByRole('button', { name: '삭제', exact: true }).click()
-    await page.getByRole('dialog', { name: /삭제할까요/ }).getByRole('button', { name: '취소', exact: true }).click()
+    await page
+      .getByRole('dialog', { name: /삭제할까요/ })
+      .getByRole('button', { name: '취소', exact: true })
+      .click()
     expect((await mine()).some((e) => e.title === `${MARK}-one`)).toBe(true)
     await confirmDelete(page, '이벤트 수정')
     expect((await mine()).some((e) => e.title === `${MARK}-one`)).toBe(false)
@@ -118,13 +160,26 @@ test('(R-5) 일정 추가 → 월 계획: one month, a range, a range ending bef
   }
 })
 
-test('(R-5, A-18) 직접 입력 takes every value the server pattern takes; a stored 2027-00 and an unknown kind open as they are and save unchanged', async ({ page, request }) => {
-  const stored = (await api(request, 'POST', '/api/events', { when: '2027-00', kind: '기타 분류', title: `${MARK}-zero`, state: 'done' })).json as { id: string } | null
+test('(R-5, A-18) 직접 입력 takes every value the server pattern takes; a stored 2027-00 and an unknown kind open as they are and save unchanged', async ({
+  page,
+  request,
+}) => {
+  const stored = (
+    await api(request, 'POST', '/api/events', {
+      when: '2027-00',
+      kind: '기타 분류',
+      title: `${MARK}-zero`,
+      state: 'done',
+    })
+  ).json as { id: string } | null
   const mine = async () => (await state(request)).events.filter((e) => e.title.startsWith(MARK))
   try {
     await page.goto('/events')
     await page.getByRole('tab', { name: /^타임라인/ }).click()
-    for (const [k, when] of [['a', '2027-13'], ['b', '2027-11~99']] as const) {
+    for (const [k, when] of [
+      ['a', '2027-13'],
+      ['b', '2027-11~99'],
+    ] as const) {
       await page.getByTestId('event-add').click()
       const d = dialog(page, '이벤트 추가')
       await d.getByLabel('내용').fill(`${MARK}-raw${k}`)
@@ -146,7 +201,10 @@ test('(R-5, A-18) 직접 입력 takes every value the server pattern takes; a st
     await page.getByRole('button', { name: `${MARK}-zero 수정` }).click()
     const z = dialog(page, '이벤트 수정')
     await expect(z.getByLabel('시기 직접 입력')).toHaveValue('2027-00')
-    await expect(z.getByRole('radio', { name: '기타 분류' })).toHaveAttribute('aria-checked', 'true')
+    await expect(z.getByRole('radio', { name: '기타 분류' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
     await save(page, '이벤트 수정', 'ev-save')
     const back = (await mine()).find((e) => e.id === stored!.id)!
     expect([back.when, back.kind, back.state]).toEqual(['2027-00', '기타 분류', 'done'])
@@ -155,12 +213,22 @@ test('(R-5, A-18) 직접 입력 takes every value the server pattern takes; a st
   }
 })
 
-test('(R-5) 부채: principal 0 and pasted digits, a typed rate or none, 기타 with its text, a two-line plan; reopened as saved; the chosen method pressed again clears it', async ({ page, request }) => {
+test('(R-5) 부채: principal 0 and pasted digits, a typed rate or none, 기타 with its text, a two-line plan; reopened as saved; the chosen method pressed again clears it', async ({
+  page,
+  request,
+}) => {
   const mine = async () => (await state(request)).debts.filter((d) => d.name.startsWith(MARK))
   try {
     await page.goto('/events')
     await page.getByRole('tab', { name: /^부채/ }).click()
-    const make = async (name: string, principal: string, rate: string, method?: string, other?: string, plan?: string) => {
+    const make = async (
+      name: string,
+      principal: string,
+      rate: string,
+      method?: string,
+      other?: string,
+      plan?: string,
+    ) => {
       await page.getByTestId('debt-add').click()
       const d = dialog(page, '부채 추가')
       await d.getByLabel('항목').fill(name)
@@ -177,11 +245,20 @@ test('(R-5) 부채: principal 0 and pasted digits, a typed rate or none, 기타 
     await make(`${MARK}-c`, '1000', '')
     const by = async (n: string) => (await mine()).find((d) => d.name === `${MARK}-${n}`)!
     const a = await by('a')
-    expect([a.principal, a.rate, a.method, a.plan]).toEqual([0, '변동 (CD+1.5)', '체증식', '매달 상환\n둘째 줄'])
+    expect([a.principal, a.rate, a.method, a.plan]).toEqual([
+      0,
+      '변동 (CD+1.5)',
+      '체증식',
+      '매달 상환\n둘째 줄',
+    ])
     const b = await by('b')
     expect([b.principal, b.rate]).toEqual([4000000, '4.2'])
     expect(b.method).not.toBe('')
-    expect([(await by('c')).principal, (await by('c')).rate, (await by('c')).method]).toEqual([1000, '', ''])
+    expect([(await by('c')).principal, (await by('c')).rate, (await by('c')).method]).toEqual([
+      1000,
+      '',
+      '',
+    ])
     const list = page.getByTestId('events-debts')
     await expect(list.getByRole('button', { name: `${MARK}-b 수정` })).toContainText('4.2%')
     await expect(list.getByRole('button', { name: `${MARK}-a 수정` })).toContainText('체증식')
@@ -206,13 +283,28 @@ test('(R-5) 부채: principal 0 and pasted digits, a typed rate or none, 기타 
   }
 })
 
-test('(R-4) 일정 추가 opens the kind\'s own editor on the chosen day: money that came in once on that date, an own date on that day with every field', async ({ page, request }) => {
-  const extras = async () => (await state(request)).incomeExtras.filter((x) => x.name.startsWith(MARK))
-  const own = async () => (await state(request)).schedules.filter((x) => x.name.startsWith(MARK)) as (Row & { name: string; day: number; direction: string; shift: string; note: string; accountId: string | null })[]
+test("(R-4) 일정 추가 opens the kind's own editor on the chosen day: money that came in once on that date, an own date on that day with every field", async ({
+  page,
+  request,
+}) => {
+  const extras = async () =>
+    (await state(request)).incomeExtras.filter((x) => x.name.startsWith(MARK))
+  const own = async () =>
+    (await state(request)).schedules.filter((x) => x.name.startsWith(MARK)) as (Row & {
+      name: string
+      day: number
+      direction: string
+      shift: string
+      note: string
+      accountId: string | null
+    })[]
   try {
     await page.goto('/events')
     const ym = kst().slice(0, 7)
-    await page.getByRole('group', { name: '이번 달 일정 달력' }).locator(`[data-date="${ym}-12"]`).click()
+    await page
+      .getByRole('group', { name: '이번 달 일정 달력' })
+      .locator(`[data-date="${ym}-12"]`)
+      .click()
     await page.getByTestId('events-add').click()
     let add = dialog(page, '일정 추가')
     await expect(add).toContainText(`${Number(ym.slice(5))}월 12일`)
@@ -237,7 +329,13 @@ test('(R-4) 일정 추가 opens the kind\'s own editor on the chosen day: money 
     await si.getByLabel('메모').fill('메모 한 줄')
     await save(page, '기준 일정 추가', 'si-save')
     const s = (await own())[0]!
-    expect([s.day, s.direction, s.shift, s.note, s.accountId]).toEqual([12, 'in', 'after', '메모 한 줄', null])
+    expect([s.day, s.direction, s.shift, s.note, s.accountId]).toEqual([
+      12,
+      'in',
+      'after',
+      '메모 한 줄',
+      null,
+    ])
   } finally {
     for (const e of await extras()) await api(request, 'DELETE', `/api/income-extras/${e.id}`)
     for (const e of await own()) await api(request, 'DELETE', `/api/schedules/${e.id}`)

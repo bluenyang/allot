@@ -4,12 +4,41 @@
 // never a sentence in the card. `settings`: the settings card (.scard) whose rows are SettingsRow.
 import HelpButton from './HelpButton.vue'
 
-defineProps<{ title?: string; desc?: string; help?: string; settings?: boolean; label?: string }>()
+defineProps<{
+  title?: string
+  desc?: string
+  help?: string
+  settings?: boolean
+  label?: string
+}>()
 </script>
 
 <template>
-  <section :class="['card', { scard: settings }]" :aria-label="label ?? title">
-    <div v-if="title" class="ch"><div style="flex:1;min-width:0"><h2>{{ title }}<HelpButton v-if="help" :text="help" /></h2><p v-if="desc" style="margin:2px 0 0;font-size:12px;color:var(--ink-3);font-weight:400">{{ desc }}</p></div><slot name="actions" /></div>
+  <section
+    :class="['card', { scard: settings }]"
+    :aria-label="label ?? title"
+  >
+    <div
+      v-if="title"
+      class="ch"
+    >
+      <div style="flex: 1; min-width: 0">
+        <h2>
+          {{ title
+          }}<HelpButton
+            v-if="help"
+            :text="help"
+          />
+        </h2>
+        <p
+          v-if="desc"
+          style="margin: 2px 0 0; font-size: 12px; color: var(--ink-3); font-weight: 400"
+        >
+          {{ desc }}
+        </p>
+      </div>
+      <slot name="actions" />
+    </div>
     <slot />
   </section>
 </template>

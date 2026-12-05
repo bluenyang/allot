@@ -12,14 +12,22 @@ const zoneOf = (tz: string | null | undefined) => (tz && isTimeZone(tz) ? tz : D
 /** The wall-clock fields of the moment `ms` in the zone `tz`, read as if they were UTC (ms). */
 function wallMs(ms: number, tz: string): number {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+    timeZone: tz,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
   }).formatToParts(new Date(ms))
   const n = (type: string) => Number(parts.find((p) => p.type === type)!.value)
   return Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second'))
 }
 
 /** The day (YYYY-MM-DD) in the zone `tz` at the given moment. */
-export const dayIn = (at: Date, tz?: string | null) => new Date(wallMs(at.getTime(), zoneOf(tz))).toISOString().slice(0, 10)
+export const dayIn = (at: Date, tz?: string | null) =>
+  new Date(wallMs(at.getTime(), zoneOf(tz))).toISOString().slice(0, 10)
 
 /**
  * The moment a day (YYYY-MM-DD) starts in the zone `tz`, as an ISO time: its local midnight, or, where a clock
@@ -37,22 +45,36 @@ export function dayStart(day: string, tz?: string | null): string {
 }
 
 /** The moment the day after `day` starts in the zone `tz`: the exclusive end of a period that ends on `day`. */
-export const dayAfter = (day: string, tz?: string | null) => dayStart(new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10), tz)
+export const dayAfter = (day: string, tz?: string | null) =>
+  dayStart(new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10), tz)
 
 /**
  * The query bounds of a period in the zone `tz`, by the calendar whatever the month basis is (spec 018 S-3: the change
  * history's period does not follow it). 이번 달 = from the 1st of this month; 지난 3달 = this month and the
  * two before it; 전체 = none; 직접 = from the start day (inclusive) to the end day (inclusive), either may be left empty.
  */
-export function periodBounds(kind: PeriodKind, now: Date, from = '', to = '', tz?: string | null): { since?: string; until?: string } {
+export function periodBounds(
+  kind: PeriodKind,
+  now: Date,
+  from = '',
+  to = '',
+  tz?: string | null,
+): { since?: string; until?: string } {
   const ym = dayIn(now, tz).slice(0, 7)
   if (kind === 'month') return { since: dayStart(`${ym}-01`, tz) }
   if (kind === 'months3') return { since: dayStart(`${addYm(ym, -2)}-01`, tz) }
-  if (kind === 'custom') return { ...(isYmd(from) ? { since: dayStart(from, tz) } : {}), ...(isYmd(to) ? { until: dayAfter(to, tz) } : {}) }
+  if (kind === 'custom')
+    return {
+      ...(isYmd(from) ? { since: dayStart(from, tz) } : {}),
+      ...(isYmd(to) ? { until: dayAfter(to, tz) } : {}),
+    }
   return {}
 }
 
 /** The bounds as query parameters (`&since=…&until=…`), '' for none. */
 export function periodQuery(b: { since?: string; until?: string }): string {
-  return (b.since ? `&since=${encodeURIComponent(b.since)}` : '') + (b.until ? `&until=${encodeURIComponent(b.until)}` : '')
+  return (
+    (b.since ? `&since=${encodeURIComponent(b.since)}` : '') +
+    (b.until ? `&until=${encodeURIComponent(b.until)}` : '')
+  )
 }

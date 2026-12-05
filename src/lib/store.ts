@@ -1,14 +1,40 @@
 import { computed, markRaw, reactive } from 'vue'
+
+import { DEFAULT_LIVING, DEFAULT_PREFERENCES, DEFAULT_SETTINGS } from '../data/defaults'
 import type {
-  ActualAmount, Account, AccountTransfer, AllocationTarget, Balance, Card, CheckItem, Debt, ForeignCurrency, HolidaySet, IncomeExtra, IncomeItem, IncomeReceipt, Living, LivingItem, OutgoCard, Phase, PlanChange, PlanEvent, Preferences, Priced,
-  RemainderSplit, ScheduleItem, Settings, MonthAdjust, Spending, Subscription,
+  ActualAmount,
+  Account,
+  AccountTransfer,
+  AllocationTarget,
+  Balance,
+  Card,
+  CheckItem,
+  Debt,
+  ForeignCurrency,
+  HolidaySet,
+  IncomeExtra,
+  IncomeItem,
+  IncomeReceipt,
+  Living,
+  LivingItem,
+  OutgoCard,
+  Phase,
+  PlanChange,
+  PlanEvent,
+  Preferences,
+  Priced,
+  RemainderSplit,
+  ScheduleItem,
+  Settings,
+  MonthAdjust,
+  Spending,
+  Subscription,
 } from '../data/types'
+import { t } from '../i18n'
+import { ApiError, api } from './api'
 import { needsHolidays, priced } from './calc'
 import { offDays } from './holidays-lazy'
-import { ApiError, api } from './api'
-import { t } from '../i18n'
 import { createSessionGuard, type Scope } from './session-guard'
-import { DEFAULT_LIVING, DEFAULT_PREFERENCES, DEFAULT_SETTINGS } from '../data/defaults'
 
 // App state comes from the API (PostgreSQL). Every change goes to the API first;
 // the store is updated from the server's answer, so what you see is what is saved.
@@ -59,8 +85,30 @@ const empty = (): State => ({
   settings: { ...DEFAULT_SETTINGS },
   living: { ...DEFAULT_LIVING },
   preferences: { ...DEFAULT_PREFERENCES },
-  targets: [], subscriptions: [], planChanges: [], phases: [], events: [], checks: [], accounts: [], debts: [], remainderSplit: [], holidaySets: [], spendings: [],
-  livingItems: [], balances: [], cards: [], monthAdjusts: [], currencies: [], schedules: [], incomes: [], incomeReceipts: [], incomeExtras: [], transfers: [], outgoCards: [], actuals: [], pendingProposals: 0,
+  targets: [],
+  subscriptions: [],
+  planChanges: [],
+  phases: [],
+  events: [],
+  checks: [],
+  accounts: [],
+  debts: [],
+  remainderSplit: [],
+  holidaySets: [],
+  spendings: [],
+  livingItems: [],
+  balances: [],
+  cards: [],
+  monthAdjusts: [],
+  currencies: [],
+  schedules: [],
+  incomes: [],
+  incomeReceipts: [],
+  incomeExtras: [],
+  transfers: [],
+  outgoCards: [],
+  actuals: [],
+  pendingProposals: 0,
 })
 
 // Every holiday of the sets that are on, for as long as the holiday code computes them (src/lib/holidays.ts: 1990 to
@@ -73,7 +121,12 @@ const monthOff = computed<ReadonlySet<string>>(() => {
   return days ? markRaw(days) : NO_OFF
 })
 
-export const store: State = reactive<State>({ ...empty(), get off() { return monthOff.value } })
+export const store: State = reactive<State>({
+  ...empty(),
+  get off() {
+    return monthOff.value
+  },
+})
 export const status = reactive({ loaded: false, loading: false, error: '' })
 
 // The state belongs to the signed-in session. `newSession` (called when the session changes) kills every
@@ -86,7 +139,9 @@ export const sessionScope = (): Scope => guard.begin()
 
 export async function loadState() {
   const s = guard.begin()
-  s.ifCurrent(() => { status.loading = true })
+  s.ifCurrent(() => {
+    status.loading = true
+  })
   try {
     const next = await api<State>('GET', '/api/state')
     s.ifCurrent(() => {
@@ -95,9 +150,13 @@ export async function loadState() {
       status.error = ''
     })
   } catch (e) {
-    s.ifCurrent(() => { status.error = message(e) })
+    s.ifCurrent(() => {
+      status.error = message(e)
+    })
   } finally {
-    s.ifCurrent(() => { status.loading = false })
+    s.ifCurrent(() => {
+      status.loading = false
+    })
   }
 }
 
@@ -108,13 +167,17 @@ async function save<T>(run: (s: Scope) => Promise<T>): Promise<T> {
   const s = guard.begin()
   try {
     const r = await run(s)
-    s.ifCurrent(() => { status.error = '' })
+    s.ifCurrent(() => {
+      status.error = ''
+    })
     return r
   } catch (e) {
     if (s.alive()) {
       const msg = message(e)
       await loadState() // put the saved values back on screen…
-      s.ifCurrent(() => { status.error = msg }) // …and keep saying why the change did not stick
+      s.ifCurrent(() => {
+        status.error = msg
+      }) // …and keep saying why the change did not stick
     }
     throw e
   }
@@ -147,18 +210,37 @@ export const RESOURCES = {
 } as const
 
 /** Lists whose delete also changes other rows on the server (unlinks, spec 013 S-9, S-13): reload the state after one. */
-const RELOAD_AFTER_DELETE: readonly ListKey[] = ['accounts', 'cards', 'livingItems', 'phases', 'subscriptions', 'spendings', 'incomes'] // spec 019 S-35: and the outgo cards that hold the row // a phase takes its item amounts (review 1 F-6)
+const RELOAD_AFTER_DELETE: readonly ListKey[] = [
+  'accounts',
+  'cards',
+  'livingItems',
+  'phases',
+  'subscriptions',
+  'spendings',
+  'incomes',
+] // spec 019 S-35: and the outgo cards that hold the row // a phase takes its item amounts (review 1 F-6)
 export type ListKey = keyof typeof RESOURCES
 
 /** Create (no id) or replace an item; returns the saved item. */
-export function saveItem<K extends ListKey>(key: K, item: State[K][number]): Promise<State[K][number]> {
+export function saveItem<K extends ListKey>(
+  key: K,
+  item: State[K][number],
+): Promise<State[K][number]> {
   return save((s) => putItem(s, key, item))
 }
 
 /** saveItem's request and store update, inside a caller's session scope. */
-async function putItem<K extends ListKey>(s: Scope, key: K, item: State[K][number]): Promise<State[K][number]> {
+async function putItem<K extends ListKey>(
+  s: Scope,
+  key: K,
+  item: State[K][number],
+): Promise<State[K][number]> {
   const { id, ...body } = item as { id: string }
-  const saved = await api<{ id: string }>(id ? 'PUT' : 'POST', id ? `${RESOURCES[key]}/${id}` : RESOURCES[key], body)
+  const saved = await api<{ id: string }>(
+    id ? 'PUT' : 'POST',
+    id ? `${RESOURCES[key]}/${id}` : RESOURCES[key],
+    body,
+  )
   s.ifCurrent(() => {
     // the list is read now, after the answer: the store may have been loaded again meanwhile
     const list = store[key] as { id: string }[]
@@ -187,20 +269,29 @@ export function deleteItem(key: ListKey, id: string) {
       const i = list.findIndex((x) => x.id === id)
       if (i >= 0) list.splice(i, 1) // never splice(-1): a missing id removes nothing
       // Cascades in the DB, mirrored here: a subscription takes its plan changes, a target its phase amounts.
-      if (key === 'subscriptions') store.planChanges = store.planChanges.filter((c) => c.subId !== id)
+      if (key === 'subscriptions')
+        store.planChanges = store.planChanges.filter((c) => c.subId !== id)
       if (key === 'targets') for (const p of store.phases) delete p.amounts[id]
       if (key === 'accounts') {
         store.balances = store.balances.filter((b) => b.accountId !== id)
-        store.transfers = store.transfers.filter((x) => x.fromAccountId !== id && x.toAccountId !== id) // spec 019 S-9
+        store.transfers = store.transfers.filter(
+          (x) => x.fromAccountId !== id && x.toAccountId !== id,
+        ) // spec 019 S-9
       }
-      if (key === 'incomes') store.incomeReceipts = store.incomeReceipts.filter((r) => r.itemId !== id)
+      if (key === 'incomes')
+        store.incomeReceipts = store.incomeReceipts.filter((r) => r.itemId !== id)
     })
     if (RELOAD_AFTER_DELETE.includes(key)) await loadState()
   })
 }
 
 /** One operation of `saveBatch`: a list (by its store key), what to do, the row's id and its body. */
-export interface BatchOp { key: 'targets' | 'transfers' | 'phases'; action: 'create' | 'update' | 'delete'; id?: string; data?: unknown }
+export interface BatchOp {
+  key: 'targets' | 'transfers' | 'phases'
+  action: 'create' | 'update' | 'delete'
+  id?: string
+  data?: unknown
+}
 const BATCH_PATHS = { targets: 'targets', transfers: 'transfers', phases: 'phases' } as const
 
 /**
@@ -210,7 +301,9 @@ const BATCH_PATHS = { targets: 'targets', transfers: 'transfers', phases: 'phase
  */
 export function saveBatch(ops: BatchOp[]) {
   return save(async () => {
-    const res = await api<{ rows: unknown[] }>('POST', '/api/batch', { ops: ops.map(({ key, ...o }) => ({ resource: BATCH_PATHS[key], ...o })) })
+    const res = await api<{ rows: unknown[] }>('POST', '/api/batch', {
+      ops: ops.map(({ key, ...o }) => ({ resource: BATCH_PATHS[key], ...o })),
+    })
     await loadState()
     return res.rows
   })
@@ -221,18 +314,23 @@ export function saveBatch(ops: BatchOp[]) {
  * S-23), a save that leaves the rate as this tab last saw it must not put back an older rate (review rc3-1 F-7).
  */
 export const needsServerRate = (local: Settings, patch: Partial<Settings>): boolean =>
-  (local.fxAuto || patch.fxAuto === true) && (patch.fxRate === undefined || patch.fxRate === local.fxRate)
+  (local.fxAuto || patch.fxAuto === true) &&
+  (patch.fxRate === undefined || patch.fxRate === local.fxRate)
 
 export function saveSettings(patch: Partial<Settings> = {}) {
   return save(async (s) => {
     const body = { ...store.settings, ...patch }
     // the rate the server holds now (it may have refreshed since this tab loaded); the user's own rate goes as typed
-    if (needsServerRate(store.settings, patch)) body.fxRate = (await api<State>('GET', '/api/state')).settings.fxRate
+    if (needsServerRate(store.settings, patch))
+      body.fxRate = (await api<State>('GET', '/api/state')).settings.fxRate
     if (!s.alive()) return
     const saved = await api<Settings>('PUT', '/api/settings', body)
-    s.ifCurrent(() => { store.settings = saved })
+    s.ifCurrent(() => {
+      store.settings = saved
+    })
     // spec 019 S-30: the server unlinked the targets that pointed at the new pay account; read them as it has them
-    if (saved.payAccountId && store.targets.some((x) => x.accountId === saved.payAccountId)) await loadState()
+    if (saved.payAccountId && store.targets.some((x) => x.accountId === saved.payAccountId))
+      await loadState()
   })
 }
 
@@ -241,7 +339,10 @@ export function saveSettings(patch: Partial<Settings> = {}) {
  * the server holds now: the daily refresh may have changed it since the tab loaded (review rc3-2 N-2, like the USD rate in
  * saveSettings). A rate the user typed goes as typed; the server still takes any rate.
  */
-export function saveCurrency(row: ForeignCurrency, tabRate: number | null): Promise<ForeignCurrency | undefined> {
+export function saveCurrency(
+  row: ForeignCurrency,
+  tabRate: number | null,
+): Promise<ForeignCurrency | undefined> {
   // one session scope for the read and the save, like saveSettings (review rc3-3 N-4): a sign-out between them sends nothing
   return save(async (s) => {
     let body = row
@@ -259,14 +360,18 @@ export function saveCurrency(row: ForeignCurrency, tabRate: number | null): Prom
 export function savePreferences(next: Preferences) {
   return save(async (s) => {
     const saved = await api<Preferences>('PUT', '/api/preferences', next)
-    s.ifCurrent(() => { store.preferences = saved })
+    s.ifCurrent(() => {
+      store.preferences = saved
+    })
   })
 }
 
 export function saveLiving(patch: Partial<Living> = {}) {
   return save(async (s) => {
     const saved = await api<Living>('PUT', '/api/living', { ...store.living, ...patch })
-    s.ifCurrent(() => { store.living = saved })
+    s.ifCurrent(() => {
+      store.living = saved
+    })
     await loadState() // the three values are living items now (spec 013 S-2)
   })
 }
@@ -284,8 +389,66 @@ export const pricedSettings = (): Priced => priced(store.settings, store.currenc
 
 /** Everything the app holds, for the JSON view in the 개발 tab. */
 export function exportJson(): string {
-  const { settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras, transfers, outgoCards, actuals } = store
-  return JSON.stringify({ settings, living, livingItems, targets, subscriptions, planChanges, phases, events, checks, accounts, balances, cards, monthAdjusts, currencies, schedules, debts, remainderSplit, preferences, holidaySets, spendings, incomes, incomeReceipts, incomeExtras, transfers, outgoCards, actuals }, null, 2)
+  const {
+    settings,
+    living,
+    livingItems,
+    targets,
+    subscriptions,
+    planChanges,
+    phases,
+    events,
+    checks,
+    accounts,
+    balances,
+    cards,
+    monthAdjusts,
+    currencies,
+    schedules,
+    debts,
+    remainderSplit,
+    preferences,
+    holidaySets,
+    spendings,
+    incomes,
+    incomeReceipts,
+    incomeExtras,
+    transfers,
+    outgoCards,
+    actuals,
+  } = store
+  return JSON.stringify(
+    {
+      settings,
+      living,
+      livingItems,
+      targets,
+      subscriptions,
+      planChanges,
+      phases,
+      events,
+      checks,
+      accounts,
+      balances,
+      cards,
+      monthAdjusts,
+      currencies,
+      schedules,
+      debts,
+      remainderSplit,
+      preferences,
+      holidaySets,
+      spendings,
+      incomes,
+      incomeReceipts,
+      incomeExtras,
+      transfers,
+      outgoCards,
+      actuals,
+    },
+    null,
+    2,
+  )
 }
 
 export const subName = (id: string) => store.subscriptions.find((s) => s.id === id)?.name ?? id

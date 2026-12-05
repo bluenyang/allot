@@ -1,16 +1,17 @@
 import { serve } from '@hono/node-server'
-import { root } from './app'
+
 import { enforceKeyPolicyAtStart } from './api-key-policy'
+import { root } from './app'
 import { initAuth } from './auth'
-import { initOAuthPolicy } from './oauth'
 import { promoteEnvAdmin } from './auth-policy'
 import { masterKeys } from './crypto/envelope'
 import { forgetLostKeys, rotateDataKeys } from './crypto/keys'
 import { sqlClient } from './db/client'
 import { runMigrations } from './db/migrate'
 import { checkRowLevelSecurity } from './db/rls-check'
-import { startRetention } from './retention'
 import { startFxRefresh } from './fx-refresh'
+import { initOAuthPolicy } from './oauth'
+import { startRetention } from './retention'
 
 const port = Number(process.env.API_PORT ?? 3000)
 
@@ -42,7 +43,9 @@ await enforceKeyPolicyAtStart()
 // for good, drop the data keys no configured master key opens and clear what they sealed.
 if (process.argv[2] === 'keys:forget-lost') {
   const n = await forgetLostKeys()
-  console.log(`forgot data keys no master key opens: ${n.users} user (their login tokens cleared), ${n.system} system (stored client secrets cleared)`)
+  console.log(
+    `forgot data keys no master key opens: ${n.users} user (their login tokens cleared), ${n.system} system (stored client secrets cleared)`,
+  )
   await sqlClient.end()
   process.exit(0)
 }

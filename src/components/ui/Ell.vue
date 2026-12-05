@@ -7,5 +7,9 @@ defineProps<{ text: string; lines?: 1 | 2; tag?: string }>()
 </script>
 
 <template>
-  <component :is="tag ?? 'span'" v-ell="lines ?? 1">{{ text }}</component>
+  <component
+    :is="tag ?? 'span'"
+    v-ell="lines ?? 1"
+    >{{ text }}</component
+  >
 </template>

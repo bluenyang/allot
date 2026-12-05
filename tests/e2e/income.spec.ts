@@ -5,25 +5,58 @@
 // months); the info box only shows. Every input opens in a kit dialog. Rows made here carry the run mark or are listed by
 // id and are removed in `finally`; the settings and preferences changed here are put back.
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
+
 import { MARK as RUN } from './helpers'
 
 // It writes rows and settings: only on the throwaway test server (:15174), never the staging stack the user uses.
 const TEST_SERVER = 'http://127.0.0.1:15174'
-if ((process.env.BASE ?? '') !== TEST_SERVER) throw new Error(`income.spec runs only against ${TEST_SERVER} (BASE=${process.env.BASE ?? 'unset'})`)
+if ((process.env.BASE ?? '') !== TEST_SERVER)
+  throw new Error(
+    `income.spec runs only against ${TEST_SERVER} (BASE=${process.env.BASE ?? 'unset'})`,
+  )
 
 const MARK = `${RUN}-inc`
 
-async function api(request: APIRequestContext, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown) {
+async function api(
+  request: APIRequestContext,
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  data?: unknown,
+) {
   const base = test.info().project.use.baseURL!
   const r = await request.fetch(path, { method, data, headers: { origin: base } })
   return { status: r.status(), json: await r.json().catch(() => null) }
 }
 type Settings = Record<string, unknown> & { netPay: number; payDay: number }
-type Income = { id: string; name: string; cycle: 'monthly' | 'yearly'; month: number | null; day: number; amount: number; accountId: string | null; note?: string }
-type Receipt = { id: string; itemId: string | null; ym: string; amount: number; date: string | null; note?: string; source?: string }
+type Income = {
+  id: string
+  name: string
+  cycle: 'monthly' | 'yearly'
+  month: number | null
+  day: number
+  amount: number
+  accountId: string | null
+  note?: string
+}
+type Receipt = {
+  id: string
+  itemId: string | null
+  ym: string
+  amount: number
+  date: string | null
+  note?: string
+  source?: string
+}
 type Extra = { id: string; date: string; name: string; amount: number; note?: string }
-type State = { settings: Settings; incomes: Income[]; incomeReceipts: Receipt[]; incomeExtras: Extra[]; preferences: Record<string, unknown> }
-const state = async (request: APIRequestContext) => (await api(request, 'GET', '/api/state')).json as State
+type State = {
+  settings: Settings
+  incomes: Income[]
+  incomeReceipts: Receipt[]
+  incomeExtras: Extra[]
+  preferences: Record<string, unknown>
+}
+const state = async (request: APIRequestContext) =>
+  (await api(request, 'GET', '/api/state')).json as State
 
 const won = (n: number) => `${n < 0 ? '−' : ''}₩${Math.abs(n).toLocaleString('en-US')}`
 const digits = (s: string) => {
@@ -33,11 +66,14 @@ const digits = (s: string) => {
 const kst = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' })
 const thisYm = () => kst().slice(0, 7)
 const todayKst = () => kst().slice(0, 10)
-const ymAdd = (ym: string, n: number) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7)
+const ymAdd = (ym: string, n: number) =>
+  new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7)
 const monthKo = (ym: string) => `${Number(ym.slice(5, 7))}월`
 
-const kpi = (page: Page, k: 'expected' | 'received' | 'diff') => page.locator(`.stat[data-kpi="${k}"] .stv`)
-const tab = (page: Page, name: string) => page.getByRole('tab', { name: new RegExp(`^${name}`) }).click()
+const kpi = (page: Page, k: 'expected' | 'received' | 'diff') =>
+  page.locator(`.stat[data-kpi="${k}"] .stv`)
+const tab = (page: Page, name: string) =>
+  page.getByRole('tab', { name: new RegExp(`^${name}`) }).click()
 const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name })
 /** The month the 받은 돈 tab totals ("12월 합계"). */
 const monthHead = (page: Page) => page.getByTestId('inc-total').locator('b').first()
@@ -58,7 +94,11 @@ async function openIncome(page: Page) {
 /** Open 수입, then step `k` months ahead with the hero's month picker. */
 async function openAt(page: Page, ym: string, k: number) {
   await openIncome(page)
-  for (let i = 0; i < k; i++) await page.getByRole('group', { name: '달 선택' }).getByRole('button', { name: '뒤 달' }).click()
+  for (let i = 0; i < k; i++)
+    await page
+      .getByRole('group', { name: '달 선택' })
+      .getByRole('button', { name: '뒤 달' })
+      .click()
   await expect(monthHead(page)).toHaveText(`${monthKo(ym)} 합계`)
 }
 /** The first month after this one (1 to 24 ahead) with no salary receipt: the test's own month. */
@@ -77,15 +117,24 @@ async function pick(scope: Locator, label: string, option: string) {
   await expect(scope.page().getByRole('listbox')).toHaveCount(0)
 }
 
-test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }) })
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+})
 
-test('on a phone nothing scrolls sideways and the tiles keep their names whole', async ({ page }) => {
+test('on a phone nothing scrolls sideways and the tiles keep their names whole', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openIncome(page)
   // the phone's tabs are the same page tabs as the desktop's (spec 022, one tab style)
   for (const name of [/^받은 돈/, /^정기 수입/, /^예상과의 차이/]) {
     await page.getByRole('tab', { name }).click()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), String(name)).toBe(true)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+      String(name),
+    ).toBe(true)
   }
   // the 받은 돈 number's name on one line
   const label = page.locator('.isum [data-kpi="received"] small').first()
@@ -93,7 +142,10 @@ test('on a phone nothing scrolls sideways and the tiles keep their names whole',
   expect(box.height).toBeLessThan(24)
 })
 
-test('a regular income: added, edited to yearly (the day stays, the month comes beside it), deleted with its receipts — the question says so', async ({ page, request }) => {
+test('a regular income: added, edited to yearly (the day stays, the month comes beside it), deleted with its receipts — the question says so', async ({
+  page,
+  request,
+}) => {
   const ym = thisYm()
   const name = `${MARK}-reg`
   const mine = async () => (await state(request)).incomes.filter((x) => x.name.startsWith(name))
@@ -111,7 +163,14 @@ test('a regular income: added, edited to yearly (the day stays, the month comes 
     await d.getByRole('button', { name: '저장', exact: true }).click()
     await expect(d).toBeHidden()
     const [made] = await mine()
-    expect(made).toMatchObject({ name, cycle: 'monthly', month: null, day: 10, amount: 150_000, accountId: null })
+    expect(made).toMatchObject({
+      name,
+      cycle: 'monthly',
+      month: null,
+      day: 10,
+      amount: 150_000,
+      accountId: null,
+    })
     await expect(row(page, made!.id)).toContainText('매달 10일')
     await expect(row(page, made!.id).locator('.mk.est')).toHaveCount(1)
     await expect(kpi(page, 'expected')).toHaveText(won(exp0 + 150_000))
@@ -132,15 +191,32 @@ test('a regular income: added, edited to yearly (the day stays, the month comes 
     await d.getByRole('button', { name: '저장', exact: true }).click()
     await expect(d).toBeHidden()
     const [edited] = await mine()
-    expect(edited).toMatchObject({ cycle: 'yearly', month: Number(other.slice(5, 7)), day: 10, amount: 1_000_000 })
+    expect(edited).toMatchObject({
+      cycle: 'yearly',
+      month: Number(other.slice(5, 7)),
+      day: 10,
+      amount: 1_000_000,
+    })
     await expect(page.getByTestId(`reg-${made!.id}`)).toContainText('해마다')
-    await expect(page.getByTestId(`reg-${made!.id}`)).toContainText(`다음: ${other.slice(0, 4)}년 ${monthKo(other)}`)
+    await expect(page.getByTestId(`reg-${made!.id}`)).toContainText(
+      `다음: ${other.slice(0, 4)}년 ${monthKo(other)}`,
+    )
     await tab(page, '받은 돈')
     await expect(row(page, made!.id)).toHaveCount(0)
     await expect(kpi(page, 'expected')).toHaveText(won(exp0))
 
     // a receipt for it goes with it, and the question says so; 그대로 두기 keeps it
-    expect((await api(request, 'POST', '/api/income-receipts', { itemId: made!.id, ym: other, amount: 900_000, date: null, note: MARK })).status).toBe(201)
+    expect(
+      (
+        await api(request, 'POST', '/api/income-receipts', {
+          itemId: made!.id,
+          ym: other,
+          amount: 900_000,
+          date: null,
+          note: MARK,
+        })
+      ).status,
+    ).toBe(201)
     await openIncome(page)
     await tab(page, '정기 수입')
     await page.getByRole('button', { name: `${name} 고치기` }).click()
@@ -151,17 +227,24 @@ test('a regular income: added, edited to yearly (the day stays, the month comes 
     await expect(ask).toBeHidden()
     expect(await mine()).toHaveLength(1)
     await dialog(page, title).getByRole('button', { name: '삭제', exact: true }).click()
-    await dialog(page, `${name}을(를) 삭제할까요?`).getByRole('button', { name: '삭제', exact: true }).click()
+    await dialog(page, `${name}을(를) 삭제할까요?`)
+      .getByRole('button', { name: '삭제', exact: true })
+      .click()
     await expect(dialog(page, title)).toBeHidden()
     expect(await mine()).toHaveLength(0)
-    expect((await state(request)).incomeReceipts.filter((r) => r.itemId === made!.id)).toHaveLength(0)
+    expect((await state(request)).incomeReceipts.filter((r) => r.itemId === made!.id)).toHaveLength(
+      0,
+    )
     await expect(page.getByTestId(`reg-${made!.id}`)).toHaveCount(0)
   } finally {
     for (const x of await mine()) await api(request, 'DELETE', `/api/incomes/${x.id}`)
   }
 })
 
-test('the salary\'s actual amount: 확인됨 with the difference and the 여유 moving by it; a second one adds up through the list; each removed alone', async ({ page, request }) => {
+test("the salary's actual amount: 확인됨 with the difference and the 여유 moving by it; a second one adds up through the list; each removed alone", async ({
+  page,
+  request,
+}) => {
   const st = await state(request)
   const pay = st.settings.netPay
   const { ym, k } = await freeMonth(request)
@@ -188,7 +271,14 @@ test('the salary\'s actual amount: 확인됨 with the difference and the 여유 
     await d.getByRole('button', { name: '저장', exact: true }).click()
     await expect(d).toBeHidden()
     const [r1] = await made()
-    expect(r1).toMatchObject({ itemId: null, ym, amount: pay + 12_345, date: null, source: 'receipt', note: MARK })
+    expect(r1).toMatchObject({
+      itemId: null,
+      ym,
+      amount: pay + 12_345,
+      date: null,
+      source: 'receipt',
+      note: MARK,
+    })
     await expect(salary.locator('.mk.ok')).toHaveCount(1)
     await expect(salary).toContainText(won(pay + 12_345))
     // spec 022: the table's mark carries the difference (its label and drawn tooltip); the row no longer prints it
@@ -224,8 +314,12 @@ test('the salary\'s actual amount: 확인됨 with the difference and the 여유 
     await dialog(page, listTitle).getByRole('button', { name: '₩5,000 고치기' }).click()
     d = dialog(page, '실제 금액 고치기 · 월급')
     await d.getByRole('button', { name: '이 금액 지우기' }).click()
-    await expect(dialog(page, listTitle).getByTestId('receipt-list').getByRole('listitem')).toHaveCount(1)
-    await dialog(page, listTitle).getByRole('button', { name: `${won(pay + 12_345)} 고치기` }).click()
+    await expect(
+      dialog(page, listTitle).getByTestId('receipt-list').getByRole('listitem'),
+    ).toHaveCount(1)
+    await dialog(page, listTitle)
+      .getByRole('button', { name: `${won(pay + 12_345)} 고치기` })
+      .click()
     d = dialog(page, '실제 금액 고치기 · 월급')
     await expect(d.getByLabel('메모')).toHaveValue(MARK)
     await d.getByRole('button', { name: '아직 안 들어옴' }).click()
@@ -239,18 +333,30 @@ test('the salary\'s actual amount: 확인됨 with the difference and the 여유 
   }
 })
 
-test('receipts written the old way — two in a month, no date, no source — read back the same; an empty amount is refused', async ({ page, request }) => {
+test('receipts written the old way — two in a month, no date, no source — read back the same; an empty amount is refused', async ({
+  page,
+  request,
+}) => {
   const st = await state(request)
   const { ym, k } = await freeMonth(request)
   const ids: string[] = []
   try {
     for (const amount of [1_000_000, 2_345_678]) {
-      const res = await api(request, 'POST', '/api/income-receipts', { itemId: null, ym, amount, date: null, note: `${MARK}-old` })
+      const res = await api(request, 'POST', '/api/income-receipts', {
+        itemId: null,
+        ym,
+        amount,
+        date: null,
+        note: `${MARK}-old`,
+      })
       expect(res.status).toBe(201)
       ids.push((res.json as Receipt).id)
     }
     const saved = (await state(request)).incomeReceipts.filter((r) => ids.includes(r.id))
-    expect(saved.map((r) => [r.amount, r.date, r.source])).toEqual([[1_000_000, null, 'manual'], [2_345_678, null, 'manual']])
+    expect(saved.map((r) => [r.amount, r.date, r.source])).toEqual([
+      [1_000_000, null, 'manual'],
+      [2_345_678, null, 'manual'],
+    ])
     await openAt(page, ym, k)
     const salary = row(page, 'salary')
     await expect(salary).toContainText(won(3_345_678))
@@ -271,7 +377,9 @@ test('receipts written the old way — two in a month, no date, no source — re
     await expect(d.getByRole('button', { name: '이 금액 지우기' })).toBeVisible()
     // emptied: refused with the old message, nothing sent
     let writes = 0
-    page.on('request', (r) => { if (r.method() !== 'GET' && r.url().includes('/api/income-receipts')) writes++ })
+    page.on('request', (r) => {
+      if (r.method() !== 'GET' && r.url().includes('/api/income-receipts')) writes++
+    })
     await d.getByLabel('실제 금액').fill('')
     await d.getByRole('button', { name: '저장', exact: true }).click()
     await expect(d.getByRole('alert')).toHaveText('금액을 적어 주세요')
@@ -285,9 +393,13 @@ test('receipts written the old way — two in a month, no date, no source — re
   }
 })
 
-test('other income: written for today, it adds to the month and to its 여유; edited; deleted after the question', async ({ page, request }) => {
+test('other income: written for today, it adds to the month and to its 여유; edited; deleted after the question', async ({
+  page,
+  request,
+}) => {
   const name = `${MARK}-ex`
-  const mine = async () => (await state(request)).incomeExtras.filter((x) => x.name.startsWith(name))
+  const mine = async () =>
+    (await state(request)).incomeExtras.filter((x) => x.name.startsWith(name))
   try {
     const home0 = await homeLeftOver(page)
     await openIncome(page)
@@ -320,7 +432,9 @@ test('other income: written for today, it adds to the month and to its 여유; e
     await expect(kpi(page, 'received')).toHaveText(won(total0 + 46_000))
     await line.getByRole('button', { name: `${name} 고치기` }).click()
     await dialog(page, '기타 수입 수정').getByRole('button', { name: '삭제', exact: true }).click()
-    await dialog(page, `${name}을(를) 삭제할까요?`).getByRole('button', { name: '삭제', exact: true }).click()
+    await dialog(page, `${name}을(를) 삭제할까요?`)
+      .getByRole('button', { name: '삭제', exact: true })
+      .click()
     await expect(dialog(page, '기타 수입 수정')).toBeHidden()
     expect(await mine()).toHaveLength(0)
     await expect(kpi(page, 'received')).toHaveText(won(total0))
@@ -330,12 +444,18 @@ test('other income: written for today, it adds to the month and to its 여유; e
 })
 
 // was rc1-calc.spec.ts A-46 (review 6 finding 1): the pay day in 수입 › 월급 고치기 moves a pay month's dates.
-test('(A-46) 월급: the amount saved and read back; under a pay basis a changed pay day is asked first — cancelled, nothing is saved and the dialog keeps what was typed; the calendar basis is not asked', async ({ page, request }) => {
+test('(A-46) 월급: the amount saved and read back; under a pay basis a changed pay day is asked first — cancelled, nothing is saved and the dialog keeps what was typed; the calendar basis is not asked', async ({
+  page,
+  request,
+}) => {
   const s0 = (await state(request)).settings
   const prefs = (await state(request)).preferences
   const pay0 = Number(s0.netPay)
   const ask = dialog(page, '달의 기준을 바꿀까요?')
-  const saved = async () => { const x = (await state(request)).settings; return [Number(x.netPay), x.payDay] }
+  const saved = async () => {
+    const x = (await state(request)).settings
+    return [Number(x.netPay), x.payDay]
+  }
   async function open() {
     await tab(page, '정기 수입')
     await page.getByTestId('reg-salary').getByRole('button', { name: '월급 고치기' }).click()
@@ -343,8 +463,29 @@ test('(A-46) 월급: the amount saved and read back; under a pay basis a changed
   }
   const save = (d: Locator) => d.getByRole('button', { name: '저장', exact: true }).click()
   try {
-    expect((await api(request, 'PUT', '/api/preferences', { ...prefs, dateFormat: 'iso', language: 'ko' })).status).toBe(200)
-    expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 10, transferDay: 11, billingDay: 14, payShift: 'none', monthBasis: 'pay', monthBasisCardId: null, monthNaming: 'auto' })).status).toBe(200)
+    expect(
+      (
+        await api(request, 'PUT', '/api/preferences', {
+          ...prefs,
+          dateFormat: 'iso',
+          language: 'ko',
+        })
+      ).status,
+    ).toBe(200)
+    expect(
+      (
+        await api(request, 'PUT', '/api/settings', {
+          ...s0,
+          payDay: 10,
+          transferDay: 11,
+          billingDay: 14,
+          payShift: 'none',
+          monthBasis: 'pay',
+          monthBasisCardId: null,
+          monthNaming: 'auto',
+        })
+      ).status,
+    ).toBe(200)
     await openIncome(page)
     // the amount alone: no question
     let d = await open()
@@ -361,16 +502,24 @@ test('(A-46) 월급: the amount saved and read back; under a pay basis a changed
     await pick(d, '월급일', '20일')
     await save(d)
     await expect(ask).toContainText('달 이름은 그대로이고, 그 달이 가리키는 날짜가 바뀌어요.')
-    await expect(ask.getByTestId('month-ask')).toContainText(/지금 이번 달\s*\d{4}\.\d{2} · \d{2}-10~\d{2}-09/)
-    await expect(ask.getByTestId('month-ask')).toContainText(/바꾼 뒤 이번 달\s*\d{4}\.\d{2} · \d{2}-20~\d{2}-19/)
+    await expect(ask.getByTestId('month-ask')).toContainText(
+      /지금 이번 달\s*\d{4}\.\d{2} · \d{2}-10~\d{2}-09/,
+    )
+    await expect(ask.getByTestId('month-ask')).toContainText(
+      /바꾼 뒤 이번 달\s*\d{4}\.\d{2} · \d{2}-20~\d{2}-19/,
+    )
     await ask.getByRole('button', { name: '취소', exact: true }).click()
     await expect(ask).toBeHidden()
     expect(await saved()).toEqual([pay0 + 1_000, 10])
-    await expect(d.getByLabel('월 실수령 (예상 금액)')).toHaveValue((pay0 + 2_000).toLocaleString('en-US'))
+    await expect(d.getByLabel('월 실수령 (예상 금액)')).toHaveValue(
+      (pay0 + 2_000).toLocaleString('en-US'),
+    )
     await expect(d.getByRole('button', { name: /^월급일 / })).toContainText('20일')
     // confirmed: both saved with one request
     await save(d)
-    const put = page.waitForResponse((r) => r.request().method() === 'PUT' && new URL(r.url()).pathname === '/api/settings')
+    const put = page.waitForResponse(
+      (r) => r.request().method() === 'PUT' && new URL(r.url()).pathname === '/api/settings',
+    )
     await ask.getByRole('button', { name: '바꾸기', exact: true }).click()
     expect((await put).ok()).toBe(true)
     await expect(ask).toBeHidden()
@@ -379,7 +528,17 @@ test('(A-46) 월급: the amount saved and read back; under a pay basis a changed
     await expect(page.getByTestId('reg-salary')).toContainText('매달 20일')
 
     // the calendar basis: saved without a question; the old amount saved back and read back
-    expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 20, payShift: 'none', monthBasis: 'calendar', monthBasisCardId: null })).status).toBe(200)
+    expect(
+      (
+        await api(request, 'PUT', '/api/settings', {
+          ...s0,
+          payDay: 20,
+          payShift: 'none',
+          monthBasis: 'calendar',
+          monthBasisCardId: null,
+        })
+      ).status,
+    ).toBe(200)
     await openIncome(page)
     d = await open()
     await pick(d, '월급일', '10일')
@@ -397,7 +556,10 @@ test('(A-46) 월급: the amount saved and read back; under a pay basis a changed
 })
 
 // was rc1-calc.spec.ts A-47 (review 6 finding 3): the list names the month that really counts a yearly income next.
-test('(A-47) a yearly income\'s "다음" is the month whose period holds its date — a pay basis of the 25th puts the 28th in the next month; the calendar basis the month of its number', async ({ page, request }) => {
+test('(A-47) a yearly income\'s "다음" is the month whose period holds its date — a pay basis of the 25th puts the 28th in the next month; the calendar basis the month of its number', async ({
+  page,
+  request,
+}) => {
   const st = await state(request)
   const s0 = st.settings
   const prefs = st.preferences
@@ -406,19 +568,49 @@ test('(A-47) a yearly income\'s "다음" is the month whose period holds its dat
   const after = new Date(t.getFullYear(), t.getMonth() + 1, 1)
   const word = (d: Date) => `다음: ${d.getFullYear()}년 ${d.getMonth() + 1}월`
   const name = `${MARK}-yearly`
-  const made = await api(request, 'POST', '/api/incomes', { name, cycle: 'yearly', month: t.getMonth() + 1, day: 28, amount: 400_000, note: '' })
+  const made = await api(request, 'POST', '/api/incomes', {
+    name,
+    cycle: 'yearly',
+    month: t.getMonth() + 1,
+    day: 28,
+    amount: 400_000,
+    note: '',
+  })
   expect(made.status).toBe(201)
   const id = (made.json as { id: string }).id
   try {
-    expect((await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'ko' })).status).toBe(200)
-    expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 25, payShift: 'none', monthBasis: 'pay', monthBasisCardId: null, monthNaming: 'auto' })).status).toBe(200)
+    expect(
+      (await api(request, 'PUT', '/api/preferences', { ...prefs, language: 'ko' })).status,
+    ).toBe(200)
+    expect(
+      (
+        await api(request, 'PUT', '/api/settings', {
+          ...s0,
+          payDay: 25,
+          payShift: 'none',
+          monthBasis: 'pay',
+          monthBasisCardId: null,
+          monthNaming: 'auto',
+        })
+      ).status,
+    ).toBe(200)
     await openIncome(page)
     await expect(monthHead(page)).toHaveText(`${t.getMonth() + 1}월 합계`)
     await expect(page.getByTestId('income-month')).not.toContainText(name)
     await tab(page, '정기 수입')
     await expect(page.getByTestId(`reg-${id}`)).toContainText(word(after))
     await expect(page.getByTestId(`reg-${id}`)).not.toContainText(word(t))
-    expect((await api(request, 'PUT', '/api/settings', { ...s0, payDay: 25, payShift: 'none', monthBasis: 'calendar', monthBasisCardId: null })).status).toBe(200)
+    expect(
+      (
+        await api(request, 'PUT', '/api/settings', {
+          ...s0,
+          payDay: 25,
+          payShift: 'none',
+          monthBasis: 'calendar',
+          monthBasisCardId: null,
+        })
+      ).status,
+    ).toBe(200)
     await openIncome(page)
     await tab(page, '받은 돈')
     await expect(monthHead(page)).toHaveText(`${now.getMonth() + 1}월 합계`)
@@ -431,7 +623,10 @@ test('(A-47) a yearly income\'s "다음" is the month whose period holds its dat
   }
 })
 
-test('the memo is a default field in every dialog: always shown, several lines, saved and read back as typed', async ({ page, request }) => {
+test('the memo is a default field in every dialog: always shown, several lines, saved and read back as typed', async ({
+  page,
+  request,
+}) => {
   const name = `${MARK}-memo`
   const memo = `${MARK} first line\nsecond line`
   const mine = async () => (await state(request)).incomes.filter((x) => x.name === name)
@@ -458,7 +653,9 @@ test('the memo is a default field in every dialog: always shown, several lines, 
     await tab(page, '받은 돈')
 
     // the actual-amount dialog
-    await row(page, made!.id).getByRole('button', { name: `${name} 실제 금액 넣기` }).click()
+    await row(page, made!.id)
+      .getByRole('button', { name: `${name} 실제 금액 넣기` })
+      .click()
     d = dialog(page, `실제 금액 넣기 · ${name}`)
     expect(await isArea(d.getByLabel('메모'))).toBe(true)
     await d.getByLabel('메모').fill(memo)
@@ -479,18 +676,26 @@ test('the memo is a default field in every dialog: always shown, several lines, 
   }
 })
 
-test('on a phone, choosing 해마다 moves nothing: the month comes beside the day, the fields under it and the save button stay', async ({ page }) => {
+test('on a phone, choosing 해마다 moves nothing: the month comes beside the day, the fields under it and the save button stay', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openIncome(page)
   await page.getByRole('button', { name: '수입 추가' }).first().click()
   const d = dialog(page, '수입 추가')
-  const at = async () => Promise.all([
-    d.getByRole('button', { name: '해마다', exact: true }),
-    d.getByRole('button', { name: /^들어오는 날 / }),
-    d.getByLabel('예상 금액'),
-    d.getByLabel('메모'),
-    d.getByRole('button', { name: '저장', exact: true }),
-  ].map(async (l) => { const b = (await l.boundingBox())!; return [Math.round(b.x), Math.round(b.y)] }))
+  const at = async () =>
+    Promise.all(
+      [
+        d.getByRole('button', { name: '해마다', exact: true }),
+        d.getByRole('button', { name: /^들어오는 날 / }),
+        d.getByLabel('예상 금액'),
+        d.getByLabel('메모'),
+        d.getByRole('button', { name: '저장', exact: true }),
+      ].map(async (l) => {
+        const b = (await l.boundingBox())!
+        return [Math.round(b.x), Math.round(b.y)]
+      }),
+    )
   const before = await at()
   await d.getByRole('button', { name: '해마다', exact: true }).click()
   await expect(d.getByRole('button', { name: /^들어오는 달 / })).toBeVisible()

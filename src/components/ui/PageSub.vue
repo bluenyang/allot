@@ -6,6 +6,11 @@
 <template>
   <div class="psub">
     <slot />
-    <div v-if="$slots.actions" class="psa"><slot name="actions" /></div>
+    <div
+      v-if="$slots.actions"
+      class="psa"
+    >
+      <slot name="actions" />
+    </div>
   </div>
 </template>

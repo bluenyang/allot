@@ -3,86 +3,276 @@
    브랜드 · 경고), each with a soft ground; the kit's older pairs (mark / ink) point at the same value. Categories
    (생활 · 구독 · 저축 · 투자) have no colour of their own: the --c-* tokens are neutrals. The two dark blocks must stay
    identical. */
-:root{
+:root {
   /* 바탕 · 표면 · 선 · 글자 */
-  --page:#F4F5F7; --card:#FFFFFF; --panel:#FFFFFF; --hover:#F0F1F4; --row-hover:#F7F8FA; --tile:#F0F1F4; --soft:#F0F1F4;
-  --sel:#EAEAF7; --hover-2:#E8EAEE; --pale:#F0F1F4; --ibh:#E8EAEE; --iba:#DDE0E6;
-  --line:#E2E4E9; --hero-line:#E2E4E9; --line-2:#D3D6DD; --brand-line:#C9CAEC; --warn-line:#F0C3BF; --todo-line:#F0C3BF;
-  --ink:#16181D; --label:#2A2E37; --ink-2:#3A3F4A; --ink-3:#5B6170; --off:#5B6170;
-  --warn-box:#FBE7E5; --todo-bg:#FBE7E5; --field:#FFFFFF; --nav-on:#EAEAF7; --scroll-h:#B4B9C3;
+  --page: #f4f5f7;
+  --card: #ffffff;
+  --panel: #ffffff;
+  --hover: #f0f1f4;
+  --row-hover: #f7f8fa;
+  --tile: #f0f1f4;
+  --soft: #f0f1f4;
+  --sel: #eaeaf7;
+  --hover-2: #e8eaee;
+  --pale: #f0f1f4;
+  --ibh: #e8eaee;
+  --iba: #dde0e6;
+  --line: #e2e4e9;
+  --hero-line: #e2e4e9;
+  --line-2: #d3d6dd;
+  --brand-line: #c9caec;
+  --warn-line: #f0c3bf;
+  --todo-line: #f0c3bf;
+  --ink: #16181d;
+  --label: #2a2e37;
+  --ink-2: #3a3f4a;
+  --ink-3: #5b6170;
+  --off: #5b6170;
+  --warn-box: #fbe7e5;
+  --todo-bg: #fbe7e5;
+  --field: #ffffff;
+  --nav-on: #eaeaf7;
+  --scroll-h: #b4b9c3;
   /* 브랜드 */
-  --brand:#4547A9; --brand-h:#373990; --brand-bg:#EAEAF7; --on-brand:#FFFFFF;
+  --brand: #4547a9;
+  --brand-h: #373990;
+  --brand-bg: #eaeaf7;
+  --on-brand: #ffffff;
   /* text on a filled warn / danger / label colour; tooltip and toast (the design's tooltip: --tx ground, --sf text) */
-  --on-warn:#FFFFFF; --on-danger:#FFFFFF; --on-label:#FFFFFF; --tip-bg:#16181D; --tip-ink:#FFFFFF; --toast-ic:#8FD3AE;
+  --on-warn: #ffffff;
+  --on-danger: #ffffff;
+  --on-label: #ffffff;
+  --tip-bg: #16181d;
+  --tip-ink: #ffffff;
+  --toast-ic: #8fd3ae;
   /* 뜻 색: 진한 색 · 같은 색 (글자) · 옅은 바탕 */
-  --in:#2B744C; --in-ink:#2B744C; --in-bg:#E3F1E9;
-  --send:#2264C8; --send-ink:#1F5BB8; --send-bg:#E3ECFA;
-  --out:#A8511A; --out-ink:#A8511A; --out-bg:#FAEBE0;
-  --rest:#7A4C9F; --rest-ink:#7A4C9F; --rest-bg:#F1EAF7;
-  --warn:#B3261E; --warn-ink:#B3261E; --warn-bg:#FBE7E5;
-  --bal:#5B6170; --bal-ink:#3A3F4A; --bal-bg:#F0F1F4;
+  --in: #2b744c;
+  --in-ink: #2b744c;
+  --in-bg: #e3f1e9;
+  --send: #2264c8;
+  --send-ink: #1f5bb8;
+  --send-bg: #e3ecfa;
+  --out: #a8511a;
+  --out-ink: #a8511a;
+  --out-bg: #faebe0;
+  --rest: #7a4c9f;
+  --rest-ink: #7a4c9f;
+  --rest-bg: #f1eaf7;
+  --warn: #b3261e;
+  --warn-ink: #b3261e;
+  --warn-bg: #fbe7e5;
+  --bal: #5b6170;
+  --bal-ink: #3a3f4a;
+  --bal-bg: #f0f1f4;
   /* 넘친 만큼: 경고색 빗금 */
-  --over:repeating-linear-gradient(135deg, var(--warn) 0 4px, var(--warn-bg) 4px 8px);
-  --over-sm:repeating-linear-gradient(135deg, var(--warn) 0 2px, var(--warn-bg) 2px 4px);
+  --over: repeating-linear-gradient(135deg, var(--warn) 0 4px, var(--warn-bg) 4px 8px);
+  --over-sm: repeating-linear-gradient(135deg, var(--warn) 0 2px, var(--warn-bg) 2px 4px);
   /* 종류는 색 없이: 중립 */
-  --c-living:#5B6170; --c-living-ink:#3A3F4A; --c-living-bg:#F0F1F4;
-  --c-spend:var(--out); --c-spend-ink:var(--out-ink); --c-spend-bg:var(--out-bg);
-  --c-save:#5B6170; --c-save-ink:#3A3F4A; --c-save-bg:#F0F1F4;
-  --c-invest:#5B6170; --c-invest-ink:#3A3F4A; --c-invest-bg:#F0F1F4;
-  --c-none:#9AA1AE; --c-none-ink:#3A3F4A; --c-none-bg:#F0F1F4;
+  --c-living: #5b6170;
+  --c-living-ink: #3a3f4a;
+  --c-living-bg: #f0f1f4;
+  --c-spend: var(--out);
+  --c-spend-ink: var(--out-ink);
+  --c-spend-bg: var(--out-bg);
+  --c-save: #5b6170;
+  --c-save-ink: #3a3f4a;
+  --c-save-bg: #f0f1f4;
+  --c-invest: #5b6170;
+  --c-invest-ink: #3a3f4a;
+  --c-invest-bg: #f0f1f4;
+  --c-none: #9aa1ae;
+  --c-none-ink: #3a3f4a;
+  --c-none-bg: #f0f1f4;
   /* 그림자 · 창 뒤 가림 */
-  --sh-05:rgba(16,18,24,.05); --sh-12:rgba(16,18,24,.12); --sh-16:rgba(16,18,24,.14); --sh-18:rgba(16,18,24,.18);
-  --sh-20:rgba(16,18,24,.2); --sh-22:rgba(16,18,24,.22); --sh-25:rgba(16,18,24,.24); --scrim:rgba(16,18,24,.42);
+  --sh-05: rgba(16, 18, 24, 0.05);
+  --sh-12: rgba(16, 18, 24, 0.12);
+  --sh-16: rgba(16, 18, 24, 0.14);
+  --sh-18: rgba(16, 18, 24, 0.18);
+  --sh-20: rgba(16, 18, 24, 0.2);
+  --sh-22: rgba(16, 18, 24, 0.22);
+  --sh-25: rgba(16, 18, 24, 0.24);
+  --scrim: rgba(16, 18, 24, 0.42);
   /* 모서리 · 글꼴 */
-  --r-card:14px; --r-ctl:9px; --r-dlg:18px; --r-sm:7px;
-  --f-ui:'Pretendard Variable','Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
-  --f-mono:'IBM Plex Mono',monospace;
-  color-scheme:light;
+  --r-card: 14px;
+  --r-ctl: 9px;
+  --r-dlg: 18px;
+  --r-sm: 7px;
+  --f-ui:
+    'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic',
+    system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', monospace;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --page:#0F1116; --card:#171A21; --panel:#171A21; --hover:#1F232B; --row-hover:#1B1E25; --tile:#1F232B; --soft:#1F232B;
-  --sel:#1F2040; --hover-2:#252A33; --pale:#1F232B; --ibh:#252A33; --iba:#2E333D;
-  --line:#2B303A; --hero-line:#2B303A; --line-2:#363C47; --brand-line:#34366A; --warn-line:#5A2C28; --todo-line:#5A2C28;
-  --ink:#E7E9EE; --label:#D2D5DC; --ink-2:#BCC1CA; --ink-3:#9AA1AE; --off:#9AA1AE;
-  --warn-box:#351816; --todo-bg:#351816; --field:#171A21; --nav-on:#1F2040; --scroll-h:#4A505C;
-  --brand:#8E90F0; --brand-h:#A9ABF4; --brand-bg:#1F2040; --on-brand:#0F1116;
-  --on-warn:#0F1116; --on-danger:#0F1116; --on-label:#0F1116; --tip-bg:#E7E9EE; --tip-ink:#171A21; --toast-ic:#5CC28C;
-  --in:#5CC28C; --in-ink:#5CC28C; --in-bg:#17291F;
-  --send:#6FA3F2; --send-ink:#7FAEF4; --send-bg:#16213A;
-  --out:#E69460; --out-ink:#E69460; --out-bg:#2E1F15;
-  --rest:#B892DA; --rest-ink:#B892DA; --rest-bg:#251C2F;
-  --warn:#F07D72; --warn-ink:#F07D72; --warn-bg:#351816;
-  --bal:#9AA1AE; --bal-ink:#BCC1CA; --bal-bg:#1F232B;
-  --c-living:#9AA1AE; --c-living-ink:#BCC1CA; --c-living-bg:#1F232B;
-  --c-save:#9AA1AE; --c-save-ink:#BCC1CA; --c-save-bg:#1F232B;
-  --c-invest:#9AA1AE; --c-invest-ink:#BCC1CA; --c-invest-bg:#1F232B;
-  --c-none:#6B7280; --c-none-ink:#BCC1CA; --c-none-bg:#1F232B;
-  --sh-05:rgba(0,0,0,.12); --sh-12:rgba(0,0,0,.26); --sh-16:rgba(0,0,0,.35); --sh-18:rgba(0,0,0,.40);
-  --sh-20:rgba(0,0,0,.44); --sh-22:rgba(0,0,0,.48); --sh-25:rgba(0,0,0,.55); --scrim:rgba(0,0,0,.6);
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --page:#0F1116; --card:#171A21; --panel:#171A21; --hover:#1F232B; --row-hover:#1B1E25; --tile:#1F232B; --soft:#1F232B;
-  --sel:#1F2040; --hover-2:#252A33; --pale:#1F232B; --ibh:#252A33; --iba:#2E333D;
-  --line:#2B303A; --hero-line:#2B303A; --line-2:#363C47; --brand-line:#34366A; --warn-line:#5A2C28; --todo-line:#5A2C28;
-  --ink:#E7E9EE; --label:#D2D5DC; --ink-2:#BCC1CA; --ink-3:#9AA1AE; --off:#9AA1AE;
-  --warn-box:#351816; --todo-bg:#351816; --field:#171A21; --nav-on:#1F2040; --scroll-h:#4A505C;
-  --brand:#8E90F0; --brand-h:#A9ABF4; --brand-bg:#1F2040; --on-brand:#0F1116;
-  --on-warn:#0F1116; --on-danger:#0F1116; --on-label:#0F1116; --tip-bg:#E7E9EE; --tip-ink:#171A21; --toast-ic:#5CC28C;
-  --in:#5CC28C; --in-ink:#5CC28C; --in-bg:#17291F;
-  --send:#6FA3F2; --send-ink:#7FAEF4; --send-bg:#16213A;
-  --out:#E69460; --out-ink:#E69460; --out-bg:#2E1F15;
-  --rest:#B892DA; --rest-ink:#B892DA; --rest-bg:#251C2F;
-  --warn:#F07D72; --warn-ink:#F07D72; --warn-bg:#351816;
-  --bal:#9AA1AE; --bal-ink:#BCC1CA; --bal-bg:#1F232B;
-  --c-living:#9AA1AE; --c-living-ink:#BCC1CA; --c-living-bg:#1F232B;
-  --c-save:#9AA1AE; --c-save-ink:#BCC1CA; --c-save-bg:#1F232B;
-  --c-invest:#9AA1AE; --c-invest-ink:#BCC1CA; --c-invest-bg:#1F232B;
-  --c-none:#6B7280; --c-none-ink:#BCC1CA; --c-none-bg:#1F232B;
-  --sh-05:rgba(0,0,0,.12); --sh-12:rgba(0,0,0,.26); --sh-16:rgba(0,0,0,.35); --sh-18:rgba(0,0,0,.40);
-  --sh-20:rgba(0,0,0,.44); --sh-22:rgba(0,0,0,.48); --sh-25:rgba(0,0,0,.55); --scrim:rgba(0,0,0,.6);
-  color-scheme:dark;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --page: #0f1116;
+    --card: #171a21;
+    --panel: #171a21;
+    --hover: #1f232b;
+    --row-hover: #1b1e25;
+    --tile: #1f232b;
+    --soft: #1f232b;
+    --sel: #1f2040;
+    --hover-2: #252a33;
+    --pale: #1f232b;
+    --ibh: #252a33;
+    --iba: #2e333d;
+    --line: #2b303a;
+    --hero-line: #2b303a;
+    --line-2: #363c47;
+    --brand-line: #34366a;
+    --warn-line: #5a2c28;
+    --todo-line: #5a2c28;
+    --ink: #e7e9ee;
+    --label: #d2d5dc;
+    --ink-2: #bcc1ca;
+    --ink-3: #9aa1ae;
+    --off: #9aa1ae;
+    --warn-box: #351816;
+    --todo-bg: #351816;
+    --field: #171a21;
+    --nav-on: #1f2040;
+    --scroll-h: #4a505c;
+    --brand: #8e90f0;
+    --brand-h: #a9abf4;
+    --brand-bg: #1f2040;
+    --on-brand: #0f1116;
+    --on-warn: #0f1116;
+    --on-danger: #0f1116;
+    --on-label: #0f1116;
+    --tip-bg: #e7e9ee;
+    --tip-ink: #171a21;
+    --toast-ic: #5cc28c;
+    --in: #5cc28c;
+    --in-ink: #5cc28c;
+    --in-bg: #17291f;
+    --send: #6fa3f2;
+    --send-ink: #7faef4;
+    --send-bg: #16213a;
+    --out: #e69460;
+    --out-ink: #e69460;
+    --out-bg: #2e1f15;
+    --rest: #b892da;
+    --rest-ink: #b892da;
+    --rest-bg: #251c2f;
+    --warn: #f07d72;
+    --warn-ink: #f07d72;
+    --warn-bg: #351816;
+    --bal: #9aa1ae;
+    --bal-ink: #bcc1ca;
+    --bal-bg: #1f232b;
+    --c-living: #9aa1ae;
+    --c-living-ink: #bcc1ca;
+    --c-living-bg: #1f232b;
+    --c-save: #9aa1ae;
+    --c-save-ink: #bcc1ca;
+    --c-save-bg: #1f232b;
+    --c-invest: #9aa1ae;
+    --c-invest-ink: #bcc1ca;
+    --c-invest-bg: #1f232b;
+    --c-none: #6b7280;
+    --c-none-ink: #bcc1ca;
+    --c-none-bg: #1f232b;
+    --sh-05: rgba(0, 0, 0, 0.12);
+    --sh-12: rgba(0, 0, 0, 0.26);
+    --sh-16: rgba(0, 0, 0, 0.35);
+    --sh-18: rgba(0, 0, 0, 0.4);
+    --sh-20: rgba(0, 0, 0, 0.44);
+    --sh-22: rgba(0, 0, 0, 0.48);
+    --sh-25: rgba(0, 0, 0, 0.55);
+    --scrim: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --page: #0f1116;
+  --card: #171a21;
+  --panel: #171a21;
+  --hover: #1f232b;
+  --row-hover: #1b1e25;
+  --tile: #1f232b;
+  --soft: #1f232b;
+  --sel: #1f2040;
+  --hover-2: #252a33;
+  --pale: #1f232b;
+  --ibh: #252a33;
+  --iba: #2e333d;
+  --line: #2b303a;
+  --hero-line: #2b303a;
+  --line-2: #363c47;
+  --brand-line: #34366a;
+  --warn-line: #5a2c28;
+  --todo-line: #5a2c28;
+  --ink: #e7e9ee;
+  --label: #d2d5dc;
+  --ink-2: #bcc1ca;
+  --ink-3: #9aa1ae;
+  --off: #9aa1ae;
+  --warn-box: #351816;
+  --todo-bg: #351816;
+  --field: #171a21;
+  --nav-on: #1f2040;
+  --scroll-h: #4a505c;
+  --brand: #8e90f0;
+  --brand-h: #a9abf4;
+  --brand-bg: #1f2040;
+  --on-brand: #0f1116;
+  --on-warn: #0f1116;
+  --on-danger: #0f1116;
+  --on-label: #0f1116;
+  --tip-bg: #e7e9ee;
+  --tip-ink: #171a21;
+  --toast-ic: #5cc28c;
+  --in: #5cc28c;
+  --in-ink: #5cc28c;
+  --in-bg: #17291f;
+  --send: #6fa3f2;
+  --send-ink: #7faef4;
+  --send-bg: #16213a;
+  --out: #e69460;
+  --out-ink: #e69460;
+  --out-bg: #2e1f15;
+  --rest: #b892da;
+  --rest-ink: #b892da;
+  --rest-bg: #251c2f;
+  --warn: #f07d72;
+  --warn-ink: #f07d72;
+  --warn-bg: #351816;
+  --bal: #9aa1ae;
+  --bal-ink: #bcc1ca;
+  --bal-bg: #1f232b;
+  --c-living: #9aa1ae;
+  --c-living-ink: #bcc1ca;
+  --c-living-bg: #1f232b;
+  --c-save: #9aa1ae;
+  --c-save-ink: #bcc1ca;
+  --c-save-bg: #1f232b;
+  --c-invest: #9aa1ae;
+  --c-invest-ink: #bcc1ca;
+  --c-invest-bg: #1f232b;
+  --c-none: #6b7280;
+  --c-none-ink: #bcc1ca;
+  --c-none-bg: #1f232b;
+  --sh-05: rgba(0, 0, 0, 0.12);
+  --sh-12: rgba(0, 0, 0, 0.26);
+  --sh-16: rgba(0, 0, 0, 0.35);
+  --sh-18: rgba(0, 0, 0, 0.4);
+  --sh-20: rgba(0, 0, 0, 0.44);
+  --sh-22: rgba(0, 0, 0, 0.48);
+  --sh-25: rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
 }
 /* 글자 (root): 본문 14 · 400 · 1.5 · −0.005em */
-html,body{min-height:100%}
-body{color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+html,
+body {
+  min-height: 100%;
+}
+body {
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}

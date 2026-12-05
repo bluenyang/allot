@@ -2,6 +2,7 @@
 // Every field remembers where its value came from; a field set by env is locked in the admin
 // screen. With nothing configured only password login is on, and every sign-up is closed.
 import { eq } from 'drizzle-orm'
+
 import { decryptField, SYSTEM } from './crypto/keys'
 import { db } from './db/client'
 import * as t from './db/schema'
@@ -40,7 +41,16 @@ export interface ProviderConfig {
   groupsClaim: string
 }
 
-export type Field = 'enabled' | 'signup' | 'name' | 'clientId' | 'clientSecret' | 'discoveryUrl' | 'scopes' | 'groupsClaim' | `rules.${RuleKind}`
+export type Field =
+  | 'enabled'
+  | 'signup'
+  | 'name'
+  | 'clientId'
+  | 'clientSecret'
+  | 'discoveryUrl'
+  | 'scopes'
+  | 'groupsClaim'
+  | `rules.${RuleKind}`
 export type Source = 'default' | 'db' | 'env'
 
 export interface AuthConfig {
@@ -50,17 +60,39 @@ export interface AuthConfig {
   problems: Partial<Record<ProviderId, Msg>>
 }
 
-const NAMES: Record<ProviderId, string> = { password: '비밀번호', oidc: 'OIDC', github: 'GitHub', google: 'Google' }
-const DEFAULT_SCOPES: Record<ProviderId, string[]> = { password: [], oidc: ['openid', 'email', 'profile'], github: [], google: [] }
+const NAMES: Record<ProviderId, string> = {
+  password: '비밀번호',
+  oidc: 'OIDC',
+  github: 'GitHub',
+  google: 'Google',
+}
+const DEFAULT_SCOPES: Record<ProviderId, string[]> = {
+  password: [],
+  oidc: ['openid', 'email', 'profile'],
+  github: [],
+  google: [],
+}
 
 function defaults(id: ProviderId): ProviderConfig {
   return {
-    id, enabled: id === 'password', signup: 'closed', rules: { emails: [], groups: [], orgs: [], domains: [] },
-    name: NAMES[id], clientId: '', clientSecret: '', discoveryUrl: '', scopes: DEFAULT_SCOPES[id], groupsClaim: 'groups',
+    id,
+    enabled: id === 'password',
+    signup: 'closed',
+    rules: { emails: [], groups: [], orgs: [], domains: [] },
+    name: NAMES[id],
+    clientId: '',
+    clientSecret: '',
+    discoveryUrl: '',
+    scopes: DEFAULT_SCOPES[id],
+    groupsClaim: 'groups',
   }
 }
 
-const list = (raw: string) => raw.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean)
+const list = (raw: string) =>
+  raw
+    .split(/[,\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
 const lowerList = (raw: string) => list(raw).map((s) => s.toLowerCase())
 
 function bool(name: string, raw: string): boolean {
@@ -76,7 +108,12 @@ function signupOf(name: string, raw: string): Signup {
   throw new Error(`${name}: use one of ${SIGNUPS.join(', ')}, got "${raw}"`)
 }
 
-const ENV_RULE: Record<RuleKind, string> = { emails: 'ALLOW_EMAILS', groups: 'ALLOW_GROUPS', orgs: 'ALLOW_ORGS', domains: 'ALLOW_DOMAINS' }
+const ENV_RULE: Record<RuleKind, string> = {
+  emails: 'ALLOW_EMAILS',
+  groups: 'ALLOW_GROUPS',
+  orgs: 'ALLOW_ORGS',
+  domains: 'ALLOW_DOMAINS',
+}
 
 /** Apply the env values for one provider; returns the fields they set. */
 function applyEnv(p: ProviderConfig, env: Record<string, string | undefined>): Field[] {
@@ -92,17 +129,36 @@ function applyEnv(p: ProviderConfig, env: Record<string, string | undefined>): F
     apply(v)
     set.push(f)
   }
-  take('enabled', 'ENABLED', (v) => { p.enabled = bool(pre + 'ENABLED', v) })
+  take('enabled', 'ENABLED', (v) => {
+    p.enabled = bool(pre + 'ENABLED', v)
+  })
   if (p.id === 'password') return set
-  take('signup', 'SIGNUP', (v) => { p.signup = signupOf(pre + 'SIGNUP', v) })
-  take('clientId', 'CLIENT_ID', (v) => { p.clientId = v.trim() })
-  take('clientSecret', 'CLIENT_SECRET', (v) => { p.clientSecret = v.trim() })
-  for (const k of RULES_OF[p.id]) take(`rules.${k}`, ENV_RULE[k], (v) => { p.rules[k] = k === 'groups' || k === 'orgs' ? list(v) : lowerList(v) })
+  take('signup', 'SIGNUP', (v) => {
+    p.signup = signupOf(pre + 'SIGNUP', v)
+  })
+  take('clientId', 'CLIENT_ID', (v) => {
+    p.clientId = v.trim()
+  })
+  take('clientSecret', 'CLIENT_SECRET', (v) => {
+    p.clientSecret = v.trim()
+  })
+  for (const k of RULES_OF[p.id])
+    take(`rules.${k}`, ENV_RULE[k], (v) => {
+      p.rules[k] = k === 'groups' || k === 'orgs' ? list(v) : lowerList(v)
+    })
   if (p.id === 'oidc') {
-    take('name', 'NAME', (v) => { p.name = v.trim() })
-    take('discoveryUrl', 'DISCOVERY_URL', (v) => { p.discoveryUrl = v.trim() })
-    take('scopes', 'SCOPES', (v) => { p.scopes = list(v) })
-    take('groupsClaim', 'GROUPS_CLAIM', (v) => { p.groupsClaim = v.trim() })
+    take('name', 'NAME', (v) => {
+      p.name = v.trim()
+    })
+    take('discoveryUrl', 'DISCOVERY_URL', (v) => {
+      p.discoveryUrl = v.trim()
+    })
+    take('scopes', 'SCOPES', (v) => {
+      p.scopes = list(v)
+    })
+    take('groupsClaim', 'GROUPS_CLAIM', (v) => {
+      p.groupsClaim = v.trim()
+    })
   }
   return set
 }
@@ -110,23 +166,56 @@ function applyEnv(p: ProviderConfig, env: Record<string, string | undefined>): F
 type Row = typeof t.authProvider.$inferSelect
 
 /** Apply one stored row; returns the fields it set. Adds the provider to `undecryptable` when its stored secret cannot be opened. */
-async function applyRow(p: ProviderConfig, row: Row, undecryptable: Set<ProviderId>): Promise<Field[]> {
+async function applyRow(
+  p: ProviderConfig,
+  row: Row,
+  undecryptable: Set<ProviderId>,
+): Promise<Field[]> {
   const set: Field[] = []
-  if (row.enabled !== null) { p.enabled = row.enabled; set.push('enabled') }
+  if (row.enabled !== null) {
+    p.enabled = row.enabled
+    set.push('enabled')
+  }
   if (p.id === 'password') return set
-  if (row.signup) { p.signup = row.signup as Signup; set.push('signup') }
+  if (row.signup) {
+    p.signup = row.signup as Signup
+    set.push('signup')
+  }
   for (const k of RULES_OF[p.id]) {
     const v = row.rules?.[k]
-    if (Array.isArray(v)) { p.rules[k] = v.map(String); set.push(`rules.${k}`) }
+    if (Array.isArray(v)) {
+      p.rules[k] = v.map(String)
+      set.push(`rules.${k}`)
+    }
   }
   const o = row.options ?? {}
-  const str = (k: string) => (typeof o[k] === 'string' && (o[k] as string).trim() !== '' ? (o[k] as string).trim() : undefined)
-  const s1 = str('clientId'); if (s1 !== undefined) { p.clientId = s1; set.push('clientId') }
+  const str = (k: string) =>
+    typeof o[k] === 'string' && (o[k] as string).trim() !== '' ? (o[k] as string).trim() : undefined
+  const s1 = str('clientId')
+  if (s1 !== undefined) {
+    p.clientId = s1
+    set.push('clientId')
+  }
   if (p.id === 'oidc') {
-    const n = str('name'); if (n !== undefined) { p.name = n; set.push('name') }
-    const d = str('discoveryUrl'); if (d !== undefined) { p.discoveryUrl = d; set.push('discoveryUrl') }
-    const g = str('groupsClaim'); if (g !== undefined) { p.groupsClaim = g; set.push('groupsClaim') }
-    if (Array.isArray(o.scopes) && o.scopes.length) { p.scopes = o.scopes.map(String); set.push('scopes') }
+    const n = str('name')
+    if (n !== undefined) {
+      p.name = n
+      set.push('name')
+    }
+    const d = str('discoveryUrl')
+    if (d !== undefined) {
+      p.discoveryUrl = d
+      set.push('discoveryUrl')
+    }
+    const g = str('groupsClaim')
+    if (g !== undefined) {
+      p.groupsClaim = g
+      set.push('groupsClaim')
+    }
+    if (Array.isArray(o.scopes) && o.scopes.length) {
+      p.scopes = o.scopes.map(String)
+      set.push('scopes')
+    }
   }
   if (row.clientSecretEnc) {
     // A stored secret that cannot be opened (the master key changed and the old one is not in
@@ -145,7 +234,11 @@ async function applyRow(p: ProviderConfig, row: Row, undecryptable: Set<Provider
 const LOST_SECRET = m('lostSecret')
 
 /** Where a provider's client secret is sealed (AAD). */
-export const secretRef = (id: ProviderId) => ({ table: 'auth_provider', column: 'client_secret', row: id })
+export const secretRef = (id: ProviderId) => ({
+  table: 'auth_provider',
+  column: 'client_secret',
+  row: id,
+})
 
 /** Is the app in production mode (explicit TRUSTED_ORIGINS)? Then discovery must be https. */
 const production = () => !!process.env.TRUSTED_ORIGINS?.trim()
@@ -158,8 +251,13 @@ export function problemOf(p: ProviderConfig, isProduction = production()): Msg |
   if (p.id === 'oidc') {
     if (!p.discoveryUrl) return m('discoveryMissing')
     let u: URL
-    try { u = new URL(p.discoveryUrl) } catch { return m('discoveryNotUrl') }
-    if (u.protocol !== 'https:' && !(u.protocol === 'http:' && !isProduction)) return m('discoveryHttps')
+    try {
+      u = new URL(p.discoveryUrl)
+    } catch {
+      return m('discoveryNotUrl')
+    }
+    if (u.protocol !== 'https:' && !(u.protocol === 'http:' && !isProduction))
+      return m('discoveryHttps')
     if (!p.scopes.includes('openid')) return m('scopeOpenid')
     if (!p.groupsClaim) return m('groupsClaimEmpty')
   }
@@ -167,7 +265,9 @@ export function problemOf(p: ProviderConfig, isProduction = production()): Msg |
 }
 
 /** Load the configuration: defaults ← database ← env. Throws on a malformed env value. */
-export async function loadAuthConfig(env: Record<string, string | undefined> = process.env): Promise<AuthConfig> {
+export async function loadAuthConfig(
+  env: Record<string, string | undefined> = process.env,
+): Promise<AuthConfig> {
   const rows = await db.select().from(t.authProvider)
   const providers = {} as AuthConfig['providers']
   const source = {} as AuthConfig['source']
@@ -183,17 +283,24 @@ export async function loadAuthConfig(env: Record<string, string | undefined> = p
     providers[id] = p
     source[id] = src
     // An env secret replaces a stored one that cannot be opened.
-    const problem = undecryptable.has(id) && src.clientSecret !== 'env' ? (p.enabled ? LOST_SECRET : undefined) : problemOf(p)
+    const problem =
+      undecryptable.has(id) && src.clientSecret !== 'env'
+        ? p.enabled
+          ? LOST_SECRET
+          : undefined
+        : problemOf(p)
     if (problem) problems[id] = problem
   }
   return { providers, source, problems }
 }
 
 /** Is this provider usable right now (on, and nothing missing)? */
-export const usable = (cfg: AuthConfig, id: ProviderId) => cfg.providers[id].enabled && !cfg.problems[id]
+export const usable = (cfg: AuthConfig, id: ProviderId) =>
+  cfg.providers[id].enabled && !cfg.problems[id]
 
 /** The public list for the login screen: id and display name only. */
-export const publicMethods = (cfg: AuthConfig) => PROVIDERS.filter((id) => usable(cfg, id)).map((id) => ({ id, name: cfg.providers[id].name }))
+export const publicMethods = (cfg: AuthConfig) =>
+  PROVIDERS.filter((id) => usable(cfg, id)).map((id) => ({ id, name: cfg.providers[id].name }))
 
 export async function readProviderRow(id: ProviderId) {
   return (await db.select().from(t.authProvider).where(eq(t.authProvider.id, id)))[0]

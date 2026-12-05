@@ -174,7 +174,13 @@ export interface LivingItem {
 }
 
 /** 월급이 가는 곳. 이름은 사용자 데이터이고, 종류가 금액 계산 방식을 정한다. */
-export type AllocationKind = 'living' | 'subscriptions' | 'fixed' | 'remainder' | 'saving' | 'invest'
+export type AllocationKind =
+  | 'living'
+  | 'subscriptions'
+  | 'fixed'
+  | 'remainder'
+  | 'saving'
+  | 'invest'
 export interface AllocationTarget {
   id: string
   name: string
@@ -212,7 +218,17 @@ export interface Phase {
   note?: string
 }
 
-export type EventKind = '통장' | '구독' | '분배' | '정책' | '세금' | '카드' | '저축' | '수입' | '대출' | '투자'
+export type EventKind =
+  | '통장'
+  | '구독'
+  | '분배'
+  | '정책'
+  | '세금'
+  | '카드'
+  | '저축'
+  | '수입'
+  | '대출'
+  | '투자'
 export type EventState = 'done' | 'doing' | 'todo'
 
 export interface PlanEvent {
@@ -290,7 +306,10 @@ export interface AccountTransfer {
 
 /** What an outgo card holds (spec 019 S-35): a subscription, a living item, a one-off spending or a credit card. */
 export type OutgoItemType = 'subscription' | 'living' | 'spending' | 'card'
-export interface OutgoItemRef { type: OutgoItemType; id: string }
+export interface OutgoItemRef {
+  type: OutgoItemType
+  id: string
+}
 /**
  * An outgo card of the money flow (spec 019 S-35): a bundle of what goes out, attached to an income card or an account
  * card — exactly one of `sourceAccountId` (an account) and `sourceIncome` ('salary' or an income's id). 'regular' (정기지출)

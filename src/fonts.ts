@@ -1,9 +1,10 @@
+import pretendardLicense from 'pretendard/dist/LICENSE.txt?url&no-inline'
 // Bundled fonts (spec 007 S-1, spec 019 S-2): no request to a font CDN. Loaded as their own chunk so
 // the font does not block the first paint; until then the system font shows.
 // UI: Pretendard, the variable woff2 (weights 45–920, SIL OFL 1.1) from the `pretendard` package,
 // served by this app; its licence goes into the build next to it. Codes and dates: IBM Plex Mono.
 import pretendard from 'pretendard/dist/web/variable/woff2/PretendardVariable.woff2?url'
-import pretendardLicense from 'pretendard/dist/LICENSE.txt?url&no-inline'
+
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 
