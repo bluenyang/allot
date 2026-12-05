@@ -5,13 +5,12 @@
 // `data` is the resource's request body. Call everything here inside asUser(uid, …).
 import { randomUUID } from 'node:crypto'
 
-import { and, eq, inArray, isNotNull, ne, or, sql } from 'drizzle-orm'
-import { getTableName } from 'drizzle-orm'
+import { and, eq, getTableName, inArray, isNotNull, ne, or, sql } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
-import { z } from 'zod'
+import type { z } from 'zod'
 
 import type { AccountUse } from '../src/data/types'
-import { childrenOf, keyOf, readRow, Recorder, whereKey, type RowKey } from './changes'
+import { childrenOf, keyOf, readRow, type Recorder, whereKey, type RowKey } from './changes'
 import type { Db } from './db/client'
 import type { OwnedTable } from './db/owned'
 import * as t from './db/schema'

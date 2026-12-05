@@ -2,7 +2,7 @@
 
 declare module '*.vue' {
   import type { DefineComponent } from 'vue'
-  const c: DefineComponent<{}, {}, any>
+  const c: DefineComponent<{}, {}, unknown>
   export default c
 }
 

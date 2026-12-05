@@ -10,8 +10,7 @@ import { createHash } from 'node:crypto'
 
 import { requireMcpAuth } from '@better-auth/mcp'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server'
-import { eq } from 'drizzle-orm'
-import { and } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import type { Context, Hono } from 'hono'
 
 import type { AppEnv } from '../app-env'

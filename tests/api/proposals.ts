@@ -14,7 +14,7 @@ import * as t from '../../server/db/schema'
 import { asUser } from '../../server/db/scope'
 import { ensureAdmin } from '../../server/db/seed'
 import { overview } from '../../server/mcp/views'
-import { applyOps, parseOp } from '../../server/ops'
+import { applyOps, type Op, parseOp } from '../../server/ops'
 import {
   applyProposal,
   getProposal,
@@ -71,7 +71,7 @@ async function waitBlocked(atLeast = 1) {
   return false
 }
 /** An ordinary write (the screen's path) that stays open, holding what it locked, until release(). */
-async function holdWrite(uid: string, op: import('../../server/ops').Op) {
+async function holdWrite(uid: string, op: Op) {
   let release!: () => void
   const gate = new Promise<void>((r) => {
     release = r
