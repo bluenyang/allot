@@ -152,7 +152,7 @@ function keepMat(a: Account, month: string) {
             <template v-else>
               <span class="pfn" :style="{ color: p.status === 'applied' && proposals.decided[p.id] !== 'reverted' ? 'var(--in-ink)' : undefined, fontWeight: 600, fontSize: '13px' }">{{ handledNote(p) }}</span>
               <Button v-if="canUndo(p)" sm icon="undo" :disabled="!!proposals.busy" @click="undo(p.id)">{{ t('pending.undo') }}</Button>
-              <OpenLink v-if="p.status === 'applied'" to="/history" :name="t('shell.pages.history')" />
+              <Button v-if="p.status === 'applied'" sm kind="ghost" to="/history">{{ t('pending.viewHistory') }}</Button>
             </template>
           </template>
         </ProposalCard>

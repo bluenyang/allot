@@ -6,7 +6,6 @@
 // before made; the server checks each again.
 import { onActivated, onMounted, ref } from 'vue'
 import Button from '../ui/Button.vue'
-import OpenLink from '../ui/OpenLink.vue'
 import CopyRow from '../ui/CopyRow.vue'
 import Dialog from '../ui/Dialog.vue'
 import Field from '../ui/Field.vue'
@@ -156,7 +155,7 @@ const signInAgain = () => authClient.signOut()
     <Note v-if="error" warn role="alert">{{ error }}</Note>
 
     <section v-if="me" class="scard" data-testid="my-info">
-      <div class="sch"><h2>{{ t('account.myInfo') }}</h2><OpenLink v-if="me.role === 'admin'" to="/admin" :name="t('shell.pages.admin')" /></div>
+      <div class="sch"><h2>{{ t('account.myInfo') }}</h2><Button v-if="me.role === 'admin'" sm kind="ghost" icon="m-admin" to="/admin">{{ t('account.adminLink') }}</Button></div>
       <KvList :items="[{ k: t('login.email'), v: me.email }, { k: t('account.name'), v: me.name }, { k: t('account.role'), v: me.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }]" />
     </section>
 

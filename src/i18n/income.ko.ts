@@ -118,7 +118,7 @@ export const incomeKo = {
     box: {
       title: '{month} 들어오는 돈',
       days: '들어오는 날',
-      daysAll: '받은 돈',
+      daysAll: '받은 돈에서 보기',
       count: '{n}건',
       toLeft: '여유에 더해요',
       leftTitle: '여유로 가는 차이',

@@ -60,7 +60,7 @@ export const spendingEn = {
       bufOpt: '{card} · {account} · buffer {buffer}',
       bufOptNone: '{card} · no paying account',
       bufNoCard: 'No card has a paying account. Cards and their paying accounts are set in Salary split.',
-      bufToCards: 'Accounts and cards',
+      bufToCards: 'Manage cards in Salary split',
       refillFrom: 'Refill from',
       refillTip: 'The account\'s transfer grows on pay days to fill it. The card bill leaves the buffer on the billing date ({date}).',
       gaugeUse: '{use} of the {buffer} buffer used',

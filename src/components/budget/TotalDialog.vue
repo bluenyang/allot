@@ -8,7 +8,6 @@
 // means 0; anything else goes to the API as typed and its message is shown.
 import { computed, ref } from 'vue'
 import Button from '../ui/Button.vue'
-import OpenLink from '../ui/OpenLink.vue'
 import DangerBox from '../ui/DangerBox.vue'
 import Dialog from '../ui/Dialog.vue'
 import Field from '../ui/Field.vue'
@@ -117,7 +116,7 @@ function revert() {
       <Seg v-model="scope" :items="scopes" labelledby="tt-scope-l" data-testid="total-scope" />
       <span class="hint">{{ scopeHint }}</span>
       <span v-if="onlyMonth" class="hint">{{ t(onlyMonth === 'amountSplit' ? 'budget.adjust.onlyMonthAmount' : 'budget.adjust.onlyMonthNoPhase') }}
-        <OpenLink v-if="onlyMonth === 'noPhase'" to="/flow" :name="t('mf.title')" @click="emit('close')" /></span>
+        <RouterLink v-if="onlyMonth === 'noPhase'" to="/flow" @click="emit('close')">{{ t('budget.total.goPay') }}</RouterLink></span>
     </div>
     <Field v-slot="{ id, hid }" :label="t('budget.adjust.reason')" opt :hint="scope === 'phase' ? t('fd.adjust.reasonOff') : undefined">
       <TextArea :id="id" v-model="reason" :placeholder="t('budget.adjust.reasonPh')" :describedby="hid" :disabled="scope === 'phase'" data-testid="total-reason" />
