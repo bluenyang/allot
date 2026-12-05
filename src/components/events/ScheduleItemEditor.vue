@@ -45,7 +45,7 @@ const dayOpts = computed(() => {
   if (typeof d === 'number' && !days.includes(d)) days.push(d)
   return days.map((n) => [String(n), t('schedule.dayOf', { n })] as const)
 })
-const day = computed({
+const dayModel = computed({
   get: () => String(edit.value!.day),
   set: (v: string) => {
     edit.value!.day = Number(v)
@@ -114,7 +114,7 @@ async function remove() {
       as-button
       ><Dropdown
         :id="id"
-        v-model="day"
+        v-model="dayModel"
         :options="dayOpts"
         :title="t('schedule.day')"
         full
