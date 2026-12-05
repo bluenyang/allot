@@ -949,7 +949,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
     "
   >
     <header
-      class="dhead"
+      class="max-[760px]:hidden!"
       style="
         flex: 1 1 100%;
         display: flex;
@@ -984,10 +984,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         ><b style="color: var(--ink)">디자인 시스템</b>
       </nav>
       <div style="flex-grow: 1" />
-      <span class="hint"
+      <span class="text-12 text-ink-3"
         >같은 내용:
         <code
-          class="mono"
+          class="font-['IBM_Plex_Mono',_monospace]"
           style="font-size: 12px"
           >NextSystem (canvas v148)</code
         ></span
@@ -1005,78 +1005,127 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         >자금 흐름</Button
       >
     </header>
-    <main class="main">
-      <div class="phead">
-        <h1>디자인 시스템</h1>
+    <main
+      class="mx-auto my-0 flex w-full max-w-310 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
+    >
+      <div class="phead flex flex-wrap items-center justify-between gap-3.5 max-[760px]:gap-2.5">
+        <h1
+          class="m-0 text-26 leading-[1.25] font-bold tracking-[-0.02em] max-[760px]:hidden max-[760px]:text-20!"
+        >
+          디자인 시스템
+        </h1>
         <Pill
           tone="brand"
           icon="check"
           >16개 화면이 쓰는 값</Pill
         >
-        <p>
+        <p class="m-0 text-13 text-ink-3">
           데스크톱 · 휴대폰 · 다크 16개 화면이 실제로 쓰는 색, 글자, 아이콘, 부품이에요. 새 생각이
           아니라 정해진 값이에요. 앱은 이 값과 모양을 그대로 따라요.
         </p>
       </div>
       <section
-        class="card"
+        class="card rounded-card border border-line bg-card"
         aria-labelledby="rules-t"
       >
         <div
-          class="ch"
+          class="ch flex items-center justify-between gap-3 border-b border-b-line px-3.5 py-2.5"
           style="padding: 12px 18px"
         >
-          <h2 id="rules-t">지킬 것 9가지</h2>
-          <span class="hint">사용자 규칙 · 모든 화면</span>
+          <h2
+            class="m-0 text-15 font-bold"
+            id="rules-t"
+          >
+            지킬 것 9가지
+          </h2>
+          <span class="text-12 text-ink-3">사용자 규칙 · 모든 화면</span>
         </div>
-        <ul class="rules">
+        <ul
+          class="rules m-0 grid list-none grid-cols-[repeat(3,_minmax(0,_1fr))] gap-x-6 gap-y-1 px-4.5 pt-3 pb-4"
+        >
           <li
+            class="flex min-w-0 items-start gap-2.5 px-0 py-1.5"
             v-for="r in RULES"
             :key="r.b"
           >
-            <Icon name="check" /><span><b>{{ r.b }}</b><small>{{ r.s }}</small></span>
+            <Icon name="check" /><span
+              ><b class="block text-13 font-bold">{{ r.b }}</b
+              ><small class="block text-12 leading-[1.45] text-ink-3">{{ r.s }}</small></span
+            >
           </li>
         </ul>
       </section>
-      <div class="cols3">
+      <div class="flex items-start gap-5 max-[760px]:flex-col max-[760px]:items-stretch">
         <nav
-          class="snav"
+          class="snav sticky top-3 flex max-w-60 [flex:1_1_200px] flex-col gap-0.5 self-start rounded-card border border-line bg-card p-2 max-[760px]:static max-[760px]:-mx-4 max-[760px]:my-0 max-[760px]:w-full max-[760px]:max-w-none max-[760px]:[flex:1_1_100%] max-[760px]:[scrollbar-width:none] max-[760px]:flex-row max-[760px]:gap-1.5 max-[760px]:overflow-x-auto max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:px-4 max-[760px]:pt-0 max-[760px]:pb-0.5 max-[760px]:[&::-webkit-scrollbar]:hidden"
           aria-label="디자인 시스템 구획"
         >
           <button
+            class="flex min-h-10 items-center gap-2.5 rounded-[7px] border-0 bg-transparent px-2.5 py-0 text-left text-14 font-semibold whitespace-nowrap text-ink-2 hover:bg-pale hover:text-ink max-[760px]:min-h-9 max-[760px]:flex-none"
             v-for="s in SECS"
             :key="s[0]"
             type="button"
-            :class="{ on: sec === s[0] }"
+            :class="{
+              'on bg-brand-soft! text-brand! shadow-[inset_2px_0_0_var(--brand)] max-[760px]:shadow-[inset_0_-2px_0_var(--brand)]':
+                sec === s[0],
+            }"
             :aria-current="sec === s[0] ? 'true' : 'false'"
             @click="sec = s[0]"
           >
             <Icon :name="s[2]" />{{ s[1] }}
           </button>
-          <span class="shint">고르면 그 구획만 보여요 · 보드와 같은 순서</span>
+          <span
+            class="mt-1.5 border-t border-t-pale px-2.5 pt-2 pb-1 text-11 text-ink-3 max-[760px]:hidden"
+            >고르면 그 구획만 보여요 · 보드와 같은 순서</span
+          >
         </nav>
         <div
-          class="ccol"
+          class="flex min-w-0 [flex:1_1_560px] flex-col gap-4 max-[760px]:w-full max-[760px]:[flex:1_1_100%]"
           style="flex-basis: 760px"
         >
           <!-- ───────── 색 ───────── -->
           <div
             v-if="sec === 'color'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <Card
               title="바탕 · 선 · 글자 · 브랜드"
               desc="라이트 값 옆에 다크 값 (dark/dark.py 표 그대로). 다크는 색만 바뀌고 모양은 같아요."
             >
-              <div class="dbody">
-                <table class="ttab">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <table class="ttab w-full border-collapse text-13">
                   <thead>
                     <tr>
-                      <th scope="col">이름</th>
-                      <th scope="col">라이트</th>
-                      <th scope="col">다크</th>
-                      <th scope="col">kit 변수</th>
-                      <th scope="col">쓰임</th>
+                      <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                        scope="col"
+                      >
+                        이름
+                      </th>
+                      <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                        scope="col"
+                      >
+                        라이트
+                      </th>
+                      <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                        scope="col"
+                      >
+                        다크
+                      </th>
+                      <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                        scope="col"
+                      >
+                        kit 변수
+                      </th>
+                      <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                        scope="col"
+                      >
+                        쓰임
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1084,25 +1133,46 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       v-for="x in TOK"
                       :key="x.k"
                     >
-                      <td style="font-weight: 600">{{ x.n }}</td>
-                      <td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                        style="font-weight: 600"
+                      >
+                        {{ x.n }}
+                      </td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                      >
                         <span style="display: inline-flex; align-items: center; gap: 8px"
                           ><span
-                            class="swt"
+                            class="inline-block h-6.5 w-11 rounded-[6px] align-middle shadow-[inset_0_0_0_1px_var(--sh-12)]"
                             :style="{ background: x.l }"
-                          /><span class="hx">{{ x.l }}</span></span
+                          /><span class="font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2">{{
+                            x.l
+                          }}</span></span
                         >
                       </td>
-                      <td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                      >
                         <span style="display: inline-flex; align-items: center; gap: 8px"
                           ><span
-                            class="swt"
+                            class="inline-block h-6.5 w-11 rounded-[6px] align-middle shadow-[inset_0_0_0_1px_var(--sh-12)]"
                             :style="{ background: `#${x.d}` }"
-                          /><span class="hx">#{{ x.d }}</span></span
+                          /><span class="font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2"
+                            >#{{ x.d }}</span
+                          ></span
                         >
                       </td>
-                      <td class="hx">{{ x.v }}</td>
-                      <td class="hint">{{ x.u }}</td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2 [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                      >
+                        {{ x.v }}
+                      </td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle text-12 text-ink-3 [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                      >
+                        {{ x.u }}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -1112,47 +1182,51 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="뜻 색 (막대 · 글자 · 옅은 바탕)"
               desc="같은 뜻은 어디서나 같은 색. 막대·띠·점 = 진한 색, 글자·아이콘 = 글자 색, 칸 바탕 = 옅은 색. 지출 = 빠짐과 같은 색."
             >
-              <div class="dbody">
-                <div class="semrow h">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div
+                  class="grid grid-cols-[140px_196px_196px_minmax(0,_1fr)] items-center gap-3 border-b border-b-pale px-0 pt-0 pb-1.5 text-11 font-semibold text-ink-3 last:[border-bottom:0]"
+                >
                   <span>뜻</span><span>라이트: 막대 · 글자 · 옅은</span
                   ><span>다크: 막대 · 글자 · 옅은</span><span>보기 (라이트 · 다크)</span>
                 </div>
                 <div
                   v-for="x in SEM"
                   :key="x.k"
-                  class="semrow"
+                  class="grid grid-cols-[140px_196px_196px_minmax(0,_1fr)] items-center gap-3 border-b border-b-pale px-0 py-2.5 last:[border-bottom:0]"
                 >
                   <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"
-                    ><b>{{ x.k }}</b><small class="hint">{{ x.u }}</small
+                    ><b>{{ x.k }}</b><small class="text-12 text-ink-3">{{ x.u }}</small
                     ><small
-                      class="hx"
+                      class="font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2"
                       style="font-size: 11px"
                       >{{ x.v }}</small
                     ></span
                   >
-                  <span class="sw3"
+                  <span class="sw3 flex items-end gap-1.5"
                     ><span
+                      class="flex flex-col items-center gap-0.5 text-10 text-ink-3"
                       v-for="c in [x.bar, x.ink, x.pale]"
                       :key="c"
                       ><span
-                        class="swt"
+                        class="inline-block h-6.5 w-11 rounded-[6px] align-middle shadow-[inset_0_0_0_1px_var(--sh-12)]"
                         :style="{ background: c }"
                       /><span
-                        class="hx"
+                        class="font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2"
                         style="font-size: 10px"
                         >{{ c }}</span
                       ></span
                     ></span
                   >
-                  <span class="sw3"
+                  <span class="sw3 flex items-end gap-1.5"
                     ><span
+                      class="flex flex-col items-center gap-0.5 text-10 text-ink-3"
                       v-for="c in [x.db, x.di, x.dp]"
                       :key="c"
                       ><span
-                        class="swt"
+                        class="inline-block h-6.5 w-11 rounded-[6px] align-middle shadow-[inset_0_0_0_1px_var(--sh-12)]"
                         :style="{ background: `#${c}` }"
                       /><span
-                        class="hx"
+                        class="font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2"
                         style="font-size: 10px"
                         >#{{ c }}</span
                       ></span
@@ -1160,7 +1234,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   >
                   <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"
                     ><span
-                      class="kpill"
+                      class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                       :style="{ background: x.pale, color: x.ink }"
                       ><Icon :name="x.ic" />{{ x.k }}</span
                     ><i
@@ -1172,10 +1246,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         background: x.bar,
                       }" />
                     <span
-                      class="dkbox"
+                      class="inline-flex items-center gap-1.5 rounded-[8px] px-2 py-1.5"
                       :style="{ background: `#${dark.card}` }"
                       ><span
-                        class="kpill"
+                        class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                         :style="{ background: `#${x.dp}`, color: `#${x.di}` }"
                         ><Icon :name="x.ic" />{{ x.k }}</span
                       ><i
@@ -1188,7 +1262,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         }" /></span
                   ></span>
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   용도 색의 단계 (생활·저축·투자 목록의 여러 칸)는 dark/table.md의 "series step"
                   줄에 있어요. 위 9벌만 뜻으로 써요.
                 </p>
@@ -1198,41 +1272,53 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="모서리 · 간격 · 그림자"
               desc="값은 CSS에서 그대로 모았어요."
             >
-              <div class="dbody">
-                <div class="rad">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="rad grid grid-cols-[repeat(auto-fill,_minmax(150px,_1fr))] gap-2.5">
                   <div
+                    class="flex items-center gap-2.5 text-12 text-ink-2"
                     v-for="r in radii"
                     :key="r.r"
                   >
-                    <i :style="{ borderRadius: `${r.r}px` }" /><span
-                      ><b class="num">{{ r.r }}px</b><br />{{ r.u }}</span
-                    >
+                    <i
+                      class="h-10 w-10 flex-none border border-brand bg-brand-soft"
+                      :style="{ borderRadius: `${r.r}px` }"
+                    /><span><b class="tabular-nums">{{ r.r }}px</b><br />{{ r.u }}</span>
                   </div>
                 </div>
-                <p class="dnote">999px = 둥근 (50%).</p>
-                <div class="spc">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">999px = 둥근 (50%).</p>
+                <div
+                  class="spc flex flex-col gap-1.5 rounded-card border border-line bg-card px-3.5 py-3"
+                >
                   <div
+                    class="flex items-center gap-2.5 text-12 text-ink-2"
                     v-for="x in space"
                     :key="x.v"
                   >
-                    <b>{{ x.v }}</b><i :style="{ width: `${x.v}px` }" /><span>{{ x.u }}</span>
+                    <b class="w-7.5 text-right tabular-nums">{{ x.v }}</b
+                    ><i
+                      class="block h-3 rounded-[2px] bg-brand"
+                      :style="{ width: `${x.v}px` }"
+                    /><span>{{ x.u }}</span>
                   </div>
                 </div>
-                <div class="shd">
+                <div
+                  class="shd grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-4 px-1 pt-1.5 pb-2.5"
+                >
                   <div
+                    class="flex flex-col gap-1 rounded-[10px] bg-card p-3.5 text-12 text-ink-2"
                     v-for="x in shadows"
                     :key="x.n"
                     :style="{ boxShadow: x.v }"
                   >
                     <b style="color: var(--ink)">{{ x.n }}</b
                     ><span
-                      class="hx"
+                      class="font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2"
                       style="font-size: 11px"
                       >{{ x.v }}</span
                     ><span>{{ x.u }}</span>
                   </div>
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   창 뒤 가림 = rgba(16,24,20,.45). 다크에서는 그림자를 2.2배 진하게 (dark/table.md).
                 </p>
               </div>
@@ -1241,32 +1327,52 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="대비 (WCAG 2)"
               desc="글자 4.5:1, 막대·표시 3:1. 다크 값은 dark/dark.py 규칙 그대로 (주 버튼 글자는 다크에서 거의 검정 0C0D0E)."
             >
-              <div class="dbody">
-                <table class="ttab">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <table class="ttab w-full border-collapse text-13">
                   <thead>
                     <tr>
-                      <th scope="col">짝</th>
-                      <th scope="col">라이트</th>
                       <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
                         scope="col"
-                        class="r"
                       >
-                        비
+                        짝
                       </th>
-                      <th scope="col">다크</th>
                       <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
                         scope="col"
-                        class="r"
                       >
-                        비
+                        라이트
                       </th>
                       <th
                         scope="col"
-                        class="r"
+                        class="r border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                      >
+                        비
+                      </th>
+                      <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                        scope="col"
+                      >
+                        다크
+                      </th>
+                      <th
+                        scope="col"
+                        class="r border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                      >
+                        비
+                      </th>
+                      <th
+                        scope="col"
+                        class="r border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
                       >
                         필요
                       </th>
-                      <th scope="col">결과</th>
+                      <th
+                        class="border-b border-b-line px-2.5 py-2 text-left text-11 font-semibold whitespace-nowrap text-ink-3"
+                        scope="col"
+                      >
+                        결과
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1274,10 +1380,16 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       v-for="c in contrast"
                       :key="c.n"
                     >
-                      <td>{{ c.n }}</td>
-                      <td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                      >
+                        {{ c.n }}
+                      </td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                      >
                         <span
-                          class="kpill"
+                          class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                           :style="{
                             background: c.bgl,
                             color: c.fgl,
@@ -1287,31 +1399,34 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         >
                       </td>
                       <td
-                        class="num"
+                        class="border-b border-b-pale px-2.5 py-2 align-middle tabular-nums [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
                         style="text-align: right"
                       >
                         {{ c.l }}
                       </td>
-                      <td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                      >
                         <span
-                          class="kpill"
+                          class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                           :style="{ background: `#${c.bgd}`, color: `#${c.fgd}` }"
                           >가나 ₩12</span
                         >
                       </td>
                       <td
-                        class="num"
+                        class="border-b border-b-pale px-2.5 py-2 align-middle tabular-nums [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
                         style="text-align: right"
                       >
                         {{ c.d }}
                       </td>
                       <td
-                        class="num"
+                        class="border-b border-b-pale px-2.5 py-2 align-middle tabular-nums [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
                         style="text-align: right"
                       >
                         {{ c.need }}
                       </td>
                       <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
                         :style="{
                           fontWeight: 700,
                           color: c.res === '통과' ? 'var(--in-ink)' : 'var(--warn-ink)',
@@ -1322,7 +1437,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     </tr>
                   </tbody>
                 </table>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   꺼진 줄 (#8A948F)은 라이트에서 4.5 미달이에요. 취소·해지한 줄에만 쓰고, 그 줄은
                   표시 (취소)와 말풍선이 같이 알려 줘요.
                 </p>
@@ -1333,33 +1448,34 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 글자 · 숫자 ───────── -->
           <div
             v-if="sec === 'type'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <Card
               title="글꼴"
               desc="Pretendard (가변 45–920) → Noto Sans KR → Apple SD Gothic Neo → Malgun Gothic → system-ui. 숫자·코드는 IBM Plex Mono."
             >
-              <div class="dbody">
-                <code class="code"
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <code
+                  class="block min-w-0 flex-1 rounded-[9px] border border-line bg-hover px-3 py-2.25 font-['IBM_Plex_Mono',_monospace] text-12.5 break-all whitespace-pre-wrap text-ink"
                   >font-family: 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun
                   Gothic', system-ui, sans-serif; font-size: 14px; line-height: 1.5; letter-spacing:
                   -0.005em;</code
                 >
-                <div class="wts">
+                <div class="flex flex-wrap gap-x-4.5 gap-y-1.5 text-18">
                   <span style="font-weight: 400">가나다 Allot 0123 · 400</span
                   ><span style="font-weight: 500">가나다 · 500</span
                   ><span style="font-weight: 600">가나다 · 600</span
                   ><span style="font-weight: 700">가나다 · 700</span
                   ><span style="font-weight: 800">₩3,200,000 · 800</span>
                 </div>
-                <div class="drow">
+                <div class="flex flex-wrap items-center gap-2.5">
                   <span
-                    class="mono"
+                    class="font-['IBM_Plex_Mono',_monospace]"
                     style="font-size: 14px"
                     >IBM Plex Mono 0123456789 #14705A</span
                   ><span style="display: inline-flex; gap: 3px"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   Pretendard는 앱에 woff2로 들어 있어요 (src/fonts.ts). IBM Plex Mono도 앱에 들어
                   있어요.
                 </p>
@@ -1369,11 +1485,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="크기 (실제로 쓰는 것)"
               desc="이름은 작고 흐리게, 금액은 크고 진하게: 카드의 위계는 이 표 그대로."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
                   v-for="x in TYP"
                   :key="x.n"
-                  class="typrow"
+                  class="grid grid-cols-[minmax(0,_1.2fr)_190px_minmax(0,_1fr)] items-baseline gap-3.5 border-b border-b-pale px-0 py-2.5 last:[border-bottom:0]"
                 >
                   <span
                     :class="x.cls"
@@ -1396,11 +1512,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   <span style="display: flex; flex-direction: column"
                     ><b style="font-size: 13px">{{ x.n }}</b
                     ><span
-                      class="hx"
+                      class="font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2"
                       style="font-size: 11px"
                       >{{ x.spec }}</span
                     ></span
-                  ><span class="hint">{{ x.use }}</span>
+                  ><span class="text-12 text-ink-3">{{ x.use }}</span>
                 </div>
               </div>
             </Card>
@@ -1408,28 +1524,37 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="숫자 쓰기"
               desc="금액은 언제나 원 단위 그대로 넣고, 보일 때만 줄여요."
             >
-              <div class="dbody">
-                <table class="ttab">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <table class="ttab w-full border-collapse text-13">
                   <tbody>
                     <tr
                       v-for="x in numfmt"
                       :key="x.k"
                     >
-                      <td style="font-weight: 600; width: 90px">{{ x.k }}</td>
                       <td
-                        class="num"
+                        class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                        style="font-weight: 600; width: 90px"
+                      >
+                        {{ x.k }}
+                      </td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle tabular-nums [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
                         style="font-size: 15px; font-weight: 700; white-space: nowrap"
                       >
                         {{ x.v }}
                       </td>
-                      <td class="hint">{{ x.u }}</td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle text-12 text-ink-3 [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+                      >
+                        {{ x.u }}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
-                <div class="drow">
-                  <span class="dcap">tabular-nums</span
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">tabular-nums</span
                   ><span
-                    class="num"
+                    class="tabular-nums"
                     style="
                       display: inline-flex;
                       flex-direction: column;
@@ -1439,7 +1564,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       line-height: 1.3;
                     "
                     ><span>₩1,111,111</span><span>₩8,888,888</span><span>−₩278,250</span></span
-                  ><span class="hint"
+                  ><span class="text-12 text-ink-3"
                     >줄마다 자리 폭이 같아 금액이 바뀌어도 옆 칸이 움직이지 않아요</span
                   >
                 </div>
@@ -1450,22 +1575,25 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 아이콘 ───────── -->
           <div
             v-if="sec === 'icons'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <Card
               title="항목 아이콘 39개 (아이콘 고르기)"
               desc="Lucide 모양 (ISC), 24 격자, 선 2. 고르기 창의 순서 그대로. 이름·용도로 기본값 (_icoFor)."
             >
-              <div class="dbody">
-                <div class="icg">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="grid grid-cols-[repeat(auto-fill,_minmax(104px,_1fr))] gap-1.5">
                   <div
                     v-for="x in icoItem"
                     :key="x.n"
-                    class="icc"
+                    class="icc flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
                     role="img"
                     :aria-label="`${x.n} ${x.l}`"
                   >
-                    <Icon :name="x.n" /><code>{{ x.n }}</code><small>{{ x.l }}</small>
+                    <Icon :name="x.n" /><code
+                      class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
+                      >{{ x.n }}</code
+                    ><small class="text-11 text-ink-3">{{ x.l }}</small>
                   </div>
                 </div>
               </div>
@@ -1474,33 +1602,39 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="화면 아이콘"
               desc="버튼·표시·도구. 오른쪽 9개 이후는 W4-C에서 더한 것 (kit 2)."
             >
-              <div class="dbody">
-                <div class="icg">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="grid grid-cols-[repeat(auto-fill,_minmax(104px,_1fr))] gap-1.5">
                   <div
                     v-for="x in icoUi"
                     :key="x.n"
-                    class="icc"
+                    class="icc flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
                     role="img"
                     :aria-label="x.n"
                   >
-                    <Icon :name="x.n" /><code>{{ x.n }}</code><small />
+                    <Icon :name="x.n" /><code
+                      class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
+                      >{{ x.n }}</code
+                    ><small class="text-11 text-ink-3" />
                   </div>
                 </div>
                 <p
-                  class="dnote"
+                  class="m-0 text-12 leading-[1.5] text-ink-3"
                   style="margin-top: 4px"
                 >
                   kit 2에 더한 아이콘
                 </p>
-                <div class="icg">
+                <div class="grid grid-cols-[repeat(auto-fill,_minmax(104px,_1fr))] gap-1.5">
                   <div
                     v-for="x in icoMore"
                     :key="x.n"
-                    class="icc"
+                    class="icc flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
                     role="img"
                     :aria-label="x.n"
                   >
-                    <Icon :name="x.n" /><code>{{ x.n }}</code><small />
+                    <Icon :name="x.n" /><code
+                      class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
+                      >{{ x.n }}</code
+                    ><small class="text-11 text-ink-3" />
                   </div>
                 </div>
               </div>
@@ -1509,16 +1643,19 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="메뉴 아이콘 (선 1.75)"
               desc="사이드바 · 휴대폰 아래 막대 · 더보기. ic('m-home', cls='ic m')."
             >
-              <div class="dbody">
-                <div class="icg">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="grid grid-cols-[repeat(auto-fill,_minmax(104px,_1fr))] gap-1.5">
                   <div
                     v-for="x in icoMenu"
                     :key="x.n"
-                    class="icc"
+                    class="icc flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
                     role="img"
                     :aria-label="`${x.n} ${x.l}`"
                   >
-                    <Icon :name="x.n" /><code>{{ x.n }}</code><small>{{ x.l }}</small>
+                    <Icon :name="x.n" /><code
+                      class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
+                      >{{ x.n }}</code
+                    ><small class="text-11 text-ink-3">{{ x.l }}</small>
                   </div>
                 </div>
               </div>
@@ -1527,23 +1664,26 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="크기와 아이콘 버튼"
               desc="아이콘만 있는 버튼 = aria-label + kit 말풍선 (title 쓰지 않음). 누를 수 있다는 단서는 한두 개: 둥근 바탕(올림) + 색."
             >
-              <div class="dbody">
-                <div class="isz">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="isz flex flex-wrap items-end gap-4.5">
                   <span
+                    class="flex max-w-22.5 flex-col items-center gap-1.5 text-center text-11 text-ink-3"
                     v-for="x in sizes"
                     :key="x.s"
                     ><Icon
                       name="wallet"
                       :size="x.s"
                     /><b
-                      class="num"
+                      class="tabular-nums"
                       style="color: var(--ink)"
                       >{{ x.s }}</b
                     >{{ x.u }}</span
                   >
                 </div>
-                <div class="demo">
-                  <span class="dcap">아이콘 버튼 (.ib)</span>
+                <div
+                  class="flex flex-wrap items-center gap-2.5 rounded-[8px] border border-dashed border-line-2 bg-panel px-3.5 py-3"
+                >
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">아이콘 버튼 (.ib)</span>
                   <IconButton
                     icon="pencil"
                     label="고치기"
@@ -1574,10 +1714,12 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     label="더보기"
                     expanded="false"
                   />
-                  <span class="hint">올리거나 Tab으로 오면 말풍선 · Esc로 닫힘</span>
+                  <span class="text-12 text-ink-3">올리거나 Tab으로 오면 말풍선 · Esc로 닫힘</span>
                 </div>
-                <div class="demo">
-                  <span class="dcap">아이콘 칸 (.tile)</span>
+                <div
+                  class="flex flex-wrap items-center gap-2.5 rounded-[8px] border border-dashed border-line-2 bg-panel px-3.5 py-3"
+                >
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">아이콘 칸 (.tile)</span>
                   <IconTile
                     icon="utensils"
                     tone="living"
@@ -1599,7 +1741,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     tone="brand"
                     size="lg"
                   />
-                  <span class="hint"
+                  <span class="text-12 text-ink-3"
                     >바탕 = 용도의 옅은 색, 아이콘 = 그 글자 색. 36 · 작게 30 · 고르기 44</span
                   >
                 </div>
@@ -1610,14 +1752,16 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 버튼 · 입력 ───────── -->
           <div
             v-if="sec === 'controls'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <Card
               title="버튼"
               desc="높이 36 · 작게 32 · 창 안 40 · 로그인 44. 아이콘 + 글자는 간격 6, 아이콘 16."
             >
-              <div class="dbody">
-                <div class="demo">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div
+                  class="flex flex-wrap items-center gap-2.5 rounded-[8px] border border-dashed border-line-2 bg-panel px-3.5 py-3"
+                >
                   <Button
                     kind="pri"
                     icon="plus"
@@ -1629,7 +1773,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     >지우기</Button
                   ><Button kind="danger">완전히 지우기</Button><Button disabled>못 누름</Button>
                 </div>
-                <div class="demo">
+                <div
+                  class="flex flex-wrap items-center gap-2.5 rounded-[8px] border border-dashed border-line-2 bg-panel px-3.5 py-3"
+                >
                   <Button
                     sm
                     kind="pri"
@@ -1644,11 +1790,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     brand
                     >이번 달로</Button
                   ><TextButton>글자 버튼</TextButton><SmallLink to="/flow">자금 흐름</SmallLink
-                  ><span class="hint"
+                  ><span class="text-12 text-ink-3"
                     >물음표 도움말<HelpButton text="물음표 버튼: 짧은 설명을 말풍선으로"
                   /></span>
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   주 버튼 (브랜드 초록)은 한 화면 머리에 하나. 지우기는 테두리 빨강(bad), 되돌릴 수
                   없는 것만 꽉 찬 빨강(danger).
                 </p>
@@ -1658,8 +1804,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="말풍선 (.ktip)"
               desc="직접 그린 말풍선: 올림·Tab에 뜨고 Esc·누름·떠남에 닫힘. 화면 밖이면 안쪽으로, 위가 모자라면 아래로. 여러 줄은 \n."
             >
-              <div class="dbody">
-                <div class="demo">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div
+                  class="flex flex-wrap items-center gap-2.5 rounded-[8px] border border-dashed border-line-2 bg-panel px-3.5 py-3"
+                >
                   <Button
                     sm
                     tip="한 줄 말풍선"
@@ -1680,29 +1828,31 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="밑줄 탭 · seg · 칩 · 고르기 카드 · 스위치"
               desc="정해진 부품: 모양을 바꾸지 않아요. 바뀌어도 옆 칸이 움직이지 않게 개수는 최소 폭 2ch."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <Tabs
                   v-model="tab"
                   :items="TABS"
                   label="지출 종류"
-                  ><span class="hint">밑줄 탭 = 카드 밖, 44px, 2px 초록 밑줄, 개수 없음</span></Tabs
+                  ><span class="mb-1.5 text-12 text-ink-3"
+                    >밑줄 탭 = 카드 밖, 44px, 2px 초록 밑줄, 개수 없음</span
+                  ></Tabs
                 >
-                <div class="drow">
-                  <span class="dcap">seg (거르기 + 개수)</span
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">seg (거르기 + 개수)</span
                   ><Seg
                     v-model="segF"
                     :items="SEG_F"
                     label="상태로 거르기"
                   />
                 </div>
-                <div class="drow">
-                  <span class="dcap">seg (하나 고르기)</span
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">seg (하나 고르기)</span
                   ><Seg
                     v-model="segU"
                     :items="SEG_U"
                     label="금액 단위"
                   /><span
-                    class="dcap"
+                    class="min-w-30 text-12 font-semibold text-ink-3"
                     style="min-width: 0"
                     >못 고름 섞임</span
                   ><Seg
@@ -1711,10 +1861,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     label="날짜 형식"
                   />
                 </div>
-                <div class="drow">
+                <div class="flex flex-wrap items-center gap-2.5">
                   <span
                     id="ch-l"
-                    class="dcap"
+                    class="min-w-30 text-12 font-semibold text-ink-3"
                     >칩 (색 점)</span
                   ><Chips
                     v-model="pri"
@@ -1722,10 +1872,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     labelledby="ch-l"
                   />
                 </div>
-                <div class="drow">
+                <div class="flex flex-wrap items-center gap-2.5">
                   <span
                     id="ch2-l"
-                    class="dcap"
+                    class="min-w-30 text-12 font-semibold text-ink-3"
                     >칩</span
                   ><Chips
                     v-model="chp"
@@ -1733,10 +1883,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     labelledby="ch2-l"
                   />
                 </div>
-                <div class="drow">
+                <div class="flex flex-wrap items-center gap-2.5">
                   <span
                     id="ch3-l"
-                    class="dcap"
+                    class="min-w-30 text-12 font-semibold text-ink-3"
                     >비울 수 있는 칩</span
                   ><Chips
                     v-model="chc"
@@ -1744,17 +1894,17 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     labelledby="ch3-l"
                     clearable
                     @clear="chc = ''"
-                  /><span class="hint"
+                  /><span class="text-12 text-ink-3"
                     >고른 칩을 다시 누르면 안 고름 (지금: {{ chc || '없음' }})</span
                   >
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
                   <span
                     id="cho-l"
-                    class="dcap"
+                    class="min-w-30 text-12 font-semibold text-ink-3"
                     >고르기 카드</span
                   >
                   <div style="flex: 1; min-width: 0">
@@ -1765,8 +1915,8 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     />
                   </div>
                 </div>
-                <div class="drow">
-                  <span class="dcap">스위치</span
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">스위치</span
                   ><Switch
                     v-model="sw1"
                     label="결제 알림"
@@ -1779,7 +1929,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     v-model="sw3"
                     label="관리자만 바꿀 수 있음"
                     disabled
-                  /><span class="hint">못 바꿈</span>
+                  /><span class="text-12 text-ink-3">못 바꿈</span>
                 </div>
               </div>
             </Card>
@@ -1787,8 +1937,8 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="입력칸"
               desc="창 밖 40px · 창 안 44px (글자 15). 라벨 위, 힌트 아래. 필수 *, 선택 (선택)."
             >
-              <div class="dbody">
-                <div class="dgrid2">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4">
                   <Field
                     v-slot="{ id, hid }"
                     label="이름"
@@ -1827,7 +1977,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     ><ReadValue>KRW · 대한민국 원 (₩)</ReadValue></Field
                   >
                 </div>
-                <div class="dgrid2">
+                <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4">
                   <Field
                     v-slot="{ id }"
                     label="메모 (적은 것)"
@@ -1846,7 +1996,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       disabled
                   /></Field>
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   여러 줄 입력칸 (TextArea, .in.ta): 메모는 모든 고치기 창의 기본 칸 — 늘 보이고
                   여러 줄. 입력칸과 같은 테두리·바탕·초점, 두 줄 높이 (창 안 84px), 오른쪽 아래
                   모서리로 늘려요. 길이 제한은 따로 없고 API가 정해요.
@@ -1863,26 +2013,26 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 고르기 칸 ───────── -->
           <div
             v-if="sec === 'pickers'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <Card
               title="고르기 칸 (dropdown)"
               desc="native select 대신. 목록은 화면 위에 떠서 다른 칸을 밀지 않아요. 고른 항목 = 체크."
             >
-              <div class="dbody">
-                <div class="drow">
-                  <span class="dcap">기본 (거르기)</span
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">기본 (거르기)</span
                   ><Dropdown
                     v-model="ddPay"
                     :options="DD_PAY"
                     title="결제 수단"
-                  /><span class="hint">이름 + 값, 목록 위 도구 줄에</span>
+                  /><span class="text-12 text-ink-3">이름 + 값, 목록 위 도구 줄에</span>
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">입력칸 모양 (full)</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">입력칸 모양 (full)</span>
                   <div style="flex: 1; min-width: 0; max-width: 360px">
                     <Field
                       v-slot="{ id, lid }"
@@ -1898,8 +2048,8 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     /></Field>
                   </div>
                 </div>
-                <div class="drow">
-                  <span class="dcap">작게 (sm)</span
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">작게 (sm)</span
                   ><span
                     >합계를
                     <Dropdown
@@ -1911,7 +2061,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     단위로 올려요</span
                   >
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   키보드: 칸에서 Enter·Space·↓·↑ = 펼침. 목록에서 ↓·↑·Home·End = 옮김, Enter·Space =
                   고름, Esc·Tab = 닫고 칸으로. 밖을 누르거나 굴리면 닫힘. aria: 칸
                   aria-haspopup=listbox · aria-expanded, 목록 role=listbox, 항목 role=option ·
@@ -1923,9 +2073,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="찾아 고르는 칸 (combobox)"
               desc="항목이 많을 때 (시간대 400여 개, 매달 날 31개). 찾기 칸에 초점, 목록은 aria-activedescendant로 따라감."
             >
-              <div class="dbody">
-                <div class="drow">
-                  <span class="dcap">시간대</span
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">시간대</span
                   ><Combobox
                     v-model="tz"
                     :options="TZ"
@@ -1933,7 +2083,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     width="280px"
                   />
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   찾기 칸에서 ↓·↑·PageDown·PageUp = 옮김, Enter = 고름, Esc = 닫고 칸으로, Tab =
                   닫음. 맞는 게 없으면 "맞는 항목이 없어요", 아래에 개수.
                 </p>
@@ -1943,9 +2093,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="달 고르기 · 날짜 칸"
               desc="아무 달·아무 날짜나 (끝 없음). 이번 달로 버튼은 늘 같은 자리 (이번 달이면 흐리게)."
             >
-              <div class="dbody">
-                <div class="drow">
-                  <span class="dcap">달 고르기</span
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">달 고르기</span
                   ><MonthPicker
                     v-model="ym"
                     :now="NOW"
@@ -1956,7 +2106,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       ><span style="display: inline-flex; align-items: center; gap: 10px"
                         ><span style="display: inline-flex; align-items: center; gap: 4px"
                           ><i
-                            class="dot"
+                            class="inline-block h-2 w-2 flex-none rounded-full"
                             style="background: var(--label)"
                           />바뀜</span
                         ><span style="display: inline-flex; align-items: center; gap: 4px"
@@ -1980,10 +2130,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         ></span
                       ></template
                     > </MonthPicker
-                  ><span class="hint">구간 밑줄 · 바뀐 달 표시</span>
+                  ><span class="text-12 text-ink-3">구간 밑줄 · 바뀐 달 표시</span>
                 </div>
-                <div class="drow">
-                  <span class="dcap">작게 (도구 줄)</span
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">작게 (도구 줄)</span
                   ><MonthPicker
                     v-model="ym2"
                     :now="NOW"
@@ -1992,10 +2142,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   />
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">입력용 달 칸</span
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">입력용 달 칸</span
                   ><MonthPicker
                     v-model="ym3"
                     :now="NOW"
@@ -2006,10 +2156,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   />
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">날짜 칸</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">날짜 칸</span>
                   <div
                     style="
                       flex: 1;
@@ -2030,10 +2180,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         :labelledby="lid"
                         :today="TODAY"
                         clearable /></Field
-                    ><span class="hint num">{{ shiftNote }}</span>
+                    ><span class="text-12 text-ink-3 tabular-nums">{{ shiftNote }}</span>
                   </div>
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   날짜 칸: 칸에서 Enter·Space = 펼침 (고른 날에 초점), 날짜 사이는 Tab, Esc = 닫고
                   칸으로. 일요일 경고 글자, 토요일 보냄 글자. 날짜 옮김 도우미 _shift(날짜, −1
                   앞당김 | +1 미룸)이 주말·공휴일을 건너뛰어요.
@@ -2044,17 +2194,17 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="색 고르기 · 아이콘 고르기"
               desc="색: 프리셋 + HEX (맞는 값이면 바로 적용). 아이콘: 지금 아이콘 + 바꾸기 → 39개 격자 (radiogroup)."
             >
-              <div class="dbody">
-                <div class="drow">
-                  <span class="dcap">색 고르기</span
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">색 고르기</span
                   ><ColorPicker
                     v-model="hex"
                     :presets="[...PRI, ...ACC]"
                   /><span
-                    class="kpill"
+                    class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                     :style="{ background: hex, color: '#FFFFFF' }"
                     >미리보기</span
-                  ><span class="hint">테마 색에만 (뜻 색은 고르지 않음)</span>
+                  ><span class="text-12 text-ink-3">테마 색에만 (뜻 색은 고르지 않음)</span>
                 </div>
                 <div style="max-width: 560px">
                   <Field
@@ -2073,12 +2223,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 title="못 고르는 항목 · 기본 아이콘 · 퍼센트 칸"
                 desc="고르기 칸 off: 목록에 보이지만 고를 수 없는 항목 (흐리게, 이유는 항목 글에). 아이콘 def · can-def: 값이 비면 종류의 기본 아이콘, 격자 끝에 기본 아이콘으로. 금액 칸 prefix · suffix · decimal: 단위를 바꾼 소수 칸."
               >
-                <div class="dbody">
+                <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                   <div
-                    class="drow"
+                    class="flex flex-wrap items-center gap-2.5"
                     style="align-items: flex-start"
                   >
-                    <span class="dcap">못 고르는 항목 (off)</span>
+                    <span class="min-w-30 text-12 font-semibold text-ink-3"
+                      >못 고르는 항목 (off)</span
+                    >
                     <div style="flex: 1; min-width: 0; max-width: 360px">
                       <Field
                         v-slot="{ id, lid }"
@@ -2109,10 +2261,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     /></Field>
                   </div>
                   <div
-                    class="drow"
+                    class="flex flex-wrap items-center gap-2.5"
                     style="align-items: flex-start"
                   >
-                    <span class="dcap">퍼센트 칸</span>
+                    <span class="min-w-30 text-12 font-semibold text-ink-3">퍼센트 칸</span>
                     <div style="flex: 1; min-width: 0; max-width: 240px">
                       <Field
                         v-slot="{ id }"
@@ -2135,14 +2287,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 title="체크 목록"
                 desc="여러 개를 고를 때 (지출 카드의 항목). 고를 수 없는 줄은 흐리게, 왜인지는 경고 글자로. 고른 줄 = 초록 테두리 + 체크."
               >
-                <div class="dbody">
+                <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                   <div
-                    class="drow"
+                    class="flex flex-wrap items-center gap-2.5"
                     style="align-items: flex-start"
                   >
                     <span
                       id="ckl-l"
-                      class="dcap"
+                      class="min-w-30 text-12 font-semibold text-ink-3"
                       >구독</span
                     >
                     <div style="flex: 1; min-width: 0; max-width: 480px">
@@ -2153,7 +2305,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       />
                     </div>
                   </div>
-                  <p class="dnote">
+                  <p class="m-0 text-12 leading-[1.5] text-ink-3">
                     상태: 안 고름 · 고름 · 고를 수 없음 (안 고름) · 고를 수 없음 (이미 고름: 그대로
                     남고 여기서 바뀌지 않음). 고른 것: {{ ckl.join(', ') || '없음' }}. aria: 묶음
                     role=group, 줄 role=checkbox · aria-checked, 고를 수 없는 줄 aria-disabled.
@@ -2166,7 +2318,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── KPI · 차트 ───────── -->
           <div
             v-if="sec === 'charts'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <HeroCard
               title="자금 흐름"
@@ -2205,7 +2357,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 :parts="RATIO"
                 label="이 달 나가는 돈의 용도"
               />
-              <p class="dnote">
+              <p class="m-0 text-12 leading-[1.5] text-ink-3">
                 주인공 카드 (.hero): 화면 이름 + 달 고르기 + 머리 버튼, KPI 3칸 (들어옴 · 보냄 ·
                 여유), 비율 막대 + 범례. 막대 칸엔 글자가 없고, 올리거나 Tab으로 오면 말풍선. 값은
                 자금 흐름 2026년 11월과 같아요.
@@ -2215,7 +2367,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="KPI 4칸 (식)"
               desc="현황의 들어옴 − 보냄 − 빠짐 = 여유. 4칸이면 아이콘이 이름 줄로 올라가고, 금액은 잘리지 않아요. 아래 줄은 짧게 (12 · 600, 모든 칸 같음). 긴 설명은 점선 밑줄 줄의 말풍선 (들어옴 칸: 올리거나 Tab)."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <KpiRow :n="4"
                   ><Kpi
                     v-for="k in KPIS4"
@@ -2233,7 +2385,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="위아래 막대"
               desc="예상과의 차이처럼 +/− 값 (.dbars). 가운데 선에서 많으면 위, 적으면 아래. 막대 모양·폭·간격은 작은 막대와 같고, 색은 뜻 (화면이 정함: 수입은 여유 · 경고), 범례 아래. 막대 끝에 짧은 금액, 올리거나 Tab = 말풍선 (전체 금액). 차이 없는 달은 선 위 짧은 회색 표시."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div style="max-width: 520px">
                   <DiffBars
                     :bars="dbars"
@@ -2248,22 +2400,22 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="작은 막대 · 흐름 띠"
               desc="작은 막대 (.kcol): 지금 달 = 브랜드, 앞으로 = 중립. 흐름 띠: 굵기 = 금액, 색 = 가는 곳의 용도, 올리면 그 띠만 진하게 + 말풍선."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-end"
                 >
-                  <span class="dcap">잔액 예상</span
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">잔액 예상</span
                   ><MiniBars
                     :bars="bars"
                     label="생활비 통장 잔액 예상, 6달"
-                  /><span class="hint">생활비 통장 · 자금 흐름 상자와 같은 값</span>
+                  /><span class="text-12 text-ink-3">생활비 통장 · 자금 흐름 상자와 같은 값</span>
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-end"
                 >
-                  <span class="dcap">목표선 · 예상</span
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">목표선 · 예상</span
                   ><MiniBars
                     :bars="pbars"
                     label="적금 잔액 예상, 지금과 다섯 달"
@@ -2273,7 +2425,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     :height="130"
                     :goal="{ value: 4800000, label: '목표 480만' }"
                     :legend="{ solid: '지금 잔액', projected: '예상', goal: '목표' }"
-                  /><span class="hint"
+                  /><span class="text-12 text-ink-3"
                     >저축 · 투자 상자: 지금 = 보냄 색, 앞으로 = 옅은 바탕 + 점선, 막대 위 짧은 금액,
                     목표 = 여유 색 점선 (worker C)</span
                   >
@@ -2288,11 +2440,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 />
                 <!-- 자금 흐름 (spec 021): the cards pick (2px brand border, aria-pressed), the picked card's ribbons strong, a dashed card that needs something; the phone's tree -->
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">고르는 흐름 띠</span
-                  ><span class="hint"
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">고르는 흐름 띠</span
+                  ><span class="text-12 text-ink-3"
                     >카드를 누르면 고름 (지금: {{ fpick ?? '없음' }}) · 고른 카드의 띠만 진하게 ·
                     점선 = 할 일이 있는 카드 · 이름은 두 줄까지, 낱말 사이에서 바꾸고 전체는
                     말풍선</span
@@ -2311,10 +2463,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   @pick="(k) => (fpick = fpick === k ? null : k)"
                 />
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">흐름 나무 (휴대폰)</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">흐름 나무 (휴대폰)</span>
                   <div
                     style="
                       flex: 1;
@@ -2340,7 +2492,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="점선 칸 · 안 적은 달 · 키·값 줄"
               desc="비율 막대의 점선 칸 = 아직 들어오지 않은 돈 (옅은 바탕 + 같은 색 점선). 위아래 막대의 점선 = 아직 안 적은 달 (범례에도 점선). 키·값 줄: 이름은 흐린 글자, 값은 오른쪽 (뜻 색·굵게 가능), box = 옅은 바탕 (흐름 카드의 아랫줄), warn = 경고 바탕."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <RatioBar
                   :parts="RATIO_DASH"
                   label="11월 들어올 돈: 확인됨과 아직 예상"
@@ -2377,7 +2529,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="흐름 카드 (디자인) · 휴대폰 두 단계 흐름도"
               desc="흐름 띠의 카드에 kind 줄을 주면 아이콘 없이 종류 · 이름 · 금액, warn = 경고 바탕과 테두리, 모자람 배지. cols = 열 이름. 휴대폰: 위 카드(수입 또는 통장) → 왼쪽 막대 → 띠 → 오른쪽 카드. 띠 굵기 = 금액, 고른 카드의 띠만 진하게, 점선 카드 = 할 일이 있는 카드."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <FlowRibbons
                   pick
                   :nodes="KNODES"
@@ -2420,12 +2572,12 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="확인 막대 · 회차 띠"
               desc="확인 막대: 한 달 금액 중 확인됨(채움)과 아직 예상(옅은 바탕 + 점선). 회차 띠: 회차마다 한 칸, 낸 회차 채움 · 다음 회차 테두리 · 남은 회차 옅게, 한 줄에 12칸까지 (넘으면 다음 줄). 칸마다 말풍선."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">확인 막대</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">확인 막대</span>
                   <div style="flex: 1; min-width: 0; max-width: 560px">
                     <ConfirmBar
                       :confirmed="214650"
@@ -2437,10 +2589,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   </div>
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">회차 띠</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">회차 띠</span>
                   <div style="flex: 1; min-width: 0; max-width: 560px">
                     <RoundStrip
                       :cells="RSTRIP"
@@ -2454,10 +2606,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   </div>
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">끝남 (off)</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">끝남 (off)</span>
                   <div style="flex: 1; min-width: 0; max-width: 560px">
                     <RoundStrip
                       :cells="RSTRIP_DONE"
@@ -2473,12 +2625,12 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="섹션 메뉴 · 코드 상자 · 준비 중 버튼 · 달력"
               desc="섹션 메뉴: 화면의 구역이 주소인 목록 (데스크톱은 카드 속 세로 목록, 휴대폰은 옆으로 넘기는 둥근 버튼 줄), 기능이 없는 구역은 회색 + 준비 중. 코드 상자: 여러 줄 그대로, 오른쪽 위 복사. 준비 중 버튼: 자리와 모양은 그대로, 누를 수 없음. 고르기 카드는 아이콘을 이름 위에 둘 수 있음. 달력: 앞 달 · 오늘 · 뒤 달, 일요일과 표시된 날은 빨강, 아래에 그 달 목록."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">섹션 메뉴</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">섹션 메뉴</span>
                   <div style="flex: 1; min-width: 0; max-width: 260px">
                     <SectionNav
                       :items="SNAV"
@@ -2488,10 +2640,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   </div>
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">코드 상자</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">코드 상자</span>
                   <div style="flex: 1; min-width: 0; max-width: 520px">
                     <CodeBox
                       :value="CBOX"
@@ -2500,8 +2652,8 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     />
                   </div>
                 </div>
-                <div class="drow">
-                  <span class="dcap">준비 중 버튼</span
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">준비 중 버튼</span
                   ><SoonButton
                     sm
                     icon="download"
@@ -2513,10 +2665,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   >
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">아이콘 고르기 카드</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">아이콘 고르기 카드</span>
                   <div style="flex: 1; min-width: 0; max-width: 520px">
                     <ChoiceCards
                       v-model="kmode"
@@ -2526,10 +2678,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   </div>
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start"
                 >
-                  <span class="dcap">달력</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3">달력</span>
                   <div style="flex: 1; min-width: 0; max-width: 560px">
                     <MonthGrid
                       :events="MGRID"
@@ -2547,14 +2699,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 목록 · 상자 ───────── -->
           <div
             v-if="sec === 'lists'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <div
-              class="cols3"
+              class="flex items-start gap-5 max-[760px]:flex-col max-[760px]:items-stretch"
               style="gap: 16px; flex-wrap: wrap"
             >
               <div
-                class="lcol"
+                class="flex min-w-0 [flex:1_1_640px] flex-col gap-3 max-[760px]:[flex:1_1_100%]"
                 style="flex: 1 1 100%"
               >
                 <Tabs
@@ -2573,7 +2725,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       :options="DD_PAY"
                       title="결제 수단"
                     /><span
-                      class="hint"
+                      class="text-12 text-ink-3"
                       style="margin-left: auto"
                       >4건 · 결제일 순</span
                     ></template
@@ -2608,33 +2760,35 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               <InfoPanel
                 :title="sel.name"
                 label="정보 상자 예"
-                class="demo-box"
+                class="[flex:0_1_400px]!"
               >
                 <PanelSection title="고른 줄">
-                  <div class="sh">
-                    <span class="hint">{{ sel.sub }}</span
+                  <div class="sh flex items-baseline justify-between gap-2.5">
+                    <span class="text-12 text-ink-3">{{ sel.sub }}</span
                     ><Mark
                       :mark="selMark"
                       focusable
                     />
                   </div>
                   <b
-                    class="num"
+                    class="tabular-nums"
                     style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em"
                     >{{ selMark.main }}</b
                   >
                   <small
                     v-if="selMark.hasD"
-                    class="mkd num"
-                    >{{ selMark.estL }} → <b>{{ selMark.actL }}</b> <span
+                    class="mkd block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
+                    >{{ selMark.estL }} →
+                    <b class="font-bold text-label">{{ selMark.actL }}</b> <span
                       :style="{ color: selMark.dfg }"
                       >{{ selMark.d }}</span
                     ></small
                   >
-                  <small class="hint">{{ sel.s1 }}</small><small class="hint">{{ sel.s2 }}</small>
+                  <small class="text-12 text-ink-3">{{ sel.s1 }}</small
+                  ><small class="text-12 text-ink-3">{{ sel.s2 }}</small>
                 </PanelSection>
                 <PanelSection title="이번 주 결제"
-                  ><template #right><small class="hint">3건</small></template>
+                  ><template #right><small class="text-12 text-ink-3">3건</small></template>
                   <div>
                     <PanelRow
                       v-for="r in BOX"
@@ -2657,14 +2811,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 /></PanelSection>
                 <template #foot
                   ><span
-                    class="hint"
+                    class="text-12 text-ink-3"
                     style="flex: 1"
                     >보여 주기만 · 입력은 창에서</span
                   ><SmallLink to="/spend">지출</SmallLink></template
                 >
               </InfoPanel>
               <p
-                class="dnote"
+                class="m-0 text-12 leading-[1.5] text-ink-3"
                 style="flex: 1 1 300px; align-self: center"
               >
                 정보 상자 (.fpanel, 360px): 화면 오른쪽, 고른 줄의 자세한 것을 보여 주기만 해요.
@@ -2676,15 +2830,24 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="목표 줄 (GoalRow)"
               desc="저축 · 투자 · 생활 항목 표 (.gtable): 줄을 누르면 고름 (브랜드 옅은 바탕, aria-pressed), 연필은 따로. 목표 칸 = 글 + 막대 + 줄 (한도 가까움은 경고색). 휴대폰에서는 카드 (고른 카드 2px 브랜드 테두리). (worker C)"
             >
-              <div class="gtable">
-                <div class="gtin">
+              <div class="overflow-x-auto">
+                <div class="min-w-180 max-[760px]:min-w-0">
                   <div
-                    class="gtr hd"
+                    class="gtr hd grid grid-cols-[minmax(0,_1fr)_48px] items-center border-t border-t-line max-[760px]:mx-0 max-[760px]:mt-0 max-[760px]:mb-2.5 max-[760px]:hidden max-[760px]:items-start max-[760px]:rounded-card max-[760px]:border max-[760px]:border-line max-[760px]:bg-card"
                     aria-hidden="true"
                   >
-                    <div class="gtm">
-                      <span>이름</span><span class="gta">금액 · 비율</span><span>은행 · 계좌</span
-                      ><span>목표</span><span class="gte">12월 말 잔액</span>
+                    <div
+                      class="focus-visible:outline-offset--2 grid w-full cursor-default grid-cols-[minmax(0,_1.4fr)_140px_minmax(0,_1fr)_minmax(0,_1.3fr)_130px] items-center gap-3 border-0 bg-transparent pt-2.5 pr-0 pb-2.5 pl-5 text-left text-12 font-semibold text-ink-3 focus-visible:[outline:2px_solid_var(--ink)] max-[760px]:grid-cols-[minmax(0,_1fr)_auto] max-[760px]:gap-2.5 max-[760px]:[grid-template-areas:'n_a'_'g_g'_'e_e']"
+                    >
+                      <span>이름</span
+                      ><span
+                        class="gta flex flex-col items-end gap-0.5 text-right whitespace-nowrap max-[760px]:[grid-area:a]"
+                        >금액 · 비율</span
+                      ><span>은행 · 계좌</span><span>목표</span
+                      ><span
+                        class="text-right font-semibold whitespace-nowrap max-[760px]:flex max-[760px]:justify-between max-[760px]:gap-2 max-[760px]:text-12 max-[760px]:[grid-area:e]"
+                        >12월 말 잔액</span
+                      >
                     </div>
                   </div>
                   <GoalRow
@@ -2711,7 +2874,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="달력 칸 (CalendarGrid)"
               desc="일정 화면의 달: 일요일부터, 날마다 일정 칩 (이름 + 뜻 색 금액), 셋을 넘으면 +n, 오늘은 브랜드 원, 고른 날은 브랜드 옅은 바탕 · 1.5px 테두리, 앞뒤 달은 흐리게. 점선 칩 = 확인 필요. 휴대폰에서는 점, 범례는 아래. (worker D)"
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <CalendarGrid
                   v-model:selected="calSel"
                   ym="2026-12"
@@ -2725,14 +2888,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   :count="(n: number) => `일정 ${n}건`"
                   :legend="CAL_LEG"
                 />
-                <span class="hint">고른 날: {{ calSel }}</span>
+                <span class="text-12 text-ink-3">고른 날: {{ calSel }}</span>
               </div>
             </Card>
             <Card title="빈 상태 · 표 · 설정 줄">
-              <div class="dbody">
-                <div class="dgrid2">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4">
                   <div
-                    class="card"
+                    class="card rounded-card border border-line bg-card"
                     style="overflow: hidden"
                   >
                     <EmptyState
@@ -2740,7 +2903,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       hint="+ 지출 추가로 더해요"
                     />
                   </div>
-                  <div class="card">
+                  <div class="card rounded-card border border-line bg-card">
                     <EmptyState
                       big
                       icon="sparkles"
@@ -2800,7 +2963,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               </div>
             </Card>
             <Card title="메모 · 경고 · 할 일 · 파일 놓는 곳">
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <Note>회색 메모: 알아 두면 좋은 것 (.note2)</Note>
                 <Note warn>경고 메모: 되돌릴 수 없거나 확인이 필요한 것 (.note2.warn)</Note>
                 <TodoBox
@@ -2840,14 +3003,16 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 창 · 표시 · 알림 ───────── -->
           <div
             v-if="sec === 'dialogs'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <Card
               title="큰 창 (데스크톱)"
               desc="폼은 오른쪽 상자가 아니라 보이는 버튼 → 가운데 큰 창. 바탕을 누르거나 닫기·Esc로 닫혀요."
             >
-              <div class="dbody">
-                <div class="demo">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div
+                  class="flex flex-wrap items-center gap-2.5 rounded-[8px] border border-dashed border-line-2 bg-panel px-3.5 py-3"
+                >
                   <Button
                     kind="pri"
                     icon="plus"
@@ -2860,7 +3025,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     icon="receipt"
                     @click="ad = 'coat'"
                     >실제 금액 넣기 창</Button
-                  ><span class="hint"
+                  ><span class="text-12 text-ink-3"
                     >창 안: 고르기 칸 full, 달 칸, 날짜 칸, 아이콘 고르기, 고르기 카드, seg가
                     44px로</span
                   >
@@ -2871,13 +3036,13 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="아래 시트 (휴대폰)"
               desc="휴대폰에서는 같은 창이 아래에서 올라오는 시트 (위 모서리 12px, 높이 90vh까지)."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start; gap: 20px"
                 >
                   <div
-                    class="pframe is-phone"
+                    class="pframe is-phone relative flex h-160 w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
                     style="height: 540px"
                   >
                     <PhoneHead
@@ -2891,16 +3056,27 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         >고치기</Button
                       ></PhoneHead
                     >
-                    <div class="pbody">
-                      <div class="kp">
+                    <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+                      <div
+                        class="kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-2.5 py-1.5 max-[760px]:px-2.5 max-[760px]:py-1.5"
+                      >
                         <span
-                          class="ki"
+                          class="ki grid h-7.5 w-7.5 flex-none place-items-center rounded-full max-[760px]:h-7.5 max-[760px]:w-7.5"
                           style="background: var(--c-living-bg); color: var(--c-living-ink)"
                           ><Icon name="wallet" /></span
-                        ><span class="kt"><small>생활비 통장</small><b>{{ won(890000) }}</b></span>
+                        ><span
+                          class="kt flex min-w-min flex-1 flex-row items-center justify-between gap-2 max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 [.dsys_.is-phone_.kp:has(.kparts)_&]:flex-wrap [.dsys_.is-phone_.kp:has(.kparts)_&]:gap-y-0 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0"
+                          ><small
+                            class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.kp:has(.kl)_.kt_&]:pr-11.5 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0"
+                            >생활비 통장</small
+                          ><b
+                            class="overflow-visible! text-17 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums max-[760px]:text-17"
+                            >{{ won(890000) }}</b
+                          ></span
+                        >
                       </div>
                       <p
-                        class="hint"
+                        class="text-12 text-ink-3"
                         style="margin: 0"
                       >
                         고치기를 누르면 아래 시트가 올라와요.
@@ -2917,7 +3093,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         label="이름"
                         ><input
                           :id="id"
-                          class="in"
+                          class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink"
                           type="text"
                           value="생활비 통장"
                       /></Field>
@@ -2941,7 +3117,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                           :items="CYC"
                           label="주기"
                       /></Field>
-                      <div class="g2 keep">
+                      <div
+                        class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
+                      >
                         <Field
                           v-slot="{ id, lid }"
                           label="들어오는 날"
@@ -2978,7 +3156,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                           placeholder="예: 월급날 자동이체"
                       /></Field>
                       <template #foot
-                        ><span class="sp" /><Button
+                        ><span class="sp flex-1" /><Button
                           sm
                           @click="dlgP = false"
                           >취소</Button
@@ -2992,7 +3170,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     </Dialog>
                   </div>
                   <p
-                    class="dnote"
+                    class="m-0 text-12 leading-[1.5] text-ink-3"
                     style="flex: 1; min-width: 200px"
                   >
                     휴대폰 (760px 이하)에서 .dlgbg는 화면 아래에 붙고 (align-items: flex-end),
@@ -3008,26 +3186,26 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="예상 / 확인됨 표시와 차이 줄"
               desc="금액마다 같은 표시 하나. 자리 폭 64px이라 예상 ↔ 확인됨이 바뀌어도 옆이 안 움직여요. 금액 칸은 140px."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
                   v-for="x in MARKERS"
                   :key="x[0]"
-                  class="mkt"
+                  class="mkt grid grid-cols-[120px_84px_140px_minmax(0,_1fr)] items-center gap-3 border-b border-b-pale px-0 py-2 text-13 last:[border-bottom:0]"
                 >
                   <b style="font-size: 13px">{{ x[0] }}</b
                   ><Mark
                     :mark="x[1]"
                     focusable
-                  /><span class="am"
-                    ><b class="num">{{ x[1].main }}</b
+                  /><span class="am flex flex-col items-end"
+                    ><b class="tabular-nums">{{ x[1].main }}</b
                     ><small
                       v-if="x[1].hasD"
-                      class="mkd num"
+                      class="mkd block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
                       >{{ x[1].estL }} <span :style="{ color: x[1].dfg }">{{ x[1].d }}</span></small
                     ></span
-                  ><span class="hint">{{ x[2] }}</span>
+                  ><span class="text-12 text-ink-3">{{ x[2] }}</span>
                 </div>
-                <p class="dnote">
+                <p class="m-0 text-12 leading-[1.5] text-ink-3">
                   차이 줄 세 길이: 넓은 곳 "예상 ₩17,000 → ₩17,600 +600", 목록 "예상 ₩17,000 +600",
                   좁은 상자 "예상보다 +600" (예상은 말풍선에).
                 </p>
@@ -3037,8 +3215,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="알림 띠 (toast)"
               desc="아래 가운데 검은 띠. 링크나 되돌리기 하나, 닫기. 휴대폰에서는 아래 막대 위 (84px)."
             >
-              <div class="dbody">
-                <div class="demo">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+                <div
+                  class="flex flex-wrap items-center gap-2.5 rounded-[8px] border border-dashed border-line-2 bg-panel px-3.5 py-3"
+                >
                   <Button
                     sm
                     @click="
@@ -3067,18 +3247,18 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 틀 · 화면 부품 ───────── -->
           <div
             v-if="sec === 'shell'"
-            class="dsc"
+            class="dsc flex min-w-0 flex-col gap-4"
           >
             <Card
               title="같은 역할 · 같은 모양 (화면 머리 · 머리 아래 줄 · 탭 · 줄 동작 · 몇 줄만 · 말줄임)"
               desc="사용자 규칙 2026-12-04: 같은 역할·같은 위치는 같은 모양. 화면은 부품에 값만 넘기고, 부품의 모양을 고치지 않아요."
             >
               <div
-                class="dbody"
+                class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4"
                 style="display: flex; flex-direction: column; gap: 18px"
               >
                 <div
-                  class="frame"
+                  class="relative overflow-hidden rounded-[10px] border border-line-2 bg-page"
                   style="padding: 16px; display: flex; flex-direction: column; gap: 16px"
                 >
                   <PageHead
@@ -3097,7 +3277,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   </PageHead>
                   <PageSub>
                     <Pill tone="none">1구간 · 2026. 01 –</Pill
-                    ><span class="hint num">월급 11/25 · 이체 11/26</span>
+                    ><span class="text-12 text-ink-3 tabular-nums">월급 11/25 · 이체 11/26</span>
                     <template #actions
                       ><Button
                         sm
@@ -3117,7 +3297,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   />
                 </div>
                 <div
-                  class="frame"
+                  class="relative overflow-hidden rounded-[10px] border border-line-2 bg-page"
                   style="padding: 16px"
                 >
                   <PageHead
@@ -3129,7 +3309,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   />
                 </div>
                 <div
-                  class="frame"
+                  class="relative overflow-hidden rounded-[10px] border border-line-2 bg-page"
                   style="padding: 16px"
                 >
                   <PageHead
@@ -3139,10 +3319,12 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   />
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="flex-direction: column; align-items: stretch; gap: 8px"
                 >
-                  <span class="dcap">작은 탭 (sub): 페이지 탭 아래, 보는 것을 바꿀 때</span>
+                  <span class="min-w-30 text-12 font-semibold text-ink-3"
+                    >작은 탭 (sub): 페이지 탭 아래, 보는 것을 바꿀 때</span
+                  >
                   <Tabs
                     v-model="uSub"
                     :items="U_SUB"
@@ -3151,11 +3333,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   />
                 </div>
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start; gap: 20px; flex-wrap: wrap"
                 >
                   <section
-                    class="scard"
+                    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
                     style="flex: 1 1 320px"
                   >
                     <CapList
@@ -3176,17 +3358,32 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     </CapList>
                   </section>
                   <section
-                    class="scard"
+                    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
                     style="flex: 1 1 100%"
                   >
-                    <h2>줄 동작 · 말줄임</h2>
-                    <div class="tw">
-                      <table class="tbl">
+                    <h2 class="m-0 text-15 font-bold">줄 동작 · 말줄임</h2>
+                    <div class="overflow-x-auto">
+                      <table class="tbl w-full border-collapse text-14">
                         <thead>
                           <tr>
-                            <th>이름</th>
-                            <th class="r nw">금액</th>
-                            <th class="r nw"><span class="vh">동작</span></th>
+                            <th
+                              class="border-b border-b-line px-4 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                            >
+                              이름
+                            </th>
+                            <th
+                              class="r border-b border-b-line px-4 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                            >
+                              금액
+                            </th>
+                            <th
+                              class="r border-b border-b-line px-4 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                            >
+                              <span
+                                class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
+                                >동작</span
+                              >
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
@@ -3194,9 +3391,19 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                             v-for="(n, i) in U_LONG"
                             :key="n"
                           >
-                            <td class="nmc"><Ell :text="n" /></td>
-                            <td class="r nw num">{{ won(i ? 17000 : 3500000) }}</td>
-                            <td class="r nw">
+                            <td
+                              class="nmc w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                            >
+                              <Ell :text="n" />
+                            </td>
+                            <td
+                              class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                            >
+                              {{ won(i ? 17000 : 3500000) }}
+                            </td>
+                            <td
+                              class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                            >
                               <RowActions
                                 :slots="3"
                                 :primary="i ? { label: '실수령 추가', icon: 'receipt' } : null"
@@ -3212,7 +3419,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       </table>
                     </div>
                     <p
-                      class="hint"
+                      class="text-12 text-ink-3"
                       style="margin: 0"
                     >
                       줄 동작은 아이콘만 (보기 · 되돌리기 · 관리 · 고치기 · 실제 금액), 이름은
@@ -3227,13 +3434,13 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="사이드바 (펼침 · 접힘)"
               desc="펼침 272px (끌어서 200–360, 두 번 누르면 272), 접힘 64px (아이콘 + 말풍선). 접기 버튼은 늘 같은 자리."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: stretch; gap: 16px"
                 >
                   <div
-                    class="sbf"
+                    class="sbf flex h-225 overflow-hidden rounded-[10px] border border-line-2 bg-page"
                     style="flex: 1 1 420px; min-width: 0"
                   >
                     <Sidebar
@@ -3248,13 +3455,15 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       @width="(w) => (sbW = w)"
                       @logout="() => {}"
                     />
-                    <div class="sbrest">
+                    <div
+                      class="flex min-w-0 flex-1 items-center justify-center p-4 text-center text-12 text-ink-3"
+                    >
                       펼친 사이드바: 무리 이름 (개요 · 예산 · 관리), 고른 메뉴 = 옅은 초록, 대기
                       중인 변경 개수는 경고 색
                     </div>
                   </div>
                   <div
-                    class="sbf"
+                    class="sbf flex h-225 overflow-hidden rounded-[10px] border border-line-2 bg-page"
                     style="flex: 0 1 300px; min-width: 0"
                   >
                     <Sidebar
@@ -3268,7 +3477,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       @fold="sbFold2 = !sbFold2"
                       @logout="() => {}"
                     />
-                    <div class="sbrest">접힌 사이드바: 아이콘만, 이름은 말풍선 (올림·Tab)</div>
+                    <div
+                      class="flex min-w-0 flex-1 items-center justify-center p-4 text-center text-12 text-ink-3"
+                    >
+                      접힌 사이드바: 아이콘만, 이름은 말풍선 (올림·Tab)
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3277,13 +3490,13 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="휴대폰: 머리 · 아래 막대 · 더보기"
               desc="아래 막대 5칸 (현황 · 흐름 · 일정 · 대기 · 더보기). 화면마다 제 칸에 불, 더보기 시트 안의 화면 (수입 · 생활 · 지출 · 저축 · 투자 · 변경 내역 · 설정 …)이면 더보기에. 더보기는 아래 시트 (예산 · 관리 · 계정)."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
-                  class="drow"
+                  class="flex flex-wrap items-center gap-2.5"
                   style="align-items: flex-start; gap: 20px"
                 >
                   <div
-                    class="pframe is-phone"
+                    class="pframe is-phone relative flex h-160 w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
                     style="height: 680px"
                   >
                     <PhoneHead
@@ -3296,7 +3509,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         >보내기</Button
                       ></PhoneHead
                     >
-                    <div class="pbody">
+                    <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
                       <KpiRow :n="4"
                         ><Kpi
                           v-for="k in KPIS4"
@@ -3309,7 +3522,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                           :link="'link' in k ? k.link : undefined"
                       /></KpiRow>
                       <p
-                        class="hint"
+                        class="text-12 text-ink-3"
                         style="margin: 0"
                       >
                         4칸 KPI는 휴대폰에서 한 줄씩. 더보기를 눌러 보세요.
@@ -3330,7 +3543,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     />
                   </div>
                   <p
-                    class="dnote"
+                    class="m-0 text-12 leading-[1.5] text-ink-3"
                     style="flex: 1; min-width: 200px"
                   >
                     데스크톱 머리 (.dhead): 위치 (예산 / 지출). 휴대폰 머리 (.mbar): 로고 + 화면
@@ -3343,9 +3556,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="AI 대화 부품"
               desc="내 말 (브랜드 말풍선), 답 (아이콘 + 글), 본 데이터, 변경 제안 카드, 쓰는 중 점, 입력."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <section
-                  class="card chat"
+                  class="card flex min-w-0 [flex:1_1_520px] flex-col rounded-card border border-line bg-card"
                   aria-label="대화 예"
                   style="flex: none"
                 >
@@ -3365,7 +3578,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         >
                           <template #foot
                             ><span
-                              class="hint"
+                              class="text-12 text-ink-3"
                               style="flex: 1 1 220px"
                               >보내도 바로 바뀌지 않아요. 대기 중인 변경에서 확인하면
                               적용돼요.</span
@@ -3408,7 +3621,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               desc="대기 중인 변경의 카드: 출처 칩 + 영역 · 때, 제목, 바뀐 값 (이전 줄 긋기 → 이후 굵게), 언제부터와 여유에 미치는 영향. 고른 카드는 2px 브랜드 테두리, 처리한 카드는 흐리게. 바뀐 항목 표와 찾기 칸 (변경 내역)."
             >
               <div
-                class="dbody"
+                class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4"
                 style="display: flex; flex-direction: column; gap: 12px; max-width: 640px"
               >
                 <ProposalCard
@@ -3425,7 +3638,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   @pick="gPicked = 'p1'"
                 >
                   <template #foot
-                    ><span class="pfn">2026. 12. 21 21:14까지 확인할 수 있어요</span
+                    ><span
+                      class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
+                      >2026. 12. 21 21:14까지 확인할 수 있어요</span
                     ><Button sm>버리기</Button
                     ><Button
                       sm
@@ -3449,7 +3664,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   @pick="gPicked = 'p2'"
                 >
                   <template #foot
-                    ><span class="pfn">2026. 12. 20 적용</span
+                    ><span
+                      class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
+                      >2026. 12. 20 적용</span
                     ><Button
                       sm
                       icon="undo"
@@ -3481,9 +3698,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               title="로그인 카드"
               desc="사이드바 없는 가운데 카드 (로그인 · 앱 연결). 폭 420 (앱 연결 480), 입력·버튼 44px."
             >
-              <div class="dbody">
+              <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div
-                  class="frame"
+                  class="relative overflow-hidden rounded-[10px] border border-line-2 bg-page"
                   style="display: flex; justify-content: center; padding: 28px 16px"
                 >
                   <LoginCard
@@ -3491,23 +3708,27 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     tagline="개인 재무 원장"
                     title-id="lg-t"
                   >
-                    <p class="lnote"><Icon name="phone" />로그인하면 앱으로 돌아가요.</p>
-                    <div class="fld">
+                    <p
+                      class="m-0 flex items-center gap-2 rounded-[8px] bg-tile px-3 py-2.5 text-13 text-label"
+                    >
+                      <Icon name="phone" />로그인하면 앱으로 돌아가요.
+                    </p>
+                    <div class="fld flex min-w-0 flex-col gap-1.5">
                       <label
-                        class="lbl"
+                        class="m-0 block text-13 font-semibold text-label"
                         for="lg-email"
                         >이메일</label
                       ><input
                         id="lg-email"
                         v-model="email"
-                        class="in"
+                        class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink"
                         type="email"
                         autocomplete="off"
                       />
                     </div>
-                    <div class="fld">
+                    <div class="fld flex min-w-0 flex-col gap-1.5">
                       <label
-                        class="lbl"
+                        class="m-0 block text-13 font-semibold text-label"
                         for="lg-pw"
                         >비밀번호</label
                       ><PasswordInput
@@ -3522,14 +3743,16 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       >로그인</Button
                     >
                     <p
-                      class="lor"
+                      class="m-0 flex items-center gap-2.5 text-12 text-ink-3 before:h-0.25 before:flex-1 before:bg-line after:h-0.25 after:flex-1 after:bg-line"
                       aria-hidden="true"
                     >
                       또는
                     </p>
-                    <div class="lext"><Button icon="key">패스키로 로그인</Button></div>
+                    <div class="lext flex flex-col gap-2.5">
+                      <Button icon="key">패스키로 로그인</Button>
+                    </div>
                     <p
-                      class="lerr"
+                      class="m-0 flex items-start gap-2 rounded-[8px] border border-warn-line bg-warn-box px-3 py-2.5 text-13 text-warn-ink"
                       role="note"
                     >
                       <Icon name="alert" /><span>이메일이나 비밀번호가 맞지 않아요.</span>
@@ -3559,11 +3782,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           req
           ><input
             :id="id"
-            class="in"
+            class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink"
             type="text"
             placeholder="예: 겨울 외투"
         /></Field>
-        <div class="g2">
+        <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
           <Field
             v-slot="{ id, lid }"
             label="받는 통장"
@@ -3598,7 +3821,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         /></Field>
       </template>
       <template v-if="step === 2">
-        <div class="g2">
+        <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
           <Field
             v-slot="{ id }"
             label="금액"
@@ -3666,7 +3889,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           icon="chev-l"
           @click="step--"
           >앞으로</Button
-        ><span class="sp" /><span class="hint"
+        ><span class="sp flex-1" /><span class="text-13 text-ink-3"
           >{{ step }} / 3 · {{ ['', '무엇을', '얼마나', '확인'][step] }}</span
         >
         <Button
