@@ -184,10 +184,12 @@ async function load() {
       loadProviders(),
       getKeyPolicy().then((p) => {
         keyPolicy.value = p
+        return undefined
       }),
       loadPwPolicy(),
       api<OAuthSwitch>('GET', '/api/admin/oauth').then((o) => {
         oauth.value = o
+        return undefined
       }),
     ])
   } catch (e) {

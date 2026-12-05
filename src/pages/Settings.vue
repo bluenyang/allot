@@ -48,6 +48,7 @@ const mode = computed<Preferences['themeMode']>({
     savePreferences({ ...store.preferences, themeMode: m })
       .then(() => {
         if (scope.alive()) showToast(t('settings.general.themeApplied'))
+        return undefined
       })
       .catch((e: Error) => {
         if (scope.alive()) showToast(e.message, { error: true })

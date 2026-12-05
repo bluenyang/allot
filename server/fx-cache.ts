@@ -70,6 +70,7 @@ export function cachedFetch(
       memo.set(url, e)
       void snap.then((s) => {
         e.until = now() + (isRate(s) ? okMs : failMs)
+        return undefined
       })
       entry = e
     }
