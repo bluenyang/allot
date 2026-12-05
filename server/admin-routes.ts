@@ -229,9 +229,9 @@ adminRoutes.put('/providers/:id', body(v.providerUpdate), (c) =>
     }
 
     const before = await readProviderRow(id)
-    const o = { ...(before?.options ?? {}) } as Record<string, unknown>
+    const o = { ...before?.options } as Record<string, unknown>
     for (const [k, val] of Object.entries(u.options ?? {})) o[k] = val
-    const rules = { ...(before?.rules ?? {}) } as Record<string, string[]>
+    const rules = { ...before?.rules } as Record<string, string[]>
     for (const [k, list] of Object.entries(u.rules ?? {})) rules[k] = [...new Set(list as string[])]
     const row = {
       id,

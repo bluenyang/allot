@@ -246,7 +246,7 @@ function envFilesUnder(path) {
       if (++seen > MAX_WALK) return null
       if (e.isDirectory()) {
         if (!SKIP_DIRS.has(e.name)) stack.push(join(dir, e.name))
-      } else if (/^\.env/.test(e.name)) found.add(e.name)
+      } else if (e.name.startsWith('.env')) found.add(e.name)
     }
   }
   return [...found]
@@ -326,7 +326,7 @@ export function refuse(command, { cwd = process.cwd() } = {}) {
       if (
         !isConfigOnly &&
         (files.length === 0 ||
-          files.some((f) => !/compose\.dev\.yaml$/.test(f) && !/\.loctx\//.test(f)))
+          files.some((f) => !f.endsWith('compose.dev.yaml') && !/\.loctx\//.test(f)))
       ) {
         return 'Local servers use docker/compose.dev.yaml only (docker/compose.yaml is the production example and loads docker/.env). Pass -f docker/compose.dev.yaml.'
       }

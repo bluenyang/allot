@@ -62,7 +62,7 @@ export const DEFAULT_TIMEZONE = 'Asia/Seoul'
  * anything else, a UTC offset like '+09:00' included (spec 013 S-26: an IANA name).
  */
 export function timeZoneName(tz: string): string | null {
-  if (typeof tz !== 'string' || !/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+)*$/.test(tz))
+  if (typeof tz !== 'string' || !/^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+)*$/.test(tz))
     return null
   try {
     return new Intl.DateTimeFormat('en-US', { timeZone: tz }).resolvedOptions().timeZone
@@ -190,7 +190,7 @@ export function planAt(
   return changes
     .filter((c) => c.subId === sub.id && c.effective && ymOfDate(c.effective, ctx) <= ym)
     .sort((a, b) => (a.effective! < b.effective! ? -1 : 1))
-    .reduce<Subscription>((acc, c) => ({ ...acc, ...c.to }), { ...sub })
+    .reduce<Subscription>((acc, c) => Object.assign(acc, c.to), { ...sub })
 }
 
 /**
@@ -202,7 +202,7 @@ export function planOn(sub: Subscription, changes: PlanChange[], date: string): 
   return changes
     .filter((c) => c.subId === sub.id && c.effective && c.effective <= date)
     .sort((a, b) => (a.effective! < b.effective! ? -1 : 1))
-    .reduce<Subscription>((acc, c) => ({ ...acc, ...c.to }), { ...sub })
+    .reduce<Subscription>((acc, c) => Object.assign(acc, c.to), { ...sub })
 }
 
 /** Settings and the foreign currencies together (spec 013 S-23): what the subscription sums take. */

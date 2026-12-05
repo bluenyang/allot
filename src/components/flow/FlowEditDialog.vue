@@ -155,7 +155,7 @@ function save() {
   if (scope.value === 'new') {
     emit('newPhase', {
       from: next.value,
-      amounts: { ...(phase.value?.amounts ?? {}), [tg.id]: amount },
+      amounts: { ...phase.value?.amounts, [tg.id]: amount },
     })
     return
   }

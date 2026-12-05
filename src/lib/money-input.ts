@@ -85,7 +85,7 @@ export function editMoney(
   let base = raw
   let at = caret
   if (
-    /^delete/.test(inputType) &&
+    inputType.startsWith('delete') &&
     added === '' &&
     removed.length === 1 &&
     /[, ]/.test(removed) &&

@@ -18,7 +18,7 @@ if (!/^http:\/\/(allot-rc:3000|127\.0\.0\.1:15174)$/.test(BASE)) {
   console.log(`refuse: BASE ${BASE} is not the test server`)
   process.exit(1)
 }
-if (!/\/allot_rc$/.test(process.env.DATABASE_URL ?? '')) {
+if (!(process.env.DATABASE_URL ?? '').endsWith('/allot_rc')) {
   console.log('refuse: DATABASE_URL is not the test server database')
   process.exit(1)
 }

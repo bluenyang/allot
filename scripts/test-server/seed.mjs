@@ -176,7 +176,7 @@ if (!(st.phases ?? []).some(covers)) {
       'give the Seed Fixed target its amount in Seed phase',
       await api('PUT', `/api/phases/${id}`, {
         ...body,
-        amounts: { ...(seedPhase.amounts ?? {}), [fixed.id]: 100_000 },
+        amounts: { ...seedPhase.amounts, [fixed.id]: 100_000 },
       }),
       [200],
     )

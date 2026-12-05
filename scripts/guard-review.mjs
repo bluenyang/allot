@@ -71,7 +71,7 @@ const SAFE_PR = new Set([
 // are no command words to look at): any reading of the text that spells a PR operation.
 // `gh pr` followed by anything but a literal safe subcommand (so `gh pr ${x}ge`, `gh pr $(echo merge)`)
 const UNKNOWN_PR = new RegExp(
-  `\\bgh\\s+pr\\s+(?!(?:${[...SAFE_PR].join('|')})(?=$|[\\s"'}\\],\\\;&|)]))`,
+  `\\bgh\\s+pr\\s+(?!(?:${[...SAFE_PR].join('|')})(?=$|[\\s"'}\\],\\;&|)]))`,
 )
 const looksLikePr = (t) =>
   (/\bgh\b/.test(t) && /\bpr\b/.test(t) && /\b(create|merge)\b/.test(t)) ||
@@ -129,7 +129,6 @@ const PLAIN_OPTIONS = {
 }
 PLAIN_OPTIONS.egrep = PLAIN_OPTIONS.grep
 PLAIN_OPTIONS.fgrep = PLAIN_OPTIONS.grep
-const GREP_PROGRAMS = new Set(['grep', 'egrep', 'fgrep'])
 // More plain programs (retro 0.1.8, user: "보호는 두고 오탐만 줄임" — about ten harmless lines were refused in 0.1.8):
 // they read, list or compare files and run no program named in their arguments, whatever their options
 // (sort can, so it has an option list above). A line that also runs git is checked for writes (isPlainLine).
@@ -401,7 +400,7 @@ export function isCandidate(raw) {
       views.push(c)
     }
     // shell line continuations (backslash-newline) vanish before the shell splits words: join them first
-    for (const v of [...views]) views.push(v.replace(/\\\r?\n/g, ''))
+    for (const v of views.slice()) views.push(v.replace(/\\\r?\n/g, ''))
     // ANSI-C / locale quoting ($'..', $"..") can spell any word: always a candidate
     return views.some(
       (v) =>

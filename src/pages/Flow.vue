@@ -712,11 +712,9 @@ const unlinked = computed(() =>
 )
 const absent = computed(() => drawnOf(flowAt(store, ym.value)).absent)
 const transfersThisMonth = computed(() =>
-  [
-    ...f.value.accounts.flatMap((a) =>
-      a.out.filter((l) => l.kind === 'transfer').map((l) => ({ l, from: a })),
-    ),
-  ].sort((a, b) => ((a.l.date ?? '') < (b.l.date ?? '') ? -1 : 1)),
+  f.value.accounts
+    .flatMap((a) => a.out.filter((l) => l.kind === 'transfer').map((l) => ({ l, from: a })))
+    .sort((a, b) => ((a.l.date ?? '') < (b.l.date ?? '') ? -1 : 1)),
 )
 const payTargets = computed(() =>
   payCard.value.out.filter((l) => (l.kind === 'target' || l.kind === 'group') && l.amount > 0),

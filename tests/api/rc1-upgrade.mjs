@@ -83,7 +83,7 @@ function diff(a, b, path, out) {
     const key = listKey(a, b)
     if (key) {
       const [ma, mb] = [a, b].map((list) => new Map(list.map((x) => [key.of(x), x])))
-      for (const id of [...new Set([...ma.keys(), ...mb.keys()])]) {
+      for (const id of new Set([...ma.keys(), ...mb.keys()])) {
         const p = `${path}[${key.name}=${id}]`
         if (!ma.has(id)) out.added.push([p, mb.get(id)])
         else if (!mb.has(id)) out.gone.push([p, ma.get(id)])

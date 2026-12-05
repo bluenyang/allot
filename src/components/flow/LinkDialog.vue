@@ -40,7 +40,7 @@ async function save() {
   busy.value = true
   error.value = ''
   try {
-    for (const tg of [...store.targets]) {
+    for (const tg of store.targets.slice()) {
       if (!scope.alive()) return
       const next = draft.value[tg.id] || null
       if (next !== (tg.accountId ?? null)) await saveItem('targets', { ...tg, accountId: next })
