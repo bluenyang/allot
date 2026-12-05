@@ -77,13 +77,14 @@ function lkey(e: KeyboardEvent) {
 
 <template>
   <span
-    :class="['dd', { full, sm }]"
+    class="relative inline-flex min-w-0"
+    :class="['dd', { 'full flex! w-full': full, sm }]"
     :style="width ? { '--ddw': width } : undefined"
   >
     <button
       :id="id"
       ref="trig"
-      class="ddtrig"
+      class="ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand [.dd.full_&]:h-10 [.dd.full_&]:w-full [.dd.full_&]:min-w-0 [.dd.full_&]:rounded-[7px] [.dd.full_&]:px-2.5 [.dd.full_&]:py-0 [.dd.full_&]:text-14 [.dd.sm_&]:h-7.5! [.dd.sm_&]:min-w-[var(--ddw,_76px)]! [.dd.sm_&]:rounded-[7px] [.dd.sm_&]:pt-0! [.dd.sm_&]:pr-1.5! [.dd.sm_&]:pb-0! [.dd.sm_&]:pl-2! [.dd.sm_&]:text-12! [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:h-11 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:px-3 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:py-0 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:text-15"
       type="button"
       aria-haspopup="listbox"
       :data-value="cur[0]"
@@ -95,27 +96,40 @@ function lkey(e: KeyboardEvent) {
     >
       <span
         v-if="!full && !sm"
-        class="ddl"
+        class="font-medium text-ink-3 [.srow_.dd_&]:hidden"
         >{{ title }}</span
-      ><b :id="vid">{{ cur[1] }}</b><Icon name="chev-d" />
+      ><b
+        class="min-w-0 flex-1 overflow-hidden text-left font-bold text-ellipsis [.dd.full_.ddtrig_&]:font-medium [.dd.sm_.ddtrig_&]:font-semibold!"
+        :id="vid"
+        >{{ cur[1] }}</b
+      ><Icon name="chev-d" />
     </button>
     <template v-if="open">
       <span
-        class="ddbg"
+        class="fixed inset-0 z-40"
         @click="shut(false)"
         @wheel="shut(false)"
       />
       <span
         ref="pop"
-        class="ddpop"
+        class="fixed z-41 flex max-h-80 min-w-45 flex-col gap-0.5 overflow-y-auto rounded-[10px] border border-line bg-card p-1.5 shadow-[0_12px_32px_var(--sh-16)]"
         role="listbox"
         :aria-label="title"
         @keydown="lkey"
       >
         <button
+          class="flex min-h-9.5 flex-none cursor-pointer items-center justify-between gap-3 rounded-[9px] border-0 bg-transparent px-2.5 py-0 text-left text-14 whitespace-nowrap text-ink hover:bg-hover-2 hover:outline-none focus:bg-hover-2 focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--brand)] max-[760px]:min-h-11"
           v-for="o in options"
           :key="o[0]"
-          :class="['ddo', { on: o[0] === cur[0], off: isOff(o[0]) }]"
+          :class="[
+            'ddo',
+            {
+              'on bg-brand-soft! font-bold text-brand!': o[0] === cur[0],
+              'off cursor-not-allowed! whitespace-normal! text-ink-3! hover:bg-transparent!': isOff(
+                o[0],
+              ),
+            },
+          ]"
           type="button"
           role="option"
           tabindex="-1"

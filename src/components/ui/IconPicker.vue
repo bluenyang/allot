@@ -25,17 +25,20 @@ function toDefault() {
 </script>
 
 <template>
-  <div class="ipf">
+  <div class="ipf flex items-center gap-3">
     <IconTile
       :icon="model"
       :tone="tone"
     />
     <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"
       ><b style="font-size: 15px">{{ name }}</b
-      ><small class="hint">{{ note ?? t('kit.iconNote') }}</small></span
+      ><small
+        class="text-12 text-ink-3 [.dlg_&]:text-13 [.dlg_.fld_&]:m-0 [.dlg_.fld_&]:leading-[1.45]"
+        >{{ note ?? t('kit.iconNote') }}</small
+      ></span
     >
     <button
-      class="btn sm"
+      class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-line bg-card px-3 py-0 text-13 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
       type="button"
       :aria-expanded="open ? 'true' : 'false'"
       :aria-label="t('kit.iconAria', { name })"
@@ -46,15 +49,19 @@ function toDefault() {
   </div>
   <div
     v-if="open"
-    class="ipgrid"
+    class="grid grid-cols-[repeat(10,_minmax(0,_1fr))] gap-1 rounded-[10px] border border-line bg-panel p-2 max-[760px]:grid-cols-[repeat(6,_minmax(0,_1fr))]"
     role="radiogroup"
     :aria-label="t('kit.iconPick')"
   >
     <button
+      class="grid h-10 cursor-pointer place-items-center rounded-[8px] border border-transparent bg-transparent p-0 text-ink-2 hover:bg-ibh hover:text-ink"
       v-for="c in ITEM_ICONS"
       :key="c[0]"
       v-tip="c[1]"
-      :class="['ipc', { on: c[0] === model && !def }]"
+      :class="[
+        'ipc',
+        { 'on border! border-brand! bg-brand-soft! text-brand!': c[0] === model && !def },
+      ]"
       type="button"
       role="radio"
       :aria-checked="c[0] === model && !def ? 'true' : 'false'"
@@ -68,7 +75,7 @@ function toDefault() {
     </button>
     <button
       v-if="canDef"
-      class="btn sm ghost"
+      class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
       type="button"
       style="grid-column: 1/-1; justify-self: start"
       :disabled="def"

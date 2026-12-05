@@ -116,10 +116,10 @@ function key(e: KeyboardEvent) {
 
 <template>
   <span :style="width ? { '--ddw': width } : undefined"
-    ><span class="dd dds">
+    ><span class="dd dds relative inline-flex min-w-0">
       <button
         ref="trig"
-        class="ddtrig"
+        class="ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand"
         type="button"
         :aria-label="`${title}: ${cur[1]}`"
         aria-haspopup="listbox"
@@ -127,20 +127,23 @@ function key(e: KeyboardEvent) {
         @click="open ? shut(true) : show()"
         @keydown="key"
       >
-        <b>{{ cur[1] }}</b><Icon name="chev-d" />
+        <b class="min-w-0 flex-1 overflow-hidden text-left font-bold text-ellipsis">{{ cur[1] }}</b
+        ><Icon name="chev-d" />
       </button>
       <template v-if="open">
         <span
-          class="ddbg"
+          class="fixed inset-0 z-40"
           @click="shut(false)"
           @wheel="shut(false)"
         />
         <span
           ref="pop"
-          class="ddpop dspop"
+          class="fixed z-41 flex max-h-80 min-w-45 flex-col gap-1.5 overflow-hidden rounded-[10px] border border-line bg-card p-1.5 shadow-[0_12px_32px_var(--sh-16)]"
         >
-          <span class="dsq"
+          <span
+            class="dsq flex h-9.5 flex-none items-center gap-1.5 rounded-[9px] border border-line-2 bg-card px-2.5 py-0 focus-within:border-brand focus-within:shadow-[0_0_0_1px_var(--brand)]"
             ><Icon name="search" /><input
+              class="h-full min-w-0 flex-1 border-0 bg-transparent text-14 text-ink outline-none"
               ref="qin"
               v-model="q"
               type="text"
@@ -157,15 +160,22 @@ function key(e: KeyboardEvent) {
           <span
             :id="`${id}-lb`"
             ref="lb"
-            class="dslist"
+            class="dslist flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto"
             role="listbox"
             :aria-label="title"
           >
             <button
+              class="flex min-h-9.5 flex-none cursor-pointer items-center justify-between gap-3 rounded-[9px] border-0 bg-transparent px-2.5 py-0 text-left text-14 whitespace-nowrap text-ink hover:bg-hover-2 hover:outline-none focus:bg-hover-2 focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--brand)] max-[760px]:min-h-11"
               v-for="(x, i) in list"
               :id="oid(i)"
               :key="x[0]"
-              :class="['ddo', { on: x[0] === cur[0], act: i === act }]"
+              :class="[
+                'ddo',
+                {
+                  'on bg-brand-soft! font-bold text-brand!': x[0] === cur[0],
+                  'bg-hover-2! shadow-[inset_0_0_0_2px_var(--brand)]': i === act,
+                },
+              ]"
               type="button"
               role="option"
               tabindex="-1"
@@ -173,7 +183,8 @@ function key(e: KeyboardEvent) {
               :data-act="i === act ? 'true' : 'false'"
               @click="choose(x[0])"
             >
-              <span>{{ x[1] }}</span><small>{{ x[2] }}</small
+              <span>{{ x[1] }}</span
+              ><small class="ml-auto text-12 font-medium text-ink-3">{{ x[2] }}</small
               ><Icon
                 v-if="x[0] === cur[0]"
                 name="check"
@@ -182,12 +193,12 @@ function key(e: KeyboardEvent) {
           </span>
           <span
             v-if="!list.length"
-            class="dsnone"
+            class="px-2.5 py-3.5 text-center text-13 text-ink-3"
             role="status"
             >{{ t('kit.noMatch') }}</span
           >
           <span
-            class="hint dscount"
+            class="flex-none px-1 py-0.5 text-11 text-ink-3"
             role="status"
             >{{ count }}</span
           >

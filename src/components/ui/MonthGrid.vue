@@ -57,12 +57,12 @@ const md = (d: string) =>
 
 <template>
   <div
-    class="mgrid"
+    class="flex flex-col gap-2"
     role="group"
     :aria-label="label"
   >
-    <div class="mgh">
-      <b class="num">{{ monthName(ym) }}</b><span style="flex-grow: 1" />
+    <div class="mgh flex items-center gap-1.5">
+      <b class="text-15 tabular-nums">{{ monthName(ym) }}</b><span style="flex-grow: 1" />
       <IconButton
         icon="chev-l"
         sm
@@ -71,7 +71,7 @@ const md = (d: string) =>
       />
       <button
         type="button"
-        class="btn sm ghost"
+        class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         @click="ym = initial"
       >
         {{ t('kit.today') }}
@@ -84,35 +84,40 @@ const md = (d: string) =>
       />
     </div>
     <div
-      class="mgw"
+      class="mgw grid grid-cols-[repeat(7,_minmax(0,_1fr))]"
       aria-hidden="true"
     >
       <span
+        class="px-1.5 py-1 text-center text-12 font-semibold text-ink-3"
         v-for="(w, i) in WD"
         :key="i"
-        :class="{ sun: i === 0, sat: i === 6 }"
+        :class="{ 'sun text-warn-ink!': i === 0, 'sat text-send-ink!': i === 6 }"
         >{{ w }}</span
       >
     </div>
     <div
-      class="mgc"
+      class="grid grid-cols-[repeat(7,_minmax(0,_1fr))] border-t border-l border-t-line border-l-line"
       aria-hidden="true"
     >
       <span
+        class="flex min-h-17 min-w-0 flex-col gap-0.5 border-r border-b border-r-line border-b-line p-1 max-[760px]:min-h-12 max-[760px]:p-0.5"
         v-for="c in cells"
         :key="c.date"
         :class="[
           'mgd',
           {
-            other: c.other,
+            'other bg-soft': c.other,
             today: c.today,
             sun: c.dow === 0 || c.ev.length,
             sat: c.dow === 6 && !c.ev.length,
           },
         ]"
       >
-        <i class="num">{{ c.day }}</i
+        <i
+          class="grid h-5.5 min-w-5.5 place-items-center self-start rounded-[11px] text-12 font-semibold text-ink-2 not-italic tabular-nums [.mgd.other_&]:opacity-55 [.mgd.sat_&]:text-send-ink! [.mgd.sun_&]:text-warn-ink max-[760px]:[.mgd.sun:not(.other)_&]:shadow-[inset_0_0_0_1px_var(--warn-line)] [.mgd.today_&]:bg-brand [.mgd.today_&]:text-on-brand!"
+          >{{ c.day }}</i
         ><em
+          class="rounded-[4px] bg-warn-soft px-1 py-0.25 text-11 leading-[1.35] wrap-anywhere text-warn-ink not-italic max-[760px]:hidden"
           v-for="e in c.ev"
           :key="e.title"
           :style="e.color ? { background: e.color } : undefined"
@@ -120,16 +125,17 @@ const md = (d: string) =>
         >
       </span>
     </div>
-    <ul class="mgl">
+    <ul class="mgl m-0 flex list-none flex-col gap-1 p-0 text-13">
       <li
+        class="flex gap-2.5"
         v-for="e in list"
         :key="e.date + e.title"
       >
-        <span class="num">{{ md(e.date) }}</span>{{ e.title }}
+        <span class="min-w-12 text-ink-3 tabular-nums">{{ md(e.date) }}</span>{{ e.title }}
       </li>
       <li
         v-if="!list.length"
-        class="hint"
+        class="flex gap-2.5 text-12 text-ink-3"
       >
         <slot name="empty" />
       </li>

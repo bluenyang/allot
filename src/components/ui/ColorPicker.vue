@@ -55,10 +55,10 @@ function pkey(e: KeyboardEvent) {
 </script>
 
 <template>
-  <span class="dd">
+  <span class="dd relative inline-flex min-w-0">
     <button
       ref="trig"
-      class="ddtrig cptrig"
+      class="ddtrig cptrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand"
       type="button"
       aria-haspopup="dialog"
       :aria-expanded="open ? 'true' : 'false'"
@@ -68,38 +68,42 @@ function pkey(e: KeyboardEvent) {
       @keydown="key"
     >
       <i
-        class="csw2"
+        class="inline-block h-4.5 w-4.5 flex-none rounded-[5px] shadow-[inset_0_0_0_1px_var(--sh-12)]"
         :style="{ background: model }"
-      /><b>{{ model }}</b><Icon name="chev-d" />
+      /><b
+        class="min-w-0 flex-1 overflow-hidden text-left font-['IBM_Plex_Mono',_monospace] font-bold text-ellipsis"
+        >{{ model }}</b
+      ><Icon name="chev-d" />
     </button>
     <template v-if="open">
       <span
-        class="ddbg"
+        class="fixed inset-0 z-40"
         @click="shut(false)"
       />
       <span
         ref="pop"
-        class="ddpop cppop"
+        class="cppop fixed z-41 flex max-h-80 w-66 min-w-45 flex-col gap-2 overflow-y-auto rounded-[10px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)]"
         role="dialog"
         :aria-label="t('kit.pickColour', { v: model })"
         @keydown="pkey"
       >
         <span
           :id="`${id}-pl`"
-          class="lbl"
+          class="mb-1.5 block text-12 font-semibold text-label"
           style="margin: 0"
           >{{ t('kit.presets') }}</span
         >
         <span
-          class="cpgrid"
+          class="grid grid-cols-[repeat(5,_minmax(0,_1fr))] gap-1.5"
           role="radiogroup"
           :aria-labelledby="`${id}-pl`"
         >
           <button
+            class="h-8 cursor-pointer rounded-[8px] border-2 border-transparent p-0 shadow-[inset_0_0_0_1px_var(--sh-12)] hover:[filter:brightness(1.08)]"
             v-for="p in presets"
             :key="p[0]"
             v-tip="`${p[1]} ${p[0]}`"
-            :class="['cps', { on: p[0] === model }]"
+            :class="[{ 'on border-2! border-ink!': p[0] === model }]"
             type="button"
             role="radio"
             :aria-checked="p[0] === model ? 'true' : 'false'"
@@ -112,7 +116,7 @@ function pkey(e: KeyboardEvent) {
           />
         </span>
         <label
-          class="lbl"
+          class="mb-1.5 block text-12 font-semibold text-label"
           :for="`${id}-in`"
           style="margin: 0"
           >HEX</label
@@ -120,7 +124,7 @@ function pkey(e: KeyboardEvent) {
         <input
           :id="`${id}-in`"
           ref="qin"
-          class="in mono"
+          class="block h-9.5 w-full rounded-[10px] border border-line bg-field px-3.5 py-0 font-['IBM_Plex_Mono',_monospace] text-14 text-ink aria-[invalid=true]:border-warn-ink"
           type="text"
           maxlength="7"
           placeholder="#RRGGBB"
@@ -132,14 +136,14 @@ function pkey(e: KeyboardEvent) {
         />
         <span
           v-if="bad"
-          class="hint"
+          class="text-12 text-ink-3"
           role="alert"
           style="color: var(--warn-ink)"
           >{{ t('kit.hexBad') }}</span
         >
         <span
           :id="`${id}-h`"
-          class="hint"
+          class="text-12 text-ink-3"
           >{{ t('kit.hexHint') }}</span
         >
       </span>

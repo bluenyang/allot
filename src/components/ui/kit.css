@@ -444,15 +444,6 @@ button.mi {
   position: relative;
   display: inline-flex;
 }
-.mpbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--line-2);
-  border-radius: 9px;
-  background: var(--card);
-}
 .mpstep {
   width: 30px;
   height: 30px;
@@ -492,11 +483,6 @@ button.mi {
 .mptrig svg:first-child {
   color: var(--brand);
 }
-.mpbg {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-}
 .mppop {
   position: absolute;
   top: calc(100% + 6px);
@@ -520,11 +506,6 @@ button.mi {
 .mphead b {
   font-size: 16px;
   font-weight: 800;
-}
-.mpgrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
 }
 .mpc {
   position: relative;
@@ -1314,15 +1295,6 @@ button.mi {
   width: 24px;
   height: 24px;
 }
-.ipgrid {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-}
 .ipc {
   display: grid;
   place-items: center;
@@ -1357,13 +1329,6 @@ button.mi {
 }
 .mp.sm .mptrig {
   min-width: 104px;
-}
-.mphome[aria-disabled='true'] {
-  opacity: 0.35;
-  cursor: default;
-}
-.mphome[aria-disabled='true']:hover {
-  background: transparent;
 }
 .dd {
   position: relative;
@@ -1410,26 +1375,6 @@ button.mi {
 .ddtrig:hover,
 .ddtrig[aria-expanded='true'] {
   border-color: var(--brand);
-}
-.ddbg {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-}
-.ddpop {
-  position: fixed;
-  z-index: 41;
-  min-width: 180px;
-  max-height: 320px;
-  overflow-y: auto;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 12px 32px var(--sh-16);
 }
 .ddo {
   display: flex;
@@ -1549,13 +1494,6 @@ button.mi {
 .dmap svg path {
   transition: stroke-opacity 0.12s ease;
 }
-.dpf {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
 .dptrig {
   flex: 1;
   min-width: 0;
@@ -1622,41 +1560,8 @@ button.mi {
   font-weight: 700;
   line-height: 20px;
 }
-.dpc {
-  height: 36px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-}
-.dpc:hover,
-.dpc:focus {
-  background: var(--hover-2);
-  outline: none;
-}
-.dpc:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--brand);
-}
-.dpc.out {
-  opacity: 0.45;
-}
-.dpc.now {
-  border-color: var(--brand);
-}
-.dpc.on {
-  background: var(--brand);
-  color: var(--on-brand) !important;
-}
 .mp.fix .mppop {
   position: fixed;
-}
-.dlg .mp.fix .mpbox {
-  height: 44px;
-  padding: 4px;
 }
 .dlg .mp.fix .mptrig {
   height: 34px;
@@ -2343,16 +2248,6 @@ div.mini {
 .dlg .mppop {
   position: fixed;
 }
-.fmp {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.dlg .mpbox {
-  height: 44px;
-  padding: 4px;
-}
 .dlg .mptrig {
   height: 34px;
   font-size: 15px;
@@ -2361,12 +2256,6 @@ div.mini {
 .dlg .mpstep {
   width: 34px;
   height: 34px;
-}
-.dspop {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow: hidden;
 }
 .dsq {
   display: flex;
@@ -2416,27 +2305,8 @@ div.mini {
   background: var(--hover-2);
   box-shadow: inset 0 0 0 2px var(--brand);
 }
-.dscount {
-  flex: none;
-  padding: 2px 4px;
-  font-size: 11px;
-}
-.dsnone {
-  padding: 14px 10px;
-  font-size: 13px;
-  color: var(--ink-3);
-  text-align: center;
-}
 .srow .dd .ddl {
   display: none;
-}
-.cptrig .csw2 {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  box-shadow: inset 0 0 0 1px var(--sh-12);
-  flex: none;
 }
 .cptrig b {
   font-family: 'IBM Plex Mono', monospace;
@@ -2447,25 +2317,6 @@ div.mini {
   gap: 8px;
   padding: 12px;
   width: 264px;
-}
-.cpgrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-}
-.cps {
-  height: 32px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--sh-12);
-  cursor: pointer;
-}
-.cps:hover {
-  filter: brightness(1.08);
-}
-.cps.on {
-  border-color: var(--ink);
 }
 .cppop .in {
   height: 38px;
@@ -3334,9 +3185,6 @@ div.mini {
   .mi {
     min-height: 48px;
     justify-content: center;
-  }
-  .ipgrid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .ddo {
     min-height: 44px;
@@ -5349,11 +5197,6 @@ button.pc2-b:focus-visible {
   border-radius: var(--r-card);
   background: var(--card);
 }
-.mgrid {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 .mgh {
   display: flex;
   align-items: center;
@@ -5362,8 +5205,7 @@ button.pc2-b:focus-visible {
 .mgh b {
   font-size: 15px;
 }
-.mgw,
-.mgc {
+.mgw {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
@@ -5379,10 +5221,6 @@ button.pc2-b:focus-visible {
 }
 .mgw .sat {
   color: var(--send-ink);
-}
-.mgc {
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
 }
 .mgd {
   display: flex;
@@ -6019,14 +5857,6 @@ button.pc2-b:focus-visible {
   max-width: 112px;
   min-width: 0;
 }
-/* ───── one shape per role (spec 022, user 2026-12-04: "같은 역할·같은 위치는 같은 모양") ─────
-   rule 2 the page head: the month box, the CSV button and the main button are 42px high; the head's text buttons are one
-   width (120px) on a desktop and a phone. */
-.mpbox {
-  padding: 3px;
-  border-color: var(--line);
-  border-radius: 10px;
-}
 .mpstep {
   width: 34px;
   height: 34px;
@@ -6241,10 +6071,6 @@ a.ib {
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
-  }
-  .phm .mpbox {
-    flex: 1;
-    min-width: 0;
   }
   .phm .mptrig {
     flex: 1;

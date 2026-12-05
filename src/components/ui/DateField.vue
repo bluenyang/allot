@@ -72,9 +72,9 @@ async function toggle() {
   if (!pop.value || !trig.value) return
   place(pop.value, trig.value)
   ;(
-    pop.value.querySelector<HTMLElement>('.dpc.on') ??
-    pop.value.querySelector<HTMLElement>('.dpc.now') ??
-    pop.value.querySelector<HTMLElement>('.dpc')
+    pop.value.querySelector<HTMLElement>('[data-ymd][aria-pressed="true"]') ??
+    pop.value.querySelector<HTMLElement>('[data-ymd][data-now]') ??
+    pop.value.querySelector<HTMLElement>('[data-ymd]')
   )?.focus({ preventScroll: true })
 }
 function shut() {
@@ -95,11 +95,11 @@ function key(e: KeyboardEvent) {
 </script>
 
 <template>
-  <span class="dpf">
+  <span class="relative flex w-full items-center gap-1.5">
     <button
       :id="id"
       ref="trig"
-      class="dptrig"
+      class="dptrig inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-card px-3 py-0 text-left text-ink hover:border-brand aria-[expanded=true]:border-brand [.dlg_&]:text-15"
       type="button"
       :data-value="model ?? ''"
       :aria-labelledby="labelledby ? `${labelledby} ${vid}` : undefined"
@@ -112,7 +112,7 @@ function key(e: KeyboardEvent) {
         :size="16"
       /><b
         :id="vid"
-        class="num"
+        class="min-w-0 flex-1 overflow-hidden font-medium text-ellipsis whitespace-nowrap tabular-nums"
         >{{ label }}</b
       ><Icon
         name="chev-d"
@@ -128,24 +128,24 @@ function key(e: KeyboardEvent) {
     />
     <template v-if="open">
       <span
-        class="ddbg"
+        class="fixed inset-0 z-40"
         @click="open = false"
       />
       <span
         ref="pop"
-        class="dppop"
+        class="fixed z-41 flex w-75 flex-col gap-1.5 rounded-[12px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)]"
         role="dialog"
         :aria-label="t('kit.pickDate')"
         @keydown="key"
       >
         <span
-          class="mphead"
+          class="mphead flex items-center justify-between"
           :data-ym="`${view.y}-${String(view.m).padStart(2, '0')}`"
         >
           <span style="display: inline-flex; gap: 2px">
             <button
               v-tip="t('kit.prevYear')"
-              class="mpstep"
+              class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink"
               type="button"
               :aria-label="t('kit.prevYear')"
               @click="setView(view.y - 1, view.m)"
@@ -160,7 +160,7 @@ function key(e: KeyboardEvent) {
               />
             </button>
             <button
-              class="mpstep"
+              class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink"
               type="button"
               :aria-label="t('kit.prevMonth')"
               @click="setView(view.y, view.m - 1)"
@@ -171,10 +171,10 @@ function key(e: KeyboardEvent) {
               />
             </button>
           </span>
-          <b class="num">{{ head }}</b>
+          <b class="text-16 font-extrabold tabular-nums">{{ head }}</b>
           <span style="display: inline-flex; gap: 2px">
             <button
-              class="mpstep"
+              class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink"
               type="button"
               :aria-label="t('kit.nextMonth')"
               @click="setView(view.y, view.m + 1)"
@@ -186,7 +186,7 @@ function key(e: KeyboardEvent) {
             </button>
             <button
               v-tip="t('kit.nextYear')"
-              class="mpstep"
+              class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink"
               type="button"
               :aria-label="t('kit.nextYear')"
               @click="setView(view.y + 1, view.m)"
@@ -203,22 +203,31 @@ function key(e: KeyboardEvent) {
           </span>
         </span>
         <span
-          class="dpgrid"
+          class="dpgrid grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-0.5 text-center"
           aria-hidden="true"
           ><small
+            class="text-11 leading-5 font-bold"
             v-for="w in wds"
             :key="w.w + w.fg"
             :style="{ color: w.fg }"
             >{{ w.w }}</small
           ></span
         >
-        <span class="dpgrid">
+        <span class="dpgrid grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-0.5 text-center">
           <button
+            class="h-9 cursor-pointer rounded-[8px] border border-transparent bg-transparent text-14 font-semibold tabular-nums hover:bg-hover-2 hover:outline-none focus:bg-hover-2 focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--brand)]"
             v-for="c in cells"
             :key="c.ymd"
-            :class="['dpc', { on: c.on, now: c.now, out: c.out }]"
+            :class="[
+              {
+                'on bg-brand! text-on-brand!': c.on,
+                'now border! border-brand!': c.now,
+                'opacity-45': c.out,
+              },
+            ]"
             type="button"
             :data-ymd="c.ymd"
+            :data-now="c.now ? '' : undefined"
             tabindex="-1"
             :aria-pressed="c.on ? 'true' : 'false'"
             :aria-label="c.aria"
@@ -228,15 +237,19 @@ function key(e: KeyboardEvent) {
             {{ c.d }}
           </button>
         </span>
-        <span class="mpfoot"
+        <span
+          class="flex items-center justify-between gap-2 border-t border-t-pale pt-2 text-12 text-ink-3"
           ><button
-            class="btn sm ghost"
+            class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
             type="button"
             style="padding: 0 6px; color: var(--brand); font-weight: 700"
             @click="pick(today)"
           >
             {{ t('kit.today') }}</button
-          ><span class="hint">{{ t('kit.anyDate') }}</span></span
+          ><span
+            class="text-12 text-ink-3 [.dlg_&]:text-13 [.dlg_.fld_&]:m-0 [.dlg_.fld_&]:leading-[1.45]"
+            >{{ t('kit.anyDate') }}</span
+          ></span
         >
       </span>
     </template>
