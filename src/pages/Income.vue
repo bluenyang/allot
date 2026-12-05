@@ -447,10 +447,8 @@ function exportCsv() {
           </CapList>
         </section>
         <section class="scard">
-          <div class="sch"><h2>{{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) }) }}</h2><span class="hint">{{ t('income.box.nextHint', { n: next.rows.filter((r) => r.expected > 0).length }) }}</span></div>
+          <div class="sch"><h2>{{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) }) }}<HelpButton :text="`${t('income.desc')}\n${t('income.box.foot')}`" /></h2><span class="hint">{{ t('income.box.nextHint', { n: next.rows.filter((r) => r.expected > 0).length }) }}</span></div>
           <b class="num" style="font-size:22px;font-weight:700" data-testid="box-next">{{ fmtMoney(next.expected) }}</b>
-          <span class="hint">{{ t('income.desc') }}</span>
-          <span class="hint">{{ t('income.box.foot') }}</span>
         </section>
       </aside>
     </div>
