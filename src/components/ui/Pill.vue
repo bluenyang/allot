@@ -6,23 +6,26 @@ import { computed } from 'vue'
 import { vTip } from '../../lib/tooltip'
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
-import { ink, soft, type Tone } from './tone'
+import { BRAND_CLASS, TONE_CLASS, type Tone } from './tone'
 
 const props = defineProps<{ tone?: Tone | 'brand' | 'none'; icon?: IconName; tip?: string }>()
 const colours = computed(() =>
   props.tone === 'brand'
-    ? { background: 'var(--brand-bg)', color: 'var(--brand)' }
+    ? BRAND_CLASS.chip
     : props.tone && props.tone !== 'none'
-      ? { background: soft(props.tone), color: ink(props.tone) }
-      : { background: 'var(--pale)', color: 'var(--ink-2)' },
+      ? TONE_CLASS[props.tone].chip
+      : 'bg-pale text-ink-2',
 )
 </script>
 
 <template>
   <span
     v-tip="tip"
-    class="kpill"
-    :style="colours"
+    data-testid="pill"
+    :class="[
+      'inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap [&_.ic]:size-3.25',
+      colours,
+    ]"
     :tabindex="tip ? 0 : undefined"
     :role="tip ? 'img' : undefined"
     :aria-label="tip"

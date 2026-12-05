@@ -23,7 +23,22 @@ const props = defineProps<{
   tip?: string
 }>()
 defineEmits<{ click: [e: MouseEvent] }>()
-const cls = computed(() => ['ib', props.kind, { sm: props.sm, head: props.head }])
+// One class per meaning: the kind picks the colours (plain ink 3, pri brand, danger red on hover, on filled brand), `sm`
+// 32px, `head` the page head's bordered square. In a dialog (`[.dlg_&]`) the button is 40px.
+const BASE =
+  'inline-grid flex-none cursor-pointer place-items-center rounded-full border-0 p-0 [transition:background-color_0.12s_ease,color_0.12s_ease] [.dlg_&]:size-10'
+const KIND = {
+  plain: 'bg-transparent text-ink-3 hover:bg-ibh hover:text-ink active:bg-iba',
+  pri: 'bg-transparent text-brand hover:bg-brand-soft hover:text-brand-h active:bg-iba [.racts_&]:text-ink-3 [.racts_&]:hover:text-ink',
+  danger:
+    'bg-transparent text-ink-3 hover:bg-warn-soft hover:text-warn-ink active:bg-iba [.racts_&]:hover:text-ink',
+  on: 'bg-brand text-on-brand hover:bg-brand-h [.racts_&]:text-ink-3 [.racts_&]:hover:text-ink',
+}
+const cls = computed(() =>
+  props.head
+    ? 'inline-grid size-10.5 flex-none cursor-pointer place-items-center rounded-[10px] border border-line bg-card p-0 text-ink-2 [transition:background-color_0.12s_ease,color_0.12s_ease] hover:bg-hover hover:text-ink [&_.ic]:size-4.5 [&_.ic]:stroke-[1.8]'
+    : [BASE, KIND[props.kind ?? 'plain'], props.sm ? 'size-8 [&_.ic]:size-[17px]' : 'size-9'],
+)
 </script>
 
 <template>

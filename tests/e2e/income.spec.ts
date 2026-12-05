@@ -172,7 +172,9 @@ test('a regular income: added, edited to yearly (the day stays, the month comes 
       accountId: null,
     })
     await expect(row(page, made!.id)).toContainText('매달 10일')
-    await expect(row(page, made!.id).locator('.mk.est')).toHaveCount(1)
+    await expect(row(page, made!.id).locator('[data-testid="mark"][data-mark="est"]')).toHaveCount(
+      1,
+    )
     await expect(kpi(page, 'expected')).toHaveText(won(exp0 + 150_000))
 
     // monthly → yearly in another month: the day keeps its place, the month appears; it leaves this month's lines
@@ -253,7 +255,7 @@ test("the salary's actual amount: 확인됨 with the difference and the 여유 m
   const salary = row(page, 'salary')
   try {
     await openAt(page, ym, k)
-    await expect(salary.locator('.mk.est')).toHaveCount(1)
+    await expect(salary.locator('[data-testid="mark"][data-mark="est"]')).toHaveCount(1)
     const left0 = await leftOver(page)
     const total0 = digits(await kpi(page, 'received').innerText())
 
@@ -279,10 +281,10 @@ test("the salary's actual amount: 확인됨 with the difference and the 여유 m
       source: 'receipt',
       note: MARK,
     })
-    await expect(salary.locator('.mk.ok')).toHaveCount(1)
+    await expect(salary.locator('[data-testid="mark"][data-mark="ok"]')).toHaveCount(1)
     await expect(salary).toContainText(won(pay + 12_345))
     // spec 022: the table's mark carries the difference (its label and drawn tooltip); the row no longer prints it
-    await expect(salary.locator('.mk')).toHaveAttribute('aria-label', /12,345/)
+    await expect(salary.locator('[data-testid="mark"]')).toHaveAttribute('aria-label', /12,345/)
     await expect(kpi(page, 'received')).toHaveText(won(total0 + 12_345))
     expect(await leftOver(page), 'the 여유 moves by the difference').toBe(left0 + 12_345)
 
@@ -326,7 +328,7 @@ test("the salary's actual amount: 확인됨 with the difference and the 여유 m
     await expect(d).toBeHidden()
     await expect(dialog(page, listTitle)).toHaveCount(0)
     expect(await made()).toHaveLength(0)
-    await expect(salary.locator('.mk.est')).toHaveCount(1)
+    await expect(salary.locator('[data-testid="mark"][data-mark="est"]')).toHaveCount(1)
     expect(await leftOver(page)).toBe(left0)
   } finally {
     for (const x of await made()) await api(request, 'DELETE', `/api/income-receipts/${x.id}`)
@@ -360,7 +362,7 @@ test('receipts written the old way — two in a month, no date, no source — re
     await openAt(page, ym, k)
     const salary = row(page, 'salary')
     await expect(salary).toContainText(won(3_345_678))
-    await expect(salary.locator('.mk.ok')).toHaveCount(1)
+    await expect(salary.locator('[data-testid="mark"][data-mark="ok"]')).toHaveCount(1)
     await salary.getByRole('button', { name: '월급 실제 금액 고치기' }).click()
     const list = dialog(page, `월급 · ${monthKo(ym)} 받은 금액`)
     await expect(list.getByTestId('receipt-list').getByRole('listitem')).toHaveCount(2)

@@ -351,12 +351,6 @@ button.mi {
   flex-direction: column;
   gap: 3px;
 }
-.nl {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-}
 .nn {
   font-size: 14px;
   font-weight: 600;
@@ -365,12 +359,6 @@ button.mi {
   overflow: hidden;
   text-overflow: ellipsis;
   letter-spacing: -0.01em;
-}
-.nl small {
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .na {
   font-size: 20px;
@@ -439,14 +427,6 @@ button.mi {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.colh {
-  position: absolute;
-  top: 0;
-  height: 20px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
 .fpanel {
   flex: 0 1 360px;
   min-width: 0;
@@ -455,10 +435,6 @@ button.mi {
   font-size: 14px;
   background: var(--panel);
   border-color: var(--line);
-}
-.fpanel .lrow {
-  font-size: 14px;
-  min-height: 46px;
 }
 .fpanel .sec h3 {
   font-size: 13px;
@@ -621,37 +597,6 @@ button.mi {
   font-size: 12px;
   color: var(--ink-3);
 }
-.msel {
-  height: 30px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--ink);
-  padding: 0 4px;
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-}
-.msel:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-  border-radius: 7px;
-}
-.phchip {
-  height: 30px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 15px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.phchip:hover {
-  filter: brightness(0.97);
-}
 .kp {
   display: flex;
   align-items: center;
@@ -711,30 +656,6 @@ button.mi {
   justify-content: space-between;
   gap: 10px;
 }
-.lrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: calc(100% + 16px);
-  min-height: 40px;
-  margin: 0 -8px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  font-size: 13px;
-}
-button.lrow:hover {
-  background: var(--soft);
-}
-.lrow .nm {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
 .dot {
   display: inline-block;
   width: 8px;
@@ -763,27 +684,8 @@ button.lrow:hover {
 .todo > .ic {
   color: var(--warn-ink);
 }
-.tgb {
-  height: 26px;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: 13px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.tgb:hover {
-  border-color: var(--brand);
-}
 .ph-only {
   display: none;
-}
-.tday {
-  padding: 8px 16px 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-3);
-  background-color: var(--hover);
-  border-top: 1px solid var(--pale);
 }
 .trow {
   display: flex;
@@ -905,13 +807,6 @@ button.lrow:hover {
   height: 40px;
   font-size: 14px;
 }
-.dlg .lrow {
-  min-height: 50px;
-  font-size: 15px;
-}
-.dlg .lrow .hint {
-  font-size: 13px;
-}
 .dlg .btn.sm {
   height: 40px;
   padding: 0 16px;
@@ -925,15 +820,6 @@ button.lrow:hover {
 }
 .dlg .choice b {
   font-size: 14px !important;
-}
-.dlg .tgb {
-  height: 32px;
-  padding: 0 12px;
-  font-size: 13px;
-}
-.big .lrow {
-  min-height: 50px;
-  font-size: 15px;
 }
 .big .pill {
   font-size: 13px;
@@ -1144,12 +1030,6 @@ button.lrow:hover {
 }
 .folded .side {
   padding: 18px 8px !important;
-  overflow: hidden;
-}
-.ksprite {
-  position: absolute;
-  width: 0;
-  height: 0;
   overflow: hidden;
 }
 .ic {
@@ -1520,25 +1400,6 @@ button.lrow:hover {
   width: 20px;
   height: 20px;
 }
-.ipsrc {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-}
-.favi {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: var(--card);
-  border: 1px solid var(--line-2);
-  color: var(--ink-2);
-}
 .mptrig {
   min-width: 186px;
   justify-content: flex-start;
@@ -1556,9 +1417,6 @@ button.lrow:hover {
 }
 .mphome[aria-disabled='true']:hover {
   background: transparent;
-}
-.phchip {
-  min-width: 112px;
 }
 .dlgbg {
   position: fixed;
@@ -2001,12 +1859,10 @@ button.lrow:hover {
   opacity: 0.45;
   cursor: not-allowed;
 }
-.lhead .seg,
 .ltool .seg {
   max-width: 100%;
   overflow-x: auto;
 }
-.lhead .seg button,
 .ltool .seg button {
   flex: none;
   white-space: nowrap;
@@ -2064,23 +1920,6 @@ button.lrow:hover {
 .btn[disabled] {
   opacity: 0.5;
   cursor: not-allowed;
-}
-.lnkbtn {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  color: var(--brand);
-  font-weight: 600;
-  font-size: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.slink {
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
 }
 .qhelp {
   display: inline-grid;
@@ -2239,14 +2078,6 @@ button.lrow:hover {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-.lhead {
-  display: flex;
-  align-items: center;
-  gap: 8px 10px;
-  flex-wrap: wrap;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--pale);
 }
 .ltool {
   display: flex;
@@ -2415,31 +2246,6 @@ button.lrow:hover {
 .tbl th.r {
   text-align: right;
 }
-.mtbl {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.mtbl th {
-  text-align: left;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 11px;
-  color: var(--ink-3);
-  font-weight: 600;
-}
-.mtbl td {
-  padding: 7px 0;
-  border-bottom: 1px dashed var(--line);
-  vertical-align: top;
-}
-.mtbl .r {
-  text-align: right;
-}
-.mtbl tr.sum td {
-  border-bottom: 0;
-  font-weight: 800;
-}
 .kv {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2476,12 +2282,6 @@ div.mini {
   align-items: flex-end;
   gap: 3px;
   height: 74px;
-}
-.dif {
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .stack {
   display: flex;
@@ -2539,15 +2339,6 @@ div.mini {
 }
 .box2 .sh span {
   color: var(--label);
-}
-.warnbox {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--warn-line);
-  border-radius: 8px;
-  background: var(--warn-box);
 }
 .sumline {
   display: flex;
@@ -2642,14 +2433,6 @@ div.mini {
   justify-content: center;
   padding: 0 8px;
 }
-.dlg .seg.fit {
-  display: inline-flex;
-  width: auto;
-}
-.dlg .seg.fit button {
-  flex: none;
-  padding: 0 14px;
-}
 .dlg .ro {
   display: flex;
   justify-content: space-between;
@@ -2694,38 +2477,6 @@ div.mini {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
-.mkb {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 10px;
-  color: var(--ink-3);
-}
-.mk.est .mkb {
-  border: 1px dashed var(--c-none);
-}
-.mk.ok .mkb {
-  padding: 0;
-  color: var(--in-ink);
-}
-.mk.off .mkb,
-.mk.none .mkb {
-  padding: 0 2px;
-  color: var(--off);
-  font-weight: 500;
-}
-.mk .mkc {
-  display: none;
-  width: 15px;
-  height: 15px;
-  color: var(--in);
-  stroke-width: 2.6;
-}
-.mk.ok .mkc {
-  display: inline-block;
-}
 .mkd {
   display: block;
   max-width: 100%;
@@ -2741,8 +2492,7 @@ div.mini {
 .ira .mkd {
   text-align: right;
 }
-.irp + .ira,
-.irm + .ira {
+.irp + .ira {
   flex: 0 0 140px;
   width: 140px;
   min-width: 0;
@@ -2780,14 +2530,10 @@ div.mini {
   display: flex;
   flex-direction: column;
 }
-.mkrow .nm > *,
-.orow .nm > * {
+.mkrow .nm > * {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.orow .nm {
-  min-width: 0;
 }
 .mkrow .am {
   flex: none;
@@ -2806,30 +2552,6 @@ div.mini {
 .mkrow .ib0 {
   flex: none;
   width: 32px;
-}
-.orow {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.orow > .lrow {
-  flex: 1;
-  min-width: 0;
-}
-.orow .ib0,
-.lrow .ib0 {
-  flex: none;
-  width: 32px;
-}
-.lrow .am {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-.lrow .mk0 {
-  flex: none;
-  width: 64px;
 }
 .adlg .fld {
   display: flex;
@@ -3225,54 +2947,6 @@ div.mini {
   color: var(--ink);
   font-size: 15px;
 }
-.clist {
-  flex: 0 0 232px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px;
-  align-self: flex-start;
-}
-.clist .cg {
-  padding: 10px 10px 4px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-3);
-  letter-spacing: 0.04em;
-}
-.conv {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  width: 100%;
-  min-height: 52px;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-}
-.conv:hover {
-  background: var(--pale);
-}
-.conv.on {
-  background: var(--brand-bg);
-  box-shadow: inset 2px 0 0 var(--brand);
-}
-.conv b {
-  font-size: 14px;
-  font-weight: 600;
-  width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.conv small {
-  font-size: 12px;
-  color: var(--ink-3);
-}
 .chat {
   flex: 1 1 520px;
   min-width: 0;
@@ -3593,19 +3267,6 @@ div.mini {
   color: var(--ink-3);
   border-radius: 0;
 }
-.cback {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--hover);
-}
-.cback b {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 14px;
-}
 .lacts {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3783,16 +3444,6 @@ div.mini {
   font-weight: 700;
   white-space: nowrap;
 }
-.stl {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--brand);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.stl:hover {
-  text-decoration: underline;
-}
 .stv {
   font-size: 24px;
   font-weight: 700;
@@ -3803,41 +3454,6 @@ div.mini {
 .sts {
   font-size: 12px;
   color: var(--ink-3);
-}
-/* the one link to another screen: 전체보기 and ↗ (.wide), or the ↗ alone; named and tipped '<name> 열기' */
-.olink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  flex: none;
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 16px;
-  color: var(--brand);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.12s ease;
-}
-.olink:not(.wide) {
-  width: 32px;
-  padding: 0;
-}
-button.olink {
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  cursor: pointer;
-}
-.olink:hover {
-  background: var(--brand-bg);
-}
-.olink:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 1px;
 }
 .spark {
   position: relative;
@@ -3931,7 +3547,6 @@ button.olink {
   text-align: left;
   font: inherit;
 }
-
 .lgr.pick {
   cursor: pointer;
 }
@@ -4408,7 +4023,6 @@ button.olink {
   .ir {
     padding-right: 8px;
   }
-  .lhead,
   .ltool,
   .lfoot {
     padding-left: 14px;
@@ -4438,8 +4052,7 @@ button.olink {
   .dlg .g2.keep {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .irp + .ira,
-  .irm + .ira {
+  .irp + .ira {
     flex: 0 0 150px;
     width: 150px;
   }
@@ -4475,9 +4088,6 @@ button.olink {
   .toast {
     min-width: 0;
     bottom: 84px;
-  }
-  .clist {
-    display: none;
   }
   .mu {
     max-width: 88%;
@@ -5277,20 +4887,6 @@ button.olink {
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
-}
-.fsec {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.fsec > h3 {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-3);
-}
-.fsec .lgr:first-of-type {
-  border-top: 1px solid var(--line);
 }
 @media (max-width: 760px) {
   /* worker A: 수입 · 자금 흐름 */
@@ -7226,7 +6822,6 @@ button.pc2-b:focus-visible {
     padding: 14px 16px;
   }
 }
-
 /* worker G: 앱 연결 (OAuth consent) · 개발 */
 /* the consent card: where the app goes back (label + host, the host wraps), the warnings, deny and allow side by side */
 .lcard.consent .lbody h1 {
@@ -7292,7 +6887,6 @@ button.pc2-b:focus-visible {
     max-height: 60vh;
   }
 }
-
 /* narrow boxes and tables (spec 022, user 2026-12-04: "사이드 박스 내의 글자가 전부 다 깨짐"): a name keeps at least a
    readable width and is cut with … (rule 9); what does not fit beside it goes to the next line */
 .mkrow {
@@ -7301,14 +6895,6 @@ button.pc2-b:focus-visible {
 .mkrow .nm {
   flex: 1 1 0;
   min-width: 48px;
-}
-.lrow {
-  flex-wrap: wrap;
-  row-gap: 2px;
-}
-.lrow .nm {
-  flex: 1 1 128px;
-  min-width: 128px;
 }
 .tbl td.accc {
   width: 60%;
@@ -7319,7 +6905,6 @@ button.pc2-b:focus-visible {
   max-width: 112px;
   min-width: 0;
 }
-
 /* ───── one shape per role (spec 022, user 2026-12-04: "같은 역할·같은 위치는 같은 모양") ─────
    rule 2 the page head: the month box, the CSV button and the main button are 42px high; the head's text buttons are one
    width (120px) on a desktop and a phone. */
@@ -7414,12 +6999,6 @@ button.pc2-b:focus-visible {
 .capl > .sch {
   align-items: baseline;
 }
-.capl > .sch .slink,
-.capl > .sh .slink,
-.capl > .sch .olink,
-.capl > .sh .olink {
-  margin-left: auto;
-}
 .capr {
   display: flex;
   flex-direction: column;
@@ -7428,16 +7007,6 @@ button.pc2-b:focus-visible {
 .capmore {
   display: flex;
   justify-content: flex-end;
-}
-.slbtn {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--brand);
-  cursor: pointer;
-}
-.slbtn:hover {
-  color: var(--brand-h);
 }
 /* rule 6: row actions — icons only (32px, ink 3, ink on hover) in one zone at the right end; the main text action in its
    own slot before them */
@@ -7498,11 +7067,6 @@ a.ib {
 .tbl td.nw,
 .tbl th.nw {
   white-space: nowrap;
-}
-/* rule 10: one spacing scale — a card body that holds text pads 16/20; a table's cells pad 10/16 (head) and 12/16, the
-   first and last 20; a "more" row pads 12/20 */
-.cbody {
-  padding: 16px 20px;
 }
 .tbl :where(th, td):first-child {
   padding-left: 20px;
@@ -7610,9 +7174,6 @@ a.ib {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .cbody {
-    padding: 14px 16px;
   }
   .tbl :where(th, td):first-child {
     padding-left: 14px;

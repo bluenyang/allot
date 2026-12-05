@@ -5,7 +5,7 @@ import { computed } from 'vue'
 
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
-import { ink, soft, type Tone } from './tone'
+import { BRAND_CLASS, NONE_CLASS, TONE_CLASS, type Tone } from './tone'
 
 const props = defineProps<{
   icon: IconName
@@ -14,19 +14,32 @@ const props = defineProps<{
 }>()
 const colours = computed(() =>
   props.tone === 'brand' || !props.tone
-    ? { background: 'var(--brand-bg)', color: 'var(--brand)' }
+    ? BRAND_CLASS.chip
     : props.tone === 'none'
-      ? { background: 'var(--c-none-bg)', color: 'var(--c-none-ink)' }
-      : { background: soft(props.tone), color: ink(props.tone) },
+      ? NONE_CLASS.chip
+      : TONE_CLASS[props.tone].chip,
 )
-// lg: the board's own 44px tile rule (.dsys .tile.lg / .ipf .tile)
-const lg = { width: '44px', height: '44px', borderRadius: '12px' }
+// lg: the board's own 44px tile (.dsys .tile.lg / .ipf .tile), icon 24
+const sizes = computed(() =>
+  props.size === 'lg'
+    ? 'size-11 rounded-[12px]'
+    : props.size === 'sm'
+      ? 'size-7.5 rounded-[8px] [&_.ic]:size-4'
+      : 'size-9 rounded-[10px] [&_.ic]:size-5',
+)
 </script>
 
 <template>
   <span
-    :class="['tile', { sm: size === 'sm' }]"
-    :style="{ ...colours, ...(size === 'lg' ? lg : {}) }"
+    :class="[
+      'grid flex-none place-items-center [.ph_&]:mt-0.5',
+      sizes,
+      colours,
+      '[.trow_&]:size-7.5 [.trow_&]:rounded-[8px] [.trow_&]:[&_.ic]:size-4.25',
+      '[.ipf_&]:size-11 [.ipf_&]:rounded-[12px] [.ipf_&]:[&_.ic]:size-6',
+      '[.empty2_&]:size-12 [.empty2_&]:rounded-full',
+      '[.ma_&]:size-8 [.ma_&]:rounded-full max-[760px]:[.ma_&]:size-6.5 [.ma_&]:[&_.ic]:size-4.25',
+    ]"
     ><Icon
       :name="icon"
       :size="size === 'lg' ? 24 : undefined"

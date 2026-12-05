@@ -5,6 +5,7 @@
 // user's rule, 2026-12-05: "구분이 잘 안 간다고 판단되면 '전체보기↗'로 해"). `bare` keeps the icon alone where a row of
 // icon buttons already explains it. Without `to` it is a button (a whole list in another view of the same screen,
 // e.g. a tab), drawn the same; both emit `click` (a dialog closes on it).
+import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 import { t } from '../../i18n'
@@ -19,6 +20,10 @@ const props = defineProps<{
   testid?: string
 }>()
 const label = t('kit.openOf', { name: props.name })
+const cls = computed(() => [
+  'inline-flex h-8 min-w-8 flex-none cursor-pointer items-center justify-center gap-1 rounded-[16px] border-0 bg-transparent py-0 font-[inherit] text-13 font-semibold whitespace-nowrap text-brand no-underline [transition:background-color_0.12s_ease] hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand [.capl>.sch_&]:ml-auto [.capl>.sh_&]:ml-auto',
+  props.bare ? 'w-8 px-0' : 'px-2',
+])
 </script>
 
 <template>
@@ -26,7 +31,7 @@ const label = t('kit.openOf', { name: props.name })
     v-if="to"
     v-tip="label"
     :to="to"
-    :class="['olink', { wide: !bare }]"
+    :class="cls"
     :aria-label="label"
     :data-testid="testid"
     @click="$emit('click')"
@@ -41,7 +46,7 @@ const label = t('kit.openOf', { name: props.name })
     v-else
     v-tip="label"
     type="button"
-    :class="['olink', { wide: !bare }]"
+    :class="cls"
     :aria-label="label"
     :data-testid="testid"
     @click="$emit('click')"

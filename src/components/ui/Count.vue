@@ -4,5 +4,11 @@ defineProps<{ n: number | string; warn?: boolean }>()
 </script>
 
 <template>
-  <span :class="['cnt', 'num', { acc: warn }]">{{ n }}</span>
+  <span
+    :class="[
+      'rounded-full px-1.75 py-0 text-11 font-semibold tabular-nums',
+      warn ? 'bg-warn-soft text-warn-ink' : 'bg-pale text-ink-2',
+    ]"
+    >{{ n }}</span
+  >
 </template>

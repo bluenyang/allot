@@ -23,7 +23,7 @@ test('월급 받은 금액: the dialog saves the actual amount and puts it back 
   const salary = panel(page).locator('[data-income="salary"]')
   // its mark, not any text with 예상 in it ("예상보다 −20,000" is under a confirmed amount)
   test.skip(
-    !(await salary.locator('.mk.est').count()),
+    !(await salary.locator('[data-testid="mark"][data-mark="est"]').count()),
     'the salary of this month is already written: nothing to put back',
   )
   await page.getByTestId('home-salary').click()

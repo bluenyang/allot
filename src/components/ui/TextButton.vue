@@ -5,7 +5,7 @@ defineEmits<{ click: [e: MouseEvent] }>()
 
 <template>
   <button
-    class="lnkbtn"
+    class="cursor-pointer border-0 bg-transparent p-0 font-semibold text-[inherit] text-brand underline underline-offset-2"
     type="button"
     @click="$emit('click', $event)"
   >

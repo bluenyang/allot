@@ -1,7 +1,7 @@
 /* Tailwind's names for the tokens of tokens.css (spec 022 R-1). `@theme inline` makes a utility read var(--token) itself,
    so the light / dark switch in tokens.css reaches every utility; nothing here holds a value of its own.
    One class per meaning: income (들어옴), send (보냄), spend (지출, --out), rest (여유), warn (경고), bal (잔액), the
-   neutral kinds living / saving / invest, and none. For each meaning: `bg-income` / `border-income` the mark (bar, ribbon,
+   neutral kinds living / saving / invest, and neutral. For each meaning: `bg-income` / `border-income` the mark (bar, ribbon,
    dot), `text-income-ink` the text (the same value as the mark for income, spend, rest, warn; a touch deeper for send),
    `bg-income-soft` the pale ground. `text-income` is the mark colour as text where a bar and its label share one colour. */
 @theme inline {
@@ -82,9 +82,29 @@
   --color-invest: var(--c-invest);
   --color-invest-ink: var(--c-invest-ink);
   --color-invest-soft: var(--c-invest-bg);
-  --color-none: var(--c-none);
-  --color-none-ink: var(--c-none-ink);
-  --color-none-soft: var(--c-none-bg);
+  --color-neutral: var(--c-none);
+  --color-neutral-ink: var(--c-none-ink);
+  --color-neutral-soft: var(--c-none-bg);
+
+  /* 간격 · 글자 크기: the kit's sizes are px, so 1 spacing unit = 4px (h-10.5 = 42px) and text-12 = 12px (no line-height of its own) */
+  --spacing: 4px;
+  --text-*: initial;
+  --text-9: 9px;
+  --text-10: 10px;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-12\.5: 12.5px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-19: 19px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-26: 26px;
 
   /* 모서리 · 글꼴 */
   --radius-card: var(--r-card);

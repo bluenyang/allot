@@ -1032,13 +1032,15 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     expect(await segCount(page, '진행 중')).toBe(onBefore - 1)
     await seg(page).getByRole('button', { name: /^전체/ }).click()
     await openInst(page, nA)
-    await expect(listItem(page, nA).locator('.spi1 .kpill')).toHaveText('취소')
+    await expect(listItem(page, nA).locator('.spi1 [data-testid="pill"]')).toHaveText('취소')
     expect(await big(page, 0), 'a cancelled spending keeps only what was paid').toBe(out0 + 158_250)
     expect(await kvv(page, '남은 금액')).toBe(0)
     await expect(page.getByRole('button', { name: '중도 완납', exact: true })).toHaveCount(0)
     // turn it back on with the same button
     await page.getByRole('button', { name: '다시 켜기' }).click()
-    await expect(listItem(page, nA).locator('.spi1 .kpill', { hasText: '취소' })).toHaveCount(0)
+    await expect(
+      listItem(page, nA).locator('.spi1 [data-testid="pill"]', { hasText: '취소' }),
+    ).toHaveCount(0)
     await expect(
       page.locator('.spdet').getByRole('button', { name: '취소', exact: true }),
     ).toBeVisible()

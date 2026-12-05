@@ -25,12 +25,28 @@ const props = defineProps<{
   tip?: string
   head?: boolean
 }>()
+// One class per meaning: the kind picks the colours, `sm` / `head` the size; the `[.x_&]:` classes are the places the
+// button sits in (a dialog, the login card, a toast, …), which set their own height or width.
+const BASE =
+  'inline-flex items-center justify-center gap-1.5 py-0 border whitespace-nowrap no-underline disabled:cursor-not-allowed disabled:opacity-50 [&_.ic]:size-4 [.dlg_&]:h-10 [.toast_&]:h-8 [.toast_&]:border-ink-2 [.toast_&]:bg-transparent [.toast_&]:text-tip-ink [.toast_&]:hover:bg-transparent [.lbody_&]:h-11 [.lbody_&]:w-full [.lbody_&]:text-15 max-[760px]:[.rcb_&]:min-h-11 max-[760px]:[.pc2-f_&]:min-h-11 [.setrule>&]:self-start [.lacts_&]:flex-1'
+const KIND = {
+  plain: 'border-line bg-card font-medium text-ink hover:bg-hover',
+  pri: 'border-brand bg-brand font-semibold text-on-brand',
+  ghost: 'border-transparent bg-transparent font-medium text-ink-2',
+  brand: 'border-transparent bg-transparent font-bold text-brand',
+  bad: 'border-warn-line bg-card font-medium text-warn-ink hover:bg-warn-box',
+  danger: 'border-warn-ink bg-warn-ink font-semibold text-on-danger',
+}
 const cls = computed(() => [
-  'btn',
-  props.kind,
-  { sm: props.sm, head: props.head, ghost: props.brand && !props.kind },
+  BASE,
+  KIND[props.kind ?? (props.brand ? 'brand' : 'plain')],
+  props.sm
+    ? 'h-8.5 rounded-[8px] px-3 text-13 [.dlg_&]:px-4 [.dlg_&]:text-14'
+    : props.head
+      ? 'h-10.5 rounded-ctl px-3'
+      : 'h-10.5 rounded-ctl px-4',
+  props.head && 'w-30 flex-none overflow-hidden',
 ])
-const style = computed(() => (props.brand ? { color: 'var(--brand)', fontWeight: 700 } : undefined))
 </script>
 
 <template>
@@ -39,13 +55,12 @@ const style = computed(() => (props.brand ? { color: 'var(--brand)', fontWeight:
     v-tip="tip"
     :to="to"
     :class="cls"
-    :style="style"
     ><Icon
       v-if="icon"
       :name="icon" /><span
       v-if="head"
       v-ell
-      class="bl"
+      class="min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3"
       ><slot /></span
     ><slot v-else /><Icon
       v-if="iconEnd"
@@ -56,13 +71,12 @@ const style = computed(() => (props.brand ? { color: 'var(--brand)', fontWeight:
     v-tip="tip"
     :href="href"
     :class="cls"
-    :style="style"
     ><Icon
       v-if="icon"
       :name="icon" /><span
       v-if="head"
       v-ell
-      class="bl"
+      class="min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3"
       ><slot /></span
     ><slot v-else /><Icon
       v-if="iconEnd"
@@ -73,7 +87,6 @@ const style = computed(() => (props.brand ? { color: 'var(--brand)', fontWeight:
     v-tip="tip"
     :type="type ?? 'button'"
     :class="cls"
-    :style="style"
     :disabled="disabled"
   >
     <Icon
@@ -82,7 +95,7 @@ const style = computed(() => (props.brand ? { color: 'var(--brand)', fontWeight:
     /><span
       v-if="head"
       v-ell
-      class="bl"
+      class="min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3"
       ><slot /></span
     ><slot v-else /><Icon
       v-if="iconEnd"

@@ -65,7 +65,7 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   // the source chip is the key's name; the title is the AI's own note; the status pill says it waits
   await expect(card.locator('.pc2-m')).toContainText(KEY_NAME)
   await expect(card.locator('.pc2-t')).toHaveText(`${MARK} note`)
-  await expect(card.locator('.kpill', { hasText: '확인 대기' })).toBeVisible()
+  await expect(card.locator('[data-testid="pill"]', { hasText: '확인 대기' })).toBeVisible()
   await expect(card).toContainText(`구독 추가 · ${SUB}`)
   // the preview (spec 022 R-4: in the aside once the card is picked): rows before and after, and the month's transfer and
   // distribution before and after
@@ -98,11 +98,11 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   await expect(page.getByRole('status').filter({ hasText: '제안을 적용했어요' })).toBeVisible()
   // the card stays, as applied, with its undo (spec 010 S-6)
   await expect(card).toBeVisible()
-  await expect(card.locator('.kpill', { hasText: '적용됨' })).toBeVisible()
+  await expect(card.locator('[data-testid="pill"]', { hasText: '적용됨' })).toBeVisible()
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(true)
   // undo = revert of the change set: the data goes back and the pill says 되돌림
   await card.getByRole('button', { name: '되돌리기', exact: true }).click()
-  await expect(card.locator('.kpill', { hasText: '되돌림' })).toBeVisible()
+  await expect(card.locator('[data-testid="pill"]', { hasText: '되돌림' })).toBeVisible()
   await expect(card.getByRole('button', { name: '되돌리기', exact: true })).toHaveCount(0)
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(false)
   // after a reload it is in the handled filter, with the way to the history
@@ -188,7 +188,7 @@ test('pending: an AI spending proposal shows the month numbers, confirming it ad
   const pcard = page.locator(`[data-proposal="${made.proposalId as string}"]`)
   await expect(pcard).toBeVisible()
   await expect(pcard.locator('.pc2-t')).toHaveText(`${MARK} spending note`)
-  await expect(pcard.locator('.kpill', { hasText: '확인 대기' })).toBeVisible()
+  await expect(pcard.locator('[data-testid="pill"]', { hasText: '확인 대기' })).toBeVisible()
   // the card's effect line: this month's 여유 falls by the amount
   const fmt = (n: number) => n.toLocaleString('ko-KR')
   await expect(pcard.locator('.pc2-l')).toContainText(fmt(SPEND_AMOUNT))
@@ -213,7 +213,7 @@ test('pending: an AI spending proposal shows the month numbers, confirming it ad
 
   await pcard.getByRole('button', { name: '확인', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '제안을 적용했어요' })).toBeVisible()
-  await expect(pcard.locator('.kpill', { hasText: '적용됨' })).toBeVisible()
+  await expect(pcard.locator('[data-testid="pill"]', { hasText: '적용됨' })).toBeVisible()
   const got = await spendNames()
   expect(got).toHaveLength(1)
 
@@ -270,7 +270,9 @@ test('pending: the toast Undo works before the proposal list has refreshed (the 
       timeout: 8000,
     })
     .toBe(false)
-  await expect(card.locator('.kpill', { hasText: '되돌림' })).toBeVisible({ timeout: 8000 })
+  await expect(card.locator('[data-testid="pill"]', { hasText: '되돌림' })).toBeVisible({
+    timeout: 8000,
+  })
   await page.unroute('**/api/proposals?status=*')
 })
 
@@ -287,7 +289,7 @@ test('pending: rejecting changes nothing and moves it to the handled list', asyn
   await card.getByRole('button', { name: '버리기', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '제안을 거절했어요' })).toBeVisible()
   // the card stays as rejected; a rejected proposal has no undo
-  await expect(card.locator('.kpill', { hasText: '거절됨' })).toBeVisible()
+  await expect(card.locator('[data-testid="pill"]', { hasText: '거절됨' })).toBeVisible()
   await expect(card.getByRole('button', { name: '되돌리기', exact: true })).toHaveCount(0)
   const s = await state(request)
   expect(
@@ -315,7 +317,7 @@ test('pending: a proposal whose key was revoked cannot be confirmed, only reject
   await expect(card).toContainText('더 쓸 수 없어서')
   await expect(card.getByRole('button', { name: '확인', exact: true })).toBeDisabled()
   await card.getByRole('button', { name: '버리기', exact: true }).click()
-  await expect(card.locator('.kpill', { hasText: '거절됨' })).toBeVisible()
+  await expect(card.locator('[data-testid="pill"]', { hasText: '거절됨' })).toBeVisible()
 })
 
 async function pickLanguage(page: Page, value: 'browser' | 'en') {
