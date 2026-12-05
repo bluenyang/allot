@@ -51,7 +51,6 @@ import Kpi from '../components/ui/Kpi.vue'
 import KpiRow from '../components/ui/KpiRow.vue'
 import KvTiles from '../components/ui/KvTiles.vue'
 import KvList from '../components/ui/KvList.vue' // worker A
-import StatTile from '../components/ui/StatTile.vue'
 import ListBox from '../components/ui/ListBox.vue'
 import ListRow from '../components/ui/ListRow.vue'
 import LoginCard from '../components/ui/LoginCard.vue'
@@ -72,9 +71,6 @@ import ResultBox from '../components/ui/ResultBox.vue'
 import Seg from '../components/ui/Seg.vue'
 import SettingsRow from '../components/ui/SettingsRow.vue'
 import SmallLink from '../components/ui/SmallLink.vue'
-import OpenLink from '../components/ui/OpenLink.vue'
-import CardGrid from '../components/ui/CardGrid.vue'
-import DetailDialog from '../components/ui/DetailDialog.vue'
 import SumLine from '../components/ui/SumLine.vue'
 import Switch from '../components/ui/Switch.vue'
 import Tabs from '../components/ui/Tabs.vue'
@@ -104,7 +100,6 @@ import { dayShort } from '../components/ui/dates'
 import { monthDay } from '../lib/calc'
 // worker E: the design's proposal card, its picked state and the history search
 const gPicked = ref('p1')
-const dOpen = ref(false)
 const gFind = ref('')
 
 // ── the board's section list (snav), kept in the address (?sec=) so a screenshot can open one
@@ -746,24 +741,6 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
 
 <!-- ───────── 틀 · 화면 부품 ───────── -->
 <div v-if="sec === 'shell'" class="dsc">
-  <!-- spec 023 R-5 – R-7: the calm screens' parts -->
-  <Card title="숫자 칸 · 열기 · 도움말 · 카드 그리드 · 자세히 창" help="spec 023: 숫자 칸은 칸 전체가 버튼 (이름 위 · 금액 가운데 · 한 줄 아래 · 오른쪽 위 '>'), 다른 화면은 ↗ 하나 (말풍선 '○○ 열기'), 카드 설명은 제목 옆 ?, 본문은 카드 그리드 (넓게 3열 · 2열 · 휴대폰 1열), 고른 것은 자세히 창 (휴대폰은 아래 시트).">
-    <div class="dbody" style="display:flex;flex-direction:column;gap:16px">
-      <div class="stats">
-        <StatTile tone="in" label="들어옴" :value="won(3_200_000)" sub="월급 · 예상" open="들어옴 자세히" @open="dOpen = true" />
-        <StatTile tone="out" label="보냄" :value="won(2_400_000)" sub="분배 6곳" open="보냄 자세히" @open="dOpen = true" />
-        <StatTile tone="spend" label="빠짐" :value="won(420_000)" sub="구독 · 지출" :link="{ label: '지출 열기', to: '/spend' }" />
-        <StatTile tone="rest" label="여유" :value="won(-78_250)" sub="이 달 남는 돈" warn="모자람" open="여유 자세히" @open="dOpen = true" />
-      </div>
-      <div class="demo"><span class="hint">다른 화면</span><OpenLink to="/spend/subs" name="구독" /><OpenLink to="/flow" name="흐름" wide /></div>
-      <CardGrid>
-        <Card title="할 일" help="지금 할 것만 보여요."><div class="dbody"><span class="hint">카드 1</span></div></Card>
-        <Card title="다가오는 7일"><template #actions><OpenLink to="/events" name="일정" /></template><div class="dbody"><span class="hint">카드 2</span></div></Card>
-        <Card title="배분"><div class="dbody"><span class="hint">카드 3</span></div></Card>
-      </CardGrid>
-      <DetailDialog v-if="dOpen" title="들어옴 자세히" @close="dOpen = false"><KvList :items="KV" /></DetailDialog>
-    </div>
-  </Card>
   <Card title="같은 역할 · 같은 모양 (화면 머리 · 머리 아래 줄 · 탭 · 줄 동작 · 몇 줄만 · 말줄임)" desc="사용자 규칙 2026-12-04: 같은 역할·같은 위치는 같은 모양. 화면은 부품에 값만 넘기고, 부품의 모양을 고치지 않아요.">
     <div class="dbody" style="display:flex;flex-direction:column;gap:18px">
       <div class="frame" style="padding:16px;display:flex;flex-direction:column;gap:16px">
