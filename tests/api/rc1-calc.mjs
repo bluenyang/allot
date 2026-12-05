@@ -387,12 +387,12 @@ try {
 
   // ── revert of a change logged in the 0.1.9 shape (A-2) ──
   // A real change, then its logged rows rewritten the way 0.1.9 wrote them: dayShift in place of the three rules.
-  const asOld = async (setId, before, after) =>
+  const asOld = async (setId, before, afterInner) =>
     sql.begin(async (q) => {
       await q`select set_config('app.user_id', ${uid}, true)`
       const r = await q`update change_log
       set before = (before - 'payShift' - 'transferShift' - 'billingShift') || ${sql.json({ dayShift: before })},
-          after = (after - 'payShift' - 'transferShift' - 'billingShift') || ${sql.json({ dayShift: after })}
+          after = (after - 'payShift' - 'transferShift' - 'billingShift') || ${sql.json({ dayShift: afterInner })}
       where user_id = ${uid} and set_id = ${setId} and table_name = 'settings' and op = 'update'`
       return r.count
     })
@@ -1019,19 +1019,21 @@ try {
     )
 
     const schM = await tool(kRead, 'get_schedule', { months: 2 })
-    const [m0, m1] = schM.data?.months ?? []
+    const [m0Inner, m1Inner] = schM.data?.months ?? []
     ok(
       !schM.failed &&
         schM.data?.from === name &&
-        m0?.month === name &&
-        span(m0?.period) === `${from}~${to}` &&
-        m0?.dates?.pay?.date === from,
-      `get_schedule: starts with ${schM.data?.from}, period ${span(m0?.period)}, pay date ${m0?.dates?.pay?.date}`,
+        m0Inner?.month === name &&
+        span(m0Inner?.period) === `${from}~${to}` &&
+        m0Inner?.dates?.pay?.date === from,
+      `get_schedule: starts with ${schM.data?.from}, period ${span(m0Inner?.period)}, pay date ${m0Inner?.dates?.pay?.date}`,
     )
     const dayAfter = iso(new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1))
     ok(
-      m1?.month === nextName && m1?.period?.from === dayAfter && m1?.dates?.pay?.date === dayAfter,
-      `get_schedule: the next month ${m1?.month} starts the day after (${m1?.period?.from}), on its pay date`,
+      m1Inner?.month === nextName &&
+        m1Inner?.period?.from === dayAfter &&
+        m1Inner?.dates?.pay?.date === dayAfter,
+      `get_schedule: the next month ${m1Inner?.month} starts the day after (${m1Inner?.period?.from}), on its pay date`,
     )
 
     const bud = await tool(kRead, 'get_budget', {})
@@ -1129,18 +1131,18 @@ try {
       `get_overview, calendar basis: the pay date is day ${pay} of the calendar month (${ovC.data?.dates?.pay?.date})`,
     )
     for (const x of [x1, x2]) await U('DELETE', `/api/income-extras/${x.json.id}`)
-    const back = await put({
+    const backInner2 = await put({
       ...BODY,
       payShift: was.payShift,
       transferShift: was.transferShift,
       billingShift: was.billingShift,
     })
     ok(
-      back.status === 200 &&
-        three(back.json) === three(was) &&
-        back.json.payDay === BODY.payDay &&
+      backInner2.status === 200 &&
+        three(backInner2.json) === three(was) &&
+        backInner2.json.payDay === BODY.payDay &&
         (await state()).incomeExtras.length === 0,
-      `month: the settings (rules ${three(back.json)}) and the income rows are put back`,
+      `month: the settings (rules ${three(backInner2.json)}) and the income rows are put back`,
     )
   }
 
@@ -1317,8 +1319,8 @@ try {
       parts === 121_000 && ovF.data?.distribution?.spendingKrw === 121_000,
       `get_overview ${FEB}: the card and refill parts (${parts}) are the one-off spendings off the remainder (${ovF.data?.distribution?.spendingKrw})`,
     )
-    const rounds = (list) =>
-      (list ?? [])
+    const rounds = (listInner2) =>
+      (listInner2 ?? [])
         .filter((r) => nameOf[r.spendingId])
         .map((r) => `${nameOf[r.spendingId]}@${r.date}>${r.countsIn}`)
         .join(' ')
@@ -1379,12 +1381,12 @@ try {
       const b = await U('POST', '/api/balances', { accountId, date: today, amount, note: '' })
       if (b.status !== 201) throw new Error(`balance → ${b.status} ${b.text}`)
     }
-    const la = await tool(kRead, 'list_accounts', { months: 40 })
+    const laInner = await tool(kRead, 'list_accounts', { months: 40 })
     const proj = (id, m) =>
-      la.data?.accounts?.find((a) => a.id === id)?.projection?.find((r) => r.month === m)
+      laInner.data?.accounts?.find((a) => a.id === id)?.projection?.find((r) => r.month === m)
     const [f, m] = [proj(aPay, FEB), proj(aPay, MAR)]
     ok(
-      !la.failed && f?.inflowKrw === 121_000 && f.outflowKrw === 0,
+      !laInner.failed && f?.inflowKrw === 121_000 && f.outflowKrw === 0,
       `list_accounts ${FEB}, the pay account: in ${f?.inflowKrw} (the card rounds 101,000 with the transfer + the refill 20,000), out ${f?.outflowKrw}`,
     )
     // March: the bill of 26 March comes in with March's transfer; out go the three bills and the buffer use's own bill of 14 March
@@ -1426,7 +1428,7 @@ try {
     )
 
     for (const id of Object.values(ids)) await U('DELETE', `/api/spendings/${id}`)
-    const back = await put({
+    const backInner2 = await put({
       ...BODY,
       payShift: was.payShift,
       transferShift: was.transferShift,
@@ -1436,8 +1438,8 @@ try {
       monthNaming: was.monthNaming,
     })
     ok(
-      back.status === 200 && !(await state()).spendings.some((x) => nameOf[x.id]),
-      `outgo: the spendings are gone and the settings are put back → ${back.status}`,
+      backInner2.status === 200 && !(await state()).spendings.some((x) => nameOf[x.id]),
+      `outgo: the spendings are gone and the settings are put back → ${backInner2.status}`,
     )
   }
 
@@ -1497,8 +1499,8 @@ try {
     await mkChange(end, `${FEB}-20`, { status: 'cancelled' })
     await mkChange(same, `${FEB}-10`, { amount: 4_000 })
     const nameOf = { [up]: 'up', [end]: 'end', [same]: 'same' }
-    const pays = (list) =>
-      (list ?? [])
+    const pays = (listInner) =>
+      (listInner ?? [])
         .filter((x) => nameOf[x.subscriptionId])
         .map((x) => `${nameOf[x.subscriptionId]}@${x.date}:${x.plan}:${x.amountKrw}`)
         .sort()
@@ -1516,12 +1518,12 @@ try {
       pays(m?.payments) === `same@${MAR}-10:RC1 Basic:4000 up@${MAR}-10:RC1 Pro:30000`,
       `get_schedule ${MAR}: the new plan, and no charge of the cancelled one (${pays(m?.payments)})`,
     )
-    const ov = await tool(kRead, 'get_overview', { month: FEB })
+    const ovInner = await tool(kRead, 'get_overview', { month: FEB })
     ok(
-      !ov.failed && pays(ov.data?.payments) === pays(f?.payments),
-      `get_overview ${FEB}: the same charges (${pays(ov.data?.payments)})`,
+      !ovInner.failed && pays(ovInner.data?.payments) === pays(f?.payments),
+      `get_overview ${FEB}: the same charges (${pays(ovInner.data?.payments)})`,
     )
-    const items = (ov.data?.subscriptionTransfer?.items ?? [])
+    const items = (ovInner.data?.subscriptionTransfer?.items ?? [])
       .filter((x) => nameOf[x.subscriptionId])
       .map((x) => `${nameOf[x.subscriptionId]}:${x.monthlyKrw}`)
       .sort()
@@ -1533,13 +1535,13 @@ try {
 
     // list_subscriptions, by today. One is charged on the 1st of next month, the day its new plan comes in.
     const next1 = iso(new Date(now.getFullYear(), now.getMonth() + 1, 1))
-    const later = await mkSub('RC1 plan next', {
+    const laterInner = await mkSub('RC1 plan next', {
       nextDate: iso(new Date(now.getFullYear(), now.getMonth() + 2, 1)),
     })
-    await mkChange(later, next1, { plan: 'RC1 Pro', amount: 30_000 })
+    await mkChange(laterInner, next1, { plan: 'RC1 Pro', amount: 30_000 })
     const ls = await tool(kRead, 'list_subscriptions', {})
     const row = (id) => ls.data?.subscriptions?.find((x) => x.id === id)
-    const rl = row(later)
+    const rl = row(laterInner)
     ok(
       !ls.failed &&
         rl?.plan === 'RC1 Basic' &&
@@ -1557,10 +1559,10 @@ try {
     // charged today and cancelled on the month's last day: the row is cancelled (the month's plan), today's charge is still made
     const lastDay = iso(new Date(now.getFullYear(), now.getMonth() + 1, 0))
     if (today < lastDay) {
-      const gone = await mkSub('RC1 plan gone', { nextDate: today })
-      await mkChange(gone, lastDay, { status: 'cancelled' })
+      const goneInner = await mkSub('RC1 plan gone', { nextDate: today })
+      await mkChange(goneInner, lastDay, { status: 'cancelled' })
       const rg = (await tool(kRead, 'list_subscriptions', {})).data?.subscriptions?.find(
-        (x) => x.id === gone,
+        (x) => x.id === goneInner,
       )
       ok(
         rg?.status === 'cancelled' &&
@@ -1572,7 +1574,7 @@ try {
       const sc0 = await tool(kRead, 'get_schedule', { months: 1 })
       ok(
         (sc0.data?.months?.[0]?.payments ?? []).some(
-          (x) => x.subscriptionId === gone && x.date === today && x.amountKrw === 10_000,
+          (x) => x.subscriptionId === goneInner && x.date === today && x.amountKrw === 10_000,
         ),
         `get_schedule: this month has the charge of ${today}`,
       )
@@ -1583,7 +1585,7 @@ try {
     }
 
     for (const id of subIds) await U('DELETE', `/api/subscriptions/${id}`)
-    const back = await put({
+    const backInner = await put({
       ...BODY,
       payShift: was.payShift,
       transferShift: was.transferShift,
@@ -1594,10 +1596,10 @@ try {
     })
     const left = await state()
     ok(
-      back.status === 200 &&
+      backInner.status === 200 &&
         !left.subscriptions.some((x) => subIds.includes(x.id)) &&
         !left.planChanges.some((x) => subIds.includes(x.subId)),
-      `plans: the subscriptions and their changes are gone and the settings are put back → ${back.status}`,
+      `plans: the subscriptions and their changes are gone and the settings are put back → ${backInner.status}`,
     )
   }
 
@@ -1695,16 +1697,16 @@ try {
       p7.status === 200 && way(p7.json) === 'card1/-',
       `pay: the whole row sent, as the screen does (${way(p7.json)})`,
     )
-    const c1 = await U('POST', '/api/subscriptions', {
+    const c1Inner = await U('POST', '/api/subscriptions', {
       ...SUB,
       name: 'RC1 paid sub 2',
       accountId: acc1,
     })
     ok(
-      c1.status === 201 && way(c1.json) === '-/acc1',
-      `pay: a new subscription with an account → ${c1.status} (${way(c1.json)})`,
+      c1Inner.status === 201 && way(c1Inner.json) === '-/acc1',
+      `pay: a new subscription with an account → ${c1Inner.status} (${way(c1Inner.json)})`,
     )
-    const sid2 = c1.json.id
+    const sid2 = c1Inner.json.id
 
     // the MCP answers: list_subscriptions names the card or the account, list_accounts takes the charges out
     const was = (await state()).settings
@@ -1888,7 +1890,7 @@ try {
     // a change logged before the columns existed (the 0.1.9 shape) is still reverted, and leaves the way of paying
     ok((await put1({ plan: 'RC1 Max' })).status === 200, 'pay: a plan change of the row')
     const oldSet = await lastSet()
-    const stripped = await sql.begin(async (q) => {
+    const strippedInner = await sql.begin(async (q) => {
       await q`select set_config('app.user_id', ${uid}, true)`
       const r =
         await q`update change_log set before = before - 'cardId' - 'accountId', after = after - 'cardId' - 'accountId'
@@ -1898,7 +1900,7 @@ try {
     const rvOld = await U('POST', `/api/changes/${oldSet.id}/revert`)
     const afterOld = await saved(sid)
     ok(
-      stripped === 1 &&
+      strippedInner === 1 &&
         rvOld.status === 200 &&
         afterOld.plan === 'RC1 Basic' &&
         way(afterOld) === 'card1/-',
@@ -2007,7 +2009,7 @@ try {
 
     // a proposal sets the card, keeps it when the keys are left out, refuses both, replaces the card when it names an
     // account alone (A-37), and deletes a card in use the same way
-    const pSet = await apply([
+    const pSetInner = await apply([
       {
         resource: 'subscriptions',
         action: 'update',
@@ -2016,10 +2018,10 @@ try {
       },
     ])
     ok(
-      !pSet.failed && way(await saved(sid2)) === 'loose/-',
+      !pSetInner.failed && way(await saved(sid2)) === 'loose/-',
       `pay: propose_changes sets the card, applied (${way(await saved(sid2))})`,
     )
-    const pKeep = await apply([
+    const pKeepInner = await apply([
       {
         resource: 'subscriptions',
         action: 'update',
@@ -2029,7 +2031,7 @@ try {
     ])
     const afterKeep = await saved(sid2)
     ok(
-      !pKeep.failed && afterKeep.plan === 'RC1 Pro' && way(afterKeep) === 'loose/-',
+      !pKeepInner.failed && afterKeep.plan === 'RC1 Pro' && way(afterKeep) === 'loose/-',
       `pay: a proposal that leaves the keys out keeps the card (${way(afterKeep)})`,
     )
     const pBoth = await tool(kChat, 'propose_changes', {
@@ -2080,7 +2082,7 @@ try {
       !pHalf2.failed && way(await saved(sid2)) === 'loose/-',
       `pay: and one that names the card again puts it back (${way(await saved(sid2))})`,
     )
-    const pNew = await apply([
+    const pNewInner = await apply([
       {
         resource: 'subscriptions',
         action: 'create',
@@ -2089,7 +2091,7 @@ try {
     ])
     const proposed = (await state()).subscriptions.find((x) => x.name === 'RC1 proposed sub')
     ok(
-      !pNew.failed && way(proposed) === '-/acc1',
+      !pNewInner.failed && way(proposed) === '-/acc1',
       `pay: propose_changes creates a subscription paid from an account (${way(proposed)})`,
     )
     const pDel = await apply([{ resource: 'cards', action: 'delete', id: loose }])

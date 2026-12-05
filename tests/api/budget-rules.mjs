@@ -247,7 +247,7 @@ try {
   const fx = await api('POST', '/api/targets', {
     name: `${MARK}-fx`,
     kind: 'fixed',
-    accountId: st0.accounts.find((a) => a.id !== st0.settings.payAccountId)?.id,
+    accountId: st0.accounts.find((aInner) => aInner.id !== st0.settings.payAccountId)?.id,
   })
   ok(fx.status === 201, `a fixed target → ${fx.status}`)
   made.push(['/api/targets', fx.json.id])

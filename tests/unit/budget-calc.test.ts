@@ -198,7 +198,7 @@ test("review 1 F-9: a savings total linked to an account is not counted there; a
     { id: 'tr', name: 'Rest', kind: 'remainder', accountId: 'pay' },
   ]
   const pay = acc('pay')
-  const item = acc('cma', { use: 'saving', amount: 400_000 })
+  const itemInner = acc('cma', { use: 'saving', amount: 400_000 })
   const card: Card = { id: 'c1', name: 'Card', last4: '', accountId: 'pay', billingDay: 16 }
   const sp: Spending = {
     id: 's1',
@@ -221,7 +221,7 @@ test("review 1 F-9: a savings total linked to an account is not counted there; a
   }
   const st = state({
     targets,
-    accounts: [pay, item],
+    accounts: [pay, itemInner],
     cards: [card],
     spendings: [sp],
     balances: [{ id: 'b', accountId: 'pay', date: '2026-11-30', amount: 0 }],

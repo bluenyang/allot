@@ -1971,23 +1971,23 @@ async function writeMode() {
         await tx.unsafe(`select count(*)::int as n from ${t} where user_id <> $1`, [xId])
       )[0].n // every row X can see is X's own
     }
-    const upd = {
+    const updInner = {
       mcp_proposal: (await tx`update mcp_proposal set status = status where user_id = ${wId}`)
         .count,
       spending: (await tx`update spending set name = name where user_id = ${wId}`).count,
       spending_round: (await tx`update spending_round set amount = amount where user_id = ${wId}`)
         .count,
     }
-    const del = {
+    const delInner = {
       mcp_proposal: (await tx`delete from mcp_proposal where user_id = ${wId}`).count,
       spending: (await tx`delete from spending where user_id = ${wId}`).count,
       spending_round: (await tx`delete from spending_round where user_id = ${wId}`).count,
     }
     await tx`select set_config('app.user_id', ${wId}, true)`
-    const mine = {}
+    const mineInner = {}
     for (const t of ['mcp_proposal', 'spending', 'spending_round'])
-      mine[t] = (await tx.unsafe(`select count(*)::int as n from ${t}`))[0].n
-    return { seen, upd, del, mine }
+      mineInner[t] = (await tx.unsafe(`select count(*)::int as n from ${t}`))[0].n
+    return { seen, upd: updInner, del: delInner, mine: mineInner }
   }
   const judge = (r, who) => {
     ok(
@@ -2366,16 +2366,18 @@ async function writeMode() {
     const aa = await tool(kChat.key, 'apply_proposal', { proposalId: qa.data?.proposalId })
     ok(!failedCall(aa), 'applied: the month adjustment')
     const stA = await wState()
-    const ma = (stA.monthAdjusts ?? []).find((x) => x.targetId === tgt?.id && x.ym === ymNow)
+    const ma = (stA.monthAdjusts ?? []).find(
+      (xInner2) => xInner2.targetId === tgt?.id && xInner2.ym === ymNow,
+    )
     ok(ma?.amount === 100_000 && ma.reason === 'E2E once', 'the month adjustment is in the data')
     const ovA = (await tool(kRead.key, 'get_overview', {})).data
     ok(
       ovA?.monthAdjusts?.some(
-        (x) =>
-          x.id === ma?.id &&
-          x.amountKrw === 100_000 &&
-          x.plannedKrw === 300_000 &&
-          x.reason === 'E2E once',
+        (xInner) =>
+          xInner.id === ma?.id &&
+          xInner.amountKrw === 100_000 &&
+          xInner.plannedKrw === 300_000 &&
+          xInner.reason === 'E2E once',
       ) &&
         ovA.distribution.rows.find((r) => r.targetId === tgt?.id)?.amountKrw === 100_000 &&
         ovA.distribution.remainderKrw === mjs.monthMoney(stA, ymNow).dist.remainder,

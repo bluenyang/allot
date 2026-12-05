@@ -877,11 +877,14 @@ try {
         (await api('DELETE', `/api/cards/${tCard.json.id}`)).status === 204,
         'then the card can go',
       )
-      const s1 = (await api('GET', '/api/state')).json
-      const l1 = s1.spendings.find((x) => x.id === tLump.json.id)
+      const s1Inner = (await api('GET', '/api/state')).json
+      const l1Inner = s1Inner.spendings.find((x) => x.id === tLump.json.id)
       ok(
-        l1 && l1.cardId === null && l1.rounds.length === 1 && l1.rounds[0].date === '2090-02-20',
-        `the card's lump sum keeps its round and has no card (${l1?.cardId})`,
+        l1Inner &&
+          l1Inner.cardId === null &&
+          l1Inner.rounds.length === 1 &&
+          l1Inner.rounds[0].date === '2090-02-20',
+        `the card's lump sum keeps its round and has no card (${l1Inner?.cardId})`,
       )
       ok(
         (await api('DELETE', `/api/accounts/${tAcc.json.id}`)).status === 204,

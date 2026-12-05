@@ -132,8 +132,9 @@ try {
   )
   const n = await sql.begin(async (t) => {
     await t`select set_config('app.user_id', ${U.id}, true)`
-    const [{ n }] = await t`select count(*)::int as n from notice_mark where user_id = ${U.id}`
-    return n
+    const [{ n: nInner }] =
+      await t`select count(*)::int as n from notice_mark where user_id = ${U.id}`
+    return nInner
   })
   ok(n === 3, `as U, the three rows are there (${n})`)
 
