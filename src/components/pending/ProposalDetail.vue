@@ -63,7 +63,7 @@ const effects = computed(() =>
 
 <template>
   <div
-    class="pdet"
+    class="pdet flex flex-col gap-3"
     :data-detail="p.id"
   >
     <DiffLine
@@ -72,15 +72,16 @@ const effects = computed(() =>
       :from="pair.diff.from"
       :to="pair.diff.to"
     />
-    <h3>{{ t('pending.asideRows') }}</h3>
+    <h3 class="m-0 text-13 font-bold text-ink-3">{{ t('pending.asideRows') }}</h3>
     <div
       v-for="(c, i) in p.preview.rows"
       :key="i"
-      class="pdr"
+      class="flex flex-col gap-1.5"
       data-row
     >
-      <span class="pdrh"
-        ><Pill :tone="opTone(c)">{{ t(`history.op.${c.op}`) }}</Pill><b>{{ rowTarget(c) }}</b></span
+      <span class="pdrh flex flex-wrap items-center gap-1.5 text-13"
+        ><Pill :tone="opTone(c)">{{ t(`history.op.${c.op}`) }}</Pill
+        ><b class="wrap-anywhere">{{ rowTarget(c) }}</b></span
       >
       <ChangeTable
         :head="head"
@@ -89,18 +90,18 @@ const effects = computed(() =>
       />
     </div>
     <template v-if="p.preview.months.length">
-      <h3>{{ t('pending.monthsTitle') }}</h3>
+      <h3 class="m-0 text-13 font-bold text-ink-3">{{ t('pending.monthsTitle') }}</h3>
       <section
         v-for="mo in p.preview.months"
         :key="mo.month"
-        class="pmo"
+        class="flex flex-col gap-1.5"
         :data-month="mo.month"
       >
-        <span class="pmoh"
-          ><b class="num">{{ monthLabel(mo.month) }}</b
+        <span class="flex flex-wrap justify-between gap-2 text-13"
+          ><b class="tabular-nums">{{ monthLabel(mo.month) }}</b
           ><b
             v-if="net(mo)"
-            class="num"
+            class="tabular-nums"
             data-net
             :style="{ color: net(mo)!.color }"
             >{{ net(mo)!.text }}</b
@@ -109,20 +110,24 @@ const effects = computed(() =>
         <KvList :items="monthItems(mo)" />
       </section>
     </template>
-    <div class="peff">
-      <span>{{ t('pending.asideEff') }}</span>
+    <div
+      class="peff flex flex-wrap justify-between gap-x-2.5 gap-y-1.5 rounded-[10px] bg-soft px-3.5 py-3 text-14"
+    >
+      <span class="text-ink-3">{{ t('pending.asideEff') }}</span>
       <span
+        class="text-ink-3"
         v-if="effects.length"
         style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"
         ><b
           v-for="e in effects"
           :key="e.month"
-          class="num"
+          class="whitespace-nowrap tabular-nums"
           :style="{ color: e.color }"
           >{{ e.text }}</b
         ></span
       >
       <b
+        class="whitespace-nowrap"
         v-else
         style="color: var(--ink-3)"
         >{{ t('pending.effNone') }}</b

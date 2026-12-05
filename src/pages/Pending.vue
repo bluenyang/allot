@@ -169,7 +169,7 @@ function keepMat(a: Account, month: string) {
 
 <template>
   <main
-    class="main pending"
+    class="pending mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="pending"
   >
     <PageHead
@@ -190,20 +190,22 @@ function keepMat(a: Account, month: string) {
       ></Note
     >
 
-    <div class="pgrid">
+    <div
+      class="flex flex-wrap items-start gap-5 max-[760px]:gap-4 [&:has(>_.fpanel)]:grid [&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)] [&:has(>_.paside)]:grid [&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)]"
+    >
       <section
-        class="pmain"
+        class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4"
         :aria-label="t('pending.title')"
         style="gap: 12px"
       >
         <p
-          class="pnote"
+          class="pnote flex items-start gap-2.5 rounded-card border border-line bg-card px-4 py-3 text-13 leading-[1.5] text-ink-3"
           style="margin: 0"
         >
           <Icon name="clock" /><span
             >{{ t('pending.leftLabel') }}
             <b
-              class="num"
+              class="text-ink tabular-nums"
               data-testid="pending-left"
               >{{ t('pending.leftN', { n: left }) }}</b
             ></span
@@ -243,7 +245,8 @@ function keepMat(a: Account, month: string) {
           }"
         >
           <template #foot>
-            <span class="pfn"
+            <span
+              class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
               ><span>{{
                 t(g.kind === 'goal' ? 'goals.hint' : 'goals.maturityHint', {
                   ym: ymText(g.preview.month),
@@ -251,7 +254,7 @@ function keepMat(a: Account, month: string) {
               }}</span>
               <span
                 v-if="goalError[g.alert.account.id]"
-                class="warn"
+                class="warn [.pc2-f_.pfn_&]:text-warn-ink"
                 role="alert"
                 >{{ goalError[g.alert.account.id] }}</span
               ></span
@@ -278,7 +281,7 @@ function keepMat(a: Account, month: string) {
 
         <EmptyState
           v-if="proposals.loaded && !list.length && !goals.length"
-          class="card"
+          class="card rounded-card border border-line bg-card"
           :title="filter === 'waiting' ? t('pending.none') : t('pending.noneHandled')"
           :hint="t('pending.noneHint')"
         />
@@ -309,13 +312,14 @@ function keepMat(a: Account, month: string) {
           >
           <div
             v-if="phone && sel?.id === p.id"
-            class="pc2-d"
+            class="flex flex-col gap-3 rounded-[10px] bg-soft p-3"
           >
             <ProposalDetail :p="p" />
           </div>
           <template #foot>
             <template v-if="p.status === 'pending'">
-              <span class="pfn"
+              <span
+                class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
                 ><span
                   >{{ t('pending.expires', { at: when(p.expiresAt) })
                   }}<template v-if="p.confirm === 'chat'">
@@ -324,7 +328,7 @@ function keepMat(a: Account, month: string) {
                 >
                 <span
                   v-if="!p.keyUsable"
-                  class="warn"
+                  class="warn [.pc2-f_.pfn_&]:text-warn-ink"
                   role="note"
                   >{{ p.source === 'oauth' ? t('pending.appGone') : t('pending.keyGone') }}</span
                 ></span
@@ -346,7 +350,7 @@ function keepMat(a: Account, month: string) {
             </template>
             <template v-else>
               <span
-                class="pfn"
+                class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
                 :style="{
                   color:
                     p.status === 'applied' && proposals.decided[p.id] !== 'reverted'
@@ -384,14 +388,17 @@ function keepMat(a: Account, month: string) {
 
       <aside
         v-if="!phone"
-        class="paside"
+        class="paside flex min-w-0 [flex:0_0_340px] flex-col gap-4"
         :aria-label="t('pending.asideTitle')"
         data-testid="pending-aside"
       >
-        <section class="scard">
-          <span class="hint">{{ t('pending.asideTitle') }}</span>
+        <section
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+        >
+          <span class="text-12 text-ink-3">{{ t('pending.asideTitle') }}</span>
           <template v-if="sel">
             <h2
+              class="m-0 [display:-webkit-box] min-w-0 overflow-hidden text-15 font-bold wrap-anywhere break-keep whitespace-normal [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]"
               v-ell="2"
               style="font-size: 18px"
             >
@@ -401,7 +408,7 @@ function keepMat(a: Account, month: string) {
           </template>
           <span
             v-else
-            class="hint"
+            class="text-12 text-ink-3"
             >{{ t('pending.asidePick') }}</span
           >
           <OpenLink
