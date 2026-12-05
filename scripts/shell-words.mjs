@@ -172,8 +172,6 @@ export function parseShell(src, { nlSpace = false, body = false } = {}) {
         add('', true)
         if (j < 0) {
           throw new Error('malformed: unterminated quote')
-          add(s.slice(i + 1))
-          i = n
         } else {
           add(s.slice(i + 1, j), true)
           i = j + 1
