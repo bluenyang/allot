@@ -19,7 +19,6 @@ import FlowMini, { type MiniCard } from '../components/ui/FlowMini.vue'
 import FlowRibbons, { type FlowLink as RibbonLink, type FlowNode as RibbonNode } from '../components/ui/FlowRibbons.vue'
 import IconButton from '../components/ui/IconButton.vue'
 import Card from '../components/ui/Card.vue'
-import HelpButton from '../components/ui/HelpButton.vue'
 import CardGrid from '../components/ui/CardGrid.vue'
 import DetailDialog from '../components/ui/DetailDialog.vue'
 import KvList from '../components/ui/KvList.vue'
@@ -532,7 +531,7 @@ function exportCsv() {
           </div>
           <RatioBar v-if="bar.length" :parts="bar" :label="barLabel" data-testid="flow-bar" />
           <div class="hrow" style="gap:8px">
-            <span style="flex:1 1 200px"><HelpButton :text="t('mf.mapDesc')" /></span>
+            <span class="hint" style="flex:1 1 200px">{{ t('mf.mapDesc') }}</span>
             <Button sm icon="plus" data-testid="add-target" @click="targetEdit = { initial: null }">{{ t('flow.acc.addTarget') }}</Button>
           </div>
         </section>
