@@ -14,18 +14,20 @@ const take = (l: FileList | null | undefined) => {
 
 <template>
   <button
-    class="drop"
+    class="flex min-h-33 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed border-line-2 bg-panel p-4.5 text-center text-ink-2 hover:border-brand hover:bg-sel"
     type="button"
     :aria-label="title"
-    style="width: 100%"
     @click="input?.click()"
     @dragover.prevent
     @drop.prevent="take($event.dataTransfer?.files)"
   >
-    <Icon name="upload" /><b>{{ title }}</b
+    <Icon
+      name="upload"
+      class="size-6.5 text-brand"
+    /><b class="text-15 text-ink">{{ title }}</b
     ><span
       v-if="hint"
-      class="hint"
+      class="text-12 text-ink-3 [.dlg_&]:text-13"
       >{{ hint }}</span
     >
     <input

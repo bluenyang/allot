@@ -7,21 +7,28 @@ defineProps<{ typing?: boolean; typingLabel?: string }>()
 </script>
 
 <template>
-  <div class="ma">
+  <div class="ma flex max-w-[92%] items-start gap-2.5 max-[760px]:max-w-full max-[760px]:gap-2">
     <IconTile
       icon="sparkles"
       tone="brand"
     />
-    <div class="mb">
+    <div class="flex min-w-0 flex-1 flex-col gap-2.5">
       <span
         v-if="typing"
-        class="dots"
+        class="inline-flex gap-1 rounded-[14px] bg-hover-2 px-3.5 py-3"
         role="status"
         :aria-label="typingLabel"
-        ><i /><i /><i
+        ><i
+          v-for="n in 3"
+          :key="n"
+          :class="[
+            'size-1.75 [animation:dotb_1s_infinite_ease-in-out] rounded-full bg-neutral',
+            n === 2 && '[animation-delay:0.15s]',
+            n === 3 && '[animation-delay:0.3s]',
+          ]"
       /></span>
       <template v-else
-        ><div class="mt"><slot /></div>
+        ><div class="text-15 leading-[1.65] text-ink"><slot /></div>
         <slot name="extra"
       /></template>
     </div>

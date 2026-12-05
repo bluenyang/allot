@@ -4,7 +4,7 @@
 
 <template>
   <div
-    class="msgs"
+    class="flex flex-col gap-4 p-4.5"
     aria-live="polite"
   >
     <slot />
