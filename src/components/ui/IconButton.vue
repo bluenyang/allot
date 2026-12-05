@@ -26,7 +26,7 @@ defineEmits<{ click: [e: MouseEvent] }>()
 // One class per meaning: the kind picks the colours (plain ink 3, pri brand, danger red on hover, on filled brand), `sm`
 // 32px, `head` the page head's bordered square. In a dialog (`[.dlg_&]`) the button is 40px.
 const BASE =
-  'inline-grid flex-none cursor-pointer place-items-center rounded-full border-0 p-0 [transition:background-color_0.12s_ease,color_0.12s_ease] [.dlg_&]:size-10'
+  'inline-grid flex-none cursor-pointer place-items-center rounded-full border-0 p-0 [transition:background-color_0.12s_ease,color_0.12s_ease] [.dlg_&]:size-10 [.toast_&]:text-line-2 [.toast_&]:hover:bg-label [.toast_&]:hover:text-on-label'
 const KIND = {
   plain: 'bg-transparent text-ink-3 hover:bg-ibh hover:text-ink active:bg-iba',
   pri: 'bg-transparent text-brand hover:bg-brand-soft hover:text-brand-h active:bg-iba [.racts_&]:text-ink-3 [.racts_&]:hover:text-ink',

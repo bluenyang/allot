@@ -4,7 +4,7 @@ defineProps<{ size?: number; word?: boolean }>()
 </script>
 
 <template>
-  <span class="klogo">
+  <span class="inline-flex items-center gap-2.5">
     <svg
       :width="size ?? 26"
       :height="size ?? 26"
@@ -37,6 +37,10 @@ defineProps<{ size?: number; word?: boolean }>()
         fill="var(--rest)"
       />
     </svg>
-    <b v-if="word">Allot</b>
+    <b
+      v-if="word"
+      class="text-19 font-extrabold tracking-[-0.02em] text-ink"
+      >Allot</b
+    >
   </span>
 </template>

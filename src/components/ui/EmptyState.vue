@@ -10,32 +10,30 @@ defineProps<{ title: string; hint?: string; big?: boolean; icon?: IconName }>()
 <template>
   <div
     v-if="big"
-    class="empty2"
-    style="padding: 22px 16px"
+    class="empty2 flex flex-1 flex-col items-center justify-center gap-2.5 px-4 py-5.5 text-center text-ink-2"
   >
     <span
       v-if="icon"
-      class="tile"
-      style="background: var(--brand-bg); color: var(--brand)"
+      class="grid size-12 flex-none place-items-center rounded-full bg-brand-soft text-brand"
       ><Icon
         :name="icon"
         :size="24"
     /></span>
-    <b style="font-size: 17px; color: var(--ink)">{{ title }}</b
+    <b class="text-17 text-ink">{{ title }}</b
     ><span
       v-if="hint"
-      class="hint"
+      class="text-12 text-ink-3 [.dlg_&]:text-13"
       >{{ hint }}</span
     >
   </div>
   <div
     v-else
-    class="empty"
+    class="px-4 py-7 text-center text-ink-2"
   >
-    <b style="display: block; color: var(--ink)">{{ title }}</b
+    <b class="block text-ink">{{ title }}</b
     ><span
       v-if="hint"
-      class="hint"
+      class="text-12 text-ink-3 [.dlg_&]:text-13"
       >{{ hint }}</span
     >
   </div>

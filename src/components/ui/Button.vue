@@ -55,6 +55,7 @@ const cls = computed(() => [
     v-tip="tip"
     :to="to"
     :class="cls"
+    :data-kind="kind"
     ><Icon
       v-if="icon"
       :name="icon" /><span
@@ -71,6 +72,7 @@ const cls = computed(() => [
     v-tip="tip"
     :href="href"
     :class="cls"
+    :data-kind="kind"
     ><Icon
       v-if="icon"
       :name="icon" /><span
@@ -87,6 +89,7 @@ const cls = computed(() => [
     v-tip="tip"
     :type="type ?? 'button'"
     :class="cls"
+    :data-kind="kind"
     :disabled="disabled"
   >
     <Icon

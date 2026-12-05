@@ -28,7 +28,7 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
 <template>
   <div
     data-testid="field"
-    class="flex min-w-0 flex-col gap-1.5 [.adlg_&]:gap-2 [.dlg_&]:gap-2"
+    class="fld flex min-w-0 flex-col gap-1.5 [.adlg_&]:gap-2 [.dlg_&]:gap-2"
   >
     <label
       v-if="!asButton"

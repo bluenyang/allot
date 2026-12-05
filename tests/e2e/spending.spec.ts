@@ -1161,8 +1161,10 @@ async function cleanEd(request: APIRequestContext) {
 const grp = (s: ReturnType<typeof sheet>, name: string) => grpOf(s, name)
 const next = (s: ReturnType<typeof sheet>) =>
   s.getByRole('button', { name: '다음', exact: true }).click()
-const stepsOf = (s: ReturnType<typeof sheet>) => s.locator('ol.steps li').filter({ hasText: /\S/ }) // not the lines between steps
-const curStep = (s: ReturnType<typeof sheet>) => s.locator('ol.steps li[aria-current="step"]')
+const stepsOf = (s: ReturnType<typeof sheet>) =>
+  s.locator('[data-testid="dialog-steps"] li').filter({ hasText: /\S/ }) // not the lines between steps
+const curStep = (s: ReturnType<typeof sheet>) =>
+  s.locator('[data-testid="dialog-steps"] li[aria-current="step"]')
 const planRows = (s: ReturnType<typeof sheet>) => s.getByTestId('sp-plan').locator('tbody tr')
 /** The question a save or a delete asks (spec 022: one more Dialog, "… 할까요?"; was an alertdialog). */
 const ask = (page: Page) => page.getByRole('dialog', { name: /할까요\?$/ })

@@ -326,12 +326,16 @@ test('(A-9) the editor: Enter on step 1 goes on, Back keeps both steps, a server
   await s.getByLabel('서비스 이름').fill(`${MARK}-steps`)
   await s.getByLabel('플랜').fill('플랜값')
   await s.getByLabel('서비스 이름').press('Enter')
-  await expect(s.locator('ol.steps li[aria-current="step"]')).toHaveText(/결제$/)
+  await expect(s.locator('[data-testid="dialog-steps"] li[aria-current="step"]')).toHaveText(
+    /결제$/,
+  )
   await s.locator('#e-amount').fill('99999999999') // past what the server takes
   await fillDate(fld(s, '다음 결제일'), '2031-01-15')
   await s.getByRole('button', { name: '저장' }).click()
   await expect(s.getByRole('alert')).toContainText('금액이 너무 커요.')
-  await expect(s.locator('ol.steps li[aria-current="step"]')).toHaveText(/결제$/)
+  await expect(s.locator('[data-testid="dialog-steps"] li[aria-current="step"]')).toHaveText(
+    /결제$/,
+  )
   await s.getByRole('button', { name: '이전' }).click()
   await expect(s.getByLabel('서비스 이름')).toHaveValue(`${MARK}-steps`)
   await expect(s.getByLabel('플랜')).toHaveValue('플랜값')

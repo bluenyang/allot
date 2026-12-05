@@ -15,37 +15,44 @@ defineProps<{
 
 <template>
   <aside
-    class="card fpanel"
+    class="card fpanel flex min-w-0 flex-[0_1_360px] flex-col rounded-card border border-line bg-panel text-14 max-[760px]:order-1 max-[760px]:flex-[1_1_100%]"
     :aria-label="label ?? title"
   >
     <div
       v-if="amount !== undefined"
-      class="ph fselh"
+      class="flex items-start justify-between gap-2.5 border-b border-line pt-4 pr-3 pb-3 pl-4"
     >
-      <div class="fsel">
-        <small v-if="kind">{{ kind }}</small>
-        <h2>{{ title }}</h2>
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <small
+          v-if="kind"
+          class="text-12 text-ink-3"
+          >{{ kind }}</small
+        >
+        <h2 class="m-0 text-19 font-bold wrap-anywhere break-keep">{{ title }}</h2>
         <b
-          class="num big"
+          class="text-22 font-bold whitespace-nowrap tabular-nums"
           :style="{ color: amountColor ?? 'var(--ink)' }"
           >{{ amount }}</b
         >
-        <small v-if="sub">{{ sub }}</small>
+        <small
+          v-if="sub"
+          class="text-12 text-ink-3"
+          >{{ sub }}</small
+        >
       </div>
       <slot name="actions" />
     </div>
     <div
       v-else
-      class="ph"
+      class="flex items-start gap-2.5 border-b border-line pt-3.5 pr-3 pb-3 pl-4"
     >
-      <h2 style="margin: 0; font-size: 16px; flex-grow: 1; padding: 4px 0">{{ title }}</h2>
+      <h2 class="m-0 grow py-1 text-16">{{ title }}</h2>
       <slot name="actions" />
     </div>
     <slot />
     <div
       v-if="$slots.foot"
-      class="foot"
-      style="flex-wrap: wrap"
+      class="flex flex-wrap items-center gap-2 rounded-b-card bg-hover px-4 py-3"
     >
       <slot name="foot" />
     </div>

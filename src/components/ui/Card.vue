@@ -16,8 +16,10 @@ defineProps<{
 <template>
   <section
     :class="[
-      'rounded-card border border-line bg-card',
-      settings && 'flex min-w-0 flex-col gap-2 overflow-visible px-4 py-3.5 max-[760px]:p-3',
+      // `card` / `scard` stay as hooks: kit rules of page content inside a card (.scard > h2, .card .ptabs.sub, …)
+      'card rounded-card border border-line bg-card',
+      settings &&
+        'scard ' + 'flex min-w-0 flex-col gap-2 overflow-visible px-4 py-3.5 max-[760px]:p-3',
     ]"
     :data-testid="settings ? 'settings-card' : undefined"
     :aria-label="label ?? title"

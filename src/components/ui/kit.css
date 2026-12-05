@@ -729,16 +729,6 @@ button.mi {
     47px 0;
   background-repeat: no-repeat;
 }
-.dlgbg {
-  position: absolute;
-  inset: 0;
-  z-index: 60;
-  background: var(--scrim);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 24px 16px;
-}
 .dlg {
   max-width: 100%;
   background: var(--card);
@@ -1418,9 +1408,6 @@ button.mi {
 .mphome[aria-disabled='true']:hover {
   background: transparent;
 }
-.dlgbg {
-  position: fixed;
-}
 .dd {
   position: relative;
   display: inline-flex;
@@ -1921,29 +1908,6 @@ button.mi {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.qhelp {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  margin-left: 4px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink-3);
-  vertical-align: -6px;
-  cursor: help;
-}
-.qhelp:hover,
-.qhelp:focus-visible {
-  background: var(--pale);
-  color: var(--ink);
-}
-.qhelp .ic {
-  width: 16px;
-  height: 16px;
-}
 .kp {
   position: relative;
 }
@@ -2273,27 +2237,6 @@ div.mini {
   background: var(--out-bg);
   color: var(--out-ink);
 }
-.dangerbox {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--warn-line);
-  border-radius: 8px;
-  background: var(--warn-box);
-}
-.dangerbox span {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--label);
-}
-.dangerbox b {
-  color: var(--warn-ink);
-}
 .box2 {
   display: flex;
   flex-direction: column;
@@ -2338,15 +2281,6 @@ div.mini {
   flex: 0 1 88px;
   min-width: 16px;
   height: 2px;
-}
-.steps .sn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 700;
 }
 .dlg .ph.top {
   border-bottom: 0;
@@ -3215,18 +3149,6 @@ div.mini {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-/* 로고 · 테마 스위치 · 준비 중 메뉴 (spec 022 R-3) */
-.klogo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-.klogo b {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
 .kthm {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3768,12 +3690,6 @@ div.mini {
   }
   .ph-only {
     display: flex !important;
-  }
-  .dlgbg {
-    position: fixed;
-    align-items: flex-end;
-    padding: 0;
-    z-index: 80;
   }
   .fpanel {
     flex: 1 1 100%;
@@ -4799,34 +4715,6 @@ div.mini {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
-/* 자금 흐름: the 구간 toolbar, the card head of the picked card's box */
-.fsel {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.fsel small {
-  font-size: 12px;
-  color: var(--ink-3);
-}
-.fsel h2 {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 700;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.fsel b.big {
-  font-size: 22px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.fselh {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
 @media (max-width: 760px) {
   /* worker A: 수입 · 자금 흐름 */
   .rgrow {
@@ -4843,14 +4731,6 @@ div.mini {
 .fpanel.fbox {
   flex: 1 1 280px;
   border-radius: var(--r-card);
-}
-.fpanel .ph.fselh {
-  align-items: flex-start;
-  padding-top: 16px;
-}
-.fselh .fsel {
-  flex: 1;
-  min-width: 0;
 }
 .wnote.soft {
   background: var(--soft);

@@ -52,7 +52,13 @@ watch(
     v-if="tip.text"
     :id="TIP_ID"
     ref="el"
-    :class="['ktip', { below, gone }]"
+    :class="[
+      'pointer-events-none fixed z-300 max-w-60 [animation:ktipin_0.12s_ease-out_0.08s_both] rounded-[7px] bg-tip px-2.25 py-1.5 text-left text-12 leading-[1.4] font-semibold tracking-[0] whitespace-pre-line text-tip-ink shadow-[0_4px_14px_var(--sh-22)] after:absolute after:left-[calc(50%-var(--dx,0px))] after:ml-[-4px] after:size-2 after:[transform:rotate(45deg)] after:bg-tip',
+      below
+        ? '[transform:translate(calc(-50%+var(--dx,0px)),8px)] after:top-[-4px]'
+        : '[transform:translate(calc(-50%+var(--dx,0px)),calc(-100%-8px))] after:bottom-[-4px]',
+      gone && 'hidden',
+    ]"
     role="tooltip"
     :style="{
       left: `${tip.x}px`,
