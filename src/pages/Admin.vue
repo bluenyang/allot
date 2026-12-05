@@ -10,6 +10,7 @@ import Ell from '../components/ui/Ell.vue'
 import { vEll } from '../lib/ell'
 import { computed, onActivated, onMounted, ref } from 'vue'
 import Button from '../components/ui/Button.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import Dialog from '../components/ui/Dialog.vue'
 import IconTile from '../components/ui/IconTile.vue'
 import Note from '../components/ui/Note.vue'
@@ -210,9 +211,8 @@ async function providerDone(msg: string) {
           <span class="setbtns"><SoonButton sm icon="download">{{ t('admin.d22.backupNow') }}</SoonButton><SoonButton sm icon="upload">{{ t('admin.d22.restore') }}</SoonButton></span>
         </section>
         <section class="scard">
-          <div class="sch"><span class="setht"><IconTile icon="shield" tone="none" size="sm" /><h2>{{ t('admin.d22.security') }}</h2></span></div>
+          <div class="sch"><span class="setht"><IconTile icon="shield" tone="none" size="sm" /><h2>{{ t('admin.d22.security') }}</h2></span><OpenLink to="/settings/security" :name="t('admin.d22.mySecurity')" /></div>
           <span class="hint">{{ t('admin.d22.securityDesc') }}</span>
-          <span class="setbtns"><Button sm icon="user" to="/settings/security">{{ t('admin.d22.mySecurity') }}</Button></span>
           <div class="setsrow"><span class="setnm"><b>{{ t('settings.d22.twoFactor') }}</b><small>{{ t('shell.soon') }}</small></span><Pill>{{ t('shell.soon') }}</Pill></div>
         </section>
         <section class="scard">

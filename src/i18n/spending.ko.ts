@@ -62,7 +62,7 @@ export const spendingKo = {
       bufOpt: '{card} · {account} · 버퍼 {buffer}',
       bufOptNone: '{card} · 결제 통장 없음',
       bufNoCard: '결제 통장이 정해진 카드가 없어요. 카드와 결제 통장은 월급 분배에서 정해요.',
-      bufToCards: '월급 분배에서 카드 관리',
+      bufToCards: '통장·카드',
       refillFrom: '채우기 시작',
       refillTip: '급여일에 그 통장 이체를 늘려 채워요. 카드값은 청구일({date})에 버퍼에서 나가요.',
       gaugeUse: '버퍼 {buffer} 중 {use} 사용',

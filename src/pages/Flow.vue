@@ -30,7 +30,7 @@ import PanelRow from '../components/ui/PanelRow.vue'
 import PanelSection from '../components/ui/PanelSection.vue'
 import Pill from '../components/ui/Pill.vue'
 import RatioBar from '../components/ui/RatioBar.vue'
-import SmallLink from '../components/ui/SmallLink.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import TodoBox from '../components/ui/TodoBox.vue'
 import { ink, mark, type Tone } from '../components/ui/tone'
 import type { IconName } from '../components/ui/icons'
@@ -608,7 +608,7 @@ function exportCsv() {
         <!-- ===== an income ===== -->
         <template v-else-if="pickedIncome">
           <PanelSection :title="t('flow.inc.used')" data-testid="income-box">
-            <template #right><SmallLink to="/income">{{ t('flow.inc.edit') }}</SmallLink></template>
+            <template #right><OpenLink to="/income" :name="t('shell.pages.income')" /></template>
             <b class="num big" style="color:var(--in-ink)">{{ fmtMoney(pickedIncome.amount) }}</b>
             <PanelRow plain :name="t('flow.inc.received')" :sub="pickedIncome.extra ? t('flow.extra') : pickedIncome.received !== null ? t('mf.incGot', { amount: fmtMoney(pickedIncome.expected ?? 0) }) : t('mf.incWait')" :dot="mark('in')" :amount="pickedIncome.received !== null ? fmtMoney(pickedIncome.received) : '—'" />
             <PanelRow plain :name="t('flow.inc.account')" :sub="dateLabel(pickedIncome.date, f.period)" dot="var(--c-none)" :amount="titleOf(pickedIncome.to)" />
@@ -653,7 +653,7 @@ function exportCsv() {
                 <Button v-if="adjustable(targetOf(l.targetId)!.kind)" sm @click="adjusting = targetOf(l.targetId)!">{{ t('flow.adjust') }}</Button>
                 <Button v-if="['saving', 'invest'].includes(targetOf(l.targetId)!.kind)" sm @click="viewCalc(targetOf(l.targetId), l.amount)">{{ t('flow.calc') }}</Button>
                 <Button v-if="sendKind(targetOf(l.targetId)!) && modeOf(targetOf(l.targetId)!) === 'amount'" sm icon="swap" data-testid="change-from" @click="changing = { kind: 'target', id: l.targetId! }">{{ t('flow.change.btn') }}</Button>
-                <SmallLink v-if="KIND_PATH[targetOf(l.targetId)!.kind]" :to="KIND_PATH[targetOf(l.targetId)!.kind]!">{{ t('payroll.splitIn', { menu: labelOf(targetOf(l.targetId)!.kind) }).replace(/\s*→$/, '') }}</SmallLink>
+                <OpenLink v-if="KIND_PATH[targetOf(l.targetId)!.kind]" :to="KIND_PATH[targetOf(l.targetId)!.kind]!" :name="labelOf(targetOf(l.targetId)!.kind)" />
               </div>
             </template>
             <span v-if="!pickedAccount.in.length" class="hint" data-testid="own-hint">{{ t('flow.acc.own') }}</span>
@@ -740,9 +740,9 @@ function exportCsv() {
               <Button sm icon="pencil" @click="cardEdit = store.cards.find((c) => c.id === pickedOutgo!.cardId)!">{{ t('mf.editCard') }}</Button>
               <Button sm icon="swap" data-testid="card-pay-change" @click="cardPay = pickedOutgo.cardId!">{{ t('flow.cardPay.change') }}</Button>
             </template>
-            <SmallLink v-if="pickedOutgo.kind === 'subs' || pickedOutgo.kind === 'bill'" to="/spend/subs">{{ t('mf.goSubs') }}</SmallLink>
-            <SmallLink v-if="pickedOutgo.kind === 'living'" to="/living">{{ t('payroll.openLiving') }}</SmallLink>
-            <SmallLink v-if="pickedOutgo.kind === 'spend'" to="/spend/general">{{ t('flow.spendLink') }}</SmallLink>
+            <OpenLink v-if="pickedOutgo.kind === 'subs' || pickedOutgo.kind === 'bill'" to="/spend/subs" :name="t('mf.kind.subs')" />
+            <OpenLink v-if="pickedOutgo.kind === 'living'" to="/living" :name="t('shell.pages.living')" />
+            <OpenLink v-if="pickedOutgo.kind === 'spend'" to="/spend/general" :name="t('shell.pages.spend')" />
             <Button sm icon="swap" @click="select(pickedOutgo.account)">{{ t('mf.seeOf', { name: titleOf(pickedOutgo.account) }) }}</Button>
           </div>
         </template>

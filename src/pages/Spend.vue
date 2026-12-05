@@ -16,7 +16,7 @@ import PageHead from '../components/ui/PageHead.vue'
 import { vEll } from '../lib/ell'
 import PanelRow from '../components/ui/PanelRow.vue'
 import Pill from '../components/ui/Pill.vue'
-import SmallLink from '../components/ui/SmallLink.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import { mark } from '../components/ui/tone'
 import GeneralTab from '../components/spend/GeneralTab.vue'
@@ -208,8 +208,8 @@ const checkText = (c: SpendCheck) => c.kind === 'diff'
             <PanelRow plain :name="t('spending.remainderOf', { month: monthNo })" :sub="goes.out || goes.add ? t('spending.afterDist', { amount: fmtMoney(goes.remBefore) }) + (goes.short ? ` ${t('spending.keepOthers')}` : '') : ''"
               :dot="goes.short ? mark('warn') : mark('rest')" :amount="remText(goes.rem)" data-testid="spend-rest" />
           </div>
-          <span v-if="goes.short" class="hrow"><Pill tone="warn" icon="alert">{{ t('spending.short') }}</Pill><SmallLink :to="flowTo(ym)">{{ adjustText }}</SmallLink></span>
-          <SmallLink :to="flowTo(ym)">{{ t('spending.d22.seeFlow') }}</SmallLink>
+          <span v-if="goes.short" class="hrow"><Pill tone="warn" icon="alert">{{ t('spending.short') }}</Pill><OpenLink :to="flowTo(ym)" :name="t('mf.title')" /></span>
+          <OpenLink v-if="!goes.short" :to="flowTo(ym)" :name="t('mf.title')" />
         </section>
       </aside>
     </div>

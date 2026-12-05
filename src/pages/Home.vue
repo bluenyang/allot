@@ -39,7 +39,7 @@ import Pill from '../components/ui/Pill.vue'
 import ProposalCard from '../components/ui/ProposalCard.vue'
 import ResultBox from '../components/ui/ResultBox.vue'
 import SettingsRow from '../components/ui/SettingsRow.vue'
-import SmallLink from '../components/ui/SmallLink.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import Switch from '../components/ui/Switch.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import TextButton from '../components/ui/TextButton.vue'
@@ -465,7 +465,7 @@ async function saveAdd() {
           </section>
 
           <section class="scard" style="flex:2 1 280px" data-testid="home-rest">
-            <div class="sch"><h2>{{ splitTitle }}</h2><SmallLink v-if="dist.remainderTarget" :to="flowTo(ym)">{{ bare(t('dashboard.manageIn', { name: dist.remainderTarget.name })) }}</SmallLink></div>
+            <div class="sch"><h2>{{ splitTitle }}</h2><OpenLink v-if="dist.remainderTarget" :to="flowTo(ym)" :name="t('mf.title')" /></div>
             <template v-if="fig.short">
               <div class="wnote" role="note"><Icon name="alert" :size="18" /><span>{{ d22('shortNote', { amount: fmtMoney(-fig.rest) }) }}</span></div>
               <RouterLink class="fillc" :to="flowTo(ym)" data-fill="cut"><span class="nm"><b>{{ d22('fillCut') }}</b><small>{{ d22('fillCutSub') }}</small></span><b class="num" style="color:var(--rest-ink)">{{ fmtMoney(-fig.rest) }}</b></RouterLink>
@@ -519,7 +519,7 @@ async function saveAdd() {
                 <b>{{ t('dashboard.upcomingPayments') }}</b>
                 <span v-if="h.pays.value.length" class="hint num">{{ t('dashboard.fromToday') }} · {{ t('dashboard.paySummary', { n: h.pays.value.length, amount: fmtMoney(paysSum) }) }}</span>
                 <span style="flex-grow:1" />
-                <SmallLink to="/spend/subs">{{ bare(t('dashboard.allSubs')) }}</SmallLink>
+                <OpenLink to="/spend/subs" :name="t('mf.kind.subs')" />
               </template>
               <!-- rule 5: the next five; the head says how many there are, the link goes to the whole list -->
               <ListRow v-for="p in h.pays.value.slice(0, 5)" :key="p.key" :icon="p.kind === 'sub' ? 'repeat' : 'receipt'" tone="spend" :name="payName(p)" :sub="paySub(p)"
@@ -530,11 +530,11 @@ async function saveAdd() {
             </ListBox>
             <Card :label="t('dashboard.tabNext')">
               <PanelSection v-if="h.later.value.length" :title="t('dashboard.after31')">
-                <template #right><SmallLink to="/spend/subs">{{ bare(t('dashboard.allSubs')) }}</SmallLink></template>
+                <template #right><OpenLink to="/spend/subs" :name="t('mf.kind.subs')" /></template>
                 <div><PanelRow v-for="p in h.later.value.slice(0, 3)" plain :key="p.sub.id + p.date.getTime()" :name="p.sub.name" :sub="`${md(ymd(p.date))} · ${p.reason === 'yearly' ? t('dashboard.yearly') : p.sub.plan || '—'}`" :dot="mark('spend')" :amount="fmtMoney(p.krw)" /></div>
               </PanelSection>
               <PanelSection :title="t('dashboard.scheduledChanges')">
-                <template #right><SmallLink to="/spend/subs">{{ bare(t('dashboard.home.spendLink')) }}</SmallLink></template>
+                <template #right><OpenLink to="/spend/subs" :name="t('shell.pages.spend')" /></template>
                 <div>
                   <PanelRow v-for="c in nextChanges.slice(0, 3)" plain :key="c.id" :name="subName(c.subId)" :sub="`${md(c.effective!)}${c.note ? ` · ${c.note}` : ''}`" :dot="mark('spend')" :amount="`${signed(h.changeDelta(c.id, c.effective!))}${t('dashboard.perMonth')}`" />
                   <PanelRow v-for="c in undated.slice(0, Math.max(0, 3 - nextChanges.length))" plain :key="c.id" :name="subName(c.subId)" :sub="`${t('dashboard.tbd')}${c.note ? ` · ${c.note}` : ''}`" :dot="NONE.mark" :amount="t('dashboard.notApplied')" />
@@ -547,7 +547,7 @@ async function saveAdd() {
                   :hint="h.left.value.left < 0 ? t('dashboard.leftShort') : t('dashboard.leftRange', { from: mdShort(h.left.value.from), to: mdShort(h.left.value.to) })" />
               </PanelSection>
               <PanelSection :title="t('dashboard.upcomingEvents')">
-                <template #right><SmallLink to="/events">{{ bare(t('dashboard.home.eventsLink')) }}</SmallLink></template>
+                <template #right><OpenLink to="/events" :name="t('shell.pages.events')" /></template>
                 <div><PanelRow v-for="e in nextEvents.slice(0, 3)" plain :key="e.id" :name="e.title" :sub="`${whenShort(e.when)} · ${e.kind}`" :dot="evDot(e.state)" amount="" /></div>
                 <span v-if="!nextEvents.length" class="hint">{{ t('dashboard.noEvents') }}</span>
               </PanelSection>
@@ -591,7 +591,7 @@ async function saveAdd() {
           <!-- 들어온 돈 -->
           <template v-if="box === 'inc'">
             <PanelSection :title="t('dashboard.home.box.received')">
-              <template #right><SmallLink to="/income">{{ bare(t('dashboard.home.manageIncome')) }}</SmallLink></template>
+              <template #right><OpenLink to="/income" :name="t('shell.pages.income')" /></template>
               <b class="num" style="font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--in-ink)">{{ fmtMoney(h.income.value.total) }}</b>
               <span class="hint num">{{ t('dashboard.home.expected', { amount: fmtMoney(h.income.value.expected) }) }} · {{ h.income.value.diff === 0 ? t('dashboard.home.kpi.asExpected') : t('dashboard.home.vsExpected', { amount: signed(h.income.value.diff) }) }}</span>
               <span class="hint">{{ h.basis.value.text }}</span>

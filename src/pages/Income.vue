@@ -29,7 +29,7 @@ import { vEll } from '../lib/ell'
 import PanelRow from '../components/ui/PanelRow.vue'
 import Pill from '../components/ui/Pill.vue'
 import RatioBar from '../components/ui/RatioBar.vue'
-import SmallLink from '../components/ui/SmallLink.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import StatTile from '../components/ui/StatTile.vue'
 import SumLine from '../components/ui/SumLine.vue'
 import Tabs from '../components/ui/Tabs.vue'
@@ -440,7 +440,7 @@ function exportCsv() {
           <h2>{{ t('income.aside.changeTitle') }}</h2>
           <p class="hint" style="margin:0;line-height:1.55">{{ t('income.aside.changeText') }} <b class="num" data-testid="box-left" :style="{ color: left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)', whiteSpace: 'nowrap' }">{{ fmtMoney(left) }}</b></p>
           <span class="hint num">{{ t('income.box.leftTitle') }} <b data-testid="box-diff" :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b></span>
-          <SmallLink to="/">{{ t('income.aside.seeHome') }}</SmallLink>
+          <OpenLink to="/" :name="t('shell.pages.home')" />
         </section>
         <section class="scard">
           <!-- rule 5: the next three days; the link opens the 받은 돈 tab, which lists them all -->

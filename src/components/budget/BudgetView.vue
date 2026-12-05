@@ -13,7 +13,7 @@ import GoalRow from '../ui/GoalRow.vue'
 import MiniBars, { type MiniBar } from '../ui/MiniBars.vue'
 import MonthPicker, { type MonthBand } from '../ui/MonthPicker.vue'
 import PageHead from '../ui/PageHead.vue'
-import SmallLink from '../ui/SmallLink.vue'
+import OpenLink from '../ui/OpenLink.vue'
 import StatTile from '../ui/StatTile.vue'
 import Tabs from '../ui/Tabs.vue'
 import type { Tone } from '../ui/tone'
@@ -78,7 +78,7 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
     </section>
 
     <section class="scard" style="padding:0;gap:0;overflow:hidden" :aria-label="t('budget.srcAria')" data-testid="budget-src">
-      <div class="sch" style="padding:14px 18px 0"><h2>{{ t('budget.v.srcTitle') }}</h2><SmallLink to="/flow">{{ t('budget.perItemLink') }}</SmallLink></div>
+      <div class="sch" style="padding:14px 18px 0"><h2>{{ t('budget.v.srcTitle') }}</h2><OpenLink to="/flow" :name="t('mf.title')" /></div>
       <slot name="notice" />
       <div class="bsrc2">
         <div v-for="(c, i) in cells" :key="i">

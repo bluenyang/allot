@@ -117,7 +117,7 @@ export const incomeEn: IncomeMessages = {
     box: {
       title: 'Coming in in {month}',
       days: 'Days it comes in',
-      daysAll: 'See in Received',
+      daysAll: 'Received',
       count: '{n}',
       toLeft: 'adds to the left over',
       leftTitle: 'Difference to the left over',

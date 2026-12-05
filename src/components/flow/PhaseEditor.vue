@@ -16,7 +16,7 @@ import MoneyInput from '../ui/MoneyInput.vue'
 import MonthPicker from '../ui/MonthPicker.vue'
 import Note from '../ui/Note.vue'
 import RatioBar from '../ui/RatioBar.vue'
-import SmallLink from '../ui/SmallLink.vue'
+import OpenLink from '../ui/OpenLink.vue'
 import TextArea from '../ui/TextArea.vue'
 import TextInput from '../ui/TextInput.vue'
 import { mark } from '../ui/tone'
@@ -147,7 +147,7 @@ async function confirmDelete() {
       </div>
       <div v-for="tg in itemSumTargets" :key="tg.id" class="fld">
         <span class="lbl">{{ tg.name }}</span>
-        <span class="hint">{{ t('payroll.phaseItemSum') }} · <SmallLink :to="menuOf(tg.kind)!.to">{{ menuOf(tg.kind)!.label }}</SmallLink></span>
+        <span class="hrow" style="gap:8px"><span class="hint">{{ t('payroll.phaseItemSum') }}</span><OpenLink :to="menuOf(tg.kind)!.to" :name="menuOf(tg.kind)!.label" /></span>
       </div>
     </div>
     <div v-if="preview" class="fld" data-testid="phase-preview">

@@ -20,7 +20,7 @@ import Note from '../components/ui/Note.vue'
 import PageHead from '../components/ui/PageHead.vue'
 import Pill from '../components/ui/Pill.vue'
 import ProposalCard from '../components/ui/ProposalCard.vue'
-import SmallLink from '../components/ui/SmallLink.vue'
+import OpenLink from '../components/ui/OpenLink.vue'
 import ProposalDetail from '../components/pending/ProposalDetail.vue'
 import { applyText, areaText, deltaInk, effectOf, pairOf } from '../components/pending/proposal-words'
 import { t } from '../i18n'
@@ -158,7 +158,7 @@ function keepMat(a: Account, month: string) {
             <template v-else>
               <span class="pfn" :style="{ color: p.status === 'applied' && proposals.decided[p.id] !== 'reverted' ? 'var(--in-ink)' : undefined, fontWeight: 600, fontSize: '13px' }">{{ handledNote(p) }}</span>
               <Button v-if="canUndo(p)" sm icon="undo" :disabled="!!proposals.busy" @click="undo(p.id)">{{ t('pending.undo') }}</Button>
-              <Button v-if="p.status === 'applied'" sm kind="ghost" to="/history">{{ t('pending.viewHistory') }}</Button>
+              <OpenLink v-if="p.status === 'applied'" to="/history" :name="t('shell.pages.history')" />
             </template>
           </template>
         </ProposalCard>
@@ -174,7 +174,7 @@ function keepMat(a: Account, month: string) {
             <ProposalDetail :p="sel" />
           </template>
           <span v-else class="hint">{{ t('pending.asidePick') }}</span>
-          <SmallLink to="/history">{{ t('pending.toHistory') }}</SmallLink>
+          <OpenLink to="/history" :name="t('shell.pages.history')" />
         </section>
       </aside>
     </div>
