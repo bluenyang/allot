@@ -66,6 +66,11 @@ button.mi{border:0;background:transparent;font-family:inherit;cursor:pointer}
 .tg{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;font-size:11px;font-weight:600;line-height:17px;vertical-align:1px;white-space:nowrap}
 .amt{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .colh{position:absolute;top:0;height:20px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.fpanel{flex:0 1 360px;min-width:0;display:flex;flex-direction:column;font-size:14px;background:var(--panel);border-color:var(--line)}
+.fpanel .lrow{font-size:14px;min-height:46px}
+.fpanel .sec h3{font-size:13px;color:var(--label)}
+.fpanel .pill{font-size:12px}
+.sheetbg{display:none}
 .hero{border-color:var(--hero-line);box-shadow:0 1px 2px var(--sh-05),0 4px 14px var(--sh-05)}
 .mp{position:relative;display:inline-flex}
 .mpbox{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line-2);border-radius:9px;background:var(--card)}
@@ -338,6 +343,7 @@ button.lrow:hover{background:var(--soft)}
 .btn.bad:hover{background:var(--warn-box)}
 .btn:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed}
 .lnkbtn{border:0;background:transparent;padding:0;color:var(--brand);font-weight:600;font-size:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.slink{font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
 .qhelp{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:4px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink-3);vertical-align:-6px;cursor:help}
 .qhelp:hover,.qhelp:focus-visible{background:var(--pale);color:var(--ink)}
 .qhelp .ic{width:16px;height:16px}
@@ -625,6 +631,8 @@ div.mini{display:flex;align-items:flex-end;gap:3px;height:74px}
 .sth .stn{white-space:nowrap}
 .stn{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .stw{display:inline-flex;align-items:center;gap:4px;color:var(--warn-ink);font-size:12px;font-weight:700;white-space:nowrap}
+.stl{font-size:12px;font-weight:600;color:var(--brand);text-decoration:none;white-space:nowrap}
+.stl:hover{text-decoration:underline}
 .stv{font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
 .sts{max-width:100%;overflow:hidden;font-size:12px;color:var(--ink-3);text-overflow:ellipsis;white-space:nowrap}
 /* spec 023 R-7: the one link to another screen (↗; .wide = 전체보기↗) */
@@ -682,7 +690,11 @@ button.olink{border:0;background:transparent;font-family:inherit;cursor:pointer}
 .todo2 .nm{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .todo2 .nm b{font-size:14px;font-weight:600}
 .todo2 .nm small{font-size:12px;color:var(--ink-3)}
+.pgrid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.pmain{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.paside{flex:0 0 340px;min-width:0;display:flex;flex-direction:column;gap:16px}
 .lmore{display:flex;align-items:center;gap:10px;padding:10px 0}
+.prow{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
 /* phone (the board .is-phone frame) */
 @media (max-width:760px){
 .side,.dhead,.dmap,.grip,.fold,.kbd{display:none!important}
@@ -694,6 +706,7 @@ button.olink{border:0;background:transparent;font-family:inherit;cursor:pointer}
 .cgrid,.cgrid.c2,.cgrid.c3{grid-template-columns:minmax(0,1fr);gap:12px}
 .stv{font-size:19px}
 .scard{padding:16px}
+.pgrid,.pmain,.prow{gap:16px}
 .phead h1{display:none}
 .phead{gap:10px}
 .mnav{display:grid}
@@ -702,6 +715,7 @@ h1{font-size:20px!important}
 footer{padding:14px 16px!important;flex-direction:column}
 .ph-only{display:flex!important}
 .dlgbg{position:fixed;align-items:flex-end;padding:0;z-index:80}
+.fpanel{flex:1 1 100%;order:1}
 .kpis{grid-template-columns:1fr!important;gap:6px!important}
 .kp{padding:6px 10px}
 .ki{width:30px;height:30px}
@@ -710,6 +724,8 @@ footer{padding:14px 16px!important;flex-direction:column}
 /* the tile's name keeps its width on the one-line phone tile: a long line beside it wraps, the name never breaks letter by letter */
 .kp .kt > small:first-child{flex:0 0 auto;word-break:keep-all}
 .hero{padding:14px 14px!important}
+.fpanel.sheet{position:fixed;left:0;right:0;bottom:0;z-index:66;max-height:85vh;overflow-y:auto;border:1px solid var(--line-2);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 16px 40px var(--sh-18)}
+.sheetbg{display:block;position:fixed;inset:0;z-index:65;background:var(--scrim)}
 .dlg{width:100%!important;max-height:90vh;overflow-y:auto;border-bottom:0;border-radius:var(--r-dlg) var(--r-dlg) 0 0}
 .dlg .sec{padding:16px 18px}
 .kpis b{font-size:16px!important}
@@ -914,6 +930,11 @@ footer{padding:14px 16px!important;flex-direction:column}
 .fmc.dashed{border:1px dashed var(--warn);background:var(--warn-bg)}
 .fmh:focus-visible,.fmc:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 /* 자금 흐름: the 구간 toolbar, the card head of the picked card's box */
+.fsel{display:flex;flex-direction:column;gap:4px}
+.fsel small{font-size:12px;color:var(--ink-3)}
+.fsel h2{margin:0;font-size:19px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.fsel b.big{font-size:22px;font-weight:700;white-space:nowrap}
+.fselh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .fsec{display:flex;flex-direction:column;gap:4px}
 .fsec > h3{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ink-3)}
 .fsec .lgr:first-of-type{border-top:1px solid var(--line)}
@@ -923,7 +944,10 @@ footer{padding:14px 16px!important;flex-direction:column}
 .rcb .btn{min-height:44px}
 .fmini{padding:12px 10px}
 }
-/* worker A: 자금 흐름 — a quiet note (when a change counts) */
+/* worker A: 자금 흐름 — the box beside the map takes the aside's width; a quiet note (when a change counts) */
+.fpanel.fbox{flex:1 1 280px;border-radius:var(--r-card)}
+.fpanel .ph.fselh{align-items:flex-start;padding-top:16px}
+.fselh .fsel{flex:1;min-width:0}
 .wnote.soft{background:var(--soft);color:var(--ink-3)}
 .wnote.soft > .ic{color:var(--ink-3)}
 /* worker B: 지출 (spec 022 R-4) — 회차 띠 (RoundStrip), 확인 막대 (ConfirmBar), a receipt-photo area that is not there yet
@@ -996,6 +1020,8 @@ footer{padding:14px 16px!important;flex-direction:column}
 .spdet{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .spkvl{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
 .spfoot{margin:0;padding:12px 20px;font-size:12px;color:var(--ink-3);background:var(--soft);border-top:1px solid var(--line)}
+.spfoot a{font-weight:600;color:var(--brand);text-decoration:none}
+.spfoot a:hover{text-decoration:underline}
 .spkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:16px 20px;border-top:1px solid var(--line)}
 .spk{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .spk h3{margin:0;font-size:14px;font-weight:700}
@@ -1054,6 +1080,7 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .pc2-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .pc2-f .pfn{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink-3)}
 .pc2-f .pfn .warn{color:var(--warn-ink)}
+.pc2-d{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:10px;background:var(--soft)}
 .pnote{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);font-size:13px;line-height:1.5;color:var(--ink-3)}
 .pnote > .ic{margin-top:2px;width:16px;height:16px}
 .pnote b{color:var(--ink)}
@@ -1349,6 +1376,8 @@ button.pc2-b:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .capl > .sch .olink,.capl > .sh .olink{margin-left:auto}
 .capr{display:flex;flex-direction:column;min-width:0}
 .capmore{display:flex;justify-content:flex-end}
+.slbtn{padding:0;border:0;background:transparent;color:var(--brand);cursor:pointer}
+.slbtn:hover{color:var(--brand-h)}
 /* rule 6: row actions — icons only (32px, ink 3, ink on hover) in one zone at the right end; the main text action in its
    own slot before them */
 .racts{flex:none;display:inline-flex;align-items:center;justify-content:flex-end;gap:10px}

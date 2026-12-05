@@ -311,6 +311,7 @@ export const spendingKo = {
       noChecks: '확인할 것이 없어요.',
       goesTitle: '나가는 곳',
       goesHelp: '일반·할부는 그 달 여유에서 빠지고, 구독 통장으로 내는 것은 구독 이체에 더해요. 여유가 모자라도 다른 금액은 자동으로 바꾸지 않아요. 월급 분배에서 조정해요.',
+      seeFlow: '흐름에서 보기',
       receiptPhoto: '영수증 사진 넣기 · 금액을 읽어 맞춰 봅니다',
       scopeLabel: '보는 달',
       scopeMonth: '{month}',

@@ -13,6 +13,7 @@ export const mfEn: MfMessages = {
     mapAria: 'Flow of {month}: {n} incomes, {m} accounts, {k} outgo cards',
     legend: { in: 'In', send: 'Sent', out: 'Spent', rest: 'Left over', short: 'Short' },
     monthBox: '{month}',
+    backToMonth: 'Whole month',
     boxFoot: 'This box only shows. Changes open in a large dialog from each button.',
     received: 'Received',
     incGot: 'Confirmed · expected {amount}',
@@ -43,6 +44,7 @@ export const mfEn: MfMessages = {
     movedNote: 'An item paid with a credit card is in that card’s bill. Each amount is counted once.',
     ownMoney: 'Paid from {name}’s own money (no target sends it).',
     editCard: 'Edit card',
+    goSubs: 'See subscriptions',
     // spec 022 R-4: the design's layout
     headDesc: 'Which account the pay goes to, and where it goes from there',
     csvLabel: 'Export the {month} flow as CSV',
@@ -52,6 +54,7 @@ export const mfEn: MfMessages = {
     phaseTip: 'Goes out each month as this phase plans',
     phaseNone: 'This month is outside any phase',
     short: 'Short',
+    boxLabel: 'The picked card',
     ck: { in: 'Income', acc: 'Account', out: 'Spending', rest: 'Left over' },
     incomesN: '{n} incomes',
     miniSplit: 'Split',

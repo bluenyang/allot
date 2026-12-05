@@ -72,12 +72,15 @@
 .dsys .is-phone footer{padding:14px 16px!important;flex-direction:column}
 .dsys .is-phone .ph-only{display:flex!important}
 .dsys .is-phone .dlgbg{position:fixed;align-items:flex-end;padding:0;z-index:80}
+.dsys .is-phone .fpanel{flex:1 1 100%;order:1}
 .dsys .is-phone .kpis{grid-template-columns:1fr!important;gap:6px!important}
 .dsys .is-phone .kp{padding:6px 10px}
 .dsys .is-phone .ki{width:30px;height:30px}
 .dsys .is-phone .kt{flex:1;flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
 .dsys .is-phone .kt b{font-size:17px}
 .dsys .is-phone .hero{padding:14px 14px!important}
+.dsys .is-phone .fpanel.sheet{position:fixed;left:0;right:0;bottom:0;z-index:66;max-height:85vh;overflow-y:auto;border:1px solid var(--line-2);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 16px 40px var(--sh-18)}
+.dsys .is-phone .sheetbg{display:block;position:fixed;inset:0;z-index:65;background:var(--scrim)}
 .dsys .is-phone .dlg{width:100%!important;max-height:90vh;overflow-y:auto;border-bottom:0;border-radius:12px 12px 0 0}
 .dsys .is-phone .dlg .sec{padding:16px 18px}
 .dsys .is-phone .kpis b{font-size:16px!important}

@@ -111,6 +111,7 @@ export const incomeKo = {
       changeTitle: '여유 변화',
       changeText: '받은 금액이 예상과 다르면 보내는 돈은 그대로이고, 차이만큼 이달 여유가 바뀌어요.',
       leftNow: '지금 여유',
+      seeHome: '현황에서 여유 보기',
     },
     csv: {
       section: '구분', ym: '달', date: '날짜', name: '이름', account: '받는 통장', expected: '예상', received: '받은 돈', state: '상태', note: '메모',
@@ -123,6 +124,7 @@ export const incomeKo = {
       count: '{n}건',
       toLeft: '여유에 더해요',
       leftTitle: '여유로 가는 차이',
+      seeHome: '현황 보기',
       leftHint: '{month} 여유 {amount} · 들어옴 − 보냄 − 이 달 지출',
       next: '{month} 예상',
       nextHint: '정기 {n}건',
