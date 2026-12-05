@@ -491,7 +491,7 @@ async function revert() {
 
 <template>
   <main
-    class="main history"
+    class="history mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="history"
   >
     <PageHead
@@ -514,12 +514,15 @@ async function revert() {
       ></Note
     >
 
-    <div class="hbar">
+    <div class="hbar flex flex-wrap items-center justify-between gap-2.5">
       <Chips
         v-model="area"
         :items="areaItems"
         :label="t('history.areaLabel')"
-        :class="{ hchips: phone }"
+        :class="{
+          'hchips max-[760px]:-mx-4 max-[760px]:my-0 max-[760px]:flex-nowrap max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:pt-0 max-[760px]:pb-0.5':
+            phone,
+        }"
       />
       <SearchField
         v-model="query"
@@ -527,7 +530,7 @@ async function revert() {
         :placeholder="t('history.searchPh')"
       />
     </div>
-    <div class="hbar2">
+    <div class="hbar2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
       <Seg
         v-model="actor"
         :items="actorOpts"
@@ -545,14 +548,14 @@ async function revert() {
       />
       <span
         v-if="period === 'custom'"
-        class="hbar2"
+        class="hbar2 flex flex-wrap items-center gap-x-2.5 gap-y-2"
       >
         <span
           role="group"
           aria-labelledby="h-from"
           ><span
             id="h-from"
-            class="vh"
+            class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
             >{{ t('history.periodFrom') }}</span
           ><DateField
             v-model="pFrom"
@@ -562,7 +565,7 @@ async function revert() {
         /></span>
         <span
           aria-hidden="true"
-          class="hint"
+          class="text-12 text-ink-3"
           >~</span
         >
         <span
@@ -570,7 +573,7 @@ async function revert() {
           aria-labelledby="h-to"
           ><span
             id="h-to"
-            class="vh"
+            class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
             >{{ t('history.periodTo') }}</span
           ><DateField
             v-model="pTo"
@@ -579,7 +582,7 @@ async function revert() {
             labelledby="h-to"
         /></span>
       </span>
-      <span class="hint cn"
+      <span class="ml-auto text-12 text-ink-3"
         >{{ t('history.count', { n: shown.length })
         }}<HelpButton :text="`${t('history.desc')}\n${t('history.loadedHint')}`"
       /></span>
@@ -588,10 +591,10 @@ async function revert() {
     <!-- desktop: the design's table -->
     <section
       v-if="!phone"
-      class="scard htbl"
+      class="scard flex min-w-0 flex-col gap-2 overflow-hidden rounded-card border border-line bg-card p-0"
     >
       <div
-        class="hgrid hhead"
+        class="grid grid-cols-[130px_minmax(0,_1.6fr)_minmax(0,_1.5fr)_140px_170px] items-center gap-3 px-5 py-3 text-12 font-semibold text-ink-3"
         aria-hidden="true"
       >
         <span>{{ t('history.col.when') }}</span><span>{{ t('history.col.what') }}</span
@@ -599,33 +602,43 @@ async function revert() {
         ><span></span>
       </div>
       <ul
-        class="hlist"
+        class="hlist m-0 list-none p-0"
         :aria-label="t('history.listLabel')"
       >
         <li
+          class="border-t border-t-line"
           v-for="s in shown"
           :key="s.id"
-          :class="{ rev: s.revertOf }"
+          :class="{ 'bg-brand-soft': s.revertOf }"
           :data-set="s.id"
         >
-          <div class="hgrid">
-            <span class="hwhen"
-              ><span class="num">{{ dayOf(s.at) }}</span
-              ><small class="num">{{ timeOf(s.at) }}</small></span
+          <div
+            class="grid grid-cols-[130px_minmax(0,_1.6fr)_minmax(0,_1.5fr)_140px_170px] items-center gap-3 px-5 py-3 text-14"
+          >
+            <span class="hwhen flex min-w-0 flex-col gap-0.5"
+              ><span class="tabular-nums">{{ dayOf(s.at) }}</span
+              ><small class="text-12 text-ink-3 tabular-nums">{{ timeOf(s.at) }}</small></span
             >
-            <span class="hwhat">
+            <span class="hwhat flex min-w-0 flex-col gap-0.5">
               <span
-                class="hrow"
+                class="hrow flex flex-wrap items-center gap-2.5"
                 style="gap: 6px; flex-wrap: nowrap"
-                ><span v-ell
-                  ><span class="hop">{{ parts(s).op }}</span
+                ><span
+                  class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+                  v-ell
+                  ><span class="text-13 text-ink-3">{{ parts(s).op }}</span
                   ><template v-if="parts(s).target">
-                    · <b :class="{ struck: !!s.revertedBy }">{{ parts(s).target }}</b></template
+                    ·
+                    <b
+                      class="font-semibold"
+                      :class="{ 'text-ink-3 [text-decoration:line-through]': !!s.revertedBy }"
+                      >{{ parts(s).target }}</b
+                    ></template
                   ></span
                 >
                 <Pill v-if="s.revertedBy">{{ t('history.revertOf') }}</Pill></span
               >
-              <small>{{ areaOf(s) }}</small>
+              <small class="text-12 text-ink-3">{{ areaOf(s) }}</small>
             </span>
             <span
               ><DiffLine
@@ -634,12 +647,12 @@ async function revert() {
                 :to="lineOf(s).diff!.to"
               /><span
                 v-else
-                class="hint"
+                class="text-12 text-ink-3"
                 >{{ lineOf(s).text }}</span
               ></span
             >
             <span><Pill :tone="isAi(s) ? 'brand' : 'none'">{{ actorOf(s) }}</Pill></span>
-            <span class="hact">
+            <span class="flex items-center justify-end gap-1">
               <IconButton
                 icon="chev-d"
                 sm
@@ -649,7 +662,7 @@ async function revert() {
               />
               <span
                 v-if="s.revertedBy"
-                class="hint"
+                class="text-12 text-ink-3"
                 >{{ t('history.revertedHint') }}</span
               >
               <IconButton
@@ -664,13 +677,17 @@ async function revert() {
           </div>
           <div
             v-if="open.has(s.id)"
-            class="hdet"
+            class="hdet flex flex-col gap-2.5 pt-0 pr-5 pb-3.5 pl-40.5 max-[760px]:p-0"
           >
             <template
               v-for="c in s.changes"
               :key="c.id"
             >
-              <b v-if="s.changes.length > 1">{{ title(c) }}</b>
+              <b
+                class="text-13"
+                v-if="s.changes.length > 1"
+                >{{ title(c) }}</b
+              >
               <ChangeTable
                 :head="head"
                 :rows="detailRows(c)"
@@ -679,7 +696,7 @@ async function revert() {
             </template>
             <span
               v-if="s.revertOf"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('history.revertNote') }}</span
             >
           </div>
@@ -702,7 +719,7 @@ async function revert() {
       />
       <div
         v-if="more && sets.length"
-        class="hmore"
+        class="flex justify-center border-t border-t-line p-3"
       >
         <Button
           sm
@@ -716,38 +733,40 @@ async function revert() {
     <!-- phone: one card per set -->
     <template v-else>
       <ul
-        class="hcards"
+        class="m-0 flex list-none flex-col gap-2.5 p-0"
         :aria-label="t('history.listLabel')"
       >
         <li
+          class="flex flex-col gap-2 rounded-card border border-line bg-card px-3.5 py-3"
           v-for="s in shown"
           :key="s.id"
-          :class="['hcard', { rev: s.revertOf }]"
+          :class="['hcard', { 'bg-brand-soft!': s.revertOf }]"
           :data-set="s.id"
         >
-          <div class="hch">
-            <span class="hwhat"
+          <div class="flex items-start justify-between gap-2.5">
+            <span class="hwhat flex min-w-0 flex-col gap-0.5"
               ><b
+                class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold text-ellipsis whitespace-nowrap"
                 v-ell
-                :class="{ struck: !!s.revertedBy }"
+                :class="{ 'text-ink-3 [text-decoration:line-through]': !!s.revertedBy }"
                 >{{ summary(s) }}</b
-              ><small class="num"
+              ><small class="text-12 text-ink-3 tabular-nums"
                 >{{ dayOf(s.at) }} {{ timeOf(s.at) }} · {{ areaOf(s) }}</small
               ></span
             >
             <Pill :tone="isAi(s) ? 'brand' : 'none'">{{ actorOf(s) }}</Pill>
           </div>
-          <div class="hcb">
+          <div class="flex items-center justify-between gap-2.5">
             <DiffLine
               v-if="lineOf(s).diff"
               :from="lineOf(s).diff!.from"
               :to="lineOf(s).diff!.to"
             /><span
               v-else
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ lineOf(s).text }}</span
             >
-            <span class="hact">
+            <span class="flex items-center justify-end gap-1">
               <IconButton
                 icon="chev-d"
                 sm
@@ -757,7 +776,7 @@ async function revert() {
               />
               <span
                 v-if="s.revertedBy"
-                class="hint"
+                class="text-12 text-ink-3"
                 >{{ t('history.revertedHint') }}</span
               >
               <IconButton
@@ -772,13 +791,17 @@ async function revert() {
           </div>
           <div
             v-if="open.has(s.id)"
-            class="hdet"
+            class="hdet flex flex-col gap-2.5 pt-0 pr-5 pb-3.5 pl-40.5 max-[760px]:p-0"
           >
             <template
               v-for="c in s.changes"
               :key="c.id"
             >
-              <b v-if="s.changes.length > 1">{{ title(c) }}</b>
+              <b
+                class="text-13"
+                v-if="s.changes.length > 1"
+                >{{ title(c) }}</b
+              >
               <ChangeTable
                 :head="head"
                 :rows="detailRows(c)"
@@ -787,7 +810,7 @@ async function revert() {
             </template>
             <span
               v-if="s.revertOf"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('history.revertNote') }}</span
             >
           </div>
@@ -795,19 +818,19 @@ async function revert() {
       </ul>
       <EmptyState
         v-if="!sets.length && !busy"
-        class="card"
+        class="card rounded-card border border-line bg-card"
         :title="period === 'all' ? t('history.empty') : t('history.emptyPeriod')"
       />
       <EmptyState
         v-else-if="sets.length && !shown.length && more"
-        class="card"
+        class="card rounded-card border border-line bg-card"
         data-more
         :title="t('history.emptyLoaded')"
         :hint="t('history.emptyLoadedHint')"
       />
       <EmptyState
         v-else-if="sets.length && !shown.length"
-        class="card"
+        class="card rounded-card border border-line bg-card"
         :title="t('history.emptyFiltered')"
         :hint="t('history.emptyFilteredHint')"
       />
@@ -830,10 +853,12 @@ async function revert() {
       @close="ask = null"
     >
       <div
-        class="kvl"
+        class="kvl m-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] bg-soft px-3.5 py-3 text-13"
         style="display: flex; flex-direction: column; gap: 2px"
       >
-        <small class="hint">{{ actorOf(ask) }} · {{ dayOf(ask.at) }} {{ timeOf(ask.at) }}</small>
+        <small class="text-13 text-ink-3"
+          >{{ actorOf(ask) }} · {{ dayOf(ask.at) }} {{ timeOf(ask.at) }}</small
+        >
         <b>{{ summary(ask) }}</b>
       </div>
       <p style="margin: 0; font-size: 14px">{{ effect(ask) }}</p>
