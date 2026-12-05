@@ -155,7 +155,7 @@ async function save() {
     data-testid="send-dialog"
     @close="emit('close')"
   >
-    <div class="g2">
+    <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
         v-slot="{ id, lid }"
         :label="t('flow.send.from')"
@@ -202,10 +202,10 @@ async function save() {
         data-testid="tr-name"
     /></Field>
     <template v-if="isPay">
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="sd-how-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('flow.send.how')
           }}<HelpButton
             v-if="how !== 'amount'"
@@ -235,7 +235,9 @@ async function save() {
         data-testid="send-no-phase"
         >{{ t('flow.send.noPhaseHint') }}</Note
       >
-      <span class="hint">{{ t('flow.send.payDay', { n: store.settings.transferDay }) }}</span>
+      <span class="text-13 text-ink-3">{{
+        t('flow.send.payDay', { n: store.settings.transferDay })
+      }}</span>
     </template>
     <template v-else>
       <Field
@@ -247,7 +249,7 @@ async function save() {
           v-model="amount"
           data-testid="tr-amount"
       /></Field>
-      <div class="g2">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
           v-slot="{ id, lid }"
           :label="t('transfers.day')"
@@ -263,10 +265,10 @@ async function save() {
             data-testid="tr-day"
           />
         </Field>
-        <div class="fld">
+        <div class="fld flex min-w-0 flex-col gap-2">
           <span
             id="sd-shift-l"
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('settings.general.shiftLabel') }}</span
           >
           <Seg
@@ -277,7 +279,7 @@ async function save() {
           />
         </div>
       </div>
-      <div class="g2">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
           :label="t('transfers.fromYm')"
           req
@@ -307,7 +309,9 @@ async function save() {
           />
         </Field>
       </div>
-      <span class="hint">{{ t('transfers.dayHint') }} {{ t('transfers.stopHint') }}</span>
+      <span class="text-13 text-ink-3"
+        >{{ t('transfers.dayHint') }} {{ t('transfers.stopHint') }}</span
+      >
     </template>
     <Field
       v-slot="{ id }"
@@ -326,7 +330,7 @@ async function save() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1; min-width: 0; color: var(--warn-ink); font-weight: 600"
         role="status"
         data-testid="past-warn"

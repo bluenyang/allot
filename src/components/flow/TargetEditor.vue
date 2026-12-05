@@ -272,7 +272,7 @@ async function confirmDelete() {
           @def="edit.icon = null"
       /></Field>
       <!-- S-25, S-26: the label and the account, two to a row on a PC -->
-      <div class="g2">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
           v-slot="{ id, lid }"
           :label="t('flow.labelLabel')"
@@ -308,10 +308,10 @@ async function confirmDelete() {
       </div>
       <!-- the mode row is always there (저축·투자: their items' sum, read only), and its hint keeps one height, so nothing
          under it moves when the label or the mode changes -->
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="tg-mode-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('flow.modeLabel') }}<HelpButton :text="modeHelp"
         /></span>
         <Seg
@@ -323,7 +323,7 @@ async function confirmDelete() {
         />
         <ReadValue v-else>{{ groupSum }}</ReadValue>
         <span
-          class="hint mhint"
+          class="mhint m-0 text-13 leading-[1.45] text-ink-3"
           data-testid="mode-hint"
           :aria-description="modeHint"
           :style="takenBy ? { color: 'var(--warn-ink)' } : undefined"
@@ -343,9 +343,11 @@ async function confirmDelete() {
       /></Field>
       <div
         v-if="showMonths"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
-        <div class="g2 keep">
+        <div
+          class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
+        >
           <Field
             :label="t('flow.range.from')"
             opt
@@ -373,7 +375,7 @@ async function confirmDelete() {
               data-testid="tg-stop"
           /></Field>
         </div>
-        <span class="hint">{{ t('flow.range.hint') }}</span>
+        <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('flow.range.hint') }}</span>
       </div>
       <DangerBox
         v-if="!isNew"
@@ -404,7 +406,7 @@ async function confirmDelete() {
         >{{ t('common.back') }}</Button
       >
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         :style="pastWarn ? { color: 'var(--warn-ink)' } : undefined"
         data-testid="tg-past"

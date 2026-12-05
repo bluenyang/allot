@@ -113,7 +113,7 @@ async function confirmDelete() {
       <template #cell="{ row, col }">
         <span
           v-if="col === 'code'"
-          class="hint"
+          class="text-13 text-ink-3"
           >{{ row.code }}</span
         >
         <IconButton
@@ -134,7 +134,7 @@ async function confirmDelete() {
       >{{ t('payroll.ratioSum', { n: ratioSum }) }}</Note
     >
     <span
-      class="hrow"
+      class="hrow flex flex-wrap items-center gap-2.5"
       style="gap: 6px"
       ><Button
         sm

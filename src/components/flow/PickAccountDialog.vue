@@ -80,14 +80,14 @@ async function save() {
       :cols="2"
       :label="t('flow.account')"
     />
-    <div class="hrow">
+    <div class="hrow flex flex-wrap items-center gap-2.5">
       <Button
         sm
         data-testid="pick-new-account"
         @click="emit('newAccount')"
         >{{ t('flow.link.newAccount') }}</Button
       >
-      <span class="hint">{{ t('flow.link.newHint') }}</span>
+      <span class="text-13 text-ink-3">{{ t('flow.link.newHint') }}</span>
     </div>
     <Note
       v-if="error"

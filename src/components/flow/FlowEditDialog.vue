@@ -205,7 +205,7 @@ function save() {
           data-testid="fe-target"
         />
       </Field>
-      <div class="g2">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
           v-slot="{ id }"
           :label="
@@ -236,13 +236,13 @@ function save() {
           as-button
           :hint="t('mf.edit.dateHint')"
         >
-          <ReadValue><span class="num">{{ t('mf.edit.dateV', { day }) }}</span></ReadValue>
+          <ReadValue><span class="tabular-nums">{{ t('mf.edit.dateV', { day }) }}</span></ReadValue>
         </Field>
       </div>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="fe-scope-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('mf.edit.scope') }}</span
         >
         <ChoiceCards
@@ -277,7 +277,7 @@ function save() {
         data-testid="fe-preview"
       />
       <div
-        class="wnote soft"
+        class="wnote soft flex items-start gap-2.5 rounded-[10px] bg-soft p-3 text-13 leading-[1.5] text-ink-3"
         role="note"
         data-testid="fe-when"
       >

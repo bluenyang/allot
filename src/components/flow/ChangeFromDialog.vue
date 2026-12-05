@@ -207,13 +207,13 @@ async function save() {
     </Field>
     <div
       v-if="plan.lines.length"
-      class="fld"
+      class="fld flex min-w-0 flex-col gap-2"
       data-testid="change-plan"
     >
       <span
         v-for="(l, i) in plan.lines"
         :key="i"
-        :class="l.run ? 'num' : 'hint'"
+        :class="l.run ? 'tabular-nums' : 'm-0 text-13 leading-[1.45] text-ink-3'"
         :style="l.run ? { paddingLeft: '16px', fontWeight: 600 } : { color: 'var(--label)' }"
         :data-run="l.run ? '' : undefined"
         >{{ l.text }}</span
@@ -233,7 +233,7 @@ async function save() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1; min-width: 0; color: var(--warn-ink); font-weight: 600"
         role="status"
         data-testid="past-warn"

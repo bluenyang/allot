@@ -171,7 +171,7 @@ function revert() {
     >
       <ReadValue
         ><span style="flex-grow: 1">{{ kindLabel }}</span
-        ><b class="num">{{ wonText(start.base) }}</b></ReadValue
+        ><b class="tabular-nums">{{ wonText(start.base) }}</b></ReadValue
       >
     </Field>
     <Field
@@ -187,7 +187,7 @@ function revert() {
       <!-- spec 019 S-23 (review rc2-r5 F-1): what it also sends is beside its own amount, not in it -->
       <span
         v-if="preview.parts"
-        class="hint"
+        class="m-0 text-13 leading-[1.45] text-ink-3"
         data-testid="adjust-along"
         >{{
           t('budget.adjust.alongLine', {
@@ -198,25 +198,25 @@ function revert() {
       >
       <span
         v-if="start.total"
-        class="hint"
+        class="m-0 text-13 leading-[1.45] text-ink-3"
         >{{ t('budget.adjust.totalHint', { cat }) }}</span
       >
-      <div class="chips">
+      <div class="chips flex flex-wrap gap-1.5">
         <button
           v-for="d in QUICK"
           :key="d"
           type="button"
-          class="chip"
+          class="inline-flex h-9.5 items-center gap-1.5 rounded-[16px] border border-line-2 bg-card px-3.5 py-0 text-14 font-medium text-label hover:border-brand hover:text-brand"
           @click="bump(d)"
         >
           {{ quickLabel(d) }}
         </button>
       </div>
     </Field>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <span
         id="ad-scope-l"
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ t('budget.adjust.scope') }}</span
       >
       <Seg
@@ -225,10 +225,10 @@ function revert() {
         labelledby="ad-scope-l"
         data-testid="ad-scope"
       />
-      <span class="hint">{{ scopeHint }}</span>
+      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ scopeHint }}</span>
       <span
         v-if="onlyMonth"
-        class="hint"
+        class="m-0 text-13 leading-[1.45] text-ink-3"
         >{{
           t(
             onlyMonth === 'amountSplit'
@@ -255,7 +255,7 @@ function revert() {
       />
     </Field>
     <div
-      class="fld"
+      class="fld flex min-w-0 flex-col gap-2"
       data-testid="adjust-preview"
     >
       <ResultBox
@@ -265,7 +265,7 @@ function revert() {
         :hint="preview.after < 0 ? t('budget.total.short') : undefined"
       />
       <template v-if="itemRows.length">
-        <span class="lbl">{{
+        <span class="m-0 block text-13 font-semibold text-label">{{
           t(amountSplit ? 'budget.total.amountSpread' : 'budget.total.redo')
         }}</span>
         <SumLine
@@ -282,7 +282,7 @@ function revert() {
       </template>
       <span
         v-else-if="group && amountSplit"
-        class="hint"
+        class="m-0 text-13 leading-[1.45] text-ink-3"
         >{{ t('budget.total.amountKeep', { cat }) }}</span
       >
     </div>
@@ -309,7 +309,7 @@ function revert() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('budget.editor.saveHint') }}</span
       >

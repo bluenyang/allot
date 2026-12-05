@@ -246,11 +246,11 @@ async function confirmDelete() {
         @def="edit.icon = null"
       />
     </Field>
-    <div class="g2">
-      <div class="fld">
+    <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="oc-kind-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('flow.ocEd.kind') }}</span
         >
         <Seg
@@ -287,27 +287,27 @@ async function confirmDelete() {
     </Field>
     <div
       v-else
-      class="fld"
+      class="fld flex min-w-0 flex-col gap-2"
     >
-      <span class="lbl"
+      <span class="m-0 block text-13 font-semibold text-label"
         >{{ t('flow.ocEd.items') }}<HelpButton :text="t('flow.ocEd.itemsHint')"
       /></span>
       <div
         v-for="g in groups"
         :key="g.type"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
         style="margin-top: 6px"
         :data-group="g.type"
       >
         <span
           :id="`oc-g-${g.type}`"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           style="margin: 0; color: var(--ink-3)"
           >{{ t(`flow.ocEd.group.${g.type}`) }}</span
         >
         <span
           v-if="!g.rows.length"
-          class="hint"
+          class="m-0 text-13 leading-[1.45] text-ink-3"
           >{{ t('flow.ocEd.noItems') }}</span
         >
         <CheckList

@@ -34,13 +34,13 @@ function apply() {
     :width="520"
     @close="emit('close')"
   >
-    <div class="g2">
+    <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
         :label="t('payroll.netPay')"
         as-button
         ><ReadValue
           ><b
-            class="num"
+            class="tabular-nums"
             data-testid="pay-saved"
             >{{ fmtMoney(store.settings.netPay) }}</b
           ></ReadValue
@@ -51,7 +51,7 @@ function apply() {
         as-button
         ><ReadValue
           ><b
-            class="num"
+            class="tabular-nums"
             data-testid="pay-income"
             >{{ fmtMoney(income) }}</b
           ></ReadValue

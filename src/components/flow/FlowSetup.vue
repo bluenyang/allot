@@ -200,7 +200,7 @@ const round = computed({
 
 <template>
   <div
-    class="fld"
+    class="fld flex min-w-0 flex-col gap-1.5"
     style="gap: 12px"
     data-testid="flow-setup"
   >
@@ -217,7 +217,7 @@ const round = computed({
       >
         <template #actions>
           <span
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             style="gap: 8px"
           >
             <Button
@@ -237,7 +237,7 @@ const round = computed({
           </span>
         </template>
         <div
-          class="sec"
+          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
           style="border-bottom: 0"
         >
           <DataTable
@@ -251,7 +251,7 @@ const round = computed({
             <template #cell="{ row, col }">
               <span
                 v-if="col === 'name'"
-                class="hrow"
+                class="hrow flex flex-wrap items-center gap-2.5"
                 style="gap: 4px 10px; flex-wrap: nowrap"
               >
                 <IconTile
@@ -260,9 +260,12 @@ const round = computed({
                 />
                 <span style="min-width: 0; display: flex; flex-direction: column">
                   <span
-                    class="hrow"
+                    class="hrow flex flex-wrap items-center gap-2.5"
                     style="gap: 4px 8px; flex-wrap: nowrap"
-                    ><b v-ell>{{ row.name }}</b
+                    ><b
+                      class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+                      v-ell
+                      >{{ row.name }}</b
                     ><Pill
                       v-if="row.stopped"
                       tone="none"
@@ -272,7 +275,7 @@ const round = computed({
                   <small
                     v-if="row.bank || row.role"
                     v-ell
-                    class="hint num"
+                    class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
                     >{{ [row.bank, row.role].filter(Boolean).join(' · ') }}</small
                   >
                 </span>
@@ -345,7 +348,7 @@ const round = computed({
           ></template
         >
         <div
-          class="sec"
+          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
           style="border-bottom: 0"
         >
           <DataTable
@@ -374,24 +377,24 @@ const round = computed({
               />
               <span
                 v-else-if="col === 'account'"
-                :class="{ hint: !row.hasAccount }"
+                :class="{ 'text-12 text-ink-3': !row.hasAccount }"
                 >{{ row.account }}</span
               >
               <span
                 v-else-if="col === 'day'"
                 style="display: flex; flex-direction: column"
               >
-                <span :class="{ hint: !row.ownDay }">{{ row.day }}</span
+                <span :class="{ 'text-12 text-ink-3': !row.ownDay }">{{ row.day }}</span
                 ><small
                   v-if="row.usage"
-                  class="hint"
+                  class="text-12 text-ink-3"
                   data-testid="card-usage"
                   >{{ row.usage }}</small
                 >
               </span>
               <span
                 v-else-if="col === 'last4'"
-                class="num"
+                class="tabular-nums"
                 >{{ row.last4 }}</span
               >
               <template v-else>{{ row[col] }}</template>
@@ -413,42 +416,44 @@ const round = computed({
     >
       <template #actions
         ><span
-          class="hrow"
+          class="hrow flex flex-wrap items-center gap-2.5"
           style="gap: 10px"
-          ><b class="num">{{ fmtMoney(livingNow.sum) }}</b
+          ><b class="tabular-nums">{{ fmtMoney(livingNow.sum) }}</b
           ><OpenLink
             to="/living"
             :name="t('shell.pages.living')" /></span
       ></template>
       <div
-        class="sec"
+        class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
         style="border-bottom: 0"
       >
         <Note v-if="!livingNow.rows.length">{{ t('payroll.livingEmpty') }}</Note>
         <div
           v-for="l in livingNow.rows"
           :key="l.item.id"
-          class="fld"
+          class="fld flex min-w-0 flex-col gap-1.5"
           style="gap: 4px"
         >
           <span
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             style="flex-wrap: nowrap"
             ><span style="flex-grow: 1; min-width: 0; overflow-wrap: anywhere">{{
               l.item.name
             }}</span
             ><span
-              class="num"
+              class="tabular-nums"
               style="white-space: nowrap"
-              ><b>{{ fmtMoney(l.amount) }}</b> <small class="hint">{{
+              ><b>{{ fmtMoney(l.amount) }}</b> <small class="text-12 text-ink-3">{{
                 shareText(l.amount, livingNow.sum)
               }}</small></span
             ></span
           >
           <span
-            class="prog"
+            class="prog block h-1.5 overflow-hidden rounded-[3px] bg-pale"
             aria-hidden="true"
-            ><i :style="{ width: `${share(l.amount)}%`, background: 'var(--brand)' }"
+            ><i
+              class="block h-full rounded-[3px]"
+              :style="{ width: `${share(l.amount)}%`, background: 'var(--brand)' }"
           /></span>
         </div>
       </div>
@@ -466,7 +471,7 @@ const round = computed({
           :name="t('shell.pages.settings')"
       /></template>
       <div
-        class="sec"
+        class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
         style="border-bottom: 0; gap: 16px"
       >
         <Field
@@ -519,9 +524,11 @@ const round = computed({
           />
         </Field>
       </div>
-      <div class="foot">
+      <div
+        class="foot flex items-center gap-2 rounded-[0_0_var(--r-card)_var(--r-card)] bg-hover px-4 py-3"
+      >
         <span
-          class="hint"
+          class="text-12 text-ink-3"
           role="status"
           style="flex-grow: 1; min-width: 0"
           data-testid="settings-msg"

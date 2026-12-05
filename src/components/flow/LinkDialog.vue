@@ -79,7 +79,7 @@ async function save() {
         :data-testid="`lk-${tg.id}`"
       />
     </Field>
-    <div class="hrow">
+    <div class="hrow flex flex-wrap items-center gap-2.5">
       <Button
         sm
         data-testid="link-new-account"
@@ -95,7 +95,7 @@ async function save() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1; min-width: 0"
         >{{ t('accounts.link.foot') }}</span
       >

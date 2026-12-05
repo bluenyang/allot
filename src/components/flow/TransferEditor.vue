@@ -195,7 +195,7 @@ async function confirmDelete() {
         @def="edit.icon = null"
       />
     </Field>
-    <div class="g2">
+    <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
         v-slot="{ id, lid }"
         :label="t('transfers.from')"
@@ -238,8 +238,8 @@ async function confirmDelete() {
         v-model="amount"
         data-testid="tr-amount"
     /></Field>
-    <div class="fld">
-      <div class="g2">
+    <div class="fld flex min-w-0 flex-col gap-2">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
           v-slot="{ id, lid }"
           :label="t('transfers.day')"
@@ -255,10 +255,10 @@ async function confirmDelete() {
             data-testid="tr-day"
           />
         </Field>
-        <div class="fld">
+        <div class="fld flex min-w-0 flex-col gap-2">
           <span
             id="tr-shift-l"
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('settings.general.shiftLabel') }}</span
           >
           <Seg
@@ -269,10 +269,10 @@ async function confirmDelete() {
           />
         </div>
       </div>
-      <span class="hint">{{ t('transfers.dayHint') }}</span>
+      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('transfers.dayHint') }}</span>
     </div>
-    <div class="fld">
-      <div class="g2">
+    <div class="fld flex min-w-0 flex-col gap-2">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
           :label="t('transfers.fromYm')"
           req
@@ -302,7 +302,7 @@ async function confirmDelete() {
           />
         </Field>
       </div>
-      <span class="hint">{{ t('transfers.stopHint') }}</span>
+      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('transfers.stopHint') }}</span>
     </div>
     <Field
       v-slot="{ id }"
@@ -335,7 +335,7 @@ async function confirmDelete() {
     <template #foot>
       <!-- the past-month line holds its place (empty when there is nothing to say), so the buttons never move -->
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1; min-width: 0; color: var(--warn-ink); font-weight: 600"
         role="status"
         data-testid="past-warn"

@@ -149,7 +149,7 @@ const usageNow = computed(() => {
     :hint="t('accounts.cardEditor.desc')"
     @close="ed.close"
   >
-    <div class="g2">
+    <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
         v-slot="{ id }"
         :label="t('accounts.cardEditor.name')"
@@ -208,7 +208,7 @@ const usageNow = computed(() => {
         data-testid="cd-day"
       />
     </Field>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <Field
         v-slot="{ id, lid }"
         :label="t('accounts.cardEditor.usage')"
@@ -229,7 +229,7 @@ const usageNow = computed(() => {
       <!-- the line of today's period, only when a day is picked (no empty line held for it) -->
       <span
         v-if="usageNow"
-        class="hint num"
+        class="m-0 text-13 leading-[1.45] text-ink-3 tabular-nums"
         style="color: var(--label)"
         data-testid="cd-usage-now"
         >{{ usageNow }}</span
@@ -321,7 +321,7 @@ const usageNow = computed(() => {
         { k: t('settings.general.monthAskAfter'), v: ask.after },
       ]"
     />
-    <span class="hint">{{ t('settings.general.monthAskKept') }}</span>
+    <span class="text-13 text-ink-3">{{ t('settings.general.monthAskKept') }}</span>
     <template #foot>
       <span style="flex-grow: 1" />
       <Button

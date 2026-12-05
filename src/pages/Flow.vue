@@ -1088,7 +1088,7 @@ function exportCsv() {
 
 <template>
   <main
-    class="main flow"
+    class="flow mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="flow"
   >
     <PageHead
@@ -1111,7 +1111,7 @@ function exportCsv() {
     <PageSub data-testid="flow-tool">
       <span
         id="flow-seg-l"
-        class="hint"
+        class="text-12 text-ink-3"
         >{{ t('mf.seg') }}</span
       >
       <Dropdown
@@ -1135,7 +1135,7 @@ function exportCsv() {
         data-testid="pay-temp"
         >{{ t('payroll.payTemp') }}</Pill
       >
-      <span class="hint num"
+      <span class="text-12 text-ink-3 tabular-nums"
         >{{ phaseNote
         }}<template v-if="period">
           · <span data-testid="flow-period">{{ period }}</span></template
@@ -1166,7 +1166,7 @@ function exportCsv() {
       </template>
     </PageSub>
     <section
-      class="stats"
+      class="grid grid-cols-[repeat(auto-fit,_minmax(170px,_1fr))] gap-3 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[760px]:gap-2.5"
       data-testid="flow-summary"
       :aria-label="t('mf.summaryLabel', { month: monthName })"
     >
@@ -1183,39 +1183,41 @@ function exportCsv() {
       />
     </section>
 
-    <div class="pgrid">
-      <div class="pmain">
+    <div
+      class="flex flex-wrap items-start gap-5 max-[760px]:gap-4 [&:has(>_.fpanel)]:grid [&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)] [&:has(>_.paside)]:grid [&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)]"
+    >
+      <div class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4">
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="flow-map"
           :aria-label="t('mf.mapTitle')"
         >
-          <div class="sch">
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
             <div
-              class="klegend"
+              class="klegend flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
               aria-hidden="true"
             >
-              <span
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
                 ><i
-                  class="sw"
+                  class="h-2.5 w-2.5 flex-none rounded-[3px]"
                   :style="{ background: mark('in') }"
                 />{{ t('mf.legend.in') }}</span
               >
-              <span
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
                 ><i
-                  class="sw"
+                  class="h-2.5 w-2.5 flex-none rounded-[3px]"
                   :style="{ background: mark('out') }"
                 />{{ t('mf.legend.send') }}</span
               >
-              <span
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
                 ><i
-                  class="sw"
+                  class="h-2.5 w-2.5 flex-none rounded-[3px]"
                   :style="{ background: mark('spend') }"
                 />{{ t('mf.legend.out') }}</span
               >
-              <span
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
                 ><i
-                  class="sw swdash"
+                  class="box-border h-2.5 w-2.5 flex-none rounded-[3px] border-[1.5px] border-dashed border-ink-3 bg-transparent"
                   style="border-color: var(--warn)"
                 />{{ t('mf.legend.short') }}</span
               >
@@ -1242,7 +1244,7 @@ function exportCsv() {
           </div>
           <div
             v-else
-            class="icol"
+            class="flex flex-col gap-2.5"
             data-testid="flow-mini"
           >
             <FlowMini
@@ -1263,7 +1265,7 @@ function exportCsv() {
             data-testid="flow-bar"
           />
           <div
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             style="gap: 8px; justify-content: flex-end"
           >
             <Button
@@ -1288,18 +1290,25 @@ function exportCsv() {
       <!-- the info box (the design's 고른 카드 내역): shows only (a bottom sheet on a phone when a card is picked) -->
       <div
         v-if="phone && pick"
-        class="sheetbg"
+        class="hidden max-[760px]:fixed max-[760px]:inset-0 max-[760px]:z-65 max-[760px]:block max-[760px]:bg-scrim"
         aria-hidden="true"
         @click="pick = null"
       />
       <InfoPanel
+        class="[flex:1_1_280px]!"
         :title="boxTitle"
         :label="t('mf.boxLabel')"
         :kind="boxHead?.kind"
         :amount="boxHead?.amount"
         :amount-color="boxHead?.color"
         :sub="boxHead?.sub"
-        :class="['fbox', { sheet: phone && !!pick }]"
+        :class="[
+          'fbox',
+          {
+            'sheet max-[760px]:fixed max-[760px]:right-0 max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:z-66 max-[760px]:max-h-[85vh] max-[760px]:overflow-y-auto max-[760px]:rounded-[12px_12px_0_0] max-[760px]:border max-[760px]:border-line-2 max-[760px]:shadow-[0_16px_40px_var(--sh-18)] max-[760px]:[border-bottom:0]':
+              phone && !!pick,
+          },
+        ]"
         data-testid="flow-box"
         :data-pick="pick ?? ''"
       >
@@ -1343,7 +1352,7 @@ function exportCsv() {
           <PanelSection :title="t('flow.todo')">
             <span
               v-if="!unlinked.length && fig.rest >= 0"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('flow.noTodo') }}</span
             >
             <TodoBox
@@ -1406,7 +1415,7 @@ function exportCsv() {
             </div>
             <span
               v-if="!transfersThisMonth.length"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('flow.schedNone') }}</span
             >
           </PanelSection>
@@ -1422,7 +1431,7 @@ function exportCsv() {
             >
             <span
               v-if="!phaseRows.length"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('flow.noPhase') }}</span
             >
             <div
@@ -1494,7 +1503,7 @@ function exportCsv() {
         <template v-else-if="phaseView">
           <PanelSection :title="t('flow.phaseFrom', { ym: ymLabel(phaseView.p.from) })">
             <template #right
-              ><span class="hint num"
+              ><span class="text-12 text-ink-3 tabular-nums"
                 >{{ t('payroll.phaseNo', { n: phaseView.no }) }} · {{ ymLabel(phaseView.p.from) }} ~
                 {{ phaseView.p.to ? ymLabel(phaseView.p.to) : t('flow.ongoing') }}</span
               ></template
@@ -1514,23 +1523,23 @@ function exportCsv() {
             </div>
             <span
               v-if="!phaseView.amounts.length"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('mf.phaseNoAmounts') }}</span
             >
           </PanelSection>
           <PanelSection :title="t('flow.phaseRest', { ym: ymLabel(phaseView.start) })">
             <b
-              class="num big"
+              class="big tabular-nums"
               :style="{ color: phaseView.fig.rest < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
               >{{ fmtMoney(phaseView.fig.rest) }}</b
             >
-            <span class="hint num"
+            <span class="text-12 text-ink-3 tabular-nums"
               >{{ t('flow.kLeft', { amount: fmtMoney(phaseView.fig.left) }) }} ·
               {{ t('flow.kSpend', { amount: fmtMoney(-phaseView.fig.out) }) }}</span
             >
             <span
               v-if="phaseView.p.note"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ phaseView.p.note }}</span
             >
           </PanelSection>
@@ -1567,7 +1576,7 @@ function exportCsv() {
                 :name="t('shell.pages.income')"
             /></template>
             <b
-              class="num big"
+              class="big tabular-nums"
               style="color: var(--in-ink)"
               >{{ fmtMoney(pickedIncome.amount) }}</b
             >
@@ -1624,7 +1633,7 @@ function exportCsv() {
         <!-- ===== a target with no account ===== -->
         <template v-else-if="pickedUnlinked">
           <PanelSection :title="t('flow.unlinkedText')">
-            <span class="hint">{{ t('flow.link.noneOff') }}</span>
+            <span class="text-12 text-ink-3">{{ t('flow.link.noneOff') }}</span>
           </PanelSection>
           <div class="btns abtns">
             <Button
@@ -1649,10 +1658,12 @@ function exportCsv() {
             data-testid="acc-in"
           >
             <template #right
-              ><span class="hint">{{ t(`mf.kind.${pickedAccount.kind}`) }}</span></template
+              ><span class="text-12 text-ink-3">{{
+                t(`mf.kind.${pickedAccount.kind}`)
+              }}</span></template
             >
             <b
-              class="num big"
+              class="big tabular-nums"
               style="color: var(--in-ink)"
               >{{ fmtMoney(pickedAccount.inSum) }}</b
             >
@@ -1726,7 +1737,7 @@ function exportCsv() {
                 :data-target="l.targetId"
               >
                 <span
-                  class="hint"
+                  class="text-12 text-ink-3"
                   style="flex: 1 1 100%"
                   >{{ targetOf(l.targetId)!.name }}</span
                 >
@@ -1761,7 +1772,7 @@ function exportCsv() {
             </template>
             <span
               v-if="!pickedAccount.in.length"
-              class="hint"
+              class="text-12 text-ink-3"
               data-testid="own-hint"
               >{{ t('flow.acc.own') }}</span
             >
@@ -1771,7 +1782,9 @@ function exportCsv() {
             :title="t('flow.outgoing')"
             data-testid="acc-out"
           >
-            <template #right><b class="num">{{ fmtMoney(pickedAccount.outSum) }}</b></template>
+            <template #right
+              ><b class="tabular-nums">{{ fmtMoney(pickedAccount.outSum) }}</b></template
+            >
             <div
               v-for="l in pickedAccount.out"
               :key="l.key"
@@ -1817,7 +1830,7 @@ function exportCsv() {
             </div>
             <span
               v-if="!pickedAccount.out.length"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('flow.none') }}</span
             >
           </PanelSection>
@@ -1827,26 +1840,26 @@ function exportCsv() {
             data-testid="acc-left"
           >
             <b
-              class="num big"
+              class="big tabular-nums"
               data-testid="left-here"
               :style="{ color: pickedAccount.left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
               >{{ fmtMoney(pickedAccount.left) }}</b
             >
             <span
               v-if="pickedAccount.pay"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{
                 f.rest.to ? t('mf.restTo', { name: titleOf(f.rest.to) }) : t('payroll.leftoverNote')
               }}</span
             >
             <span
               v-if="pickedAccount.in.some((l) => l.apart)"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('mf.apartNote') }}</span
             >
             <span
               v-if="actualOut"
-              class="hint num"
+              class="text-12 text-ink-3 tabular-nums"
               data-testid="left-actual"
               >{{
                 t(actualOut > 0 ? 'flow.leftActualMore' : 'flow.leftActualLess', {
@@ -1865,7 +1878,7 @@ function exportCsv() {
             data-testid="needed"
           >
             <template #right
-              ><b class="num">{{ fmtMoney(pickedAccount.needed.total) }}</b></template
+              ><b class="tabular-nums">{{ fmtMoney(pickedAccount.needed.total) }}</b></template
             >
             <div>
               <PanelRow
@@ -1882,7 +1895,7 @@ function exportCsv() {
                 :amount="fmtMoney(l.amount)"
               />
             </div>
-            <span class="hint">{{ t('flow.modeHint.outgo') }}</span>
+            <span class="text-12 text-ink-3">{{ t('flow.modeHint.outgo') }}</span>
           </PanelSection>
 
           <PanelSection
@@ -1919,7 +1932,7 @@ function exportCsv() {
             <template
               v-if="forecast.last"
               #right
-              ><span class="hint num">{{
+              ><span class="text-12 text-ink-3 tabular-nums">{{
                 t('flow.forecastLast', {
                   date: fmtDate(forecast.last.date),
                   amount: fmtMoney(forecast.last.amount),
@@ -1928,7 +1941,7 @@ function exportCsv() {
             >
             <span
               v-if="!forecast.bars.length"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('flow.forecastNone') }}</span
             >
             <MiniBars
@@ -2023,7 +2036,7 @@ function exportCsv() {
           >
             <template #right
               ><span
-                class="hint num"
+                class="text-12 text-ink-3 tabular-nums"
                 data-testid="outgo-date"
                 >{{
                   pickedOutgo.kind === 'bill'
@@ -2033,7 +2046,7 @@ function exportCsv() {
               ></template
             >
             <b
-              class="num big"
+              class="big tabular-nums"
               style="color: var(--out-ink)"
               >{{ fmtMoney(pickedOutgo.amount) }}</b
             >
@@ -2063,7 +2076,7 @@ function exportCsv() {
             </div>
             <span
               v-if="!pickedOutgo.items.length"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('flow.oc.none') }}</span
             >
           </PanelSection>
@@ -2094,11 +2107,11 @@ function exportCsv() {
                 @click="select(m.where)"
               />
             </div>
-            <span class="hint">{{ t('mf.movedNote') }}</span>
+            <span class="text-12 text-ink-3">{{ t('mf.movedNote') }}</span>
           </PanelSection>
           <PanelSection :title="t('flow.bill.who')">
             <span
-              class="hint"
+              class="text-12 text-ink-3"
               data-testid="outgo-who"
               >{{
                 carrierOf(pickedOutgo.accountId)
@@ -2163,7 +2176,7 @@ function exportCsv() {
 
         <div
           v-if="boxFoot"
-          class="sec"
+          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
           style="border-bottom: 0"
         >
           <KvList
@@ -2175,7 +2188,7 @@ function exportCsv() {
         </div>
         <template #foot
           ><span
-            class="hint"
+            class="text-12 text-ink-3"
             style="flex: 1 1 100%"
             >{{ t('mf.boxFoot') }}</span
           ></template

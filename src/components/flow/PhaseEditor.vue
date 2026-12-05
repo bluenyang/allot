@@ -192,7 +192,9 @@ async function confirmDelete() {
         v-model="note"
         data-testid="ph-note"
     /></Field>
-    <div class="g2 keep">
+    <div
+      class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
+    >
       <Field
         :label="t('payroll.startMonth')"
         req
@@ -220,13 +222,13 @@ async function confirmDelete() {
     </div>
     <div
       v-if="amountTargets.length || itemSumTargets.length"
-      class="fld"
+      class="fld flex min-w-0 flex-col gap-2"
     >
-      <span class="lbl">{{ t('fd.phase.amounts') }}</span>
+      <span class="m-0 block text-13 font-semibold text-label">{{ t('fd.phase.amounts') }}</span>
       <!-- two to a row on a PC -->
       <div
         v-if="shown.length"
-        class="g2"
+        class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]"
       >
         <Field
           v-for="tg in shown"
@@ -244,7 +246,7 @@ async function confirmDelete() {
       </div>
       <div
         v-if="hidden.length"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
         data-testid="phase-add"
       >
         <Button
@@ -257,14 +259,14 @@ async function confirmDelete() {
         >
         <div
           v-if="addOpen"
-          class="chips"
+          class="chips flex flex-wrap gap-1.5"
           role="group"
           :aria-label="t('flow.phaseAddLabel')"
         >
           <button
             v-for="tg in hidden"
             :key="tg.id"
-            class="chip"
+            class="inline-flex h-9.5 items-center gap-1.5 rounded-[16px] border border-line-2 bg-card px-3.5 py-0 text-14 font-medium text-label hover:border-brand hover:text-brand"
             type="button"
             @click="showTarget(tg.id)"
           >
@@ -275,13 +277,13 @@ async function confirmDelete() {
       <div
         v-for="tg in itemSumTargets"
         :key="tg.id"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
-        <span class="lbl">{{ tg.name }}</span>
+        <span class="m-0 block text-13 font-semibold text-label">{{ tg.name }}</span>
         <span
-          class="hrow"
+          class="hrow flex flex-wrap items-center gap-2.5"
           style="gap: 8px"
-          ><span class="hint">{{ t('payroll.phaseItemSum') }}</span
+          ><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('payroll.phaseItemSum') }}</span
           ><OpenLink
             :to="menuOf(tg.kind)!.to"
             :name="menuOf(tg.kind)!.label"
@@ -290,15 +292,17 @@ async function confirmDelete() {
     </div>
     <div
       v-if="preview"
-      class="fld"
+      class="fld flex min-w-0 flex-col gap-2"
       data-testid="phase-preview"
     >
-      <span class="lbl">{{ t('payroll.phasePreview', { ym: ymLabel(preview.ym) }) }}</span>
+      <span class="m-0 block text-13 font-semibold text-label">{{
+        t('payroll.phasePreview', { ym: ymLabel(preview.ym) })
+      }}</span>
       <RatioBar
         :parts="preview.parts"
         :label="t('payroll.phasePreview', { ym: ymLabel(preview.ym) })"
       />
-      <span class="hint">{{ preview.line }}</span>
+      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ preview.line }}</span>
     </div>
     <DangerBox
       v-if="!isNew"
