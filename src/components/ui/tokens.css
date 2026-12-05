@@ -16,7 +16,7 @@
   --on-warn:#FFFFFF; --on-danger:#FFFFFF; --on-label:#FFFFFF; --tip-bg:#16181D; --tip-ink:#FFFFFF; --toast-ic:#8FD3AE;
   /* 뜻 색: 진한 색 · 같은 색 (글자) · 옅은 바탕 */
   --in:#2B744C; --in-ink:#2B744C; --in-bg:#E3F1E9;
-  --send:#1C7382; --send-ink:#1C7382; --send-bg:#DFF0F2;
+  --send:#2264C8; --send-ink:#1F5BB8; --send-bg:#E3ECFA;
   --out:#A8511A; --out-ink:#A8511A; --out-bg:#FAEBE0;
   --rest:#7A4C9F; --rest-ink:#7A4C9F; --rest-bg:#F1EAF7;
   --warn:#B3261E; --warn-ink:#B3261E; --warn-bg:#FBE7E5;
@@ -48,7 +48,7 @@
   --brand:#8E90F0; --brand-h:#A9ABF4; --brand-bg:#1F2040; --on-brand:#0F1116;
   --on-warn:#0F1116; --on-danger:#0F1116; --on-label:#0F1116; --tip-bg:#E7E9EE; --tip-ink:#171A21; --toast-ic:#5CC28C;
   --in:#5CC28C; --in-ink:#5CC28C; --in-bg:#17291F;
-  --send:#4FB3C2; --send-ink:#4FB3C2; --send-bg:#132A2E;
+  --send:#6FA3F2; --send-ink:#7FAEF4; --send-bg:#16213A;
   --out:#E69460; --out-ink:#E69460; --out-bg:#2E1F15;
   --rest:#B892DA; --rest-ink:#B892DA; --rest-bg:#251C2F;
   --warn:#F07D72; --warn-ink:#F07D72; --warn-bg:#351816;
@@ -70,7 +70,7 @@
   --brand:#8E90F0; --brand-h:#A9ABF4; --brand-bg:#1F2040; --on-brand:#0F1116;
   --on-warn:#0F1116; --on-danger:#0F1116; --on-label:#0F1116; --tip-bg:#E7E9EE; --tip-ink:#171A21; --toast-ic:#5CC28C;
   --in:#5CC28C; --in-ink:#5CC28C; --in-bg:#17291F;
-  --send:#4FB3C2; --send-ink:#4FB3C2; --send-bg:#132A2E;
+  --send:#6FA3F2; --send-ink:#7FAEF4; --send-bg:#16213A;
   --out:#E69460; --out-ink:#E69460; --out-bg:#2E1F15;
   --rest:#B892DA; --rest-ink:#B892DA; --rest-bg:#251C2F;
   --warn:#F07D72; --warn-ink:#F07D72; --warn-bg:#351816;

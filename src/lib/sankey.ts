@@ -108,7 +108,7 @@ export function layoutSankey(nodes: readonly SankeyNode[], links: readonly Sanke
  * it). Columns 0 and 1 (the incomes, the allotment cards) are stacked from the top; a card of a later column sits beside the card it hangs off (`source`, else the
  * first ribbon into it), lower when that place is taken, in the order given (by date, S-27). Ribbons as `layoutSankey`: one scale, stacked over the middle of each card.
  */
-export interface MapNode { id: string; col: number; source?: string }
+export interface MapNode { id: string; col: number; source?: string; /** this card's height (else nodeH) */ h?: number }
 export interface MapOpts { width: number; nodeH?: number; payH?: number; gap?: number; minW?: number; maxW?: number; gapX?: number; maxRibbon?: number }
 export interface MapRect { id: string; col: number; x: number; y: number; w: number; h: number }
 export interface MapLayout { rects: MapRect[]; paths: SankeyPath[]; height: number; width: number; cols: number; nodeW: number }
@@ -127,7 +127,8 @@ export function layoutMap(nodes: readonly MapNode[], links: readonly SankeyLink[
   // spread the columns over the width when the cards are at their widest
   const step = cols > 1 ? (width - nodeW) / (cols - 1) : 0
   const xOf = (c: number) => Math.round(c * step)
-  const hOf = (id: string) => (id === 'pay' ? payH : nodeH)
+  const hs = new Map(nodes.filter((n) => n.h).map((n) => [n.id, n.h!]))
+  const hOf = (id: string) => hs.get(id) ?? (id === 'pay' ? payH : nodeH)
   const rects = new Map<string, MapRect>()
   const sourceOf = (n: MapNode) => n.source ?? links.find((l) => l.to === n.id)?.from
   // column 0, from the top

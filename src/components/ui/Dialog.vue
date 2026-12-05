@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
   <div class="dlgbg" @click.self="emit('close')">
     <section ref="box" class="dlg" role="dialog" aria-modal="true" :aria-label="title" :style="{ width: `${width ?? 600}px` }">
       <div :class="['ph', { top: steps }]">
-        <div style="flex:1;min-width:0"><b style="display:block;font-size:16px;padding:4px 0 0">{{ title }}</b><span v-if="hint" class="hint" style="display:block;margin-top:4px">{{ hint }}</span></div>
+        <div style="flex:1;min-width:0"><b style="display:block;font-size:16px;padding:2px 0 0">{{ title }}</b><span v-if="hint" class="hint" style="display:block;margin-top:4px">{{ hint }}</span></div>
         <IconButton icon="x" :label="t('kit.close')" @click="emit('close')" />
       </div>
       <ol v-if="steps" class="steps" :aria-label="t('kit.steps')">
@@ -65,7 +65,7 @@ onBeforeUnmount(() => {
           <li :aria-current="s.cur ? 'step' : undefined" :style="{ color: s.fg }"><span class="sn" :style="{ background: s.bg, color: s.nfg }">{{ s.mark }}</span>{{ s.label }}</li>
         </template>
       </ol>
-      <div class="sec" style="gap:16px;border-bottom:0"><slot /></div>
+      <div class="sec dbody" style="gap:14px;border-bottom:0"><slot /></div>
       <div v-if="$slots.foot" class="foot"><slot name="foot" /></div>
     </section>
   </div>

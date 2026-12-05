@@ -49,7 +49,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
 <template>
   <section class="fmini" :aria-label="label">
     <button type="button" :class="['fmh', { on: selected === head.key, warn: !!head.warn }]" :aria-pressed="selected === head.key ? 'true' : 'false'" :data-node="head.key" @click="emit('pick', head.key)">
-      <span class="fmt"><small>{{ head.kind }}</small><b>{{ head.name }}</b></span>
+      <span class="fmt"><small v-if="head.kind">{{ head.kind }}</small><b>{{ head.name }}</b></span>
       <span class="fmv">
         <span v-if="head.warn" class="fwarn"><Icon name="alert" :size="13" />{{ head.warn }}</span>
         <b class="num" :style="{ color: head.warn ? 'var(--warn-ink)' : head.amountColor ?? 'var(--ink)' }">{{ head.amount }}</b>

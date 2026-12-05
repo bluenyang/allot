@@ -20,6 +20,12 @@ export interface FlowNode {
   key: string; x: number; y: number; w: number; h: number; name: string; amount: string; icon?: IconName; tone?: Tone; big?: boolean
   sub?: string; dashed?: boolean; bad?: boolean; aria?: string
   kind?: string; warn?: string; amountColor?: string
+  /** a short state after the amount (an income: 예상 / 받음) */
+  tag?: string
+  /** what the card is (수입 · 통장 · 지출), small at its top right */
+  type?: string
+  /** an account card (mock 2026-12-06): what came in and what is left, each a row, in place of the one amount */
+  rows?: readonly { label: string; value: string; color?: string; strong?: boolean }[]
 }
 export interface FlowLink { key: string; from: string; to: string; value: number; color: string; tip: string }
 const props = defineProps<{
@@ -84,9 +90,11 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
         @click="pick && emit('pick', n.key)">
         <IconTile v-if="!n.big && n.icon && n.kind === undefined" :icon="n.icon" :tone="n.tone" size="sm" />
         <span v-if="n.kind !== undefined" class="nt">
-          <span class="fkl"><small class="nsub">{{ n.kind }}</small><span v-if="n.warn" class="fwarn"><Icon name="alert" :size="12" />{{ n.warn }}</span></span>
-          <span v-tip="pick ? n.name : null" class="nn nn2 fkn">{{ n.name }}</span>
-          <b class="na" :style="{ fontSize: `${amountPx(n)}px`, whiteSpace: 'nowrap', color: n.bad || n.warn ? 'var(--warn-ink)' : n.amountColor ?? 'var(--ink)' }">{{ n.amount }}</b>
+          <span v-if="n.warn" class="fkl"><span class="fwarn"><Icon name="alert" :size="12" />{{ n.warn }}</span></span>
+          <span class="fknr"><span v-tip="n.name" class="nn fkn">{{ n.name }}</span><small v-if="n.type" class="ftype">{{ n.type }}</small></span>
+          <span v-if="n.rows" class="frows"><span v-for="r in n.rows" :key="r.label" :class="{ st: r.strong }"><small>{{ r.label }}</small><b class="num" :style="r.color ? { color: r.color } : undefined">{{ r.value }}</b></span></span>
+          <span v-else class="fknr" style="align-items:center"><b class="na" :style="{ fontSize: `${amountPx(n)}px`, whiteSpace: 'nowrap', color: n.bad || n.warn ? 'var(--warn-ink)' : n.amountColor ?? 'var(--ink)' }">{{ n.amount }}</b><small v-if="n.tag" class="ftag">{{ n.tag }}</small></span>
+          <small v-if="!n.rows && n.sub" class="nsub">{{ n.sub }}</small>
         </span>
         <span v-else class="nt">
           <span v-tip="pick ? n.name : null" class="nn" :class="{ nn2: pick }">{{ n.name }}</span>

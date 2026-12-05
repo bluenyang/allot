@@ -4,10 +4,14 @@
 // link over its whole face with a '>' at the top right and no 자세히 word; `link.label` names it. `warn`: the warning
 // ground, the amount in the warning colour and a chip (⚠ + `warn` text) under the amount. A line with a `tip` keeps its
 // longer sentence in the drawn tooltip.
+// `trend` (2026-12-06, Tremor's KPI card): the tile's months as a spark area across its full width under the number, in
+// the tile's colour (src/lib/trend.ts).
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import Icon from './Icon.vue'
 import { mark, type Tone } from './tone'
 import { vTip } from '../../lib/tooltip'
+import SparkArea from './SparkArea.vue'
+import type { Trend } from '../../lib/trend'
 
 const props = defineProps<{
   tone: Tone
@@ -16,6 +20,7 @@ const props = defineProps<{
   sub?: string | { text: string; tip: string }
   warn?: string
   link?: { label: string; to: RouteLocationRaw }
+  trend?: Trend
 }>()
 const tag = props.link ? RouterLink : 'div'
 </script>
@@ -30,5 +35,6 @@ const tag = props.link ? RouterLink : 'div'
       <span v-if="typeof sub === 'string'" class="sts">{{ sub }}</span>
       <span v-else v-tip="sub.tip" class="sts tipd" :tabindex="link ? undefined : 0">{{ sub.text }}</span>
     </template>
+    <SparkArea v-if="trend" :values="trend.values" :label="trend.label" :tip="trend.tip" :from="trend.from" :color="warn ? 'var(--warn)' : mark(tone)" />
   </component>
 </template>
