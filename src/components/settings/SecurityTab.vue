@@ -199,7 +199,10 @@ const signInAgain = () => authClient.signOut()
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="my-info"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">{{ t('account.myInfo') }}</h2>
         <OpenLink
           v-if="me.role === 'admin'"
@@ -223,7 +226,10 @@ const signInAgain = () => authClient.signOut()
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="my-methods"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">
           {{ t('account.methods') }}<HelpButton :text="t('account.lede')" />
         </h2>
@@ -277,7 +283,10 @@ const signInAgain = () => authClient.signOut()
       data-testid="add-password"
       @submit.prevent="addPassword"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">{{ t('account.addPw') }}</h2>
       </div>
       <span class="text-12 text-ink-3">{{
@@ -302,10 +311,14 @@ const signInAgain = () => authClient.signOut()
         </div>
       </Field>
       <div
+        data-testid="field"
         v-if="made && np.next === made"
         class="fld flex min-w-0 flex-col gap-1.5"
       >
-        <span class="m-0 block text-12 font-semibold text-label">{{ t('security.generated') }}</span
+        <span
+          data-testid="field-label"
+          class="m-0 block text-12 font-semibold text-label"
+          >{{ t('security.generated') }}</span
         ><CopyRow
           :value="made"
           :label="t('security.copy')"
@@ -346,7 +359,10 @@ const signInAgain = () => authClient.signOut()
       data-testid="change-password"
       @submit.prevent="changePassword"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">{{ t('account.changePw') }}</h2>
       </div>
       <Field
@@ -373,10 +389,14 @@ const signInAgain = () => authClient.signOut()
         </div>
       </Field>
       <div
+        data-testid="field"
         v-if="made && pw.next === made"
         class="fld flex min-w-0 flex-col gap-1.5"
       >
-        <span class="m-0 block text-12 font-semibold text-label">{{ t('security.generated') }}</span
+        <span
+          data-testid="field-label"
+          class="m-0 block text-12 font-semibold text-label"
+          >{{ t('security.generated') }}</span
         ><CopyRow
           :value="made"
           :label="t('security.copy')"
@@ -409,7 +429,10 @@ const signInAgain = () => authClient.signOut()
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="two-factor"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">{{ t('settings.d22.twoFactor') }}</h2>
         <Pill>{{ t('shell.soon') }}</Pill>
       </div>

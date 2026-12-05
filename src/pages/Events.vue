@@ -424,7 +424,10 @@ function exportCsv() {
           :aria-label="agendaTitle"
           data-testid="events-agenda"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <h2 class="m-0 text-15 font-bold">{{ agendaTitle }}</h2>
             <span class="text-12 text-ink-3 tabular-nums">{{
               t('timeline.agendaCount', { n: monthEvents.length + plans.length })
@@ -438,6 +441,7 @@ function exportCsv() {
               {{ t('timeline.agendaPlans') }}
             </div>
             <div
+              data-testid="evrow"
               class="flex items-center gap-2.5 border-t border-t-line"
               v-for="p in plans"
               :key="p.id"
@@ -456,6 +460,7 @@ function exportCsv() {
             </div>
           </template>
           <div
+            data-testid="evrow"
             class="flex items-center gap-2.5 border-t border-t-line"
             v-for="(e, i) in monthEvents"
             :key="i"
@@ -529,7 +534,10 @@ function exportCsv() {
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:hidden! max-[760px]:p-3"
           data-testid="events-totals"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <h2 class="m-0 text-15 font-bold">{{ v('totals', { month: monthName }) }}</h2>
             <span class="text-12 text-ink-3">{{ v('totalsHint') }}</span>
           </div>
@@ -593,6 +601,7 @@ function exportCsv() {
           {{ y }}
         </h3>
         <div
+          data-testid="evrow"
           v-for="e in list"
           :key="e.id"
           class="evrow flex items-center gap-2.5 border-t border-t-line"
@@ -629,7 +638,10 @@ function exportCsv() {
       class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="events-debts"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">{{ t('timeline.tabDebt') }}</h2>
         <Button
           sm

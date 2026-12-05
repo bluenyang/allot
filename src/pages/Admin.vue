@@ -244,6 +244,7 @@ async function providerDone(msg: string) {
         data-testid="admin-users"
       >
         <div
+          data-testid="sch"
           class="sch flex flex-wrap items-baseline justify-between gap-2 px-5 py-4 max-[760px]:px-4 max-[760px]:py-3.5"
         >
           <h2 class="m-0 text-15 font-bold">{{ t('admin.accounts') }}</h2>
@@ -314,6 +315,7 @@ async function providerDone(msg: string) {
                 >
                   <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
                     ><b
+                      data-testid="nm"
                       v-ell
                       class="nm block max-w-full min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
                       >{{ u.email }}</b
@@ -386,7 +388,10 @@ async function providerDone(msg: string) {
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           :data-provider="p.id"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <span class="flex flex-wrap items-center gap-2"
               ><IconTile
                 :icon="PROV_ICON[p.id]"
@@ -435,7 +440,10 @@ async function providerDone(msg: string) {
         class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         data-testid="admin-oauth"
       >
-        <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <div
+          data-testid="sch"
+          class="sch flex flex-wrap items-baseline justify-between gap-2"
+        >
           <h2 class="m-0 text-15 font-bold">{{ t('oauth.admin.title') }}</h2>
           <Pill
             v-if="oauthPill"
@@ -478,7 +486,10 @@ async function providerDone(msg: string) {
         class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         data-testid="admin-keys"
       >
-        <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <div
+          data-testid="sch"
+          class="sch flex flex-wrap items-baseline justify-between gap-2"
+        >
           <h2 class="m-0 text-15 font-bold">
             {{ t('admin.noExpiryTitle') }}<HelpButton :text="t('admin.noExpiryNote')" />
           </h2>
@@ -522,7 +533,10 @@ async function providerDone(msg: string) {
         <section
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <span class="flex flex-wrap items-center gap-2"
               ><IconTile
                 icon="server"
@@ -545,7 +559,10 @@ async function providerDone(msg: string) {
         <section
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <span class="flex flex-wrap items-center gap-2"
               ><IconTile
                 icon="layers"
@@ -585,7 +602,10 @@ async function providerDone(msg: string) {
         <section
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <span class="flex flex-wrap items-center gap-2"
               ><IconTile
                 icon="shield"
@@ -613,7 +633,10 @@ async function providerDone(msg: string) {
         <section
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <span class="flex flex-wrap items-center gap-2"
               ><IconTile
                 icon="file"

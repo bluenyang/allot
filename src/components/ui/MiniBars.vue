@@ -64,6 +64,7 @@ const goalBottom = computed(() =>
         :style="{ display: 'flex', alignItems: 'flex-end', gap: '3px', height: `${colH}px` }"
       >
         <span
+          data-testid="kcol"
           v-for="b in bars"
           :key="b.label"
           v-tip="b.tip"

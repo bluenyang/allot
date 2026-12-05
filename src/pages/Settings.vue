@@ -175,11 +175,18 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
             class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             data-testid="set-theme"
           >
-            <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <div
+              data-testid="sch"
+              class="sch flex flex-wrap items-baseline justify-between gap-2"
+            >
               <h2 class="m-0 text-15 font-bold">{{ t('settings.d22.screen') }}</h2>
             </div>
-            <div class="fld flex min-w-0 flex-col gap-1.5">
+            <div
+              data-testid="field"
+              class="fld flex min-w-0 flex-col gap-1.5"
+            >
               <span
+                data-testid="field-label"
                 id="set-mode"
                 class="m-0 block text-12 font-semibold text-label"
                 >{{ t('settings.general.theme') }}</span

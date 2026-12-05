@@ -308,8 +308,12 @@ async function confirmDelete() {
       </div>
       <!-- the mode row is always there (저축·투자: their items' sum, read only), and its hint keeps one height, so nothing
          under it moves when the label or the mode changes -->
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="tg-mode-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('flow.modeLabel') }}<HelpButton :text="modeHelp"
@@ -342,6 +346,7 @@ async function confirmDelete() {
           data-testid="tg-note"
       /></Field>
       <div
+        data-testid="field"
         v-if="showMonths"
         class="fld flex min-w-0 flex-col gap-2"
       >

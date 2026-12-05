@@ -205,7 +205,10 @@ const shifts = {
     data-testid="set-schedule"
     @submit.prevent="save"
   >
-    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+    <div
+      data-testid="sch"
+      class="sch flex flex-wrap items-baseline justify-between gap-2"
+    >
       <h2 class="m-0 text-15 font-bold">
         {{ g('schedule') }}<HelpButton :text="g('scheduleDesc')" />
       </h2>

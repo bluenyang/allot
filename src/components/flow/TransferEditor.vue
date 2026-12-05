@@ -238,7 +238,10 @@ async function confirmDelete() {
         v-model="amount"
         data-testid="tr-amount"
     /></Field>
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
           v-slot="{ id, lid }"
@@ -255,8 +258,12 @@ async function confirmDelete() {
             data-testid="tr-day"
           />
         </Field>
-        <div class="fld flex min-w-0 flex-col gap-2">
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
           <span
+            data-testid="field-label"
             id="tr-shift-l"
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('settings.general.shiftLabel') }}</span
@@ -271,7 +278,10 @@ async function confirmDelete() {
       </div>
       <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('transfers.dayHint') }}</span>
     </div>
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
           :label="t('transfers.fromYm')"

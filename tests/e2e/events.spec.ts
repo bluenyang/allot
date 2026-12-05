@@ -49,10 +49,11 @@ async function save(page: Page, name: string, testid: string) {
 /** Pick month `ym` in a kit month field (MonthPicker `field`): open its year, step to the year, press the month. */
 async function pickMonth(field: Locator, ym: string) {
   const page = field.page()
-  await field.locator('.mptrig').click()
-  const pop = page.locator('.mppop')
+  await field.locator('[data-testid="mptrig"]').click()
+  const pop = page.locator('[data-testid="mppop"]')
   await expect(pop).toBeVisible()
-  const year = async () => Number((await pop.locator('.mphead b').innerText()).replace(/\D/g, ''))
+  const year = async () =>
+    Number((await pop.locator('[data-testid="mphead"] b').innerText()).replace(/\D/g, ''))
   for (let d = Number(ym.slice(0, 4)) - (await year()); d !== 0; d += d > 0 ? -1 : 1) {
     await pop.getByRole('button', { name: d > 0 ? '뒤 해' : '앞 해', exact: true }).click()
   }
@@ -64,8 +65,12 @@ async function pickMonth(field: Locator, ym: string) {
   await expect(pop).toBeHidden()
 }
 async function emptyMonth(field: Locator) {
-  await field.locator('.mptrig').click()
-  await field.page().locator('.mppop').getByRole('button', { name: '비우기', exact: true }).click()
+  await field.locator('[data-testid="mptrig"]').click()
+  await field
+    .page()
+    .locator('[data-testid="mppop"]')
+    .getByRole('button', { name: '비우기', exact: true })
+    .click()
 }
 async function confirmDelete(page: Page, editor: string) {
   await dialog(page, editor).getByRole('button', { name: '삭제', exact: true }).click()
@@ -135,10 +140,10 @@ test('(R-5) 일정 추가 → 월 계획: one month, a range, a range ending bef
       .click() // a range into the next year shows in both years
     const ed = dialog(page, '이벤트 수정')
     await expect(
-      ed.getByRole('group', { name: '시작 월', exact: true }).locator('.mptrig'),
+      ed.getByRole('group', { name: '시작 월', exact: true }).locator('[data-testid="mptrig"]'),
     ).toContainText('2031')
     await page.keyboard.press('Escape')
-    const row = page.locator('.evrow').filter({ hasText: `${MARK}-one` })
+    const row = page.locator('[data-testid="evrow"]').filter({ hasText: `${MARK}-one` })
     await row.getByRole('button', { name: /^상태 예정/ }).click()
     await expect(row.getByRole('button', { name: /^상태 진행/ })).toBeVisible()
     await expect

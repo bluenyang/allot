@@ -27,9 +27,12 @@ const state = async (request: APIRequestContext) =>
 test.afterEach(async ({ page, request }) => {
   // whatever happened, the shared account follows the browser's language again
   await page.goto('/settings/general')
-  await page.getByTestId('set-lang').locator('.ddtrig').waitFor()
+  await page.getByTestId('set-lang').locator('[data-testid="ddtrig"]').waitFor()
   if (
-    (await page.getByTestId('set-lang').locator('.ddtrig').getAttribute('data-value')) !== 'browser'
+    (await page
+      .getByTestId('set-lang')
+      .locator('[data-testid="ddtrig"]')
+      .getAttribute('data-value')) !== 'browser'
   )
     await pickLanguage(page, 'browser')
   const props = (await (await request.get('/api/proposals?status=pending')).json()) as Proposal[]
@@ -63,14 +66,14 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
   await expect(card).toBeVisible()
   // the source chip is the key's name; the title is the AI's own note; the status pill says it waits
-  await expect(card.locator('.pc2-m')).toContainText(KEY_NAME)
-  await expect(card.locator('.pc2-t')).toHaveText(`${MARK} note`)
+  await expect(card.locator('[data-testid="pc2-m"]')).toContainText(KEY_NAME)
+  await expect(card.locator('[data-testid="pc2-t"]')).toHaveText(`${MARK} note`)
   await expect(card.locator('[data-testid="pill"]', { hasText: '확인 대기' })).toBeVisible()
   await expect(card).toContainText(`구독 추가 · ${SUB}`)
   // the preview (spec 022 R-4: in the aside once the card is picked): rows before and after, and the month's transfer and
   // distribution before and after
-  await card.locator('button.pc2-b').click()
-  await expect(card.locator('button.pc2-b')).toHaveAttribute('aria-pressed', 'true')
+  await card.locator('button[data-testid="pc2-b"]').click()
+  await expect(card.locator('button[data-testid="pc2-b"]')).toHaveAttribute('aria-pressed', 'true')
   const det = page.locator(`[data-detail="${made.proposalId as string}"]`)
   await expect(det).toContainText(`구독 · ${SUB}`)
   await expect(det).toContainText(`체크리스트 · ${CHECK}`)
@@ -86,7 +89,7 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   // the sidebar badge counts the waiting proposals
   await expect(
     page
-      .locator('aside.side')
+      .locator('aside[data-testid="side"]')
       .getByRole('navigation', { name: '메뉴' })
       .getByRole('link', { name: /대기 중인 변경/ })
       .locator('[data-testid="count"]'),
@@ -159,7 +162,7 @@ test('pending: an AI spending proposal shows the month numbers, confirming it ad
   const digits = (x: string) => Number(x.replace(/[^\d]/g, ''))
   // spec 022: 지출's month card (the month's total out; was the 지출 반영 region's first column)
   const card0 = () => page.getByTestId('spend-month')
-  const outflow = async () => digits(await card0().locator('.spmv').innerText())
+  const outflow = async () => digits(await card0().locator('[data-testid="spmv"]').innerText())
   const spendNames = async () => (await state(request)).spendings.filter((x) => x.name === SPEND)
   expect(await spendNames()).toHaveLength(0)
   await page.goto('/spend/general')
@@ -187,20 +190,22 @@ test('pending: an AI spending proposal shows the month numbers, confirming it ad
   await page.goto('/pending')
   const pcard = page.locator(`[data-proposal="${made.proposalId as string}"]`)
   await expect(pcard).toBeVisible()
-  await expect(pcard.locator('.pc2-t')).toHaveText(`${MARK} spending note`)
+  await expect(pcard.locator('[data-testid="pc2-t"]')).toHaveText(`${MARK} spending note`)
   await expect(pcard.locator('[data-testid="pill"]', { hasText: '확인 대기' })).toBeVisible()
   // the card's effect line: this month's 여유 falls by the amount
   const fmt = (n: number) => n.toLocaleString('ko-KR')
-  await expect(pcard.locator('.pc2-l')).toContainText(fmt(SPEND_AMOUNT))
+  await expect(pcard.locator('[data-testid="pc2-l"]')).toContainText(fmt(SPEND_AMOUNT))
   // the rows: the spending and its round, with the name (spec 022 R-4: in the aside once the card is picked)
-  await pcard.locator('button.pc2-b').click()
+  await pcard.locator('button[data-testid="pc2-b"]').click()
   const det = page.locator(`[data-detail="${made.proposalId as string}"]`)
   await expect(det).toContainText(SPEND)
   await expect(det.locator('[data-row]')).toHaveCount(2)
   // the month numbers: the first month box shows this month's remainder before and after
   const box = det.locator('[data-month]').first()
   await expect(box).toBeVisible()
-  await expect(box.locator('.pmoh .num').first()).toContainText(String(Number(m0.month.slice(5))))
+  await expect(box.locator('[data-testid="pmoh"] b').first()).toContainText(
+    String(Number(m0.month.slice(5))),
+  )
   await expect(
     box.locator('dd', { hasText: '→' }).first(),
     'a distribution row moves',
@@ -324,6 +329,6 @@ async function pickLanguage(page: Page, value: 'browser' | 'en') {
   const saved = page.waitForResponse(
     (r) => r.url().endsWith('/api/preferences') && r.request().method() === 'PUT' && r.ok(),
   )
-  await choose(page.getByTestId('set-lang').locator('.ddtrig'), value)
+  await choose(page.getByTestId('set-lang').locator('[data-testid="ddtrig"]'), value)
   await saved
 }

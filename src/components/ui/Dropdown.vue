@@ -82,6 +82,7 @@ function lkey(e: KeyboardEvent) {
     :style="width ? { '--ddw': width } : undefined"
   >
     <button
+      data-testid="ddtrig"
       :id="id"
       ref="trig"
       class="ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand [.dd.full_&]:h-10 [.dd.full_&]:w-full [.dd.full_&]:min-w-0 [.dd.full_&]:rounded-[7px] [.dd.full_&]:px-2.5 [.dd.full_&]:py-0 [.dd.full_&]:text-14 [.dd.sm_&]:h-7.5! [.dd.sm_&]:min-w-[var(--ddw,_76px)]! [.dd.sm_&]:rounded-[7px] [.dd.sm_&]:pt-0! [.dd.sm_&]:pr-1.5! [.dd.sm_&]:pb-0! [.dd.sm_&]:pl-2! [.dd.sm_&]:text-12! [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:h-11 [.dlg_.dd.full_&]:h-11 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:px-3 [.dlg_.dd.full_&]:px-3 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:py-0 [.dlg_.dd.full_&]:py-0 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:text-15 [.dlg_.dd.full_&]:text-15"

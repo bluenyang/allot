@@ -144,10 +144,15 @@ const close = () => {
     data-testid="key-manage"
     @close="close"
   >
-    <div class="fld flex min-w-0 flex-col gap-2">
-      <span class="m-0 block text-13 font-semibold text-label">{{
-        t('settingsAi.nameShort')
-      }}</span>
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
+      <span
+        data-testid="field-label"
+        class="m-0 block text-13 font-semibold text-label"
+        >{{ t('settingsAi.nameShort') }}</span
+      >
       <div
         v-if="changing !== 'name'"
         class="setline flex items-center gap-2"
@@ -186,15 +191,26 @@ const close = () => {
         >
       </div>
     </div>
-    <div class="fld flex min-w-0 flex-col gap-2">
-      <span class="m-0 block text-13 font-semibold text-label">{{ t('settingsAi.colKey') }}</span
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
+      <span
+        data-testid="field-label"
+        class="m-0 block text-13 font-semibold text-label"
+        >{{ t('settingsAi.colKey') }}</span
       ><ReadValue class="font-['IBM_Plex_Mono',_monospace]">{{ k.start }}…</ReadValue
       ><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('settingsAi.keyOnce') }}</span>
     </div>
-    <div class="fld flex min-w-0 flex-col gap-2">
-      <span class="m-0 block text-13 font-semibold text-label">{{
-        t('settingsAi.scopeLabel')
-      }}</span>
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
+      <span
+        data-testid="field-label"
+        class="m-0 block text-13 font-semibold text-label"
+        >{{ t('settingsAi.scopeLabel') }}</span
+      >
       <div class="setline flex items-center gap-2">
         <Pill :tone="writes(k) ? 'in' : 'none'">{{ scopeText(k) }}</Pill
         ><span class="grow" /><Button
@@ -214,6 +230,7 @@ const close = () => {
         />
         <template v-if="scopeDraft.write"
           ><span
+            data-testid="field-label"
             id="m-confirm"
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('settingsAi.confirmLabel') }}</span
@@ -240,8 +257,15 @@ const close = () => {
       </template>
       <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('settingsAi.writeWarn') }}</span>
     </div>
-    <div class="fld flex min-w-0 flex-col gap-2">
-      <span class="m-0 block text-13 font-semibold text-label">{{ t('settingsAi.expiry') }}</span>
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
+      <span
+        data-testid="field-label"
+        class="m-0 block text-13 font-semibold text-label"
+        >{{ t('settingsAi.expiry') }}</span
+      >
       <div class="setline flex items-center gap-2">
         <ReadValue>{{
           t('settingsAi.expiresNow', { date: k.expiresAt ? dateOf(k.expiresAt) : t('common.none') })
@@ -286,8 +310,15 @@ const close = () => {
         >
       </template>
     </div>
-    <div class="fld flex min-w-0 flex-col gap-2">
-      <span class="m-0 block text-13 font-semibold text-label">{{ t('settingsAi.recent') }}</span>
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
+      <span
+        data-testid="field-label"
+        class="m-0 block text-13 font-semibold text-label"
+        >{{ t('settingsAi.recent') }}</span
+      >
       <KvList
         :items="[
           ...(writes(k) && made !== null

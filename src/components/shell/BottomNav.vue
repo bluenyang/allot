@@ -50,6 +50,7 @@ const moreLabel = computed(() =>
 
 <template>
   <nav
+    data-nav="bottom"
     class="hidden max-[760px]:grid max-[760px]:h-auto max-[760px]:self-end"
     :aria-label="t('shell.menu')"
     :style="{

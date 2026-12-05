@@ -146,8 +146,12 @@ async function confirmDelete() {
         :placeholder="t('income.editor.namePh')"
         data-testid="inc-name"
     /></Field>
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <span
+        data-testid="field-label"
         class="m-0 block text-13 font-semibold text-label"
         id="inc-cycle-l"
         >{{ t('income.editor.cycle') }} <HelpButton :text="t('income.editor.cycleTip')"
@@ -160,7 +164,10 @@ async function confirmDelete() {
     </div>
     <!-- the day first: choosing 해마다 adds the month beside it; the pair stays two columns on a phone too (.g2.keep) and
          the day's hint runs under both, so neither the day nor anything under it (the amount, the save button) moves -->
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <div
         class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
       >

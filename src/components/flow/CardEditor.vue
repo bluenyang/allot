@@ -208,7 +208,10 @@ const usageNow = computed(() => {
         data-testid="cd-day"
       />
     </Field>
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <Field
         v-slot="{ id, lid }"
         :label="t('accounts.cardEditor.usage')"

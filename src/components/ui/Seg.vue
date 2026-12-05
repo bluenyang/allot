@@ -11,6 +11,7 @@ const model = defineModel<K>({ required: true })
 
 <template>
   <div
+    data-testid="seg"
     class="seg inline-flex [scrollbar-width:none] gap-0.5 rounded-[10px] bg-soft p-0.75 [.dlg_&]:flex [.dlg_&]:w-full"
     role="group"
     :aria-label="labelledby ? undefined : label"
@@ -33,6 +34,7 @@ const model = defineModel<K>({ required: true })
       {{ x.label
       }}<span
         v-if="x.count !== undefined"
+        data-testid="seg-count"
         class="ml-0.5 inline-block min-w-[2ch] text-left text-11 font-bold text-ink-3 tabular-nums"
         >{{ x.count }}</span
       >

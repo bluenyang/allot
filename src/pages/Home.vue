@@ -954,7 +954,10 @@ async function saveAdd() {
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="home-where"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <h2 class="m-0 text-15 font-bold">{{ d22('whereTitle') }}</h2>
             <span class="text-12 text-ink-3 tabular-nums">{{ barHint }}</span>
           </div>
@@ -1028,7 +1031,10 @@ async function saveAdd() {
             class="scard flex min-w-0 [flex:2_1_280px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             data-testid="home-rest"
           >
-            <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <div
+              data-testid="sch"
+              class="sch flex flex-wrap items-baseline justify-between gap-2"
+            >
               <h2 class="m-0 text-15 font-bold">{{ splitTitle }}</h2>
               <OpenLink
                 v-if="dist.remainderTarget"
@@ -1050,7 +1056,9 @@ async function saveAdd() {
                 class="fillc flex w-full items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
                 :to="flowTo(ym)"
                 data-fill="cut"
-                ><span class="nm flex flex-col gap-0.5"
+                ><span
+                  data-testid="nm"
+                  class="nm flex flex-col gap-0.5"
                   ><b class="text-14 font-semibold">{{ d22('fillCut') }}</b
                   ><small class="text-12 text-ink-3">{{ d22('fillCutSub') }}</small></span
                 ><b class="text-rest-ink tabular-nums">{{ fmtMoney(-fig.rest) }}</b></RouterLink
@@ -1059,7 +1067,9 @@ async function saveAdd() {
                 class="fillc flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
                 aria-disabled="true"
                 data-fill="emg"
-                ><span class="nm flex flex-col gap-0.5"
+                ><span
+                  data-testid="nm"
+                  class="nm flex flex-col gap-0.5"
                   ><b class="text-14 font-semibold">{{ d22('fillEmg') }}</b
                   ><small class="text-12 text-ink-3">{{ t('shell.soon') }}</small></span
                 ></span
@@ -1068,7 +1078,9 @@ async function saveAdd() {
                 class="fillc flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
                 aria-disabled="true"
                 data-fill="next"
-                ><span class="nm flex flex-col gap-0.5"
+                ><span
+                  data-testid="nm"
+                  class="nm flex flex-col gap-0.5"
                   ><b class="text-14 font-semibold">{{ d22('fillNext') }}</b
                   ><small class="text-12 text-ink-3">{{ t('shell.soon') }}</small></span
                 ></span
@@ -1464,6 +1476,7 @@ async function saveAdd() {
       <!-- the aside: shows only; a chosen number shows what makes it (on a phone as a bottom sheet) -->
       <template v-if="box">
         <div
+          data-testid="sheetbg"
           v-if="phone"
           class="hidden max-[760px]:fixed max-[760px]:inset-0 max-[760px]:z-65 max-[760px]:block max-[760px]:bg-scrim"
           aria-hidden="true"
@@ -1475,6 +1488,7 @@ async function saveAdd() {
             'sheet max-[760px]:fixed max-[760px]:right-0 max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:z-66 max-[760px]:max-h-[85vh] max-[760px]:overflow-y-auto max-[760px]:rounded-[12px_12px_0_0] max-[760px]:border max-[760px]:border-line-2 max-[760px]:shadow-[0_16px_40px_var(--sh-18)] max-[760px]:[border-bottom:0]':
               phone,
           }"
+          :data-sheet="phone ? '' : undefined"
           :data-box="box"
         >
           <template #actions
@@ -1726,7 +1740,9 @@ async function saveAdd() {
             class="todo2 flex items-center gap-2.5 rounded-[10px] bg-soft p-2.5"
             :data-todo="x.key"
           >
-            <span class="nm flex min-w-0 flex-1 flex-col gap-0.5"
+            <span
+              data-testid="nm"
+              class="nm flex min-w-0 flex-1 flex-col gap-0.5"
               ><b
                 class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold text-ellipsis whitespace-nowrap"
                 v-ell
@@ -1755,7 +1771,10 @@ async function saveAdd() {
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="home-soon"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <h2 class="m-0 text-15 font-bold">{{ t('dashboard.home.soon') }}</h2>
             <span class="text-12 text-ink-3">{{ t('dashboard.home.soonAux') }}</span>
           </div>

@@ -11,7 +11,7 @@ export async function go(page: Page, hash: keyof typeof PATH, tab?: string) {
   if (tab)
     await page
       .getByRole('tab', { name: tab })
-      .or(page.locator('.seg').getByRole('button', { name: tab }))
+      .or(page.locator('[data-testid="seg"]').getByRole('button', { name: tab }))
       .first()
       .click()
 }
@@ -30,7 +30,7 @@ export async function reload(page: Page, hash: Parameters<typeof go>[1], tab?: s
 export async function menu(page: Page, name: string) {
   // the name starts the link's name: 대기 중인 변경 carries its count ("대기 중 1건")
   await page
-    .locator('aside.side')
+    .locator('aside[data-testid="side"]')
     .getByRole('link', { name: new RegExp(`^${name}`) })
     .first()
     .click()
@@ -117,8 +117,8 @@ const monthsBetween = (a: string, b: string) =>
  */
 export async function fillDate(field: Locator, ymd: string) {
   const page = field.page()
-  await field.locator('.dptrig').first().click()
-  const card = page.locator('.dppop')
+  await field.locator('[data-testid="dptrig"]').first().click()
+  const card = page.locator('[data-testid="dppop"]')
   await expect(card).toBeVisible()
   let diff = monthsBetween(
     (await card.locator('[data-ym]').getAttribute('data-ym'))!,
@@ -140,7 +140,7 @@ export async function fillDate(field: Locator, ymd: string) {
   for (const [n, name] of steps) {
     while (n > 0 ? diff >= n : diff <= n) {
       await card
-        .locator('.mphead')
+        .locator('[data-testid="mphead"]')
         .getByRole('button', { name: ko ? name : en[name], exact: true })
         .click()
       diff -= n
@@ -152,8 +152,8 @@ export async function fillDate(field: Locator, ymd: string) {
 
 /** The `YYYY-MM-DD` a DateField holds ('' for none). */
 export async function readDate(field: Locator) {
-  await field.locator('.dptrig').first().waitFor()
-  return (await field.locator('.dptrig').first().getAttribute('data-value')) ?? ''
+  await field.locator('[data-testid="dptrig"]').first().waitFor()
+  return (await field.locator('[data-testid="dptrig"]').first().getAttribute('data-value')) ?? ''
 }
 
 /**
@@ -163,13 +163,13 @@ export async function readDate(field: Locator) {
  */
 export async function fillMonth(field: Locator, ym: string) {
   const page = field.page()
-  await field.locator('.mptrig').first().click()
-  const card = page.locator('.mppop')
+  await field.locator('[data-testid="mptrig"]').first().click()
+  const card = page.locator('[data-testid="mppop"]')
   await expect(card).toBeVisible()
   const year = async () => Number(await card.locator('[data-year]').getAttribute('data-year'))
   const [prev, next] = [
-    card.locator('.mphead .mpstep').first(),
-    card.locator('.mphead .mpstep').last(),
+    card.locator('[data-testid="mphead"] [data-testid="mpstep"]').first(),
+    card.locator('[data-testid="mphead"] [data-testid="mpstep"]').last(),
   ]
   let d = Number(ym.slice(0, 4)) - (await year())
   for (; d > 0; d--) await next.click()
@@ -181,17 +181,17 @@ export async function fillMonth(field: Locator, ym: string) {
 
 /** The `YYYY-MM` a MonthPicker field holds ('' for none). */
 export async function readMonth(field: Locator) {
-  await field.locator('.mptrig').first().waitFor()
-  return (await field.locator('.mptrig').first().getAttribute('data-value')) ?? ''
+  await field.locator('[data-testid="mptrig"]').first().waitFor()
+  return (await field.locator('[data-testid="mptrig"]').first().getAttribute('data-value')) ?? ''
 }
 
 /** Empty a clearable MonthPicker field: its card's 비우기 (Clear). */
 export async function clearMonth(field: Locator) {
   const page = field.page()
-  await field.locator('.mptrig').first().click()
-  const card = page.locator('.mppop')
+  await field.locator('[data-testid="mptrig"]').first().click()
+  const card = page.locator('[data-testid="mppop"]')
   await card
-    .locator('.mpfoot')
+    .locator('[data-testid="mpfoot"]')
     .getByRole('button', { name: /^(비우기|Clear)$/ })
     .click()
   await expect(card).toBeHidden()
@@ -203,16 +203,16 @@ export const section = (page: Page, name: string | RegExp) =>
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /**
- * A field of a form by its label (spec 022: the kit's `.fld`, its label `.lbl`). A DateField, MonthPicker or Dropdown in it
+ * A field of a form by its label (spec 022: the kit's `[data-testid="field"]`, its label `[data-testid="field-label"]`). A DateField, MonthPicker or Dropdown in it
  * is named by the label (aria-labelledby), not wrapped in a role=group as before; `fillDate`/`readDate` take this field.
  * The label may carry `*`, `(선택)` and a 도움말 button after the words.
  */
 export const fld = (scope: Locator | Page, label: string) => {
   const page = 'context' in scope ? scope : scope.page() // the inner locator of `has` is relative: built from the page
   return scope
-    .locator('.fld, [data-testid="field"]')
+    .locator('[data-testid="field"]')
     .filter({
-      has: page.locator('.lbl, [data-testid="field-label"]', {
+      has: page.locator('[data-testid="field-label"]', {
         hasText: new RegExp(`^\\s*${esc(label)}\\s*(\\*|\\(선택\\)|\\(optional\\))?\\s*$`, 'i'),
       }),
     })

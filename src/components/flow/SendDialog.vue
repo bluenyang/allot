@@ -202,8 +202,12 @@ async function save() {
         data-testid="tr-name"
     /></Field>
     <template v-if="isPay">
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="sd-how-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('flow.send.how')
@@ -265,8 +269,12 @@ async function save() {
             data-testid="tr-day"
           />
         </Field>
-        <div class="fld flex min-w-0 flex-col gap-2">
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
           <span
+            data-testid="field-label"
             id="sd-shift-l"
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('settings.general.shiftLabel') }}</span

@@ -239,8 +239,12 @@ function save() {
           <ReadValue><span class="tabular-nums">{{ t('mf.edit.dateV', { day }) }}</span></ReadValue>
         </Field>
       </div>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="fe-scope-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('mf.edit.scope') }}</span

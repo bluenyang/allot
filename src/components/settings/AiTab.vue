@@ -161,7 +161,10 @@ const mcpOn = ref(true)
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="mcp-server"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <span class="flex flex-wrap items-center gap-2"
           ><h2 class="m-0 text-15 font-bold">
             {{ t('settings.d22.mcpTitle')
@@ -183,10 +186,14 @@ const mcpOn = ref(true)
             :label="`${t('settings.d22.mcpSwitch')} · ${t('shell.soon')}`"
         /></span>
       </div>
-      <div class="fld flex min-w-0 flex-col gap-1.5">
-        <span class="m-0 block text-12 font-semibold text-label">{{
-          t('settings.d22.mcpUrl')
-        }}</span
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-1.5"
+      >
+        <span
+          data-testid="field-label"
+          class="m-0 block text-12 font-semibold text-label"
+          >{{ t('settings.d22.mcpUrl') }}</span
         ><CopyRow
           :value="url"
           :label="t('settings.d22.copyUrl')"
@@ -219,7 +226,10 @@ const mcpOn = ref(true)
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="api-keys"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <span class="flex flex-wrap items-center gap-2"
           ><h2 class="m-0 text-15 font-bold">
             {{ t('settingsAi.apiKey') }}<HelpButton :text="t('settings.d22.keySub')" />
@@ -293,7 +303,10 @@ const mcpOn = ref(true)
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="app-config"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">
           {{ t('settings.d22.cfgTitle')
           }}<HelpButton
@@ -318,7 +331,10 @@ const mcpOn = ref(true)
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="ai-models"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">
           {{ t('settingsAi.modelTitle') }}<HelpButton :text="t('settingsAi.modelText')" />
         </h2>

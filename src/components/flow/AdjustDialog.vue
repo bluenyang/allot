@@ -213,8 +213,12 @@ function revert() {
         </button>
       </div>
     </Field>
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <span
+        data-testid="field-label"
         id="ad-scope-l"
         class="m-0 block text-13 font-semibold text-label"
         >{{ t('budget.adjust.scope') }}</span
@@ -265,9 +269,11 @@ function revert() {
         :hint="preview.after < 0 ? t('budget.total.short') : undefined"
       />
       <template v-if="itemRows.length">
-        <span class="m-0 block text-13 font-semibold text-label">{{
-          t(amountSplit ? 'budget.total.amountSpread' : 'budget.total.redo')
-        }}</span>
+        <span
+          data-testid="field-label"
+          class="m-0 block text-13 font-semibold text-label"
+          >{{ t(amountSplit ? 'budget.total.amountSpread' : 'budget.total.redo') }}</span
+        >
         <SumLine
           v-for="r in itemRows"
           :key="r.account.id"

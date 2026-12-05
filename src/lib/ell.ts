@@ -5,6 +5,11 @@ import type { Directive } from 'vue'
 
 import { hideTip, showTip } from './tooltip'
 
+/** What a `v-ell` element wears: one line cut with …, or (`v-ell="2"`) two lines. The elements carry these classes themselves. */
+export const ELL = 'block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap'
+export const ELL2 =
+  '[display:-webkit-box] min-w-0 overflow-hidden whitespace-normal break-keep wrap-anywhere [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]'
+
 interface St {
   lines: number
   h: Record<string, () => void>
@@ -18,7 +23,6 @@ function isCut(el: HTMLElement, lines: number) {
 export const vEll: Directive<HTMLElement, number | undefined> = {
   mounted(el, b) {
     const s: St = { lines: b.value ?? 1, h: {} }
-    el.classList.add(s.lines > 1 ? 'ell2' : 'ell')
     s.h = {
       mouseenter: () => {
         if (isCut(el, s.lines)) showTip(el, (el.textContent ?? '').trim())

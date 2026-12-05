@@ -97,7 +97,9 @@ const effects = computed(() =>
         class="flex flex-col gap-1.5"
         :data-month="mo.month"
       >
-        <span class="flex flex-wrap justify-between gap-2 text-13"
+        <span
+          data-testid="pmoh"
+          class="flex flex-wrap justify-between gap-2 text-13"
           ><b class="tabular-nums">{{ monthLabel(mo.month) }}</b
           ><b
             v-if="net(mo)"

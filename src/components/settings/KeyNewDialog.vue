@@ -118,8 +118,12 @@ async function make() {
           :placeholder="t('settingsAi.namePh')"
           data-testid="key-name"
       /></Field>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="k-scope"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('settingsAi.scopeLabel') }}</span
@@ -131,10 +135,12 @@ async function make() {
         />
       </div>
       <div
+        data-testid="field"
         v-if="draft.write"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="k-confirm"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('settingsAi.confirmLabel') }}</span
@@ -150,8 +156,12 @@ async function make() {
           >{{ t('settingsAi.writeWarn') }}</Note
         >
       </div>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="k-exp"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('settingsAi.expiry') }}</span

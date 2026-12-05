@@ -49,7 +49,8 @@ const page = computed(() => route.meta.page ?? 'home')
 const pendingN = computed(() => store.pendingProposals + goalCount.value)
 
 const moreOpen = ref(false)
-const moreBack = () => document.querySelector<HTMLElement>('.mnav button[aria-haspopup]')?.focus()
+const moreBack = () =>
+  document.querySelector<HTMLElement>('[data-nav="bottom"] button[aria-haspopup]')?.focus()
 const closeMore = () => {
   moreOpen.value = false
   moreBack()

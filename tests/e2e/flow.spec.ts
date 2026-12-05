@@ -53,7 +53,7 @@ const kpi = (page: Page, k: string) => page.locator(`[data-kpi="${k}"] [data-tes
 const box = (page: Page) => page.getByTestId('flow-box')
 const node = (page: Page, key: string) =>
   page.locator(`[data-testid=flow-map] [data-node="${key}"]`)
-const dialog = (page: Page) => page.locator('.dlg').last()
+const dialog = (page: Page) => page.locator('[data-testid="dlg"]').last()
 async function open(page: Page, path = '/flow') {
   await page.goto(path)
   await expect(page.getByTestId('flow')).toBeVisible()
@@ -97,13 +97,18 @@ test.describe.serial('자금 흐름', () => {
     const b = box(page)
     await expect(b.getByTestId('acc-in')).toBeVisible()
     await expect(b.getByTestId('acc-out')).toBeVisible()
-    const inSum = digits(await b.getByTestId('acc-in').locator('b.big').innerText())
-    const outSum = digits(await b.getByTestId('acc-out').locator('.sh b').innerText())
+    const inSum = digits(await b.getByTestId('acc-in').locator('b[data-testid="big"]').innerText())
+    const outSum = digits(
+      await b.getByTestId('acc-out').locator('[data-testid="sh"] b').innerText(),
+    )
     expect(digits(await b.getByTestId('left-here').innerText())).toBe(inSum - outSum)
     const needed = b.getByTestId('needed')
     await expect(needed).toBeVisible()
-    const total = digits(await needed.locator('.sh b').innerText())
-    const lines = await needed.getByTestId('needed-line').locator('.am b').allInnerTexts()
+    const total = digits(await needed.locator('[data-testid="sh"] b').innerText())
+    const lines = await needed
+      .getByTestId('needed-line')
+      .locator('[data-testid="am"] b')
+      .allInnerTexts()
     // each line is shown in whole won: the sum is within a won per line
     expect(Math.abs(lines.reduce((a, s) => a + digits(s), 0) - total)).toBeLessThanOrEqual(
       lines.length,
@@ -126,11 +131,14 @@ test.describe.serial('자금 흐름', () => {
     await node(page, `oc:${media.id}`).click()
     const moved = box(page).getByTestId('moved-item')
     await expect(moved.first()).toBeVisible()
-    for (const t of await moved.locator('.am b').allInnerTexts())
+    for (const t of await moved.locator('[data-testid="am"] b').allInnerTexts())
       expect(digits(t)).toBeGreaterThan(0)
     await expect(moved.first()).toHaveAttribute('data-where', `bill:${visa.id}`)
     await expect(
-      box(page).getByTestId('outgo-item').locator('.am b').filter({ hasText: /^₩0$/ }),
+      box(page)
+        .getByTestId('outgo-item')
+        .locator('[data-testid="am"] b')
+        .filter({ hasText: /^₩0$/ }),
     ).toHaveCount(0)
     // to the bill: dated the card's billing day (14)
     await moved.first().getByRole('button').click()
@@ -281,7 +289,7 @@ test.describe.serial('자금 흐름', () => {
     const row = page.getByTestId('flow-mini').locator(`[data-node="ac:${subs}"]`).first()
     await expect(row).toBeVisible()
     await row.click()
-    await expect(box(page)).toHaveClass(/sheet/)
+    await expect(box(page)).toHaveAttribute('data-sheet', '')
     await expect(box(page).getByTestId('acc-in')).toBeVisible()
     const o = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

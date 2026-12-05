@@ -131,10 +131,12 @@ async function decide(accept: boolean) {
             <Icon name="alert" /><span>{{ t('oauth.consent.noneAsked') }}</span>
           </p>
           <div
+            data-testid="field"
             v-else
             class="fld flex min-w-0 flex-col gap-1.5"
           >
             <p
+              data-testid="field-label"
               id="c-scope"
               class="m-0 block text-13 font-semibold text-label"
             >

@@ -862,8 +862,12 @@ const setDate = (i: number, v: string) => {
           :placeholder="t('spending.ed.namePh')"
           data-testid="sp-name"
       /></Field>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <label
+          data-testid="field-label"
           class="m-0 block text-13 font-semibold text-label"
           for="sp-amount"
           >{{ t('spending.ed.amount') }} <span class="text-warn-ink">*</span></label
@@ -885,8 +889,12 @@ const setDate = (i: number, v: string) => {
           </div>
         </div>
       </div>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="sp-bought-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.bought') }} <HelpButton :text="t('spending.ed.boughtTip')"
@@ -902,15 +910,27 @@ const setDate = (i: number, v: string) => {
         v-if="foreign"
         class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]"
       >
-        <div class="fld flex min-w-0 flex-col gap-2">
-          <span class="m-0 block text-13 font-semibold text-label"
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('spending.ed.fx') }}
             <HelpButton :text="t('spending.ed.fxTip', { buffer: fxDefault.buffer })"
           /></span>
           <ReadValue data-testid="sp-fx">{{ usdLine }}</ReadValue>
         </div>
-        <div class="fld flex min-w-0 flex-col gap-2">
-          <span class="m-0 block text-13 font-semibold text-label">{{ t('spending.ed.krw') }}</span>
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
+            >{{ t('spending.ed.krw') }}</span
+          >
           <ReadValue
             class="tabular-nums"
             data-testid="sp-krw"
@@ -918,8 +938,12 @@ const setDate = (i: number, v: string) => {
           >
         </div>
       </div>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="sp-cat-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.category') }}</span
@@ -947,8 +971,12 @@ const setDate = (i: number, v: string) => {
         :sub="summary.date"
         :value="summary.amt"
       />
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="sp-how-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.how') }} <HelpButton :text="t('spending.ed.howTip')"
@@ -960,10 +988,12 @@ const setDate = (i: number, v: string) => {
         />
       </div>
       <div
+        data-testid="field"
         v-if="isBuf"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="sp-bcard-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.bufCard') }} <span class="text-warn-ink">*</span> <HelpButton
@@ -989,10 +1019,12 @@ const setDate = (i: number, v: string) => {
         /></Note>
       </div>
       <div
+        data-testid="field"
         v-if="multi"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="sp-n-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ countLabel }}</span
@@ -1016,10 +1048,12 @@ const setDate = (i: number, v: string) => {
         />
       </Field>
       <div
+        data-testid="field"
         v-if="how === 'installment'"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="sp-fee-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.interest') }} <HelpButton :text="t('spending.ed.interestTip')"
@@ -1055,10 +1089,12 @@ const setDate = (i: number, v: string) => {
         />
       </Field>
       <div
+        data-testid="field"
         v-if="!isBuf"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="sp-pay-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.payBy') }} <HelpButton :text="t('spending.ed.payByTip')"
@@ -1073,10 +1109,12 @@ const setDate = (i: number, v: string) => {
         />
       </div>
       <div
+        data-testid="field"
         v-if="cardShown"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="sp-card-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.card') }}
@@ -1093,8 +1131,12 @@ const setDate = (i: number, v: string) => {
         />
       </div>
       <template v-if="isBuf">
-        <div class="fld flex min-w-0 flex-col gap-2">
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
           <span
+            data-testid="field-label"
             id="sp-refill-l"
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('spending.ed.refillFrom') }}
@@ -1112,9 +1154,16 @@ const setDate = (i: number, v: string) => {
           class="fld flex min-w-0 flex-col gap-2"
           data-testid="sp-gauge"
         >
-          <span class="m-0 block text-13 font-semibold text-label">{{
-            t('spending.ed.gaugeUse', { buffer: fmtMoney(gauge.buffer), use: fmtMoney(gauge.use) })
-          }}</span>
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
+            >{{
+              t('spending.ed.gaugeUse', {
+                buffer: fmtMoney(gauge.buffer),
+                use: fmtMoney(gauge.use),
+              })
+            }}</span
+          >
           <RatioBar
             :parts="gaugeParts"
             :label="
@@ -1148,11 +1197,13 @@ const setDate = (i: number, v: string) => {
       </template>
       <template v-else-if="customRound">
         <div
+          data-testid="field"
           v-for="(d, i) in customDates"
           :key="i"
           class="fld flex min-w-0 flex-col gap-2"
         >
           <span
+            data-testid="field-label"
             :id="`sp-d${i}-l`"
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('spending.ed.roundDate', { no: i + 1 }) }}</span
@@ -1167,10 +1218,12 @@ const setDate = (i: number, v: string) => {
         </div>
       </template>
       <div
+        data-testid="field"
         v-else
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="sp-first-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ firstLabel }}</span
@@ -1191,8 +1244,13 @@ const setDate = (i: number, v: string) => {
         :sub="summary.date"
         :value="summary.amt"
       />
-      <div class="fld flex min-w-0 flex-col gap-2">
-        <span class="m-0 block text-13 font-semibold text-label"
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
+        <span
+          data-testid="field-label"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.rounds') }} <HelpButton :text="planHint"
         /></span>
         <div
@@ -1258,10 +1316,12 @@ const setDate = (i: number, v: string) => {
         :value="whereLine"
       />
       <div
+        data-testid="field"
         v-if="how === 'lump'"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="sp-st-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.inst.round.state') }} <HelpButton :text="t('spending.ed.stateTip')"

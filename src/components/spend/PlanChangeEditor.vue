@@ -267,8 +267,12 @@ async function confirmDelete() {
           data-testid="pc-sub"
         />
       </Field>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="c-eff-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.effective')
@@ -301,8 +305,12 @@ async function confirmDelete() {
           v-model="planText"
           :placeholder="t('subscriptions.newPlanPh')"
       /></Field>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <label
+          data-testid="field-label"
           class="m-0 block text-13 font-semibold text-label"
           for="c-amt"
           >{{ t('subscriptions.newAmount') }}</label
@@ -333,8 +341,12 @@ async function confirmDelete() {
           decimal
           prefix=""
       /></Field>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="c-cy-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.billingCycle') }}</span
@@ -345,8 +357,12 @@ async function confirmDelete() {
           labelledby="c-cy-l"
         />
       </div>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="c-st-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.status') }}</span

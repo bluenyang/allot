@@ -97,6 +97,7 @@ function key(e: KeyboardEvent) {
 <template>
   <span class="relative flex w-full items-center gap-1.5">
     <button
+      data-testid="dptrig"
       :id="id"
       ref="trig"
       class="dptrig inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-card px-3 py-0 text-left text-ink hover:border-brand aria-[expanded=true]:border-brand [.dlg_&]:text-15"
@@ -132,6 +133,7 @@ function key(e: KeyboardEvent) {
         @click="open = false"
       />
       <span
+        data-testid="dppop"
         ref="pop"
         class="fixed z-41 flex w-75 flex-col gap-1.5 rounded-[12px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)]"
         role="dialog"
@@ -139,11 +141,13 @@ function key(e: KeyboardEvent) {
         @keydown="key"
       >
         <span
+          data-testid="mphead"
           class="mphead flex items-center justify-between"
           :data-ym="`${view.y}-${String(view.m).padStart(2, '0')}`"
         >
           <span class="inline-flex gap-0.5">
             <button
+              data-testid="mpstep"
               v-tip="t('kit.prevYear')"
               class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink"
               type="button"
@@ -160,6 +164,7 @@ function key(e: KeyboardEvent) {
               />
             </button>
             <button
+              data-testid="mpstep"
               class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink"
               type="button"
               :aria-label="t('kit.prevMonth')"
@@ -174,6 +179,7 @@ function key(e: KeyboardEvent) {
           <b class="text-16 font-extrabold tabular-nums">{{ head }}</b>
           <span class="inline-flex gap-0.5">
             <button
+              data-testid="mpstep"
               class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink"
               type="button"
               :aria-label="t('kit.nextMonth')"
@@ -185,6 +191,7 @@ function key(e: KeyboardEvent) {
               />
             </button>
             <button
+              data-testid="mpstep"
               v-tip="t('kit.nextYear')"
               class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink"
               type="button"
@@ -238,6 +245,7 @@ function key(e: KeyboardEvent) {
           </button>
         </span>
         <span
+          data-testid="mpfoot"
           class="flex items-center justify-between gap-2 border-t border-t-pale pt-2 text-12 text-ink-3"
           ><button
             class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"

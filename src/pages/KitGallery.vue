@@ -2603,7 +2603,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 class="[flex:0_1_400px]!"
               >
                 <PanelSection title="고른 줄">
-                  <div class="sh flex items-baseline justify-between gap-2.5">
+                  <div
+                    data-testid="sh"
+                    class="sh flex items-baseline justify-between gap-2.5"
+                  >
                     <span class="text-12 text-ink-3">{{ sel.sub }}</span
                     ><Mark
                       :mark="selMark"
@@ -2669,6 +2672,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     aria-hidden="true"
                   >
                     <div
+                      data-testid="gtm"
                       class="focus-visible:outline-offset--2 grid w-full cursor-default grid-cols-[minmax(0,_1.4fr)_140px_minmax(0,_1fr)_minmax(0,_1.3fr)_130px] items-center gap-3 border-0 bg-transparent pt-2.5 pr-0 pb-2.5 pl-5 text-left text-12 font-semibold text-ink-3 focus-visible:[outline:2px_solid_var(--ink)] max-[760px]:grid-cols-[minmax(0,_1fr)_auto] max-[760px]:gap-2.5 max-[760px]:[grid-template-areas:'n_a'_'g_g'_'e_e']"
                     >
                       <span>이름</span
@@ -3012,7 +3016,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   ><Mark
                     :mark="x[1]"
                     focusable
-                  /><span class="am flex flex-col items-end"
+                  /><span
+                    data-testid="am"
+                    class="am flex flex-col items-end"
                     ><b class="tabular-nums">{{ x[1].main }}</b
                     ><small
                       v-if="x[1].hasD"
@@ -3492,8 +3498,12 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     >
                       <Icon name="phone" />로그인하면 앱으로 돌아가요.
                     </p>
-                    <div class="fld flex min-w-0 flex-col gap-1.5">
+                    <div
+                      data-testid="field"
+                      class="fld flex min-w-0 flex-col gap-1.5"
+                    >
                       <label
+                        data-testid="field-label"
                         class="m-0 block text-13 font-semibold text-label"
                         for="lg-email"
                         >이메일</label
@@ -3505,8 +3515,12 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         autocomplete="off"
                       />
                     </div>
-                    <div class="fld flex min-w-0 flex-col gap-1.5">
+                    <div
+                      data-testid="field"
+                      class="fld flex min-w-0 flex-col gap-1.5"
+                    >
                       <label
+                        data-testid="field-label"
                         class="m-0 block text-13 font-semibold text-label"
                         for="lg-pw"
                         >비밀번호</label

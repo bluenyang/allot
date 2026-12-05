@@ -120,12 +120,14 @@ const digits = (s: string) => {
 // spec 022 R-4: the month's reflection card is the aside's "이 돈이 나가는 곳": three rows, in the same order as the card's
 // three columns before (여유에서 빠지는 돈 · 구독 이체에 더하는 돈 · N월 여유), each a kit PanelRow (.mkrow: name, line, amount)
 const card = (page: Page) => page.getByTestId('spend-goes')
-const col = (page: Page, i: number) => card(page).locator('.mkrow').nth(i)
+const col = (page: Page, i: number) => card(page).locator('[data-testid="mkrow"]').nth(i)
 const big = async (page: Page, i: number) =>
-  digits(await col(page, i).locator('.am b.num').first().innerText())
+  digits(await col(page, i).locator('[data-testid="am"] b').first().innerText())
 /** The amounts written in a row's line (`일반 ₩1, 할부 ₩2`; `구독 통장 이체 ₩1 → ₩2 · …`), in order. */
 const lineAmounts = async (page: Page, i: number) =>
-  ((await col(page, i).locator('.nm small').innerText()).match(/₩[\d,]+/g) ?? []).map(digits)
+  (
+    (await col(page, i).locator('[data-testid="nm"] small').innerText()).match(/₩[\d,]+/g) ?? []
+  ).map(digits)
 /** A view of the 구독 tab (spec 022: a segmented control 구독 보기, was a tab list). */
 const subView = (page: Page, name: string) =>
   page
@@ -205,7 +207,7 @@ test('(S-5) a negative remainder says 모자라요, keeps other amounts, and lin
   await withSpendings(request, [lump(`${MARK}-over`, 900_000_000, 'salary')], async () => {
     await page.reload()
     const rem = col(page, 2)
-    await expect(rem.locator('.am b.num')).toContainText('−₩')
+    await expect(rem.locator('[data-testid="am"] b')).toContainText('−₩')
     expect(await big(page, 2)).toBe(rem0 - 900_000_000)
     await expect(card(page).getByText('모자라요', { exact: true })).toBeVisible()
     await expect(rem).toContainText('다른 금액은 자동으로 바꾸지 않아요')
@@ -334,13 +336,16 @@ const gSet = (): Record<string, G> => ({
 })
 // spec 022 R-4: the 일반 table is .sptbl (날짜 · 이름 · 예상 · 실제 · 반영 · 상태 · 수정); the three summary cards are .spkp .spk
 // (head: title and "N건", then the amount); the list shows the picked month unless 보는 달 is 전체
-const gRow = (page: Page, name: string) => page.locator('table.sptbl tbody tr', { hasText: name })
-const gCards = (page: Page) => page.locator('.spkp .spk')
+const gRow = (page: Page, name: string) =>
+  page.locator('table[data-testid="sptbl"] tbody tr', { hasText: name })
+const gCards = (page: Page) => page.locator('[data-testid="spkp"] [data-testid="spk"]')
 const firstWon = (s: string) => digits(s.match(/−?₩[\d,]+/)?.[0] ?? '')
 const readK = async (page: Page) => {
   const k = async (i: number) => [
-    firstWon(await gCards(page).nth(i).locator('.spkv').innerText()),
-    digits(await gCards(page).nth(i).locator('.sch .hint').innerText()),
+    firstWon(await gCards(page).nth(i).locator('[data-testid="spkv"]').innerText()),
+    digits(
+      await gCards(page).nth(i).locator('[data-testid="sch"] [data-testid="hint"]').innerText(),
+    ),
   ]
   const [[k1, k1n], [k2, k2n], [k3, k3n]] = [await k(0), await k(1), await k(2)]
   return { k1: k1!, k1n: k1n!, k2: k2!, k2n: k2n!, k3: k3!, k3n: k3n! }
@@ -397,11 +402,11 @@ test('(S-6, S-7) the 일반 tab: rows, states, 반영 text, filters, counts and 
     await allMonths(page)
     // sorted by payment date (the date it was bought: 결제일); the rows carry their state, their month and the reason, their amounts
     const order = await page
-      .locator('table.sptbl tbody tr')
+      .locator('table[data-testid="sptbl"] tbody tr')
       .evaluateAll(
         (trs, m) =>
           trs
-            .map((t) => t.querySelector('b.spnm')?.textContent ?? '')
+            .map((t) => t.querySelector('b[data-testid="spnm"]')?.textContent ?? '')
             .filter((x) => x.startsWith(m)),
         `${MARK}-g`,
       )
@@ -509,10 +514,10 @@ test('(S-6, S-7) the 일반 tab: rows, states, 반영 text, filters, counts and 
     // the edit button opens the editor (W-7)
     await expect(page.getByRole('button', { name: `${names.bill} 수정` })).toBeEnabled()
     // the note under the list names the billing day and links to the 할부 tab
-    await expect(page.locator('.spfoot')).toContainText(
+    await expect(page.locator('[data-testid="spfoot"]')).toContainText(
       `카드는 청구일(매달 ${billingDay}일) 바로 앞 월급의 달이에요`,
     )
-    await page.locator('.spfoot').getByRole('link', { name: '할부' }).click()
+    await page.locator('[data-testid="spfoot"]').getByRole('link', { name: '할부' }).click()
     await expect(page).toHaveURL(/\/spend\/inst$/)
   })
   await page.goto('/spend/general')
@@ -721,7 +726,7 @@ test.describe('(V-6 preservation) the 구독 tab saves what the 0.1.4 editor sav
     await page.reload()
     await go(page, 'subs', '변경 일정')
     await expect(
-      page.locator('.spchg').filter({ hasText: sub.name }).getByText('미반영'),
+      page.locator('[data-testid="spchg"]').filter({ hasText: sub.name }).getByText('미반영'),
     ).toBeVisible()
   })
 })
@@ -783,22 +788,25 @@ const instBody = (
 })
 // spec 022 R-4: the 할부 tab is a list of cards (.spi: name, the how/next/method line, the round strip); "회차 보기" opens the
 // card's detail in place (.spdet: the numbers as KvTiles, the rounds table, the notes) — before, a list and a detail pane
-const instRows = (page: Page) => page.locator('.spdet .sptbl tbody tr')
+const instRows = (page: Page) =>
+  page.locator('[data-testid="spdet"] [data-testid="sptbl"] tbody tr')
 const kv = (page: Page, name: string) =>
   page
-    .locator('.spdet [data-testid="kv-tiles"] > div')
-    .filter({ has: page.locator('.k', { hasText: new RegExp(`^${name}$`) }) })
+    .locator('[data-testid="spdet"] [data-testid="kv-tiles"] > div')
+    .filter({ has: page.locator('[data-testid="kv-k"]', { hasText: new RegExp(`^${name}$`) }) })
 const kvv = async (page: Page, name: string) =>
-  digits(await kv(page, name).locator('.v').innerText())
+  digits(await kv(page, name).locator('[data-testid="kv-v"]').innerText())
 const listItem = (page: Page, name: string) =>
-  page.locator('.spi').filter({ has: page.locator('b.spnm', { hasText: new RegExp(`^${name}$`) }) })
+  page
+    .locator('[data-testid="spi"]')
+    .filter({ has: page.locator('b[data-testid="spnm"]', { hasText: new RegExp(`^${name}$`) }) })
 /** The card's round strip, named "<name> 회차, N회 중 M회 냄" (the list's "M/N회 냄" before). */
-const strip = (page: Page, name: string) => listItem(page, name).locator('.rcells')
+const strip = (page: Page, name: string) => listItem(page, name).locator('[data-testid="rcells"]')
 /** Open a card's detail (its 회차 보기), unless it is open. */
 async function openInst(page: Page, name: string) {
   const b = listItem(page, name).locator('button[aria-expanded]')
   if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click()
-  await expect(listItem(page, name).locator('.spdet')).toBeVisible()
+  await expect(listItem(page, name).locator('[data-testid="spdet"]')).toBeVisible()
 }
 const seg = (page: Page) => page.getByRole('group', { name: '상태로 거르기' })
 const segCount = async (page: Page, name: string) =>
@@ -806,16 +814,18 @@ const segCount = async (page: Page, name: string) =>
     (
       await seg(page)
         .getByRole('button', { name: new RegExp(`^${name}`) })
-        .locator('.c')
+        .locator('[data-testid="seg-count"]')
         .innerText()
     ).trim(),
   )
 // i names the card as before (0 left to pay, 1 this month's rounds, 2 fees); since spec 014 S-8 the rounds card comes first on the page
 const KCARD_AT = [1, 0, 2]
 const kcard = (page: Page, i: number) =>
-  page.locator('[data-testid="spend-inst"] .spkp .spk').nth(KCARD_AT[i]!)
+  page
+    .locator('[data-testid="spend-inst"] [data-testid="spkp"] [data-testid="spk"]')
+    .nth(KCARD_AT[i]!)
 const kval = async (page: Page, i: number) =>
-  firstWon(await kcard(page, i).locator('.spkv').innerText())
+  firstWon(await kcard(page, i).locator('[data-testid="spkv"]').innerText())
 /** A round's state (the rounds table's 상태 column). */
 const roundSt = (page: Page, re: RegExp) =>
   instRows(page).locator('td:nth-child(5)', { hasText: re })
@@ -892,7 +902,7 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     expect(await kval(page, 0)).toBe(k[0]! + 1_325_000 + 1_266_000 + 900_000)
     expect(await kval(page, 1)).toBe(k[1]! + 220_830 + 158_250)
     expect(await kval(page, 2)).toBe(k[2]! + 35_000)
-    await expect(kcard(page, 1).locator('.kcol')).toHaveCount(6)
+    await expect(kcard(page, 1).locator('[data-testid="kcol"]')).toHaveCount(6)
     await expect(listItem(page, nD)).toHaveCount(0) // done is not in 진행 중
 
     // B: interest free, four paid
@@ -913,7 +923,7 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
 
     // C: split (one detail is open at a time)
     await openInst(page, nC)
-    await expect(page.locator('.spdet')).toHaveCount(1)
+    await expect(page.locator('[data-testid="spdet"]')).toHaveCount(1)
     await expect(listItem(page, nC)).toContainText('나눠 내기 3회')
     await expect(listItem(page, nC)).toContainText('회당')
     await expect(kv(page, '총액')).toContainText('나눠 내기 · 수수료 없음')
@@ -930,10 +940,12 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     expect(digits(await instRows(page).nth(5).locator('td').nth(2).innerText())).toBe(220_850)
     await expect(instRows(page).first().locator('td').nth(4)).toHaveText('다음')
     await expect(
-      page.locator('.spdet').getByText('수수료 ₩35,000을 6회에 나눠 더했어요.'),
+      page.locator('[data-testid="spdet"]').getByText('수수료 ₩35,000을 6회에 나눠 더했어요.'),
     ).toBeVisible()
-    await expect(page.locator('.spdet').getByText('끝전 ₩20은 마지막 회차가 받아요.')).toBeVisible()
-    await expect(page.locator('.spdet').getByRole('status')).toHaveCount(0)
+    await expect(
+      page.locator('[data-testid="spdet"]').getByText('끝전 ₩20은 마지막 회차가 받아요.'),
+    ).toBeVisible()
+    await expect(page.locator('[data-testid="spdet"]').getByRole('status')).toHaveCount(0)
     // 수정 opens the whole-spending editor (W-7): the card's pencil and the detail's 수정
     await expect(listItem(page, nA).getByRole('button', { name: `${nA} 수정` })).toHaveCount(2)
     await expect(
@@ -951,7 +963,7 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     await saveSheet(page, `회차 수정 · ${nA} 1/6회`)
     await expect(instRows(page).first()).toContainText('· 고침')
     await expect(instRows(page).nth(1)).not.toContainText('· 고침')
-    await expect(page.locator('.spdet').getByRole('status')).toContainText(
+    await expect(page.locator('[data-testid="spdet"]').getByRole('status')).toContainText(
       '총액보다 ₩20,830 적어요',
     )
     expect(await big(page, 0)).toBe(out0 + 200_000 + 158_250)
@@ -989,7 +1001,7 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     await expect(roundSt(page, /^중도 완납으로 합침$/)).toHaveCount(5)
     await expect(instRows(page).last()).toContainText('중도 완납')
     expect(digits(await instRows(page).last().locator('td').nth(2).innerText())).toBe(1_000_000)
-    await expect(page.locator('.spdet').getByRole('status')).toContainText(
+    await expect(page.locator('[data-testid="spdet"]').getByRole('status')).toContainText(
       '총액보다 ₩104,170 적어요',
     )
     const got3 = ((await state(request)).spendings as unknown as Inst[]).find(
@@ -1024,7 +1036,10 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
 
     // cancel: asks first; the left round leaves the month and the 진행 중 count
     const onBefore = await segCount(page, '진행 중')
-    await page.locator('.spdet').getByRole('button', { name: '취소', exact: true }).click()
+    await page
+      .locator('[data-testid="spdet"]')
+      .getByRole('button', { name: '취소', exact: true })
+      .click()
     const ask = page.getByRole('dialog', { name: `${nA}을(를) 취소할까요?` })
     await expect(ask).toBeVisible()
     await ask.getByRole('button', { name: '취소하기' }).click()
@@ -1032,17 +1047,19 @@ test('(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds
     expect(await segCount(page, '진행 중')).toBe(onBefore - 1)
     await seg(page).getByRole('button', { name: /^전체/ }).click()
     await openInst(page, nA)
-    await expect(listItem(page, nA).locator('.spi1 [data-testid="pill"]')).toHaveText('취소')
+    await expect(
+      listItem(page, nA).locator('[data-testid="spi1"] [data-testid="pill"]'),
+    ).toHaveText('취소')
     expect(await big(page, 0), 'a cancelled spending keeps only what was paid').toBe(out0 + 158_250)
     expect(await kvv(page, '남은 금액')).toBe(0)
     await expect(page.getByRole('button', { name: '중도 완납', exact: true })).toHaveCount(0)
     // turn it back on with the same button
     await page.getByRole('button', { name: '다시 켜기' }).click()
     await expect(
-      listItem(page, nA).locator('.spi1 [data-testid="pill"]', { hasText: '취소' }),
+      listItem(page, nA).locator('[data-testid="spi1"] [data-testid="pill"]', { hasText: '취소' }),
     ).toHaveCount(0)
     await expect(
-      page.locator('.spdet').getByRole('button', { name: '취소', exact: true }),
+      page.locator('[data-testid="spdet"]').getByRole('button', { name: '취소', exact: true }),
     ).toBeVisible()
     expect(await big(page, 0)).toBe(out0 + 158_250 + payoffIn)
     expect(
@@ -1094,8 +1111,8 @@ test('(V-7) the 할부 tab and its round editor at 390px: stacked, no sideways s
         expect(w.s, `${what}: scrollWidth ${w.s} > clientWidth ${w.c}`).toBeLessThanOrEqual(w.c)
       }
       // spec 022: the detail opens inside its card, under the card's own lines (was a pane below the list)
-      const cb = await listItem(page, n).locator('.spi1').boundingBox()
-      const db = await listItem(page, n).locator('.spdet').boundingBox()
+      const cb = await listItem(page, n).locator('[data-testid="spi1"]').boundingBox()
+      const db = await listItem(page, n).locator('[data-testid="spdet"]').boundingBox()
       expect(db!.y, 'the detail is below the card head').toBeGreaterThanOrEqual(
         cb!.y + cb!.height - 1,
       )
@@ -1364,7 +1381,7 @@ test('(S-4, W-7) 나눠 내기: every 2 weeks from a date, and "날짜 직접 �
     await grp(s, '나눠 낼 횟수').getByRole('button', { name: '4회', exact: true }).click()
     await choose(s.getByRole('button', { name: /^간격/ }), { label: '날짜 직접 정하기' })
     await expect(
-      s.locator('.fld .lbl, [data-testid="field"] [data-testid="field-label"]', {
+      s.locator('[data-testid="field"] [data-testid="field-label"]', {
         hasText: /^\d회차 날짜$/,
       }),
     ).toHaveCount(4)
@@ -1564,9 +1581,9 @@ test('(S-6, W-7) 일반 수정: mark the single round 냄, then delete inside th
     const got = await byName(request, 'gen')
     expect(got.rounds).toHaveLength(1)
     expect(got.rounds[0]).toMatchObject({ state: 'paid', amount: 55_000, edited: false })
-    await expect(page.locator('table.sptbl tbody tr').filter({ hasText: name })).toContainText(
-      '확인됨',
-    ) // 냄: confirmed at its amount (spec 022's mark)
+    await expect(
+      page.locator('table[data-testid="sptbl"] tbody tr').filter({ hasText: name }),
+    ).toContainText('확인됨') // 냄: confirmed at its amount (spec 022's mark)
 
     // cancel the confirmation: still there; confirm: gone
     await page.getByRole('button', { name: `${name} 수정` }).click()
@@ -1670,9 +1687,11 @@ test('(review 7, S-3) a USD installment keeps the rate and the buffer it was sav
         left: await kval(page, 0),
         sub: await kcard(page, 2).innerText(),
       })
-      expect(digits(await kv(page, '총액').locator('.v').innerText())).toBe(107_000)
+      expect(digits(await kv(page, '총액').locator('[data-testid="kv-v"]').innerText())).toBe(
+        107_000,
+      )
       await expect(kv(page, '총액')).toContainText('원금 ₩103,000 + 수수료 ₩4,000')
-      await expect(page.locator('.spdet').getByRole('status')).toHaveCount(0)
+      await expect(page.locator('[data-testid="spdet"]').getByRole('status')).toHaveCount(0)
       const t0 = await totals()
       expect(
         (await api(request, 'PUT', '/api/settings', { ...settings, fxBuffer: 9 })).status,
@@ -1683,7 +1702,7 @@ test('(review 7, S-3) a USD installment keeps the rate and the buffer it was sav
         await totals(),
         'the total, the fee card and the left card did not move with the buffer',
       ).toEqual(t0)
-      await expect(page.locator('.spdet').getByRole('status')).toHaveCount(0)
+      await expect(page.locator('[data-testid="spdet"]').getByRole('status')).toHaveCount(0)
       // a round marked paid or paid off at the same amount creates no difference either
       await page.getByRole('button', { name: '1회차 수정' }).click()
       const e = sheet(page, `회차 수정 · ${n} 1/2회`)
@@ -1692,8 +1711,10 @@ test('(review 7, S-3) a USD installment keeps the rate and the buffer it was sav
         .getByRole('button', { name: '냄', exact: true })
         .click()
       await saveSheet(page, `회차 수정 · ${n} 1/2회`)
-      await expect(page.locator('.spdet').getByRole('status')).toHaveCount(0)
-      expect(digits(await kv(page, '총액').locator('.v').innerText())).toBe(107_000)
+      await expect(page.locator('[data-testid="spdet"]').getByRole('status')).toHaveCount(0)
+      expect(digits(await kv(page, '총액').locator('[data-testid="kv-v"]').innerText())).toBe(
+        107_000,
+      )
     })
   } finally {
     await api(request, 'PUT', '/api/settings', settings)
@@ -1724,11 +1745,11 @@ test('(review 7, S-4) the per-round amount is not the odd last round: 1,001 won 
     async () => {
       await page.goto('/spend/inst')
       await openInst(page, two)
-      expect(digits(await kv(page, '회당').locator('.v').innerText())).toBe(500)
+      expect(digits(await kv(page, '회당').locator('[data-testid="kv-v"]').innerText())).toBe(500)
       await expect(kv(page, '회당')).toContainText('마지막 회차 ₩501')
       // two plain rounds are left (the 3rd and the 4th): the 3rd is the per-round amount, the 4th is the last
       await openInst(page, four)
-      expect(digits(await kv(page, '회당').locator('.v').innerText())).toBe(500)
+      expect(digits(await kv(page, '회당').locator('[data-testid="kv-v"]').innerText())).toBe(500)
       await expect(kv(page, '회당')).toContainText('마지막 회차 ₩501')
       await expect(kv(page, '회당')).toContainText('고친 회차 2개')
     },
@@ -1798,7 +1819,7 @@ test('(S-5, S-6, review 13, W-7) a lump sum is cancelled and resumed from its ed
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const name = `${EDM}-cx`
-  const row = () => page.locator('table.sptbl tbody tr').filter({ hasText: name })
+  const row = () => page.locator('table[data-testid="sptbl"] tbody tr').filter({ hasText: name })
   const edit = async (pick: '취소' | '남음') => {
     await page.getByRole('button', { name: `${name} 수정` }).click()
     const s = sheet(page, `지출 수정 · ${name}`)
@@ -1812,14 +1833,16 @@ test('(S-5, S-6, review 13, W-7) a lump sum is cancelled and resumed from its ed
     await page.goto('/spend/general')
     await expect(card(page)).toBeVisible()
     const out0 = await big(page, 0)
-    const k0 = firstWon(await gCards(page).nth(2).locator('.spkv').innerText())
+    const k0 = firstWon(await gCards(page).nth(2).locator('[data-testid="spkv"]').innerText())
     expect(
       (await api(request, 'POST', '/api/spendings', lump(name, 55_000, 'salary'))).status,
     ).toBe(201)
     await page.reload()
     await expect(card(page)).toBeVisible()
     expect(await big(page, 0)).toBe(out0 + 55_000)
-    expect(firstWon(await gCards(page).nth(2).locator('.spkv').innerText())).toBe(k0 + 55_000)
+    expect(firstWon(await gCards(page).nth(2).locator('[data-testid="spkv"]').innerText())).toBe(
+      k0 + 55_000,
+    )
 
     await edit('취소')
     const got = await byName(request, 'cx')
@@ -1830,7 +1853,7 @@ test('(S-5, S-6, review 13, W-7) a lump sum is cancelled and resumed from its ed
     await expect(row()).toContainText('반영 안 함')
     expect(await big(page, 0), 'the month card drops it').toBe(out0)
     expect(
-      firstWon(await gCards(page).nth(2).locator('.spkv').innerText()),
+      firstWon(await gCards(page).nth(2).locator('[data-testid="spkv"]').innerText()),
       'the method card leaves it out',
     ).toBe(k0)
 
@@ -1849,7 +1872,7 @@ test('(S-5, S-6, A-38, review 14, W-7) cancelling a paid lump means refunded: th
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const name = `${EDM}-rf`
-  const row = () => page.locator('table.sptbl tbody tr').filter({ hasText: name })
+  const row = () => page.locator('table[data-testid="sptbl"] tbody tr').filter({ hasText: name })
   const open = async () => {
     await page.getByRole('button', { name: `${name} 수정` }).click()
     return sheet(page, `지출 수정 · ${name}`)
@@ -2210,7 +2233,7 @@ test('(spec 011 S-4) the 할부 detail: each round of the rounds table is one ta
   await withSpendings(request, [body], async () => {
     await page.goto('/spend/inst')
     await openInst(page, name)
-    const rows = page.locator('.spdet .sptbl tbody tr')
+    const rows = page.locator('[data-testid="spdet"] [data-testid="sptbl"] tbody tr')
     await expect(rows).toHaveCount(3)
     for (let i = 0; i < 3; i++) {
       const row = rows.nth(i)

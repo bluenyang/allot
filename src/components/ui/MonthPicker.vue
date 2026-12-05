@@ -120,6 +120,7 @@ function esc(e: KeyboardEvent) {
         :aria-label="group ?? t('kit.month')"
       >
         <button
+          data-testid="mpstep"
           class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
           type="button"
           :aria-label="t('kit.prevMonth')"
@@ -131,6 +132,7 @@ function esc(e: KeyboardEvent) {
           />
         </button>
         <button
+          data-testid="mptrig"
           ref="trig"
           class="mptrig inline-flex h-8.5 min-w-46.5 cursor-pointer items-center justify-start gap-1.75 rounded-[7px] border-0 bg-transparent px-2 py-0 text-14 font-semibold tracking-[-0.01em] text-ink tabular-nums hover:bg-hover-2 aria-[expanded=true]:bg-hover-2 [.dlg_&]:min-w-37.5 [.dlg_&]:text-15 [.mp.sm_&]:h-7 [.mp.sm_&]:min-w-26 [.mp.sm_&]:text-13 max-[760px]:[.phm_&]:min-w-0 max-[760px]:[.phm_&]:flex-1"
           type="button"
@@ -151,6 +153,7 @@ function esc(e: KeyboardEvent) {
           />
         </button>
         <button
+          data-testid="mpstep"
           class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
           type="button"
           :aria-label="t('kit.nextMonth')"
@@ -162,6 +165,7 @@ function esc(e: KeyboardEvent) {
           />
         </button>
         <button
+          data-testid="mpstep"
           v-tip="t('kit.thisMonth')"
           class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink aria-[disabled=true]:cursor-default aria-[disabled=true]:opacity-35 aria-[disabled=true]:hover:bg-transparent [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
           type="button"
@@ -181,16 +185,19 @@ function esc(e: KeyboardEvent) {
           @click="open = false"
         />
         <span
+          data-testid="mppop"
           ref="pop"
           class="absolute top-[calc(100%_+_6px)] left-0 z-41 flex w-78 flex-col gap-2 rounded-[12px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)] [.dlg_&]:fixed [.mp.r_&]:right-0 [.mp.r_&]:left-auto"
           role="dialog"
           :aria-label="t('kit.pickMonth')"
         >
           <span
+            data-testid="mphead"
             class="mphead flex items-center justify-between"
             :data-year="year"
           >
             <button
+              data-testid="mpstep"
               class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
               type="button"
               :aria-label="t('kit.prevYear')"
@@ -205,6 +212,7 @@ function esc(e: KeyboardEvent) {
               lang === 'en' ? year : `${year}년`
             }}</b>
             <button
+              data-testid="mpstep"
               class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
               type="button"
               :aria-label="t('kit.nextYear')"
@@ -246,6 +254,7 @@ function esc(e: KeyboardEvent) {
             </button>
           </span>
           <span
+            data-testid="mpfoot"
             class="flex items-center justify-between gap-2 border-t border-t-pale pt-2 text-12 text-ink-3"
           >
             <button

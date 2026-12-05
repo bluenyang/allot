@@ -118,6 +118,7 @@ function key(e: KeyboardEvent) {
   <span :style="width ? { '--ddw': width } : undefined"
     ><span class="dd dds relative inline-flex min-w-0">
       <button
+        data-testid="ddtrig"
         ref="trig"
         class="ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand"
         type="button"

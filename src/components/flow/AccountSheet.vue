@@ -229,9 +229,11 @@ async function confirmBalDelete() {
       class="fld flex min-w-0 flex-col gap-2"
       data-testid="buffer-gauge"
     >
-      <span class="m-0 block text-13 font-semibold text-label">{{
-        t('accounts.detail.gauge')
-      }}</span>
+      <span
+        data-testid="field-label"
+        class="m-0 block text-13 font-semibold text-label"
+        >{{ t('accounts.detail.gauge') }}</span
+      >
       <span
         class="prog block h-1.5 overflow-hidden rounded-[3px] bg-pale"
         aria-hidden="true"
@@ -255,7 +257,10 @@ async function confirmBalDelete() {
       >
     </div>
 
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <div class="hrow flex flex-wrap items-center gap-2.5">
         <b class="grow">{{ t('accounts.detail.balances') }}</b
         ><Button

@@ -115,8 +115,8 @@ test('(R-5) 저축: every value the old editor stored is saved by the new dialog
 
     // the row picks the item; the aside shows it; its 고치기 reopens the dialog with every value
     const row = page.getByTestId(`item-${made!.id}`)
-    await row.locator('.gtm').click()
-    await expect(row.locator('.gtm')).toHaveAttribute('aria-pressed', 'true')
+    await row.locator('[data-testid="gtm"]').click()
+    await expect(row.locator('[data-testid="gtm"]')).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByTestId('budget-detail').getByRole('heading', { level: 2 })).toHaveText(
       name,
     )

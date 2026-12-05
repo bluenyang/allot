@@ -81,7 +81,10 @@ function show(app: ConnectApp) {
     aria-labelledby="ca-title"
     data-testid="connect-apps"
   >
-    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+    <div
+      data-testid="sch"
+      class="sch flex flex-wrap items-baseline justify-between gap-2"
+    >
       <h2
         class="m-0 text-15 font-bold"
         id="ca-title"
@@ -110,7 +113,9 @@ function show(app: ConnectApp) {
           :data-app="app.id"
           @click="show(app)"
         >
-          <span class="nm flex flex-col gap-0.5"
+          <span
+            data-testid="nm"
+            class="nm flex flex-col gap-0.5"
             ><b class="text-14 font-semibold">{{ t(app.name) }}</b
             ><small class="text-12 text-ink-3">{{
               dimmed(app) ? t('connect.oauthOffShort') : authLabel(app)
@@ -215,7 +220,11 @@ function show(app: ConnectApp) {
       </ul>
     </section>
     <div class="sethelp flex flex-col gap-1 text-13">
-      <span class="mb-2 block text-13 font-semibold text-label">{{ t('connect.help') }}</span>
+      <span
+        data-testid="field-label"
+        class="mb-2 block text-13 font-semibold text-label"
+        >{{ t('connect.help') }}</span
+      >
       <a
         class="wrap-anywhere text-brand"
         v-for="h in open.help"

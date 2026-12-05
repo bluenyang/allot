@@ -75,6 +75,7 @@ watch(() => props.folded, up)
 
 <template>
   <aside
+    data-testid="side"
     class="relative max-[760px]:hidden!"
     v-if="!folded"
     :class="[{ 'dragging [cursor:col-resize] select-none': dragging }]"
@@ -212,6 +213,7 @@ watch(() => props.folded, up)
     </div>
   </aside>
   <aside
+    data-testid="side"
     v-else
     class="mini relative max-[760px]:hidden!"
     :aria-label="t('shell.menu')"

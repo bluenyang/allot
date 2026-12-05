@@ -88,6 +88,7 @@ onBeforeUnmount(() => {
   >
     <!-- `dlg`, `sec` and `foot` stay as hooks: the kit rules of the page content inside a dialog (.dlg .fld, .sec h3, .dlg .foot .sp, …) -->
     <section
+      data-testid="dlg"
       ref="box"
       class="dlg flex max-h-[calc(100dvh-48px)] max-w-full flex-col overflow-hidden rounded-dlg border border-line bg-card text-15 shadow-[0_24px_64px_var(--sh-25)] max-[760px]:max-h-[90vh] max-[760px]:w-full! max-[760px]:rounded-t-dlg max-[760px]:rounded-b-none max-[760px]:border-b-0"
       role="dialog"

@@ -57,6 +57,7 @@ function pkey(e: KeyboardEvent) {
 <template>
   <span class="dd relative inline-flex min-w-0">
     <button
+      data-testid="ddtrig"
       ref="trig"
       class="ddtrig cptrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand"
       type="button"
@@ -88,6 +89,7 @@ function pkey(e: KeyboardEvent) {
         @keydown="pkey"
       >
         <span
+          data-testid="field-label"
           :id="`${id}-pl`"
           class="m-0! mb-1.5 block text-12 font-semibold text-label"
           >{{ t('kit.presets') }}</span
@@ -115,6 +117,7 @@ function pkey(e: KeyboardEvent) {
           />
         </span>
         <label
+          data-testid="field-label"
           class="m-0! mb-1.5 block text-12 font-semibold text-label"
           :for="`${id}-in`"
           >HEX</label

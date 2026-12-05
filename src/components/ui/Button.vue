@@ -7,7 +7,7 @@
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
-import { vEll } from '../../lib/ell'
+import { ELL, vEll } from '../../lib/ell'
 import { vTip } from '../../lib/tooltip'
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
@@ -61,7 +61,7 @@ const cls = computed(() => [
       :name="icon" /><span
       v-if="head"
       v-ell
-      class="min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3"
+      :class="[ELL, 'min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3']"
       ><slot /></span
     ><slot v-else /><Icon
       v-if="iconEnd"
@@ -78,7 +78,7 @@ const cls = computed(() => [
       :name="icon" /><span
       v-if="head"
       v-ell
-      class="min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3"
+      :class="[ELL, 'min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3']"
       ><slot /></span
     ><slot v-else /><Icon
       v-if="iconEnd"
@@ -98,7 +98,7 @@ const cls = computed(() => [
     /><span
       v-if="head"
       v-ell
-      class="min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3"
+      :class="[ELL, 'min-w-0 [.bsrc2_&]:text-12 [.bsrc2_&]:font-semibold [.bsrc2_&]:text-ink-3']"
       ><slot /></span
     ><slot v-else /><Icon
       v-if="iconEnd"

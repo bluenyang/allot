@@ -29,6 +29,7 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
     :data-cut="rows.length > shown.length ? 'true' : undefined"
   >
     <div
+      data-testid="sh"
       v-if="title"
       :class="
         level === 3

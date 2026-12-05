@@ -70,7 +70,10 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
     aria-labelledby="g-hol"
     data-testid="set-holidays"
   >
-    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+    <div
+      data-testid="sch"
+      class="sch flex flex-wrap items-baseline justify-between gap-2"
+    >
       <h2
         class="m-0 text-15 font-bold"
         id="g-hol"

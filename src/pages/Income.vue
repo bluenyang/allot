@@ -658,7 +658,10 @@ function exportCsv() {
           data-testid="income-summary"
           :aria-label="t('income.summaryLabel', { month: monthName })"
         >
-          <div class="isum grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2">
+          <div
+            data-testid="isum"
+            class="isum grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2"
+          >
             <span
               class="flex min-w-0 flex-col gap-0.75"
               data-kpi="expected"
@@ -731,7 +734,10 @@ function exportCsv() {
             class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             data-testid="income-bar"
           >
-            <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <div
+              data-testid="sch"
+              class="sch flex flex-wrap items-baseline justify-between gap-2"
+            >
               <h2 class="m-0 text-15 font-bold">
                 {{ t('income.barTitle') }}<HelpButton :text="t('income.barHelp')" />
               </h2>
@@ -847,6 +853,7 @@ function exportCsv() {
                       class="nmc w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
                     >
                       <b
+                        data-testid="nm"
                         v-ell
                         class="nm block max-w-full min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
                         >{{ r.name }}</b
@@ -905,7 +912,9 @@ function exportCsv() {
                 "
               >
                 <div class="flex items-start justify-between gap-2.5">
-                  <span class="nm flex min-w-0 flex-col gap-0.5"
+                  <span
+                    data-testid="nm"
+                    class="nm flex min-w-0 flex-col gap-0.5"
                     ><b
                       class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
                       v-ell
@@ -921,7 +930,9 @@ function exportCsv() {
                   />
                 </div>
                 <div class="rcb flex items-center justify-between gap-2.5">
-                  <span class="nm flex min-w-0 flex-col gap-0.5"
+                  <span
+                    data-testid="nm"
+                    class="nm flex min-w-0 flex-col gap-0.5"
                     ><small class="text-12 text-ink-3"
                       >{{ t('income.colExpected') }} {{ r.expected }}</small
                     ><b
@@ -1013,6 +1024,7 @@ function exportCsv() {
               :data-testid="g.id === null ? 'reg-salary' : `reg-${g.id}`"
             >
               <span
+                data-testid="nm"
                 class="nm [.rcard_&]:flex [.rcard_&]:min-w-0 [.rcard_&]:flex-col [.rcard_&]:gap-0.5 [.rgrow_&]:flex [.rgrow_&]:min-w-0 [.rgrow_&]:[flex:1_1_220px] [.rgrow_&]:flex-col [.rgrow_&]:gap-0.5"
                 ><b
                   class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap [.rcard_.nm_&]:text-15 [.rcard_.nm_&]:font-semibold [.rcard_.nm_&]:wrap-anywhere [.rcard_.nm_&]:break-keep [.rgrow_.nm_&]:text-15 [.rgrow_.nm_&]:font-semibold [.rgrow_.nm_&]:wrap-anywhere [.rgrow_.nm_&]:break-keep"
@@ -1116,7 +1128,10 @@ function exportCsv() {
         <section
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <h2 class="m-0 text-15 font-bold">
               {{ t('income.aside.changeTitle') }}<HelpButton :text="t('income.aside.changeText')" />
             </h2>
@@ -1170,7 +1185,10 @@ function exportCsv() {
         <section
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <h2 class="m-0 text-15 font-bold">
               {{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) })
               }}<HelpButton :text="`${t('income.desc')}\n${t('income.box.foot')}`" />

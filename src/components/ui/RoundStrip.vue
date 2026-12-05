@@ -32,6 +32,7 @@ const look = (s: RoundCell) =>
     :class="[{ 'off opacity-60': off }]"
   >
     <div
+      data-testid="rcells"
       class="grid gap-1"
       role="group"
       :aria-label="label"

@@ -394,8 +394,12 @@ async function confirmDelete() {
     </Note>
 
     <template v-if="step === 1">
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="ac-use-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('accounts.editor.use')
@@ -464,10 +468,12 @@ async function confirmDelete() {
         />
       </Field>
       <div
+        data-testid="field"
         v-if="group"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="bi-kind-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{
@@ -497,7 +503,10 @@ async function confirmDelete() {
           >{{ t('budget.editor.limitFilled', { kind: limitFilled }) }}</span
         >
       </div>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
           <Field
             v-slot="{ id }"
@@ -593,10 +602,13 @@ async function confirmDelete() {
     <template v-else>
       <template v-if="group">
         <div
+          data-testid="field"
           v-if="mode === 'amount'"
           class="fld flex min-w-0 flex-col gap-2"
         >
-          <span class="m-0 block text-13 font-semibold text-label"
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
             ><label for="bi-amount">{{ t('budget.editor.amountGroup') }}</label
             ><span
               class="text-warn-ink"
@@ -617,10 +629,13 @@ async function confirmDelete() {
           }}</span>
         </div>
         <div
+          data-testid="field"
           v-else
           class="fld flex min-w-0 flex-col gap-2"
         >
-          <span class="m-0 block text-13 font-semibold text-label"
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
             ><label for="bi-pct">{{ t('budget.editor.ratio', { cat }) }}</label
             ><span
               class="text-warn-ink"
@@ -646,10 +661,13 @@ async function confirmDelete() {
           >
         </div>
         <div
+          data-testid="field"
           v-if="mode === 'amount' && phaseList.length"
           class="fld flex min-w-0 flex-col gap-2"
         >
-          <span class="m-0 block text-13 font-semibold text-label"
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('budget.editor.phases') }}
             <span class="font-medium text-ink-3">{{ t('kit.optional') }}</span></span
           >
@@ -680,8 +698,13 @@ async function confirmDelete() {
           </div>
         </div>
         <template v-if="group === 'saving'">
-          <div class="fld flex min-w-0 flex-col gap-2">
-            <span class="m-0 block text-13 font-semibold text-label"
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-2"
+          >
+            <span
+              data-testid="field-label"
+              class="m-0 block text-13 font-semibold text-label"
               ><label for="bi-rate">{{ t('budget.editor.rate') }}</label> <span
                 class="font-medium text-ink-3"
                 >{{ t('kit.optional') }}</span
@@ -696,8 +719,12 @@ async function confirmDelete() {
               data-testid="bi-rate"
             />
           </div>
-          <div class="fld flex min-w-0 flex-col gap-2">
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-2"
+          >
             <span
+              data-testid="field-label"
               id="bi-term-l"
               class="m-0 block text-13 font-semibold text-label"
               >{{ t('budget.editor.term') }}
@@ -736,8 +763,13 @@ async function confirmDelete() {
         </template>
       </template>
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
-        <div class="fld flex min-w-0 flex-col gap-2">
-          <span class="m-0 block text-13 font-semibold text-label"
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('accounts.editor.buffer') }}
             <HelpButton :text="t('accounts.editor.bufferTip')" />
           </span>
@@ -763,8 +795,13 @@ async function confirmDelete() {
           />
         </Field>
       </div>
-      <div class="fld flex min-w-0 flex-col gap-2">
-        <span class="m-0 block text-13 font-semibold text-label"
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
+        <span
+          data-testid="field-label"
+          class="m-0 block text-13 font-semibold text-label"
           ><label for="ac-limit">{{ t('accounts.editor.annualLimit') }}</label> <span
             class="font-medium text-ink-3"
             >{{ t('kit.optional') }}</span
@@ -783,10 +820,12 @@ async function confirmDelete() {
         }}</span>
       </div>
       <div
+        data-testid="field"
         v-if="group"
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span
+          data-testid="field-label"
           id="bi-from-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('budget.editor.from') }}</span

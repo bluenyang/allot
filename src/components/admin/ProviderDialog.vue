@@ -213,8 +213,13 @@ async function save() {
             step="1"
             data-testid="pp-min"
         /></Field>
-        <div class="fld flex min-w-0 flex-col gap-2">
-          <span class="m-0 block text-13 font-semibold text-label"
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('security.signupRule') }}<HelpButton :text="t('security.signupRuleHint')"
           /></span>
         </div>
@@ -258,8 +263,15 @@ async function save() {
               step="1"
           /></Field>
         </div>
-        <div class="fld flex min-w-0 flex-col gap-2">
-          <span class="m-0 block text-13 font-semibold text-label">{{ t('security.locks') }}</span>
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
+            >{{ t('security.locks') }}</span
+          >
           <ul
             v-if="locks.length"
             class="setlist m-0 flex list-none flex-col p-0"
@@ -358,10 +370,14 @@ async function save() {
           v-model="e.dropSecret"
           :label="t('admin.dropSecret')"
       /></SettingsRow>
-      <div class="fld flex min-w-0 flex-col gap-2">
-        <span class="m-0 block text-13 font-semibold text-label">{{
-          t('admin.callbackLabel')
-        }}</span
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
+        <span
+          data-testid="field-label"
+          class="m-0 block text-13 font-semibold text-label"
+          >{{ t('admin.callbackLabel') }}</span
         ><CopyRow
           :value="callback"
           :label="t('settingsAi.copy')"
@@ -370,8 +386,12 @@ async function save() {
       </div>
     </template>
     <template v-else>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="pv-pol"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('admin.firstLogin') }}</span

@@ -305,8 +305,12 @@ async function confirmDelete() {
           :placeholder="t('subscriptions.namePh')"
           data-testid="sub-name"
       /></Field>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="e-cat-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.category') }}</span
@@ -326,8 +330,12 @@ async function confirmDelete() {
           v-model="edit.plan"
           :placeholder="t('subscriptions.planPh')"
       /></Field>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="e-st-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.status') }}</span
@@ -343,6 +351,7 @@ async function confirmDelete() {
         data-testid="sub-pay"
       >
         <span
+          data-testid="field-label"
           id="e-pay-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.pay.label') }}</span
@@ -384,8 +393,12 @@ async function confirmDelete() {
             : undefined
         "
       >
-        <div class="fld flex min-w-0 flex-col gap-2">
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
           <label
+            data-testid="field-label"
             class="m-0 block text-13 font-semibold text-label"
             for="e-amount"
             >{{ t('subscriptions.amount') }} <span class="text-warn-ink">*</span></label
@@ -408,10 +421,12 @@ async function confirmDelete() {
           </div>
         </div>
         <div
+          data-testid="field"
           v-if="edit.currency !== 'KRW'"
           class="fld flex min-w-0 flex-col gap-2"
         >
           <label
+            data-testid="field-label"
             class="m-0 block text-13 font-semibold text-label"
             for="e-vat"
             >VAT (%) <HelpButton :text="t('subscriptions.vatTip', { rate: fx })"
@@ -425,8 +440,12 @@ async function confirmDelete() {
         </div>
       </div>
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
-        <div class="fld flex min-w-0 flex-col gap-2">
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
           <span
+            data-testid="field-label"
             id="e-cy-l"
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('subscriptions.billingCycle') }}</span
@@ -437,8 +456,12 @@ async function confirmDelete() {
             labelledby="e-cy-l"
           />
         </div>
-        <div class="fld flex min-w-0 flex-col gap-2">
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
           <span
+            data-testid="field-label"
             id="e-next-l"
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('subscriptions.nextDate') }} <span class="text-warn-ink">*</span></span
@@ -452,8 +475,12 @@ async function confirmDelete() {
         </div>
       </div>
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
-        <div class="fld flex min-w-0 flex-col gap-2">
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
           <span
+            data-testid="field-label"
             id="e-path-l"
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('subscriptions.path') }} <HelpButton :text="t('subscriptions.pathTip')"
@@ -467,8 +494,13 @@ async function confirmDelete() {
             labelledby="e-path-l"
           />
         </div>
-        <div class="fld flex min-w-0 flex-col gap-2">
-          <span class="m-0 block text-13 font-semibold text-label"
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-2"
+        >
+          <span
+            data-testid="field-label"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('subscriptions.colReceipt') }} <HelpButton :text="t('subscriptions.receiptTip')"
           /></span>
           <span class="hrow flex min-h-11 flex-wrap items-center gap-2.5"

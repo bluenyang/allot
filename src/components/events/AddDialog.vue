@@ -80,7 +80,9 @@ const rows = computed(() =>
         :data-kind="r.k"
         @click="emit('pick', r.k)"
       >
-        <span class="nm flex flex-col gap-0.5"
+        <span
+          data-testid="nm"
+          class="nm flex flex-col gap-0.5"
           ><b class="text-14 font-semibold">{{ r.name }}</b
           ><small class="text-12 text-ink-3">{{ r.desc }}</small></span
         >

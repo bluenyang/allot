@@ -141,7 +141,10 @@ const ink = (tone: StatusTone) =>
       :aria-label="t('budget.srcAria')"
       data-testid="budget-src"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2 px-4.5 pt-3.5 pb-0">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2 px-4.5 pt-3.5 pb-0"
+      >
         <h2 class="m-0 text-15 font-bold">{{ t('budget.v.srcTitle') }}</h2>
         <OpenLink
           to="/flow"
@@ -157,6 +160,7 @@ const ink = (tone: StatusTone) =>
         >
           <span class="text-12 font-semibold text-ink-3">{{ c.label }}</span>
           <span
+            data-testid="big"
             class="flex flex-wrap items-center gap-1.5 text-15 font-bold wrap-anywhere tabular-nums"
             :class="[{ 'big text-19!': c.big }]"
             >{{ c.value }}
@@ -200,7 +204,10 @@ const ink = (tone: StatusTone) =>
           class="scard flex min-w-0 flex-col gap-0! gap-2 overflow-visible rounded-card border border-line bg-card p-0! px-4 py-3.5 max-[760px]:p-3"
           data-testid="budget-list"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4 pb-3">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4 pb-3"
+          >
             <h2 class="m-0 text-15 font-bold">
               {{ listTitle }}<HelpButton :text="[listHint, note].filter(Boolean).join('\n')" />
             </h2>
@@ -220,6 +227,7 @@ const ink = (tone: StatusTone) =>
                 aria-hidden="true"
               >
                 <div
+                  data-testid="gtm"
                   class="focus-visible:outline-offset--2 grid w-full cursor-default grid-cols-[minmax(0,_1.4fr)_140px_minmax(0,_1fr)_minmax(0,_1.3fr)_130px] items-center gap-3 border-0 bg-transparent pt-2.5 pr-0 pb-2.5 pl-5 text-left text-12 font-semibold text-ink-3 focus-visible:[outline:2px_solid_var(--ink)] max-[760px]:grid-cols-[minmax(0,_1fr)_auto] max-[760px]:gap-2.5 max-[760px]:[grid-template-areas:'n_a'_'g_g'_'e_e']"
                 >
                   <span>{{ cols.name }}</span

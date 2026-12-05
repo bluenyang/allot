@@ -92,8 +92,12 @@ async function social(id: string) {
           class="contents"
           @submit.prevent="submit"
         >
-          <div class="fld flex min-w-0 flex-col gap-1.5">
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-1.5"
+          >
             <label
+              data-testid="field-label"
               class="m-0 block text-13 font-semibold text-label"
               for="l-email"
               >{{ t('login.email') }}</label
@@ -106,8 +110,12 @@ async function social(id: string) {
               required
             />
           </div>
-          <div class="fld flex min-w-0 flex-col gap-1.5">
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-1.5"
+          >
             <label
+              data-testid="field-label"
               class="m-0 block text-13 font-semibold text-label"
               for="l-pw"
               >{{ t('login.password') }}</label

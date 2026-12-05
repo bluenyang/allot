@@ -24,13 +24,16 @@ defineEmits<{ receipt: [] }>()
 
 <template>
   <div
+    data-testid="mkrow"
     class="mkrow flex min-h-11 flex-nowrap items-center gap-2 border-b border-b-pale px-0 py-1 text-14 last:[border-bottom:0]"
   >
     <i
       class="inline-block h-2 w-2 flex-none rounded-full"
       :style="{ background: dot }"
     />
-    <span class="nm flex min-w-12 [flex:1_1_0] flex-col"
+    <span
+      data-testid="nm"
+      class="nm flex min-w-12 [flex:1_1_0] flex-col"
       ><span
         class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
         v-ell
@@ -50,7 +53,9 @@ defineEmits<{ receipt: [] }>()
       v-else-if="!plain"
       class="w-16 flex-none"
     />
-    <span class="am flex max-w-28 min-w-0 flex-none flex-col items-end"
+    <span
+      data-testid="am"
+      class="am flex max-w-28 min-w-0 flex-none flex-col items-end"
       ><b class="tabular-nums">{{ amount }}</b
       ><small
         v-if="mark?.hasD"

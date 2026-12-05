@@ -296,6 +296,7 @@ const checkText = (c: SpendCheck) =>
                 />{{ t('spending.d22.monthOut') }}</span
               >
               <b
+                data-testid="spmv"
                 class="text-26 font-bold tracking-[-0.01em] whitespace-nowrap text-spend-ink tabular-nums max-[760px]:text-22"
                 >{{ fmtMoney(sum.total) }}</b
               >
@@ -418,7 +419,9 @@ const checkText = (c: SpendCheck) =>
             <Icon
               :name="c.kind === 'diff' ? 'alert' : 'receipt'"
               :size="16"
-            /><span class="nm flex min-w-0 flex-col gap-0.5 text-13 leading-[1.5]"
+            /><span
+              data-testid="nm"
+              class="nm flex min-w-0 flex-col gap-0.5 text-13 leading-[1.5]"
               ><b
                 class="block max-w-full min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap"
                 v-ell
@@ -440,7 +443,10 @@ const checkText = (c: SpendCheck) =>
           class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="spend-goes"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <h2 class="m-0 text-15 font-bold">
               {{ t('spending.d22.goesTitle') }}<HelpButton :text="t('spending.d22.goesHelp')" />
             </h2>

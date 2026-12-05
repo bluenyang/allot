@@ -247,8 +247,12 @@ async function confirmDelete() {
       />
     </Field>
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="oc-kind-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('flow.ocEd.kind') }}</span
@@ -286,19 +290,24 @@ async function confirmDelete() {
       />
     </Field>
     <div
+      data-testid="field"
       v-else
       class="fld flex min-w-0 flex-col gap-2"
     >
-      <span class="m-0 block text-13 font-semibold text-label"
+      <span
+        data-testid="field-label"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ t('flow.ocEd.items') }}<HelpButton :text="t('flow.ocEd.itemsHint')"
       /></span>
       <div
+        data-testid="field"
         v-for="g in groups"
         :key="g.type"
         class="fld mt-1.5 flex min-w-0 flex-col gap-2"
         :data-group="g.type"
       >
         <span
+          data-testid="field-label"
           :id="`oc-g-${g.type}`"
           class="m-0 m-0! block text-13 font-semibold text-ink-3! text-label"
           >{{ t(`flow.ocEd.group.${g.type}`) }}</span

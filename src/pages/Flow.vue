@@ -1192,7 +1192,10 @@ function exportCsv() {
           data-testid="flow-map"
           :aria-label="t('mf.mapTitle')"
         >
-          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            data-testid="sch"
+            class="sch flex flex-wrap items-baseline justify-between gap-2"
+          >
             <div
               class="klegend flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
               aria-hidden="true"
@@ -1285,6 +1288,7 @@ function exportCsv() {
 
       <!-- the info box (the design's 고른 카드 내역): shows only (a bottom sheet on a phone when a card is picked) -->
       <div
+        data-testid="sheetbg"
         v-if="phone && pick"
         class="hidden max-[760px]:fixed max-[760px]:inset-0 max-[760px]:z-65 max-[760px]:block max-[760px]:bg-scrim"
         aria-hidden="true"
@@ -1306,6 +1310,7 @@ function exportCsv() {
           },
         ]"
         data-testid="flow-box"
+        :data-sheet="phone && !!pick ? '' : undefined"
         :data-pick="pick ?? ''"
       >
         <template
@@ -1522,6 +1527,7 @@ function exportCsv() {
           </PanelSection>
           <PanelSection :title="t('flow.phaseRest', { ym: ymLabel(phaseView.start) })">
             <b
+              data-testid="big"
               class="big tabular-nums"
               :style="{ color: phaseView.fig.rest < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
               >{{ fmtMoney(phaseView.fig.rest) }}</b
@@ -1568,7 +1574,11 @@ function exportCsv() {
                 to="/income"
                 :name="t('shell.pages.income')"
             /></template>
-            <b class="big text-income-ink tabular-nums">{{ fmtMoney(pickedIncome.amount) }}</b>
+            <b
+              data-testid="big"
+              class="big text-income-ink tabular-nums"
+              >{{ fmtMoney(pickedIncome.amount) }}</b
+            >
             <PanelRow
               plain
               :name="t('flow.inc.received')"
@@ -1651,7 +1661,11 @@ function exportCsv() {
                 t(`mf.kind.${pickedAccount.kind}`)
               }}</span></template
             >
-            <b class="big text-income-ink tabular-nums">{{ fmtMoney(pickedAccount.inSum) }}</b>
+            <b
+              data-testid="big"
+              class="big text-income-ink tabular-nums"
+              >{{ fmtMoney(pickedAccount.inSum) }}</b
+            >
             <div
               v-for="l in pickedAccount.in"
               :key="l.key"
@@ -2028,7 +2042,11 @@ function exportCsv() {
                 }}</span
               ></template
             >
-            <b class="big text-spend-ink tabular-nums">{{ fmtMoney(pickedOutgo.amount) }}</b>
+            <b
+              data-testid="big"
+              class="big text-spend-ink tabular-nums"
+              >{{ fmtMoney(pickedOutgo.amount) }}</b
+            >
             <div>
               <PanelRow
                 v-for="(i, n) in pickedOutgo.items"

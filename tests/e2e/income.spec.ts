@@ -137,7 +137,7 @@ test('on a phone nothing scrolls sideways and the tiles keep their names whole',
     ).toBe(true)
   }
   // the 받은 돈 number's name on one line
-  const label = page.locator('.isum [data-kpi="received"] small').first()
+  const label = page.locator('[data-testid="isum"] [data-kpi="received"] small').first()
   const box = (await label.boundingBox())!
   expect(box.height).toBeLessThan(24)
 })

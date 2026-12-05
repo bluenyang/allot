@@ -39,13 +39,17 @@ defineEmits<{ pick: [] }>()
     :aria-label="label ?? title"
   >
     <component
+      data-testid="pc2-b"
       :is="pickable ? 'button' : 'div'"
       class="flex min-w-0 flex-col items-stretch gap-1.5 border-0 bg-transparent p-0 text-left text-inherit [.pcard.pc2.dim>&]:opacity-70"
       :type="pickable ? 'button' : undefined"
       :aria-pressed="pickable ? (picked ? 'true' : 'false') : undefined"
       @click="pickable && $emit('pick')"
     >
-      <span class="flex flex-wrap items-center gap-1.5">
+      <span
+        data-testid="pc2-m"
+        class="flex flex-wrap items-center gap-1.5"
+      >
         <Pill
           :tone="chip.tone ?? 'brand'"
           :icon="chip.icon"
@@ -62,7 +66,11 @@ defineEmits<{ pick: [] }>()
           ><Pill :tone="stateTone ?? 'none'">{{ state }}</Pill></span
         >
       </span>
-      <b class="text-15 font-bold wrap-anywhere">{{ title }}</b>
+      <b
+        data-testid="pc2-t"
+        class="text-15 font-bold wrap-anywhere"
+        >{{ title }}</b
+      >
       <span
         v-if="sub"
         class="text-12 text-ink-3"
@@ -74,6 +82,7 @@ defineEmits<{ pick: [] }>()
         :to="diff.to"
       />
       <span
+        data-testid="pc2-l"
         v-if="apply || effect"
         class="pc2-l flex flex-wrap gap-x-3.5 gap-y-1 text-13"
         ><span

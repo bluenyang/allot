@@ -218,8 +218,12 @@ async function confirmDelete() {
     @close="ed.close"
   >
     <template v-if="step === 1">
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="lv-kind-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('budget.editor.kindLiving') }}</span
@@ -254,8 +258,12 @@ async function confirmDelete() {
           data-testid="lv-name"
         />
       </Field>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="lv-pm-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('budget.editor.payMethod') }}
@@ -276,8 +284,13 @@ async function confirmDelete() {
     </template>
 
     <template v-else>
-      <div class="fld flex min-w-0 flex-col gap-2">
-        <span class="m-0 block text-13 font-semibold text-label"
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
+        <span
+          data-testid="field-label"
+          class="m-0 block text-13 font-semibold text-label"
           ><label for="lv-amount">{{ t('budget.editor.amountLiving') }}</label
           ><span
             class="text-warn-ink"
@@ -291,8 +304,12 @@ async function confirmDelete() {
           data-testid="lv-amount"
         />
       </div>
-      <div class="fld flex min-w-0 flex-col gap-2">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-2"
+      >
         <span
+          data-testid="field-label"
           id="lv-from-l"
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('budget.editor.from') }}</span
@@ -306,10 +323,13 @@ async function confirmDelete() {
         <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('budget.v.fromHint') }}</span>
       </div>
       <div
+        data-testid="field"
         v-if="phaseList.length"
         class="fld flex min-w-0 flex-col gap-2"
       >
-        <span class="m-0 block text-13 font-semibold text-label"
+        <span
+          data-testid="field-label"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('budget.editor.phases') }}
           <span class="font-medium text-ink-3">{{ t('kit.optional') }}</span></span
         >

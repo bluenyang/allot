@@ -238,8 +238,12 @@ function makePassword() {
         :placeholder="u ? undefined : t('admin.namePh')"
         data-testid="u-name"
     /></Field>
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <span
+        data-testid="field-label"
         id="u-role"
         class="m-0 block text-13 font-semibold text-label"
         >{{ t('admin.role') }}</span
@@ -250,10 +254,12 @@ function makePassword() {
       /><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ roleHint(e.role) }}</span>
     </div>
     <div
+      data-testid="field"
       v-if="u"
       class="fld flex min-w-0 flex-col gap-2"
     >
       <span
+        data-testid="field-label"
         id="u-st"
         class="m-0 block text-13 font-semibold text-label"
         >{{ t('admin.status') }}</span
@@ -289,6 +295,7 @@ function makePassword() {
       </div>
     </Field>
     <div
+      data-testid="field"
       v-else-if="!u"
       class="fld flex min-w-0 flex-col gap-2"
     >
@@ -324,10 +331,14 @@ function makePassword() {
       ></span
     >
     <div
+      data-testid="field"
       v-if="made && e.typePw && e.password === made"
       class="fld flex min-w-0 flex-col gap-2"
     >
-      <span class="m-0 block text-13 font-semibold text-label">{{ t('security.generated') }}</span
+      <span
+        data-testid="field-label"
+        class="m-0 block text-13 font-semibold text-label"
+        >{{ t('security.generated') }}</span
       ><CopyRow
         :value="made"
         :label="t('security.copy')"

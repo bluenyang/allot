@@ -63,8 +63,12 @@ const tip = computed(() =>
     @close="close"
   >
     <Note>{{ t('spending.inst.pay2.note', { n: left.length }) }}</Note>
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <span
+        data-testid="field-label"
         id="po-date-l"
         class="m-0 block text-13 font-semibold text-label"
         >{{ t('spending.inst.pay2.date') }}</span
@@ -76,8 +80,12 @@ const tip = computed(() =>
         :today="today"
       />
     </div>
-    <div class="fld flex min-w-0 flex-col gap-2">
+    <div
+      data-testid="field"
+      class="fld flex min-w-0 flex-col gap-2"
+    >
       <label
+        data-testid="field-label"
         class="m-0 block text-13 font-semibold text-label"
         for="po-amt"
         >{{ t('spending.inst.pay2.amount') }} <HelpButton :text="tip"

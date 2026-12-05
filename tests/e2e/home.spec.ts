@@ -125,7 +125,7 @@ test('phone (390): no horizontal scroll, two tiles per line, the number opens as
   // titles break between words, never inside one ("나누 / 기")
   expect(
     await page
-      .locator('main .scard h2')
+      .locator('main section h2')
       .first()
       .evaluate((e) => getComputedStyle(e).wordBreak),
   ).toBe('keep-all')
@@ -140,7 +140,7 @@ test('phone (390): no horizontal scroll, two tiles per line, the number opens as
   await kpi(page, 'rest')
     .getByRole('link', { name: /자세히/ })
     .click()
-  await expect(page.locator('aside.fpanel.sheet')).toBeVisible()
-  await page.locator('.sheetbg').click({ position: { x: 20, y: 20 } })
-  await expect(page.locator('aside.fpanel.sheet')).toHaveCount(0)
+  await expect(page.locator('aside[data-testid="fpanel"][data-sheet]')).toBeVisible()
+  await page.locator('[data-testid="sheetbg"]').click({ position: { x: 20, y: 20 } })
+  await expect(page.locator('aside[data-testid="fpanel"][data-sheet]')).toHaveCount(0)
 })

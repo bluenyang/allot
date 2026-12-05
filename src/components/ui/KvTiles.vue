@@ -13,8 +13,14 @@ defineProps<{ items: readonly { k: string; v: string; x?: string }[] }>()
       :key="x.k"
       class="flex flex-col gap-0.5 rounded-[8px] bg-soft px-3 py-2.5"
     >
-      <span class="text-12 font-semibold text-ink-3">{{ x.k }}</span
-      ><span class="m-0 text-17 font-extrabold tracking-[-0.01em] tabular-nums">{{ x.v }}</span
+      <span
+        data-testid="kv-k"
+        class="text-12 font-semibold text-ink-3"
+        >{{ x.k }}</span
+      ><span
+        data-testid="kv-v"
+        class="m-0 text-17 font-extrabold tracking-[-0.01em] tabular-nums"
+        >{{ x.v }}</span
       ><small
         v-if="x.x"
         class="text-11 text-ink-3"

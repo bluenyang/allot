@@ -312,7 +312,10 @@ function pickBasis(v: MonthBasis) {
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="set-display"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">
           {{ g('sectionDisplay') }}<HelpButton :text="t('settings.d22.displayHint')" />
         </h2>
@@ -334,8 +337,15 @@ function pickBasis(v: MonthBasis) {
             data-testid="set-lang"
           />
         </Field>
-        <div class="fld flex min-w-0 flex-col gap-1.5">
-          <span class="m-0 block text-12 font-semibold text-label">{{ g('timezone') }}</span>
+        <div
+          data-testid="field"
+          class="fld flex min-w-0 flex-col gap-1.5"
+        >
+          <span
+            data-testid="field-label"
+            class="m-0 block text-12 font-semibold text-label"
+            >{{ g('timezone') }}</span
+          >
           <Combobox
             v-model="tz"
             :options="tzOptions"
@@ -351,7 +361,10 @@ function pickBasis(v: MonthBasis) {
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="set-format"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">
           {{ g('sectionFormat') }}<HelpButton :text="t('settings.d22.formatHint')" />
         </h2>
@@ -360,8 +373,12 @@ function pickBasis(v: MonthBasis) {
         class="grid grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)] items-start gap-4 max-[760px]:grid-cols-[1fr]"
       >
         <div class="setfs flex min-w-0 flex-col gap-3.5">
-          <div class="fld flex min-w-0 flex-col gap-1.5">
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-1.5"
+          >
             <span
+              data-testid="field-label"
               id="g-date"
               class="m-0 block text-12 font-semibold text-label"
               >{{ g('dateFormat') }}</span
@@ -372,8 +389,12 @@ function pickBasis(v: MonthBasis) {
               labelledby="g-date"
             /><span class="text-12 text-ink-3">{{ g('dateFormatDesc') }}</span>
           </div>
-          <div class="fld flex min-w-0 flex-col gap-1.5">
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-1.5"
+          >
             <span
+              data-testid="field-label"
               id="g-unit"
               class="m-0 block text-12 font-semibold text-label"
               >{{ g('amountUnit') }}</span
@@ -383,8 +404,12 @@ function pickBasis(v: MonthBasis) {
               labelledby="g-unit"
             /><span class="text-12 text-ink-3">{{ g('amountUnitDesc') }}</span>
           </div>
-          <div class="fld flex min-w-0 flex-col gap-1.5">
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-1.5"
+          >
             <span
+              data-testid="field-label"
               id="g-neg"
               class="m-0 block text-12 font-semibold text-label"
               >{{ g('negative') }}</span
@@ -485,7 +510,10 @@ function pickBasis(v: MonthBasis) {
       class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="set-currency"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2 class="m-0 text-15 font-bold">
           {{ g('sectionCurrency')
           }}<HelpButton :text="`${g('sectionCurrencyDesc')}\n${g('fxHint')}`" />
@@ -509,16 +537,27 @@ function pickBasis(v: MonthBasis) {
           ></span
         >
       </div>
-      <div class="fld flex min-w-0 flex-col gap-1.5">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-1.5"
+      >
         <span
+          data-testid="field-label"
           id="g-cur"
           class="m-0 block text-12 font-semibold text-label"
           >{{ g('baseCurrency') }}</span
         ><ReadValue aria-labelledby="g-cur">{{ c('baseFixed') }}</ReadValue
         ><span class="text-12 text-ink-3">{{ c('baseNote') }}</span>
       </div>
-      <div class="fld flex min-w-0 flex-col gap-1.5">
-        <span class="m-0 block text-12 font-semibold text-label">{{ g('otherCurrencies') }}</span>
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-1.5"
+      >
+        <span
+          data-testid="field-label"
+          class="m-0 block text-12 font-semibold text-label"
+          >{{ g('otherCurrencies') }}</span
+        >
         <ul
           class="setlist m-0 flex list-none flex-col p-0"
           :aria-label="g('otherCurrencies')"
@@ -575,7 +614,10 @@ function pickBasis(v: MonthBasis) {
       aria-labelledby="g-month"
       data-testid="month-basis"
     >
-      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <div
+        data-testid="sch"
+        class="sch flex flex-wrap items-baseline justify-between gap-2"
+      >
         <h2
           class="m-0 text-15 font-bold"
           id="g-month"
@@ -583,8 +625,12 @@ function pickBasis(v: MonthBasis) {
           {{ g('monthBasis') }}<HelpButton :text="g('monthBasisDesc')" />
         </h2>
       </div>
-      <div class="fld flex min-w-0 flex-col gap-1.5">
+      <div
+        data-testid="field"
+        class="fld flex min-w-0 flex-col gap-1.5"
+      >
         <span
+          data-testid="field-label"
           id="g-mbasis"
           class="m-0 block text-12 font-semibold text-label"
           >{{ g('monthBasis') }}</span
@@ -617,10 +663,12 @@ function pickBasis(v: MonthBasis) {
         >
       </Field>
       <div
+        data-testid="field"
         v-if="mbBasis !== 'calendar'"
         class="fld flex min-w-0 flex-col gap-1.5"
       >
         <span
+          data-testid="field-label"
           id="g-mname"
           class="m-0 block text-12 font-semibold text-label"
           >{{ g('monthNaming') }}</span

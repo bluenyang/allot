@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { t } from '../../i18n'
-import { vEll } from '../../lib/ell'
+import { ELL, vEll } from '../../lib/ell'
 import { vTip } from '../../lib/tooltip'
 // 준비 중 버튼 (spec 022 R-6): an action the design draws that has no feature behind it yet. It keeps a button's place and
 // shape (plain or pri, sm) so nothing moves when the feature comes, but it cannot be pressed (disabled, greyed) and
@@ -36,7 +36,7 @@ const COLOUR = computed(() =>
         :name="icon"
       /><span
         v-ell
-        class="min-w-0"
+        :class="[ELL, 'min-w-0']"
         ><slot /></span
       ><span class="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]">{{
         t('shell.soon')

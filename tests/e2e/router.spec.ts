@@ -22,7 +22,7 @@ test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward g
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   await expect(h1(page)).toHaveText(HOME)
-  const side = page.locator('aside.side')
+  const side = page.locator('aside[data-testid="side"]')
   for (const [name, path] of [
     [FLOW, '/flow'],
     ['지출', '/spend/general'],
@@ -75,7 +75,10 @@ test('(S-4) a page keeps its state when you come back; an editor closes when you
   await page.goto('/spend/subs')
   const search = page.getByRole('searchbox', { name: '구독 검색' })
   await search.fill('E2E-router-kept')
-  await page.locator('aside.side').getByRole('link', { name: FLOW, exact: true }).click()
+  await page
+    .locator('aside[data-testid="side"]')
+    .getByRole('link', { name: FLOW, exact: true })
+    .click()
   await expect(h1(page)).toHaveText(FLOW)
   await page.goBack()
   await expect(page.getByRole('searchbox', { name: '구독 검색' })).toHaveValue('E2E-router-kept')

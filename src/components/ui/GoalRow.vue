@@ -34,6 +34,7 @@ defineEmits<{ pick: []; edit: [] }>()
     :class="['gtr', { 'on bg-sel max-[760px]:border-2! max-[760px]:border-brand!': on }]"
   >
     <button
+      data-testid="gtm"
       type="button"
       class="focus-visible:outline-offset--2 grid w-full cursor-pointer grid-cols-[minmax(0,_1.4fr)_140px_minmax(0,_1fr)_minmax(0,_1.3fr)_130px] items-center gap-3 border-0 bg-transparent pt-3 pr-0 pb-3 pl-5 text-left text-14 text-ink [font:inherit] focus-visible:[outline:2px_solid_var(--ink)] max-[760px]:grid-cols-[minmax(0,_1fr)_auto] max-[760px]:gap-2.5 max-[760px]:pt-3 max-[760px]:pr-0 max-[760px]:pb-3 max-[760px]:pl-3.5 max-[760px]:[grid-template-areas:'n_a'_'g_g'_'e_e']"
       :aria-pressed="on ? 'true' : 'false'"
