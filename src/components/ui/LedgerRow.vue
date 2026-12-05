@@ -23,34 +23,41 @@ defineEmits<{ pick: [] }>()
 
 <template>
   <component
+    class="flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-0 py-2.25 text-left text-ink [font:inherit] first-of-type:border-t! first-of-type:border-t-line! [.evday_&]:px-0 [.evday_&]:py-2.5 [.evrow>&]:min-w-0 [.evrow>&]:flex-1 [.evrow>&]:[border-top:0]"
     :is="pick ? 'button' : 'div'"
     :type="pick ? 'button' : undefined"
-    :class="['lgr', { pick, blk: !!block }]"
+    :class="['lgr', { 'pick cursor-pointer': pick, blk: !!block }]"
     :aria-label="pick ? label : undefined"
     @click="pick && $emit('pick')"
   >
     <span
       v-if="block"
-      class="lgb"
+      class="lgb flex h-11 w-12 flex-none flex-col items-center justify-center rounded-[8px] bg-soft"
       aria-hidden="true"
-      ><small>{{ block.m }}</small><b class="num">{{ block.d }}</b></span
+      ><small class="text-11 leading-[1.2] text-ink-3">{{ block.m }}</small
+      ><b class="text-16 leading-[1.2] font-bold tabular-nums">{{ block.d }}</b></span
     >
     <span
       v-else-if="lead !== undefined"
-      class="lgl num"
+      class="min-w-9 flex-none text-13 text-ink-3 tabular-nums"
       >{{ lead }}</span
     >
-    <span class="lgn"
-      ><b v-ell>{{ name }}</b
+    <span class="lgn flex min-w-0 flex-1 flex-col gap-0.5"
+      ><b
+        class="text-14 font-semibold [.lgr.pick:hover_.lgn_&]:text-brand"
+        v-ell
+        >{{ name }}</b
       ><small
+        class="text-12 text-ink-3"
         v-if="sub"
         v-ell
         >{{ sub }}</small
       ></span
     >
     <span
+      class="inline-flex items-center gap-1 text-12 whitespace-nowrap text-ink-3"
       v-if="chip"
-      :class="['lgc', { dashed: chip.dashed }]"
+      :class="[{ 'rounded-full border border-dashed border-line-2 px-2 py-0.25': chip.dashed }]"
       :style="chip.tone && chip.tone !== 'none' ? { color: mark(chip.tone) } : undefined"
       ><Icon
         v-if="chip.icon"
@@ -60,7 +67,7 @@ defineEmits<{ pick: [] }>()
     >
     <span
       v-if="amount"
-      class="lga num"
+      class="text-right text-14 font-semibold whitespace-nowrap tabular-nums"
       :style="{ color: !tone || tone === 'ink' ? 'var(--ink)' : mark(tone) }"
       >{{ amount }}</span
     >

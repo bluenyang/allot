@@ -22,19 +22,22 @@ function key(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="cin">
+  <div
+    class="cin flex flex-col gap-2 rounded-[0_0_6px_6px] border-t border-t-line bg-panel px-3.5 py-3"
+  >
     <label
-      class="vh"
+      class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
       :for="id"
       >{{ label }}</label
     ><textarea
+      class="max-h-40 min-h-13 w-full resize-y rounded-[10px] border border-line-2 bg-card px-3.5 py-3 text-15 leading-[1.5] text-ink"
       :id="id"
       v-model="model"
       rows="2"
       :placeholder="placeholder"
       @keydown="key"
     />
-    <div class="cbar">
+    <div class="flex flex-col items-center gap-2">
       <IconButton
         v-if="attachLabel"
         icon="clip"
@@ -42,11 +45,11 @@ function key(e: KeyboardEvent) {
         @click="emit('attach')"
       /><span style="flex: 1" /><span
         v-if="hint"
-        class="hint"
+        class="text-12 text-ink-3"
         >{{ hint }}</span
       >
       <IconButton
-        class="send"
+        class="h-10 w-10 rounded-full bg-brand text-on-brand hover:bg-brand-h hover:text-on-brand"
         icon="paper-plane"
         :label="sendLabel"
         @click="model.trim() && emit('send', model)"

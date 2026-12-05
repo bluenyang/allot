@@ -25,17 +25,21 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
 
 <template>
   <div
-    class="capl"
+    class="capl flex min-w-0 flex-col gap-2"
     :data-cut="rows.length > shown.length ? 'true' : undefined"
   >
     <div
       v-if="title"
-      :class="level === 3 ? 'sh' : 'sch'"
+      :class="
+        level === 3
+          ? 'sh flex items-baseline justify-between gap-2.5'
+          : 'sch flex flex-wrap items-baseline justify-between gap-2'
+      "
     >
       <component :is="level === 3 ? 'h3' : 'h2'">{{ title }}</component>
       <span
         v-if="hint"
-        class="hint num"
+        class="text-12 text-ink-3 tabular-nums [.sch_&]:text-12"
         >{{ hint }}</span
       >
       <OpenLink
@@ -45,7 +49,7 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
         @click="$emit('more')"
       />
     </div>
-    <div class="capr">
+    <div class="flex min-w-0 flex-col">
       <template
         v-for="(r, i) in shown"
         :key="keyOf ? keyOf(r) : i"
@@ -56,7 +60,7 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
     </div>
     <div
       v-if="!title && moreLabel"
-      class="capmore"
+      class="flex justify-end"
     >
       <OpenLink
         :to="moreTo"

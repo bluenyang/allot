@@ -53,11 +53,12 @@ const recTip = computed(() =>
 
 <template>
   <div
-    :class="['ir', { on, off }]"
+    class="flex items-center gap-1.5 border-b border-b-pale bg-card pt-0 pr-3 pb-0 pl-0 hover:bg-row-hover max-[760px]:pr-2"
+    :class="['ir', { 'on bg-sel! shadow-[inset_3px_0_0_var(--brand)]': on, off }]"
     role="listitem"
   >
     <button
-      class="irb"
+      class="flex min-h-16.5 min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent pt-2.5 pr-1 pb-2.5 pl-4 text-left text-14 text-ink max-[760px]:flex-wrap max-[760px]:gap-x-2.5 max-[760px]:gap-y-1.5 max-[760px]:pl-3.5"
       type="button"
       :aria-pressed="on ? 'true' : 'false'"
       :aria-label="aria"
@@ -67,12 +68,13 @@ const recTip = computed(() =>
         :icon="icon"
         :tone="tone"
       />
-      <span class="irt"
+      <span class="irt flex min-w-0 [flex:1_1_140px] flex-col gap-0.5 max-[760px]:[flex:1_1_120px]"
         ><span
           v-ell
-          class="nn"
+          class="overflow-hidden text-14 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink-2 [.ir.off_&]:text-off"
           >{{ name }}</span
         ><small
+          class="text-12 text-ink-3"
           v-if="sub"
           v-ell
           >{{ sub }}</small
@@ -80,17 +82,19 @@ const recTip = computed(() =>
       >
       <span
         v-if="side || progress"
-        class="irs"
+        class="irs flex min-w-0 [flex:0_1_210px] flex-col gap-1 text-12 leading-[1.35] text-ink-3 max-[760px]:order-4 max-[760px]:[flex:1_1_100%] max-[760px]:pl-11.5"
         ><span
           v-if="progress"
-          class="prog"
+          class="prog block h-1.5 overflow-hidden rounded-[3px] bg-pale text-ellipsis whitespace-nowrap"
           style="width: 100%"
           ><i
+            class="block h-full rounded-[3px]"
             :style="{
               width: `${Math.round(progress.value * 100)}%`,
               background: progress.color,
             }" /></span
         ><span
+          class="overflow-hidden text-ellipsis whitespace-nowrap"
           v-for="(s, i) in side ?? []"
           :key="i"
           v-ell
@@ -99,15 +103,22 @@ const recTip = computed(() =>
       >
       <span
         v-if="mark"
-        class="irp"
+        class="irp flex min-w-16 [flex:0_0_auto] justify-center max-[760px]:order-3 max-[760px]:min-w-0 max-[760px]:justify-start max-[760px]:pl-11.5"
         ><Mark :mark="mark"
       /></span>
-      <span class="ira"
-        ><b class="na">{{ amount }}</b><small v-if="!mark?.hasD && unit">{{ unit }}</small
+      <span
+        class="ira flex min-w-28 [flex:0_0_auto] flex-col items-end gap-0.25 max-[760px]:min-w-0 [.irp+&]:w-35 [.irp+&]:min-w-0 [.irp+&]:[flex:0_0_140px] max-[760px]:[.irp+&]:w-37.5 max-[760px]:[.irp+&]:[flex:0_0_150px]"
+        ><b
+          class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums max-[760px]:text-18 [.ir.off_&]:text-off"
+          >{{ amount }}</b
+        ><small
+          class="text-12 whitespace-nowrap text-ink-3 tabular-nums"
+          v-if="!mark?.hasD && unit"
+          >{{ unit }}</small
         ><small
           v-if="mark?.hasD"
           v-ell
-          class="mkd num"
+          class="mkd block max-w-full overflow-hidden text-right text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
           >{{ mark.estL }} <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small
         ></span
       >

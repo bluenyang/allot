@@ -23,17 +23,22 @@ defineEmits<{ receipt: [] }>()
 </script>
 
 <template>
-  <div class="mkrow">
+  <div
+    class="mkrow flex min-h-11 flex-nowrap items-center gap-2 border-b border-b-pale px-0 py-1 text-14 last:[border-bottom:0]"
+  >
     <i
-      class="dot"
+      class="inline-block h-2 w-2 flex-none rounded-full"
       :style="{ background: dot }"
     />
-    <span class="nm"
-      ><span v-ell>{{ name }}</span
+    <span class="nm flex min-w-12 [flex:1_1_0] flex-col"
+      ><span
+        class="overflow-hidden text-ellipsis whitespace-nowrap"
+        v-ell
+        >{{ name }}</span
       ><small
         v-if="sub"
         v-ell
-        class="hint"
+        class="overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
         >{{ sub }}</small
       ></span
     >
@@ -43,20 +48,20 @@ defineEmits<{ receipt: [] }>()
       focusable
     /><span
       v-else-if="!plain"
-      class="mk0"
+      class="w-16 flex-none"
     />
-    <span class="am"
-      ><b class="num">{{ amount }}</b
+    <span class="am flex max-w-28 min-w-0 flex-none flex-col items-end"
+      ><b class="tabular-nums">{{ amount }}</b
       ><small
         v-if="mark?.hasD"
         v-ell
-        class="mkd num"
+        class="mkd block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
         >예상보다 <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small
       ></span
     >
     <IconButton
       v-if="mark"
-      class="mkr"
+      class="text-ink-3 aria-[disabled=true]:cursor-default aria-[disabled=true]:opacity-38 aria-[disabled=true]:hover:bg-transparent aria-[disabled=true]:hover:text-ink-3"
       icon="receipt"
       sm
       :label="`${name} ${mark.cls === 'ok' ? t('kit.actEdit') : t('kit.actAdd')}`"
@@ -65,7 +70,7 @@ defineEmits<{ receipt: [] }>()
       @click="$emit('receipt')"
     /><span
       v-else-if="!plain"
-      class="ib0"
+      class="w-8 flex-none"
     />
   </div>
 </template>

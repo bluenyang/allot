@@ -1528,7 +1528,6 @@ button.mi {
   text-overflow: clip !important;
 }
 .kp .kt small,
-.kp .ks,
 .kp .kparts > span {
   white-space: normal !important;
   overflow: visible !important;
@@ -1866,34 +1865,6 @@ button.mi {
   flex: 1;
   min-width: 0;
 }
-.wk .ks {
-  display: block;
-  min-height: 18px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* a tile's line is the same small line in every KPI row (3-up and 4-up); one with a tooltip is underlined dotted */
-.kp .ks {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--ink-3);
-}
-.kp .ks.tipd {
-  align-self: flex-start;
-  cursor: help;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-  border-radius: 2px;
-  outline: none;
-}
-.kp .ks.tipd:focus-visible {
-  box-shadow: 0 0 0 2px var(--ink);
-}
 .wk.n4 .kp {
   display: block;
   position: relative;
@@ -1953,21 +1924,6 @@ button.mi {
 .ir.off .na,
 .ir.off .nn {
   color: var(--off);
-}
-.irb {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 66px;
-  padding: 10px 4px 10px 16px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  font-size: 14px;
-  cursor: pointer;
 }
 .irt {
   flex: 1 1 140px;
@@ -2308,17 +2264,6 @@ div.mini {
   color: var(--label);
   font-weight: 700;
 }
-.mkr {
-  color: var(--ink-3);
-}
-.mkr[aria-disabled='true'] {
-  opacity: 0.38;
-  cursor: default;
-}
-.mkr[aria-disabled='true']:hover {
-  background: transparent;
-  color: var(--ink-3);
-}
 .mkrow {
   display: flex;
   align-items: center;
@@ -2351,14 +2296,6 @@ div.mini {
 }
 .mkrow .am b {
   font-variant-numeric: tabular-nums;
-}
-.mkrow .mk0 {
-  flex: none;
-  width: 64px;
-}
-.mkrow .ib0 {
-  flex: none;
-  width: 32px;
 }
 .adlg .fld {
   display: flex;
@@ -3117,19 +3054,6 @@ div.mini {
   font-size: 12px;
   color: var(--ink-3);
 }
-.lgc {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.lgc.dashed {
-  padding: 1px 8px;
-  border: 1px dashed var(--line-2);
-  border-radius: 999px;
-}
 .lga {
   font-size: 14px;
   font-weight: 600;
@@ -3481,9 +3405,6 @@ div.mini {
   .wk .kt b {
     font-size: 16px;
   }
-  .wk .ks {
-    flex: 1 1 100%;
-  }
   .wk.n4 .kp {
     display: flex;
     padding: 6px 10px;
@@ -3500,11 +3421,6 @@ div.mini {
   }
   .lcol {
     flex: 1 1 100%;
-  }
-  .irb {
-    flex-wrap: wrap;
-    gap: 6px 10px;
-    padding-left: 14px;
   }
   .irt {
     flex: 1 1 120px;
@@ -3696,16 +3612,6 @@ div.mini {
   font-size: 12px;
   color: var(--ink-3);
 }
-.gtt {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 2px;
-}
-.gtph,
-.gtel {
-  display: none;
-}
 .gta {
   display: flex;
   flex-direction: column;
@@ -3716,9 +3622,6 @@ div.mini {
 .gta b {
   font-weight: 600;
   color: var(--send-ink);
-}
-.gtc {
-  min-width: 0;
 }
 .gtg {
   display: flex;
@@ -3863,9 +3766,6 @@ div.mini {
   .gta {
     grid-area: a;
   }
-  .gtc {
-    display: none;
-  }
   .gtg {
     grid-area: g;
   }
@@ -3875,14 +3775,6 @@ div.mini {
     justify-content: space-between;
     gap: 8px;
     font-size: 12px;
-  }
-  .gtph,
-  .gtel {
-    display: block;
-  }
-  .gtel {
-    font-weight: 500;
-    color: var(--ink-3);
   }
   .gtr .racts {
     margin-top: 8px;
@@ -4821,12 +4713,6 @@ div.mini {
   white-space: normal;
   border-bottom: 1px solid var(--pale);
   font-size: 13px;
-}
-.ctbl .bef {
-  color: var(--ink-3);
-}
-.ctbl .aft {
-  font-weight: 600;
 }
 .pcard.pc2 {
   border-radius: var(--r-card);
@@ -6204,11 +6090,6 @@ button.pc2-b:focus-visible {
 .capl > .sh,
 .capl > .sch {
   align-items: baseline;
-}
-.capr {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }
 .capmore {
   display: flex;

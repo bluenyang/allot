@@ -29,23 +29,31 @@ defineEmits<{ pick: []; edit: [] }>()
 </script>
 
 <template>
-  <div :class="['gtr', { on }]">
+  <div
+    class="grid grid-cols-[minmax(0,_1fr)_48px] items-center border-t border-t-line max-[760px]:mx-0 max-[760px]:mt-0 max-[760px]:mb-2.5 max-[760px]:items-start max-[760px]:rounded-card max-[760px]:border max-[760px]:border-line max-[760px]:bg-card"
+    :class="['gtr', { 'on bg-sel max-[760px]:border-2! max-[760px]:border-brand!': on }]"
+  >
     <button
       type="button"
-      class="gtm"
+      class="focus-visible:outline-offset--2 grid w-full cursor-pointer grid-cols-[minmax(0,_1.4fr)_140px_minmax(0,_1fr)_minmax(0,_1.3fr)_130px] items-center gap-3 border-0 bg-transparent pt-3 pr-0 pb-3 pl-5 text-left text-14 text-ink [font:inherit] focus-visible:[outline:2px_solid_var(--ink)] max-[760px]:grid-cols-[minmax(0,_1fr)_auto] max-[760px]:gap-2.5 max-[760px]:pt-3 max-[760px]:pr-0 max-[760px]:pb-3 max-[760px]:pl-3.5 max-[760px]:[grid-template-areas:'n_a'_'g_g'_'e_e']"
       :aria-pressed="on ? 'true' : 'false'"
       @click="$emit('pick')"
     >
-      <span class="gtn">
-        <b v-ell>{{ name }}</b>
+      <span class="gtn flex min-w-0 flex-col gap-0.5 max-[760px]:[grid-area:n]">
+        <b
+          class="font-semibold"
+          v-ell
+          >{{ name }}</b
+        >
         <small
+          class="text-12 text-ink-3"
           v-if="sub"
           v-ell
           >{{ sub }}</small
         >
         <span
           v-if="tags?.length"
-          class="gtt"
+          class="mt-0.5 flex flex-wrap gap-1"
           ><Pill
             v-for="x in tags"
             :key="x"
@@ -55,42 +63,45 @@ defineEmits<{ pick: []; edit: [] }>()
         >
         <small
           v-if="acct"
-          class="gtph"
+          class="hidden text-12 text-ink-3 max-[760px]:block"
           >{{ acct }}</small
         >
       </span>
-      <span class="gta"
-        ><b class="num">{{ amount }}</b
+      <span class="gta flex flex-col items-end gap-0.5 whitespace-nowrap max-[760px]:[grid-area:a]"
+        ><b class="font-semibold text-send-ink tabular-nums">{{ amount }}</b
         ><small
           v-if="amountSub"
-          class="num"
+          class="text-12 text-ink-3 tabular-nums"
           >{{ amountSub }}</small
         ></span
       >
-      <span class="gtc"><span v-ell>{{ acct }}</span></span>
-      <span class="gtg">
+      <span class="min-w-0 max-[760px]:hidden"><span v-ell>{{ acct }}</span></span>
+      <span class="gtg flex min-w-0 flex-col gap-1.25 text-13 max-[760px]:[grid-area:g]">
         <template v-if="goal">
           <span v-ell>{{ goal.text }}</span>
           <span
             v-if="goal.w !== null"
-            class="gtbar"
+            class="gtbar block h-1.5 overflow-hidden rounded-[3px] bg-soft"
             ><i
+              class="block h-full rounded-[3px]"
               :style="{
                 width: `${Math.max(0, Math.min(100, goal.w))}%`,
                 background: goal.warn ? 'var(--warn)' : 'var(--send)',
               }"
           /></span>
           <small
+            class="text-12 text-ink-3"
             v-ell
             :style="goal.warn ? { color: 'var(--warn-ink)' } : undefined"
             >{{ goal.label }}</small
           >
         </template>
       </span>
-      <span class="gte num"
+      <span
+        class="text-right font-semibold whitespace-nowrap tabular-nums max-[760px]:flex max-[760px]:justify-between max-[760px]:gap-2 max-[760px]:text-12 max-[760px]:[grid-area:e]"
         ><small
           v-if="endLabel"
-          class="gtel"
+          class="hidden max-[760px]:block max-[760px]:font-medium max-[760px]:text-ink-3"
           >{{ endLabel }}</small
         >{{ end }}</span
       >
