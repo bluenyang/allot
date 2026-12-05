@@ -194,7 +194,7 @@ async function save() {
         :disabled="locked('enabled')"
     /></SettingsRow>
     <template v-if="isPw">
-      <span class="hint">{{ t('admin.pwOffNote') }}</span>
+      <span class="text-13 text-ink-3">{{ t('admin.pwOffNote') }}</span>
       <template v-if="pwDraft">
         <b>{{ t('admin.pwPolicyTitle') }}</b>
         <Note v-if="pwPolicy && !pwPolicy.stored">{{ t('security.defaultNote') }}</Note>
@@ -205,7 +205,7 @@ async function save() {
           ><input
             :id="id"
             v-model.number="pwDraft.minLength"
-            class="in num"
+            class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink tabular-nums"
             type="number"
             inputmode="numeric"
             min="8"
@@ -213,8 +213,8 @@ async function save() {
             step="1"
             data-testid="pp-min"
         /></Field>
-        <div class="fld">
-          <span class="lbl"
+        <div class="fld flex min-w-0 flex-col gap-2">
+          <span class="m-0 block text-13 font-semibold text-label"
             >{{ t('security.signupRule') }}<HelpButton :text="t('security.signupRuleHint')"
           /></span>
         </div>
@@ -227,7 +227,7 @@ async function save() {
         /></SettingsRow>
         <div
           v-if="pwDraft.lockout.enabled"
-          class="setg2"
+          class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3.5 max-[760px]:grid-cols-[1fr]"
         >
           <Field
             v-slot="{ id }"
@@ -236,7 +236,7 @@ async function save() {
             ><input
               :id="id"
               v-model.number="pwDraft.lockout.attempts"
-              class="in num"
+              class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink tabular-nums"
               type="number"
               inputmode="numeric"
               min="3"
@@ -250,7 +250,7 @@ async function save() {
             ><input
               :id="id"
               v-model.number="pwDraft.lockout.minutes"
-              class="in num"
+              class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink tabular-nums"
               type="number"
               inputmode="numeric"
               min="1"
@@ -258,19 +258,24 @@ async function save() {
               step="1"
           /></Field>
         </div>
-        <div class="fld">
-          <span class="lbl">{{ t('security.locks') }}</span>
+        <div class="fld flex min-w-0 flex-col gap-2">
+          <span class="m-0 block text-13 font-semibold text-label">{{ t('security.locks') }}</span>
           <ul
             v-if="locks.length"
-            class="setlist"
+            class="setlist m-0 flex list-none flex-col p-0"
           >
             <li
+              class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
               v-for="l in locks"
               :key="l.email"
             >
-              <span class="setnm"
-                ><b>{{ l.email }}</b
-                ><small>{{ t('security.lockedUntil', { date: fmtAt(l.until) }) }}</small></span
+              <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+                ><b
+                  class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+                  >{{ l.email }}</b
+                ><small class="text-12 wrap-anywhere text-ink-3">{{
+                  t('security.lockedUntil', { date: fmtAt(l.until) })
+                }}</small></span
               >
               <Button
                 sm
@@ -284,7 +289,7 @@ async function save() {
           </ul>
           <span
             v-else
-            class="hint"
+            class="m-0 text-13 leading-[1.45] text-ink-3"
             >{{ t('security.locksNone') }}</span
           >
         </div>
@@ -353,20 +358,22 @@ async function save() {
           v-model="e.dropSecret"
           :label="t('admin.dropSecret')"
       /></SettingsRow>
-      <div class="fld">
-        <span class="lbl">{{ t('admin.callbackLabel') }}</span
+      <div class="fld flex min-w-0 flex-col gap-2">
+        <span class="m-0 block text-13 font-semibold text-label">{{
+          t('admin.callbackLabel')
+        }}</span
         ><CopyRow
           :value="callback"
           :label="t('settingsAi.copy')"
           :what="t('admin.callbackWhat')"
-        /><span class="hint">{{ t('admin.callbackHint') }}</span>
+        /><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('admin.callbackHint') }}</span>
       </div>
     </template>
     <template v-else>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="pv-pol"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('admin.firstLogin') }}</span
         ><ChoiceCards
           v-model="e.signup"
@@ -402,7 +409,7 @@ async function save() {
     </template>
     <span
       v-if="anyEnv"
-      class="hint"
+      class="text-13 text-ink-3"
       >{{ t('admin.greyEnv') }}</span
     >
     <Note
@@ -413,7 +420,7 @@ async function save() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ isPw ? t('admin.pwFoot') : step === 1 ? t('admin.foot1') : t('admin.foot2') }}</span
       >

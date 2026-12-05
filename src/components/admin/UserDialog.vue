@@ -238,30 +238,30 @@ function makePassword() {
         :placeholder="u ? undefined : t('admin.namePh')"
         data-testid="u-name"
     /></Field>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <span
         id="u-role"
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ t('admin.role') }}</span
       ><Seg
         v-model="e.role"
         :items="ROLES"
         labelledby="u-role"
-      /><span class="hint">{{ roleHint(e.role) }}</span>
+      /><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ roleHint(e.role) }}</span>
     </div>
     <div
       v-if="u"
-      class="fld"
+      class="fld flex min-w-0 flex-col gap-2"
     >
       <span
         id="u-st"
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ t('admin.status') }}</span
       ><Seg
         v-model="e.status"
         :items="STATES"
         labelledby="u-st"
-      /><span class="hint">{{ stateHint(e.status) }}</span>
+      /><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ stateHint(e.status) }}</span>
     </div>
     <span v-if="u"
       ><Button
@@ -280,7 +280,7 @@ function makePassword() {
       :label="u ? t('admin.newPw') : t('admin.tempPw')"
       :hint="u ? t('admin.newPwHint') : t('admin.tempPwNote')"
     >
-      <div class="setline">
+      <div class="setline flex items-center gap-2">
         <PasswordInput
           :id="id"
           v-model="e.password"
@@ -290,10 +290,10 @@ function makePassword() {
     </Field>
     <div
       v-else-if="!u"
-      class="fld"
+      class="fld flex min-w-0 flex-col gap-2"
     >
-      <div class="setline wrap">
-        <span class="grow">{{ t('admin.noPwBox') }}</span
+      <div class="setline flex flex-wrap items-center gap-2">
+        <span class="min-w-0 grow">{{ t('admin.noPwBox') }}</span
         ><Button
           sm
           kind="ghost"
@@ -306,11 +306,11 @@ function makePassword() {
           >{{ t('admin.autoPw') }}</Button
         >
       </div>
-      <span class="hint">{{ t('admin.noPwHint') }}</span>
+      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('admin.noPwHint') }}</span>
     </div>
     <span
       v-else
-      class="setbtns"
+      class="flex flex-wrap items-center gap-1.5"
       ><Button
         sm
         icon="key"
@@ -325,14 +325,14 @@ function makePassword() {
     >
     <div
       v-if="made && e.typePw && e.password === made"
-      class="fld"
+      class="fld flex min-w-0 flex-col gap-2"
     >
-      <span class="lbl">{{ t('security.generated') }}</span
+      <span class="m-0 block text-13 font-semibold text-label">{{ t('security.generated') }}</span
       ><CopyRow
         :value="made"
         :label="t('security.copy')"
         :what="t('security.generated')"
-      /><span class="hint">{{ t('security.generatedNote') }}</span>
+      /><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('security.generatedNote') }}</span>
     </div>
 
     <template v-if="u">
@@ -380,7 +380,7 @@ function makePassword() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ u && u.id === meId ? t('admin.ownNoDelete') : '' }}</span
       >
