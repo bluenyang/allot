@@ -54,7 +54,7 @@ const picked = ref(false)
 
 <template>
   <main
-    class="main"
+    class="mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="dev"
   >
     <PageHead
@@ -80,21 +80,25 @@ const picked = ref(false)
 
     <section
       v-if="tab === 'json'"
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       :aria-label="t('dev.tabData')"
     >
-      <pre class="devjson mono"><code>{{ json }}</code></pre>
+      <pre
+        class="m-0 max-h-120 overflow-auto rounded-[10px] bg-soft px-4 py-3.5 font-['IBM_Plex_Mono',_monospace] text-12 leading-[1.55] text-ink max-[760px]:max-h-[60vh]"
+      ><code>{{ json }}</code></pre>
     </section>
 
     <div
       v-else
-      class="devparts"
+      class="devparts flex flex-col gap-4"
     >
-      <p class="hint">{{ t('dev.parts.lead') }}</p>
-      <section class="scard">
-        <h2>{{ t('dev.parts.kpi') }}</h2>
+      <p class="m-0 text-12 text-ink-3">{{ t('dev.parts.lead') }}</p>
+      <section
+        class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      >
+        <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.kpi') }}</h2>
         <section
-          class="stats"
+          class="grid grid-cols-[repeat(auto-fit,_minmax(170px,_1fr))] gap-3 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[760px]:gap-2.5"
           :aria-label="t('dev.parts.kpi')"
         >
           <StatTile
@@ -116,17 +120,23 @@ const picked = ref(false)
           />
         </section>
       </section>
-      <section class="scard">
-        <h2>{{ t('dev.parts.bar') }}</h2>
+      <section
+        class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      >
+        <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.bar') }}</h2>
         <RatioBar
           :parts="parts"
           :label="t('dev.parts.bar')"
         />
       </section>
-      <div class="pgrid">
-        <div class="pmain">
-          <section class="scard">
-            <h2>{{ t('dev.parts.list') }}</h2>
+      <div
+        class="flex flex-wrap items-start gap-5 max-[760px]:gap-4 [&:has(>_.fpanel)]:grid [&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)] [&:has(>_.paside)]:grid [&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)]"
+      >
+        <div class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4">
+          <section
+            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+          >
+            <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.list') }}</h2>
             <div role="list">
               <ListRow
                 icon="piggy"
@@ -140,9 +150,11 @@ const picked = ref(false)
               />
             </div>
           </section>
-          <section class="scard">
-            <h2>{{ t('dev.parts.marks') }}</h2>
-            <p class="devmarks">
+          <section
+            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+          >
+            <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.marks') }}</h2>
+            <p class="flex flex-wrap items-center gap-3">
               <Mark
                 v-for="(m, i) in marks"
                 :key="i"
@@ -151,12 +163,14 @@ const picked = ref(false)
               />
             </p>
           </section>
-          <section class="scard">
-            <h2>{{ t('dev.parts.empty') }}</h2>
+          <section
+            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+          >
+            <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.empty') }}</h2>
             <EmptyState :title="t('dev.parts.emptyText')" />
           </section>
         </div>
-        <div class="paside">
+        <div class="paside flex min-w-0 [flex:0_0_340px] flex-col gap-4">
           <InfoPanel
             :title="t('dev.parts.boxTitle')"
             :label="t('dev.parts.box')"

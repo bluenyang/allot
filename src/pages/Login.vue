@@ -66,8 +66,10 @@ async function social(id: string) {
 </script>
 
 <template>
-  <div class="lg">
-    <main class="lgm">
+  <div class="lg flex min-h-[100vh] max-w-full min-w-0 [flex:1_1_100%] flex-col">
+    <main
+      class="flex max-w-full min-w-0 flex-1 items-start justify-center px-4 pt-22 pb-10 max-[760px]:items-start max-[760px]:gap-4! max-[760px]:p-4!"
+    >
       <LoginCard
         :title="t('login.title')"
         :tagline="t('login.tagline')"
@@ -75,13 +77,13 @@ async function social(id: string) {
       >
         <p
           v-if="appReturn"
-          class="lnote"
+          class="m-0 flex items-center gap-2 rounded-[8px] bg-tile px-3 py-2.5 text-13 text-label"
         >
           <Icon name="phone" />{{ t('login.returnNote') }}
         </p>
         <p
           v-if="methods === null"
-          class="lnote"
+          class="m-0 flex items-center gap-2 rounded-[8px] bg-tile px-3 py-2.5 text-13 text-label"
         >
           {{ t('common.loading') }}
         </p>
@@ -90,23 +92,23 @@ async function social(id: string) {
           style="display: contents"
           @submit.prevent="submit"
         >
-          <div class="fld">
+          <div class="fld flex min-w-0 flex-col gap-1.5">
             <label
-              class="lbl"
+              class="m-0 block text-13 font-semibold text-label"
               for="l-email"
               >{{ t('login.email') }}</label
             ><input
               id="l-email"
               v-model="email"
-              class="in"
+              class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink"
               type="email"
               autocomplete="username"
               required
             />
           </div>
-          <div class="fld">
+          <div class="fld flex min-w-0 flex-col gap-1.5">
             <label
-              class="lbl"
+              class="m-0 block text-13 font-semibold text-label"
               for="l-pw"
               >{{ t('login.password') }}</label
             ><PasswordInput
@@ -117,7 +119,7 @@ async function social(id: string) {
             />
           </div>
           <button
-            class="btn pri"
+            class="btn inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-brand bg-brand px-4 py-0 text-15 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
             type="submit"
             :disabled="busy"
           >
@@ -126,19 +128,19 @@ async function social(id: string) {
         </form>
         <p
           v-if="hasPassword() && externals().length"
-          class="lor"
+          class="m-0 flex items-center gap-2.5 text-12 text-ink-3 before:h-0.25 before:flex-1 before:bg-line after:h-0.25 after:flex-1 after:bg-line"
           aria-hidden="true"
         >
           {{ t('login.or') }}
         </p>
         <div
           v-if="externals().length"
-          class="lext"
+          class="lext flex flex-col gap-2.5"
         >
           <button
             v-for="m in externals()"
             :key="m.id"
-            class="btn"
+            class="btn inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 text-15 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
             type="button"
             :disabled="busy"
             @click="social(m.id)"
@@ -148,23 +150,25 @@ async function social(id: string) {
         </div>
         <p
           v-if="methods !== null && !methods.length"
-          class="lerr"
+          class="m-0 flex items-start gap-2 rounded-[8px] border border-warn-line bg-warn-box px-3 py-2.5 text-13 text-warn-ink"
           role="alert"
         >
           <Icon name="alert" /><span>{{ t('login.noMethods') }}</span>
         </p>
         <p
           v-if="err"
-          class="lerr"
+          class="m-0 flex items-start gap-2 rounded-[8px] border border-warn-line bg-warn-box px-3 py-2.5 text-13 text-warn-ink"
           role="alert"
         >
           <Icon name="alert" /><span>{{ err }}</span>
         </p>
       </LoginCard>
     </main>
-    <footer class="lfoot">
+    <footer
+      class="lfoot flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-none border-t border-t-line bg-card px-8 py-4 text-12 text-ink-3 max-[760px]:flex-col max-[760px]:px-4! max-[760px]:py-3.5! max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+    >
       <span
-        ><b>Allot</b> <span class="mono">v{{ version }}</span> ·
+        ><b>Allot</b> <span class="font-['IBM_Plex_Mono',_monospace]">v{{ version }}</span> ·
         {{ t('shell.footerTagline') }}</span
       >
       <span>{{ t('shell.dataNote') }}</span>

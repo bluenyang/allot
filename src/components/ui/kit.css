@@ -2588,15 +2588,6 @@ div.mini {
   min-width: 0;
   max-width: 100%;
 }
-.lgm {
-  flex: 1;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 88px 16px 40px;
-  min-width: 0;
-  max-width: 100%;
-}
 .lcard {
   width: 420px;
   max-width: 100%;
@@ -3026,10 +3017,6 @@ div.mini {
   .mnav {
     display: grid;
   }
-  main {
-    padding: 16px !important;
-    gap: 16px !important;
-  }
   h1 {
     font-size: 20px !important;
   }
@@ -3293,10 +3280,6 @@ div.mini {
   .ma .tile {
     width: 26px;
     height: 26px;
-  }
-  .lgm {
-    align-items: flex-start;
-    padding: 24px 16px;
   }
   .lcard {
     width: 100% !important;
@@ -5459,18 +5442,6 @@ button.pc2-b:focus-visible {
 .lcard.consent .choice small {
   overflow-wrap: anywhere;
 }
-/* 개발: the data as JSON in a scrolling code box, and the parts samples */
-.devjson {
-  margin: 0;
-  max-height: 480px;
-  overflow: auto;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: var(--soft);
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--ink);
-}
 .devparts {
   display: flex;
   flex-direction: column;
@@ -5478,17 +5449,6 @@ button.pc2-b:focus-visible {
 }
 .devparts > p {
   margin: 0;
-}
-.devmarks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-@media (max-width: 760px) {
-  .devjson {
-    max-height: 60vh;
-  }
 }
 /* narrow boxes and tables (spec 022, user 2026-12-04: "사이드 박스 내의 글자가 전부 다 깨짐"): a name keeps at least a
    readable width and is cut with … (rule 9); what does not fit beside it goes to the next line */

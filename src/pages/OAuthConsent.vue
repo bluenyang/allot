@@ -86,8 +86,10 @@ async function decide(accept: boolean) {
 </script>
 
 <template>
-  <div class="lg">
-    <main class="lgm">
+  <div class="lg flex min-h-[100vh] max-w-full min-w-0 [flex:1_1_100%] flex-col">
+    <main
+      class="flex max-w-full min-w-0 flex-1 items-start justify-center px-4 pt-22 pb-10 max-[760px]:items-start max-[760px]:gap-4! max-[760px]:p-4!"
+    >
       <LoginCard
         wide
         :title="req ? t('oauth.consent.asks', { name: req.name }) : t('oauth.consent.title')"
@@ -97,42 +99,44 @@ async function decide(accept: boolean) {
       >
         <p
           v-if="!req && !err"
-          class="lnote"
+          class="m-0 flex items-center gap-2 rounded-[8px] bg-tile px-3 py-2.5 text-13 text-label"
         >
           {{ t('oauth.consent.loading') }}
         </p>
         <template v-if="req">
           <p
             v-if="session.data"
-            class="lnote"
+            class="m-0 flex items-center gap-2 rounded-[8px] bg-tile px-3 py-2.5 text-13 text-label"
           >
             <Icon name="user" />{{ t('oauth.consent.account', { email: session.data.user.email }) }}
           </p>
-          <div class="lback">
-            <span class="hint">{{ t('oauth.consent.returnsTo') }}</span>
-            <b class="mono">{{ req.redirectHost }}</b>
+          <div class="lback flex flex-col gap-1 rounded-[10px] bg-tile p-3">
+            <span class="text-12 text-ink-3">{{ t('oauth.consent.returnsTo') }}</span>
+            <b class="font-['IBM_Plex_Mono',_monospace] text-18 wrap-anywhere">{{
+              req.redirectHost
+            }}</b>
           </div>
           <p
             v-if="req.localhostOnly"
-            class="wnote"
+            class="wnote m-0 flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
             role="note"
           >
             <Icon name="alert" /><span>{{ t('oauth.consent.localhostWarn') }}</span>
           </p>
           <p
             v-if="!req.requested.length"
-            class="wnote"
+            class="wnote m-0 flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
             role="note"
           >
             <Icon name="alert" /><span>{{ t('oauth.consent.noneAsked') }}</span>
           </p>
           <div
             v-else
-            class="fld"
+            class="fld flex min-w-0 flex-col gap-1.5"
           >
             <p
               id="c-scope"
-              class="lbl"
+              class="m-0 block text-13 font-semibold text-label"
             >
               {{ t('oauth.consent.choose') }}
             </p>
@@ -144,9 +148,9 @@ async function decide(accept: boolean) {
               @update:model-value="pick"
             />
           </div>
-          <div class="lacts">
+          <div class="lacts flex grid-cols-[1fr_1fr] gap-2">
             <button
-              class="btn"
+              class="btn inline-flex h-11 w-full flex-1 items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 text-15 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
               type="button"
               :disabled="busy"
               @click="decide(false)"
@@ -154,7 +158,7 @@ async function decide(accept: boolean) {
               {{ t('oauth.consent.deny') }}
             </button>
             <button
-              class="btn pri"
+              class="btn inline-flex h-11 w-full flex-1 items-center justify-center gap-1.5 rounded-ctl border border-brand bg-brand px-4 py-0 text-15 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
               type="button"
               :disabled="!canAllow"
               @click="decide(true)"
@@ -165,7 +169,7 @@ async function decide(accept: boolean) {
         </template>
         <p
           v-if="err"
-          class="lerr"
+          class="m-0 flex items-start gap-2 rounded-[8px] border border-warn-line bg-warn-box px-3 py-2.5 text-13 text-warn-ink"
           role="alert"
         >
           <Icon name="alert" /><span>{{ err }}</span>
