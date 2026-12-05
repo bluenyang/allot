@@ -75,8 +75,9 @@ watch(() => props.folded, up)
 
 <template>
   <aside
+    class="relative max-[760px]:hidden!"
     v-if="!folded"
-    :class="['side', { dragging }]"
+    :class="[{ 'dragging [cursor:col-resize] select-none': dragging }]"
     :style="{
       flex: '0 0 auto',
       width: `${width}px`,
@@ -97,7 +98,7 @@ watch(() => props.folded, up)
       <Logo word />
       <button
         v-tip="t('shell.foldClose')"
-        class="fold"
+        class="ml-auto inline-grid h-8 w-8 flex-none place-items-center rounded-[7px] border-0 bg-transparent p-0 text-ink-3 hover:bg-pale hover:text-ink max-[760px]:hidden!"
         type="button"
         :aria-label="t('shell.foldClose')"
         aria-expanded="true"
@@ -122,26 +123,27 @@ watch(() => props.folded, up)
         :key="g.id"
         style="display: flex; flex-direction: column; gap: 2px"
       >
-        <span class="grp">{{ t(g.id) }}</span>
+        <span class="px-3 pt-0 pb-1.5 text-11 font-semibold text-ink-3">{{ t(g.id) }}</span>
         <template
           v-for="id in g.items"
           :key="id"
         >
           <span
             v-if="SOON.includes(id)"
-            class="nav soon"
+            class="nav soon flex min-h-9.5 cursor-default items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink-3 no-underline hover:bg-transparent"
             aria-disabled="true"
             :aria-label="soonLabel(id)"
             ><Icon :name="ICON[id]!" /><span>{{ pageName(id) }}</span
             ><span
-              class="soonb"
+              class="ml-auto rounded-full bg-soft px-1.75 py-0.25 text-11 font-semibold whitespace-nowrap text-ink-3"
               aria-hidden="true"
               >{{ t('shell.soon') }}</span
             ></span
           >
           <RouterLink
+            class="flex min-h-9.5 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink no-underline hover:bg-hover"
             v-else
-            :class="['nav', { on: page === id }]"
+            :class="['nav', { 'on bg-nav-on font-bold! text-brand!': page === id }]"
             :to="pathOf(id)"
             :aria-current="page === id ? 'page' : undefined"
           >
@@ -173,9 +175,10 @@ watch(() => props.folded, up)
         style="margin-bottom: 8px"
       />
       <RouterLink
+        class="flex min-h-9.5 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink no-underline hover:bg-hover"
         v-for="id in lower"
         :key="id"
-        :class="['nav', { on: page === id }]"
+        :class="['nav', { 'on bg-nav-on font-bold! text-brand!': page === id }]"
         :to="pathOf(id)"
         :aria-current="page === id ? 'page' : undefined"
         ><Icon :name="ICON[id]!" /><span>{{ pageName(id) }}</span></RouterLink
@@ -208,7 +211,7 @@ watch(() => props.folded, up)
         >
         <button
           v-tip="t('shell.logout')"
-          class="lo"
+          class="ml-auto grid h-8 w-8 flex-none place-items-center rounded-[7px] text-ink-3 no-underline hover:bg-warn-box hover:text-warn-ink"
           type="button"
           :aria-label="t('shell.logout')"
           style="border: 0; background: transparent; padding: 0; cursor: pointer"
@@ -224,7 +227,7 @@ watch(() => props.folded, up)
     </div>
     <div
       v-tip="t('shell.sideWidthHint')"
-      class="grip"
+      class="grip absolute top-0 -right-1.5 bottom-0 z-5 w-3 [cursor:col-resize] [touch-action:none] after:absolute after:top-0 after:bottom-0 after:left-1.25 after:w-0.5 after:bg-transparent hover:after:bg-brand focus-visible:outline-none focus-visible:after:bg-brand max-[760px]:hidden! [.dragging_&]:after:bg-brand"
       role="separator"
       aria-orientation="vertical"
       :aria-label="t('shell.sideWidth')"
@@ -240,14 +243,14 @@ watch(() => props.folded, up)
       @dblclick="emit('width', SIDE.default, true)"
     >
       <span
-        class="knob"
+        class="absolute top-90 left-[50%] h-11 w-2.5 [transform:translateX(-50%)] rounded-[5px] border border-line-2 bg-card shadow-[0_1px_3px_rgba(0,_0,_0,_0.08)] after:absolute after:top-3.25 after:left-0.75 after:h-4 after:w-0.5 after:bg-neutral [.dragging_.grip_&]:border-brand [.grip:focus-visible_&]:border-brand [.grip:hover_&]:border-brand"
         aria-hidden="true"
       />
     </div>
   </aside>
   <aside
     v-else
-    class="side mini"
+    class="mini relative max-[760px]:hidden!"
     :aria-label="t('shell.menu')"
     :style="{
       flex: '0 0 64px',
@@ -276,7 +279,7 @@ watch(() => props.folded, up)
       <Logo />
       <button
         v-tip="t('shell.foldOpen')"
-        class="fold"
+        class="ml-0 inline-grid h-8 w-8 flex-none place-items-center rounded-[7px] border-0 bg-transparent p-0 text-ink-3 hover:bg-pale hover:text-ink max-[760px]:hidden!"
         type="button"
         :aria-label="t('shell.foldOpen')"
         aria-expanded="false"
@@ -313,22 +316,23 @@ watch(() => props.folded, up)
           <span
             v-if="SOON.includes(id)"
             v-tip="soonLabel(id)"
-            class="nav soon"
+            class="nav soon relative flex h-10 min-h-10 w-11 cursor-default items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink-3 no-underline hover:bg-transparent"
             aria-disabled="true"
             tabindex="0"
             :aria-label="soonLabel(id)"
             ><Icon :name="ICON[id]!"
           /></span>
           <RouterLink
+            class="relative flex h-10 min-h-10 w-11 items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink no-underline hover:bg-hover"
             v-else
             v-tip="pendingLabel(id)"
-            :class="['nav', { on: page === id }]"
+            :class="['nav', { 'on bg-nav-on font-bold! text-brand!': page === id }]"
             :to="pathOf(id)"
             :aria-current="page === id ? 'page' : undefined"
             :aria-label="pendingLabel(id)"
             ><Icon :name="ICON[id]!" /><span
               v-if="id === 'pending' && pending"
-              class="dot2"
+              class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full border-2 border-card bg-warn"
               aria-hidden="true"
           /></RouterLink>
         </template>
@@ -347,10 +351,11 @@ watch(() => props.folded, up)
       "
     >
       <RouterLink
+        class="relative flex h-10 min-h-10 w-11 items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink no-underline hover:bg-hover"
         v-for="id in lower"
         :key="id"
         v-tip="pageName(id)"
-        :class="['nav', { on: page === id }]"
+        :class="['nav', { 'on bg-nav-on font-bold! text-brand!': page === id }]"
         :to="pathOf(id)"
         :aria-current="page === id ? 'page' : undefined"
         :aria-label="pageName(id)"

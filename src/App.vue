@@ -116,7 +116,7 @@ const toastAction = () => {
         </KeepAlive>
       </RouterView>
       <div
-        class="ph-only"
+        class="hidden max-[760px]:flex!"
         aria-hidden="true"
         style="height: 72px; flex: none"
       />

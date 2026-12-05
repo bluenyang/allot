@@ -84,7 +84,6 @@ const LINK =
             :size="20"
           /><span style="flex-grow: 1">{{ pageName(id) }}</span
           ><span
-            class="soonb"
             style="
               font-size: 11px;
               font-weight: 600;

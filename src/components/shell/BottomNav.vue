@@ -50,7 +50,7 @@ const moreLabel = computed(() =>
 
 <template>
   <nav
-    class="mnav"
+    class="hidden max-[760px]:grid max-[760px]:h-auto max-[760px]:self-end"
     :aria-label="t('shell.menu')"
     :style="{
       ...(frame
@@ -65,27 +65,29 @@ const moreLabel = computed(() =>
     }"
   >
     <RouterLink
+      class="relative flex flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center"
       v-for="b in items"
       :key="b.id"
-      :class="['mi', { on: b.on }]"
+      :class="['mi', { 'on bg-nav-on text-brand!': b.on }]"
       :to="b.to"
       :aria-current="b.on ? 'page' : undefined"
     >
       <Icon :name="b.icon" />{{ b.label }}
     </RouterLink>
     <span
-      class="mi soon"
+      class="mi soon relative flex cursor-default flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-off no-underline opacity-70 max-[760px]:min-h-12 max-[760px]:justify-center"
       aria-disabled="true"
       :aria-label="`${t('shell.tabs.pending')} · ${t('shell.soon')}`"
       ><Icon name="m-assistant" />{{ t('shell.tabs.pending')
       }}<span
-        class="soonb"
+        class="text-9 leading-[1] font-semibold"
         aria-hidden="true"
         >{{ t('shell.soon') }}</span
       ></span
     >
     <button
-      :class="['mi', { on: moreOn }]"
+      class="relative flex cursor-pointer flex-col items-center gap-0.5 rounded-[7px] border-0 bg-transparent px-0 py-1.5 font-[inherit] text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center"
+      :class="['mi', { 'on bg-nav-on! text-brand!': moreOn }]"
       type="button"
       aria-haspopup="dialog"
       :aria-expanded="moreOpen ? 'true' : 'false'"
@@ -95,7 +97,7 @@ const moreLabel = computed(() =>
       <Icon name="m-more" />{{ t('shell.tabs.more')
       }}<span
         v-if="pending"
-        class="b num"
+        class="absolute top-0.25 right-[calc(50%_-_20px)] grid h-4 min-w-4 place-items-center rounded-[8px] bg-warn px-1 py-0 text-10 text-on-warn tabular-nums"
         aria-hidden="true"
         >{{ pending }}</span
       >

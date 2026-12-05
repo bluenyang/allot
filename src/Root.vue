@@ -116,7 +116,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 <template>
   <p
     v-if="session.isPending"
-    class="hint"
+    class="text-12 text-ink-3"
     style="padding: 24px"
   >
     {{ t('boot.session') }}
@@ -126,7 +126,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
     class="boot"
     role="status"
   >
-    <p class="hint">{{ t('boot.tooMany') }}</p>
+    <p class="text-12 text-ink-3">{{ t('boot.tooMany') }}</p>
   </div>
   <Login
     v-else-if="!session.data || oauthPage === 'login'"
@@ -140,14 +140,13 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
   >
     <p
       v-if="relay === 'error'"
-      class="err"
       role="alert"
     >
       {{ relayError }}
     </p>
     <p
       v-else
-      class="hint"
+      class="text-12 text-ink-3"
     >
       {{ t('boot.returning') }}
     </p>
@@ -159,20 +158,19 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
   >
     <p
       v-if="status.error"
-      class="err"
       role="alert"
     >
       {{ status.error }}
     </p>
     <p
       v-else
-      class="hint"
+      class="text-12 text-ink-3"
     >
       {{ t('boot.data') }}
     </p>
     <button
       v-if="status.error"
-      class="btn"
+      class="btn inline-flex h-10.5 items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
       type="button"
       @click="loadState"
     >

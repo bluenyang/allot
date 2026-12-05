@@ -8,7 +8,7 @@ const reload = () => location.reload()
 
 <template>
   <section
-    class="scard page-load-error"
+    class="scard page-load-error flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     role="alert"
     style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px"
   >
