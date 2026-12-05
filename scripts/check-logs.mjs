@@ -20,7 +20,7 @@ export function checkLog(text) {
   const add = (i, problem) => problems.push({ line: i + 1, problem })
   let blocks = 0
   let cur = null
-  const finish = (i) => {
+  const finish = (_i) => {
     if (!cur) return
     const need = ['rev', 'cmd', 'exit']
     for (const k of need)

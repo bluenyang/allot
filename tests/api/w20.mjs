@@ -885,7 +885,6 @@ async function migration() {
   if (JSON.stringify(nAfter) !== JSON.stringify(nBefore))
     console.log('   before', JSON.stringify(nBefore), '\n   after ', JSON.stringify(nAfter))
   // what S-37 says
-  const names = (xs) => xs.map((x) => x.name).sort()
   ok(
     !after.targets.some((x) => [tRent, tSave, tInv, tRest].includes(x.id)) &&
       !after.targets.some((x) => !x.accountId),

@@ -10,7 +10,6 @@ import * as v from '../../server/validation'
 import type { ActualAmount } from '../../src/data/types'
 import * as calc from '../../src/lib/calc'
 import {
-  actualFor,
   actualLine,
   flowAt,
   incomeActualLine,
@@ -489,19 +488,3 @@ test("an income receipt's source: optional, kept when sent, not written when lef
     'receipt',
   )
 })
-
-// ---------- the MCP read tools and the proposal preview (R-6) ----------
-const data = async (over: Parameters<typeof state>[0] = {}) => {
-  const { overview, incomeView, subscriptionList, spendingList } =
-    await import('../../server/mcp/views')
-  const d = {
-    ...state(over),
-    events: [],
-    checks: [],
-    debts: [],
-    remainderSplit: [],
-    holidaySets: [],
-    preferences: { timezone: 'Asia/Seoul' },
-  }
-  return { d, overview, incomeView, subscriptionList, spendingList }
-}

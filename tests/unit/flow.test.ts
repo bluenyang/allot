@@ -10,11 +10,10 @@ import type {
   Account,
   AccountTransfer,
   AllocationTarget,
-  Card,
   Settings,
   Spending,
 } from '../../src/data/types'
-import { flowAt, monthMoney, targetTone, type AccountState } from '../../src/lib/calc'
+import { flowAt, monthMoney, type AccountState } from '../../src/lib/calc'
 
 // Calendar months, pay day 25, transfer day 26. Net pay 3,000,000. Targets: living (no account, 500,000), subscriptions
 // to 'subs' (no subscriptions: 0), a fixed one to 'rent' (800,000), a fixed one with no account (200,000), saving (the
@@ -86,25 +85,6 @@ const st = (over: Partial<AccountState> = {}): AccountState => ({
   cards: [],
   accounts: ACCS,
   balances: [],
-  ...over,
-})
-const xfer = (
-  id: string,
-  from: string,
-  to: string,
-  amount: number,
-  day = 27,
-  over: Partial<AccountTransfer> = {},
-): AccountTransfer => ({
-  id,
-  name: id,
-  fromAccountId: from,
-  toAccountId: to,
-  amount,
-  day,
-  fromYm: '2026-01',
-  stopYm: null,
-  shift: 'none',
   ...over,
 })
 
