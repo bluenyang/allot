@@ -16,15 +16,25 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8')
 function parseManifest(text) {
   const entries = []
   let cur = null
-  const scalar = (v) => (v.startsWith('"') ? JSON.parse(v) : v)
+  // a YAML scalar: double-quoted (JSON escapes), single-quoted ('' is one quote; the formatter writes a title that holds
+  // a double quote this way), or plain
+  const scalar = (v) =>
+    v.startsWith('"')
+      ? JSON.parse(v)
+      : v.startsWith("'") && v.endsWith("'")
+        ? v.slice(1, -1).replaceAll("''", "'")
+        : v
   for (const [i, raw] of text.split('\n').entries()) {
     if (!raw.trim() || raw.trim().startsWith('#')) continue
     let m
-    if ((m = raw.match(/^- file: (.+)$/))) { cur = { file: scalar(m[1]), title: null, reason: null, when: [], line: i + 1 }; entries.push(cur) }
-    else if (!cur) throw new Error(`tests/validity.yaml:${i + 1}: text before the first entry`)
+    if ((m = raw.match(/^- file: (.+)$/))) {
+      cur = { file: scalar(m[1]), title: null, reason: null, when: [], line: i + 1 }
+      entries.push(cur)
+    } else if (!cur) throw new Error(`tests/validity.yaml:${i + 1}: text before the first entry`)
     else if ((m = raw.match(/^  (title|reason): (.+)$/))) cur[m[1]] = scalar(m[2])
     else if (/^  valid_while:\s*$/.test(raw)) continue
-    else if ((m = raw.match(/^    - (spec|file|rule|until): (.+)$/))) cur.when.push({ kind: m[1], value: scalar(m[2]) })
+    else if ((m = raw.match(/^    - (spec|file|rule|until): (.+)$/)))
+      cur.when.push({ kind: m[1], value: scalar(m[2]) })
     else throw new Error(`tests/validity.yaml:${i + 1}: cannot read "${raw}"`)
   }
   return entries
@@ -39,7 +49,11 @@ function titlesOf(path) {
     let i = m.index + m[0].length
     let buf = ''
     while (i < src.length && src[i] !== q) {
-      if (src[i] === '\\' && q !== '`') { buf += src[i + 1]; i += 2; continue }
+      if (src[i] === '\\' && q !== '`') {
+        buf += src[i + 1]
+        i += 2
+        continue
+      }
       buf += src[i++]
     }
     out.push(buf)
@@ -48,7 +62,13 @@ function titlesOf(path) {
 }
 
 function testFiles() {
-  const list = (dir, suffix) => (existsSync(join(ROOT, dir)) ? readdirSync(join(ROOT, dir)).filter((f) => f.endsWith(suffix)).sort().map((f) => `${dir}/${f}`) : [])
+  const list = (dir, suffix) =>
+    existsSync(join(ROOT, dir))
+      ? readdirSync(join(ROOT, dir))
+          .filter((f) => f.endsWith(suffix))
+          .sort()
+          .map((f) => `${dir}/${f}`)
+      : []
   return [...list('tests/unit', '.test.ts'), ...list('tests/e2e', '.spec.ts')]
 }
 
@@ -64,7 +84,9 @@ function check({ kind, value }) {
     return read(file).includes(phrase) ? null : `${file} no longer says "${phrase}"`
   }
   if (kind === 'spec') {
-    const dir = existsSync(join(ROOT, '.agents/spec')) ? readdirSync(join(ROOT, '.agents/spec')).find((d) => d.startsWith(`${value}_`)) : undefined
+    const dir = existsSync(join(ROOT, '.agents/spec'))
+      ? readdirSync(join(ROOT, '.agents/spec')).find((d) => d.startsWith(`${value}_`))
+      : undefined
     const file = dir ? `.agents/spec/${dir}/spec.md` : null
     if (!file || !existsSync(join(ROOT, file))) return `spec ${value} has no spec.md`
     const head = read(file).split('\n---')[0]
@@ -85,9 +107,13 @@ const entries = parseManifest(read('tests/validity.yaml'))
 const key = (f, t) => `${f}\u0000${t}`
 const have = new Map()
 for (const e of entries) {
-  if (!e.title || !e.reason || e.when.length === 0) problems.push(`tests/validity.yaml:${e.line}: entry of ${e.file} lacks a title, a reason or a condition`)
+  if (!e.title || !e.reason || e.when.length === 0)
+    problems.push(
+      `tests/validity.yaml:${e.line}: entry of ${e.file} lacks a title, a reason or a condition`,
+    )
   const k = key(e.file, e.title)
-  if (have.has(k)) problems.push(`tests/validity.yaml:${e.line}: duplicate entry for "${e.title}" (${e.file})`)
+  if (have.has(k))
+    problems.push(`tests/validity.yaml:${e.line}: duplicate entry for "${e.title}" (${e.file})`)
   have.set(k, e)
 }
 const seen = new Set()
@@ -96,16 +122,23 @@ for (const f of testFiles()) {
     const k = key(f, t)
     seen.add(k)
     const e = have.get(k)
-    if (!e) { problems.push(`NO ENTRY  ${f}: ${t}`); continue }
+    if (!e) {
+      problems.push(`NO ENTRY  ${f}: ${t}`)
+      continue
+    }
     const why = e.when.map(check).filter(Boolean)
     if (why.length) problems.push(`INVALID   ${f}: ${t}\n          ${why.join('; ')}`)
   }
 }
-for (const e of entries) if (e.title && !seen.has(key(e.file, e.title))) problems.push(`NO TEST   tests/validity.yaml:${e.line}: ${e.file}: ${e.title}`)
+for (const e of entries)
+  if (e.title && !seen.has(key(e.file, e.title)))
+    problems.push(`NO TEST   tests/validity.yaml:${e.line}: ${e.file}: ${e.title}`)
 
 if (problems.length) {
   console.log(problems.join('\n'))
-  console.log(`\n${problems.length} problem(s). Delete each invalid test and its entry in a "test: drop ... (validity)" commit, then run the tests.`)
+  console.log(
+    `\n${problems.length} problem(s). Delete each invalid test and its entry in a "test: drop ... (validity)" commit, then run the tests.`,
+  )
   process.exit(1)
 }
 console.log(`test:validity: ${entries.length} tests, every condition holds`)
