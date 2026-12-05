@@ -89,7 +89,7 @@ test('pending: the list, the badge and the preview; confirming applies it and th
       .locator('aside.side')
       .getByRole('navigation', { name: '메뉴' })
       .getByRole('link', { name: /대기 중인 변경/ })
-      .locator('.cnt'),
+      .locator('[data-testid="count"]'),
   ).toHaveText(/^[1-9]/)
   // nothing is applied yet
   expect((await state(request)).subscriptions.some((s) => s.name === SUB)).toBe(false)

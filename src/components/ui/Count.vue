@@ -5,6 +5,7 @@ defineProps<{ n: number | string; warn?: boolean }>()
 
 <template>
   <span
+    data-testid="count"
     :class="[
       'rounded-full px-1.75 py-0 text-11 font-semibold tabular-nums',
       warn ? 'bg-warn-soft text-warn-ink' : 'bg-pale text-ink-2',
