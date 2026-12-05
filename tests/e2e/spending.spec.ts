@@ -1361,7 +1361,11 @@ test('(S-4, W-7) 나눠 내기: every 2 weeks from a date, and "날짜 직접 �
     await grp(s, '내는 방식').getByRole('button', { name: '나눠 내기', exact: true }).click()
     await grp(s, '나눠 낼 횟수').getByRole('button', { name: '4회', exact: true }).click()
     await choose(s.getByRole('button', { name: /^간격/ }), { label: '날짜 직접 정하기' })
-    await expect(s.locator('.fld .lbl', { hasText: /^\d회차 날짜$/ })).toHaveCount(4)
+    await expect(
+      s.locator('.fld .lbl, [data-testid="field"] [data-testid="field-label"]', {
+        hasText: /^\d회차 날짜$/,
+      }),
+    ).toHaveCount(4)
     const picks = ['2031-05-02', '2031-05-20', '2031-07-01', '2031-12-24']
     for (const [i, d] of picks.entries()) await fillDate(fld(s, `${i + 1}회차 날짜`), d)
     await next(s)

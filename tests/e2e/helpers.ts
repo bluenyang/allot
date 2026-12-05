@@ -210,9 +210,9 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export const fld = (scope: Locator | Page, label: string) => {
   const page = 'context' in scope ? scope : scope.page() // the inner locator of `has` is relative: built from the page
   return scope
-    .locator('.fld')
+    .locator('.fld, [data-testid="field"]')
     .filter({
-      has: page.locator('.lbl', {
+      has: page.locator('.lbl, [data-testid="field-label"]', {
         hasText: new RegExp(`^\\s*${esc(label)}\\s*(\\*|\\(선택\\)|\\(optional\\))?\\s*$`, 'i'),
       }),
     })

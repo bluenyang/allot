@@ -17,7 +17,7 @@ const model = defineModel<string>({ required: true })
   <textarea
     :id="id"
     v-model="model"
-    class="in ta"
+    class="block h-auto min-h-16 w-full resize-y rounded-[10px] border border-line bg-field px-2.5 py-2 leading-normal text-ink disabled:cursor-not-allowed disabled:resize-none disabled:opacity-60 [.dlg_&]:min-h-21 [.dlg_&]:px-3 [.dlg_&]:py-2.5 [.dlg_&]:text-15"
     :rows="rows ?? 2"
     :placeholder="placeholder"
     :disabled="disabled"

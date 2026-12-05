@@ -8,8 +8,10 @@ const model = defineModel<string>({ required: true })
 </script>
 
 <template>
-  <label class="sfield"
+  <label
+    class="box-border flex h-10 w-70 max-w-full items-center gap-2 rounded-[10px] border border-line bg-field px-3 py-0 text-ink-3 focus-within:border-brand [&_.ic]:size-4 max-[760px]:[.hbar_&]:w-full"
     ><Icon name="search" /><input
+      class="min-w-0 flex-1 border-0 bg-transparent text-14 text-ink [font:inherit]"
       v-model="model"
       type="search"
       :aria-label="label"

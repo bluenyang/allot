@@ -15,15 +15,22 @@ defineProps<{
 
 <template>
   <section
-    :class="['card', { scard: settings }]"
+    :class="[
+      'rounded-card border border-line bg-card',
+      settings && 'flex min-w-0 flex-col gap-2 overflow-visible px-4 py-3.5 max-[760px]:p-3',
+    ]"
+    :data-testid="settings ? 'settings-card' : undefined"
     :aria-label="label ?? title"
   >
     <div
       v-if="title"
-      class="ch"
+      :class="[
+        'flex items-center justify-between gap-3 border-b border-line',
+        settings ? 'px-4.5 py-3.5' : 'px-3.5 py-2.5',
+      ]"
     >
-      <div style="flex: 1; min-width: 0">
-        <h2>
+      <div class="min-w-0 flex-1">
+        <h2 class="m-0 text-15 font-bold">
           {{ title
           }}<HelpButton
             v-if="help"
@@ -32,7 +39,7 @@ defineProps<{
         </h2>
         <p
           v-if="desc"
-          style="margin: 2px 0 0; font-size: 12px; color: var(--ink-3); font-weight: 400"
+          class="m-0 mt-0.5 text-12 font-normal text-ink-3"
         >
           {{ desc }}
         </p>

@@ -11,16 +11,17 @@ const shown = ref(false)
 </script>
 
 <template>
-  <div class="pwbox">
+  <div class="relative [.setline>&]:min-w-0 [.setline>&]:flex-1">
     <input
       :id="id"
       v-model="model"
-      class="in"
+      class="block h-11 w-full rounded-[10px] border border-line bg-field py-0 pr-12 pl-3.5 text-ink [.dlg_&]:pl-3 [.dlg_&]:text-15 [.lbody_&]:pl-3 [.lbody_&]:text-15"
       :type="shown ? 'text' : 'password'"
       :autocomplete="autocomplete"
       :required="required"
     />
     <IconButton
+      class="absolute top-1 right-1"
       icon="eye"
       sm
       :label="t('kit.showPassword')"

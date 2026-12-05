@@ -26,20 +26,24 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
 </script>
 
 <template>
-  <div class="fld">
+  <div
+    data-testid="field"
+    class="flex min-w-0 flex-col gap-1.5 [.adlg_&]:gap-2 [.dlg_&]:gap-2"
+  >
     <label
       v-if="!asButton"
-      class="lbl"
+      data-testid="field-label"
+      class="m-0 block text-12 font-semibold text-label [.dlg_&]:text-13 [.lbody_&]:text-13"
       :for="id"
       :id="lid"
       >{{ label }}
       <span
         v-if="req"
-        class="req"
+        class="text-warn-ink"
         >*</span
       ><span
         v-if="opt"
-        class="opt"
+        class="font-medium text-ink-3"
         >{{ t('kit.optional') }}</span
       ><HelpButton
         v-if="asHelp"
@@ -47,16 +51,17 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
     /></label>
     <span
       v-else
-      class="lbl"
+      data-testid="field-label"
+      class="m-0 block text-12 font-semibold text-label [.dlg_&]:text-13 [.lbody_&]:text-13"
       :id="lid"
       >{{ label }}
       <span
         v-if="req"
-        class="req"
+        class="text-warn-ink"
         >*</span
       ><span
         v-if="opt"
-        class="opt"
+        class="font-medium text-ink-3"
         >{{ t('kit.optional') }}</span
       ><HelpButton
         v-if="asHelp"
@@ -70,13 +75,13 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
     <span
       v-if="hint && asHelp"
       :id="hid"
-      class="vh"
+      class="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
       >{{ hint }}</span
     >
     <span
       v-else-if="hint"
       :id="hid"
-      class="hint"
+      class="text-12 text-ink-3 [.dlg_&]:m-0 [.dlg_&]:text-13 [.dlg_&]:leading-[1.45] [.pc2-l_&]:text-13"
       :style="hintTone ? { color: hintTone } : undefined"
       ><slot name="hint">{{ hint }}</slot></span
     >
