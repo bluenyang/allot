@@ -4,11 +4,11 @@
 </script>
 
 <template>
-  <div class="psub">
+  <div class="-mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
     <slot />
     <div
       v-if="$slots.actions"
-      class="psa"
+      class="ml-auto flex flex-wrap items-center gap-2"
     >
       <slot name="actions" />
     </div>

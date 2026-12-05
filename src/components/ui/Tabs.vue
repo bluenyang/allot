@@ -34,17 +34,29 @@ async function key(e: KeyboardEvent, i: number) {
 </script>
 
 <template>
-  <div :class="['ptabs', { sub }]">
+  <!-- `ptabs` and `tabs` stay as hooks: the kit rule of what a page puts beside the tabs (.ptabs > :not(.tabs)) -->
+  <div
+    :class="[
+      'ptabs flex min-w-0 flex-none items-end gap-2 border-b border-line',
+      sub && '[.card_&]:px-5',
+    ]"
+  >
     <div
       ref="box"
-      class="tabs"
+      class="tabs flex [scrollbar-width:none] flex-nowrap gap-0.5 overflow-x-auto max-[760px]:max-w-full"
       role="tablist"
       :aria-label="label"
     >
       <button
         v-for="(x, i) in items"
         :key="x.id"
-        :class="['tab', { on: x.id === model }]"
+        :class="[
+          '-mb-px inline-flex items-center gap-2 rounded-none border-0 border-b-2 bg-transparent py-0 whitespace-nowrap',
+          sub ? 'h-9 px-3 text-13' : 'h-11 px-3.5 text-14',
+          x.id === model
+            ? 'border-b-brand font-bold text-brand'
+            : 'border-b-transparent font-medium text-ink-3 hover:text-ink',
+        ]"
         type="button"
         role="tab"
         :aria-selected="x.id === model ? 'true' : 'false'"
@@ -55,6 +67,6 @@ async function key(e: KeyboardEvent, i: number) {
         {{ x.label }}
       </button>
     </div>
-    <template v-if="$slots.default"><span class="grow" /><slot /></template>
+    <template v-if="$slots.default"><span class="mb-1.5 min-w-0 grow" /><slot /></template>
   </div>
 </template>

@@ -31,18 +31,25 @@ defineEmits<{ csv: []; add: []; secondary: [] }>()
 </script>
 
 <template>
-  <header class="phead">
-    <div class="pht">
-      <h1>{{ title }}</h1>
-      <p v-if="desc || $slots.desc"><slot name="desc">{{ desc }}</slot></p>
+  <header class="phead flex flex-wrap items-center justify-between gap-3.5 max-[760px]:gap-2.5">
+    <div class="flex min-w-0 flex-col gap-1">
+      <h1 class="m-0 text-26 leading-[1.25] font-bold tracking-[-0.02em] max-[760px]:hidden">
+        {{ title }}
+      </h1>
+      <p
+        v-if="desc || $slots.desc"
+        class="m-0 text-13 text-ink-3"
+      >
+        <slot name="desc">{{ desc }}</slot>
+      </p>
     </div>
     <div
       v-if="$slots.month || csv || add || secondary"
-      class="pha"
+      class="flex flex-wrap items-center justify-end gap-2 max-[760px]:flex-[1_1_100%] max-[760px]:justify-start"
     >
       <div
         v-if="$slots.month || csv"
-        class="phm"
+        class="phm flex flex-wrap items-center gap-2 max-[760px]:flex-[1_1_100%] max-[760px]:flex-nowrap"
       >
         <slot name="month" />
         <IconButton
@@ -56,7 +63,10 @@ defineEmits<{ csv: []; add: []; secondary: [] }>()
       </div>
       <div
         v-if="add || secondary"
-        class="phb"
+        :class="[
+          'flex flex-wrap items-center gap-2',
+          ($slots.month || csv) && 'max-[760px]:basis-full',
+        ]"
       >
         <template v-if="secondary">
           <SoonButton

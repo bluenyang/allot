@@ -11,7 +11,7 @@ const model = defineModel<K>({ required: true })
 
 <template>
   <div
-    class="seg"
+    class="seg inline-flex [scrollbar-width:none] gap-0.5 rounded-[10px] bg-soft p-0.75 [.dlg_&]:flex [.dlg_&]:w-full"
     role="group"
     :aria-label="labelledby ? undefined : label"
     :aria-labelledby="labelledby"
@@ -20,7 +20,12 @@ const model = defineModel<K>({ required: true })
       v-for="x in items"
       :key="x.id"
       type="button"
-      :class="{ on: x.id === model }"
+      :class="[
+        'inline-flex h-8.5 items-center gap-1.5 rounded-[7px] border-0 px-3 py-0 text-14 disabled:cursor-not-allowed disabled:opacity-45 [.dlg_&]:h-10 [.dlg_&]:min-w-0 [.dlg_&]:flex-[1_1_0] [.dlg_&]:justify-center [.dlg_&]:px-2 [.ltool_&]:flex-none [.ltool_&]:whitespace-nowrap',
+        x.id === model
+          ? 'bg-card font-bold text-ink shadow-[0_1px_3px_var(--sh-12)]'
+          : 'bg-transparent font-medium text-ink-3 hover:text-ink',
+      ]"
       :aria-pressed="x.id === model ? 'true' : 'false'"
       :disabled="x.off"
       @click="model = x.id"
@@ -28,7 +33,7 @@ const model = defineModel<K>({ required: true })
       {{ x.label
       }}<span
         v-if="x.count !== undefined"
-        class="c num"
+        class="ml-0.5 inline-block min-w-[2ch] text-left text-11 font-bold text-ink-3 tabular-nums"
         >{{ x.count }}</span
       >
     </button>

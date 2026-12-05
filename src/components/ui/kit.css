@@ -1742,12 +1742,6 @@ button.mi {
   justify-content: space-between;
   gap: 14px;
 }
-.pht {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
 .phead h1 {
   margin: 0;
   font-size: 26px;
@@ -1759,12 +1753,6 @@ button.mi {
   margin: 0;
   font-size: 13px;
   color: var(--ink-3);
-}
-.pha {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
 }
 .cols3 {
   display: flex;
@@ -1863,14 +1851,6 @@ button.mi {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.csw {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  flex: none;
-  box-shadow: inset 0 0 0 1px var(--sh-12);
 }
 .chs {
   display: grid;
@@ -3148,46 +3128,6 @@ div.mini {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-}
-.kthm {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--soft);
-}
-.kthm button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 32px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--ink-3);
-  font-size: 12px;
-  font-weight: 500;
-}
-.kthm button:hover {
-  color: var(--ink);
-}
-.kthm button.on {
-  background: var(--card);
-  color: var(--brand);
-  font-weight: 700;
-  box-shadow: 0 1px 3px var(--sh-12);
-}
-.kthm.compact {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 32px);
-  padding: 2px;
-  border-radius: 9px;
-}
-.kthm.compact button {
-  height: 30px;
-  padding: 0;
 }
 .nav.soon {
   color: var(--ink-3);
@@ -5920,39 +5860,6 @@ button.pc2-b:focus-visible {
   border-radius: var(--r-card);
   background: var(--card);
 }
-.sni {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: var(--r-ctl);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.sni:hover {
-  background: var(--hover);
-}
-.sni.on {
-  background: var(--brand-bg);
-  color: var(--brand);
-  font-weight: 700;
-}
-.sni.soon {
-  color: var(--ink-3);
-  cursor: default;
-}
-.sni.soon:hover {
-  background: transparent;
-}
-.sni .snl {
-  flex: 1;
-  min-width: 0;
-}
-.sni .soonb,
 .soonbtn .soonb {
   font-size: 11px;
   font-weight: 600;
@@ -6557,23 +6464,6 @@ button.pc2-b:focus-visible {
   .snav::-webkit-scrollbar {
     display: none;
   }
-  .sni {
-    flex: none;
-    height: 38px;
-    padding: 0 14px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--card);
-    font-size: 13px;
-  }
-  .sni .ic {
-    display: none;
-  }
-  .sni.on {
-    background: var(--brand);
-    border-color: var(--brand);
-    color: var(--on-brand);
-  }
   .setl {
     gap: 14px;
   }
@@ -6707,11 +6597,7 @@ button.pc2-b:focus-visible {
   font-size: 14px;
   font-weight: 600;
 }
-.pha {
-  justify-content: flex-end;
-}
-.phm,
-.phb {
+.phm {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -6745,21 +6631,6 @@ button.pc2-b:focus-visible {
   width: 18px;
   height: 18px;
   stroke-width: 1.8;
-}
-/* rule 1: the one row under a head (pills, the period, small buttons on the right) */
-.psub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  margin-top: -8px;
-}
-.psa {
-  margin-left: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
 }
 /* rule 4 (tabs): one shape; `sub` is the smaller second row */
 .ptabs {
@@ -6927,13 +6798,6 @@ a.ib {
   background: none;
 }
 @media (max-width: 760px) {
-  .pha {
-    flex: 1 1 100%;
-    justify-content: flex-start;
-  }
-  .phm + .phb {
-    flex-basis: 100%;
-  }
   /* the month box takes the row, the CSV button stays at its right */
   .phm {
     flex: 1 1 100%;
