@@ -188,11 +188,7 @@ async function make() {
     </template>
     <template #foot>
       <template v-if="!fresh">
-        <span
-          class="text-13 text-ink-3"
-          style="flex-grow: 1"
-          >{{ expFoot }}</span
-        >
+        <span class="grow text-13 text-ink-3">{{ expFoot }}</span>
         <Button
           sm
           kind="ghost"
@@ -209,7 +205,7 @@ async function make() {
         >
       </template>
       <template v-else>
-        <span style="flex-grow: 1" />
+        <span class="grow" />
         <Button
           sm
           kind="pri"

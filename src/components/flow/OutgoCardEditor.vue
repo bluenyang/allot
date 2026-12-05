@@ -295,14 +295,12 @@ async function confirmDelete() {
       <div
         v-for="g in groups"
         :key="g.type"
-        class="fld flex min-w-0 flex-col gap-2"
-        style="margin-top: 6px"
+        class="fld mt-1.5 flex min-w-0 flex-col gap-2"
         :data-group="g.type"
       >
         <span
           :id="`oc-g-${g.type}`"
-          class="m-0 block text-13 font-semibold text-label"
-          style="margin: 0; color: var(--ink-3)"
+          class="m-0 m-0! block text-13 font-semibold text-ink-3! text-label"
           >{{ t(`flow.ocEd.group.${g.type}`) }}</span
         >
         <span
@@ -339,7 +337,7 @@ async function confirmDelete() {
       >{{ ed.error.value }}</Note
     >
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -364,7 +362,7 @@ async function confirmDelete() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

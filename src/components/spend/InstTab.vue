@@ -518,7 +518,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         :options="howOpts"
         :title="t('spending.inst.howLabel')"
       />
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <span class="text-12 text-ink-3">{{ t('spending.inst.order') }}</span>
     </div>
 
@@ -540,8 +540,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
           ><b
             v-ell
-            class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold text-ellipsis whitespace-nowrap"
-            style="font-size: 15px"
+            class="block max-w-full min-w-0 overflow-hidden text-15 text-15! font-semibold text-ellipsis whitespace-nowrap"
             >{{ c.i.s.name }}</b
           ><small
             v-ell
@@ -549,10 +548,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
             >{{ c.note }}</small
           ></span
         >
-        <span
-          class="hrow flex flex-wrap items-center gap-2.5"
-          style="gap: 10px; justify-content: flex-end"
-        >
+        <span class="hrow flex flex-wrap items-center justify-end gap-2.5 gap-2.5!">
           <span class="spamt flex flex-col items-end gap-0.5"
             ><b class="text-15 font-bold whitespace-nowrap text-spend-ink tabular-nums">{{
               c.amount
@@ -577,9 +573,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         :off="c.off"
       />
       <!-- rule 6: the row's actions are icons in one zone: 실제 금액, 회차 보기 (opens the rounds), 고치기 -->
-      <span
-        class="racts inline-flex flex-none items-center justify-end gap-2.5"
-        style="align-self: flex-end"
+      <span class="racts inline-flex flex-none items-center justify-end gap-2.5 self-end"
         ><span class="inline-flex items-center justify-end gap-0.5">
           <IconButton
             v-if="c.of"
@@ -612,15 +606,9 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         class="flex flex-col gap-3 rounded-[10px] border border-line bg-panel p-3.5"
         :data-detail="c.i.s.id"
       >
-        <div
-          class="hrow flex flex-wrap items-center gap-2.5"
-          style="justify-content: space-between"
-        >
+        <div class="hrow flex flex-wrap items-center justify-between gap-2.5">
           <span class="text-12 text-ink-3">{{ det.sub }}</span>
-          <span
-            class="hrow flex flex-wrap items-center gap-2.5"
-            style="gap: 6px"
-          >
+          <span class="hrow flex flex-wrap items-center gap-1.5! gap-2.5">
             <Button
               sm
               :aria-label="t('common.editLabel', { name: det.s.name })"
@@ -733,8 +721,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
                   >
                 </td>
                 <td
-                  class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
-                  style="font-weight: 600"
+                  class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle font-semibold tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
                 >
                   {{ fmtMoney(x.r.amount)
                   }}<small
@@ -767,8 +754,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
                   class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
                 >
                   <span
-                    class="hrow flex flex-wrap items-center gap-2.5"
-                    style="gap: 4px; justify-content: flex-end; flex-wrap: nowrap"
+                    class="hrow flex flex-nowrap! flex-wrap items-center justify-end gap-1! gap-2.5"
                   >
                     <IconButton
                       v-if="x.of && x.mk"
@@ -806,15 +792,13 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         <p
           v-for="(n, k) in det.notes"
           :key="k"
-          class="text-12 text-ink-3"
-          style="margin: 0"
+          class="m-0 text-12 text-ink-3"
         >
           {{ n }}
         </p>
         <p
           v-if="det.s.note"
-          class="text-12 text-ink-3"
-          style="margin: 0"
+          class="m-0 text-12 text-ink-3"
         >
           <b>{{ t('spending.inst.memo') }}</b> {{ det.s.note }}
         </p>
@@ -916,7 +900,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         >{{ error }}</Note
       >
       <template #foot>
-        <span style="flex-grow: 1" />
+        <span class="grow" />
         <Button
           sm
           kind="ghost"

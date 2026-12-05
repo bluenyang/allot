@@ -86,10 +86,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
     :width="600"
     @close="emit('close')"
   >
-    <div
-      class="adlg"
-      style="display: contents"
-    >
+    <div class="adlg contents">
       <SumLine
         :name="name"
         :sub="when"
@@ -174,18 +171,15 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
     <template #foot>
       <button
         v-if="act"
-        class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-4 py-0 text-14 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-4 py-0 text-14 font-medium whitespace-nowrap text-ink-2 text-warn-ink! no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
-        style="color: var(--warn-ink)"
         @click="emit('clear')"
       >
         {{ others ? t('actual.removeOne') : salary ? t('actual.notYet') : t('actual.revert') }}
       </button>
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ act ? '고친 값은 변경 내역에 남아요' : '저장하면 이 금액으로 계산해요' }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{
+        act ? '고친 값은 변경 내역에 남아요' : '저장하면 이 금액으로 계산해요'
+      }}</span>
       <button
         class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-line bg-card px-4 py-0 text-14 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"

@@ -26,7 +26,7 @@ defineEmits<{ pick: [key: string] }>()
   <div
     role="list"
     :aria-label="label"
-    style="display: flex; flex-direction: column; border-bottom: 1px solid var(--pale)"
+    class="flex flex-col border-b border-b-pale"
   >
     <div
       v-for="r in rows"
@@ -34,7 +34,7 @@ defineEmits<{ pick: [key: string] }>()
       role="listitem"
     >
       <button
-        class="flex min-h-14 w-full items-center gap-2.5 border-0 border-t border-t-pale bg-card px-4 py-2 text-left text-14 text-ink"
+        class="flex min-h-14 w-full cursor-pointer items-center gap-2.5 border-0 border-t border-t-pale bg-card px-4 py-2 text-left text-14 text-ink"
         type="button"
         :class="[
           'trow',
@@ -49,7 +49,6 @@ defineEmits<{ pick: [key: string] }>()
         :data-node="r.key"
         :aria-pressed="selected === r.key ? 'true' : 'false'"
         :style="r.dashed ? { backgroundColor: 'var(--warn-bg)' } : undefined"
-        style="font: inherit; cursor: pointer"
         @click="$emit('pick', r.key)"
       >
         <IconTile
@@ -58,25 +57,15 @@ defineEmits<{ pick: [key: string] }>()
           size="sm"
         />
         <span class="nm flex min-w-0 flex-1 flex-col"
-          ><b
-            style="
-              font-size: 14px;
-              font-weight: 600;
-              color: var(--ink-2);
-              word-break: keep-all;
-              overflow-wrap: anywhere;
-            "
-            >{{ r.name }}</b
+          ><b class="text-14 font-semibold wrap-anywhere break-keep text-ink-2">{{ r.name }}</b
           ><small
-            class="text-11 font-bold"
+            class="text-11 text-12! font-bold text-ink-3"
             v-if="r.sub"
-            style="font-size: 12px; color: var(--ink-3)"
             >{{ r.sub }}</small
           ></span
         >
         <b
-          class="tabular-nums"
-          style="flex: none; font-size: 17px; font-weight: 800; white-space: nowrap"
+          class="flex-none text-17 font-extrabold whitespace-nowrap tabular-nums"
           :style="r.bad ? { color: 'var(--warn-ink)' } : undefined"
           >{{ r.amount }}</b
         >

@@ -307,16 +307,13 @@ async function confirmDelete() {
           for="c-amt"
           >{{ t('subscriptions.newAmount') }}</label
         >
-        <div
-          class="hrow flex flex-wrap items-center gap-2.5"
-          style="flex-wrap: nowrap"
-        >
+        <div class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5">
           <CurrencyPick
             v-model="currency"
             :options="currencyOpts"
             :label="t('subscriptions.currency')"
           />
-          <div style="flex: 1; min-width: 0">
+          <div class="min-w-0 flex-1">
             <MoneyInput
               id="c-amt"
               v-model="amount"
@@ -417,13 +414,9 @@ async function confirmDelete() {
         @click="step = 1"
         >{{ t('common.back') }}</Button
       >
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{
-          step === 2 ? t('subscriptions.saveHint') : t('common.stepOf', { n: step, total: 2 })
-        }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{
+        step === 2 ? t('subscriptions.saveHint') : t('common.stepOf', { n: step, total: 2 })
+      }}</span>
       <Button
         sm
         kind="ghost"
@@ -464,7 +457,7 @@ async function confirmDelete() {
       >{{ error }}</Note
     >
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

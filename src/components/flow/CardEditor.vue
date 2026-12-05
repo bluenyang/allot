@@ -229,8 +229,7 @@ const usageNow = computed(() => {
       <!-- the line of today's period, only when a day is picked (no empty line held for it) -->
       <span
         v-if="usageNow"
-        class="m-0 text-13 leading-[1.45] text-ink-3 tabular-nums"
-        style="color: var(--label)"
+        class="m-0 text-13 leading-[1.45] text-ink-3 text-label! tabular-nums"
         data-testid="cd-usage-now"
         >{{ usageNow }}</span
       >
@@ -264,7 +263,7 @@ const usageNow = computed(() => {
       >{{ ed.error.value }}</Note
     >
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -289,7 +288,7 @@ const usageNow = computed(() => {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -323,7 +322,7 @@ const usageNow = computed(() => {
     />
     <span class="text-13 text-ink-3">{{ t('settings.general.monthAskKept') }}</span>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

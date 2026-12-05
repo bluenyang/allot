@@ -89,8 +89,7 @@ function pkey(e: KeyboardEvent) {
       >
         <span
           :id="`${id}-pl`"
-          class="mb-1.5 block text-12 font-semibold text-label"
-          style="margin: 0"
+          class="m-0! mb-1.5 block text-12 font-semibold text-label"
           >{{ t('kit.presets') }}</span
         >
         <span
@@ -116,9 +115,8 @@ function pkey(e: KeyboardEvent) {
           />
         </span>
         <label
-          class="mb-1.5 block text-12 font-semibold text-label"
+          class="m-0! mb-1.5 block text-12 font-semibold text-label"
           :for="`${id}-in`"
-          style="margin: 0"
           >HEX</label
         >
         <input
@@ -136,9 +134,8 @@ function pkey(e: KeyboardEvent) {
         />
         <span
           v-if="bad"
-          class="text-12 text-ink-3"
+          class="text-12 text-ink-3 text-warn-ink!"
           role="alert"
-          style="color: var(--warn-ink)"
           >{{ t('kit.hexBad') }}</span
         >
         <span

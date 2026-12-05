@@ -85,8 +85,7 @@ const recTip = computed(() =>
         class="irs flex min-w-0 [flex:0_1_210px] flex-col gap-1 text-12 leading-[1.35] text-ink-3 max-[760px]:order-4 max-[760px]:[flex:1_1_100%] max-[760px]:pl-11.5"
         ><span
           v-if="progress"
-          class="prog block h-1.5 overflow-hidden rounded-[3px] bg-pale text-ellipsis whitespace-nowrap"
-          style="width: 100%"
+          class="prog block h-1.5 w-full overflow-hidden rounded-[3px] bg-pale text-ellipsis whitespace-nowrap"
           ><i
             class="block h-full rounded-[3px]"
             :style="{

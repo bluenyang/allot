@@ -116,8 +116,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 <template>
   <p
     v-if="session.isPending"
-    class="text-12 text-ink-3"
-    style="padding: 24px"
+    class="p-6 text-12 text-ink-3"
   >
     {{ t('boot.session') }}
   </p>

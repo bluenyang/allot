@@ -91,10 +91,7 @@ watch(() => props.folded, up)
       ...height,
     }"
   >
-    <div
-      class="brand"
-      style="display: flex; align-items: center; gap: 10px; padding: 2px 4px 0 10px"
-    >
+    <div class="brand flex items-center gap-2.5 pt-0.5 pr-1 pb-0 pl-2.5">
       <Logo word />
       <button
         v-tip="t('shell.foldClose')"
@@ -109,19 +106,12 @@ watch(() => props.folded, up)
     </div>
     <nav
       :aria-label="t('shell.menu')"
-      style="
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-      "
+      class="flex min-h-0 [flex:1_1_auto] flex-col gap-4.5 overflow-y-auto"
     >
       <div
         v-for="g in GROUPS"
         :key="g.id"
-        style="display: flex; flex-direction: column; gap: 2px"
+        class="flex flex-col gap-0.5"
       >
         <span class="px-3 pt-0 pb-1.5 text-11 font-semibold text-ink-3">{{ t(g.id) }}</span>
         <template
@@ -159,20 +149,10 @@ watch(() => props.folded, up)
         </template>
       </div>
     </nav>
-    <div
-      class="lower"
-      style="
-        margin-top: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        border-top: 1px solid var(--line);
-        padding-top: 12px;
-      "
-    >
+    <div class="lower mt-auto flex flex-col gap-0.5 border-t border-t-line pt-3">
       <ThemeSwitch
         v-model="theme"
-        style="margin-bottom: 8px"
+        class="mb-2!"
       />
       <RouterLink
         class="flex min-h-9.5 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink no-underline hover:bg-hover"
@@ -183,38 +163,21 @@ watch(() => props.folded, up)
         :aria-current="page === id ? 'page' : undefined"
         ><Icon :name="ICON[id]!" /><span>{{ pageName(id) }}</span></RouterLink
       >
-      <div
-        class="who"
-        style="display: flex; align-items: center; gap: 10px; padding: 10px 10px 0"
-      >
+      <div class="who flex items-center gap-2.5 px-2.5 pt-2.5 pb-0">
         <span
           aria-hidden="true"
-          style="
-            flex: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--soft);
-            color: var(--label);
-            display: grid;
-            place-items: center;
-            font-weight: 600;
-            font-size: 13px;
-          "
+          class="grid h-8 w-8 flex-none place-items-center rounded-full bg-soft text-13 font-semibold text-label"
           >{{ initial }}</span
         >
-        <span style="display: flex; flex-direction: column; min-width: 0"
-          ><b
-            style="font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
-            >{{ user?.name }}</b
-          ><small style="font-size: 12px; color: var(--ink-3)">{{ user?.role }}</small></span
+        <span class="flex min-w-0 flex-col"
+          ><b class="overflow-hidden text-13 text-ellipsis whitespace-nowrap">{{ user?.name }}</b
+          ><small class="text-12 text-ink-3">{{ user?.role }}</small></span
         >
         <button
           v-tip="t('shell.logout')"
-          class="ml-auto grid h-8 w-8 flex-none place-items-center rounded-[7px] text-ink-3 no-underline hover:bg-warn-box hover:text-warn-ink"
+          class="ml-auto grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent! p-0 text-ink-3 no-underline hover:bg-warn-box hover:text-warn-ink"
           type="button"
           :aria-label="t('shell.logout')"
-          style="border: 0; background: transparent; padding: 0; cursor: pointer"
           @click="emit('logout')"
         >
           <Icon
@@ -265,17 +228,7 @@ watch(() => props.folded, up)
       ...height,
     }"
   >
-    <div
-      style="
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--line);
-        width: 44px;
-      "
-    >
+    <div class="flex w-11 flex-col items-center gap-2 border-b border-b-line pb-2.5">
       <Logo />
       <button
         v-tip="t('shell.foldOpen')"
@@ -290,15 +243,7 @@ watch(() => props.folded, up)
     </div>
     <nav
       :aria-label="t('shell.menu')"
-      style="
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-      "
+      class="flex min-h-0 [flex:1_1_auto] flex-col items-center gap-1 overflow-y-auto"
     >
       <template
         v-for="(g, gi) in GROUPS"
@@ -307,7 +252,7 @@ watch(() => props.folded, up)
         <span
           v-if="gi"
           aria-hidden="true"
-          style="width: 28px; height: 1px; background: var(--line)"
+          class="h-0.25 w-7 bg-line"
         />
         <template
           v-for="id in g.items"
@@ -338,18 +283,7 @@ watch(() => props.folded, up)
         </template>
       </template>
     </nav>
-    <div
-      style="
-        margin-top: auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        border-top: 1px solid var(--line);
-        padding-top: 10px;
-        width: 44px;
-      "
-    >
+    <div class="mt-auto flex w-11 flex-col items-center gap-1 border-t border-t-line pt-2.5">
       <RouterLink
         class="relative flex h-10 min-h-10 w-11 items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink no-underline hover:bg-hover"
         v-for="id in lower"
@@ -363,17 +297,7 @@ watch(() => props.folded, up)
       /></RouterLink>
       <span
         aria-hidden="true"
-        style="
-          width: 32px;
-          height: 32px;
-          border-radius: 50%;
-          background: var(--soft);
-          color: var(--label);
-          display: grid;
-          place-items: center;
-          font-weight: 600;
-          font-size: 13px;
-        "
+        class="grid h-8 w-8 place-items-center rounded-full bg-soft text-13 font-semibold text-label"
         >{{ initial }}</span
       >
     </div>

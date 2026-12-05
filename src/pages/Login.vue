@@ -89,7 +89,7 @@ async function social(id: string) {
         </p>
         <form
           v-if="hasPassword()"
-          style="display: contents"
+          class="contents"
           @submit.prevent="submit"
         >
           <div class="fld flex min-w-0 flex-col gap-1.5">

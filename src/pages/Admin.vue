@@ -312,17 +312,14 @@ async function providerDone(msg: string) {
                 <td
                   class="nmc w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:block max-[760px]:w-auto max-[760px]:max-w-none max-[760px]:min-w-0 max-[760px]:[flex:1_1_0] max-[760px]:border-0 max-[760px]:p-0! max-[760px]:text-left max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                 >
-                  <span
-                    class="hrow flex flex-wrap items-center gap-2.5"
-                    style="gap: 6px; flex-wrap: nowrap"
+                  <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
                     ><b
                       v-ell
                       class="nm block max-w-full min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
                       >{{ u.email }}</b
                     ><small
                       v-if="u.id === meId"
-                      class="text-12 text-ink-3"
-                      style="flex: none"
+                      class="flex-none text-12 text-ink-3"
                       >{{ t('admin.me') }}</small
                     ></span
                   >
@@ -333,7 +330,7 @@ async function providerDone(msg: string) {
                 >
                   <Ell
                     :text="u.name"
-                    style="max-width: 160px"
+                    class="max-w-40!"
                   />
                 </td>
                 <td
@@ -662,7 +659,7 @@ async function providerDone(msg: string) {
     >
       <Note warn>{{ t('admin.confirmOff') }}</Note>
       <template #foot
-        ><span style="flex-grow: 1" /><Button
+        ><span class="grow" /><Button
           sm
           kind="ghost"
           @click="askKeysOff = false"
@@ -685,7 +682,7 @@ async function providerDone(msg: string) {
     >
       <Note warn>{{ t('oauth.admin.confirmOff') }}</Note>
       <template #foot
-        ><span style="flex-grow: 1" /><Button
+        ><span class="grow" /><Button
           sm
           kind="ghost"
           @click="askOAuthOff = false"

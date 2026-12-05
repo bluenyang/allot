@@ -30,8 +30,8 @@ function toDefault() {
       :icon="model"
       :tone="tone"
     />
-    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"
-      ><b style="font-size: 15px">{{ name }}</b
+    <span class="flex min-w-0 flex-1 flex-col"
+      ><b class="text-15">{{ name }}</b
       ><small
         class="text-12 text-ink-3 [.dlg_&]:text-13 [.dlg_.fld_&]:m-0 [.dlg_.fld_&]:leading-[1.45]"
         >{{ note ?? t('kit.iconNote') }}</small
@@ -75,9 +75,8 @@ function toDefault() {
     </button>
     <button
       v-if="canDef"
-      class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+      class="btn sm col-[1/-1] inline-flex h-8.5 items-center justify-center gap-1.5 [justify-self:start] rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
       type="button"
-      style="grid-column: 1/-1; justify-self: start"
       :disabled="def"
       @click="toDefault"
     >

@@ -419,11 +419,9 @@ async function save() {
       >{{ error }}</Note
     >
     <template #foot>
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ isPw ? t('admin.pwFoot') : step === 1 ? t('admin.foot1') : t('admin.foot2') }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{
+        isPw ? t('admin.pwFoot') : step === 1 ? t('admin.foot1') : t('admin.foot2')
+      }}</span>
       <Button
         sm
         kind="ghost"

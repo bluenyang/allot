@@ -252,7 +252,7 @@ async function confirmDelete() {
         <Button
           sm
           icon="plus"
-          style="justify-self: start; align-self: flex-start"
+          class="self-start! [justify-self:start]!"
           :aria-expanded="addOpen ? 'true' : 'false'"
           @click="addOpen = !addOpen"
           >{{ t('flow.phaseAdd') }} · {{ hidden.length }}</Button
@@ -280,9 +280,7 @@ async function confirmDelete() {
         class="fld flex min-w-0 flex-col gap-2"
       >
         <span class="m-0 block text-13 font-semibold text-label">{{ tg.name }}</span>
-        <span
-          class="hrow flex flex-wrap items-center gap-2.5"
-          style="gap: 8px"
+        <span class="hrow flex flex-wrap items-center gap-2! gap-2.5"
           ><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('payroll.phaseItemSum') }}</span
           ><OpenLink
             :to="menuOf(tg.kind)!.to"
@@ -324,7 +322,7 @@ async function confirmDelete() {
       >{{ ed.error.value }}</Note
     >
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -349,7 +347,7 @@ async function confirmDelete() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

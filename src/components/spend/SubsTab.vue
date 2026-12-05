@@ -540,7 +540,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           :options="pathOpts"
           :title="t('subscriptions.path')"
         />
-        <span style="flex-grow: 1" />
+        <span class="grow" />
         <span class="text-12 text-ink-3 tabular-nums"
           >{{ periodLabel(ym) || ym.replace('-', '. ') }} ·
           {{ t('subscriptions.count', { n: shown.length }) }}</span
@@ -618,14 +618,12 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 >
               </td>
               <td
-                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
-                style="white-space: nowrap; color: var(--ink-2)"
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap text-ink-2! tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
               >
                 {{ chargeText(r) }}
               </td>
               <td
-                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
-                style="white-space: nowrap; font-weight: 600; color: var(--out-ink)"
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle font-semibold whitespace-nowrap text-spend-ink! tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
               >
                 {{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}
               </td>
@@ -646,17 +644,12 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 <span class="flex flex-col items-start gap-1"
                   ><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
                   <span
-                    class="hrow flex flex-wrap items-center gap-2.5"
-                    style="gap: 6px; flex-wrap: nowrap"
+                    class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
                     :style="{ color: paidCell(r).color }"
                     ><Icon
                       :name="paidCell(r).icon"
                       :size="15"
-                    /><span
-                      class="tabular-nums"
-                      style="font-size: 13px"
-                      >{{ paidCell(r).text }}</span
-                    ></span
+                    /><span class="text-13 tabular-nums">{{ paidCell(r).text }}</span></span
                   ></span
                 >
               </td>
@@ -698,25 +691,21 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
             >
             <span class="spamt flex flex-col items-end gap-0.5"
               ><b
-                class="text-15 font-bold whitespace-nowrap text-spend-ink tabular-nums"
-                style="color: var(--out-ink)"
+                class="text-15 font-bold whitespace-nowrap text-spend-ink text-spend-ink! tabular-nums"
                 >{{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}</b
               ><small class="text-11 text-ink-3">{{ t('subscriptions.colMonthly') }}</small></span
             >
           </div>
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span
-              class="hrow flex flex-wrap items-center gap-2.5"
-              style="gap: 6px"
+              class="hrow flex flex-wrap items-center gap-1.5! gap-2.5"
               :style="{ color: paidCell(r).color }"
               ><Icon
                 :name="paidCell(r).icon"
                 :size="15"
-              /><span style="font-size: 13px">{{ paidCell(r).text }}</span></span
+              /><span class="text-13">{{ paidCell(r).text }}</span></span
             >
-            <span
-              class="hrow flex flex-wrap items-center gap-2.5"
-              style="gap: 6px; flex-wrap: nowrap"
+            <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
               ><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
               <RowActions
                 :slots="2"
@@ -831,7 +820,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 {{ fmtMoney(0) }}
               </td>
             </tr>
-            <tr style="font-weight: 700">
+            <tr class="font-bold">
               <td class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5">
                 {{ t('subscriptions.sum') }}
               </td>
@@ -870,11 +859,9 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         class="lgr flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-5 py-2.5 text-left text-ink max-[760px]:pr-3.5 max-[760px]:pl-3.5"
         :data-change="r.c.id"
       >
-        <span
-          class="min-w-9 flex-none text-13 text-ink-3 tabular-nums"
-          style="min-width: 84px"
-          >{{ r.c.effective ? fmtDate(r.c.effective) : t('subscriptions.noDate') }}</span
-        >
+        <span class="min-w-9 min-w-21! flex-none text-13 text-ink-3 tabular-nums">{{
+          r.c.effective ? fmtDate(r.c.effective) : t('subscriptions.noDate')
+        }}</span>
         <span class="lgn flex min-w-0 flex-1 flex-col gap-0.5"
           ><b class="text-14 font-semibold">{{ r.title }}</b
           ><small class="text-12 text-ink-3">{{
@@ -933,8 +920,8 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
       <div
         class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
       >
-        <b style="font-size: 14px">{{ t('subscriptions.needed12') }}</b>
-        <span style="flex-grow: 1" />
+        <b class="text-14">{{ t('subscriptions.needed12') }}</b>
+        <span class="grow" />
         <span class="text-12 text-ink-3">{{ t('subscriptions.startMonth') }}</span
         ><MonthPicker
           v-model="chartFrom"
@@ -950,7 +937,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           :group="t('spending.d22.shareMonth')"
         />
       </div>
-      <div style="padding: 12px 20px">
+      <div class="px-5 py-3">
         <MiniBars
           :bars="series"
           :label="t('transferChart.ariaLabel')"

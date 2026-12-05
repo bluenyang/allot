@@ -66,7 +66,7 @@ const columns = computed(() => [
           ><Pill
             v-if="row.current"
             tone="brand"
-            style="margin-left: 8px"
+            class="ml-2!"
             >{{ t('budget.history.thisMonth') }}</Pill
           ></template
         >

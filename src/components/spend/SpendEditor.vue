@@ -868,16 +868,13 @@ const setDate = (i: number, v: string) => {
           for="sp-amount"
           >{{ t('spending.ed.amount') }} <span class="text-warn-ink">*</span></label
         >
-        <div
-          class="hrow flex flex-wrap items-center gap-2.5"
-          style="flex-wrap: nowrap"
-        >
+        <div class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5">
           <CurrencyPick
             v-model="curModel"
             :options="currencyOpts"
             :label="t('spending.ed.currency')"
           />
-          <div style="flex: 1; min-width: 0">
+          <div class="min-w-0 flex-1">
             <MoneyInput
               id="sp-amount"
               v-model="amount"
@@ -1199,26 +1196,15 @@ const setDate = (i: number, v: string) => {
           >{{ t('spending.ed.rounds') }} <HelpButton :text="planHint"
         /></span>
         <div
-          class="card rounded-card border border-line bg-card"
-          style="overflow: hidden"
+          class="card overflow-hidden rounded-card border border-line bg-card"
           data-testid="sp-plan"
         >
           <div
-            class="hrow flex flex-wrap items-center gap-2.5"
-            style="
-              justify-content: space-between;
-              padding: 10px 14px;
-              border-bottom: 1px solid var(--line);
-              background: var(--soft);
-              font-size: 13px;
-            "
+            class="hrow flex flex-wrap items-center justify-between gap-2.5 border-b border-b-line bg-soft px-3.5 py-2.5 text-13"
           >
             <span>{{ planLine }}</span><b class="tabular-nums">{{ eachLine }}</b>
           </div>
-          <div
-            class="relative overflow-x-auto"
-            style="max-height: 240px; overflow: auto"
-          >
+          <div class="relative max-h-60 overflow-auto! overflow-x-auto">
             <table
               class="tbl w-full border-collapse text-14"
               :aria-label="t('spending.ed.rounds')"
@@ -1230,8 +1216,7 @@ const setDate = (i: number, v: string) => {
                   :style="r.state === 'merged' ? { color: 'var(--ink-3)' } : undefined"
                 >
                   <td
-                    class="border-b border-b-pale px-4 py-3 align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
-                    style="width: 40px"
+                    class="w-10 border-b border-b-pale px-4 py-3 align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                   >
                     {{ r.no }}
                   </td>
@@ -1241,8 +1226,7 @@ const setDate = (i: number, v: string) => {
                     {{ r.date }}
                   </td>
                   <td
-                    class="r border-b border-b-pale px-4 py-3 text-right align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
-                    style="font-weight: 600"
+                    class="r border-b border-b-pale px-4 py-3 text-right align-middle font-semibold tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                   >
                     {{ fmtMoney(r.amount) }}
                   </td>
@@ -1254,8 +1238,7 @@ const setDate = (i: number, v: string) => {
                     }}</span
                     ><span
                       v-if="r.edited"
-                      class="m-0 text-13 leading-[1.45] text-ink-3"
-                      style="margin-left: 6px; color: var(--warn-ink)"
+                      class="m-0 ml-1.5! text-13 leading-[1.45] text-ink-3 text-warn-ink!"
                       >{{ t('spending.ed.tag.edited') }}</span
                     >
                   </td>
@@ -1335,11 +1318,9 @@ const setDate = (i: number, v: string) => {
         @click="step--"
         >{{ t('common.back') }}</Button
       >
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ step === 3 ? t('spending.ed.foot') : t('common.stepOf', { n: step, total: 3 }) }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{
+        step === 3 ? t('spending.ed.foot') : t('common.stepOf', { n: step, total: 3 })
+      }}</span>
       <Button
         sm
         kind="ghost"
@@ -1381,7 +1362,7 @@ const setDate = (i: number, v: string) => {
       >{{ error }}</Note
     >
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -1406,7 +1387,7 @@ const setDate = (i: number, v: string) => {
   >
     <Note warn>{{ t('spending.ed.replanText', { marks }) }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

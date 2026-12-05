@@ -673,11 +673,9 @@ function exportCsv() {
               class="flex min-w-0 flex-col gap-0.75"
               data-kpi="received"
               ><small class="text-12 font-semibold text-ink-3">{{ t('income.received') }}</small
-              ><b
-                class="text-15 font-bold whitespace-nowrap tabular-nums"
-                style="color: var(--in-ink)"
-                >{{ fmtMoney(income.total) }}</b
-              ></span
+              ><b class="text-15 font-bold whitespace-nowrap text-income-ink tabular-nums">{{
+                fmtMoney(income.total)
+              }}</b></span
             >
             <span
               class="flex min-w-0 flex-col gap-0.75"
@@ -841,8 +839,7 @@ function exportCsv() {
                     :class="{ cur: r.current }"
                   >
                     <td
-                      class="border-b border-b-pale px-4 py-3 align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
-                      style="color: var(--ink-3)"
+                      class="border-b border-b-pale px-4 py-3 align-middle whitespace-nowrap text-ink-3 tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
                     >
                       {{ mdd(r.date) }}
                     </td>
@@ -865,14 +862,12 @@ function exportCsv() {
                       <Ell :text="accountName(r.accountId) || '—'" />
                     </td>
                     <td
-                      class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
-                      style="color: var(--ink-3)"
+                      class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap text-ink-3 tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
                     >
                       {{ r.expected }}
                     </td>
                     <td
-                      class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
-                      style="font-weight: 600; color: var(--in-ink)"
+                      class="r border-b border-b-pale px-4 py-3 text-right align-middle font-semibold whitespace-nowrap text-income-ink tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
                     >
                       {{ r.got }}
                     </td>
@@ -930,8 +925,7 @@ function exportCsv() {
                     ><small class="text-12 text-ink-3"
                       >{{ t('income.colExpected') }} {{ r.expected }}</small
                     ><b
-                      class="text-16 font-bold wrap-anywhere break-keep whitespace-nowrap tabular-nums"
-                      style="color: var(--in-ink)"
+                      class="text-16 font-bold wrap-anywhere break-keep whitespace-nowrap text-income-ink tabular-nums"
                       >{{ r.got }}</b
                     ></span
                   >
@@ -977,7 +971,7 @@ function exportCsv() {
                   >{{ t('income.confirmedN', { n: fig.confirmed, m: monthRows.length }) }}</span
                 >
               </span>
-              <span style="flex-grow: 1" />
+              <span class="grow" />
               <Button
                 sm
                 icon="plus"
@@ -1000,7 +994,7 @@ function exportCsv() {
                   : 'tfoot top flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-b-line px-5 py-3 [border-top:0]'
               "
             >
-              <b>{{ t('income.regularTitle') }}</b><span style="flex-grow: 1" />
+              <b>{{ t('income.regularTitle') }}</b><span class="grow" />
               <Button
                 sm
                 icon="plus"
@@ -1186,8 +1180,7 @@ function exportCsv() {
             }}</span>
           </div>
           <b
-            class="tabular-nums"
-            style="font-size: 22px; font-weight: 700"
+            class="text-22 font-bold tabular-nums"
             data-testid="box-next"
             >{{ fmtMoney(next.expected) }}</b
           >
@@ -1241,7 +1234,7 @@ function exportCsv() {
       <div
         role="list"
         data-testid="receipt-list"
-        style="display: flex; flex-direction: column"
+        class="flex flex-col"
       >
         <ListRow
           v-for="r in listed"
@@ -1268,7 +1261,7 @@ function exportCsv() {
           @click="openReceipt(null)"
           >{{ t('income.receipt.add') }}</Button
         >
-        <span style="flex-grow: 1" />
+        <span class="grow" />
         <Button
           sm
           kind="ghost"

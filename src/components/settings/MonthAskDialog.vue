@@ -42,7 +42,7 @@ async function confirm() {
     />
     <span class="text-13 text-ink-3">{{ t('settings.general.monthAskKept') }}</span>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

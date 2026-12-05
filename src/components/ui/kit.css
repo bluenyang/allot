@@ -618,9 +618,6 @@ button.mi {
 .todo > .ic {
   color: var(--warn-ink);
 }
-.ph-only {
-  display: none;
-}
 .trow {
   display: flex;
   align-items: center;
@@ -842,36 +839,10 @@ button.mi {
   width: 2px;
   background: transparent;
 }
-.grip .knob {
-  position: absolute;
-  top: 360px;
-  left: 50%;
-  width: 10px;
-  height: 44px;
-  transform: translateX(-50%);
-  border-radius: 5px;
-  border: 1px solid var(--line-2);
-  background: var(--card);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-.grip .knob::after {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: 13px;
-  width: 2px;
-  height: 16px;
-  background: var(--c-none);
-}
 .grip:hover::after,
 .grip:focus-visible::after,
 .dragging .grip::after {
   background: var(--brand);
-}
-.grip:hover .knob,
-.grip:focus-visible .knob,
-.dragging .grip .knob {
-  border-color: var(--brand);
 }
 .grip:focus-visible {
   outline: none;
@@ -891,16 +862,6 @@ button.mi {
   padding: 0;
   gap: 0;
   position: relative;
-}
-.mini .nav .dot2 {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--warn);
-  border: 2px solid var(--card);
 }
 .mini .fold {
   margin-left: 0;
@@ -2700,25 +2661,10 @@ div.mini {
 .nav.soon:hover {
   background: transparent;
 }
-.nav .soonb {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--soft);
-  color: var(--ink-3);
-  white-space: nowrap;
-}
 .mi.soon {
   color: var(--off);
   cursor: default;
   opacity: 0.7;
-}
-.mi .soonb {
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 1;
 }
 .mhead {
   display: none;
@@ -2739,12 +2685,6 @@ div.mini {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
-}
-.stn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
 }
 .spark {
   position: relative;
@@ -2781,12 +2721,6 @@ div.mini {
 .lgr.pick:hover .lgn b {
   color: var(--brand);
 }
-.lgl {
-  flex: none;
-  min-width: 36px;
-  font-size: 13px;
-  color: var(--ink-3);
-}
 .lgb {
   flex: none;
   display: flex;
@@ -2822,12 +2756,6 @@ div.mini {
 .lgn small {
   font-size: 12px;
   color: var(--ink-3);
-}
-.lga {
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  text-align: right;
 }
 .scard {
   background: var(--card);
@@ -2934,51 +2862,12 @@ div.mini {
   font-size: 12px;
   color: var(--ink-3);
 }
-.pgrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  align-items: flex-start;
-}
-.pmain {
-  flex: 999 1 520px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
 .paside {
   flex: 0 0 340px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-/* main and side by a ratio (user, 2026-12-06: the side was a fixed 340px beside a main that took every pixel left):
-   the side (.paside, or the flow's InfoPanel .fpanel) is about a third of the content, never under 340px; under 1180px
-   it goes under the main */
-.pgrid:has(> .paside),
-.pgrid:has(> .fpanel) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 32%);
-}
-@media (max-width: 1180px) {
-  .pgrid:has(> .paside),
-  .pgrid:has(> .fpanel) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.lmore {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-}
-.prow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  align-items: stretch;
 }
 /* phone (the board .is-phone frame) */
 @media (max-width: 760px) {
@@ -3003,11 +2892,6 @@ div.mini {
   .scard {
     padding: 12px;
   }
-  .pgrid,
-  .pmain,
-  .prow {
-    gap: 16px;
-  }
   .phead h1 {
     display: none;
   }
@@ -3023,9 +2907,6 @@ div.mini {
   footer {
     padding: 14px 16px !important;
     flex-direction: column;
-  }
-  .ph-only {
-    display: flex !important;
   }
   .fpanel {
     flex: 1 1 100%;
@@ -3132,9 +3013,6 @@ div.mini {
   }
   .hrow h1 {
     font-size: 19px !important;
-  }
-  .dk-only {
-    display: none !important;
   }
   .ptabs .tabs {
     max-width: 100%;
@@ -3465,18 +3343,6 @@ div.mini {
   font-weight: 600;
   color: var(--ink-3);
 }
-.bsrc2 .bv {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-.bsrc2 .bv.big {
-  font-size: 19px;
-}
 @media (max-width: 760px) {
   .gtin {
     min-width: 0;
@@ -3527,11 +3393,6 @@ div.mini {
   .bsrc2 > div:first-child {
     border-top: 0;
   }
-}
-.klegend .sw.swdash {
-  border: 1.5px dashed var(--ink-3);
-  box-sizing: border-box;
-  background: transparent;
 }
 /* 키·값 줄 (KvList) */
 .kvl {
@@ -3589,12 +3450,6 @@ div.mini {
   border-top: 0;
   border-bottom: 1px solid var(--line);
 }
-.tot {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-}
 /* a plain row of a list in a card: name and rule, a muted column, the amount, buttons (정기 수입) */
 .rgrow {
   display: flex;
@@ -3624,15 +3479,6 @@ div.mini {
   font-size: 12px;
   color: var(--ink-3);
 }
-.rga {
-  flex: 1 1 140px;
-}
-.rgv {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--in-ink);
-  white-space: nowrap;
-}
 .rgb {
   display: flex;
   gap: 6px;
@@ -3660,16 +3506,6 @@ div.mini {
   font-weight: 700;
   white-space: nowrap;
 }
-.icol {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.rhead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .rcard {
   display: flex;
   flex-direction: column;
@@ -3679,15 +3515,11 @@ div.mini {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
 }
-.rch,
 .rcb {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-}
-.rch {
-  align-items: flex-start;
 }
 .rcard .nm {
   display: flex;
@@ -3725,12 +3557,6 @@ div.mini {
 .fcols > span {
   position: absolute;
   top: 0;
-}
-.fknr {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
 }
 .frows {
   display: flex;
@@ -3951,39 +3777,9 @@ div.mini {
   font-size: 14px;
   color: var(--ink-3);
 }
-.drop.soon .soonb {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-/* worker B: 지출 page (src/pages/Spend.vue, src/components/spend/*) */
-.spend .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 /* the hidden column names stay inside their scrolling table: no sideways scroll of the page on a phone (spec 011 V-7) */
 .spend .tw {
   position: relative;
-}
-.spm1 {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-}
-.spm0 {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 .spmv {
   font-size: 26px;
@@ -4006,12 +3802,6 @@ div.mini {
 .spsplit b {
   font-weight: 600;
   white-space: nowrap;
-}
-.sptab {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
 }
 .spnote {
   display: flex;
@@ -4056,26 +3846,9 @@ div.mini {
   display: block;
   font-weight: 600;
 }
-.spsub {
-  display: block;
-  font-size: 12px;
-  font-weight: 400;
-}
-/* one 상태 cell (구독): the receipt pill over this month's charge */
-.stcell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
 /* tabs of a view inside a card (rule 4 sub) keep the card's side padding */
 .card .ptabs.sub {
   padding: 0 20px;
-}
-.spcards {
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 16px;
 }
 .spc {
   display: flex;
@@ -4089,7 +3862,6 @@ div.mini {
 .spc.off {
   opacity: 0.65;
 }
-.spc1,
 .spi1 {
   display: flex;
   flex-wrap: wrap;
@@ -4146,12 +3918,6 @@ div.mini {
   border-radius: 10px;
   background: var(--panel);
 }
-.spkvl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  font-size: 13px;
-}
 .spfoot {
   margin: 0;
   padding: 12px 20px;
@@ -4199,9 +3965,6 @@ div.mini {
   font-size: 12px;
   font-weight: 600;
 }
-.spstats {
-  padding: 16px 20px 4px;
-}
 .spsearch {
   display: inline-flex;
   align-items: center;
@@ -4213,12 +3976,6 @@ div.mini {
 }
 .spchg {
   padding: 10px 20px;
-}
-.spcalcs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
-  padding: 16px 20px;
 }
 .spchk {
   display: flex;
@@ -4281,8 +4038,6 @@ div.mini {
   .spfoot,
   .spi,
   .spkp,
-  .spstats,
-  .spcalcs,
   .spchg {
     padding-left: 14px;
     padding-right: 14px;
@@ -4398,14 +4153,6 @@ button.pc2-b:focus-visible {
 .pc2-f .pfn .warn {
   color: var(--warn-ink);
 }
-.pc2-d {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--soft);
-}
 .pnote {
   display: flex;
   gap: 10px;
@@ -4437,11 +4184,6 @@ button.pc2-b:focus-visible {
   font-weight: 700;
   color: var(--ink-3);
 }
-.pdr {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 .pdrh {
   display: flex;
   flex-wrap: wrap;
@@ -4451,11 +4193,6 @@ button.pc2-b:focus-visible {
 }
 .pdrh b {
   overflow-wrap: anywhere;
-}
-.pmo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 .pmoh {
   display: flex;
@@ -4493,25 +4230,6 @@ button.pc2-b:focus-visible {
   align-items: center;
   gap: 8px 10px;
 }
-.hbar2 .cn {
-  margin-left: auto;
-}
-.htbl {
-  overflow: hidden;
-  padding: 0;
-}
-.hgrid {
-  display: grid;
-  grid-template-columns: 130px minmax(0, 1.6fr) minmax(0, 1.5fr) 140px 170px;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 20px;
-}
-.hhead {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
 .hlist {
   list-style: none;
   margin: 0;
@@ -4519,9 +4237,6 @@ button.pc2-b:focus-visible {
 }
 .hlist > li {
   border-top: 1px solid var(--line);
-}
-.hlist .hgrid {
-  font-size: 14px;
 }
 .hwhen,
 .hwhat {
@@ -4541,20 +4256,6 @@ button.pc2-b:focus-visible {
 .hwhat {
   min-width: 0;
 }
-.hwhat b.struck {
-  text-decoration: line-through;
-  color: var(--ink-3);
-}
-.hop {
-  color: var(--ink-3);
-  font-size: 13px;
-}
-.hact {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px;
-}
 .hdet {
   display: flex;
   flex-direction: column;
@@ -4568,20 +4269,6 @@ button.pc2-b:focus-visible {
 .hcard.rev {
   background: var(--brand-bg);
 }
-.hmore {
-  display: flex;
-  justify-content: center;
-  padding: 12px;
-  border-top: 1px solid var(--line);
-}
-.hcards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
 .hcard {
   display: flex;
   flex-direction: column;
@@ -4590,16 +4277,6 @@ button.pc2-b:focus-visible {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-}
-.hch,
-.hcb {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
-.hcb {
-  align-items: center;
 }
 .hcard .hwhat b {
   font-size: 15px;
@@ -4714,16 +4391,6 @@ button.pc2-b:focus-visible {
 .evday .lgr {
   padding: 10px 0;
 }
-.evhd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
 .evrow {
   display: flex;
   align-items: center;
@@ -4738,32 +4405,6 @@ button.pc2-b:focus-visible {
 .evrow.past {
   opacity: 0.6;
 }
-.evst {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--ink-2);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.evst:hover {
-  border-color: var(--line-2);
-}
-.evst.doing {
-  border-color: var(--brand);
-  color: var(--brand);
-}
-.evst.done {
-  background: var(--pale);
-  color: var(--ink-3);
-}
 .evfoot {
   display: flex;
   justify-content: space-between;
@@ -4775,24 +4416,6 @@ button.pc2-b:focus-visible {
 }
 .evfoot span {
   color: var(--ink-3);
-}
-.evyr {
-  margin: 6px 0 0;
-  padding: 8px 0 2px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-3);
-}
-.evbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.evkinds {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
 }
 @media (max-width: 760px) {
   .cgl {
@@ -4811,9 +4434,6 @@ button.pc2-b:focus-visible {
   }
   .cgdots {
     display: flex;
-  }
-  .evkinds {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* worker F: 설정 · 관리 (spec 022 R-4) — 섹션 메뉴 (SectionNav: a list in a card beside the content, a row of round buttons
@@ -4924,33 +4544,6 @@ button.pc2-b:focus-visible {
 .neg-amt {
   color: var(--warn-ink);
 }
-.setl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  align-items: flex-start;
-}
-.setc {
-  flex: 999 1 600px;
-  min-width: 0;
-  max-width: 900px;
-}
-.setcol {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.setg2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.setfmt {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
 .setfs {
   display: flex;
   flex-direction: column;
@@ -4992,18 +4585,6 @@ button.pc2-b:focus-visible {
 .setpv .tbl tr.sum td {
   font-weight: 700;
   border-bottom: 0;
-}
-.setbtns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-.setht {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 .setlist {
   list-style: none;
@@ -5055,21 +4636,6 @@ button.pc2-b:focus-visible {
 .setline .err {
   color: var(--warn-ink);
 }
-.fxcode {
-  flex: none;
-  display: inline-flex;
-  justify-content: center;
-  min-width: 44px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--brand-bg);
-  color: var(--brand);
-  font-size: 12px;
-  font-weight: 600;
-}
-.setwhy {
-  flex-basis: 100%;
-}
 .setsched {
   list-style: none;
   margin: 0;
@@ -5102,14 +4668,6 @@ button.pc2-b:focus-visible {
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-.ss2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--ink-2);
 }
 .grow {
   flex-grow: 1;
@@ -5163,14 +4721,6 @@ button.pc2-b:focus-visible {
   align-items: center;
   gap: 6px 10px;
   margin-left: auto;
-}
-.setfoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
 .sethl {
   list-style: none;
@@ -5235,11 +4785,6 @@ button.pc2-b:focus-visible {
   flex: 1;
   min-width: 0;
 }
-.setchips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .setapps {
   list-style: none;
   margin: 0;
@@ -5292,20 +4837,6 @@ button.pc2-b:focus-visible {
 .setsteps > li.dim > span:first-child {
   opacity: 0.55;
 }
-.setnotes {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.setskills {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
 .sethelp {
   display: flex;
   flex-direction: column;
@@ -5316,32 +4847,8 @@ button.pc2-b:focus-visible {
   color: var(--brand);
   overflow-wrap: anywhere;
 }
-.setacct {
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-}
-.setava {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 12px;
-  background: var(--brand-bg);
-  color: var(--brand);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-}
 .setmodes .choice {
   min-height: 84px;
-}
-.setsr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .admtbl {
   padding: 0;
@@ -5352,12 +4859,6 @@ button.pc2-b:focus-visible {
 }
 .admtbl .tbl td .nm {
   font-weight: 600;
-}
-.admgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: 20px;
-  align-items: start;
 }
 @media (max-width: 760px) {
   /* worker F: 설정 · 관리 */
@@ -5376,16 +4877,6 @@ button.pc2-b:focus-visible {
   }
   .snav::-webkit-scrollbar {
     display: none;
-  }
-  .setl {
-    gap: 14px;
-  }
-  .setc {
-    flex-basis: 100%;
-  }
-  .setg2,
-  .setfmt {
-    grid-template-columns: 1fr;
   }
   .mgd {
     min-height: 48px;
@@ -5459,11 +4950,6 @@ button.pc2-b:focus-visible {
   flex: 1 1 0;
   min-width: 48px;
 }
-.tbl td.accc {
-  width: 60%;
-  min-width: 104px;
-  max-width: 0;
-}
 .mkrow .am {
   max-width: 112px;
   min-width: 0;
@@ -5532,10 +5018,6 @@ button.pc2-b:focus-visible {
 .capl > .sch {
   align-items: baseline;
 }
-.capmore {
-  display: flex;
-  justify-content: flex-end;
-}
 /* rule 6: row actions — icons only (32px, ink 3, ink on hover) in one zone at the right end; the main text action in its
    own slot before them */
 .racts {
@@ -5544,12 +5026,6 @@ button.pc2-b:focus-visible {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-}
-.rai {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
 }
 .racts .ib {
   color: var(--ink-3);
@@ -5601,9 +5077,6 @@ a.ib {
 }
 .tbl :where(th, td):last-child {
   padding-right: 20px;
-}
-.lmore {
-  padding: 12px 20px;
 }
 /* rule 8: a table drawn as row cards on a phone (DataTable, the admin users): the name and the actions on the first
    line, the other columns with their labels under them */
@@ -5697,8 +5170,5 @@ a.ib {
   }
   .tbl :where(th, td):last-child {
     padding-right: 14px;
-  }
-  .lmore {
-    padding: 12px 14px;
   }
 }

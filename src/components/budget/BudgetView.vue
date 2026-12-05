@@ -137,15 +137,11 @@ const ink = (tone: StatusTone) =>
     </section>
 
     <section
-      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
-      style="padding: 0; gap: 0; overflow: hidden"
+      class="scard flex min-w-0 flex-col gap-0! gap-2 overflow-hidden! overflow-visible rounded-card border border-line bg-card p-0! px-4 py-3.5 max-[760px]:p-3"
       :aria-label="t('budget.srcAria')"
       data-testid="budget-src"
     >
-      <div
-        class="sch flex flex-wrap items-baseline justify-between gap-2"
-        style="padding: 14px 18px 0"
-      >
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2 px-4.5 pt-3.5 pb-0">
         <h2 class="m-0 text-15 font-bold">{{ t('budget.v.srcTitle') }}</h2>
         <OpenLink
           to="/flow"
@@ -201,14 +197,10 @@ const ink = (tone: StatusTone) =>
         />
         <section
           v-if="tab === listTab"
-          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
-          style="padding: 0; gap: 0"
+          class="scard flex min-w-0 flex-col gap-0! gap-2 overflow-visible rounded-card border border-line bg-card p-0! px-4 py-3.5 max-[760px]:p-3"
           data-testid="budget-list"
         >
-          <div
-            class="sch flex flex-wrap items-baseline justify-between gap-2"
-            style="padding: 16px 20px 12px"
-          >
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4 pb-3">
             <h2 class="m-0 text-15 font-bold">
               {{ listTitle }}<HelpButton :text="[listHint, note].filter(Boolean).join('\n')" />
             </h2>
@@ -263,20 +255,11 @@ const ink = (tone: StatusTone) =>
           </div>
           <div
             v-else
-            style="padding: 0 20px"
+            class="px-5 py-0"
           >
             <EmptyState :title="empty" />
           </div>
-          <div
-            style="
-              display: flex;
-              flex-wrap: wrap;
-              align-items: center;
-              gap: 8px 16px;
-              padding: 12px 20px;
-              border-top: 1px solid var(--line);
-            "
-          >
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-t-line px-5 py-3">
             <b>{{ t('budget.sum') }} <span class="tabular-nums">{{ total.amount }}</span></b>
             <span
               class="text-12 text-ink-3"
@@ -284,7 +267,7 @@ const ink = (tone: StatusTone) =>
               :style="{ color: ink(total.tone) }"
               >{{ total.msg }}</span
             >
-            <span style="flex-grow: 1" />
+            <span class="grow" />
             <Button
               sm
               icon="plus"
@@ -305,17 +288,12 @@ const ink = (tone: StatusTone) =>
       >
         <section
           v-if="detail"
-          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+          class="scard flex min-w-0 flex-col gap-2 gap-3.5! overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="budget-detail"
-          style="gap: 14px"
         >
-          <div style="display: flex; flex-direction: column; gap: 3px">
-            <span
-              class="text-12 text-ink-3"
-              style="font-size: 12px"
-              >{{ detail.kicker }}</span
-            >
-            <h2 style="margin: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere">
+          <div class="flex flex-col gap-0.75">
+            <span class="text-12 text-12! text-ink-3">{{ detail.kicker }}</span>
+            <h2 class="m-0 text-18 font-bold wrap-anywhere">
               {{ detail.name }}
             </h2>
             <span
@@ -337,8 +315,7 @@ const ink = (tone: StatusTone) =>
           />
           <p
             v-else
-            class="text-12 text-ink-3"
-            style="margin: 0"
+            class="m-0 text-12 text-ink-3"
           >
             {{ detail.noChart }}
           </p>

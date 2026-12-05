@@ -97,19 +97,19 @@ const columns = computed(() => [
         <span
           v-if="col === 'ym'"
           :data-testid="`maturity-${row.id}`"
-          style="white-space: nowrap"
+          class="whitespace-nowrap"
         >
           <span class="tabular-nums">{{ ymLabel(row.ym) }}</span>
           <Pill
             v-if="row.state === 'past'"
             tone="none"
-            style="margin-left: 8px"
+            class="ml-2!"
             >{{ t('budget.maturity.past') }}</Pill
           >
           <Pill
             v-else-if="row.state === 'now'"
             tone="warn"
-            style="margin-left: 8px"
+            class="ml-2!"
             >{{ t('budget.maturity.thisMonth') }}</Pill
           >
         </span>
@@ -118,13 +118,13 @@ const columns = computed(() => [
           ><Pill
             v-if="row.stopped"
             tone="none"
-            style="margin-left: 8px"
+            class="ml-2!"
             >{{ t('budget.maturity.stopped') }}</Pill
           ></span
         >
         <span
           v-else-if="col === 'amount'"
-          style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"
+          class="flex flex-col items-end gap-0.5"
         >
           <b class="tabular-nums">{{ fmtMoney(row.amount) }}</b>
           <small class="text-12 text-ink-3">{{
@@ -135,7 +135,7 @@ const columns = computed(() => [
         </span>
         <span
           v-else
-          style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap"
+          class="inline-flex flex-wrap items-center gap-2"
         >
           <span :style="row.after ? undefined : { color: 'var(--ink-3)' }">{{
             row.after || t('budget.maturity.afterNone')
@@ -157,8 +157,7 @@ const columns = computed(() => [
     />
     <p
       v-if="unread.length"
-      class="text-12 text-ink-3"
-      style="margin: 0"
+      class="m-0 text-12 text-ink-3"
     >
       {{ t('budget.maturity.unread', { n: unread.length, names: unread.join(', ') }) }}
     </p>

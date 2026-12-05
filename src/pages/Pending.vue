@@ -194,13 +194,11 @@ function keepMat(a: Account, month: string) {
       class="flex flex-wrap items-start gap-5 max-[760px]:gap-4 [&:has(>_.fpanel)]:grid [&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)] [&:has(>_.paside)]:grid [&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)]"
     >
       <section
-        class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4"
+        class="flex min-w-0 [flex:999_1_520px] flex-col gap-3! gap-5 max-[760px]:gap-4"
         :aria-label="t('pending.title')"
-        style="gap: 12px"
       >
         <p
-          class="pnote flex items-start gap-2.5 rounded-card border border-line bg-card px-4 py-3 text-13 leading-[1.5] text-ink-3"
-          style="margin: 0"
+          class="pnote m-0 flex items-start gap-2.5 rounded-card border border-line bg-card px-4 py-3 text-13 leading-[1.5] text-ink-3"
         >
           <Icon name="clock" /><span
             >{{ t('pending.leftLabel') }}
@@ -380,7 +378,7 @@ function keepMat(a: Account, month: string) {
 
         <div
           v-if="proposals.moreHandled && filter !== 'waiting'"
-          style="display: flex; justify-content: center"
+          class="flex justify-center"
         >
           <Button @click="moreProposals()">{{ t('history.more') }}</Button>
         </div>
@@ -398,9 +396,8 @@ function keepMat(a: Account, month: string) {
           <span class="text-12 text-ink-3">{{ t('pending.asideTitle') }}</span>
           <template v-if="sel">
             <h2
-              class="m-0 [display:-webkit-box] min-w-0 overflow-hidden text-15 font-bold wrap-anywhere break-keep whitespace-normal [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]"
+              class="m-0 [display:-webkit-box] min-w-0 overflow-hidden text-15 text-18! font-bold wrap-anywhere break-keep whitespace-normal [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]"
               v-ell="2"
-              style="font-size: 18px"
             >
               {{ proposalTitle(sel) }}
             </h2>

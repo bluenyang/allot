@@ -22,10 +22,7 @@ const fill = computed(() => props.columns.some((c) => c.fill))
 </script>
 
 <template>
-  <div
-    class="card rounded-card border border-line bg-card"
-    style="overflow: hidden"
-  >
+  <div class="card overflow-hidden rounded-card border border-line bg-card">
     <div class="overflow-x-auto">
       <table
         class="w-full border-collapse text-14"

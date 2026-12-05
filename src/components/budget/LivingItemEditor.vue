@@ -377,11 +377,9 @@ async function confirmDelete() {
         @click="step = 1"
         >{{ t('common.back') }}</Button
       >
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ step < 2 ? t('common.stepOf', { n: step, total: 2 }) : t('budget.v.saveNow') }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{
+        step < 2 ? t('common.stepOf', { n: step, total: 2 }) : t('budget.v.saveNow')
+      }}</span>
       <Button
         sm
         kind="ghost"
@@ -417,7 +415,7 @@ async function confirmDelete() {
   >
     <Note>{{ t('budget.editor.deleteBodyLiving', { amount: wonText(delAmount) }) }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

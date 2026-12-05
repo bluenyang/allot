@@ -379,11 +379,9 @@ function makePassword() {
       >{{ error }}</Note
     >
     <template #foot>
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ u && u.id === meId ? t('admin.ownNoDelete') : '' }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{
+        u && u.id === meId ? t('admin.ownNoDelete') : ''
+      }}</span>
       <Button
         sm
         kind="ghost"
@@ -408,7 +406,7 @@ function makePassword() {
   >
     <Note warn>{{ t('admin.confirmBan', { email: u.email }) }}</Note>
     <template #foot
-      ><span style="flex-grow: 1" /><Button
+      ><span class="grow" /><Button
         sm
         kind="ghost"
         @click="askBan = false"

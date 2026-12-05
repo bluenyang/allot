@@ -183,7 +183,7 @@ async function disconnect() {
   >
     <Note>{{ t('oauth.apps.confirmBody') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

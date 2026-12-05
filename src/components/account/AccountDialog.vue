@@ -387,7 +387,7 @@ async function confirmDelete() {
       <Button
         sm
         :disabled="ed.busy.value"
-        style="margin-left: 8px"
+        class="ml-2!"
         @click="resume"
         >{{ t('accounts.editor.resume') }}</Button
       >
@@ -839,11 +839,7 @@ async function confirmDelete() {
         @click="step = 1"
         >{{ t('common.back') }}</Button
       >
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ t('common.stepOf', { n: step, total: 2 }) }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{ t('common.stepOf', { n: step, total: 2 }) }}</span>
       <Button
         sm
         kind="ghost"
@@ -895,7 +891,7 @@ async function confirmDelete() {
     >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

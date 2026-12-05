@@ -43,7 +43,7 @@ function key(e: KeyboardEvent) {
         icon="clip"
         :label="attachLabel"
         @click="emit('attach')"
-      /><span style="flex: 1" /><span
+      /><span class="flex-1" /><span
         v-if="hint"
         class="text-12 text-ink-3"
         >{{ hint }}</span

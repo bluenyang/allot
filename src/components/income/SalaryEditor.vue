@@ -92,11 +92,7 @@ async function write() {
       >{{ error }}</Note
     >
     <template #foot>
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ t('income.foot') }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{ t('income.foot') }}</span>
       <Button
         sm
         kind="ghost"
@@ -131,7 +127,7 @@ async function write() {
     </div>
     <Note>{{ t('settings.general.monthAskKept') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

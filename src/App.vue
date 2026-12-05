@@ -87,8 +87,7 @@ const toastAction = () => {
   <RouterView v-if="route.meta.bare" />
   <div
     v-else
-    class="app"
-    style="display: flex; min-height: 100vh; background: var(--page)"
+    class="app flex min-h-[100vh] bg-page"
   >
     <Sidebar
       v-model:theme="theme"
@@ -101,7 +100,7 @@ const toastAction = () => {
       @width="setSideWidth"
       @logout="logout"
     />
-    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <div class="flex min-w-0 flex-1 flex-col">
       <PhoneHead
         v-model:theme="theme"
         :title="pageName(page)"
@@ -116,9 +115,8 @@ const toastAction = () => {
         </KeepAlive>
       </RouterView>
       <div
-        class="hidden max-[760px]:flex!"
+        class="hidden h-18 flex-none max-[760px]:flex!"
         aria-hidden="true"
-        style="height: 72px; flex: none"
       />
     </div>
     <BottomNav

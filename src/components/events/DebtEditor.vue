@@ -148,7 +148,7 @@ async function remove() {
         :label="t('timeline.method')"
         as-button
       >
-        <div style="display: flex; flex-direction: column; gap: 8px">
+        <div class="flex flex-col gap-2">
           <Chips
             v-model="method"
             :items="methodOpts"
@@ -200,9 +200,7 @@ async function remove() {
         @click="step = 1"
         >{{ t('common.back') }}</Button
       >
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
+      <span class="grow text-13 text-ink-3"
         >{{ t('common.stepOf', { n: step, total: 2 }) }} · {{ t('timeline.saveHint') }}</span
       >
       <Button
@@ -243,7 +241,7 @@ async function remove() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

@@ -200,8 +200,7 @@ const round = computed({
 
 <template>
   <div
-    class="fld flex min-w-0 flex-col gap-1.5"
-    style="gap: 12px"
+    class="fld flex min-w-0 flex-col gap-1.5 gap-3!"
     data-testid="flow-setup"
   >
     <Tabs
@@ -216,10 +215,7 @@ const round = computed({
         data-testid="accounts-card"
       >
         <template #actions>
-          <span
-            class="hrow flex flex-wrap items-center gap-2.5"
-            style="gap: 8px"
-          >
+          <span class="hrow flex flex-wrap items-center gap-2! gap-2.5">
             <Button
               sm
               icon="plus"
@@ -237,8 +233,7 @@ const round = computed({
           </span>
         </template>
         <div
-          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
-          style="border-bottom: 0"
+          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
         >
           <DataTable
             v-if="accRows.length"
@@ -251,17 +246,15 @@ const round = computed({
             <template #cell="{ row, col }">
               <span
                 v-if="col === 'name'"
-                class="hrow flex flex-wrap items-center gap-2.5"
-                style="gap: 4px 10px; flex-wrap: nowrap"
+                class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5 gap-x-2.5! gap-y-1!"
               >
                 <IconTile
                   :icon="row.icon"
                   tone="bal"
                 />
-                <span style="min-width: 0; display: flex; flex-direction: column">
+                <span class="flex min-w-0 flex-col">
                   <span
-                    class="hrow flex flex-wrap items-center gap-2.5"
-                    style="gap: 4px 8px; flex-wrap: nowrap"
+                    class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5 gap-x-2! gap-y-1!"
                     ><b
                       class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
                       v-ell
@@ -325,7 +318,7 @@ const round = computed({
             }}
             <Button
               sm
-              style="margin-left: 8px"
+              class="ml-2!"
               data-testid="open-link"
               @click="emit('link')"
               >{{ t('accounts.linkBtn') }}</Button
@@ -348,8 +341,7 @@ const round = computed({
           ></template
         >
         <div
-          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
-          style="border-bottom: 0"
+          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
         >
           <DataTable
             v-if="cardRows.length"
@@ -382,7 +374,7 @@ const round = computed({
               >
               <span
                 v-else-if="col === 'day'"
-                style="display: flex; flex-direction: column"
+                class="flex flex-col"
               >
                 <span :class="{ 'text-12 text-ink-3': !row.ownDay }">{{ row.day }}</span
                 ><small
@@ -415,34 +407,22 @@ const round = computed({
       data-testid="living-list"
     >
       <template #actions
-        ><span
-          class="hrow flex flex-wrap items-center gap-2.5"
-          style="gap: 10px"
+        ><span class="hrow flex flex-wrap items-center gap-2.5 gap-2.5!"
           ><b class="tabular-nums">{{ fmtMoney(livingNow.sum) }}</b
           ><OpenLink
             to="/living"
             :name="t('shell.pages.living')" /></span
       ></template>
-      <div
-        class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
-        style="border-bottom: 0"
-      >
+      <div class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!">
         <Note v-if="!livingNow.rows.length">{{ t('payroll.livingEmpty') }}</Note>
         <div
           v-for="l in livingNow.rows"
           :key="l.item.id"
-          class="fld flex min-w-0 flex-col gap-1.5"
-          style="gap: 4px"
+          class="fld flex min-w-0 flex-col gap-1! gap-1.5"
         >
-          <span
-            class="hrow flex flex-wrap items-center gap-2.5"
-            style="flex-wrap: nowrap"
-            ><span style="flex-grow: 1; min-width: 0; overflow-wrap: anywhere">{{
-              l.item.name
-            }}</span
-            ><span
-              class="tabular-nums"
-              style="white-space: nowrap"
+          <span class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5"
+            ><span class="min-w-0 grow wrap-anywhere">{{ l.item.name }}</span
+            ><span class="whitespace-nowrap tabular-nums"
               ><b>{{ fmtMoney(l.amount) }}</b> <small class="text-12 text-ink-3">{{
                 shareText(l.amount, livingNow.sum)
               }}</small></span
@@ -471,8 +451,7 @@ const round = computed({
           :name="t('shell.pages.settings')"
       /></template>
       <div
-        class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
-        style="border-bottom: 0; gap: 16px"
+        class="sec flex flex-col gap-2 gap-4! border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
       >
         <Field
           v-slot="{ id }"
@@ -528,9 +507,8 @@ const round = computed({
         class="foot flex items-center gap-2 rounded-[0_0_var(--r-card)_var(--r-card)] bg-hover px-4 py-3"
       >
         <span
-          class="text-12 text-ink-3"
+          class="min-w-0 grow text-12 text-ink-3"
           role="status"
-          style="flex-grow: 1; min-width: 0"
           data-testid="settings-msg"
           >{{ setMsg }}</span
         >

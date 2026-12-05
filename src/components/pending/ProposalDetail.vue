@@ -115,9 +115,8 @@ const effects = computed(() =>
     >
       <span class="text-ink-3">{{ t('pending.asideEff') }}</span>
       <span
-        class="text-ink-3"
+        class="flex flex-col items-end gap-0.5 text-ink-3"
         v-if="effects.length"
-        style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"
         ><b
           v-for="e in effects"
           :key="e.month"
@@ -127,9 +126,8 @@ const effects = computed(() =>
         ></span
       >
       <b
-        class="whitespace-nowrap"
+        class="whitespace-nowrap text-ink-3"
         v-else
-        style="color: var(--ink-3)"
         >{{ t('pending.effNone') }}</b
       >
     </div>

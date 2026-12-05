@@ -294,7 +294,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         :options="catOpts"
         :title="t('spending.gen.catLabel')"
       />
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <span class="text-12 text-ink-3 tabular-nums">{{
         t('spending.gen.countLine', { n: shown.length })
       }}</span>
@@ -362,8 +362,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
             :data-spending="r.s.id"
           >
             <td
-              class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
-              style="color: var(--ink-3); white-space: nowrap"
+              class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap text-ink-3! tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
             >
               {{ fmtDate(r.s.bought) }}
             </td>
@@ -381,8 +380,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               >
             </td>
             <td
-              class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
-              style="color: var(--ink-3); white-space: nowrap"
+              class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap text-ink-3! tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
             >
               {{ fmtMoney(r.krw)
               }}<small
@@ -392,8 +390,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               >
             </td>
             <td
-              class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
-              style="white-space: nowrap"
+              class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
             >
               <b :style="{ color: r.mk?.cls === 'ok' ? 'var(--out-ink)' : 'var(--ink-3)' }">{{
                 actualText(r)
@@ -415,9 +412,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
             <td
               class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
             >
-              <span
-                class="hrow flex flex-wrap items-center gap-2.5"
-                style="gap: 6px"
+              <span class="hrow flex flex-wrap items-center gap-1.5! gap-2.5"
                 ><Mark
                   v-if="r.mk"
                   :mark="r.mk"
@@ -481,16 +476,11 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
             ><small class="text-12 text-ink-3"
               >{{ t('spending.d22.colExpected') }} {{ fmtMoney(r.krw)
               }}<template v-if="r.orig"> · {{ r.orig }}</template></small
-            ><b
-              class="text-15 font-semibold tabular-nums"
-              style="font-size: 16px; color: var(--out-ink)"
-              >{{ actualText(r) }}</b
-            ></span
+            ><b class="text-15 text-16! font-semibold text-spend-ink tabular-nums">{{
+              actualText(r)
+            }}</b></span
           >
-          <span
-            class="hrow flex flex-wrap items-center gap-2.5"
-            style="gap: 6px; flex-wrap: nowrap"
-          >
+          <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5">
             <RowActions
               :slots="2"
               :items="acts(r)"

@@ -970,8 +970,7 @@ async function saveAdd() {
           />
           <p
             v-else
-            class="text-12 text-ink-3"
-            style="margin: 0"
+            class="m-0 text-12 text-ink-3"
           >
             {{ t('dashboard.home.noOut') }}
           </p>
@@ -979,8 +978,7 @@ async function saveAdd() {
 
         <div class="flex flex-wrap items-stretch gap-5 max-[760px]:gap-4">
           <section
-            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
-            style="flex: 3 1 360px"
+            class="scard flex min-w-0 [flex:3_1_360px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             data-testid="home-auto"
           >
             <!-- rule 5 (user 2026-12-04): four rows, the link to the whole list stays -->
@@ -1011,12 +1009,7 @@ async function saveAdd() {
               :title="t('dashboard.home.noOut')"
             />
             <div
-              class="hrow flex flex-wrap items-center gap-2.5"
-              style="
-                justify-content: space-between;
-                padding-top: 8px;
-                border-top: 1px solid var(--line);
-              "
+              class="hrow flex flex-wrap items-center justify-between gap-2.5 border-t border-t-line pt-2"
             >
               <b
                 >{{ t('dashboard.total') }}
@@ -1032,8 +1025,7 @@ async function saveAdd() {
           </section>
 
           <section
-            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
-            style="flex: 2 1 280px"
+            class="scard flex min-w-0 [flex:2_1_280px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             data-testid="home-rest"
           >
             <div class="sch flex flex-wrap items-baseline justify-between gap-2">
@@ -1061,11 +1053,7 @@ async function saveAdd() {
                 ><span class="nm flex flex-col gap-0.5"
                   ><b class="text-14 font-semibold">{{ d22('fillCut') }}</b
                   ><small class="text-12 text-ink-3">{{ d22('fillCutSub') }}</small></span
-                ><b
-                  class="tabular-nums"
-                  style="color: var(--rest-ink)"
-                  >{{ fmtMoney(-fig.rest) }}</b
-                ></RouterLink
+                ><b class="text-rest-ink tabular-nums">{{ fmtMoney(-fig.rest) }}</b></RouterLink
               >
               <span
                 class="fillc flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
@@ -1099,7 +1087,7 @@ async function saveAdd() {
           </section>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="flex flex-col gap-3">
           <Tabs
             v-model="tab"
             :items="tabs"
@@ -1110,7 +1098,7 @@ async function saveAdd() {
           <section
             v-if="tab === 'pending'"
             :aria-label="t('dashboard.tabAi')"
-            style="display: flex; flex-direction: column; gap: 12px"
+            class="flex flex-col gap-3"
           >
             <Note>{{ t('dashboard.aiIntro') }}</Note>
             <Note
@@ -1158,21 +1146,18 @@ async function saveAdd() {
                       </td>
                       <template v-if="d.to"
                         ><td
-                          class="r border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
-                          style="color: var(--ink-3)"
+                          class="r border-b border-b-pale px-2.5 py-2 text-right align-middle text-ink-3 tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                         >
                           {{ d.from }}
                         </td>
                         <td
-                          class="border-b border-b-pale px-2.5 py-2 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                          class="border-b border-b-pale px-2.5 py-2 align-middle text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                           aria-hidden="true"
-                          style="color: var(--ink-3)"
                         >
                           →
                         </td>
                         <td
-                          class="r border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
-                          style="font-weight: 700"
+                          class="r border-b border-b-pale px-2.5 py-2 text-right align-middle font-bold tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                         >
                           {{ d.to }}
                         </td></template
@@ -1188,9 +1173,7 @@ async function saveAdd() {
               </div>
               <template #foot>
                 <template v-if="p.status === 'pending'">
-                  <span
-                    class="text-12 text-ink-3"
-                    style="flex: 1 1 200px"
+                  <span class="[flex:1_1_200px] text-12 text-ink-3"
                     >{{ t('pending.expires', { at: when(p.expiresAt) })
                     }}<template v-if="p.confirm === 'chat'">
                       · {{ t('pending.inChat') }}</template
@@ -1199,7 +1182,7 @@ async function saveAdd() {
                   <Note
                     v-if="!p.keyUsable"
                     warn
-                    style="flex: 1 1 100%"
+                    class="[flex:1_1_100%]!"
                     >{{ p.source === 'oauth' ? t('pending.appGone') : t('pending.keyGone') }}</Note
                   >
                   <Button
@@ -1225,15 +1208,11 @@ async function saveAdd() {
                   >
                 </template>
                 <template v-else>
-                  <span
-                    class="text-12 text-ink-3"
-                    style="flex: 1 1 200px"
-                    >{{
-                      proposals.decided[p.id] === 'reverted'
-                        ? t('pending.noteReverted')
-                        : t('pending.noteAfter')
-                    }}</span
-                  >
+                  <span class="[flex:1_1_200px] text-12 text-ink-3">{{
+                    proposals.decided[p.id] === 'reverted'
+                      ? t('pending.noteReverted')
+                      : t('pending.noteAfter')
+                  }}</span>
                   <Button
                     v-if="canUndo(p)"
                     sm
@@ -1260,7 +1239,7 @@ async function saveAdd() {
                     t('dashboard.paySummary', { n: h.pays.value.length, amount: fmtMoney(paysSum) })
                   }}</span
                 >
-                <span style="flex-grow: 1" />
+                <span class="grow" />
                 <OpenLink
                   to="/spend/subs"
                   :name="t('mf.kind.subs')"
@@ -1431,11 +1410,9 @@ async function saveAdd() {
               :title="t('dashboard.noChecks')"
             />
             <template #foot>
-              <span
-                class="text-12 text-ink-3"
-                style="flex-grow: 1"
-                >{{ t('dashboard.home.checksLeft', { n: openChecks }) }}</span
-              >
+              <span class="grow text-12 text-ink-3">{{
+                t('dashboard.home.checksLeft', { n: openChecks })
+              }}</span>
               <Button
                 sm
                 icon="plus"
@@ -1452,8 +1429,7 @@ async function saveAdd() {
               data-testid="home-trend"
             >
               <div
-                class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
-                style="border-bottom: 0"
+                class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
               >
                 <MiniBars
                   :bars="trendBars"
@@ -1515,16 +1491,9 @@ async function saveAdd() {
                   to="/income"
                   :name="t('shell.pages.income')"
               /></template>
-              <b
-                class="tabular-nums"
-                style="
-                  font-size: 24px;
-                  font-weight: 800;
-                  letter-spacing: -0.02em;
-                  color: var(--in-ink);
-                "
-                >{{ fmtMoney(h.income.value.total) }}</b
-              >
+              <b class="text-24 font-extrabold tracking-[-0.02em] text-income-ink tabular-nums">{{
+                fmtMoney(h.income.value.total)
+              }}</b>
               <span class="text-12 text-ink-3 tabular-nums"
                 >{{ t('dashboard.home.expected', { amount: fmtMoney(h.income.value.expected) }) }} ·
                 {{
@@ -1581,16 +1550,9 @@ async function saveAdd() {
             v-else-if="box === 'send'"
             :title="t('dashboard.home.box.sendHint', { date: mdShort(dates.transfer.date) })"
           >
-            <b
-              class="tabular-nums"
-              style="
-                font-size: 24px;
-                font-weight: 800;
-                letter-spacing: -0.02em;
-                color: var(--send-ink);
-              "
-              >{{ fmtMoney(fig.send) }}</b
-            >
+            <b class="text-24 font-extrabold tracking-[-0.02em] text-send-ink tabular-nums">{{
+              fmtMoney(fig.send)
+            }}</b>
             <div>
               <PanelRow
                 v-for="o in h.sends.value"
@@ -1613,16 +1575,9 @@ async function saveAdd() {
             v-else-if="box === 'out'"
             :title="t('dashboard.home.box.outHint')"
           >
-            <b
-              class="tabular-nums"
-              style="
-                font-size: 24px;
-                font-weight: 800;
-                letter-spacing: -0.02em;
-                color: var(--out-ink);
-              "
-              >{{ fmtMoney(fig.out) }}</b
-            >
+            <b class="text-24 font-extrabold tracking-[-0.02em] text-spend-ink tabular-nums">{{
+              fmtMoney(fig.out)
+            }}</b>
             <div>
               <PanelRow
                 v-for="o in outRows"
@@ -1703,7 +1658,7 @@ async function saveAdd() {
                 to="/income"
                 >{{ t('dashboard.home.writeExtra') }}</Button
               >
-              <span style="flex-grow: 1" />
+              <span class="grow" />
               <Button
                 sm
                 :kind="h.salary.value.received === null ? 'pri' : undefined"
@@ -1714,11 +1669,7 @@ async function saveAdd() {
               >
             </template>
             <template v-else-if="box === 'send'">
-              <span
-                class="text-12 text-ink-3"
-                style="flex: 1"
-                >{{ t('dashboard.home.box.sendFoot') }}</span
-              >
+              <span class="flex-1 text-12 text-ink-3">{{ t('dashboard.home.box.sendFoot') }}</span>
               <Button
                 sm
                 icon="swap"
@@ -1727,15 +1678,11 @@ async function saveAdd() {
               >
             </template>
             <template v-else-if="box === 'out'">
-              <span
-                class="text-12 text-ink-3"
-                style="flex: 1"
-                >{{
-                  fig.subsSpend > 0
-                    ? t('dashboard.home.box.outFootSubs', { amount: fmtMoney(fig.subsSpend) })
-                    : t('dashboard.home.box.outFoot')
-                }}</span
-              >
+              <span class="flex-1 text-12 text-ink-3">{{
+                fig.subsSpend > 0
+                  ? t('dashboard.home.box.outFootSubs', { amount: fmtMoney(fig.subsSpend) })
+                  : t('dashboard.home.box.outFoot')
+              }}</span>
               <Button
                 sm
                 icon="doc"
@@ -1744,7 +1691,7 @@ async function saveAdd() {
               >
             </template>
             <template v-else>
-              <span style="flex-grow: 1" />
+              <span class="grow" />
               <Button
                 sm
                 icon="pencil"
@@ -1769,8 +1716,7 @@ async function saveAdd() {
             {{ t('dashboard.home.todo.title') }}
             <span
               v-if="todos.length"
-              class="tabular-nums"
-              style="font-size: 13px; color: var(--warn-ink); font-weight: 600"
+              class="text-13 font-semibold text-warn-ink tabular-nums"
               >{{ todos.length }}</span
             >
           </h2>
@@ -1952,11 +1898,7 @@ async function saveAdd() {
         >{{ addError }}</Note
       >
       <template #foot>
-        <span
-          class="text-13 text-ink-3"
-          style="flex-grow: 1"
-          >{{ t('addRecord.foot') }}</span
-        >
+        <span class="grow text-13 text-ink-3">{{ t('addRecord.foot') }}</span>
         <Button
           sm
           kind="ghost"
@@ -2004,7 +1946,7 @@ async function saveAdd() {
           @click="asking = true"
           >{{ t('common.delete') }}</Button
         >
-        <span style="flex-grow: 1" />
+        <span class="grow" />
         <Button
           sm
           kind="ghost"
@@ -2028,7 +1970,7 @@ async function saveAdd() {
     >
       <Note>{{ t('common.deleteAskNote') }}</Note>
       <template #foot>
-        <span style="flex-grow: 1" />
+        <span class="grow" />
         <Button
           sm
           kind="ghost"

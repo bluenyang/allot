@@ -119,7 +119,7 @@ async function remove() {
       :label="t('timeline.when')"
       as-button
     >
-      <div style="display: flex; flex-direction: column; gap: 8px">
+      <div class="flex flex-col gap-2">
         <Seg
           v-model="mode"
           :items="modeOpts"
@@ -137,14 +137,7 @@ async function remove() {
           data-testid="ev-month"
         />
         <template v-else-if="parts.mode === 'range'">
-          <div
-            style="
-              display: grid;
-              grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-              gap: 8px;
-              align-items: center;
-            "
-          >
+          <div class="grid grid-cols-[minmax(0,_1fr)_auto_minmax(0,_1fr)] items-center gap-2">
             <MonthPicker
               v-model="parts.from"
               field
@@ -217,11 +210,7 @@ async function remove() {
         @click="asking = true"
         >{{ t('common.delete') }}</Button
       >
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ t('timeline.saveHint') }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{ t('timeline.saveHint') }}</span>
       <Button
         sm
         kind="ghost"
@@ -250,7 +239,7 @@ async function remove() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

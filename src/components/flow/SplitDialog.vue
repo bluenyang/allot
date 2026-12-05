@@ -133,9 +133,7 @@ async function confirmDelete() {
       data-testid="split-sum"
       >{{ t('payroll.ratioSum', { n: ratioSum }) }}</Note
     >
-    <span
-      class="hrow flex flex-wrap items-center gap-2.5"
-      style="gap: 6px"
+    <span class="hrow flex flex-wrap items-center gap-1.5! gap-2.5"
       ><Button
         sm
         data-testid="split-add"
@@ -144,7 +142,7 @@ async function confirmDelete() {
       ><HelpButton :text="t('payroll.splitNote')"
     /></span>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -211,7 +209,7 @@ async function confirmDelete() {
       >{{ ed.error.value }}</Note
     >
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -236,7 +234,7 @@ async function confirmDelete() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

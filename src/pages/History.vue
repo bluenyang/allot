@@ -620,9 +620,7 @@ async function revert() {
               ><small class="text-12 text-ink-3 tabular-nums">{{ timeOf(s.at) }}</small></span
             >
             <span class="hwhat flex min-w-0 flex-col gap-0.5">
-              <span
-                class="hrow flex flex-wrap items-center gap-2.5"
-                style="gap: 6px; flex-wrap: nowrap"
+              <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
                 ><span
                   class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
                   v-ell
@@ -836,7 +834,7 @@ async function revert() {
       />
       <div
         v-if="more && sets.length"
-        style="display: flex; justify-content: center"
+        class="flex justify-center"
       >
         <Button
           :disabled="busy"
@@ -853,15 +851,14 @@ async function revert() {
       @close="ask = null"
     >
       <div
-        class="kvl m-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] bg-soft px-3.5 py-3 text-13"
-        style="display: flex; flex-direction: column; gap: 2px"
+        class="kvl m-0 flex! grid grid-cols-[auto_1fr] flex-col gap-0.5! gap-x-3.5 gap-y-2 rounded-[10px] bg-soft px-3.5 py-3 text-13"
       >
         <small class="text-13 text-ink-3"
           >{{ actorOf(ask) }} · {{ dayOf(ask.at) }} {{ timeOf(ask.at) }}</small
         >
         <b>{{ summary(ask) }}</b>
       </div>
-      <p style="margin: 0; font-size: 14px">{{ effect(ask) }}</p>
+      <p class="m-0 text-14">{{ effect(ask) }}</p>
       <Note
         v-if="askError"
         warn
@@ -869,7 +866,7 @@ async function revert() {
         >{{ askError }}</Note
       >
       <template #foot>
-        <span style="flex-grow: 1" />
+        <span class="grow" />
         <Button
           kind="ghost"
           @click="ask = null"

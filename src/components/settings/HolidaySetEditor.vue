@@ -188,10 +188,7 @@ function remove() {
         @click="rows.push(emptyRow())"
         >{{ t('settings.d22.addRule') }}</Button
       >
-      <p
-        class="text-13 text-ink-3"
-        style="margin: 0"
-      >
+      <p class="m-0 text-13 text-ink-3">
         {{ g('exampleLunar') }}
         <code class="font-['IBM_Plex_Mono',_monospace]"
           >RSCALE=DANGI;FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=1</code
@@ -206,11 +203,9 @@ function remove() {
       >{{ ed.error.value }}</Note
     >
     <template #foot>
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ step === 1 ? g('setFoot1') : g('setFoot2', { n: rows.length }) }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{
+        step === 1 ? g('setFoot1') : g('setFoot2', { n: rows.length })
+      }}</span>
       <Button
         v-if="step === 2"
         sm
@@ -254,7 +249,7 @@ function remove() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

@@ -257,7 +257,7 @@ async function confirmBalDelete() {
 
     <div class="fld flex min-w-0 flex-col gap-2">
       <div class="hrow flex flex-wrap items-center gap-2.5">
-        <b style="flex-grow: 1">{{ t('accounts.detail.balances') }}</b
+        <b class="grow">{{ t('accounts.detail.balances') }}</b
         ><Button
           sm
           icon="plus"
@@ -300,7 +300,7 @@ async function confirmBalDelete() {
       data-testid="account-transfers"
     >
       <div class="hrow flex flex-wrap items-center gap-2.5">
-        <b style="flex-grow: 1">{{ t('transfers.listTitle') }}</b
+        <b class="grow">{{ t('transfers.listTitle') }}</b
         ><Button
           sm
           icon="plus"
@@ -388,8 +388,7 @@ async function confirmBalDelete() {
           <template #cell="{ row, col }">
             <span
               v-if="col === 'ym'"
-              class="tabular-nums"
-              style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px"
+              class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums"
             >
               {{ ymLabel(row.ym)
               }}<Pill
@@ -399,8 +398,7 @@ async function confirmBalDelete() {
               >
               <small
                 v-if="hasPeriod"
-                class="m-0 text-13 leading-[1.45] text-ink-3"
-                style="flex-basis: 100%"
+                class="m-0 [flex-basis:100%] text-13 leading-[1.45] text-ink-3"
                 data-testid="forecast-period"
                 >{{ periodLabel(row.ym) }}</small
               >
@@ -419,7 +417,7 @@ async function confirmBalDelete() {
         @click="emit('edit')"
         >{{ t('accounts.detail.edit') }}</Button
       >
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -499,7 +497,7 @@ async function confirmBalDelete() {
       >{{ bal.error.value }}</Note
     >
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"
@@ -523,7 +521,7 @@ async function confirmBalDelete() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

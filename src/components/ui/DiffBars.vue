@@ -113,9 +113,8 @@ const cols = computed(() =>
         />{{ down.label }}</span
       >
       <span
-        class="inline-flex items-center gap-1.5 whitespace-nowrap"
+        class="inline-flex items-center gap-1.5 whitespace-nowrap text-ink-3"
         v-if="empty"
-        style="color: var(--ink-3)"
         ><i
           class="box-border h-2.5 w-2.5 flex-none rounded-[3px] border-[1.5px] border-dashed border-ink-3 bg-transparent"
         />{{ empty.label }}</span

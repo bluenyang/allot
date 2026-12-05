@@ -335,8 +335,7 @@ async function confirmDelete() {
     <template #foot>
       <!-- the past-month line holds its place (empty when there is nothing to say), so the buttons never move -->
       <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1; min-width: 0; color: var(--warn-ink); font-weight: 600"
+        class="min-w-0 grow text-13 font-semibold text-ink-3 text-warn-ink!"
         role="status"
         data-testid="past-warn"
         >{{ pastWarn }}</span
@@ -365,7 +364,7 @@ async function confirmDelete() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

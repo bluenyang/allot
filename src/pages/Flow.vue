@@ -1217,8 +1217,7 @@ function exportCsv() {
               >
               <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
                 ><i
-                  class="box-border h-2.5 w-2.5 flex-none rounded-[3px] border-[1.5px] border-dashed border-ink-3 bg-transparent"
-                  style="border-color: var(--warn)"
+                  class="box-border h-2.5 w-2.5 flex-none rounded-[3px] border-[1.5px] border-dashed border-ink-3 border-warn! bg-transparent"
                 />{{ t('mf.legend.short') }}</span
               >
             </div>
@@ -1264,10 +1263,7 @@ function exportCsv() {
             :label="barLabel"
             data-testid="flow-bar"
           />
-          <div
-            class="hrow flex flex-wrap items-center gap-2.5"
-            style="gap: 8px; justify-content: flex-end"
-          >
+          <div class="hrow flex flex-wrap items-center justify-end gap-2! gap-2.5">
             <Button
               sm
               icon="plus"
@@ -1316,10 +1312,7 @@ function exportCsv() {
           v-if="pick"
           #actions
         >
-          <div
-            class="btns"
-            style="flex: none; justify-content: flex-end"
-          >
+          <div class="btns flex-none justify-end">
             <Button
               v-if="boxEdit"
               sm
@@ -1575,11 +1568,7 @@ function exportCsv() {
                 to="/income"
                 :name="t('shell.pages.income')"
             /></template>
-            <b
-              class="big tabular-nums"
-              style="color: var(--in-ink)"
-              >{{ fmtMoney(pickedIncome.amount) }}</b
-            >
+            <b class="big text-income-ink tabular-nums">{{ fmtMoney(pickedIncome.amount) }}</b>
             <PanelRow
               plain
               :name="t('flow.inc.received')"
@@ -1662,11 +1651,7 @@ function exportCsv() {
                 t(`mf.kind.${pickedAccount.kind}`)
               }}</span></template
             >
-            <b
-              class="big tabular-nums"
-              style="color: var(--in-ink)"
-              >{{ fmtMoney(pickedAccount.inSum) }}</b
-            >
+            <b class="big text-income-ink tabular-nums">{{ fmtMoney(pickedAccount.inSum) }}</b>
             <div
               v-for="l in pickedAccount.in"
               :key="l.key"
@@ -1736,11 +1721,9 @@ function exportCsv() {
                 class="btns"
                 :data-target="l.targetId"
               >
-                <span
-                  class="text-12 text-ink-3"
-                  style="flex: 1 1 100%"
-                  >{{ targetOf(l.targetId)!.name }}</span
-                >
+                <span class="[flex:1_1_100%] text-12 text-ink-3">{{
+                  targetOf(l.targetId)!.name
+                }}</span>
                 <Button
                   v-if="adjustable(targetOf(l.targetId)!.kind)"
                   sm
@@ -2045,11 +2028,7 @@ function exportCsv() {
                 }}</span
               ></template
             >
-            <b
-              class="big tabular-nums"
-              style="color: var(--out-ink)"
-              >{{ fmtMoney(pickedOutgo.amount) }}</b
-            >
+            <b class="big text-spend-ink tabular-nums">{{ fmtMoney(pickedOutgo.amount) }}</b>
             <div>
               <PanelRow
                 v-for="(i, n) in pickedOutgo.items"
@@ -2176,8 +2155,7 @@ function exportCsv() {
 
         <div
           v-if="boxFoot"
-          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
-          style="border-bottom: 0"
+          class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
         >
           <KvList
             box
@@ -2187,11 +2165,7 @@ function exportCsv() {
           />
         </div>
         <template #foot
-          ><span
-            class="text-12 text-ink-3"
-            style="flex: 1 1 100%"
-            >{{ t('mf.boxFoot') }}</span
-          ></template
+          ><span class="[flex:1_1_100%] text-12 text-ink-3">{{ t('mf.boxFoot') }}</span></template
         >
       </InfoPanel>
     </div>

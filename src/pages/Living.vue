@@ -321,11 +321,9 @@ const plans = computed(() => monthPlans(store, 'living', ym.value))
     @csv="exportCsv"
   >
     <template #split>
-      <b
-        class="flex flex-wrap items-center gap-1.5 text-15 font-bold wrap-anywhere"
-        style="font-size: 15px"
-        >{{ t('budget.itemsTotal') }}</b
-      >
+      <b class="flex flex-wrap items-center gap-1.5 text-15 text-15! font-bold wrap-anywhere">{{
+        t('budget.itemsTotal')
+      }}</b>
       <span class="text-12 text-ink-3">{{ m('splitHint') }}</span>
     </template>
     <template #tab>

@@ -128,10 +128,9 @@ const legend = computed(() => [
       <span
         v-if="over"
         class="inline-flex items-center gap-1.5 whitespace-nowrap text-ink-3"
-        ><i
-          class="size-2.5 flex-none rounded-[3px]"
-          style="background: var(--over-sm)"
-        />{{ overLabel }}</span
+        ><i class="size-2.5 flex-none rounded-[3px] [background:var(--over-sm)]" />{{
+          overLabel
+        }}</span
       >
     </div>
   </div>

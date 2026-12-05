@@ -8,11 +8,10 @@ const reload = () => location.reload()
 
 <template>
   <section
-    class="scard page-load-error flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    class="scard page-load-error flex flex! min-w-0 flex-col flex-col! items-start gap-2 gap-3! overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     role="alert"
-    style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px"
   >
-    <p style="margin: 0">{{ t('common.pageLoadFailed') }}</p>
+    <p class="m-0">{{ t('common.pageLoadFailed') }}</p>
     <Button
       kind="pri"
       @click="reload"

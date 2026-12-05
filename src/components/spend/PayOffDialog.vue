@@ -95,11 +95,7 @@ const tip = computed(() =>
       >{{ error }}</Note
     >
     <template #foot>
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ t('spending.inst.pay2.hint') }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{ t('spending.inst.pay2.hint') }}</span>
       <Button
         sm
         kind="ghost"

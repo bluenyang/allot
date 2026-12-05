@@ -435,7 +435,7 @@ const signInAgain = () => authClient.signOut()
     >
       <Note>{{ t('settings.d22.unlinkNote') }}</Note>
       <template #foot>
-        <span style="flex-grow: 1" />
+        <span class="grow" />
         <Button
           sm
           kind="ghost"

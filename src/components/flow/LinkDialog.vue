@@ -94,11 +94,7 @@ async function save() {
       >{{ error }}</Note
     >
     <template #foot>
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1; min-width: 0"
-        >{{ t('accounts.link.foot') }}</span
-      >
+      <span class="min-w-0 grow text-13 text-ink-3">{{ t('accounts.link.foot') }}</span>
       <Button
         sm
         kind="ghost"

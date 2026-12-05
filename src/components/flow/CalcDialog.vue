@@ -102,7 +102,7 @@ function go() {
     />
     <Note>{{ body.where }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

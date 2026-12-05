@@ -809,7 +809,7 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', ym.value
       v-if="!target"
       #notice
     >
-      <div style="padding: 14px 18px 0">
+      <div class="px-4.5 pt-3.5 pb-0">
         <Note
           v-if="perItem.length"
           data-testid="per-item-targets"
@@ -818,7 +818,7 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', ym.value
           <OpenLink
             to="/flow"
             :name="t('mf.title')"
-            style="margin-left: 8px"
+            class="ml-2!"
           />
         </Note>
         <Note
@@ -831,15 +831,14 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', ym.value
             sm
             kind="pri"
             :disabled="creating || !items.length"
-            style="margin-left: 8px"
+            class="ml-2!"
             @click="createTarget"
             >{{ t('budget.createTarget', { cat }) }}</Button
           >
           <span
             v-if="!items.length"
-            class="text-12 text-ink-3"
+            class="mt-1.5 block text-12 text-ink-3"
             data-testid="no-target-first"
-            style="display: block; margin-top: 6px"
             >{{ t('budget.createTargetFirst') }}</span
           >
         </Note>

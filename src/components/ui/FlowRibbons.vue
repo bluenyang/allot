@@ -134,10 +134,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
 </script>
 
 <template>
-  <div
-    class="dmap max-[760px]:hidden!"
-    style="overflow-x: auto; padding: 4px 0 8px"
-  >
+  <div class="dmap overflow-x-auto px-0 pt-1 pb-2 max-[760px]:hidden!">
     <div
       v-if="cols?.length"
       class="fcols relative mx-auto mt-0 mb-1.5 h-5.5 text-12 font-semibold text-ink-3"
@@ -180,7 +177,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
         }"
       >
         <path
-          class="[transition:stroke-opacity_0.12s_ease]"
+          class="[pointer-events:visibleStroke] [transition:stroke-opacity_0.12s_ease]"
           v-for="p in paths"
           :key="p.key"
           :d="p.d"
@@ -188,7 +185,6 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
           :stroke-width="p.w"
           :stroke-opacity="opacity(p.key)"
           :data-link="p.key"
-          style="pointer-events: visibleStroke"
           @mouseenter="enter($event, p.key, p.tip)"
           @mousemove="move"
           @mouseleave="leave"
@@ -271,8 +267,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
           >
           <span
             v-else
-            class="flex min-w-0 items-start gap-1.5"
-            style="align-items: center"
+            class="flex min-w-0 items-center! items-start gap-1.5"
             ><b
               class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums"
               :style="{

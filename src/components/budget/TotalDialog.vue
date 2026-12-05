@@ -157,7 +157,7 @@ function revert() {
       "
     >
       <ReadValue
-        ><span style="flex-grow: 1">{{ baseLine }}</span
+        ><span class="grow">{{ baseLine }}</span
         ><b class="tabular-nums">{{ wonText(start.base) }}</b></ReadValue
       >
     </Field>
@@ -287,11 +287,7 @@ function revert() {
       >{{ error }}</Note
     >
     <template #foot>
-      <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
-        >{{ t('budget.v.saveNow') }}</span
-      >
+      <span class="grow text-13 text-ink-3">{{ t('budget.v.saveNow') }}</span>
       <Button
         sm
         kind="ghost"

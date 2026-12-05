@@ -62,7 +62,7 @@ const md = (d: string) =>
     :aria-label="label"
   >
     <div class="mgh flex items-center gap-1.5">
-      <b class="text-15 tabular-nums">{{ monthName(ym) }}</b><span style="flex-grow: 1" />
+      <b class="text-15 tabular-nums">{{ monthName(ym) }}</b><span class="grow" />
       <IconButton
         icon="chev-l"
         sm

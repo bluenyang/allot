@@ -406,8 +406,7 @@ async function confirmDelete() {
         >{{ t('common.back') }}</Button
       >
       <span
-        class="text-13 text-ink-3"
-        style="flex-grow: 1"
+        class="grow text-13 text-ink-3"
         :style="pastWarn ? { color: 'var(--warn-ink)' } : undefined"
         data-testid="tg-past"
         >{{ pastWarn || t('common.stepOf', { n: step, total: 2 }) }}</span
@@ -446,7 +445,7 @@ async function confirmDelete() {
   >
     <Note>{{ t('common.deleteAskNote') }}</Note>
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

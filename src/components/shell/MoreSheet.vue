@@ -32,15 +32,7 @@ const LINK =
 
 <template>
   <div
-    style="
-      position: fixed;
-      inset: 0;
-      z-index: 70;
-      background: var(--scrim);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    "
+    class="fixed inset-0 z-70 flex flex-col justify-end bg-scrim"
     @click.self="emit('close')"
   >
     <section
@@ -48,28 +40,11 @@ const LINK =
       role="dialog"
       aria-modal="true"
       :aria-label="t('shell.more')"
-      style="
-        position: sticky;
-        bottom: 0;
-        max-height: 85vh;
-        overflow-y: auto;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-bottom: 0;
-        border-radius: var(--r-dlg) var(--r-dlg) 0 0;
-        box-shadow: 0 -12px 40px var(--sh-18);
-        padding: 8px 10px 18px;
-      "
+      class="sticky bottom-0 max-h-[85vh] overflow-y-auto rounded-[var(--r-dlg)_var(--r-dlg)_0_0] border border-line bg-card px-2.5 pt-2 pb-4.5 shadow-[0_-12px_40px_var(--sh-18)] [border-bottom:0]"
     >
       <div
         aria-hidden="true"
-        style="
-          width: 40px;
-          height: 4px;
-          border-radius: 2px;
-          background: var(--line-2);
-          margin: 4px auto 10px;
-        "
+        class="mx-auto mt-1 mb-2.5 h-1 w-10 rounded-[2px] bg-line-2"
       />
       <template
         v-for="id in ids"
@@ -82,17 +57,10 @@ const LINK =
           ><Icon
             :name="ICON[id]!"
             :size="20"
-          /><span style="flex-grow: 1">{{ pageName(id) }}</span
-          ><span
-            style="
-              font-size: 11px;
-              font-weight: 600;
-              padding: 1px 8px;
-              border-radius: 999px;
-              background: var(--soft);
-            "
-            >{{ t('shell.soon') }}</span
-          ></span
+          /><span class="grow">{{ pageName(id) }}</span
+          ><span class="rounded-full bg-soft px-2 py-0.25 text-11 font-semibold">{{
+            t('shell.soon')
+          }}</span></span
         >
         <RouterLink
           v-else
@@ -101,7 +69,7 @@ const LINK =
           @click="emit('close')"
           ><Icon
             :name="ICON[id]!"
-            :size="20" /><span style="flex-grow: 1">{{ pageName(id) }}</span
+            :size="20" /><span class="grow">{{ pageName(id) }}</span
           ><Count
             v-if="id === 'pending' && pending"
             :n="pending"

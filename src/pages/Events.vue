@@ -394,20 +394,15 @@ function exportCsv() {
 
         <!-- the chosen day on a phone, right under the grid (the design's phone board) -->
         <section
-          class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
-          style="flex-direction: column"
+          class="scard evday flex min-w-0 flex-col flex-col! gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
           data-testid="events-day-phone"
         >
-          <h2
-            class="m-0 text-15 font-bold"
-            style="margin: 0; font-size: 16px"
-          >
+          <h2 class="m-0 m-0! text-15 text-16! font-bold">
             {{ dayText(selected) }}
           </h2>
           <p
             v-if="!dayEvents.length"
-            class="text-12 text-ink-3"
-            style="margin: 0"
+            class="m-0 text-12 text-ink-3"
           >
             {{ v('dayEmpty') }}
           </p>
@@ -481,8 +476,7 @@ function exportCsv() {
           </div>
           <p
             v-if="!monthEvents.length && !plans.length"
-            class="text-12 text-ink-3"
-            style="margin: 0"
+            class="m-0 text-12 text-ink-3"
           >
             {{ t('timeline.agendaEmpty') }}
           </p>
@@ -503,16 +497,12 @@ function exportCsv() {
           class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:hidden! max-[760px]:p-3"
           data-testid="events-day"
         >
-          <h2
-            class="m-0 text-15 font-bold"
-            style="margin: 0; font-size: 17px"
-          >
+          <h2 class="m-0 m-0! text-15 text-17! font-bold">
             {{ dayText(selected) }}
           </h2>
           <p
             v-if="!dayEvents.length"
-            class="text-12 text-ink-3"
-            style="margin: 0"
+            class="m-0 text-12 text-ink-3"
           >
             {{ v('dayEmpty') }}
           </p>
@@ -530,7 +520,7 @@ function exportCsv() {
           <Button
             sm
             icon="plus"
-            style="align-self: flex-start; margin-top: 6px"
+            class="mt-1.5! self-start!"
             @click="adding = true"
             >{{ v('dayAdd') }}</Button
           >
@@ -583,10 +573,9 @@ function exportCsv() {
           aria-hidden="true"
           >{{ t('timeline.hideDone') }}</span
         >
-        <span
-          class="text-12 text-ink-3 tabular-nums"
-          style="margin-left: auto"
-          >{{ t('timeline.count', { n: filtered.length }) }}</span
+        <span class="ml-auto text-12 text-ink-3 tabular-nums">{{
+          t('timeline.count', { n: filtered.length })
+        }}</span
         ><HelpButton :text="t('timeline.lede')" />
         <Button
           sm

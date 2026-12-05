@@ -304,7 +304,7 @@ function save() {
         @click="emit('editTarget', target.id)"
         >{{ t('mf.edit.editTarget') }}</Button
       >
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

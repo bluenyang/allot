@@ -289,8 +289,7 @@ const checkText = (c: SpendCheck) =>
           <div class="flex flex-wrap items-end justify-between gap-3">
             <span class="flex flex-col gap-1">
               <span
-                class="inline-flex min-w-0 items-center gap-1.5"
-                style="font-size: 13px; font-weight: 600; color: var(--ink-3)"
+                class="inline-flex min-w-0 items-center gap-1.5 text-13 font-semibold text-ink-3"
                 ><i
                   class="inline-block h-2 w-2 flex-none rounded-full"
                   :style="{ background: mark('spend') }"
@@ -301,9 +300,7 @@ const checkText = (c: SpendCheck) =>
                 >{{ fmtMoney(sum.total) }}</b
               >
             </span>
-            <span
-              class="hidden text-12 text-ink-3 max-[760px]:flex!"
-              style="align-self: flex-end"
+            <span class="hidden self-end text-12 text-ink-3 max-[760px]:flex!"
               >{{ t('spending.remainderOf', { month: monthNo }) }}
               <b
                 class="tabular-nums"
@@ -405,8 +402,7 @@ const checkText = (c: SpendCheck) =>
             {{ t('spending.d22.checks') }}
             <span
               v-if="checks.length"
-              class="tabular-nums"
-              style="font-size: 13px; color: var(--warn-ink); font-weight: 600"
+              class="text-13 font-semibold text-warn-ink tabular-nums"
               >{{ checks.length }}</span
             >
           </h2>

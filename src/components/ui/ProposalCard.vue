@@ -107,7 +107,7 @@ defineEmits<{ pick: [] }>()
         :icon="icon"
         :tone="tone ?? 'bal'"
         size="sm"
-      /><span style="flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column"
+      /><span class="flex min-w-0 [flex:1_1_180px] flex-col"
         ><b>{{ title }}</b
         ><small
           v-if="sub"
@@ -116,8 +116,7 @@ defineEmits<{ pick: [] }>()
         ></span
       ><span
         v-if="state"
-        class="inline-flex items-center gap-1 rounded-full px-2.25 py-0.75 text-12 font-semibold whitespace-nowrap"
-        style="background: var(--pale); color: var(--ink-2)"
+        class="inline-flex items-center gap-1 rounded-full bg-pale px-2.25 py-0.75 text-12 font-semibold whitespace-nowrap text-ink-2"
         >{{ state }}</span
       >
     </div>

@@ -69,13 +69,13 @@ function apply() {
     <Button
       sm
       icon="undo"
-      style="align-self: flex-start"
+      class="self-start!"
       data-testid="pay-reset"
       @click="draft = income"
       >{{ t('fd.pay.reset') }}</Button
     >
     <template #foot>
-      <span style="flex-grow: 1" />
+      <span class="grow" />
       <Button
         sm
         kind="ghost"

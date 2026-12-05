@@ -57,7 +57,7 @@ const goalBottom = computed(() =>
     :style="{ width: width ?? '300px' }"
     class="flex flex-col gap-2.5"
   >
-    <div style="position: relative">
+    <div class="relative">
       <div
         role="group"
         :aria-label="label"
