@@ -13,7 +13,6 @@ import SectionNav, { type SectionItem } from '../components/ui/SectionNav.vue'
 import AiTab from '../components/settings/AiTab.vue'
 import GeneralTab from '../components/settings/GeneralTab.vue'
 import SecurityTab from '../components/settings/SecurityTab.vue'
-import { vEll } from '../lib/ell'
 import { t } from '../i18n'
 import { api } from '../lib/api'
 import { authClient } from '../lib/auth-client'
@@ -74,7 +73,7 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
   <main class="main settings" data-testid="settings">
     <section v-if="me" class="scard setacct ph-only" :aria-label="t('settings.myAccount')">
       <span class="setava" aria-hidden="true">{{ (me.name || me.email).slice(0, 1) }}</span>
-      <span class="setnm"><b v-ell style="display:block">{{ me.name || me.email }}</b><small v-ell>{{ me.email }} · {{ me.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }}</small></span>
+      <span class="setnm"><b>{{ me.name || me.email }}</b><small>{{ me.email }} · {{ me.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }}</small></span>
       <Button sm kind="bad" icon="logout" @click="logout">{{ t('shell.logout') }}</Button>
     </section>
     <PageHead :title="t('settings.title')" :desc="desc"

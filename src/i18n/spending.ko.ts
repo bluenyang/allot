@@ -167,7 +167,7 @@ export const spendingKo = {
       k1SubBuffer: ' · 버퍼 채우기 {n}',
       k1Empty: '진행 중인 할부가 없어요.',
       count: '{n}건',
-      k2: '월별 회차',
+      k2: '달마다 나가는 회차',
       k2Sub: '이번 달 {now}건 · 다음 달 {next}건',
       k2Top: ' ({month}이 가장 많아요)',
       k2Aria: '{list}',
