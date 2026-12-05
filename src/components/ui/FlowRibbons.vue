@@ -240,7 +240,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
               />{{ n.warn }}</span
             ></span
           >
-          <span class="fknr flex min-w-0 items-start gap-1.5"
+          <span class="flex min-w-0 items-start gap-1.5"
             ><span
               v-tip="n.name"
               class="min-w-0 [flex:1_1_auto] overflow-hidden text-14 font-bold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink"
@@ -271,7 +271,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
           >
           <span
             v-else
-            class="fknr flex min-w-0 items-start gap-1.5"
+            class="flex min-w-0 items-start gap-1.5"
             style="align-items: center"
             ><b
               class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums"

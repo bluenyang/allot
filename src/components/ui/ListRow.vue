@@ -71,10 +71,10 @@ const recTip = computed(() =>
       <span class="irt flex min-w-0 [flex:1_1_140px] flex-col gap-0.5 max-[760px]:[flex:1_1_120px]"
         ><span
           v-ell
-          class="overflow-hidden text-14 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink-2 [.ir.off_&]:text-off"
+          class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink-2 [.ir.off_&]:text-off"
           >{{ name }}</span
         ><small
-          class="text-12 text-ink-3"
+          class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
           v-if="sub"
           v-ell
           >{{ sub }}</small
@@ -94,7 +94,7 @@ const recTip = computed(() =>
               background: progress.color,
             }" /></span
         ><span
-          class="overflow-hidden text-ellipsis whitespace-nowrap"
+          class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
           v-for="(s, i) in side ?? []"
           :key="i"
           v-ell
@@ -118,7 +118,7 @@ const recTip = computed(() =>
         ><small
           v-if="mark?.hasD"
           v-ell
-          class="mkd block max-w-full overflow-hidden text-right text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
+          class="mkd block max-w-full min-w-0 overflow-hidden text-right text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
           >{{ mark.estL }} <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small
         ></span
       >

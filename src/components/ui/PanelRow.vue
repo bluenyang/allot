@@ -32,13 +32,13 @@ defineEmits<{ receipt: [] }>()
     />
     <span class="nm flex min-w-12 [flex:1_1_0] flex-col"
       ><span
-        class="overflow-hidden text-ellipsis whitespace-nowrap"
+        class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
         v-ell
         >{{ name }}</span
       ><small
         v-if="sub"
         v-ell
-        class="overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
+        class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
         >{{ sub }}</small
       ></span
     >
@@ -55,7 +55,7 @@ defineEmits<{ receipt: [] }>()
       ><small
         v-if="mark?.hasD"
         v-ell
-        class="mkd block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
+        class="mkd block max-w-full min-w-0 overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
         >예상보다 <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small
       ></span
     >

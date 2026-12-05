@@ -42,10 +42,10 @@ const vfg = computed(() =>
       ><Icon :name="icon"
     /></span>
     <span
-      class="kt flex min-w-min [flex:1_1_0] flex-col max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 [.wk_&]:min-w-0 [.wk_&]:flex-1 max-[760px]:[.wk_&]:flex-wrap max-[760px]:[.wk_&]:gap-x-2"
+      class="kt flex min-w-min [flex:1_1_0] flex-col max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0 [.wk_&]:min-w-0 [.wk_&]:flex-1 max-[760px]:[.wk_&]:flex-wrap max-[760px]:[.wk_&]:gap-x-2"
     >
       <small
-        class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.wk.n4_.kt_&]:block [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
+        class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.kp:has(.kl)_.kt_&]:pr-11.5 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:block [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
         >{{ label }}</small
       ><b
         class="overflow-visible! text-20 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums max-[760px]:[.kpis_&]:text-16! max-[760px]:[.wk_.kt_&]:text-16 [.wk.n4_.kt_&]:text-19"
@@ -54,7 +54,7 @@ const vfg = computed(() =>
       >
       <small
         v-if="parts"
-        class="kparts flex! flex-col overflow-visible! text-11! leading-[1.35] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-nowrap! text-ink-3 tabular-nums max-[760px]:[flex:1_1_100%] max-[760px]:flex-row! max-[760px]:gap-2.5 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
+        class="kparts flex! flex-col overflow-visible! text-11! leading-[1.35] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-nowrap! text-ink-3 tabular-nums max-[760px]:[flex:1_1_100%] max-[760px]:flex-row! max-[760px]:gap-2.5 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.kp:has(.kl)_.kt_&]:pr-0 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
         ><span class="overflow-visible! wrap-anywhere [text-overflow:clip]! whitespace-normal!">{{
           parts[0]
         }}</span

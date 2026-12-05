@@ -44,11 +44,11 @@ defineEmits<{ pick: [] }>()
     >
     <span class="lgn flex min-w-0 flex-1 flex-col gap-0.5"
       ><b
-        class="text-14 font-semibold [.lgr.pick:hover_.lgn_&]:text-brand"
+        class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold text-ellipsis whitespace-nowrap [.lgr.pick:hover_.lgn_&]:text-brand"
         v-ell
         >{{ name }}</b
       ><small
-        class="text-12 text-ink-3"
+        class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
         v-if="sub"
         v-ell
         >{{ sub }}</small

@@ -41,12 +41,12 @@ defineEmits<{ pick: []; edit: [] }>()
     >
       <span class="gtn flex min-w-0 flex-col gap-0.5 max-[760px]:[grid-area:n]">
         <b
-          class="font-semibold"
+          class="block max-w-full min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap"
           v-ell
           >{{ name }}</b
         >
         <small
-          class="text-12 text-ink-3"
+          class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
           v-if="sub"
           v-ell
           >{{ sub }}</small
@@ -75,10 +75,20 @@ defineEmits<{ pick: []; edit: [] }>()
           >{{ amountSub }}</small
         ></span
       >
-      <span class="min-w-0 max-[760px]:hidden"><span v-ell>{{ acct }}</span></span>
+      <span class="min-w-0 max-[760px]:hidden"
+        ><span
+          class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+          v-ell
+          >{{ acct }}</span
+        ></span
+      >
       <span class="gtg flex min-w-0 flex-col gap-1.25 text-13 max-[760px]:[grid-area:g]">
         <template v-if="goal">
-          <span v-ell>{{ goal.text }}</span>
+          <span
+            class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+            v-ell
+            >{{ goal.text }}</span
+          >
           <span
             v-if="goal.w !== null"
             class="gtbar block h-1.5 overflow-hidden rounded-[3px] bg-soft"
@@ -90,7 +100,7 @@ defineEmits<{ pick: []; edit: [] }>()
               }"
           /></span>
           <small
-            class="text-12 text-ink-3"
+            class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
             v-ell
             :style="goal.warn ? { color: 'var(--warn-ink)' } : undefined"
             >{{ goal.label }}</small
