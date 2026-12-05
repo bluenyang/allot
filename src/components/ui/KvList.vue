@@ -10,14 +10,20 @@ defineProps<{
 </script>
 
 <template>
-  <dl :class="['kvl', { box, warn }]">
+  <dl
+    :class="[
+      'm-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] px-3.5 py-3',
+      box ? 'text-14' : 'text-13 [.scard>&]:bg-transparent [.scard>&]:p-0',
+      warn ? 'bg-warn-soft' : 'bg-soft',
+    ]"
+  >
     <template
       v-for="x in items"
       :key="x.k"
     >
-      <dt>{{ x.k }}</dt>
+      <dt class="text-ink-3">{{ x.k }}</dt>
       <dd
-        class="num"
+        class="m-0 text-right wrap-anywhere tabular-nums"
         :data-testid="x.testid"
         :style="{ color: x.color, fontWeight: x.strong ? 700 : undefined }"
       >

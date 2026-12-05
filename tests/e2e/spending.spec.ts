@@ -786,7 +786,7 @@ const instBody = (
 const instRows = (page: Page) => page.locator('.spdet .sptbl tbody tr')
 const kv = (page: Page, name: string) =>
   page
-    .locator('.spdet .kv > div')
+    .locator('.spdet [data-testid="kv-tiles"] > div')
     .filter({ has: page.locator('.k', { hasText: new RegExp(`^${name}$`) }) })
 const kvv = async (page: Page, name: string) =>
   digits(await kv(page, name).locator('.v').innerText())

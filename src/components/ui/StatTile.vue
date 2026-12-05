@@ -12,7 +12,7 @@ import { vTip } from '../../lib/tooltip'
 import type { Trend } from '../../lib/trend'
 import Icon from './Icon.vue'
 import SparkArea from './SparkArea.vue'
-import { mark, type Tone } from './tone'
+import { TONE_CLASS, mark, type Tone } from './tone'
 
 const props = defineProps<{
   tone: Tone
@@ -29,31 +29,42 @@ const tag = props.link ? RouterLink : 'div'
 <template>
   <component
     :is="tag"
-    :class="['stat', { warn: !!warn, act: !!link }]"
+    :class="[
+      'group relative flex min-w-0 flex-col gap-1.5 rounded-card border px-3.5 py-3 text-inherit no-underline [font:inherit]',
+      warn ? 'border-warn bg-warn-soft' : 'border-line bg-card',
+      link &&
+        'cursor-pointer [transition:border-color_0.12s_ease,box-shadow_0.12s_ease] hover:border-brand hover:shadow-[0_1px_0_var(--line)] focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2',
+    ]"
     v-bind="link ? { to: link.to, 'aria-label': `${label} · ${link.label}` } : {}"
   >
-    <span class="sth"
-      ><span class="stn"
-        ><i
-          class="dot"
-          :style="{ background: mark(tone) }"
-        />{{ label }}</span
+    <span
+      :class="[
+        'flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 text-13 font-semibold text-ink-3',
+        link && 'pr-5.5',
+      ]"
+      ><span class="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap"
+        ><i :class="['inline-block size-2 flex-none rounded-full', TONE_CLASS[tone].mark]" />{{
+          label
+        }}</span
       ></span
     >
     <Icon
       v-if="link"
       name="chev-r"
-      class="stgo"
+      class="absolute top-3.5 right-3.5 text-ink-3 group-hover:text-brand max-[760px]:top-2.5 max-[760px]:right-2"
       :size="16"
     />
     <b
-      class="stv num"
-      :style="{ color: warn ? 'var(--warn-ink)' : mark(tone) }"
+      data-testid="stat-value"
+      :class="[
+        'text-24 leading-[1.25] font-bold tracking-[-0.01em] whitespace-nowrap tabular-nums max-[760px]:text-19',
+        warn ? 'text-warn-ink' : TONE_CLASS[tone].markText,
+      ]"
       >{{ value }}</b
     >
     <span
       v-if="warn"
-      class="stw"
+      class="inline-flex items-center gap-1 text-12 font-bold whitespace-nowrap text-warn-ink"
       ><Icon
         name="alert"
         :size="13"
@@ -62,13 +73,13 @@ const tag = props.link ? RouterLink : 'div'
     <template v-if="sub">
       <span
         v-if="typeof sub === 'string'"
-        class="sts"
+        class="text-12 text-ink-3"
         >{{ sub }}</span
       >
       <span
         v-else
         v-tip="sub.tip"
-        class="sts tipd"
+        class="text-12 text-ink-3"
         :tabindex="link ? undefined : 0"
         >{{ sub.text }}</span
       >

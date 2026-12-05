@@ -39,10 +39,8 @@ defineProps<{
 </script>
 
 <template>
-  <span class="racts">
-    <span
-      v-if="primary"
-      class="rap"
+  <span class="racts inline-flex flex-none items-center justify-end gap-2.5">
+    <span v-if="primary"
       ><Button
         sm
         kind="pri"
@@ -54,7 +52,7 @@ defineProps<{
       ></span
     >
     <span
-      class="rai"
+      class="inline-flex items-center justify-end gap-0.5"
       :style="slots ? { minWidth: `${slots * 34 - 2}px` } : undefined"
     >
       <template
@@ -66,7 +64,14 @@ defineProps<{
             v-if="a.to"
             v-tip="a.tip ?? a.label"
             :to="a.to"
-            :class="['ib', 'sm', a.kind]"
+            :class="[
+              'inline-grid size-8 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 no-underline [transition:background-color_0.12s_ease,color_0.12s_ease] hover:text-ink active:bg-iba [&_.ic]:size-[17px]',
+              a.kind === 'pri'
+                ? 'hover:bg-brand-soft'
+                : a.kind === 'danger'
+                  ? 'hover:bg-warn-soft'
+                  : 'hover:bg-ibh',
+            ]"
             :aria-label="a.label"
             :data-testid="a.testid"
             ><Icon :name="a.icon"

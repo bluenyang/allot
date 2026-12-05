@@ -16,7 +16,7 @@ const model = defineModel<K>({ required: true })
 
 <template>
   <div
-    class="chs"
+    class="grid gap-2"
     role="radiogroup"
     :aria-label="labelledby ? undefined : label"
     :aria-labelledby="labelledby"
@@ -25,24 +25,29 @@ const model = defineModel<K>({ required: true })
     <button
       v-for="x in items"
       :key="x.id"
+      v-tip="x.off ? x.desc : null"
       type="button"
       role="radio"
-      :class="['choice', { on: x.id === model }]"
+      :class="[
+        'flex w-full flex-col items-start gap-0.5 rounded-[10px] text-left text-ink hover:border-line-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [.dlg_&]:px-3 [.dlg_&]:py-2',
+        x.id === model
+          ? 'border-[1.5px] border-brand bg-card px-[11.5px] py-[10.5px] shadow-[0_0_0_3px_var(--brand-bg)]'
+          : 'border border-line bg-card px-3 py-2.75',
+      ]"
       :aria-checked="x.id === model ? 'true' : 'false'"
       :aria-disabled="x.off ? 'true' : undefined"
       :aria-description="x.off ? x.desc : undefined"
-      v-tip="x.off ? x.desc : null"
       @click="!x.off && (model = x.id)"
     >
       <Icon
         v-if="x.icon"
         :name="x.icon"
         :size="20"
-        class="chi"
-      /><b>{{ x.label }}</b
+        :class="['mb-1.5', x.id === model ? 'text-brand' : 'text-ink-3']"
+      /><b class="[.dlg_&]:text-14!">{{ x.label }}</b
       ><small
         v-if="x.desc && !x.off"
-        class="hint"
+        class="text-12 text-ink-3 [.dlg_&]:text-13 [.dlg_.fld_&]:leading-[1.45] [.lcard.consent_&]:wrap-anywhere"
         >{{ x.desc }}</small
       >
     </button>

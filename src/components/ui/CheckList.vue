@@ -19,7 +19,7 @@ function toggle(id: string, why?: string) {
 
 <template>
   <div
-    class="ckl"
+    class="flex flex-col gap-1.5"
     role="group"
     :aria-label="labelledby ? undefined : label"
     :aria-labelledby="labelledby"
@@ -29,14 +29,20 @@ function toggle(id: string, why?: string) {
       :key="x.id"
       type="button"
       role="checkbox"
-      :class="['ckr', { on: model.includes(x.id) }]"
+      :class="[
+        'flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[9px] border px-3 py-1.5 text-left text-ink [font:inherit] aria-disabled:cursor-not-allowed aria-disabled:bg-hover aria-disabled:text-ink-3 [&:hover:not([aria-disabled=true])]:border-line-2',
+        model.includes(x.id) ? 'border-brand bg-sel' : 'border-line bg-card',
+      ]"
       :aria-checked="model.includes(x.id) ? 'true' : 'false'"
       :aria-disabled="x.why ? 'true' : undefined"
       :data-name="x.label"
       @click="toggle(x.id, x.why)"
     >
       <span
-        class="ckb"
+        :class="[
+          'grid size-5 flex-none place-items-center rounded-[5px] border-2 text-on-brand',
+          model.includes(x.id) ? 'border-brand bg-brand' : 'border-line-2 bg-field',
+        ]"
         aria-hidden="true"
         ><svg
           v-if="model.includes(x.id)"
@@ -53,13 +59,17 @@ function toggle(id: string, why?: string) {
             stroke-linejoin="round"
           /></svg
       ></span>
-      <span class="ckt"
-        ><b>{{ x.label }}</b
+      <span class="flex min-w-0 flex-1 flex-col"
+        ><b class="text-14 font-semibold wrap-anywhere">{{ x.label }}</b
         ><small
           v-if="x.why"
-          class="why"
+          class="text-12 wrap-anywhere text-warn-ink"
           >{{ x.why }}</small
-        ><small v-else-if="x.sub">{{ x.sub }}</small></span
+        ><small
+          v-else-if="x.sub"
+          class="text-12 wrap-anywhere text-ink-3"
+          >{{ x.sub }}</small
+        ></span
       >
     </button>
   </div>

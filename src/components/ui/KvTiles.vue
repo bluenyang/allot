@@ -4,13 +4,22 @@ defineProps<{ items: readonly { k: string; v: string; x?: string }[] }>()
 </script>
 
 <template>
-  <div class="kv">
+  <div
+    data-testid="kv-tiles"
+    class="grid grid-cols-2 gap-2.5"
+  >
     <div
       v-for="x in items"
       :key="x.k"
+      class="flex flex-col gap-0.5 rounded-[8px] bg-soft px-3 py-2.5"
     >
-      <span class="k">{{ x.k }}</span><span class="v">{{ x.v }}</span
-      ><small v-if="x.x">{{ x.x }}</small>
+      <span class="text-12 font-semibold text-ink-3">{{ x.k }}</span
+      ><span class="m-0 text-17 font-extrabold tracking-[-0.01em] tabular-nums">{{ x.v }}</span
+      ><small
+        v-if="x.x"
+        class="text-11 text-ink-3"
+        >{{ x.x }}</small
+      >
     </div>
   </div>
 </template>

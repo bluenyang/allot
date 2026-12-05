@@ -7,9 +7,11 @@ defineProps<{ title: string; help?: string }>()
 </script>
 
 <template>
-  <div class="sec">
-    <div class="sh">
-      <h3>
+  <div class="sec flex flex-col gap-2 border-b border-pale px-3.5 py-2.5">
+    <div class="flex items-baseline justify-between gap-2.5">
+      <h3
+        class="m-0 text-12 font-semibold text-ink-3 [.dlg_&]:text-14 [.dlg_&]:text-label [.fpanel_&]:text-13 [.fpanel_&]:text-label"
+      >
         {{ title
         }}<HelpButton
           v-if="help"

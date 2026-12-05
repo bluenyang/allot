@@ -6,15 +6,14 @@ defineProps<{ title: string; label?: string }>()
 
 <template>
   <section
-    class="card hero"
+    class="card flex flex-col gap-3.5 rounded-card border border-hero-line bg-card p-4 shadow-[0_1px_2px_var(--sh-05),0_4px_14px_var(--sh-05)] max-[760px]:p-3.5"
     :aria-label="label ?? title"
-    style="padding: 16px; display: flex; flex-direction: column; gap: 14px"
   >
-    <div class="hrow">
-      <h1 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <h1 class="m-0 text-20 font-bold tracking-[-0.02em] max-[760px]:text-19">
         {{ title }}
       </h1>
-      <slot name="picker" /><span style="flex-grow: 1" /><slot name="actions" />
+      <slot name="picker" /><span class="grow" /><slot name="actions" />
     </div>
     <slot />
   </section>

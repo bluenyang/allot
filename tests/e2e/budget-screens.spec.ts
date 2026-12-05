@@ -187,7 +187,7 @@ test('(R-5) 투자: the ISA chip fills the yearly limit; a ratio in percent is s
       ratio: 0.125,
     })
     // the weight tile: a ratio split with an item lacking a balance record tells no weight now
-    await expect(page.locator('.stat[data-kpi="weight"] .stv')).toHaveText('—')
+    await expect(page.locator('[data-kpi="weight"] [data-testid="stat-value"]')).toHaveText('—')
   } finally {
     for (const x of await mine()) await api(request, 'DELETE', `/api/accounts/${x.id}`)
     await api(request, 'PUT', '/api/settings', st0.settings)

@@ -21,6 +21,9 @@ const props = defineProps<{
   restColor: string
   label: string
 }>()
+// A part of the bar: the first has the left corner, the last the right one, a lone part both (6px).
+const OBSEG =
+  'block h-full min-w-0.75 outline-none first:rounded-[6px_0_0_6px] last:rounded-[0_6px_6px_0] only:rounded-[6px] focus-visible:shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--ink)]'
 const out = computed(() => props.parts.reduce((a, p) => a + Math.max(0, p.value), 0))
 const rest = computed(() => props.income - out.value)
 const whole = computed(() => Math.max(props.income, out.value) || 1)
@@ -68,22 +71,22 @@ const legend = computed(() => [
 </script>
 
 <template>
-  <div class="obar">
-    <div class="obwrap">
+  <div class="flex flex-col gap-2.5">
+    <div class="relative pt-5.5">
       <template v-if="props.income > 0">
         <span
-          class="obin num"
+          class="absolute top-0 text-11 font-semibold whitespace-nowrap text-income-ink tabular-nums"
           :style="{ left: mark, transform: `translateX(-${mark})` }"
           >{{ incomeLabel }} {{ won(income) }}</span
         >
         <span
-          class="obline"
+          class="pointer-events-none absolute top-4 -bottom-1.5 z-2 -ml-px w-0.5 bg-income"
           :style="{ left: mark }"
           aria-hidden="true"
         />
       </template>
       <div
-        class="obtrack"
+        class="flex h-4.5 gap-0.5"
         role="group"
         :aria-label="label"
       >
@@ -91,7 +94,7 @@ const legend = computed(() => [
           v-for="g in segs"
           :key="g.key"
           v-tip="g.tip"
-          class="obseg"
+          :class="OBSEG"
           tabindex="0"
           role="img"
           :aria-label="g.tip"
@@ -100,7 +103,7 @@ const legend = computed(() => [
         <span
           v-if="over"
           v-tip="`${overLabel} ${won(over)}`"
-          class="obseg obover"
+          :class="[OBSEG, 'bg-[image:var(--over)]']"
           tabindex="0"
           role="img"
           :aria-label="`${overLabel} ${won(over)}`"
@@ -109,27 +112,24 @@ const legend = computed(() => [
       </div>
     </div>
     <div
-      class="klegend"
+      class="flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
       aria-hidden="true"
     >
       <span
         v-for="g in legend"
         :key="g.key"
+        class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
-          class="sw"
+          class="size-2.5 flex-none rounded-[3px]"
           :style="{ background: g.bg }"
         />{{ g.label }}
-        <b
-          class="num"
-          :style="{ color: g.warn ? 'var(--warn-ink)' : 'var(--ink)' }"
-          >{{ g.pct }}</b
-        ></span
+        <b :class="['tabular-nums', g.warn ? 'text-warn-ink' : 'text-ink']">{{ g.pct }}</b></span
       >
       <span
         v-if="over"
-        style="color: var(--ink-3)"
+        class="inline-flex items-center gap-1.5 whitespace-nowrap text-ink-3"
         ><i
-          class="sw"
+          class="size-2.5 flex-none rounded-[3px]"
           style="background: var(--over-sm)"
         />{{ overLabel }}</span
       >

@@ -43,9 +43,9 @@ const segStyle = (g: { w: string; color: string; dashed?: boolean; bg?: string }
 </script>
 
 <template>
-  <div style="display: flex; flex-direction: column; gap: 8px">
+  <div class="flex flex-col gap-2">
     <div
-      class="kbar"
+      class="flex h-4.5 gap-0.5"
       role="group"
       :aria-label="label"
     >
@@ -53,35 +53,32 @@ const segStyle = (g: { w: string; color: string; dashed?: boolean; bg?: string }
         v-for="g in segs"
         :key="g.label"
         v-tip="g.tip"
-        class="kseg"
+        :class="[
+          'block h-full min-w-1 cursor-default rounded-[2px] outline-none [transition:filter_0.12s_ease] first:rounded-[6px_0_0_6px] last:rounded-[2px_6px_6px_2px] only:rounded-[9px] hover:[filter:brightness(1.1)_saturate(1.05)] focus-visible:shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--ink)]',
+          g.dashed && 'box-border border-[1.5px] border-dashed',
+        ]"
         tabindex="0"
         role="img"
         :aria-label="g.tip"
-        :class="{ dash: g.dashed }"
         :style="segStyle(g)"
       />
     </div>
     <div
-      class="klegend"
+      class="flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
       aria-hidden="true"
     >
       <span
         v-for="g in segs"
         :key="g.label"
+        class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
-          class="sw"
-          :class="{ swdash: g.dashed }"
+          :class="[
+            'size-2.5 flex-none rounded-[3px]',
+            g.dashed && 'box-border border-[1.5px] border-dashed border-ink-3 bg-transparent',
+          ]"
           :style="segStyle(g, true)"
-        />{{ g.label }}
-        <b
-          class="num"
-          style="color: var(--ink)"
-          >{{ g.amt }}</b
-        ><span
-          class="num"
-          style="color: var(--ink-3)"
-          >{{ g.pct }}</span
-        ></span
+        />{{ g.label }} <b class="text-ink tabular-nums">{{ g.amt }}</b
+        ><span class="text-ink-3 tabular-nums">{{ g.pct }}</span></span
       >
     </div>
   </div>

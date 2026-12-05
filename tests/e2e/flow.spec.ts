@@ -49,7 +49,7 @@ const digits = (s: string) => {
 const kst = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' })
 const thisYm = () => kst().slice(0, 7)
 
-const kpi = (page: Page, k: string) => page.locator(`.stat[data-kpi="${k}"] .stv`)
+const kpi = (page: Page, k: string) => page.locator(`[data-kpi="${k}"] [data-testid="stat-value"]`)
 const box = (page: Page) => page.getByTestId('flow-box')
 const node = (page: Page, key: string) =>
   page.locator(`[data-testid=flow-map] [data-node="${key}"]`)

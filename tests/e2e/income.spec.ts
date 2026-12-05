@@ -71,7 +71,7 @@ const ymAdd = (ym: string, n: number) =>
 const monthKo = (ym: string) => `${Number(ym.slice(5, 7))}월`
 
 const kpi = (page: Page, k: 'expected' | 'received' | 'diff') =>
-  page.locator(`.stat[data-kpi="${k}"] .stv`)
+  page.locator(`[data-kpi="${k}"] [data-testid="stat-value"]`)
 const tab = (page: Page, name: string) =>
   page.getByRole('tab', { name: new RegExp(`^${name}`) }).click()
 const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name })
@@ -85,7 +85,7 @@ async function leftOver(page: Page) {
 /** 현황's 여유 (its 여유 tile). */
 async function homeLeftOver(page: Page) {
   await page.goto('/')
-  return digits(await page.locator('.stat[data-kpi="rest"] .stv').innerText())
+  return digits(await page.locator('[data-kpi="rest"] [data-testid="stat-value"]').innerText())
 }
 async function openIncome(page: Page) {
   await page.goto('/income')

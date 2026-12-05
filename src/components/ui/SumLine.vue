@@ -4,17 +4,19 @@ defineProps<{ name: string; sub?: string; label?: string; value: string }>()
 </script>
 
 <template>
-  <div class="sumline">
-    <span style="flex-grow: 1; min-width: 0"
+  <div
+    class="flex items-center gap-2.5 rounded-[8px] border border-line bg-hover px-3.5 py-3 text-14"
+  >
+    <span class="min-w-0 grow"
       ><b>{{ name }}</b> <span
         v-if="sub"
-        class="hint"
+        class="text-12 text-ink-3 [.dlg_&]:text-13"
         >· {{ sub }}</span
       ></span
     ><span
       v-if="label"
-      class="hint"
+      class="text-12 text-ink-3 [.dlg_&]:text-13"
       >{{ label }}</span
-    ><b class="num">{{ value }}</b>
+    ><b class="tabular-nums">{{ value }}</b>
   </div>
 </template>

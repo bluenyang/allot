@@ -16,9 +16,12 @@ async function copy() {
 </script>
 
 <template>
-  <div class="cbox">
-    <pre class="mono">{{ value }}</pre>
+  <div class="relative">
+    <pre
+      class="m-0 rounded-[10px] bg-soft py-3.5 pr-13 pl-4 font-mono text-13 leading-[1.55] wrap-anywhere whitespace-pre-wrap text-ink"
+      >{{ value }}</pre>
     <IconButton
+      class="absolute top-2 right-2 border! border-line! bg-card! hover:bg-card! hover:text-ink"
       icon="copy"
       sm
       :label="label"
