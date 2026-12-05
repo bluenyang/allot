@@ -862,14 +862,14 @@ const setDate = (i: number, v: string) => {
           :placeholder="t('spending.ed.namePh')"
           data-testid="sp-name"
       /></Field>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <label
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           for="sp-amount"
-          >{{ t('spending.ed.amount') }} <span class="req">*</span></label
+          >{{ t('spending.ed.amount') }} <span class="text-warn-ink">*</span></label
         >
         <div
-          class="hrow"
+          class="hrow flex flex-wrap items-center gap-2.5"
           style="flex-wrap: nowrap"
         >
           <CurrencyPick
@@ -888,10 +888,10 @@ const setDate = (i: number, v: string) => {
           </div>
         </div>
       </div>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="sp-bought-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.bought') }} <HelpButton :text="t('spending.ed.boughtTip')"
         /></span>
         <DateField
@@ -903,28 +903,28 @@ const setDate = (i: number, v: string) => {
       </div>
       <div
         v-if="foreign"
-        class="g2"
+        class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]"
       >
-        <div class="fld">
-          <span class="lbl"
+        <div class="fld flex min-w-0 flex-col gap-2">
+          <span class="m-0 block text-13 font-semibold text-label"
             >{{ t('spending.ed.fx') }}
             <HelpButton :text="t('spending.ed.fxTip', { buffer: fxDefault.buffer })"
           /></span>
           <ReadValue data-testid="sp-fx">{{ usdLine }}</ReadValue>
         </div>
-        <div class="fld">
-          <span class="lbl">{{ t('spending.ed.krw') }}</span>
+        <div class="fld flex min-w-0 flex-col gap-2">
+          <span class="m-0 block text-13 font-semibold text-label">{{ t('spending.ed.krw') }}</span>
           <ReadValue
-            class="num"
+            class="tabular-nums"
             data-testid="sp-krw"
             >{{ fmtMoney(principal) }}</ReadValue
           >
         </div>
       </div>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="sp-cat-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.category') }}</span
         >
         <Chips
@@ -950,10 +950,10 @@ const setDate = (i: number, v: string) => {
         :sub="summary.date"
         :value="summary.amt"
       />
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="sp-how-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.how') }} <HelpButton :text="t('spending.ed.howTip')"
         /></span>
         <Seg
@@ -964,12 +964,12 @@ const setDate = (i: number, v: string) => {
       </div>
       <div
         v-if="isBuf"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
         <span
           id="sp-bcard-l"
-          class="lbl"
-          >{{ t('spending.ed.bufCard') }} <span class="req">*</span> <HelpButton
+          class="m-0 block text-13 font-semibold text-label"
+          >{{ t('spending.ed.bufCard') }} <span class="text-warn-ink">*</span> <HelpButton
             :text="t('spending.ed.bufCardTip')"
         /></span>
         <Dropdown
@@ -993,11 +993,11 @@ const setDate = (i: number, v: string) => {
       </div>
       <div
         v-if="multi"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
         <span
           id="sp-n-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ countLabel }}</span
         >
         <Seg
@@ -1020,11 +1020,11 @@ const setDate = (i: number, v: string) => {
       </Field>
       <div
         v-if="how === 'installment'"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
         <span
           id="sp-fee-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.interest') }} <HelpButton :text="t('spending.ed.interestTip')"
         /></span>
         <Seg
@@ -1059,11 +1059,11 @@ const setDate = (i: number, v: string) => {
       </Field>
       <div
         v-if="!isBuf"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
         <span
           id="sp-pay-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.payBy') }} <HelpButton :text="t('spending.ed.payByTip')"
         /></span>
         <Dropdown
@@ -1077,13 +1077,13 @@ const setDate = (i: number, v: string) => {
       </div>
       <div
         v-if="cardShown"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
         <span
           id="sp-card-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.ed.card') }}
-          <span class="opt">{{ t('common.optional') }}</span> <HelpButton
+          <span class="font-medium text-ink-3">{{ t('common.optional') }}</span> <HelpButton
             :text="t('spending.ed.cardTip')"
         /></span>
         <Dropdown
@@ -1096,10 +1096,10 @@ const setDate = (i: number, v: string) => {
         />
       </div>
       <template v-if="isBuf">
-        <div class="fld">
+        <div class="fld flex min-w-0 flex-col gap-2">
           <span
             id="sp-refill-l"
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('spending.ed.refillFrom') }}
             <HelpButton :text="t('spending.ed.refillTip', { date: md(billDate) })"
           /></span>
@@ -1112,10 +1112,10 @@ const setDate = (i: number, v: string) => {
         </div>
         <div
           v-if="gauge"
-          class="fld"
+          class="fld flex min-w-0 flex-col gap-2"
           data-testid="sp-gauge"
         >
-          <span class="lbl">{{
+          <span class="m-0 block text-13 font-semibold text-label">{{
             t('spending.ed.gaugeUse', { buffer: fmtMoney(gauge.buffer), use: fmtMoney(gauge.use) })
           }}</span>
           <RatioBar
@@ -1136,8 +1136,9 @@ const setDate = (i: number, v: string) => {
           >
           <span
             v-else
-            class="hint"
-            >{{ t('spending.ed.gaugeLeft') }} <b class="num">{{ fmtMoney(gauge.left) }}</b> ·
+            class="m-0 text-13 leading-[1.45] text-ink-3"
+            >{{ t('spending.ed.gaugeLeft') }}
+            <b class="tabular-nums">{{ fmtMoney(gauge.left) }}</b> ·
             {{
               t('spending.ed.gaugeBack', {
                 until: gauge.until,
@@ -1152,11 +1153,11 @@ const setDate = (i: number, v: string) => {
         <div
           v-for="(d, i) in customDates"
           :key="i"
-          class="fld"
+          class="fld flex min-w-0 flex-col gap-2"
         >
           <span
             :id="`sp-d${i}-l`"
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('spending.ed.roundDate', { no: i + 1 }) }}</span
           >
           <DateField
@@ -1170,11 +1171,11 @@ const setDate = (i: number, v: string) => {
       </template>
       <div
         v-else
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
         <span
           id="sp-first-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ firstLabel }}</span
         >
         <DateField
@@ -1193,15 +1194,17 @@ const setDate = (i: number, v: string) => {
         :sub="summary.date"
         :value="summary.amt"
       />
-      <div class="fld">
-        <span class="lbl">{{ t('spending.ed.rounds') }} <HelpButton :text="planHint" /></span>
+      <div class="fld flex min-w-0 flex-col gap-2">
+        <span class="m-0 block text-13 font-semibold text-label"
+          >{{ t('spending.ed.rounds') }} <HelpButton :text="planHint"
+        /></span>
         <div
-          class="card"
+          class="card rounded-card border border-line bg-card"
           style="overflow: hidden"
           data-testid="sp-plan"
         >
           <div
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             style="
               justify-content: space-between;
               padding: 10px 14px;
@@ -1210,14 +1213,14 @@ const setDate = (i: number, v: string) => {
               font-size: 13px;
             "
           >
-            <span>{{ planLine }}</span><b class="num">{{ eachLine }}</b>
+            <span>{{ planLine }}</span><b class="tabular-nums">{{ eachLine }}</b>
           </div>
           <div
-            class="tw"
+            class="relative overflow-x-auto"
             style="max-height: 240px; overflow: auto"
           >
             <table
-              class="tbl"
+              class="tbl w-full border-collapse text-14"
               :aria-label="t('spending.ed.rounds')"
             >
               <tbody>
@@ -1227,25 +1230,31 @@ const setDate = (i: number, v: string) => {
                   :style="r.state === 'merged' ? { color: 'var(--ink-3)' } : undefined"
                 >
                   <td
-                    class="num"
+                    class="border-b border-b-pale px-4 py-3 align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                     style="width: 40px"
                   >
                     {{ r.no }}
                   </td>
-                  <td class="num">{{ r.date }}</td>
                   <td
-                    class="r num"
+                    class="border-b border-b-pale px-4 py-3 align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                  >
+                    {{ r.date }}
+                  </td>
+                  <td
+                    class="r border-b border-b-pale px-4 py-3 text-right align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                     style="font-weight: 600"
                   >
                     {{ fmtMoney(r.amount) }}
                   </td>
-                  <td class="r">
-                    <span class="hint">{{
+                  <td
+                    class="r border-b border-b-pale px-4 py-3 text-right align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                  >
+                    <span class="m-0 text-13 leading-[1.45] text-ink-3">{{
                       t(`spending.ed.tag.${r.state}` as 'spending.ed.tag.paid')
                     }}</span
                     ><span
                       v-if="r.edited"
-                      class="hint"
+                      class="m-0 text-13 leading-[1.45] text-ink-3"
                       style="margin-left: 6px; color: var(--warn-ink)"
                       >{{ t('spending.ed.tag.edited') }}</span
                     >
@@ -1257,7 +1266,7 @@ const setDate = (i: number, v: string) => {
         </div>
         <span
           v-if="remainder > 0"
-          class="hint"
+          class="m-0 text-13 leading-[1.45] text-ink-3"
           >{{ t('spending.ed.hintRemainder', { amount: fmtMoney(remainder) }) }}</span
         >
       </div>
@@ -1267,11 +1276,11 @@ const setDate = (i: number, v: string) => {
       />
       <div
         v-if="how === 'lump'"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
         <span
           id="sp-st-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('spending.inst.round.state') }} <HelpButton :text="t('spending.ed.stateTip')"
         /></span>
         <Seg
@@ -1327,7 +1336,7 @@ const setDate = (i: number, v: string) => {
         >{{ t('common.back') }}</Button
       >
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ step === 3 ? t('spending.ed.foot') : t('common.stepOf', { n: step, total: 3 }) }}</span
       >
@@ -1364,7 +1373,7 @@ const setDate = (i: number, v: string) => {
     @close="askDel = false"
   >
     <Note>{{ t('spending.ed.deleteBody') }}</Note>
-    <span class="hint">{{ t('spending.ed.deleteHint') }}</span>
+    <span class="text-13 text-ink-3">{{ t('spending.ed.deleteHint') }}</span>
     <Note
       v-if="error"
       warn

@@ -92,10 +92,10 @@ const where = computed(() => {
     :width="520"
     @close="close"
   >
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <span
         id="rd-date-l"
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ t('spending.inst.round.date') }}</span
       >
       <DateField
@@ -105,9 +105,9 @@ const where = computed(() => {
         :today="today"
       />
     </div>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <label
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         for="rd-amt"
         >{{ t('spending.inst.round.amount') }}
         <HelpButton :text="t('spending.inst.round.amountTip')"
@@ -118,10 +118,10 @@ const where = computed(() => {
         prefix=""
       />
     </div>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <span
         id="rd-st"
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ t('spending.inst.round.state') }} <HelpButton :text="t('spending.inst.round.stateTip')"
       /></span>
       <Seg
@@ -142,7 +142,7 @@ const where = computed(() => {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('spending.inst.round.hint') }}</span
       >

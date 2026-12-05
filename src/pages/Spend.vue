@@ -260,7 +260,7 @@ const checkText = (c: SpendCheck) =>
 
 <template>
   <main
-    class="main spend"
+    class="spend mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="spend"
   >
     <PageHead
@@ -278,30 +278,35 @@ const checkText = (c: SpendCheck) =>
       /></template>
     </PageHead>
 
-    <div class="pgrid">
-      <div class="pmain">
+    <div
+      class="flex flex-wrap items-start gap-5 max-[760px]:gap-4 [&:has(>_.fpanel)]:grid [&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)] [&:has(>_.paside)]:grid [&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)]"
+    >
+      <div class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4">
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="spend-month"
         >
-          <div class="spm1">
-            <span class="spm0">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <span class="flex flex-col gap-1">
               <span
-                class="stn"
+                class="inline-flex min-w-0 items-center gap-1.5"
                 style="font-size: 13px; font-weight: 600; color: var(--ink-3)"
                 ><i
-                  class="dot"
+                  class="inline-block h-2 w-2 flex-none rounded-full"
                   :style="{ background: mark('spend') }"
                 />{{ t('spending.d22.monthOut') }}</span
               >
-              <b class="num spmv">{{ fmtMoney(sum.total) }}</b>
+              <b
+                class="text-26 font-bold tracking-[-0.01em] whitespace-nowrap text-spend-ink tabular-nums max-[760px]:text-22"
+                >{{ fmtMoney(sum.total) }}</b
+              >
             </span>
             <span
-              class="ph-only hint"
+              class="hidden text-12 text-ink-3 max-[760px]:flex!"
               style="align-self: flex-end"
               >{{ t('spending.remainderOf', { month: monthNo }) }}
               <b
-                class="num"
+                class="tabular-nums"
                 :style="{
                   color: goes.short ? 'var(--warn-ink)' : 'var(--rest-ink)',
                   marginLeft: '4px',
@@ -309,12 +314,18 @@ const checkText = (c: SpendCheck) =>
                 >{{ remText(goes.rem) }}</b
               ></span
             >
-            <span class="spsplit">
+            <span
+              class="spsplit flex flex-wrap gap-x-5.5 gap-y-1.5 text-13 max-[760px]:grid max-[760px]:w-full max-[760px]:grid-cols-[repeat(3,_minmax(0,_1fr))] max-[760px]:gap-2"
+            >
               <span
+                class="flex flex-col gap-0.5"
                 v-for="x in splits"
                 :key="x.key"
                 :data-split="x.key"
-                ><span class="hint">{{ x.label }}</span><b class="num">{{ fmtMoney(x.v) }}</b></span
+                ><span class="text-12 text-ink-3">{{ x.label }}</span
+                ><b class="font-semibold whitespace-nowrap tabular-nums max-[760px]:text-14">{{
+                  fmtMoney(x.v)
+                }}</b></span
               >
             </span>
           </div>
@@ -338,14 +349,20 @@ const checkText = (c: SpendCheck) =>
           :items="tabs"
           :label="t('spending.kindsLabel')"
         />
-        <section class="card sptab">
-          <div class="spnote">
+        <section
+          class="card flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-card"
+        >
+          <div
+            class="spnote flex flex-wrap justify-between gap-2 border-b border-b-line bg-soft px-5 py-3 text-13 text-ink-3 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+          >
             <span
               >{{ tabNote.text
               }}<HelpButton
                 v-if="tabNote.help"
                 :text="tabNote.help" /></span
-            ><b class="num">{{ fmtMoney(tabNote.v) }}</b>
+            ><b class="font-semibold whitespace-nowrap text-ink tabular-nums">{{
+              fmtMoney(tabNote.v)
+            }}</b>
           </div>
           <!-- the 구독 tab keeps its view and filters across a tab switch and Back, as the screen before did (spec 011 review 3) -->
           <KeepAlive>
@@ -377,50 +394,58 @@ const checkText = (c: SpendCheck) =>
       </div>
 
       <aside
-        class="paside"
+        class="paside flex min-w-0 [flex:0_0_340px] flex-col gap-4"
         :aria-label="t('spending.d22.asideLabel')"
       >
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="spend-checks"
         >
-          <h2>
+          <h2 class="m-0 text-15 font-bold">
             {{ t('spending.d22.checks') }}
             <span
               v-if="checks.length"
-              class="num"
+              class="tabular-nums"
               style="font-size: 13px; color: var(--warn-ink); font-weight: 600"
               >{{ checks.length }}</span
             >
           </h2>
           <button
+            class="flex w-full cursor-pointer items-start gap-2.5 rounded-[10px] border-0 bg-soft px-3 py-2.5 text-left text-ink hover:shadow-[inset_0_0_0_1px_var(--line-2)]"
             v-for="c in checks"
             :key="c.key"
             type="button"
-            :class="['spchk', { warn: c.kind === 'diff' }]"
+            :class="['spchk', { 'warn bg-warn-soft!': c.kind === 'diff' }]"
             :data-check="c.kind"
             @click="openCheck(c)"
           >
             <Icon
               :name="c.kind === 'diff' ? 'alert' : 'receipt'"
               :size="16"
-            /><span class="nm"
-              ><b v-ell>{{ checkText(c).title }}</b
-              ><small v-ell>{{ checkText(c).sub }}</small></span
+            /><span class="nm flex min-w-0 flex-col gap-0.5 text-13 leading-[1.5]"
+              ><b
+                class="block max-w-full min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap"
+                v-ell
+                >{{ checkText(c).title }}</b
+              ><small
+                class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
+                v-ell
+                >{{ checkText(c).sub }}</small
+              ></span
             >
           </button>
           <span
             v-if="!checks.length"
-            class="hint"
+            class="text-12 text-ink-3"
             >{{ t('spending.d22.noChecks') }}</span
           >
         </section>
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="spend-goes"
         >
-          <div class="sch">
-            <h2>
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="m-0 text-15 font-bold">
               {{ t('spending.d22.goesTitle') }}<HelpButton :text="t('spending.d22.goesHelp')" />
             </h2>
             <OpenLink
@@ -471,7 +496,7 @@ const checkText = (c: SpendCheck) =>
           </div>
           <span
             v-if="goes.short"
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             ><Pill
               tone="warn"
               icon="alert"

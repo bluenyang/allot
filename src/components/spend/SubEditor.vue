@@ -305,10 +305,10 @@ async function confirmDelete() {
           :placeholder="t('subscriptions.namePh')"
           data-testid="sub-name"
       /></Field>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="e-cat-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.category') }}</span
         >
         <Chips
@@ -326,10 +326,10 @@ async function confirmDelete() {
           v-model="edit.plan"
           :placeholder="t('subscriptions.planPh')"
       /></Field>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="e-st-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.status') }}</span
         >
         <Seg
@@ -339,12 +339,12 @@ async function confirmDelete() {
         />
       </div>
       <div
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
         data-testid="sub-pay"
       >
         <span
           id="e-pay-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.pay.label') }}</span
         >
         <Seg
@@ -369,7 +369,7 @@ async function confirmDelete() {
           full
         />
         <span
-          class="hint"
+          class="m-0 text-13 leading-[1.45] text-ink-3"
           data-testid="sub-pay-hint"
           >{{ payHint }}</span
         >
@@ -377,15 +377,21 @@ async function confirmDelete() {
     </template>
 
     <template v-else>
-      <div :class="edit.currency !== 'KRW' ? 'g2' : undefined">
-        <div class="fld">
+      <div
+        :class="
+          edit.currency !== 'KRW'
+            ? 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]'
+            : undefined
+        "
+      >
+        <div class="fld flex min-w-0 flex-col gap-2">
           <label
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             for="e-amount"
-            >{{ t('subscriptions.amount') }} <span class="req">*</span></label
+            >{{ t('subscriptions.amount') }} <span class="text-warn-ink">*</span></label
           >
           <div
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             style="flex-wrap: nowrap"
           >
             <CurrencyPick
@@ -406,10 +412,10 @@ async function confirmDelete() {
         </div>
         <div
           v-if="edit.currency !== 'KRW'"
-          class="fld"
+          class="fld flex min-w-0 flex-col gap-2"
         >
           <label
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             for="e-vat"
             >VAT (%) <HelpButton :text="t('subscriptions.vatTip', { rate: fx })"
           /></label>
@@ -421,11 +427,11 @@ async function confirmDelete() {
           />
         </div>
       </div>
-      <div class="g2">
-        <div class="fld">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
+        <div class="fld flex min-w-0 flex-col gap-2">
           <span
             id="e-cy-l"
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('subscriptions.billingCycle') }}</span
           >
           <Seg
@@ -434,11 +440,11 @@ async function confirmDelete() {
             labelledby="e-cy-l"
           />
         </div>
-        <div class="fld">
+        <div class="fld flex min-w-0 flex-col gap-2">
           <span
             id="e-next-l"
-            class="lbl"
-            >{{ t('subscriptions.nextDate') }} <span class="req">*</span></span
+            class="m-0 block text-13 font-semibold text-label"
+            >{{ t('subscriptions.nextDate') }} <span class="text-warn-ink">*</span></span
           >
           <DateField
             id="e-next"
@@ -448,11 +454,11 @@ async function confirmDelete() {
           />
         </div>
       </div>
-      <div class="g2">
-        <div class="fld">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
+        <div class="fld flex min-w-0 flex-col gap-2">
           <span
             id="e-path-l"
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('subscriptions.path') }} <HelpButton :text="t('subscriptions.pathTip')"
           /></span>
           <Dropdown
@@ -464,12 +470,12 @@ async function confirmDelete() {
             labelledby="e-path-l"
           />
         </div>
-        <div class="fld">
-          <span class="lbl"
+        <div class="fld flex min-w-0 flex-col gap-2">
+          <span class="m-0 block text-13 font-semibold text-label"
             >{{ t('subscriptions.colReceipt') }} <HelpButton :text="t('subscriptions.receiptTip')"
           /></span>
           <span
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             style="min-height: 44px"
             ><Switch
               v-model="edit.verified"
@@ -509,7 +515,7 @@ async function confirmDelete() {
         >.
         {{ t('subscriptions.overrideOutro') }}
         <span
-          class="hrow"
+          class="hrow flex flex-wrap items-center gap-2.5"
           style="margin-top: 6px"
           ><Button
             v-for="c in overridden.changes"
@@ -568,7 +574,7 @@ async function confirmDelete() {
         >{{ t('common.back') }}</Button
       >
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{
           step === 2 ? t('subscriptions.saveHint') : t('common.stepOf', { n: step, total: 2 })
@@ -607,7 +613,7 @@ async function confirmDelete() {
     @close="askDel = false"
   >
     <Note>{{ t('subscriptions.deleteBody') }}</Note>
-    <span class="hint">{{ t('subscriptions.deleteHint') }}</span>
+    <span class="text-13 text-ink-3">{{ t('subscriptions.deleteHint') }}</span>
     <Note
       v-if="error"
       warn

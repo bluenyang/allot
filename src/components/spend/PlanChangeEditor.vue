@@ -267,15 +267,15 @@ async function confirmDelete() {
           data-testid="pc-sub"
         />
       </Field>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="c-eff-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.effective')
           }}<HelpButton
             :text="undated ? t('subscriptions.dateHintUndated') : t('subscriptions.dateHintDated')"
         /></span>
-        <span class="hrow"
+        <span class="hrow flex flex-wrap items-center gap-2.5"
           ><Switch
             v-model="undated"
             :label="t('subscriptions.noDate')"
@@ -301,14 +301,14 @@ async function confirmDelete() {
           v-model="planText"
           :placeholder="t('subscriptions.newPlanPh')"
       /></Field>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <label
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           for="c-amt"
           >{{ t('subscriptions.newAmount') }}</label
         >
         <div
-          class="hrow"
+          class="hrow flex flex-wrap items-center gap-2.5"
           style="flex-wrap: nowrap"
         >
           <CurrencyPick
@@ -336,10 +336,10 @@ async function confirmDelete() {
           decimal
           prefix=""
       /></Field>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="c-cy-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.billingCycle') }}</span
         >
         <Seg
@@ -348,10 +348,10 @@ async function confirmDelete() {
           labelledby="c-cy-l"
         />
       </div>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="c-st-l"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('subscriptions.status') }}</span
         >
         <Seg
@@ -359,7 +359,9 @@ async function confirmDelete() {
           :items="statusOpts"
           labelledby="c-st-l"
         />
-        <span class="hint">{{ t('subscriptions.cancelHint') }}</span>
+        <span class="m-0 text-13 leading-[1.45] text-ink-3">{{
+          t('subscriptions.cancelHint')
+        }}</span>
       </div>
       <Field
         v-slot="{ id }"
@@ -416,7 +418,7 @@ async function confirmDelete() {
         >{{ t('common.back') }}</Button
       >
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{
           step === 2 ? t('subscriptions.saveHint') : t('common.stepOf', { n: step, total: 2 })

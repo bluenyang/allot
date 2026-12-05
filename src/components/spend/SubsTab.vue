@@ -453,11 +453,11 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 
 <template>
   <div
-    class="spbody"
+    class="spbody flex min-w-0 flex-col"
     data-testid="spend-subs"
   >
     <section
-      class="stats spstats"
+      class="grid grid-cols-[repeat(auto-fit,_minmax(170px,_1fr))] gap-3 px-5 pt-4 pb-1 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[760px]:gap-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
       :aria-label="t('subscriptions.summaryLabel')"
     >
       <StatTile
@@ -513,13 +513,15 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 
     <!-- 목록 -->
     <template v-if="view === 'list'">
-      <div class="ltool">
+      <div
+        class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+      >
         <Seg
           v-model="status"
           :items="statusOpts"
           :label="t('subscriptions.byStatus')"
         />
-        <span class="spsearch"
+        <span class="spsearch inline-flex items-center gap-1.5 text-ink-3 max-[760px]:w-full"
           ><Icon
             name="search"
             :size="16" /><TextInput
@@ -539,48 +541,56 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           :title="t('subscriptions.path')"
         />
         <span style="flex-grow: 1" />
-        <span class="hint num"
+        <span class="text-12 text-ink-3 tabular-nums"
           >{{ periodLabel(ym) || ym.replace('-', '. ') }} ·
           {{ t('subscriptions.count', { n: shown.length }) }}</span
         >
       </div>
       <div
         v-if="shown.length"
-        class="tw dk-only"
+        class="relative overflow-x-auto max-[760px]:hidden!"
       >
-        <table class="tbl sptbl">
+        <table class="tbl sptbl w-full border-collapse text-14">
           <thead>
             <tr>
-              <th scope="col">{{ t('subscriptions.colService') }}</th>
+              <th
+                class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                scope="col"
+              >
+                {{ t('subscriptions.colService') }}
+              </th>
               <th
                 scope="col"
-                class="r nw"
+                class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
                 {{ t('subscriptions.colCharge') }}
               </th>
               <th
                 scope="col"
-                class="r nw"
+                class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
                 {{ t('subscriptions.colMonthly') }}
               </th>
               <th
                 scope="col"
-                class="nw"
+                class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
                 {{ t('subscriptions.colNext') }}
               </th>
               <th
                 scope="col"
-                class="nw"
+                class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
                 {{ t('spending.d22.colState') }}
               </th>
               <th
                 scope="col"
-                class="r nw"
+                class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
-                <span class="sr-only">{{ t('common.edit') }}</span>
+                <span
+                  class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
+                  >{{ t('common.edit') }}</span
+                >
               </th>
             </tr>
           </thead>
@@ -591,14 +601,16 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               :class="{ off: r.p.status === 'cancelled' }"
               :data-sub="r.base.id"
             >
-              <td class="nmc">
+              <td
+                class="nmc w-full max-w-0 border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+              >
                 <b
                   v-ell
-                  class="spnm"
+                  class="block max-w-full min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap"
                   >{{ r.p.name }}</b
                 ><small
                   v-ell
-                  class="hint spsub"
+                  class="block max-w-full min-w-0 overflow-hidden text-12 font-normal text-ellipsis whitespace-nowrap text-ink-3"
                   >{{ subLine(r)
                   }}<template v-if="r.pending">
                     · {{ t('subscriptions.pendingChange') }}</template
@@ -606,45 +618,51 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 >
               </td>
               <td
-                class="r num"
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
                 style="white-space: nowrap; color: var(--ink-2)"
               >
                 {{ chargeText(r) }}
               </td>
               <td
-                class="r num"
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
                 style="white-space: nowrap; font-weight: 600; color: var(--out-ink)"
               >
                 {{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}
               </td>
-              <td class="num nw">
+              <td
+                class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+              >
                 {{ r.next ? fmtDate(r.next) : '—'
                 }}<small
                   v-if="r.nextCharge"
-                  class="hint spsub"
+                  class="block text-12 font-normal text-ink-3"
                   data-testid="sub-next-charge"
                   >{{ nextChargeText(r.nextCharge) }}</small
                 >
               </td>
-              <td class="nw">
-                <span class="stcell"
+              <td
+                class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+              >
+                <span class="flex flex-col items-start gap-1"
                   ><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
                   <span
-                    class="hrow"
+                    class="hrow flex flex-wrap items-center gap-2.5"
                     style="gap: 6px; flex-wrap: nowrap"
                     :style="{ color: paidCell(r).color }"
                     ><Icon
                       :name="paidCell(r).icon"
                       :size="15"
                     /><span
-                      class="num"
+                      class="tabular-nums"
                       style="font-size: 13px"
                       >{{ paidCell(r).text }}</span
                     ></span
                   ></span
                 >
               </td>
-              <td class="r nw">
+              <td
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+              >
                 <RowActions
                   :slots="2"
                   :items="acts(r)"
@@ -656,35 +674,39 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
       </div>
       <div
         v-if="shown.length"
-        class="ph-only spcards"
+        class="hidden flex-col gap-2.5 px-4 py-3 max-[760px]:flex!"
       >
         <div
+          class="flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3"
           v-for="r in shown"
           :key="r.base.id"
-          :class="['spc', { off: r.p.status === 'cancelled' }]"
+          :class="[{ 'off opacity-65': r.p.status === 'cancelled' }]"
           :data-sub="r.base.id"
         >
-          <div class="spc1">
-            <span class="spcn"
-              ><b v-ell>{{ r.p.name }}</b
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
+              ><b
+                class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold text-ellipsis whitespace-nowrap"
+                v-ell
+                >{{ r.p.name }}</b
               ><small
                 v-ell
-                class="hint"
+                class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
                 >{{ r.next ? fmtDate(r.next) : '—' }} · {{ chargeText(r) }} ·
                 {{ subLine(r) }}</small
               ></span
             >
-            <span class="spamt"
+            <span class="spamt flex flex-col items-end gap-0.5"
               ><b
-                class="num"
+                class="text-15 font-bold whitespace-nowrap text-spend-ink tabular-nums"
                 style="color: var(--out-ink)"
                 >{{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}</b
-              ><small class="hint">{{ t('subscriptions.colMonthly') }}</small></span
+              ><small class="text-11 text-ink-3">{{ t('subscriptions.colMonthly') }}</small></span
             >
           </div>
-          <div class="spc1">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span
-              class="hrow"
+              class="hrow flex flex-wrap items-center gap-2.5"
               style="gap: 6px"
               :style="{ color: paidCell(r).color }"
               ><Icon
@@ -693,7 +715,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               /><span style="font-size: 13px">{{ paidCell(r).text }}</span></span
             >
             <span
-              class="hrow"
+              class="hrow flex flex-wrap items-center gap-2.5"
               style="gap: 6px; flex-wrap: nowrap"
               ><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
               <RowActions
@@ -712,8 +734,10 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 
     <!-- 전환 미리보기 -->
     <template v-else-if="view === 'preview'">
-      <div class="ltool">
-        <span class="hint">{{ t('subscriptions.compareMonth') }}</span
+      <div
+        class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+      >
+        <span class="text-12 text-ink-3">{{ t('subscriptions.compareMonth') }}</span
         ><MonthPicker
           v-model="from"
           :now="thisYm()"
@@ -724,7 +748,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           name="next"
           :size="16"
         />
-        <span class="hint">{{ t('subscriptions.afterMonth') }}</span
+        <span class="text-12 text-ink-3">{{ t('subscriptions.afterMonth') }}</span
         ><MonthPicker
           v-model="to"
           :now="thisYm()"
@@ -732,16 +756,31 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           :group="t('subscriptions.afterMonth')"
         />
       </div>
-      <div class="tw">
-        <table class="tbl sptbl">
+      <div class="relative overflow-x-auto">
+        <table class="tbl sptbl w-full border-collapse text-14">
           <thead>
             <tr>
-              <th scope="col">{{ t('subscriptions.colService') }}</th>
-              <th scope="col">{{ from.replace('-', '.') }}</th>
-              <th scope="col">{{ to.replace('-', '.') }}</th>
+              <th
+                class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                scope="col"
+              >
+                {{ t('subscriptions.colService') }}
+              </th>
+              <th
+                class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                scope="col"
+              >
+                {{ from.replace('-', '.') }}
+              </th>
+              <th
+                class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                scope="col"
+              >
+                {{ to.replace('-', '.') }}
+              </th>
               <th
                 scope="col"
-                class="r"
+                class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
                 {{ t('subscriptions.monthlyDiff') }}
               </th>
@@ -752,34 +791,62 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               v-for="r in cmp.changed"
               :key="r.id"
             >
-              <td><b>{{ r.name }}</b></td>
-              <td>{{ planAmt(r.before) }}</td>
-              <td>{{ planAmt(r.after) }}</td>
+              <td class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5">
+                <b>{{ r.name }}</b>
+              </td>
+              <td class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5">
+                {{ planAmt(r.before) }}
+              </td>
+              <td class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5">
+                {{ planAmt(r.after) }}
+              </td>
               <td
-                class="r num"
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5"
                 :style="{ color: toneOf(r.diff) }"
               >
                 {{ signed(r.diff) }}
               </td>
             </tr>
             <tr v-if="cmp.rest > 0 || !cmp.changed.length">
-              <td>
+              <td class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5">
                 {{
                   cmp.changed.length
                     ? t('subscriptions.restN', { n: cmp.rest })
                     : t('subscriptions.sameAsPrev')
                 }}
               </td>
-              <td class="hint">{{ t('subscriptions.noChange') }}</td>
-              <td class="hint">{{ t('subscriptions.noChange') }}</td>
-              <td class="r num hint">{{ fmtMoney(0) }}</td>
+              <td
+                class="border-b border-b-pale px-3.5 py-2.5 align-middle text-12 text-ink-3 first:pl-5 last:pr-5"
+              >
+                {{ t('subscriptions.noChange') }}
+              </td>
+              <td
+                class="border-b border-b-pale px-3.5 py-2.5 align-middle text-12 text-ink-3 first:pl-5 last:pr-5"
+              >
+                {{ t('subscriptions.noChange') }}
+              </td>
+              <td
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle text-12 text-ink-3 tabular-nums first:pl-5 last:pr-5"
+              >
+                {{ fmtMoney(0) }}
+              </td>
             </tr>
             <tr style="font-weight: 700">
-              <td>{{ t('subscriptions.sum') }}</td>
-              <td class="num">{{ fmtMoney(cmp.sa) }}</td>
-              <td class="num">{{ fmtMoney(cmp.sb) }}</td>
+              <td class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5">
+                {{ t('subscriptions.sum') }}
+              </td>
               <td
-                class="r num"
+                class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums first:pl-5 last:pr-5"
+              >
+                {{ fmtMoney(cmp.sa) }}
+              </td>
+              <td
+                class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums first:pl-5 last:pr-5"
+              >
+                {{ fmtMoney(cmp.sb) }}
+              </td>
+              <td
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5"
                 :style="{ color: toneOf(cmp.sb - cmp.sa) }"
               >
                 {{ signed(Math.round(cmp.sb) - Math.round(cmp.sa)) }}
@@ -788,7 +855,11 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           </tbody>
         </table>
       </div>
-      <p class="spfoot">{{ previewNote }}</p>
+      <p
+        class="spfoot m-0 border-t border-t-line bg-soft px-5 py-3 text-12 text-ink-3 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+      >
+        {{ previewNote }}
+      </p>
     </template>
 
     <!-- 변경 일정 -->
@@ -796,17 +867,17 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
       <div
         v-for="r in changeRows"
         :key="r.c.id"
-        class="lgr spchg"
+        class="lgr flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-5 py-2.5 text-left text-ink max-[760px]:pr-3.5 max-[760px]:pl-3.5"
         :data-change="r.c.id"
       >
         <span
-          class="lgl num"
+          class="min-w-9 flex-none text-13 text-ink-3 tabular-nums"
           style="min-width: 84px"
           >{{ r.c.effective ? fmtDate(r.c.effective) : t('subscriptions.noDate') }}</span
         >
-        <span class="lgn"
-          ><b>{{ r.title }}</b
-          ><small>{{
+        <span class="lgn flex min-w-0 flex-1 flex-col gap-0.5"
+          ><b class="text-14 font-semibold">{{ r.title }}</b
+          ><small class="text-12 text-ink-3">{{
             r.c.effective
               ? r.detail
               : [r.detail, t('subscriptions.undatedHint')].filter(Boolean).join(' · ')
@@ -814,7 +885,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         >
         <b
           v-if="r.effect !== null && Math.round(r.effect) !== 0"
-          class="lga num"
+          class="text-right text-14 font-semibold whitespace-nowrap tabular-nums"
           :style="{ color: toneOf(r.effect) }"
           >{{ signed(Math.round(r.effect)) }}</b
         >
@@ -839,14 +910,16 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 
     <!-- 이체액 계산 -->
     <template v-else>
-      <div class="spcalcs">
+      <div
+        class="grid grid-cols-[repeat(auto-fit,_minmax(260px,_1fr))] gap-3 px-5 py-4 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+      >
         <div
           v-for="(c, i) in calcs"
           :key="c.m"
-          class="spk"
+          class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
         >
-          <div class="sch">
-            <h3>
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="m-0 text-14 font-bold">
               {{ c.title
               }}<HelpButton
                 v-if="i === 0"
@@ -857,17 +930,19 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           <KvTiles :items="c.lines.map((l) => ({ k: l.k, v: l.v }))" />
         </div>
       </div>
-      <div class="ltool">
+      <div
+        class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+      >
         <b style="font-size: 14px">{{ t('subscriptions.needed12') }}</b>
         <span style="flex-grow: 1" />
-        <span class="hint">{{ t('subscriptions.startMonth') }}</span
+        <span class="text-12 text-ink-3">{{ t('subscriptions.startMonth') }}</span
         ><MonthPicker
           v-model="chartFrom"
           :now="thisYm()"
           sm
           :group="t('subscriptions.startMonth')"
         />
-        <span class="hint">{{ t('spending.d22.shareMonth') }}</span
+        <span class="text-12 text-ink-3">{{ t('spending.d22.shareMonth') }}</span
         ><MonthPicker
           v-model="pick"
           :now="thisYm()"
@@ -883,24 +958,36 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           current="var(--out)"
         />
       </div>
-      <div class="tw">
-        <table class="tbl sptbl">
-          <caption class="sr-only">
+      <div class="relative overflow-x-auto">
+        <table class="tbl sptbl w-full border-collapse text-14">
+          <caption
+            class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
+          >
             {{ t('subscriptions.shareTitle', { ym: pick.replace('-', '.') }) }}
           </caption>
           <thead>
             <tr>
-              <th scope="col">{{ t('subscriptions.colService') }}</th>
-              <th scope="col">{{ t('subscriptions.colPlan') }}</th>
+              <th
+                class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                scope="col"
+              >
+                {{ t('subscriptions.colService') }}
+              </th>
+              <th
+                class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                scope="col"
+              >
+                {{ t('subscriptions.colPlan') }}
+              </th>
               <th
                 scope="col"
-                class="r"
+                class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
                 {{ t('subscriptions.colMonthly') }}
               </th>
               <th
                 scope="col"
-                class="r"
+                class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
                 {{ t('subscriptions.colShare') }}
               </th>
@@ -911,10 +998,24 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               v-for="i in shares"
               :key="i.id"
             >
-              <td>{{ i.name }}</td>
-              <td class="hint">{{ i.plan }}</td>
-              <td class="r num">{{ fmtMoney(i.monthly) }}</td>
-              <td class="r num hint">{{ i.pct }}</td>
+              <td class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5">
+                {{ i.name }}
+              </td>
+              <td
+                class="border-b border-b-pale px-3.5 py-2.5 align-middle text-12 text-ink-3 first:pl-5 last:pr-5"
+              >
+                {{ i.plan }}
+              </td>
+              <td
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5"
+              >
+                {{ fmtMoney(i.monthly) }}
+              </td>
+              <td
+                class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle text-12 text-ink-3 tabular-nums first:pl-5 last:pr-5"
+              >
+                {{ i.pct }}
+              </td>
             </tr>
           </tbody>
         </table>

@@ -502,10 +502,12 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
 
 <template>
   <div
-    class="spbody"
+    class="spbody flex min-w-0 flex-col"
     data-testid="spend-inst"
   >
-    <div class="ltool">
+    <div
+      class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+    >
       <Seg
         v-model="status"
         :items="statusOpts"
@@ -517,7 +519,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         :title="t('spending.inst.howLabel')"
       />
       <span style="flex-grow: 1" />
-      <span class="hint">{{ t('spending.inst.order') }}</span>
+      <span class="text-12 text-ink-3">{{ t('spending.inst.order') }}</span>
     </div>
 
     <EmptyState
@@ -526,30 +528,36 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
       :hint="t('spending.emptyInst')"
     />
     <div
+      class="flex flex-col gap-3 border-t border-t-line px-5 py-4 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
       v-for="c in list"
       :key="c.i.s.id"
       :class="['spi', { off: c.off }]"
       :data-spending="c.i.s.id"
     >
-      <div class="spi1">
-        <span class="spcn"
+      <div
+        class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 [.spi.off_&]:opacity-75"
+      >
+        <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
           ><b
             v-ell
-            class="spnm"
+            class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold text-ellipsis whitespace-nowrap"
             style="font-size: 15px"
             >{{ c.i.s.name }}</b
           ><small
             v-ell
-            class="hint"
+            class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
             >{{ c.note }}</small
           ></span
         >
         <span
-          class="hrow"
+          class="hrow flex flex-wrap items-center gap-2.5"
           style="gap: 10px; justify-content: flex-end"
         >
-          <span class="spamt"
-            ><b class="num">{{ c.amount }}</b><small class="hint">{{ c.eachLbl }}</small></span
+          <span class="spamt flex flex-col items-end gap-0.5"
+            ><b class="text-15 font-bold whitespace-nowrap text-spend-ink tabular-nums">{{
+              c.amount
+            }}</b
+            ><small class="text-11 text-ink-3">{{ c.eachLbl }}</small></span
           >
           <Mark
             v-if="c.mk"
@@ -570,9 +578,9 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
       />
       <!-- rule 6: the row's actions are icons in one zone: 실제 금액, 회차 보기 (opens the rounds), 고치기 -->
       <span
-        class="racts"
+        class="racts inline-flex flex-none items-center justify-end gap-2.5"
         style="align-self: flex-end"
-        ><span class="rai">
+        ><span class="inline-flex items-center justify-end gap-0.5">
           <IconButton
             v-if="c.of"
             icon="receipt"
@@ -601,16 +609,16 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
 
       <div
         v-if="det && opened === c.i.s.id"
-        class="spdet"
+        class="flex flex-col gap-3 rounded-[10px] border border-line bg-panel p-3.5"
         :data-detail="c.i.s.id"
       >
         <div
-          class="hrow"
+          class="hrow flex flex-wrap items-center gap-2.5"
           style="justify-content: space-between"
         >
-          <span class="hint">{{ det.sub }}</span>
+          <span class="text-12 text-ink-3">{{ det.sub }}</span>
           <span
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             style="gap: 6px"
           >
             <Button
@@ -648,31 +656,57 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
           >{{ error }}</Note
         >
         <KvTiles :items="det.stats" />
-        <div class="spkvl">
-          <span><span class="hint">{{ t('spending.inst.payLabel') }}</span> {{ det.pay }}</span
+        <div class="flex flex-wrap gap-x-4.5 gap-y-1.5 text-13">
+          <span
+            ><span class="text-12 text-ink-3">{{ t('spending.inst.payLabel') }}</span>
+            {{ det.pay }}</span
           ><span
-            ><span class="hint">{{ t('spending.inst.whereLabel') }}</span> {{ det.where }}</span
+            ><span class="text-12 text-ink-3">{{ t('spending.inst.whereLabel') }}</span>
+            {{ det.where }}</span
           >
         </div>
-        <div class="tw">
-          <table class="tbl sptbl">
+        <div class="relative overflow-x-auto">
+          <table class="tbl sptbl w-full border-collapse text-14">
             <thead>
               <tr>
-                <th scope="col">{{ t('spending.inst.col.round') }}</th>
-                <th scope="col">{{ t('spending.inst.col.date') }}</th>
+                <th
+                  class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                  scope="col"
+                >
+                  {{ t('spending.inst.col.round') }}
+                </th>
+                <th
+                  class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                  scope="col"
+                >
+                  {{ t('spending.inst.col.date') }}
+                </th>
                 <th
                   scope="col"
-                  class="r"
+                  class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
                 >
                   {{ t('spending.inst.col.amount') }}
                 </th>
-                <th scope="col">{{ t('spending.inst.col.reflect') }}</th>
-                <th scope="col">{{ t('spending.inst.col.state') }}</th>
+                <th
+                  class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                  scope="col"
+                >
+                  {{ t('spending.inst.col.reflect') }}
+                </th>
+                <th
+                  class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+                  scope="col"
+                >
+                  {{ t('spending.inst.col.state') }}
+                </th>
                 <th
                   scope="col"
-                  class="r"
+                  class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
                 >
-                  <span class="sr-only">{{ t('common.edit') }}</span>
+                  <span
+                    class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
+                    >{{ t('common.edit') }}</span
+                  >
                 </th>
               </tr>
             </thead>
@@ -682,46 +716,58 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
                 :key="x.r.no"
                 :class="{ off: x.st === 'merged' }"
               >
-                <td class="num">{{ x.label }}</td>
                 <td
-                  class="num"
+                  class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+                >
+                  {{ x.label }}
+                </td>
+                <td
+                  class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
                   :data-paid-in="x.paidIn ? x.rym : undefined"
                 >
                   {{ x.r.date
                   }}<small
                     v-if="x.paidIn"
-                    class="hint spsub"
+                    class="block text-12 font-normal text-ink-3"
                     >{{ x.paidIn }}</small
                   >
                 </td>
                 <td
-                  class="r num"
+                  class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
                   style="font-weight: 600"
                 >
                   {{ fmtMoney(x.r.amount)
                   }}<small
                     v-if="x.r.edited && x.st !== 'merged'"
                     v-tip="t('spending.inst.editedTitle')"
-                    class="hint"
+                    class="text-12 text-ink-3"
                     tabindex="0"
                     >{{ t('spending.inst.edited') }}</small
                   >
                   <small
                     v-if="x.mk?.cls === 'ok' && x.mk.hasD"
-                    class="hint spsub"
+                    class="block text-12 font-normal text-ink-3"
                     :style="{ color: x.mk.dfg }"
                     >{{ x.mk.actL }} · {{ x.mk.d }}</small
                   >
                 </td>
-                <td>{{ x.reflect }}</td>
-                <td>
+                <td
+                  class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+                >
+                  {{ x.reflect }}
+                </td>
+                <td
+                  class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+                >
                   <Pill :tone="ST_TONE[x.st]">{{
                     t(`spending.inst.st.${x.st}` as 'spending.inst.st.paid')
                   }}</Pill>
                 </td>
-                <td class="r">
+                <td
+                  class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+                >
                   <span
-                    class="hrow"
+                    class="hrow flex flex-wrap items-center gap-2.5"
                     style="gap: 4px; justify-content: flex-end; flex-wrap: nowrap"
                   >
                     <IconButton
@@ -760,14 +806,14 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         <p
           v-for="(n, k) in det.notes"
           :key="k"
-          class="hint"
+          class="text-12 text-ink-3"
           style="margin: 0"
         >
           {{ n }}
         </p>
         <p
           v-if="det.s.note"
-          class="hint"
+          class="text-12 text-ink-3"
           style="margin: 0"
         >
           <b>{{ t('spending.inst.memo') }}</b> {{ det.s.note }}
@@ -776,16 +822,21 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
     </div>
 
     <section
-      class="spkp"
+      class="grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] gap-3 border-t border-t-line px-5 py-4 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
       :aria-label="t('spending.inst.summaryLabel')"
     >
-      <div class="spk">
-        <div class="sch">
-          <h3>{{ t('spending.inst.k2') }}</h3>
-          <span class="hint">{{ k2.badge }}</span>
+      <div
+        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+      >
+        <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="m-0 text-14 font-bold">{{ t('spending.inst.k2') }}</h3>
+          <span class="text-12 text-ink-3">{{ k2.badge }}</span>
         </div>
-        <b class="num spkv">{{ fmtMoney(k2.value) }} <small class="hint">{{ k2.right }}</small></b>
-        <span class="hint">{{ k2.sub }}</span>
+        <b class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          >{{ fmtMoney(k2.value) }}
+          <small class="text-12 font-semibold text-ink-3">{{ k2.right }}</small></b
+        >
+        <span class="text-12 text-ink-3">{{ k2.sub }}</span>
         <MiniBars
           :bars="k2.bars"
           :label="k2.aria"
@@ -793,15 +844,20 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
           current="var(--out)"
         />
       </div>
-      <div class="spk">
-        <div class="sch">
-          <h3>{{ t('spending.inst.k1') }}</h3>
-          <span class="hint">{{ t('spending.inst.count', { n: k1.n }) }}</span>
+      <div
+        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+      >
+        <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="m-0 text-14 font-bold">{{ t('spending.inst.k1') }}</h3>
+          <span class="text-12 text-ink-3">{{ t('spending.inst.count', { n: k1.n }) }}</span>
         </div>
-        <b class="num spkv"
-          >{{ fmtMoney(k1.left) }} <small class="hint">{{ t('spending.inst.k1Right') }}</small></b
+        <b class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          >{{ fmtMoney(k1.left) }}
+          <small class="text-12 font-semibold text-ink-3">{{
+            t('spending.inst.k1Right')
+          }}</small></b
         >
-        <span class="hint">{{ k1.n ? k1.sub : t('spending.inst.k1Empty') }}</span>
+        <span class="text-12 text-ink-3">{{ k1.n ? k1.sub : t('spending.inst.k1Empty') }}</span>
         <div>
           <PanelRow
             v-for="g in k1.rows"
@@ -813,13 +869,20 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
           />
         </div>
       </div>
-      <div class="spk">
-        <div class="sch">
-          <h3>{{ t('spending.inst.k3') }}<HelpButton :text="t('spending.inst.k3Help')" /></h3>
-          <span class="hint">{{ t('spending.inst.k3Badge', { n: k3.n }) }}</span>
+      <div
+        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+      >
+        <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="m-0 text-14 font-bold">
+            {{ t('spending.inst.k3') }}<HelpButton :text="t('spending.inst.k3Help')" />
+          </h3>
+          <span class="text-12 text-ink-3">{{ t('spending.inst.k3Badge', { n: k3.n }) }}</span>
         </div>
-        <b class="num spkv">{{ fmtMoney(k3.fee) }} <small class="hint">{{ k3.right }}</small></b>
-        <span class="hint">{{ t('spending.inst.k3Sub', { free: k3.free }) }}</span>
+        <b class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          >{{ fmtMoney(k3.fee) }}
+          <small class="text-12 font-semibold text-ink-3">{{ k3.right }}</small></b
+        >
+        <span class="text-12 text-ink-3">{{ t('spending.inst.k3Sub', { free: k3.free }) }}</span>
         <RatioBar
           v-if="k3.n"
           :parts="k3.parts"

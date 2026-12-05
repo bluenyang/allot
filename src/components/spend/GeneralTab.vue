@@ -268,10 +268,12 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 
 <template>
   <div
-    class="spbody"
+    class="spbody flex min-w-0 flex-col"
     data-testid="spend-general"
   >
-    <div class="ltool">
+    <div
+      class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+    >
       <Seg
         v-model="scope"
         :items="scopeOpts"
@@ -293,52 +295,62 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         :title="t('spending.gen.catLabel')"
       />
       <span style="flex-grow: 1" />
-      <span class="hint num">{{ t('spending.gen.countLine', { n: shown.length }) }}</span>
+      <span class="text-12 text-ink-3 tabular-nums">{{
+        t('spending.gen.countLine', { n: shown.length })
+      }}</span>
     </div>
 
     <div
       v-if="shown.length"
-      class="tw dk-only"
+      class="relative overflow-x-auto max-[760px]:hidden!"
     >
-      <table class="tbl sptbl">
+      <table class="tbl sptbl w-full border-collapse text-14">
         <thead>
           <tr>
             <th
               scope="col"
-              class="nw"
+              class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
             >
               {{ t('spending.gen.col.bought') }}
             </th>
-            <th scope="col">{{ t('spending.d22.colName') }}</th>
+            <th
+              class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
+              scope="col"
+            >
+              {{ t('spending.d22.colName') }}
+            </th>
             <th
               scope="col"
-              class="r nw"
+              class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
             >
               {{ t('spending.d22.colExpected') }}
             </th>
             <th
               scope="col"
-              class="r nw"
+              class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
             >
               {{ t('spending.d22.colActual') }}
             </th>
             <th
               scope="col"
-              class="nw"
+              class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
             >
               {{ t('spending.gen.col.reflect') }}
             </th>
             <th
               scope="col"
-              class="nw"
+              class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
             >
               {{ t('spending.gen.col.state') }}
             </th>
             <th
               scope="col"
-              class="r nw"
+              class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
             >
-              <span class="sr-only">{{ t('common.edit') }}</span>
+              <span
+                class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
+                >{{ t('common.edit') }}</span
+              >
             </th>
           </tr>
         </thead>
@@ -350,35 +362,37 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
             :data-spending="r.s.id"
           >
             <td
-              class="num"
+              class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
               style="color: var(--ink-3); white-space: nowrap"
             >
               {{ fmtDate(r.s.bought) }}
             </td>
-            <td class="nmc">
+            <td
+              class="nmc w-full max-w-0 border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            >
               <b
                 v-ell
-                class="spnm"
+                class="block max-w-full min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap"
                 >{{ r.s.name }}</b
               ><small
                 v-ell
-                class="hint spsub"
+                class="block max-w-full min-w-0 overflow-hidden text-12 font-normal text-ellipsis whitespace-nowrap text-ink-3"
                 >{{ [r.s.category, r.pay, r.s.note].filter(Boolean).join(' · ') }}</small
               >
             </td>
             <td
-              class="r num"
+              class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
               style="color: var(--ink-3); white-space: nowrap"
             >
               {{ fmtMoney(r.krw)
               }}<small
                 v-if="r.orig"
-                class="hint spsub"
+                class="block text-12 font-normal text-ink-3"
                 >{{ r.orig }}</small
               >
             </td>
             <td
-              class="r num"
+              class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
               style="white-space: nowrap"
             >
               <b :style="{ color: r.mk?.cls === 'ok' ? 'var(--out-ink)' : 'var(--ink-3)' }">{{
@@ -386,20 +400,23 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               }}</b
               ><small
                 v-if="r.mk?.hasD"
-                class="hint spsub"
+                class="block text-12 font-normal text-ink-3"
                 :style="{ color: r.mk.dfg }"
                 >{{ r.mk.d }}</small
               >
             </td>
             <td
-              class="nw"
+              class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
               :data-paid-in="r.paidIn ? r.rym : undefined"
             >
-              <span>{{ r.month }}</span><small class="hint spsub">{{ r.where }}</small>
+              <span>{{ r.month }}</span
+              ><small class="block text-12 font-normal text-ink-3">{{ r.where }}</small>
             </td>
-            <td>
+            <td
+              class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            >
               <span
-                class="hrow"
+                class="hrow flex flex-wrap items-center gap-2.5"
                 style="gap: 6px"
                 ><Mark
                   v-if="r.mk"
@@ -416,7 +433,9 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 ></span
               >
             </td>
-            <td class="r nw">
+            <td
+              class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            >
               <span>
                 <RowActions
                   :slots="2"
@@ -431,20 +450,24 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 
     <div
       v-if="shown.length"
-      class="ph-only spcards"
+      class="hidden flex-col gap-2.5 px-4 py-3 max-[760px]:flex!"
     >
       <div
+        class="flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3"
         v-for="r in shown"
         :key="r.s.id"
-        :class="['spc', { off: r.st === 'cancelled' }]"
+        :class="[{ 'off opacity-65': r.st === 'cancelled' }]"
         :data-spending="r.s.id"
       >
-        <div class="spc1">
-          <span class="spcn"
-            ><b v-ell>{{ r.s.name }}</b
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
+            ><b
+              class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold text-ellipsis whitespace-nowrap"
+              v-ell
+              >{{ r.s.name }}</b
             ><small
               v-ell
-              class="hint"
+              class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
               >{{ fmtDate(r.s.bought) }} · {{ r.pay }} · {{ r.paidIn || r.month }}</small
             ></span
           ><Mark
@@ -453,19 +476,19 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
             focusable
           />
         </div>
-        <div class="spc1">
-          <span class="spcn"
-            ><small class="hint"
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
+            ><small class="text-12 text-ink-3"
               >{{ t('spending.d22.colExpected') }} {{ fmtMoney(r.krw)
               }}<template v-if="r.orig"> · {{ r.orig }}</template></small
             ><b
-              class="num"
+              class="text-15 font-semibold tabular-nums"
               style="font-size: 16px; color: var(--out-ink)"
               >{{ actualText(r) }}</b
             ></span
           >
           <span
-            class="hrow"
+            class="hrow flex flex-wrap items-center gap-2.5"
             style="gap: 6px; flex-wrap: nowrap"
           >
             <RowActions
@@ -484,27 +507,36 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
     />
 
     <section
-      class="spkp"
+      class="grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] gap-3 border-t border-t-line px-5 py-4 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
       :aria-label="t('spending.gen.summaryLabel')"
     >
-      <div class="spk">
-        <div class="sch">
-          <h3>{{ t('spending.gen.k1', { month: mon(ym) }) }}</h3>
-          <span class="hint">{{ t('spending.gen.count', { n: k1.n }) }}</span>
+      <div
+        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+      >
+        <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="m-0 text-14 font-bold">{{ t('spending.gen.k1', { month: mon(ym) }) }}</h3>
+          <span class="text-12 text-ink-3">{{ t('spending.gen.count', { n: k1.n }) }}</span>
         </div>
-        <b class="num spkv">{{ fmtMoney(k1.total) }}</b>
-        <span class="hint">{{ k1.n ? k1.names : t('spending.gen.k1Empty') }}</span>
+        <b class="spkv text-20 font-bold wrap-anywhere tabular-nums">{{ fmtMoney(k1.total) }}</b>
+        <span class="text-12 text-ink-3">{{ k1.n ? k1.names : t('spending.gen.k1Empty') }}</span>
         <RatioBar
           :parts="k1Parts"
           :label="t('spending.gen.k1Aria', { rem: fmtMoney(k1.rem), subs: fmtMoney(k1.subs) })"
         />
       </div>
-      <div class="spk">
-        <div class="sch">
-          <h3>{{ t('spending.gen.k2') }}<HelpButton :text="t('spending.gen.k2Sub')" /></h3>
-          <span class="hint">{{ t('spending.gen.count', { n: k2.n }) }}</span>
+      <div
+        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+      >
+        <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="m-0 text-14 font-bold">
+            {{ t('spending.gen.k2') }}<HelpButton :text="t('spending.gen.k2Sub')" />
+          </h3>
+          <span class="text-12 text-ink-3">{{ t('spending.gen.count', { n: k2.n }) }}</span>
         </div>
-        <b class="num spkv">{{ fmtMoney(k2.total) }} <small class="hint">{{ k2.range }}</small></b>
+        <b class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          >{{ fmtMoney(k2.total) }}
+          <small class="text-12 font-semibold text-ink-3">{{ k2.range }}</small></b
+        >
         <div>
           <PanelRow
             v-for="g in k2.list"
@@ -518,16 +550,20 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         </div>
         <span
           v-if="!k2.list.length"
-          class="hint"
+          class="text-12 text-ink-3"
           >{{ t('spending.gen.k2Empty') }}</span
         >
       </div>
-      <div class="spk">
-        <div class="sch">
-          <h3>{{ t('spending.gen.k3') }}<HelpButton :text="t('spending.gen.k3Sub')" /></h3>
-          <span class="hint">{{ t('spending.gen.k3Badge', { n: k3.n }) }}</span>
+      <div
+        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+      >
+        <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="m-0 text-14 font-bold">
+            {{ t('spending.gen.k3') }}<HelpButton :text="t('spending.gen.k3Sub')" />
+          </h3>
+          <span class="text-12 text-ink-3">{{ t('spending.gen.k3Badge', { n: k3.n }) }}</span>
         </div>
-        <b class="num spkv">{{ fmtMoney(k3.total) }}</b>
+        <b class="spkv text-20 font-bold wrap-anywhere tabular-nums">{{ fmtMoney(k3.total) }}</b>
         <RatioBar
           :parts="k3.parts"
           :label="k3.parts.map((p) => `${p.label} ${fmtMoney(p.value)}`).join(', ')"
