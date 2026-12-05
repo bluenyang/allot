@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 
+import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
@@ -35,7 +36,7 @@ const toApi = {
 }
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), tailwindcss()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   server: {
     // Defence in depth for `pnpm dev` on the host (Docker mounts only the front end):

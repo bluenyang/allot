@@ -1,0 +1,96 @@
+/* Tailwind's names for the tokens of tokens.css (spec 022 R-1). `@theme inline` makes a utility read var(--token) itself,
+   so the light / dark switch in tokens.css reaches every utility; nothing here holds a value of its own.
+   One class per meaning: income (들어옴), send (보냄), spend (지출, --out), rest (여유), warn (경고), bal (잔액), the
+   neutral kinds living / saving / invest, and none. For each meaning: `bg-income` / `border-income` the mark (bar, ribbon,
+   dot), `text-income-ink` the text (the same value as the mark for income, spend, rest, warn; a touch deeper for send),
+   `bg-income-soft` the pale ground. `text-income` is the mark colour as text where a bar and its label share one colour. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-white: #fff;
+  --color-current: currentColor;
+
+  /* 바탕 · 표면 · 선 · 글자 */
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-panel: var(--panel);
+  --color-hover: var(--hover);
+  --color-row-hover: var(--row-hover);
+  --color-tile: var(--tile);
+  --color-soft: var(--soft);
+  --color-sel: var(--sel);
+  --color-hover-2: var(--hover-2);
+  --color-pale: var(--pale);
+  --color-ibh: var(--ibh);
+  --color-iba: var(--iba);
+  --color-field: var(--field);
+  --color-nav-on: var(--nav-on);
+  --color-scroll-h: var(--scroll-h);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-hero-line: var(--hero-line);
+  --color-ink: var(--ink);
+  --color-label: var(--label);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-off: var(--off);
+
+  /* 브랜드 */
+  --color-brand: var(--brand);
+  --color-brand-h: var(--brand-h);
+  --color-brand-soft: var(--brand-bg);
+  --color-brand-line: var(--brand-line);
+  --color-on-brand: var(--on-brand);
+
+  /* text on a filled colour; tooltip and toast */
+  --color-on-warn: var(--on-warn);
+  --color-on-danger: var(--on-danger);
+  --color-on-label: var(--on-label);
+  --color-tip: var(--tip-bg);
+  --color-tip-ink: var(--tip-ink);
+  --color-toast-ic: var(--toast-ic);
+  --color-warn-line: var(--warn-line);
+  --color-warn-box: var(--warn-box);
+  --color-todo: var(--todo-bg);
+  --color-todo-line: var(--todo-line);
+  --color-scrim: var(--scrim);
+
+  --color-income: var(--in);
+  --color-income-ink: var(--in-ink);
+  --color-income-soft: var(--in-bg);
+  --color-send: var(--send);
+  --color-send-ink: var(--send-ink);
+  --color-send-soft: var(--send-bg);
+  --color-spend: var(--out);
+  --color-spend-ink: var(--out-ink);
+  --color-spend-soft: var(--out-bg);
+  --color-rest: var(--rest);
+  --color-rest-ink: var(--rest-ink);
+  --color-rest-soft: var(--rest-bg);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-bg);
+  --color-bal: var(--bal);
+  --color-bal-ink: var(--bal-ink);
+  --color-bal-soft: var(--bal-bg);
+  --color-living: var(--c-living);
+  --color-living-ink: var(--c-living-ink);
+  --color-living-soft: var(--c-living-bg);
+  --color-saving: var(--c-save);
+  --color-saving-ink: var(--c-save-ink);
+  --color-saving-soft: var(--c-save-bg);
+  --color-invest: var(--c-invest);
+  --color-invest-ink: var(--c-invest-ink);
+  --color-invest-soft: var(--c-invest-bg);
+  --color-none: var(--c-none);
+  --color-none-ink: var(--c-none-ink);
+  --color-none-soft: var(--c-none-bg);
+
+  /* 모서리 · 글꼴 */
+  --radius-card: var(--r-card);
+  --radius-ctl: var(--r-ctl);
+  --radius-dlg: var(--r-dlg);
+  --radius-sm: var(--r-sm);
+  --font-ui: var(--f-ui);
+  --font-mono: var(--f-mono);
+}

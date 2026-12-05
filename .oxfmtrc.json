@@ -16,6 +16,10 @@
   "vueIndentScriptAndStyle": false,
   "htmlWhitespaceSensitivity": "css",
   "sortImports": true,
+  "sortTailwindcss": {
+    "stylesheet": "./src/tailwind.css",
+    "attributes": [":class"]
+  },
   "sortPackageJson": true,
   "ignorePatterns": [
     "drizzle/**",

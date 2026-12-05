@@ -2,8 +2,7 @@ import { createApp } from 'vue'
 
 import { i18n } from './i18n'
 
-import './components/ui/tokens.css'
-import './components/ui/kit.css'
+import './tailwind.css'
 import './style.css'
 import { applyTheme, cachedTheme } from './lib/theme'
 import Root from './Root.vue'
