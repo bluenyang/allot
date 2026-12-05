@@ -497,7 +497,7 @@ function exportCsv() {
     <PageSub data-testid="flow-tool">
       <span id="flow-seg-l" class="hint">{{ t('mf.seg') }}</span>
       <Dropdown v-if="phaseRows.length" v-model="phaseModel" :options="phaseOptions" :title="t('mf.seg')" labelledby="flow-seg-l" :off="[NO_PHASE]" data-testid="flow-seg" />
-      <Pill tone="none" :tip="[phaseText, period].filter(Boolean).join('\n')" data-testid="flow-phase">{{ phaseText }}</Pill>
+      <Pill tone="none" :tip="[phaseText, period, phase ? t('mf.phaseTip') : ''].filter(Boolean).join('\n')" data-testid="flow-phase">{{ phaseText }}</Pill>
       <Pill v-if="payTry !== null" tone="warn" data-testid="pay-temp">{{ t('payroll.payTemp') }}</Pill>
       <span class="hint num">{{ phaseNote }}<template v-if="period"> · <span data-testid="flow-period">{{ period }}</span></template></span>
       <template #actions>
@@ -520,7 +520,7 @@ function exportCsv() {
               <span><i class="sw" :style="{ background: mark('spend') }" />{{ t('mf.legend.out') }}</span>
               <span><i class="sw swdash" style="border-color:var(--warn)" />{{ t('mf.legend.short') }}</span>
             </div>
-            <span class="hint">{{ t('mf.mapHint') }}</span>
+            <HelpButton :text="t('mf.mapDesc')" />
           </div>
           <div v-if="!phone" ref="mapEl">
             <FlowRibbons pick :nodes="ribbonNodes" :links="ribbonLinks" :cols="mapCols" :scale="ribbonScale" :width="layout.width" :height="layout.height" :label="mapAria" :selected="pick" :hi="chain" @pick="select" />
@@ -529,8 +529,7 @@ function exportCsv() {
             <FlowMini v-for="m in miniMaps" :key="m.key" :head="m.head" :items="m.items" :color="m.color" :label="m.label" :selected="pick" @pick="select" />
           </div>
           <RatioBar v-if="bar.length" :parts="bar" :label="barLabel" data-testid="flow-bar" />
-          <div class="hrow" style="gap:8px">
-            <span class="hint" style="flex:1 1 200px">{{ t('mf.mapDesc') }}</span>
+          <div class="hrow" style="gap:8px;justify-content:flex-end">
             <Button sm icon="plus" data-testid="add-target" @click="targetEdit = { initial: null }">{{ t('flow.acc.addTarget') }}</Button>
           </div>
         </section>
@@ -577,8 +576,7 @@ function exportCsv() {
               <IconButton icon="pencil" sm :label="t('payroll.editPhaseOf', { name: r.p.name })" @click="phaseEdit = { initial: r.p }" />
             </div>
           </PanelSection>
-          <PanelSection v-if="absent.length" :title="t('flow.absent.title', { n: absent.length })" data-testid="absent">
-            <span class="hint">{{ t('flow.absent.hint') }}</span>
+          <PanelSection v-if="absent.length" :title="t('flow.absent.title', { n: absent.length })" :help="t('flow.absent.hint')" data-testid="absent">
             <div v-for="n in absent" :key="n.id" class="lrow2" data-testid="absent-row" :data-name="n.name">
               <PanelRow plain :name="n.name ?? ''" :sub="n.targetKind ? labelOf(n.targetKind) : ''" dot="var(--c-none)" :amount="fmtMoney(0)" />
               <IconButton icon="pencil" sm :label="t('flow.absent.edit', { name: n.name ?? '' })" @click="editTarget(n.targetId)" />

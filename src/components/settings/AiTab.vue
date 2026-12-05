@@ -23,6 +23,7 @@ import { ApiError } from '../../lib/api'
 import { lang, t } from '../../i18n'
 import { countProposalsByKey, listKeys, type KeyItem } from '../../lib/keys'
 import { sessionScope } from '../../lib/store'
+import HelpButton from '../ui/HelpButton.vue'
 
 const keys = ref<KeyItem[]>([])
 const noExpiry = ref(false)
@@ -108,24 +109,20 @@ const mcpOn = ref(true)
     <Note v-if="error" warn role="alert">{{ error }}</Note>
 
     <section class="scard" data-testid="mcp-server">
-      <div class="sch"><span class="setht"><h2>{{ t('settings.d22.mcpTitle') }}</h2></span>
+      <div class="sch"><span class="setht"><h2>{{ t('settings.d22.mcpTitle') }}<HelpButton :text="[t('settings.d22.mcpDesc'), t('settingsAi.keyScope'), t('oauth.apps.keyPath', { old: oldUrl })].join('\n')" /></h2></span>
         <span class="setht"><Pill>{{ t('shell.soon') }}</Pill><Switch v-model="mcpOn" disabled :label="`${t('settings.d22.mcpSwitch')} · ${t('shell.soon')}`" /></span></div>
-      <span class="hint">{{ t('settings.d22.mcpDesc') }}</span>
       <div class="fld"><span class="lbl">{{ t('settings.d22.mcpUrl') }}</span><CopyRow :value="url" :label="t('settings.d22.copyUrl')" :what="t('settingsAi.whatUrl')" data-testid="mcp-url" /></div>
       <span class="setchips">
         <Pill tone="in" icon="check">{{ t('settings.d22.toolRead') }}</Pill>
         <Pill tone="in" icon="check">{{ t('settings.d22.toolPropose') }}</Pill>
         <Pill icon="info" :tip="t('settings.d22.toolApplyTip')">{{ t('settings.d22.toolApply') }}</Pill>
       </span>
-      <span class="hint">{{ t('settingsAi.keyScope') }}</span>
-      <span class="hint">{{ t('oauth.apps.keyPath', { old: oldUrl }) }}</span>
     </section>
 
     <OAuthCard />
 
     <section class="scard" data-testid="api-keys">
-      <div class="sch"><span class="setht"><h2>{{ t('settingsAi.apiKey') }}</h2><span class="hint num">{{ keys.length }} / {{ max }}</span></span></div>
-      <span class="hint">{{ t('settings.d22.keySub') }}</span>
+      <div class="sch"><span class="setht"><h2>{{ t('settingsAi.apiKey') }}<HelpButton :text="t('settings.d22.keySub')" /></h2><span class="hint num">{{ keys.length }} / {{ max }}</span></span></div>
       <span class="hint" data-testid="keys-sum">{{ t('settingsAi.activeN', { n: keys.length }) }}<template v-if="proposalTotal !== null"> · {{ t('settingsAi.writeProposals') }} <b class="num">{{ proposalTotal }}{{ madeCapped ? '+' : '' }}</b></template></span>
       <ul v-if="keys.length" class="setlist">
         <li v-for="k in keys" :key="k.id" :data-key="k.name">
@@ -142,14 +139,12 @@ const mcpOn = ref(true)
     <ConnectAppsCard />
 
     <section class="scard" data-testid="app-config">
-      <div class="sch"><h2>{{ t('settings.d22.cfgTitle') }}</h2><Seg v-model="cfg" :items="CFGS" :label="t('settings.d22.cfgHow')" /></div>
+      <div class="sch"><h2>{{ t('settings.d22.cfgTitle') }}<HelpButton :text="cfg === 'oauth' ? t('settings.d22.cfgOauth') : t('settings.d22.cfgKey')" /></h2><Seg v-model="cfg" :items="CFGS" :label="t('settings.d22.cfgHow')" /></div>
       <CodeBox :value="cfgText" :label="t('settings.d22.copyCfg')" :what="t('settings.d22.cfgWhat')" :failed="t('settingsAi.copyFailed')" />
-      <span class="hint">{{ cfg === 'oauth' ? t('settings.d22.cfgOauth') : t('settings.d22.cfgKey') }}</span>
     </section>
 
     <section class="scard" data-testid="ai-models">
-      <div class="sch"><h2>{{ t('settingsAi.modelTitle') }}</h2><SoonButton sm icon="plus">{{ t('settings.d22.addModel') }}</SoonButton></div>
-      <span class="hint">{{ t('settingsAi.modelText') }}</span>
+      <div class="sch"><h2>{{ t('settingsAi.modelTitle') }}<HelpButton :text="t('settingsAi.modelText')" /></h2><SoonButton sm icon="plus">{{ t('settings.d22.addModel') }}</SoonButton></div>
       <ul class="setlist">
         <li v-for="p in PROVIDERS" :key="p" aria-disabled="true" class="off"><span class="setnm"><b>{{ p }}</b><small>{{ t('settingsAi.notConnected') }}</small></span><Pill>{{ t('shell.soon') }}</Pill></li>
       </ul>

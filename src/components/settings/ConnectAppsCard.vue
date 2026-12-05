@@ -13,6 +13,7 @@ import { api } from '../../lib/api'
 import { CONNECT_APPS, blockedWithoutOauth, filled, type ConnectApp } from '../../lib/connect-guide'
 import { sessionScope } from '../../lib/store'
 import { t, type MessageKey } from '../../i18n'
+import HelpButton from '../ui/HelpButton.vue'
 
 const origin = window.location.origin
 const fill = computed(() => ({ url: `${origin}/mcp`, origin, keyPh: t('settingsAi.keyPh') }))
@@ -62,7 +63,7 @@ function show(app: ConnectApp) {
 
 <template>
   <section class="scard" aria-labelledby="ca-title" data-testid="connect-apps">
-    <div class="sch"><h2 id="ca-title">{{ t('connect.title') }}</h2><span class="hint">{{ t('connect.sub') }}</span></div>
+    <div class="sch"><h2 id="ca-title">{{ t('connect.title') }}<HelpButton :text="`${t('connect.sub')}\n${t('connect.asOf')}`" /></h2></div>
     <Note v-if="off" role="note">{{ t('connect.oauthOff') }}</Note>
     <ul class="setapps" :aria-label="t('connect.title')">
       <li v-for="app in CONNECT_APPS" :key="app.id">
@@ -71,7 +72,6 @@ function show(app: ConnectApp) {
         </button>
       </li>
     </ul>
-    <span class="hint">{{ t('connect.asOf') }}</span>
   </section>
 
   <Dialog v-if="open" :title="t(open.name)" :hint="`${authLabel(open)} · ${t('connect.asOf')}`" :width="640" data-testid="connect-guide" @close="open = null">

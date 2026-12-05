@@ -36,6 +36,7 @@ import { downloadCsv, wonCell, type CsvCell } from '../../lib/csv'
 import { localToday } from '../../lib/now'
 import type { ActualOf } from '../../lib/actuals'
 import type { Category, Plan, PlanChange, Subscription } from '../../data/types'
+import HelpButton from '../ui/HelpButton.vue'
 
 const props = defineProps<{ ym: string; lines: readonly SubActual[] }>()
 const emit = defineEmits<{ edit: [s: Subscription]; editChange: [c: PlanChange | null]; actual: [of: Extract<ActualOf, { kind: 'sub' }>, name: string, when: string] }>()
@@ -336,12 +337,11 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
     <!-- 이체액 계산 -->
     <template v-else>
       <div class="spcalcs">
-        <div v-for="c in calcs" :key="c.m" class="spk">
-          <div class="sch"><h3>{{ c.title }}</h3></div>
+        <div v-for="(c, i) in calcs" :key="c.m" class="spk">
+          <div class="sch"><h3>{{ c.title }}<HelpButton v-if="i === 0" :text="t('subscriptions.calcFoot')" /></h3></div>
           <KvTiles :items="c.lines.map((l) => ({ k: l.k, v: l.v }))" />
         </div>
       </div>
-      <p class="spfoot">{{ t('subscriptions.calcFoot') }}</p>
       <div class="ltool">
         <b style="font-size:14px">{{ t('subscriptions.needed12') }}</b>
         <span style="flex-grow:1" />

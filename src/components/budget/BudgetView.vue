@@ -19,6 +19,7 @@ import Tabs from '../ui/Tabs.vue'
 import type { Tone } from '../ui/tone'
 import type { RouteLocationRaw } from 'vue-router'
 import { t } from '../../i18n'
+import HelpButton from '../ui/HelpButton.vue'
 
 export interface ViewTile { k: string; tone: Tone; label: string; value: string; sub?: string | { text: string; tip: string }; warn?: string; link?: { label: string; to: RouteLocationRaw } }
 export interface ViewCell { label: string; value: string; sub?: string; big?: boolean; action?: { label: string; aria: string } }
@@ -99,7 +100,7 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
       <div class="pmain">
         <Tabs v-model="tab" :items="tabs" :label="title" />
         <section v-if="tab === listTab" class="scard" style="padding:0;gap:0" data-testid="budget-list">
-          <div class="sch" style="padding:16px 20px 12px"><h2>{{ listTitle }}</h2><span class="hint num" data-testid="budget-sumline">{{ sumLine }} · {{ listHint }}</span></div>
+          <div class="sch" style="padding:16px 20px 12px"><h2>{{ listTitle }}<HelpButton :text="[listHint, note].filter(Boolean).join('\n')" /></h2><span class="hint num" data-testid="budget-sumline">{{ sumLine }}</span></div>
           <div v-if="rows.length" class="gtable"><div class="gtin">
             <div class="gtr hd" aria-hidden="true"><div class="gtm"><span>{{ cols.name }}</span><span class="gta">{{ cols.amount }}</span><span>{{ cols.acct }}</span><span>{{ cols.goal }}</span><span class="gte">{{ cols.end }}</span></div></div>
             <GoalRow v-for="r in rows" :key="r.id" :data-testid="`item-${r.id}`" :name="r.name" :sub="r.sub" :tags="r.tags" :amount="r.amount" :amount-sub="r.amountSub"
@@ -115,7 +116,6 @@ const ink = (tone: StatusTone) => (tone === 'warn' || tone === 'bad' ? 'var(--wa
           </div>
         </section>
         <slot v-else name="tab" />
-        <p v-if="note && tab === listTab" class="hint" style="margin:0">{{ note }}</p>
       </div>
 
       <aside class="paside" :aria-label="t('budget.v.asideLabel')">

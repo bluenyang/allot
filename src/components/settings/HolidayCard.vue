@@ -17,6 +17,7 @@ import { dateText } from '../../lib/format'
 import { localToday } from '../../lib/now'
 import { BUILTIN_SETS } from '../../data/holidays-kr'
 import type { HolidaySet } from '../../data/types'
+import HelpButton from '../ui/HelpButton.vue'
 
 // the calendar loads the holiday rules only when it is opened
 const HolidayCalendar = defineAsyncComponent(() => import('./HolidayCalendar.vue'))
@@ -42,8 +43,7 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
 
 <template>
   <section class="scard" aria-labelledby="g-hol" data-testid="set-holidays">
-    <div class="sch"><h2 id="g-hol">{{ g('holidaySets') }}</h2><Button sm icon="plus" data-testid="hol-add" @click="setEdit = { set: null }">{{ t('settings.d22.addSet') }}</Button></div>
-    <span class="hint">{{ g('holidayIntro') }}</span>
+    <div class="sch"><h2 id="g-hol">{{ g('holidaySets') }}<HelpButton :text="`${g('holidayIntro')}\n${g('holidayNote')}`" /></h2><Button sm icon="plus" data-testid="hol-add" @click="setEdit = { set: null }">{{ t('settings.d22.addSet') }}</Button></div>
     <Note v-if="holErr" warn role="alert">{{ holErr }}</Note>
     <ul class="setlist">
       <li>
@@ -56,7 +56,6 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
         <Switch :model-value="s.enabled" :label="g('setOn', { name: s.name })" @update:model-value="toggleOwn(s, $event)" />
       </li>
     </ul>
-    <span class="hint">{{ g('holidayNote') }}</span>
     <span class="setbtns">
       <Button sm icon="list" :aria-expanded="showYear ? 'true' : 'false'" @click="showYear = !showYear">{{ showYear ? g('closeList') : g('yearList', { year }) }}</Button>
       <Button sm kind="ghost" icon="calendar" :aria-expanded="showCal ? 'true' : 'false'" @click="showCal = !showCal">{{ showCal ? g('closeCalendar') : g('calendar') }}</Button>

@@ -31,6 +31,7 @@ import { showToast } from '../lib/toast'
 import { ApiError } from '../lib/api'
 import type { Account } from '../data/types'
 import { canUndo, decide, listFor, loadProposals, moreProposals, proposalTitle, proposals, shown, summary, undo, when, type Proposal } from '../lib/proposals'
+import HelpButton from '../components/ui/HelpButton.vue'
 
 const filter = ref<'waiting' | 'handled' | 'all'>('waiting')
 onMounted(loadProposals)
@@ -114,9 +115,8 @@ function keepMat(a: Account, month: string) {
 
     <div class="pgrid">
       <section class="pmain" :aria-label="t('pending.title')" style="gap:12px">
-        <p class="pnote" style="margin:0"><Icon name="clock" /><span>{{ t('pending.notice') }} <b class="num" data-testid="pending-left">{{ t('pending.leftN', { n: left }) }}</b></span></p>
+        <p class="pnote" style="margin:0"><Icon name="clock" /><span>{{ t('pending.leftLabel') }} <b class="num" data-testid="pending-left">{{ t('pending.leftN', { n: left }) }}</b></span><HelpButton :text="`${t('pending.notice')}\n${t('pending.expiryHint')}`" /></p>
         <Tabs v-model="filter" :items="seg" :label="t('pending.filterLabel')" />
-        <span class="hint">{{ t('pending.expiryHint') }}</span>
 
         <ProposalCard
           v-for="g in goals" :key="`${g.kind}-${g.alert.account.id}`"
