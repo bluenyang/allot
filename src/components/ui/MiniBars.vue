@@ -55,7 +55,7 @@ const goalBottom = computed(() =>
 <template>
   <div
     :style="{ width: width ?? '300px' }"
-    class="mbars"
+    class="flex flex-col gap-2.5"
   >
     <div style="position: relative">
       <div
@@ -67,17 +67,20 @@ const goalBottom = computed(() =>
           v-for="b in bars"
           :key="b.label"
           v-tip="b.tip"
-          class="kcol"
+          class="kcol flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 rounded-[7px] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
           tabindex="0"
           role="img"
           :aria-label="b.tip"
         >
           <small
             v-if="tops"
-            class="num mbtop"
+            class="text-11 leading-3.5 font-semibold whitespace-nowrap text-ink tabular-nums"
             >{{ b.top ?? '' }}</small
           >
-          <i :style="look(b)" />
+          <i
+            class="block w-[70%] rounded-[6px_6px_0_0] [.kcol:hover>&]:[filter:brightness(1.1)]"
+            :style="look(b)"
+          />
           <small
             :style="{
               fontSize: '11px',
@@ -91,27 +94,34 @@ const goalBottom = computed(() =>
       </div>
       <div
         v-if="goal"
-        class="mbgoal"
+        class="mbgoal pointer-events-none absolute right-0 left-0 z-1 border-t-2 border-dashed border-t-rest-ink"
         aria-hidden="true"
         :style="{ bottom: `${goalBottom}px` }"
       >
-        <span>{{ goal.label }}</span>
+        <span
+          class="absolute -top-5 right-0 bg-card px-1 py-0 text-11 font-semibold text-rest-ink"
+          >{{ goal.label }}</span
+        >
       </div>
     </div>
     <div
       v-if="legend"
-      class="klegend"
+      class="klegend flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
       aria-hidden="true"
     >
-      <span v-if="legend.solid"
+      <span
+        class="inline-flex items-center gap-1.5 whitespace-nowrap"
+        v-if="legend.solid"
         ><i
-          class="sw"
+          class="h-2.5 w-2.5 flex-none rounded-[3px]"
           :style="{ background: ink }"
         />{{ legend.solid }}</span
       >
-      <span v-if="legend.projected"
+      <span
+        class="inline-flex items-center gap-1.5 whitespace-nowrap"
+        v-if="legend.projected"
         ><i
-          class="sw"
+          class="h-2.5 w-2.5 flex-none rounded-[3px]"
           :style="{
             background: soft ?? 'var(--brand-bg)',
             border: `1.5px dashed ${ink}`,
@@ -119,7 +129,13 @@ const goalBottom = computed(() =>
           }"
         />{{ legend.projected }}</span
       >
-      <span v-if="legend.goal && goal"><i class="mbgl" />{{ legend.goal }}</span>
+      <span
+        class="inline-flex items-center gap-1.5 whitespace-nowrap"
+        v-if="legend.goal && goal"
+        ><i class="w-3 flex-none border-t-2 border-dashed border-t-rest-ink" />{{
+          legend.goal
+        }}</span
+      >
     </div>
   </div>
 </template>

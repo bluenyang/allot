@@ -44,14 +44,15 @@ const cols = computed(() =>
 </script>
 
 <template>
-  <div class="dbars">
+  <div class="flex flex-col gap-2">
     <div
-      class="dbgrid"
+      class="flex gap-0.75"
       role="group"
       :aria-label="label"
       :style="{ '--side': `${H + 18}px` }"
     >
       <span
+        class="flex min-w-0 flex-1 flex-col items-center rounded-[7px] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
         v-for="b in cols"
         :key="b.label"
         v-tip="b.tip"
@@ -60,49 +61,64 @@ const cols = computed(() =>
         role="img"
         :aria-label="b.tip"
       >
-        <span class="dbup"
+        <span class="dbup flex h-[var(--side)] w-full flex-col items-center justify-end gap-0.5"
           ><i
             v-if="b.none"
-            class="dbnone"
+            class="box-border block w-[70%] flex-none rounded-[6px_6px_0_0] border-[1.5px] border-dashed border-ink-3 [border-bottom:0] [.dbcol:hover_&]:[filter:brightness(1.1)]"
             :style="{ height: `${Math.round(H * 0.4)}px` }" /><template v-else-if="b.value > 0"
-            ><small class="num">{{ b.short }}</small
-            ><i :style="{ height: `${b.h}px`, background: b.bg }" /></template
+            ><small
+              class="text-11 leading-3.5 font-bold whitespace-nowrap text-ink-2 tabular-nums"
+              >{{ b.short }}</small
+            ><i
+              class="block w-[70%] flex-none rounded-[6px_6px_0_0] [.dbcol:hover_&]:[filter:brightness(1.1)]"
+              :style="{ height: `${b.h}px`, background: b.bg }" /></template
         ></span>
-        <span class="dbax"><i v-if="!b.none && b.value === 0" /></span>
-        <span class="dbdn"
+        <span class="dbax flex h-0.25 w-full items-center justify-center bg-line-2"
+          ><i
+            class="block h-0.75 w-[30%] rounded-[2px] bg-neutral [.dbcol:hover_&]:[filter:brightness(1.1)]"
+            v-if="!b.none && b.value === 0"
+        /></span>
+        <span class="dbdn flex h-[var(--side)] w-full flex-col items-center justify-start gap-0.5"
           ><template v-if="!b.none && b.value < 0"
-            ><i :style="{ height: `${b.h}px`, background: b.bg }" /><small class="num">{{
-              b.short
-            }}</small></template
+            ><i
+              class="block w-[70%] flex-none rounded-[0_0_4px_4px] [.dbcol:hover_&]:[filter:brightness(1.1)]"
+              :style="{ height: `${b.h}px`, background: b.bg }"
+            /><small
+              class="text-11 leading-3.5 font-bold whitespace-nowrap text-ink-2 tabular-nums"
+              >{{ b.short }}</small
+            ></template
           ></span
         >
         <small
-          class="dbm"
+          class="mt-1 text-11 leading-3.5 font-semibold text-ink-3 [.dbcol.now_&]:font-extrabold"
           :style="b.current ? { color: current ?? 'var(--brand)' } : undefined"
           >{{ b.label }}</small
         >
       </span>
     </div>
     <div
-      class="klegend"
+      class="klegend flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
       aria-hidden="true"
     >
-      <span
+      <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
-          class="sw"
+          class="h-2.5 w-2.5 flex-none rounded-[3px]"
           :style="{ background: up.color }"
         />{{ up.label }}</span
       >
-      <span
+      <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
-          class="sw"
+          class="h-2.5 w-2.5 flex-none rounded-[3px]"
           :style="{ background: down.color }"
         />{{ down.label }}</span
       >
       <span
+        class="inline-flex items-center gap-1.5 whitespace-nowrap"
         v-if="empty"
         style="color: var(--ink-3)"
-        ><i class="sw swdash" />{{ empty.label }}</span
+        ><i
+          class="box-border h-2.5 w-2.5 flex-none rounded-[3px] border-[1.5px] border-dashed border-ink-3 bg-transparent"
+        />{{ empty.label }}</span
       >
     </div>
   </div>

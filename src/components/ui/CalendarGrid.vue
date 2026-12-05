@@ -80,15 +80,15 @@ const weeks = computed(() => {
 </script>
 
 <template>
-  <div class="cgw">
-    <div class="cgscroll">
+  <div class="flex min-w-0 flex-col gap-2.5">
+    <div class="overflow-x-auto">
       <div
-        class="cg"
+        class="flex min-w-175 flex-col gap-1.5 max-[760px]:min-w-0 max-[760px]:gap-0.5"
         role="group"
         :aria-label="label"
       >
         <div
-          class="cgh"
+          class="grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-1.5 text-center text-12 font-semibold text-ink-3 max-[760px]:gap-0.5 max-[760px]:pb-1 max-[760px]:text-11"
           aria-hidden="true"
         >
           <span
@@ -100,45 +100,65 @@ const weeks = computed(() => {
         <div
           v-for="(wk, i) in weeks"
           :key="i"
-          class="cgr"
+          class="grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-1.5 max-[760px]:gap-0.5"
         >
           <button
+            class="box-border flex min-h-26 cursor-pointer flex-col items-stretch gap-1 rounded-[10px] border border-line bg-card p-1.5 text-left text-ink hover:border-line-2 focus-visible:[outline:2px_solid_var(--ink)] focus-visible:outline-offset-2 max-[760px]:min-h-13 max-[760px]:items-center max-[760px]:gap-1 max-[760px]:border-transparent max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:py-1"
             v-for="d in wk"
             :key="d.date"
             type="button"
-            :class="['cgd', { other: d.other, on: d.on }]"
+            :class="[
+              {
+                'other opacity-55': d.other,
+                'on border-[1.5px]! border-brand! bg-brand-soft! max-[760px]:bg-brand-soft!': d.on,
+              },
+            ]"
             :aria-pressed="d.on ? 'true' : 'false'"
             :aria-label="d.aria"
             :data-date="d.date"
             @click="selected = d.date"
           >
-            <span :class="['cgn', 'num', { today: d.today }]">{{ d.num }}</span>
+            <span
+              class="inline-flex h-6 items-center self-start px-1 py-0 text-13 font-semibold tabular-nums max-[760px]:self-center"
+              :class="[
+                {
+                  'today w-6 justify-center rounded-full bg-brand p-0! font-extrabold! text-on-brand':
+                    d.today,
+                },
+              ]"
+              >{{ d.num }}</span
+            >
             <small
               v-if="d.holiday"
-              class="cghol"
+              class="text-11 wrap-anywhere text-ink-3 max-[760px]:hidden"
               >{{ d.holiday }}</small
             >
             <span
+              class="flex flex-col gap-0.25 rounded-[6px] px-1.5 py-0.75 text-11 leading-[1.3] max-[760px]:hidden"
               v-for="c in d.chips"
               :key="c.key"
-              :class="['cgc', `t-${c.tone}`, { dashed: c.dashed }]"
-              ><b v-ell="2">{{ c.name }}</b
+              :class="['cgc', `t-${c.tone}`, { 'border border-dashed border-current': c.dashed }]"
+              ><b
+                class="[display:-webkit-box] min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep whitespace-normal text-ink [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]"
+                v-ell="2"
+                >{{ c.name }}</b
               ><span
                 v-if="c.amount"
-                class="cga num"
+                class="font-semibold whitespace-nowrap tabular-nums"
                 >{{ c.amount }}</span
               ></span
             >
             <small
               v-if="d.rest"
-              class="cgm"
+              class="text-11 text-ink-3 max-[760px]:hidden"
               >{{ more(d.rest) }}</small
             >
             <span
               v-if="d.dots.length"
-              class="cgdots"
+              class="cgdots hidden h-1.5 justify-center gap-0.75 max-[760px]:flex"
               aria-hidden="true"
               ><i
+                class="h-1.5 w-1.5 rounded-[3px]"
                 v-for="c in d.dots"
                 :key="c.key"
                 :class="`t-${c.tone}`"
@@ -149,12 +169,14 @@ const weeks = computed(() => {
     </div>
     <div
       v-if="legend?.length"
-      class="cgl"
+      class="cgl -order-1 flex flex-wrap gap-x-4 gap-y-1 px-1 py-0 text-12 max-[760px]:order-1 max-[760px]:justify-center max-[760px]:gap-x-3 max-[760px]:gap-y-1 max-[760px]:text-11"
     >
       <span
+        class="inline-flex items-center gap-1.25"
         v-for="l in legend"
         :key="l.tone"
         ><i
+          class="h-2.25 w-2.25 rounded-[3px] max-[760px]:h-1.75 max-[760px]:w-1.75 max-[760px]:rounded-[4px]"
           :class="`t-${l.tone}`"
           aria-hidden="true"
         />{{ l.label }}</span

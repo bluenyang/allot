@@ -65,28 +65,40 @@ const hot = (key: string) => props.selected === key || props.selected === props.
 
 <template>
   <section
-    class="fmini"
+    class="flex flex-col gap-2.5 rounded-card border border-line bg-card px-3 py-3.5 max-[760px]:px-2.5 max-[760px]:py-3"
     :aria-label="label"
   >
     <button
+      class="flex min-h-15 w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-line bg-card px-3 py-2 text-left text-ink focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2"
       type="button"
-      :class="['fmh', { on: selected === head.key, warn: !!head.warn }]"
+      :class="[
+        {
+          'on border-2! border-brand! shadow-[0_0_0_4px_var(--brand-bg)]': selected === head.key,
+          'warn border! border-warn! bg-warn-soft!': !!head.warn,
+        },
+      ]"
       :aria-pressed="selected === head.key ? 'true' : 'false'"
       :data-node="head.key"
       @click="emit('pick', head.key)"
     >
-      <span class="fmt"><small v-if="head.kind">{{ head.kind }}</small><b>{{ head.name }}</b></span>
-      <span class="fmv">
+      <span class="fmt flex min-w-0 flex-col items-start gap-0.5"
+        ><small
+          class="text-12 text-ink-3"
+          v-if="head.kind"
+          >{{ head.kind }}</small
+        ><b class="text-15 font-bold wrap-anywhere break-keep">{{ head.name }}</b></span
+      >
+      <span class="fmv flex flex-col items-end gap-0.5">
         <span
           v-if="head.warn"
-          class="fwarn"
+          class="inline-flex items-center gap-0.75 text-12 font-bold whitespace-nowrap text-warn-ink"
           ><Icon
             name="alert"
             :size="13"
           />{{ head.warn }}</span
         >
         <b
-          class="num"
+          class="text-17 font-bold whitespace-nowrap tabular-nums"
           :style="{ color: head.warn ? 'var(--warn-ink)' : (head.amountColor ?? 'var(--ink)') }"
           >{{ head.amount }}</b
         >
@@ -94,7 +106,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
     </button>
     <div
       v-if="rows.cards.length"
-      class="fmmap"
+      class="relative"
       :style="{ height: `${rows.height}px` }"
     >
       <svg
@@ -102,7 +114,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
         :height="rows.height"
         :viewBox="`0 0 70 ${rows.height}`"
         aria-hidden="true"
-        class="fmsvg"
+        class="absolute top-0 left-0"
       >
         <rect
           x="0"
@@ -120,19 +132,33 @@ const hot = (key: string) => props.selected === key || props.selected === props.
         />
       </svg>
       <button
+        class="absolute right-0 left-17.5 box-border flex cursor-pointer items-center justify-between gap-2 rounded-[12px] border border-line bg-card px-3 py-0 text-left text-ink focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2"
         v-for="r in rows.cards"
         :key="r.key"
         v-tip="r.tip ?? null"
         type="button"
-        :class="['fmc', { on: selected === r.key, dashed: r.dashed }]"
+        :class="[
+          'fmc',
+          {
+            'on border-2! border-brand! shadow-[0_0_0_4px_var(--brand-bg)]': selected === r.key,
+            'border! border-dashed! border-warn! bg-warn-soft!': r.dashed,
+          },
+        ]"
         :data-node="r.key"
         :aria-pressed="selected === r.key ? 'true' : 'false'"
         :style="{ top: `${r.y}px`, minHeight: `${r.h}px` }"
         @click="emit('pick', r.key)"
       >
-        <span class="fmt"><b>{{ r.name }}</b><small v-if="r.kind">{{ r.kind }}</small></span>
+        <span class="fmt flex min-w-0 flex-col items-start gap-0.5"
+          ><b class="text-14 font-bold wrap-anywhere break-keep">{{ r.name }}</b
+          ><small
+            class="text-12 text-ink-3"
+            v-if="r.kind"
+            >{{ r.kind }}</small
+          ></span
+        >
         <b
-          class="num"
+          class="text-14 font-bold whitespace-nowrap tabular-nums"
           :style="{ color: r.warn ? 'var(--warn-ink)' : (r.amountColor ?? color) }"
           >{{ r.amount }}</b
         >

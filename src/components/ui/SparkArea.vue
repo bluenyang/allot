@@ -37,12 +37,13 @@ const last = computed(() => pts.value.at(-1)!)
 <template>
   <div
     v-tip="tip"
-    class="spark"
+    class="spark relative mt-1.5 h-10 rounded-[4px] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
     tabindex="0"
     role="img"
     :aria-label="label"
   >
     <svg
+      class="block h-full w-full overflow-visible"
       :viewBox="`0 0 ${W} ${H}`"
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -71,7 +72,7 @@ const last = computed(() => pts.value.at(-1)!)
       />
     </svg>
     <i
-      class="sparkdot"
+      class="absolute mt-[-3.5px] mr-0 mb-0 ml-[-3.5px] h-1.75 w-1.75 rounded-full shadow-[0_0_0_2px_var(--card)]"
       :style="{ left: `${last.x}%`, top: `${(last.y / H) * 100}%`, background: color }"
     />
   </div>

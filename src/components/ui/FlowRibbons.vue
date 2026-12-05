@@ -135,16 +135,17 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
 
 <template>
   <div
-    class="dmap"
+    class="dmap max-[760px]:hidden!"
     style="overflow-x: auto; padding: 4px 0 8px"
   >
     <div
       v-if="cols?.length"
-      class="fcols"
+      class="fcols relative mx-auto mt-0 mb-1.5 h-5.5 text-12 font-semibold text-ink-3"
       :style="{ width: `${width}px` }"
       aria-hidden="true"
     >
       <span
+        class="absolute top-0"
         v-for="c in cols"
         :key="c.label + c.x"
         :style="{ left: `${c.x}px`, width: `${c.w}px` }"
@@ -179,6 +180,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
         }"
       >
         <path
+          class="[transition:stroke-opacity_0.12s_ease]"
           v-for="p in paths"
           :key="p.key"
           :d="p.d"
@@ -196,8 +198,11 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
         :is="pick ? 'button' : 'div'"
         v-for="n in nodes"
         :key="n.key"
-        class="node"
-        :class="{ fnode: pick, fkind: n.kind !== undefined }"
+        class="absolute flex cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-14 leading-[1.3] text-ink hover:border-brand!"
+        :class="{
+          'focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2': pick,
+          'items-start! rounded-[12px]!': n.kind !== undefined,
+        }"
         :type="pick ? 'button' : undefined"
         :data-node="n.key"
         :aria-pressed="pick ? (selected === n.key ? 'true' : 'false') : undefined"
@@ -222,39 +227,43 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
         />
         <span
           v-if="n.kind !== undefined"
-          class="nt"
+          class="flex min-w-0 flex-1 flex-col gap-0.75"
         >
           <span
             v-if="n.warn"
-            class="fkl"
-            ><span class="fwarn"
+            class="flex items-center justify-between gap-1.5"
+            ><span
+              class="inline-flex items-center gap-0.75 text-12 font-bold whitespace-nowrap text-warn-ink"
               ><Icon
                 name="alert"
                 :size="12"
               />{{ n.warn }}</span
             ></span
           >
-          <span class="fknr"
+          <span class="fknr flex min-w-0 items-start gap-1.5"
             ><span
               v-tip="n.name"
-              class="nn fkn"
+              class="min-w-0 [flex:1_1_auto] overflow-hidden text-14 font-bold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink"
               >{{ n.name }}</span
             ><small
               v-if="n.type"
-              class="ftype"
+              class="ml-auto flex-none text-11 leading-4.5 font-semibold text-ink-3"
               >{{ n.type }}</small
             ></span
           >
           <span
             v-if="n.rows"
-            class="frows"
+            class="frows mt-0.5 flex flex-col gap-0.25"
             ><span
+              class="flex min-w-0 items-baseline justify-between gap-1.5"
               v-for="r in n.rows"
               :key="r.label"
               :class="{ st: r.strong }"
-              ><small>{{ r.label }}</small
+              ><small class="text-11 font-semibold whitespace-nowrap text-ink-3">{{
+                r.label
+              }}</small
               ><b
-                class="num"
+                class="text-13 font-bold whitespace-nowrap tabular-nums [.frows_.st_&]:text-15 [.frows_.st_&]:font-extrabold"
                 :style="r.color ? { color: r.color } : undefined"
                 >{{ r.value }}</b
               ></span
@@ -262,10 +271,10 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
           >
           <span
             v-else
-            class="fknr"
+            class="fknr flex min-w-0 items-start gap-1.5"
             style="align-items: center"
             ><b
-              class="na"
+              class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums"
               :style="{
                 fontSize: `${amountPx(n)}px`,
                 whiteSpace: 'nowrap',
@@ -274,33 +283,36 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
               >{{ n.amount }}</b
             ><small
               v-if="n.tag"
-              class="ftag"
+              class="mt-0.25 flex-none rounded-[8px] border border-dashed border-line-2 px-1.5 py-0 text-11 leading-4 font-semibold text-ink-3"
               >{{ n.tag }}</small
             ></span
           >
           <small
             v-if="!n.rows && n.sub"
-            class="nsub"
+            class="overflow-hidden text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3"
             >{{ n.sub }}</small
           >
         </span>
         <span
           v-else
-          class="nt"
+          class="flex min-w-0 flex-1 flex-col gap-0.75"
         >
           <span
             v-tip="pick ? n.name : null"
-            class="nn"
-            :class="{ nn2: pick }"
+            class="overflow-hidden text-14 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink-2"
+            :class="{
+              '[display:-webkit-box] leading-[1.25] wrap-anywhere break-keep whitespace-normal! [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]':
+                pick,
+            }"
             >{{ n.name }}</span
           >
           <small
             v-if="n.sub"
-            class="nsub"
+            class="overflow-hidden text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3"
             >{{ n.sub }}</small
           >
           <b
-            class="na"
+            class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums"
             :style="{
               fontSize: `${amountPx(n)}px`,
               whiteSpace: 'nowrap',

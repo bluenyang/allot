@@ -34,8 +34,18 @@ defineEmits<{ pick: [key: string] }>()
       role="listitem"
     >
       <button
+        class="flex min-h-14 w-full items-center gap-2.5 border-0 border-t border-t-pale bg-card px-4 py-2 text-left text-14 text-ink"
         type="button"
-        :class="['trow', { on: selected === r.key, l1: r.depth === 1, l2: r.depth >= 2 }]"
+        :class="[
+          'trow',
+          {
+            'on bg-brand-soft!': selected === r.key,
+            '[background-image:linear-gradient(var(--line-2),_var(--line-2))] [background-size:2px_100%] [background-position:23px_0] [background-repeat:no-repeat] pl-10!':
+              r.depth === 1,
+            '[background-image:linear-gradient(var(--line-2),_var(--line-2)),_linear-gradient(var(--line-2),_var(--line-2))] [background-size:2px_100%,_2px_100%] [background-position:23px_0,_47px_0] [background-repeat:no-repeat] pl-16!':
+              r.depth >= 2,
+          },
+        ]"
         :data-node="r.key"
         :aria-pressed="selected === r.key ? 'true' : 'false'"
         :style="r.dashed ? { backgroundColor: 'var(--warn-bg)' } : undefined"
@@ -47,7 +57,7 @@ defineEmits<{ pick: [key: string] }>()
           :tone="r.tone"
           size="sm"
         />
-        <span class="nm"
+        <span class="nm flex min-w-0 flex-1 flex-col"
           ><b
             style="
               font-size: 14px;
@@ -58,13 +68,14 @@ defineEmits<{ pick: [key: string] }>()
             "
             >{{ r.name }}</b
           ><small
+            class="text-11 font-bold"
             v-if="r.sub"
             style="font-size: 12px; color: var(--ink-3)"
             >{{ r.sub }}</small
           ></span
         >
         <b
-          class="num"
+          class="tabular-nums"
           style="flex: none; font-size: 17px; font-weight: 800; white-space: nowrap"
           :style="r.bad ? { color: 'var(--warn-ink)' } : undefined"
           >{{ r.amount }}</b

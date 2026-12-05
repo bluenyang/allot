@@ -27,9 +27,12 @@ const look = (s: RoundCell) =>
 </script>
 
 <template>
-  <div :class="['rstrip', { off }]">
+  <div
+    class="flex min-w-0 flex-col gap-2.5"
+    :class="[{ 'off opacity-60': off }]"
+  >
     <div
-      class="rcells"
+      class="grid gap-1"
       role="group"
       :aria-label="label"
       :style="{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }"
@@ -38,7 +41,7 @@ const look = (s: RoundCell) =>
         v-for="(c, i) in cells"
         :key="i"
         v-tip="c.tip"
-        class="rcell"
+        class="box-border block h-3.5 rounded-[4px] border border-line outline-none focus-visible:shadow-[0_0_0_2px_var(--card),_0_0_0_4px_var(--ink)]"
         tabindex="0"
         role="img"
         :aria-label="c.tip"
@@ -47,18 +50,19 @@ const look = (s: RoundCell) =>
     </div>
     <div
       v-if="legend?.length"
-      class="rlegend"
+      class="rlegend flex flex-wrap gap-x-5 gap-y-1.5 text-13 text-ink-2 max-[760px]:grid max-[760px]:grid-cols-[repeat(3,_minmax(0,_1fr))] max-[760px]:gap-1.5"
     >
       <span
+        class="inline-flex items-center gap-1.5 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-0.5"
         v-for="l in legend"
         :key="l.state"
-        ><span class="rlk"
+        ><span class="inline-flex items-center gap-1.5 text-ink-3"
           ><i
-            class="rsw"
+            class="box-border inline-block h-2.5 w-2.5 rounded-[3px] border border-line"
             :style="look(l.state)"
           />{{ l.label }}</span
         > <b
-          class="num"
+          class="tabular-nums"
           :style="l.state === 'next' ? { color: ink(tone) } : undefined"
           >{{ l.value }}</b
         ></span
