@@ -1428,7 +1428,3 @@ a.ib{text-decoration:none}
   .tbl :where(th,td):last-child{padding-right:14px}
   .lmore{padding:12px 14px}
 }
-/* spec 023 R-4: a check item on 현황's 할 일 card: the text (cut with its tooltip), done, 고치기 — one line on every width */
-.ckrow{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;border-top:1px solid var(--line)}
-.ckrow .nm{flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--ink)}
-.ckrow .nm.done{color:var(--ink-3);text-decoration:line-through}

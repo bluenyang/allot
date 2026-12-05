@@ -8,7 +8,6 @@ import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import Icon from './Icon.vue'
 import { mark, type Tone } from './tone'
 import { vTip } from '../../lib/tooltip'
-import { vEll } from '../../lib/ell'
 
 const props = defineProps<{
   tone: Tone
@@ -32,7 +31,7 @@ const tag = props.link ? RouterLink : props.open ? 'button' : 'div'
     <b class="stv num" :style="{ color: warn ? 'var(--warn-ink)' : mark(tone) }">{{ value }}</b>
     <span v-if="warn" class="stw"><Icon name="alert" :size="13" />{{ warn }}</span>
     <template v-if="sub">
-      <span v-if="typeof sub === 'string'" v-ell class="sts">{{ sub }}</span>
+      <span v-if="typeof sub === 'string'" class="sts">{{ sub }}</span>
       <span v-else v-tip="sub.tip" class="sts tipd" :tabindex="link || open ? undefined : 0">{{ sub.text }}</span>
     </template>
   </component>

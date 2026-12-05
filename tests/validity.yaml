@@ -977,24 +977,6 @@
   valid_while:
     - spec: "023"
     - file: "src/components/account/AccountDialog.vue"
-- file: tests/unit/home-lists.test.ts
-  title: "spec 023 D-5: the payments and the dated events of the next 7 days, by date; charges, rounds and holidays only once"
-  reason: "spec 023 (calm screens) spec.md R-4, D-5 -> guards home-lists.nextDays"
-  valid_while:
-    - spec: "023"
-    - file: "src/lib/home-lists.ts"
-- file: tests/unit/home-lists.test.ts
-  title: "spec 023 Q-2: nothing in the 7 days shows the nearest one after them, alone"
-  reason: "spec 023 (calm screens) spec.md Q-2 -> guards home-lists.nextDays"
-  valid_while:
-    - spec: "023"
-    - file: "src/lib/home-lists.ts"
-- file: tests/e2e/home.spec.ts
-  title: "(spec 023 R-4) 현황 is the numbers, 할 일 and 다가오는 7일 only; a tile opens its detail; a check item is added, done and deleted on the card"
-  reason: "spec 023 (calm screens) spec.md R-4, R-7, R-10 -> guards Home.vue"
-  valid_while:
-    - spec: "023"
-    - file: "src/pages/Home.vue"
 - file: tests/e2e/account-dialog.spec.ts
   title: "(spec 023 R-9) 흐름: an account’s 고치기 opens what sends to it — a target’s amount, the 여유 전부 target — never another target"
   reason: "spec 023 (flow edit) spec.md R-9 -> guards Flow.vue boxEdit"

@@ -1,14 +1,14 @@
-// 현황 rebuilt from the design system kit (0.1.10 UI rebuild, spec 019 S-13, S-14; spec 023 R-4: 이달 숫자 · 할 일 ·
-// 다가오는 7일 only). The four numbers answer 들어옴 − 보냄 − 빠짐 = 여유 with the bar; each number tile opens what makes it in
-// the large dialog (a bottom sheet on a phone); every input opens in a dialog. The tests that write (the salary's actual
-// amount, 기록 추가, the check items) put back what they wrote.
+// 현황 rebuilt from the design system kit (0.1.10 UI rebuild, spec 019 S-13, S-14; replaces home3s.spec.ts, which tested
+// the removed screen). The hero card answers 들어옴 − 보냄 − 빠짐 = 여유 with the bar; each number's 자세히 opens what
+// makes it in the info box; the tabs follow; every input opens in a dialog. The tests that write (the salary's actual
+// amount, 기록 추가) put back what they wrote.
 import { expect, test, type Page } from '@playwright/test'
 
 const MARK = `E2E-${Date.now().toString(36)}`
-// spec 022: the page head (title, month, CSV, 기록 추가) and the kit's stat tiles (.stat: label, .stv value, .sts line);
-// spec 023: a tile is one button that opens what the number is made of in the detail dialog
+// spec 022: the page head (title, month, CSV, 기록 추가) and the kit's stat tiles (.stat: label, 자세히, .stv value, .sts
+// line) in place of the hero card; the aside shows what a chosen number is made of (InfoPanel) or, with none, the to-dos
 const kpi = (page: Page, k: 'inc' | 'send' | 'out' | 'rest') => page.locator(`[data-testid="home-summary"] [data-kpi="${k}"]`)
-const panel = (page: Page) => page.getByTestId('detail-dialog')
+const panel = (page: Page) => page.locator('main aside[data-box]')
 const open = async (page: Page, path = '/') => { await page.goto(path); await page.getByTestId('home').waitFor() }
 
 test('월급 받은 금액: the dialog saves the actual amount and puts it back (spec 020 R-5)', async ({ page }) => {
@@ -59,7 +59,8 @@ test('기록 추가: a check item is saved, edited away with the question; an ev
   await dlg.getByLabel('내용').fill(`${MARK} check`)
   await dlg.getByRole('button', { name: '저장', exact: true }).click()
   await expect(dlg).toBeHidden()
-  const row = page.getByTestId('home-checks').getByRole('listitem').filter({ hasText: `${MARK} check` })
+  await page.getByRole('tab', { name: /^확인할 것/ }).click()
+  const row = page.getByRole('listitem').filter({ hasText: `${MARK} check` })
   await expect(row).toBeVisible()
   // done on, from the server
   await row.getByRole('switch').click()
@@ -90,58 +91,16 @@ test('phone (390): no horizontal scroll, two tiles per line, the number opens as
   const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }))
   expect(o.sw).toBeLessThanOrEqual(o.cw)
   // titles break between words, never inside one ("나누 / 기")
-  expect(await page.locator('main .card h2').first().evaluate((e) => getComputedStyle(e).wordBreak)).toBe('keep-all')
+  expect(await page.locator('main .scard h2').first().evaluate((e) => getComputedStyle(e).wordBreak)).toBe('keep-all')
   // spec 022: the kit's stat tiles go two to a line on a phone (the design's phone board; one per line before)
   const boxes = await Promise.all((['inc', 'send', 'out'] as const).map((k) => kpi(page, k).boundingBox()))
   expect(Math.round(boxes[1]!.y)).toBe(Math.round(boxes[0]!.y))
   expect(boxes[1]!.x).toBeGreaterThan(boxes[0]!.x + boxes[0]!.width - 1)
   expect(boxes[2]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height - 1)
   expect(boxes[1]!.x + boxes[1]!.width).toBeLessThanOrEqual(390)
-  await kpi(page, 'rest').click()
-  const sheet = panel(page).getByRole('dialog')
-  await expect(sheet).toBeVisible()
-  // a bottom sheet: it sits on the bottom edge, full width
-  const b = (await sheet.boundingBox())!
-  expect(Math.round(b.y + b.height)).toBeGreaterThanOrEqual(843)
-  expect(b.width).toBeGreaterThan(380)
-  await sheet.getByRole('button', { name: '닫기' }).last().click()
-  await expect(panel(page)).toHaveCount(0)
-})
-
-test('(spec 023 R-4) 현황 is the numbers, 할 일 and 다가오는 7일 only; a tile opens its detail; a check item is added, done and deleted on the card', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await open(page)
-  await expect(page.getByTestId('home-summary')).toBeVisible()
-  await expect(page.getByTestId('home-where')).toBeVisible()
-  await expect(page.getByTestId('home-todo')).toBeVisible()
-  await expect(page.getByTestId('home-next')).toBeVisible()
-  // what left: the tabs, the aside, the transfer and left-over cards
-  await expect(page.getByRole('tab')).toHaveCount(0)
-  await expect(page.locator('main aside')).toHaveCount(0)
-  await expect(page.getByTestId('home-auto')).toHaveCount(0)
-  // the tile is one button: no 자세히 word; it opens the detail dialog, and ?box= is kept for links
-  await expect(kpi(page, 'send')).not.toContainText('자세히')
-  await kpi(page, 'send').click()
-  await expect(panel(page)).toBeVisible()
-  await expect(page).toHaveURL(/box=send/)
-  await panel(page).getByRole('button', { name: '닫기' }).last().click()
-  await expect(panel(page)).toHaveCount(0)
-  // the next 7 days: the 일정 screen opens from the ↗ button
-  await expect(page.getByTestId('home-next-open')).toHaveAttribute('aria-label', '일정 열기')
-
-  // 확인할 것: added with the card's +, done, deleted
-  await page.getByTestId('home-add-check').click()
-  const dlg = page.getByRole('dialog', { name: '확인할 것 추가' })
-  await dlg.getByLabel('내용').fill(`${MARK} card check`)
-  await dlg.getByRole('button', { name: '저장', exact: true }).click()
-  await expect(dlg).toBeHidden()
-  const row = page.getByTestId('home-checks').getByRole('listitem').filter({ hasText: `${MARK} card check` })
-  await expect(row).toBeVisible()
-  await row.getByRole('switch').click()
-  await expect(row.getByRole('switch')).toHaveAttribute('aria-checked', 'true')
-  await row.getByRole('button', { name: `${MARK} card check 수정` }).click()
-  await page.getByRole('dialog', { name: '확인할 것 수정' }).getByRole('button', { name: '삭제' }).click()
-  await page.getByRole('dialog', { name: /삭제할까요/ }).getByRole('button', { name: '삭제' }).click()
-  await expect(row).toHaveCount(0)
+  await kpi(page, 'rest').getByRole('link', { name: /자세히/ }).click()
+  await expect(page.locator('aside.fpanel.sheet')).toBeVisible()
+  await page.locator('.sheetbg').click({ position: { x: 20, y: 20 } })
+  await expect(page.locator('aside.fpanel.sheet')).toHaveCount(0)
 })
 

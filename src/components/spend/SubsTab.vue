@@ -17,8 +17,6 @@ import EmptyState from '../ui/EmptyState.vue'
 import Icon from '../ui/Icon.vue'
 import IconButton from '../ui/IconButton.vue'
 import KvTiles from '../ui/KvTiles.vue'
-import ResultBox from '../ui/ResultBox.vue'
-import { offDays } from '../../lib/holidays-lazy'
 import MiniBars from '../ui/MiniBars.vue'
 import MonthPicker from '../ui/MonthPicker.vue'
 import Pill from '../ui/Pill.vue'
@@ -31,7 +29,7 @@ import { pricedSettings, store } from '../../lib/store'
 import { fmtDate, fmtMoney } from '../../lib/display'
 import { monthShort, shareText, wonText } from '../../lib/format'
 import { CATEGORY_IDS, catLabel, cycleLabel, pathLabel, statusLabel } from '../../lib/labels'
-import { addYm, changesIn, leftoverAfterTransfer, monthlyKrw, monthMoney, needsHolidays, nextPayment, num, planAt, planOn, ymd, ymRange, type SubActual } from '../../lib/calc'
+import { addYm, changesIn, monthlyKrw, monthMoney, nextPayment, num, planAt, planOn, ymd, ymRange, type SubActual } from '../../lib/calc'
 import { chargeLabel, fxAmount } from '../../lib/currency'
 import { monthBasis, periodLabel, thisYm, ymOfDay } from '../../lib/month'
 import { downloadCsv, wonCell, type CsvCell } from '../../lib/csv'
@@ -206,11 +204,6 @@ const changeRows = computed(() =>
     }),
 )
 
-// ---------- 이체 후 남는 금액 (D-9; spec 023 R-4: moved here from 현황): this transfer minus the payments until the next ----------
-const offSet = computed<ReadonlySet<string>>(() => (needsHolidays(store.settings, store.schedules)
-  ? offDays(store.holidaySets, `${addYm(props.ym, -2)}-01`, `${addYm(props.ym, 3)}-01`) ?? new Set() : new Set()))
-const leftAfter = computed(() => leftoverAfterTransfer(store, props.ym, offSet.value, store.spendings))
-
 // ---------- calc: two months, 12 months of needed transfers and each subscription's share ----------
 const calcs = computed(() => [props.ym, addYm(props.ym, 1)].map((m, i) => {
   const x = i === 0 ? xfer.value : xferNext.value
@@ -349,12 +342,6 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         </div>
       </div>
       <p class="spfoot">{{ t('subscriptions.calcFoot') }}</p>
-      <div class="spk" data-testid="left-after-box">
-        <div class="sch"><h3>{{ t('dashboard.leftTitle') }}</h3></div>
-        <ResultBox :label="`${t('dashboard.home.leftTransfer')} ${fmtMoney(leftAfter.transfer)} − ${t('dashboard.home.leftPaid')} ${fmtMoney(leftAfter.paid)}`" :value="fmtMoney(leftAfter.left)"
-          :color="leftAfter.left < 0 ? 'var(--warn-ink)' : undefined" data-testid="left-after"
-          :hint="leftAfter.left < 0 ? t('dashboard.leftShort') : t('dashboard.leftRange', { from: md(leftAfter.from), to: md(leftAfter.to) })" />
-      </div>
       <div class="ltool">
         <b style="font-size:14px">{{ t('subscriptions.needed12') }}</b>
         <span style="flex-grow:1" />
