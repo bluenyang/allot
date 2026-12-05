@@ -116,9 +116,11 @@ function remove() {
       <fieldset
         v-for="(r, i) in rows"
         :key="i"
-        class="setrule"
+        class="setrule m-0 flex min-w-0 flex-col gap-3.5 rounded-[10px] border border-line p-3.5"
       >
-        <legend>{{ g('ruleNo', { n: i + 1 }) }}</legend>
+        <legend class="px-1.5 py-0 text-12 font-semibold text-ink-3">
+          {{ g('ruleNo', { n: i + 1 }) }}
+        </legend>
         <Field
           v-slot="{ id }"
           :label="g('ruleName')"
@@ -187,12 +189,14 @@ function remove() {
         >{{ t('settings.d22.addRule') }}</Button
       >
       <p
-        class="hint"
+        class="text-13 text-ink-3"
         style="margin: 0"
       >
         {{ g('exampleLunar') }}
-        <code class="mono">RSCALE=DANGI;FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=1</code>,
-        {{ g('exampleNth') }} <code class="mono">FREQ=YEARLY;BYMONTH=5;BYDAY=2MO</code>
+        <code class="font-['IBM_Plex_Mono',_monospace]"
+          >RSCALE=DANGI;FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=1</code
+        >, {{ g('exampleNth') }}
+        <code class="font-['IBM_Plex_Mono',_monospace]">FREQ=YEARLY;BYMONTH=5;BYDAY=2MO</code>
       </p>
     </template>
     <Note
@@ -203,7 +207,7 @@ function remove() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ step === 1 ? g('setFoot1') : g('setFoot2', { n: rows.length }) }}</span
       >

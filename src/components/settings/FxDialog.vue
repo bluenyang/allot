@@ -132,7 +132,7 @@ function remove() {
       <input
         :id="id"
         v-model="f.code"
-        class="in mono"
+        class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 font-['IBM_Plex_Mono',_monospace] text-15 text-ink"
         list="fx-codes"
         autocomplete="off"
         placeholder="EUR"
@@ -149,17 +149,17 @@ function remove() {
         </option>
       </datalist>
     </Field>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <span
         id="fx-mode"
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ g('fxMode') }}</span
       ><Seg
         v-model="mode"
         :items="MODES"
         labelledby="fx-mode"
       />
-      <span class="hint">{{
+      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{
         f.auto
           ? isUsd
             ? c('autoHint')
@@ -175,7 +175,7 @@ function remove() {
       <input
         :id="id"
         v-model.number="f.fxRate"
-        class="in num"
+        class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink tabular-nums"
         type="number"
         step="any"
         min="0"
@@ -190,7 +190,7 @@ function remove() {
       <input
         :id="id"
         v-model.number="f.fxBuffer"
-        class="in num"
+        class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink tabular-nums"
         type="number"
         step="any"
         min="0"
@@ -220,7 +220,7 @@ function remove() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ foot }}</span
       >

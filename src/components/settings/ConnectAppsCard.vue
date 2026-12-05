@@ -77,12 +77,15 @@ function show(app: ConnectApp) {
 
 <template>
   <section
-    class="scard"
+    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     aria-labelledby="ca-title"
     data-testid="connect-apps"
   >
-    <div class="sch">
-      <h2 id="ca-title">
+    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <h2
+        class="m-0 text-15 font-bold"
+        id="ca-title"
+      >
         {{ t('connect.title') }}<HelpButton :text="`${t('connect.sub')}\n${t('connect.asOf')}`" />
       </h2>
     </div>
@@ -92,7 +95,7 @@ function show(app: ConnectApp) {
       >{{ t('connect.oauthOff') }}</Note
     >
     <ul
-      class="setapps"
+      class="setapps m-0 grid list-none grid-cols-[repeat(auto-fill,_minmax(220px,_1fr))] gap-2 p-0"
       :aria-label="t('connect.title')"
     >
       <li
@@ -100,15 +103,18 @@ function show(app: ConnectApp) {
         :key="app.id"
       >
         <button
+          class="flex h-full w-full cursor-pointer items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
           type="button"
-          :class="['fillc', { dim: dimmed(app) }]"
+          :class="['fillc', { 'dim opacity-55': dimmed(app) }]"
           :aria-label="t('connect.open', { name: t(app.name) })"
           :data-app="app.id"
           @click="show(app)"
         >
-          <span class="nm"
-            ><b>{{ t(app.name) }}</b
-            ><small>{{ dimmed(app) ? t('connect.oauthOffShort') : authLabel(app) }}</small></span
+          <span class="nm flex flex-col gap-0.5"
+            ><b class="text-14 font-semibold">{{ t(app.name) }}</b
+            ><small class="text-12 text-ink-3">{{
+              dimmed(app) ? t('connect.oauthOffShort') : authLabel(app)
+            }}</small></span
           >
         </button>
       </li>
@@ -129,16 +135,17 @@ function show(app: ConnectApp) {
       role="note"
       >{{ t('connect.oauthOff') }}</Note
     >
-    <ol class="setsteps">
+    <ol class="setsteps m-0 flex list-none flex-col gap-3 p-0 [counter-reset:st]">
       <li
+        class="relative flex flex-col gap-1.5 pl-7.5 text-14 leading-[1.5] [counter-increment:st] before:absolute before:top-0.25 before:left-0 before:grid before:h-5 before:w-5 before:place-items-center before:rounded-full before:bg-soft before:text-12 before:font-semibold before:text-ink-2 before:content-[counter(st)]"
         v-for="(s, i) in steps"
         :key="i"
         :class="{ dim: off && s.mode === 'oauth' }"
       >
-        <span>{{ stepText(s) }}</span>
+        <span class="[.setsteps>li.dim>&]:first:opacity-55">{{ stepText(s) }}</span>
         <span
           v-if="off && s.mode === 'oauth' && open.auth === 'both'"
-          class="hint"
+          class="text-13 text-ink-3 [.setsteps>li.dim>&]:first:opacity-55"
           >{{ t('connect.stepOauthOff') }}</span
         >
         <CodeBox
@@ -152,23 +159,23 @@ function show(app: ConnectApp) {
     </ol>
     <ul
       v-if="open.notes?.length"
-      class="setnotes"
+      class="m-0 flex flex-col gap-1 pl-4.5"
     >
       <li
         v-for="n in open.notes"
         :key="n"
-        class="hint"
+        class="text-13 text-ink-3"
       >
         {{ t(n) }}
       </li>
     </ul>
     <section
       v-if="open.skills"
-      class="setskills"
+      class="flex flex-col gap-1.5 border-t border-t-line pt-3"
       :aria-label="t('connect.skills.title')"
     >
       <b>{{ t('connect.skills.title') }}</b>
-      <span class="hint">{{ t('connect.skills.desc') }}</span>
+      <span class="text-13 text-ink-3">{{ t('connect.skills.desc') }}</span>
       <Note
         v-if="skillsError"
         warn
@@ -177,20 +184,25 @@ function show(app: ConnectApp) {
       >
       <span
         v-else-if="skills && !skills.length"
-        class="hint"
+        class="text-13 text-ink-3"
         >{{ t('connect.skills.none') }}</span
       >
       <ul
         v-else-if="skills"
-        class="setlist"
+        class="setlist m-0 flex list-none flex-col p-0"
       >
         <li
+          class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
           v-for="sk in skills"
           :key="sk.name"
         >
-          <span class="setnm"
-            ><b>{{ skillTitle(sk.name) }}</b
-            ><small class="mono">{{ sk.file }} · {{ kb(sk.bytes) }}</small></span
+          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+            ><b
+              class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+              >{{ skillTitle(sk.name) }}</b
+            ><small class="font-['IBM_Plex_Mono',_monospace] text-12 wrap-anywhere text-ink-3"
+              >{{ sk.file }} · {{ kb(sk.bytes) }}</small
+            ></span
           >
           <Button
             sm
@@ -202,9 +214,10 @@ function show(app: ConnectApp) {
         </li>
       </ul>
     </section>
-    <div class="sethelp">
-      <span class="lbl">{{ t('connect.help') }}</span>
+    <div class="sethelp flex flex-col gap-1 text-13">
+      <span class="mb-2 block text-13 font-semibold text-label">{{ t('connect.help') }}</span>
       <a
+        class="wrap-anywhere text-brand"
         v-for="h in open.help"
         :key="h.url"
         :href="h.url"

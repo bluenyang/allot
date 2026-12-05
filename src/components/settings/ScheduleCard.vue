@@ -199,14 +199,16 @@ const shifts = {
 
 <template>
   <form
-    class="scard"
+    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     :aria-label="g('scheduleForm')"
     novalidate
     data-testid="set-schedule"
     @submit.prevent="save"
   >
-    <div class="sch">
-      <h2>{{ g('schedule') }}<HelpButton :text="g('scheduleDesc')" /></h2>
+    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="m-0 text-15 font-bold">
+        {{ g('schedule') }}<HelpButton :text="g('scheduleDesc')" />
+      </h2>
       <Button
         sm
         icon="plus"
@@ -215,20 +217,22 @@ const shifts = {
         >{{ t('settings.d22.addSchedule') }}</Button
       >
     </div>
-    <ul class="setsched">
+    <ul class="setsched m-0 list-none p-0">
       <li
+        class="flex flex-col gap-2.5 border-t border-t-line px-0 py-3.5"
         v-for="s in SCHEDS"
         :key="s.id"
       >
-        <div class="ss1">
-          <b>{{ g(s.name) }}</b><small class="hint grow">{{ g(s.use) }}</small>
+        <div class="ss1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <b class="text-14 font-semibold wrap-anywhere">{{ g(s.name) }}</b
+          ><small class="min-w-0 grow text-12 text-ink-3">{{ g(s.use) }}</small>
           <span
             v-if="shifted"
-            class="thism"
+            class="thism text-12 text-ink-3"
             >{{ g('thisMonth') }}
             <b
-              class="num"
-              :class="{ moved: shifted[s.slot].shifted }"
+              class="text-13 text-ink tabular-nums"
+              :class="{ 'text-brand!': shifted[s.slot].shifted }"
               >{{ md(shifted[s.slot].date) }}</b
             ><template v-if="shifted[s.slot].unresolved"> {{ g('noBizDay') }}</template
             ><template v-else-if="shifted[s.slot].shifted">
@@ -237,23 +241,26 @@ const shifts = {
           >
           <span
             v-else
-            class="thism"
+            class="thism text-12 text-ink-3"
             >{{ g('loadingHolidays') }}</span
           >
         </div>
-        <div class="ss2">
+        <div class="flex flex-wrap items-center gap-2.5 text-13 text-ink-2">
           <span>{{ g('monthly') }}</span>
-          <span class="dayin"
+          <span
+            class="dayin flex h-10 w-24 items-center rounded-[10px] border border-line bg-field pr-2.5 focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--brand-bg)]"
             ><input
+              class="h-full min-w-0 flex-1 border-0 bg-transparent pt-0 pr-1.5 pb-0 pl-2.5 text-right text-ink tabular-nums outline-none"
               :id="s.ids"
               v-model.number="days[s.id].value"
               type="number"
               min="1"
               max="31"
               :aria-label="g(s.name)"
-            /><span>{{ g('dayUnit') }}</span></span
+            /><span class="text-13 text-ink-3">{{ g('dayUnit') }}</span></span
           >
-          <span class="shift"
+          <span
+            class="shift ml-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 max-[760px]:ml-0"
             ><span>{{ g('shiftLabel') }}</span
             ><Seg
               v-model="shifts[s.shift].value"
@@ -265,25 +272,25 @@ const shifts = {
       <li
         v-for="x in ownItems"
         :key="x.item.id"
-        class="own"
+        class="own flex flex-row flex-wrap items-center justify-between gap-2.5 border-t border-t-line px-0 py-3.5"
         :data-dir="x.item.direction"
       >
-        <div class="ss1">
-          <b>{{ x.item.name }}</b
+        <div class="ss1 flex min-w-0 [flex:1_1_240px] flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <b class="text-14 font-semibold wrap-anywhere">{{ x.item.name }}</b
           ><Pill :tone="x.item.direction === 'in' ? 'in' : 'spend'">{{
             t(`schedule.kind.${x.item.direction}`)
           }}</Pill>
-          <small class="hint grow"
+          <small class="min-w-0 grow text-12 text-ink-3"
             >{{ t('schedule.monthlyN', { n: x.item.day }) }} · {{ accountName(x.item.accountId)
             }}<template v-if="x.item.note"> · {{ x.item.note }}</template></small
           >
           <span
             v-if="x.at"
-            class="thism"
+            class="thism text-12 text-ink-3"
             >{{ g('thisMonth') }}
             <b
-              class="num"
-              :class="{ moved: x.at.shifted }"
+              class="text-13 text-ink tabular-nums"
+              :class="{ 'text-brand!': x.at.shifted }"
               >{{ md(x.at.date) }}</b
             ><template v-if="x.at.unresolved"> {{ g('noBizDay') }}</template
             ><template v-else-if="x.at.shifted">
@@ -292,12 +299,13 @@ const shifts = {
           >
           <span
             v-else
-            class="thism"
+            class="thism text-12 text-ink-3"
             >{{ g('loadingHolidays') }}</span
           >
         </div>
-        <div class="ss2">
-          <span class="shift"
+        <div class="flex flex-wrap items-center gap-2.5 text-13 text-ink-2">
+          <span
+            class="shift ml-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 max-[760px]:ml-0"
             ><span>{{ g('shiftLabel') }}</span
             ><Seg
               :model-value="x.item.shift ?? 'none'"
@@ -313,12 +321,12 @@ const shifts = {
         </div>
       </li>
     </ul>
-    <div class="setfoot">
-      <span class="hint grow">{{ g('logged') }}</span
+    <div class="flex flex-wrap items-center gap-2 border-t border-t-line pt-3">
+      <span class="min-w-0 grow text-12 text-ink-3">{{ g('logged') }}</span
       ><span
         v-if="smsg"
-        class="hint"
-        :class="{ err: smsg !== g('saved') }"
+        class="text-12 text-ink-3"
+        :class="{ 'text-warn-ink!': smsg !== g('saved') }"
         role="status"
         >{{ smsg }}</span
       >

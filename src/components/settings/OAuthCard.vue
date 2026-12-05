@@ -81,12 +81,12 @@ async function disconnect() {
 
 <template>
   <section
-    class="scard"
+    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="oauth-apps"
   >
-    <div class="sch">
-      <span class="setht"
-        ><h2>
+    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <span class="flex flex-wrap items-center gap-2"
+        ><h2 class="m-0 text-15 font-bold">
           {{ t('settings.d22.oauthTitle')
           }}<HelpButton :text="`${t('oauth.apps.intro')}\n${t('settings.d22.oauthSub')}`" />
         </h2>
@@ -95,7 +95,7 @@ async function disconnect() {
     </div>
     <span
       v-if="!enabled"
-      class="hint"
+      class="text-12 text-ink-3"
       >{{ t('oauth.apps.off') }}</span
     >
     <Note
@@ -106,9 +106,10 @@ async function disconnect() {
     >
     <ul
       v-if="apps.length"
-      class="setlist"
+      class="setlist m-0 flex list-none flex-col p-0"
     >
       <li
+        class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
         v-for="a in apps"
         :key="a.clientId"
       >
@@ -116,14 +117,15 @@ async function disconnect() {
           icon="sparkles"
           tone="none"
         />
-        <span class="setnm"
+        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
+            class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
             >{{ a.name }}
             <Pill :tone="a.scope === 'allot:read' ? 'none' : 'in'">{{
               scopeText(a.scope)
             }}</Pill></b
           >
-          <small
+          <small class="text-12 wrap-anywhere text-ink-3"
             >{{ t('oauth.apps.colConnected') }} {{ day(a.connectedAt) }} ·
             {{ t('oauth.apps.colLastUsed') }} {{ used(a.lastUsedAt) }}</small
           ></span
@@ -139,20 +141,32 @@ async function disconnect() {
     </ul>
     <span
       v-else-if="loaded"
-      class="hint"
+      class="text-12 text-ink-3"
       >{{ t('oauth.apps.none') }}</span
     >
-    <div class="setsub">
-      <div class="setsrow">
-        <span class="setnm"
-          ><b>{{ t('settings.d22.tokenLife') }}</b
-          ><small>{{ t('settings.d22.tokenLifeNow') }}</small></span
+    <div class="setsub flex flex-col border-t border-t-line pt-1">
+      <div
+        class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
+      >
+        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          ><b
+            class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+            >{{ t('settings.d22.tokenLife') }}</b
+          ><small class="text-12 wrap-anywhere text-ink-3">{{
+            t('settings.d22.tokenLifeNow')
+          }}</small></span
         ><SoonButton sm>{{ t('settings.d22.change') }}</SoonButton>
       </div>
-      <div class="setsrow">
-        <span class="setnm"
-          ><b>{{ t('settings.d22.redirects') }}</b
-          ><small>{{ t('settings.d22.redirectsNow') }}</small></span
+      <div
+        class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
+      >
+        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          ><b
+            class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+            >{{ t('settings.d22.redirects') }}</b
+          ><small class="text-12 wrap-anywhere text-ink-3">{{
+            t('settings.d22.redirectsNow')
+          }}</small></span
         ><SoonButton
           sm
           icon="plus"

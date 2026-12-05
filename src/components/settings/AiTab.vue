@@ -149,7 +149,7 @@ const mcpOn = ref(true)
 </script>
 
 <template>
-  <div class="setcol">
+  <div class="flex flex-col gap-4">
     <Note
       v-if="error"
       warn
@@ -158,12 +158,12 @@ const mcpOn = ref(true)
     >
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="mcp-server"
     >
-      <div class="sch">
-        <span class="setht"
-          ><h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <span class="flex flex-wrap items-center gap-2"
+          ><h2 class="m-0 text-15 font-bold">
             {{ t('settings.d22.mcpTitle')
             }}<HelpButton
               :text="
@@ -175,7 +175,7 @@ const mcpOn = ref(true)
               "
             /></h2
         ></span>
-        <span class="setht"
+        <span class="flex flex-wrap items-center gap-2"
           ><Pill>{{ t('shell.soon') }}</Pill
           ><Switch
             v-model="mcpOn"
@@ -183,8 +183,10 @@ const mcpOn = ref(true)
             :label="`${t('settings.d22.mcpSwitch')} · ${t('shell.soon')}`"
         /></span>
       </div>
-      <div class="fld">
-        <span class="lbl">{{ t('settings.d22.mcpUrl') }}</span
+      <div class="fld flex min-w-0 flex-col gap-1.5">
+        <span class="m-0 block text-12 font-semibold text-label">{{
+          t('settings.d22.mcpUrl')
+        }}</span
         ><CopyRow
           :value="url"
           :label="t('settings.d22.copyUrl')"
@@ -192,7 +194,7 @@ const mcpOn = ref(true)
           data-testid="mcp-url"
         />
       </div>
-      <span class="setchips">
+      <span class="flex flex-wrap gap-2">
         <Pill
           tone="in"
           icon="check"
@@ -214,29 +216,32 @@ const mcpOn = ref(true)
     <OAuthCard />
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="api-keys"
     >
-      <div class="sch">
-        <span class="setht"
-          ><h2>{{ t('settingsAi.apiKey') }}<HelpButton :text="t('settings.d22.keySub')" /></h2>
-          <span class="hint num">{{ keys.length }} / {{ max }}</span></span
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <span class="flex flex-wrap items-center gap-2"
+          ><h2 class="m-0 text-15 font-bold">
+            {{ t('settingsAi.apiKey') }}<HelpButton :text="t('settings.d22.keySub')" />
+          </h2>
+          <span class="text-12 text-ink-3 tabular-nums">{{ keys.length }} / {{ max }}</span></span
         >
       </div>
       <span
-        class="hint"
+        class="text-12 text-ink-3"
         data-testid="keys-sum"
         >{{ t('settingsAi.activeN', { n: keys.length })
         }}<template v-if="proposalTotal !== null">
           · {{ t('settingsAi.writeProposals') }}
-          <b class="num">{{ proposalTotal }}{{ madeCapped ? '+' : '' }}</b></template
+          <b class="tabular-nums">{{ proposalTotal }}{{ madeCapped ? '+' : '' }}</b></template
         ></span
       >
       <ul
         v-if="keys.length"
-        class="setlist"
+        class="setlist m-0 flex list-none flex-col p-0"
       >
         <li
+          class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
           v-for="k in keys"
           :key="k.id"
           :data-key="k.name"
@@ -245,10 +250,15 @@ const mcpOn = ref(true)
             icon="key"
             tone="none"
           />
-          <span class="setnm"
-            ><b>{{ k.name }} <Pill :tone="writes(k) ? 'in' : 'none'">{{ scope(k) }}</Pill></b>
-            <small class="mono">{{ k.start }}…</small>
-            <small
+          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+            ><b
+              class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+              >{{ k.name }} <Pill :tone="writes(k) ? 'in' : 'none'">{{ scope(k) }}</Pill></b
+            >
+            <small class="font-['IBM_Plex_Mono',_monospace] text-12 wrap-anywhere text-ink-3"
+              >{{ k.start }}…</small
+            >
+            <small class="text-12 wrap-anywhere text-ink-3"
               >{{ t('settings.d22.keyMade', { date: dateOf(k.createdAt) }) }} ·
               {{ t('settings.d22.keyUsed', { at: used(k.lastUsedAt) }) }} ·
               {{
@@ -272,7 +282,7 @@ const mcpOn = ref(true)
       </ul>
       <span
         v-if="loaded && !keys.length"
-        class="hint"
+        class="text-12 text-ink-3"
         >{{ t('settingsAi.none') }}</span
       >
     </section>
@@ -280,11 +290,11 @@ const mcpOn = ref(true)
     <ConnectAppsCard />
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="app-config"
     >
-      <div class="sch">
-        <h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">
           {{ t('settings.d22.cfgTitle')
           }}<HelpButton
             :text="cfg === 'oauth' ? t('settings.d22.cfgOauth') : t('settings.d22.cfgKey')"
@@ -305,25 +315,33 @@ const mcpOn = ref(true)
     </section>
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="ai-models"
     >
-      <div class="sch">
-        <h2>{{ t('settingsAi.modelTitle') }}<HelpButton :text="t('settingsAi.modelText')" /></h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">
+          {{ t('settingsAi.modelTitle') }}<HelpButton :text="t('settingsAi.modelText')" />
+        </h2>
         <SoonButton
           sm
           icon="plus"
           >{{ t('settings.d22.addModel') }}</SoonButton
         >
       </div>
-      <ul class="setlist">
+      <ul class="setlist m-0 flex list-none flex-col p-0">
         <li
           v-for="p in PROVIDERS"
           :key="p"
           aria-disabled="true"
-          class="off"
+          class="off flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3 opacity-70"
         >
-          <span class="setnm"><b>{{ p }}</b><small>{{ t('settingsAi.notConnected') }}</small></span
+          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+            ><b
+              class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+              >{{ p }}</b
+            ><small class="text-12 wrap-anywhere text-ink-3">{{
+              t('settingsAi.notConnected')
+            }}</small></span
           ><Pill>{{ t('shell.soon') }}</Pill>
         </li>
       </ul>

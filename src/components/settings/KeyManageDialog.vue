@@ -144,11 +144,13 @@ const close = () => {
     data-testid="key-manage"
     @close="close"
   >
-    <div class="fld">
-      <span class="lbl">{{ t('settingsAi.nameShort') }}</span>
+    <div class="fld flex min-w-0 flex-col gap-2">
+      <span class="m-0 block text-13 font-semibold text-label">{{
+        t('settingsAi.nameShort')
+      }}</span>
       <div
         v-if="changing !== 'name'"
-        class="setline"
+        class="setline flex items-center gap-2"
       >
         <ReadValue>{{ k.name }}</ReadValue
         ><Button
@@ -160,7 +162,7 @@ const close = () => {
       </div>
       <div
         v-else
-        class="setline"
+        class="setline flex items-center gap-2"
       >
         <TextInput
           v-model="nameDraft"
@@ -184,14 +186,16 @@ const close = () => {
         >
       </div>
     </div>
-    <div class="fld">
-      <span class="lbl">{{ t('settingsAi.colKey') }}</span
-      ><ReadValue class="mono">{{ k.start }}…</ReadValue
-      ><span class="hint">{{ t('settingsAi.keyOnce') }}</span>
+    <div class="fld flex min-w-0 flex-col gap-2">
+      <span class="m-0 block text-13 font-semibold text-label">{{ t('settingsAi.colKey') }}</span
+      ><ReadValue class="font-['IBM_Plex_Mono',_monospace]">{{ k.start }}…</ReadValue
+      ><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('settingsAi.keyOnce') }}</span>
     </div>
-    <div class="fld">
-      <span class="lbl">{{ t('settingsAi.scopeLabel') }}</span>
-      <div class="setline">
+    <div class="fld flex min-w-0 flex-col gap-2">
+      <span class="m-0 block text-13 font-semibold text-label">{{
+        t('settingsAi.scopeLabel')
+      }}</span>
+      <div class="setline flex items-center gap-2">
         <Pill :tone="writes(k) ? 'in' : 'none'">{{ scopeText(k) }}</Pill
         ><span style="flex-grow: 1" /><Button
           sm
@@ -211,7 +215,7 @@ const close = () => {
         <template v-if="scopeDraft.write"
           ><span
             id="m-confirm"
-            class="lbl"
+            class="m-0 block text-13 font-semibold text-label"
             >{{ t('settingsAi.confirmLabel') }}</span
           ><ChoiceCards
             v-model="scopeDraft.confirm"
@@ -219,7 +223,7 @@ const close = () => {
             labelledby="m-confirm"
             :cols="1"
         /></template>
-        <div class="setline">
+        <div class="setline flex items-center gap-2">
           <Button
             sm
             kind="pri"
@@ -234,11 +238,11 @@ const close = () => {
           >
         </div>
       </template>
-      <span class="hint">{{ t('settingsAi.writeWarn') }}</span>
+      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('settingsAi.writeWarn') }}</span>
     </div>
-    <div class="fld">
-      <span class="lbl">{{ t('settingsAi.expiry') }}</span>
-      <div class="setline">
+    <div class="fld flex min-w-0 flex-col gap-2">
+      <span class="m-0 block text-13 font-semibold text-label">{{ t('settingsAi.expiry') }}</span>
+      <div class="setline flex items-center gap-2">
         <ReadValue>{{
           t('settingsAi.expiresNow', { date: k.expiresAt ? dateOf(k.expiresAt) : t('common.none') })
         }}</ReadValue
@@ -251,7 +255,7 @@ const close = () => {
         >
       </div>
       <template v-if="changing === 'extend'">
-        <div class="setline wrap">
+        <div class="setline flex flex-wrap items-center gap-2">
           <Button
             v-for="o in extendOpts"
             :key="o.days"
@@ -261,7 +265,7 @@ const close = () => {
             >{{ t('security.extendTo', { n: o.days, date: dateOf(o.at) })
             }}<span
               v-if="o.shorter"
-              class="err"
+              class="text-warn-ink"
             >
               · {{ t('security.extendShorter') }}</span
             ></Button
@@ -274,16 +278,16 @@ const close = () => {
             >{{ t('security.extendNone') }}</Button
           >
         </div>
-        <span class="hint">{{ t('security.extendHint') }}</span
+        <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('security.extendHint') }}</span
         ><span
           v-if="!noExpiry"
-          class="hint"
+          class="m-0 text-13 leading-[1.45] text-ink-3"
           >{{ t('settingsAi.noExpiryOff') }}</span
         >
       </template>
     </div>
-    <div class="fld">
-      <span class="lbl">{{ t('settingsAi.recent') }}</span>
+    <div class="fld flex min-w-0 flex-col gap-2">
+      <span class="m-0 block text-13 font-semibold text-label">{{ t('settingsAi.recent') }}</span>
       <KvList
         :items="[
           ...(writes(k) && made !== null
@@ -340,7 +344,7 @@ const close = () => {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('settingsAi.revokeFoot') }}</span
       >

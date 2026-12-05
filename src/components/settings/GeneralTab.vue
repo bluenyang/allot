@@ -307,15 +307,17 @@ function pickBasis(v: MonthBasis) {
 </script>
 
 <template>
-  <div class="setcol">
+  <div class="flex flex-col gap-4">
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="set-display"
     >
-      <div class="sch">
-        <h2>{{ g('sectionDisplay') }}<HelpButton :text="t('settings.d22.displayHint')" /></h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">
+          {{ g('sectionDisplay') }}<HelpButton :text="t('settings.d22.displayHint')" />
+        </h2>
       </div>
-      <div class="setg2">
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3.5 max-[760px]:grid-cols-[1fr]">
         <Field
           v-slot="{ id, lid }"
           :label="g('language')"
@@ -332,82 +334,98 @@ function pickBasis(v: MonthBasis) {
             data-testid="set-lang"
           />
         </Field>
-        <div class="fld">
-          <span class="lbl">{{ g('timezone') }}</span>
+        <div class="fld flex min-w-0 flex-col gap-1.5">
+          <span class="m-0 block text-12 font-semibold text-label">{{ g('timezone') }}</span>
           <Combobox
             v-model="tz"
             :options="tzOptions"
             :title="g('timezone')"
             data-testid="set-tz"
           />
-          <span class="hint">{{ t('schedule.tzHint') }}</span>
+          <span class="text-12 text-ink-3">{{ t('schedule.tzHint') }}</span>
         </div>
       </div>
     </section>
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="set-format"
     >
-      <div class="sch">
-        <h2>{{ g('sectionFormat') }}<HelpButton :text="t('settings.d22.formatHint')" /></h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">
+          {{ g('sectionFormat') }}<HelpButton :text="t('settings.d22.formatHint')" />
+        </h2>
       </div>
-      <div class="setfmt">
-        <div class="setfs">
-          <div class="fld">
+      <div
+        class="grid grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)] items-start gap-4 max-[760px]:grid-cols-[1fr]"
+      >
+        <div class="setfs flex min-w-0 flex-col gap-3.5">
+          <div class="fld flex min-w-0 flex-col gap-1.5">
             <span
               id="g-date"
-              class="lbl"
+              class="m-0 block text-12 font-semibold text-label"
               >{{ g('dateFormat') }}</span
             ><Seg
               v-model="dateFormat"
-              class="mono"
+              class="font-['IBM_Plex_Mono',_monospace]"
               :items="DATES"
               labelledby="g-date"
-            /><span class="hint">{{ g('dateFormatDesc') }}</span>
+            /><span class="text-12 text-ink-3">{{ g('dateFormatDesc') }}</span>
           </div>
-          <div class="fld">
+          <div class="fld flex min-w-0 flex-col gap-1.5">
             <span
               id="g-unit"
-              class="lbl"
+              class="m-0 block text-12 font-semibold text-label"
               >{{ g('amountUnit') }}</span
             ><Seg
               v-model="amountUnit"
               :items="UNITS"
               labelledby="g-unit"
-            /><span class="hint">{{ g('amountUnitDesc') }}</span>
+            /><span class="text-12 text-ink-3">{{ g('amountUnitDesc') }}</span>
           </div>
-          <div class="fld">
+          <div class="fld flex min-w-0 flex-col gap-1.5">
             <span
               id="g-neg"
-              class="lbl"
+              class="m-0 block text-12 font-semibold text-label"
               >{{ g('negative') }}</span
             ><Seg
               v-model="negative"
               :items="NEGS"
               labelledby="g-neg"
-            /><span class="hint">{{ g('negativeDesc') }}</span>
+            /><span class="text-12 text-ink-3">{{ g('negativeDesc') }}</span>
           </div>
         </div>
         <div
-          class="setpv"
+          class="setpv min-w-0 overflow-hidden rounded-[10px] border border-line"
           role="group"
           :aria-label="g('preview')"
         >
-          <div class="setpvh">
-            <b>{{ g('previewTitle2') }}</b
-            ><span class="hint">{{
+          <div
+            class="setpvh flex flex-wrap items-baseline justify-between gap-1.5 px-3.5 pt-3 pb-2"
+          >
+            <b class="text-13">{{ g('previewTitle2') }}</b
+            ><span class="text-12 text-ink-3">{{
               g('previewUnit2', { month: monthName, unit: unitName(store.preferences.amountUnit) })
             }}</span>
           </div>
-          <table class="tbl">
+          <table class="tbl w-full border-collapse text-13">
             <thead>
               <tr>
-                <th scope="col">{{ g('colDate') }}</th>
-                <th scope="col">{{ g('colWhat') }}</th>
+                <th
+                  class="border-b border-b-line px-3.5! py-2! text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                  scope="col"
+                >
+                  {{ g('colDate') }}
+                </th>
+                <th
+                  class="border-b border-b-line px-3.5! py-2! text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                  scope="col"
+                >
+                  {{ g('colWhat') }}
+                </th>
                 <th
                   scope="col"
-                  class="r"
+                  class="r border-b border-b-line px-3.5! py-2! text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                 >
                   {{ g('colAmount') }}
                 </th>
@@ -418,10 +436,18 @@ function pickBasis(v: MonthBasis) {
                 v-for="p in preview"
                 :key="p.sub.id + p.date.getTime()"
               >
-                <td class="mono">{{ dateText(p.date, fmt) }}</td>
-                <td><b>{{ p.sub.name }}</b> <small class="hint">{{ p.sub.plan }}</small></td>
                 <td
-                  class="r num"
+                  class="border-b border-b-pale px-3.5! py-2! align-middle font-['IBM_Plex_Mono',_monospace] text-12 whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                >
+                  {{ dateText(p.date, fmt) }}
+                </td>
+                <td
+                  class="border-b border-b-pale px-3.5! py-2! align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                >
+                  <b>{{ p.sub.name }}</b> <small class="text-12 text-ink-3">{{ p.sub.plan }}</small>
+                </td>
+                <td
+                  class="r border-b border-b-pale px-3.5! py-2! text-right align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                   :class="moneyClass(-p.krw, fmt)"
                 >
                   {{ money(-p.krw, fmt) }}
@@ -430,15 +456,20 @@ function pickBasis(v: MonthBasis) {
               <tr v-if="!preview.length">
                 <td
                   colspan="3"
-                  class="hint"
+                  class="border-b border-b-pale px-3.5! py-2! align-middle text-12 text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                 >
                   {{ g('noPayments') }}
                 </td>
               </tr>
               <tr class="sum">
-                <td colspan="2">{{ g('total') }}</td>
                 <td
-                  class="r num"
+                  class="px-3.5! py-2! align-middle font-bold [border-bottom:0] first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                  colspan="2"
+                >
+                  {{ g('total') }}
+                </td>
+                <td
+                  class="r px-3.5! py-2! text-right align-middle font-bold tabular-nums [border-bottom:0] first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                   :class="moneyClass(-previewTotal, fmt)"
                 >
                   {{ money(-previewTotal, fmt) }}
@@ -451,15 +482,15 @@ function pickBasis(v: MonthBasis) {
     </section>
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="set-currency"
     >
-      <div class="sch">
-        <h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">
           {{ g('sectionCurrency')
           }}<HelpButton :text="`${g('sectionCurrencyDesc')}\n${g('fxHint')}`" />
         </h2>
-        <span class="setbtns"
+        <span class="flex flex-wrap items-center gap-1.5"
           ><Button
             v-if="anyAuto"
             sm
@@ -478,33 +509,48 @@ function pickBasis(v: MonthBasis) {
           ></span
         >
       </div>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-1.5">
         <span
           id="g-cur"
-          class="lbl"
+          class="m-0 block text-12 font-semibold text-label"
           >{{ g('baseCurrency') }}</span
         ><ReadValue aria-labelledby="g-cur">{{ c('baseFixed') }}</ReadValue
-        ><span class="hint">{{ c('baseNote') }}</span>
+        ><span class="text-12 text-ink-3">{{ c('baseNote') }}</span>
       </div>
-      <div class="fld">
-        <span class="lbl">{{ g('otherCurrencies') }}</span>
+      <div class="fld flex min-w-0 flex-col gap-1.5">
+        <span class="m-0 block text-12 font-semibold text-label">{{ g('otherCurrencies') }}</span>
         <ul
-          class="setlist"
+          class="setlist m-0 flex list-none flex-col p-0"
           :aria-label="g('otherCurrencies')"
         >
           <li
+            class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
             v-for="r in fxRows"
             :key="r.id ?? 'USD'"
             :data-fx="r.code"
           >
-            <span class="fxcode mono">{{ r.code }}</span>
-            <span class="setnm"
-              ><b>{{ r.code === 'USD' ? g('usd') : curName(r.code) }}</b
-              ><small>{{ usesText(r.code) }} · {{ g('fxBuffer', { n: r.buffer }) }}</small></span
+            <span
+              class="inline-flex min-w-11 flex-none justify-center rounded-full bg-brand-soft px-1.75 py-0.5 font-['IBM_Plex_Mono',_monospace] text-12 font-semibold text-brand"
+              >{{ r.code }}</span
             >
-            <span class="setnm r"
-              ><b class="num">{{ rateText(r) }}</b
-              ><small :class="{ err: r.auto && r.autoError }">{{ modeText(r) }}</small></span
+            <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+              ><b
+                class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+                >{{ r.code === 'USD' ? g('usd') : curName(r.code) }}</b
+              ><small class="text-12 wrap-anywhere text-ink-3"
+                >{{ usesText(r.code) }} · {{ g('fxBuffer', { n: r.buffer }) }}</small
+              ></span
+            >
+            <span
+              class="setnm r flex min-w-0 [flex:0_1_auto] flex-col items-end gap-0.5 text-right max-[760px]:items-start max-[760px]:text-left"
+              ><b
+                class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep tabular-nums"
+                >{{ rateText(r) }}</b
+              ><small
+                class="text-12 wrap-anywhere text-ink-3"
+                :class="{ 'text-warn-ink!': r.auto && r.autoError }"
+                >{{ modeText(r) }}</small
+              ></span
             >
             <IconButton
               icon="pencil"
@@ -513,7 +559,7 @@ function pickBasis(v: MonthBasis) {
             />
             <small
               v-if="r.auto && r.autoError"
-              class="hint err setwhy"
+              class="[flex-basis:100%] text-12 text-warn-ink"
               role="status"
               >{{ c('autoFailedWhy', { why: whyText(r.autoError) }) }}</small
             >
@@ -525,23 +571,28 @@ function pickBasis(v: MonthBasis) {
     <ScheduleCard @ask="(a) => (mbAsk = a)" />
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       aria-labelledby="g-month"
       data-testid="month-basis"
     >
-      <div class="sch">
-        <h2 id="g-month">{{ g('monthBasis') }}<HelpButton :text="g('monthBasisDesc')" /></h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          class="m-0 text-15 font-bold"
+          id="g-month"
+        >
+          {{ g('monthBasis') }}<HelpButton :text="g('monthBasisDesc')" />
+        </h2>
       </div>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-1.5">
         <span
           id="g-mbasis"
-          class="lbl"
+          class="m-0 block text-12 font-semibold text-label"
           >{{ g('monthBasis') }}</span
         ><Seg
           v-model="mbBasis"
           :items="BASES"
           labelledby="g-mbasis"
-        /><span class="hint">{{ g(`monthBasisHint.${mbBasis}`) }}</span>
+        /><span class="text-12 text-ink-3">{{ g(`monthBasisHint.${mbBasis}`) }}</span>
       </div>
       <Field
         v-if="mbBasis === 'card'"
@@ -560,34 +611,34 @@ function pickBasis(v: MonthBasis) {
         />
         <span
           v-if="mbCardNote"
-          class="hint"
+          class="text-12 text-ink-3"
           data-testid="month-card-note"
           >{{ mbCardNote }}</span
         >
       </Field>
       <div
         v-if="mbBasis !== 'calendar'"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-1.5"
       >
         <span
           id="g-mname"
-          class="lbl"
+          class="m-0 block text-12 font-semibold text-label"
           >{{ g('monthNaming') }}</span
         ><Seg
           v-model="mbNaming"
           :items="NAMINGS"
           labelledby="g-mname"
         />
-        <span class="hint">{{ g('monthNamingHint') }}</span
+        <span class="text-12 text-ink-3">{{ g('monthNamingHint') }}</span
         ><span
           v-if="mbAuto"
-          class="hint"
+          class="text-12 text-ink-3"
           data-testid="month-naming-auto"
           >{{ mbAuto }}</span
         >
       </div>
       <ReadValue
-        class="num"
+        class="tabular-nums"
         data-testid="month-preview"
         >{{ g('monthPreview', { month: mbNow }) }}</ReadValue
       >

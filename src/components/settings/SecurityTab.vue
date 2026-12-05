@@ -186,7 +186,7 @@ const signInAgain = () => authClient.signOut()
 </script>
 
 <template>
-  <div class="setcol">
+  <div class="flex flex-col gap-4">
     <Note
       v-if="error"
       warn
@@ -196,11 +196,11 @@ const signInAgain = () => authClient.signOut()
 
     <section
       v-if="me"
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="my-info"
     >
-      <div class="sch">
-        <h2>{{ t('account.myInfo') }}</h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">{{ t('account.myInfo') }}</h2>
         <OpenLink
           v-if="me.role === 'admin'"
           to="/admin"
@@ -220,14 +220,17 @@ const signInAgain = () => authClient.signOut()
     </section>
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="my-methods"
     >
-      <div class="sch">
-        <h2>{{ t('account.methods') }}<HelpButton :text="t('account.lede')" /></h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">
+          {{ t('account.methods') }}<HelpButton :text="t('account.lede')" />
+        </h2>
       </div>
-      <ul class="setlist">
+      <ul class="setlist m-0 flex list-none flex-col p-0">
         <li
+          class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
           v-for="a in linked"
           :key="a.id"
         >
@@ -235,9 +238,13 @@ const signInAgain = () => authClient.signOut()
             icon="shield"
             tone="none"
           />
-          <span class="setnm"
-            ><b>{{ nameOf(a.providerId) }}</b
-            ><small class="num">{{ t('account.since', { date: fmt(a.createdAt) }) }}</small></span
+          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+            ><b
+              class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+              >{{ nameOf(a.providerId) }}</b
+            ><small class="text-12 wrap-anywhere text-ink-3 tabular-nums">{{
+              t('account.since', { date: fmt(a.createdAt) })
+            }}</small></span
           >
           <Button
             sm
@@ -249,7 +256,7 @@ const signInAgain = () => authClient.signOut()
       </ul>
       <span
         v-if="linkable().length"
-        class="setbtns"
+        class="flex flex-wrap items-center gap-1.5"
       >
         <Button
           v-for="m in linkable()"
@@ -265,13 +272,15 @@ const signInAgain = () => authClient.signOut()
 
     <form
       v-if="listed && !hasPassword() && me"
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       :aria-label="t('account.addPw')"
       data-testid="add-password"
       @submit.prevent="addPassword"
     >
-      <div class="sch"><h2>{{ t('account.addPw') }}</h2></div>
-      <span class="hint">{{
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">{{ t('account.addPw') }}</h2>
+      </div>
+      <span class="text-12 text-ink-3">{{
         passwordOn() ? t('account.addPwNote', { email: me.email }) : t('account.addPwOff')
       }}</span>
       <Field
@@ -279,7 +288,7 @@ const signInAgain = () => authClient.signOut()
         :label="t('account.newPw')"
         :hint="t('security.minLine', { min: minLength })"
       >
-        <div class="setline">
+        <div class="setline flex items-center gap-2">
           <PasswordInput
             :id="id"
             v-model="np.next"
@@ -294,14 +303,14 @@ const signInAgain = () => authClient.signOut()
       </Field>
       <div
         v-if="made && np.next === made"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-1.5"
       >
-        <span class="lbl">{{ t('security.generated') }}</span
+        <span class="m-0 block text-12 font-semibold text-label">{{ t('security.generated') }}</span
         ><CopyRow
           :value="made"
           :label="t('security.copy')"
           :what="t('security.generated')"
-        /><span class="hint">{{ t('security.generatedNote') }}</span>
+        /><span class="text-12 text-ink-3">{{ t('security.generatedNote') }}</span>
       </div>
       <Field
         v-slot="{ id }"
@@ -319,8 +328,8 @@ const signInAgain = () => authClient.signOut()
           >{{ t('account.signInAgain') }}</Button
         ></span
       >
-      <div class="setfoot">
-        <span class="grow" /><Button
+      <div class="flex flex-wrap items-center gap-2 border-t border-t-line pt-3">
+        <span class="min-w-0 grow" /><Button
           sm
           kind="pri"
           type="submit"
@@ -332,12 +341,14 @@ const signInAgain = () => authClient.signOut()
 
     <form
       v-if="hasPassword() && passwordOn()"
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       :aria-label="t('account.changePw')"
       data-testid="change-password"
       @submit.prevent="changePassword"
     >
-      <div class="sch"><h2>{{ t('account.changePw') }}</h2></div>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">{{ t('account.changePw') }}</h2>
+      </div>
       <Field
         v-slot="{ id }"
         :label="t('account.currentPw')"
@@ -352,7 +363,7 @@ const signInAgain = () => authClient.signOut()
         :label="t('account.newPw')"
         :hint="t('security.minLine', { min: minLength })"
       >
-        <div class="setline">
+        <div class="setline flex items-center gap-2">
           <PasswordInput
             :id="id"
             v-model="pw.next"
@@ -363,14 +374,14 @@ const signInAgain = () => authClient.signOut()
       </Field>
       <div
         v-if="made && pw.next === made"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-1.5"
       >
-        <span class="lbl">{{ t('security.generated') }}</span
+        <span class="m-0 block text-12 font-semibold text-label">{{ t('security.generated') }}</span
         ><CopyRow
           :value="made"
           :label="t('security.copy')"
           :what="t('security.generated')"
-        /><span class="hint">{{ t('security.generatedNote') }}</span>
+        /><span class="text-12 text-ink-3">{{ t('security.generatedNote') }}</span>
       </div>
       <Field
         v-slot="{ id }"
@@ -381,8 +392,8 @@ const signInAgain = () => authClient.signOut()
           autocomplete="new-password"
           required
       /></Field>
-      <div class="setfoot">
-        <span class="grow" /><Button
+      <div class="flex flex-wrap items-center gap-2 border-t border-t-line pt-3">
+        <span class="min-w-0 grow" /><Button
           sm
           kind="pri"
           type="submit"
@@ -395,17 +406,23 @@ const signInAgain = () => authClient.signOut()
     <SessionsCard />
 
     <section
-      class="scard"
+      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="two-factor"
     >
-      <div class="sch">
-        <h2>{{ t('settings.d22.twoFactor') }}</h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">{{ t('settings.d22.twoFactor') }}</h2>
         <Pill>{{ t('shell.soon') }}</Pill>
       </div>
-      <div class="setsrow">
-        <span class="setnm"
-          ><b>{{ t('settings.d22.twoFactorApp') }}</b
-          ><small>{{ t('settings.d22.twoFactorDesc') }}</small></span
+      <div
+        class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
+      >
+        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          ><b
+            class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+            >{{ t('settings.d22.twoFactorApp') }}</b
+          ><small class="text-12 wrap-anywhere text-ink-3">{{
+            t('settings.d22.twoFactorDesc')
+          }}</small></span
         ><SoonButton sm>{{ t('settings.d22.turnOn') }}</SoonButton>
       </div>
     </section>

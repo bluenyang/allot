@@ -128,10 +128,10 @@ function remove() {
         data-testid="si-day"
       />
     </Field>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <span
         id="si-dir"
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ t('schedule.direction') }}</span
       ><Seg
         v-model="dir"
@@ -139,10 +139,10 @@ function remove() {
         labelledby="si-dir"
       />
     </div>
-    <div class="fld">
+    <div class="fld flex min-w-0 flex-col gap-2">
       <span
         id="si-shift"
-        class="lbl"
+        class="m-0 block text-13 font-semibold text-label"
         >{{ t('settings.general.shiftLabel') }}</span
       ><Seg
         v-model="shift"
@@ -197,7 +197,7 @@ function remove() {
     >
     <template #foot>
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('schedule.foot') }}</span
       >

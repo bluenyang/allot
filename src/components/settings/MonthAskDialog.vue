@@ -40,7 +40,7 @@ async function confirm() {
       ]"
       box
     />
-    <span class="hint">{{ t('settings.general.monthAskKept') }}</span>
+    <span class="text-13 text-ink-3">{{ t('settings.general.monthAskKept') }}</span>
     <template #foot>
       <span style="flex-grow: 1" />
       <Button

@@ -66,12 +66,15 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
 
 <template>
   <section
-    class="scard"
+    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     aria-labelledby="g-hol"
     data-testid="set-holidays"
   >
-    <div class="sch">
-      <h2 id="g-hol">
+    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <h2
+        class="m-0 text-15 font-bold"
+        id="g-hol"
+      >
         {{ g('holidaySets') }}<HelpButton :text="`${g('holidayIntro')}\n${g('holidayNote')}`" />
       </h2>
       <Button
@@ -88,11 +91,15 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
       role="alert"
       >{{ holErr }}</Note
     >
-    <ul class="setlist">
-      <li>
-        <span class="setnm"
-          ><b>{{ krName }} <Pill>{{ g('builtin') }}</Pill></b
-          ><small>{{ g('builtinRules', { n: BUILTIN_SETS.kr!.rules.length }) }}</small></span
+    <ul class="setlist m-0 flex list-none flex-col p-0">
+      <li class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3">
+        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          ><b
+            class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+            >{{ krName }} <Pill>{{ g('builtin') }}</Pill></b
+          ><small class="text-12 wrap-anywhere text-ink-3">{{
+            g('builtinRules', { n: BUILTIN_SETS.kr!.rules.length })
+          }}</small></span
         >
         <Switch
           v-model="krOn"
@@ -100,11 +107,17 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
         />
       </li>
       <li
+        class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
         v-for="s in ownSets"
         :key="s.id"
       >
-        <span class="setnm"
-          ><b>{{ s.name }}</b><small>{{ g('rules', { n: s.rules.length }) }}</small></span
+        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          ><b
+            class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+            >{{ s.name }}</b
+          ><small class="text-12 wrap-anywhere text-ink-3">{{
+            g('rules', { n: s.rules.length })
+          }}</small></span
         >
         <IconButton
           icon="pencil"
@@ -118,7 +131,7 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
         />
       </li>
     </ul>
-    <span class="setbtns">
+    <span class="flex flex-wrap items-center gap-1.5">
       <Button
         sm
         icon="list"
@@ -137,19 +150,23 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
     </span>
     <ul
       v-if="showYear"
-      class="sethl"
+      class="sethl m-0 list-none [columns:2_220px] p-0 text-13"
     >
       <li
         v-if="!yearHolidays"
-        class="hint"
+        class="[break-inside:avoid] px-0 py-0.75 text-12 text-ink-3"
       >
         {{ t('common.loading') }}
       </li>
       <li
+        class="[break-inside:avoid] px-0 py-0.75"
         v-for="h in yearHolidays ?? []"
         :key="h.date + h.name"
       >
-        <span class="mono">{{ dateText(h.date, fmt) }}</span> {{ holidayName(h.name) }}
+        <span class="mr-1.5 font-['IBM_Plex_Mono',_monospace] text-ink-3">{{
+          dateText(h.date, fmt)
+        }}</span>
+        {{ holidayName(h.name) }}
       </li>
     </ul>
     <HolidayCalendar v-if="showCal" />

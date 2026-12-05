@@ -99,11 +99,13 @@ const all = ref(false)
 
 <template>
   <section
-    class="scard"
+    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="sessions"
   >
-    <div class="sch">
-      <h2>{{ t('settings.d22.sessions') }}<HelpButton :text="t('settings.d22.sessionsHint')" /></h2>
+    <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="m-0 text-15 font-bold">
+        {{ t('settings.d22.sessions') }}<HelpButton :text="t('settings.d22.sessionsHint')" />
+      </h2>
     </div>
     <Note
       v-if="error"
@@ -113,9 +115,10 @@ const all = ref(false)
     >
     <ul
       v-if="rows.length"
-      class="setlist"
+      class="setlist m-0 flex list-none flex-col p-0"
     >
       <li
+        class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
         v-for="r in rows.slice(0, all ? rows.length : 5)"
         :key="r.s.id"
         :data-session="r.mine ? 'this' : 'other'"
@@ -124,14 +127,23 @@ const all = ref(false)
           :icon="r.icon"
           tone="none"
         />
-        <span class="setnm"
+        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
-            ><span v-ell>{{ r.name }}</span> <Pill
+            class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+            ><span
+              class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+              v-ell
+              >{{ r.name }}</span
+            > <Pill
               v-if="r.mine"
               tone="in"
               >{{ t('settings.d22.thisBrowser') }}</Pill
             ></b
-          ><small v-ell>{{ r.at }}</small></span
+          ><small
+            class="block max-w-full min-w-0 overflow-hidden text-12 wrap-anywhere text-ellipsis whitespace-nowrap text-ink-3"
+            v-ell
+            >{{ r.at }}</small
+          ></span
         >
         <RowActions
           :slots="1"
@@ -149,13 +161,13 @@ const all = ref(false)
     </ul>
     <span
       v-else-if="loaded"
-      class="hint"
+      class="text-12 text-ink-3"
       >{{ t('settings.d22.sessionsNone') }}</span
     >
     <!-- rule 5 (user 2026-12-04): five devices, 더 보기 shows the rest -->
     <span
       v-if="rows.length > 5"
-      class="capmore"
+      class="flex justify-end"
       ><Button
         sm
         :icon="all ? 'chev-l' : 'chev-d'"

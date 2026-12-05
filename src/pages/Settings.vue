@@ -108,22 +108,24 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
 
 <template>
   <main
-    class="main settings"
+    class="settings mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="settings"
   >
     <section
       v-if="me"
-      class="scard setacct ph-only"
+      class="scard flex min-w-0 flex-row items-center gap-3 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
       :aria-label="t('settings.myAccount')"
     >
       <span
-        class="setava"
+        class="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-brand-soft font-bold text-brand"
         aria-hidden="true"
         >{{ (me.name || me.email).slice(0, 1) }}</span
       >
-      <span class="setnm"
-        ><b>{{ me.name || me.email }}</b
-        ><small
+      <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+        ><b
+          class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
+          >{{ me.name || me.email }}</b
+        ><small class="text-12 wrap-anywhere text-ink-3"
           >{{ me.email }} ·
           {{ me.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser') }}</small
         ></span
@@ -152,31 +154,34 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
       @add="ai?.openNew()"
     >
       <template #desc
-        ><span class="dk-only">{{ desc }}</span><span class="ph-only">{{ tabName }}</span></template
+        ><span class="max-[760px]:hidden!">{{ desc }}</span
+        ><span class="hidden max-[760px]:flex!">{{ tabName }}</span></template
       >
     </PageHead>
 
-    <div class="setl">
+    <div class="flex flex-wrap items-start gap-5 max-[760px]:gap-3.5">
       <SectionNav
         :items="items"
         :current="tab"
         :label="t('settings.tabsLabel')"
       />
-      <div class="setc">
+      <div class="max-w-225 min-w-0 [flex:999_1_600px] max-[760px]:[flex-basis:100%]">
         <GeneralTab v-if="tab === 'general'" />
         <div
           v-else-if="tab === 'theme'"
-          class="setcol"
+          class="flex flex-col gap-4"
         >
           <section
-            class="scard"
+            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             data-testid="set-theme"
           >
-            <div class="sch"><h2>{{ t('settings.d22.screen') }}</h2></div>
-            <div class="fld">
+            <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="m-0 text-15 font-bold">{{ t('settings.d22.screen') }}</h2>
+            </div>
+            <div class="fld flex min-w-0 flex-col gap-1.5">
               <span
                 id="set-mode"
-                class="lbl"
+                class="m-0 block text-12 font-semibold text-label"
                 >{{ t('settings.general.theme') }}</span
               >
               <ChoiceCards
@@ -185,7 +190,7 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
                 labelledby="set-mode"
                 class="setmodes"
               />
-              <span class="hint">{{ t('settings.d22.modeHint') }}</span>
+              <span class="text-12 text-ink-3">{{ t('settings.d22.modeHint') }}</span>
             </div>
           </section>
         </div>

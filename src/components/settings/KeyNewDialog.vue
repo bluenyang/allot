@@ -118,10 +118,10 @@ async function make() {
           :placeholder="t('settingsAi.namePh')"
           data-testid="key-name"
       /></Field>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="k-scope"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('settingsAi.scopeLabel') }}</span
         ><ChoiceCards
           v-model="scope"
@@ -132,11 +132,11 @@ async function make() {
       </div>
       <div
         v-if="draft.write"
-        class="fld"
+        class="fld flex min-w-0 flex-col gap-2"
       >
         <span
           id="k-confirm"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('settingsAi.confirmLabel') }}</span
         ><ChoiceCards
           v-model="draft.confirm"
@@ -150,10 +150,10 @@ async function make() {
           >{{ t('settingsAi.writeWarn') }}</Note
         >
       </div>
-      <div class="fld">
+      <div class="fld flex min-w-0 flex-col gap-2">
         <span
           id="k-exp"
-          class="lbl"
+          class="m-0 block text-13 font-semibold text-label"
           >{{ t('settingsAi.expiry') }}</span
         ><Seg
           v-model="draft.expires"
@@ -162,7 +162,7 @@ async function make() {
         />
         <span
           v-if="!noExpiry"
-          class="hint"
+          class="m-0 text-13 leading-[1.45] text-ink-3"
           >{{ t('settingsAi.noExpiryOff') }}</span
         >
       </div>
@@ -189,7 +189,7 @@ async function make() {
     <template #foot>
       <template v-if="!fresh">
         <span
-          class="hint"
+          class="text-13 text-ink-3"
           style="flex-grow: 1"
           >{{ expFoot }}</span
         >
