@@ -868,7 +868,7 @@ async function saveAdd() {
 
 <template>
   <main
-    class="main home"
+    class="home mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="home"
   >
     <PageHead
@@ -899,7 +899,7 @@ async function saveAdd() {
         data-testid="home-phase"
         >{{ phaseText }}</Pill
       >
-      <span class="hint num">
+      <span class="text-12 text-ink-3 tabular-nums">
         <span
           v-if="period"
           data-testid="home-period"
@@ -927,10 +927,12 @@ async function saveAdd() {
       </span>
     </PageSub>
 
-    <div class="pgrid">
-      <div class="pmain">
+    <div
+      class="flex flex-wrap items-start gap-5 max-[760px]:gap-4 [&:has(>_.fpanel)]:grid [&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)] [&:has(>_.paside)]:grid [&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)]"
+    >
+      <div class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4">
         <section
-          class="stats"
+          class="grid grid-cols-[repeat(auto-fit,_minmax(170px,_1fr))] gap-3 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[760px]:gap-2.5"
           :aria-label="t('dashboard.home.kpi.group')"
           data-testid="home-summary"
         >
@@ -949,12 +951,12 @@ async function saveAdd() {
         </section>
 
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="home-where"
         >
-          <div class="sch">
-            <h2>{{ d22('whereTitle') }}</h2>
-            <span class="hint num">{{ barHint }}</span>
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="m-0 text-15 font-bold">{{ d22('whereTitle') }}</h2>
+            <span class="text-12 text-ink-3 tabular-nums">{{ barHint }}</span>
           </div>
           <OverBar
             v-if="fig.in > 0 || fig.send + fig.out > 0"
@@ -968,16 +970,16 @@ async function saveAdd() {
           />
           <p
             v-else
-            class="hint"
+            class="text-12 text-ink-3"
             style="margin: 0"
           >
             {{ t('dashboard.home.noOut') }}
           </p>
         </section>
 
-        <div class="prow">
+        <div class="flex flex-wrap items-stretch gap-5 max-[760px]:gap-4">
           <section
-            class="scard"
+            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             style="flex: 3 1 360px"
             data-testid="home-auto"
           >
@@ -1009,16 +1011,19 @@ async function saveAdd() {
               :title="t('dashboard.home.noOut')"
             />
             <div
-              class="hrow"
+              class="hrow flex flex-wrap items-center gap-2.5"
               style="
                 justify-content: space-between;
                 padding-top: 8px;
                 border-top: 1px solid var(--line);
               "
             >
-              <b>{{ t('dashboard.total') }} <span class="num">{{ fmtMoney(fig.send) }}</span></b>
+              <b
+                >{{ t('dashboard.total') }}
+                <span class="tabular-nums">{{ fmtMoney(fig.send) }}</span></b
+              >
               <span
-                class="hint"
+                class="text-12 text-ink-3"
                 data-testid="rest-note"
                 :style="fig.short ? { color: 'var(--warn-ink)' } : undefined"
                 >{{ restNote }}</span
@@ -1027,12 +1032,12 @@ async function saveAdd() {
           </section>
 
           <section
-            class="scard"
+            class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
             style="flex: 2 1 280px"
             data-testid="home-rest"
           >
-            <div class="sch">
-              <h2>{{ splitTitle }}</h2>
+            <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="m-0 text-15 font-bold">{{ splitTitle }}</h2>
               <OpenLink
                 v-if="dist.remainderTarget"
                 :to="flowTo(ym)"
@@ -1041,7 +1046,7 @@ async function saveAdd() {
             </div>
             <template v-if="fig.short">
               <div
-                class="wnote"
+                class="wnote flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
                 role="note"
               >
                 <Icon
@@ -1050,31 +1055,34 @@ async function saveAdd() {
                 /><span>{{ d22('shortNote', { amount: fmtMoney(-fig.rest) }) }}</span>
               </div>
               <RouterLink
-                class="fillc"
+                class="fillc flex w-full items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
                 :to="flowTo(ym)"
                 data-fill="cut"
-                ><span class="nm"
-                  ><b>{{ d22('fillCut') }}</b><small>{{ d22('fillCutSub') }}</small></span
+                ><span class="nm flex flex-col gap-0.5"
+                  ><b class="text-14 font-semibold">{{ d22('fillCut') }}</b
+                  ><small class="text-12 text-ink-3">{{ d22('fillCutSub') }}</small></span
                 ><b
-                  class="num"
+                  class="tabular-nums"
                   style="color: var(--rest-ink)"
                   >{{ fmtMoney(-fig.rest) }}</b
                 ></RouterLink
               >
               <span
-                class="fillc"
+                class="fillc flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
                 aria-disabled="true"
                 data-fill="emg"
-                ><span class="nm"
-                  ><b>{{ d22('fillEmg') }}</b><small>{{ t('shell.soon') }}</small></span
+                ><span class="nm flex flex-col gap-0.5"
+                  ><b class="text-14 font-semibold">{{ d22('fillEmg') }}</b
+                  ><small class="text-12 text-ink-3">{{ t('shell.soon') }}</small></span
                 ></span
               >
               <span
-                class="fillc"
+                class="fillc flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
                 aria-disabled="true"
                 data-fill="next"
-                ><span class="nm"
-                  ><b>{{ d22('fillNext') }}</b><small>{{ t('shell.soon') }}</small></span
+                ><span class="nm flex flex-col gap-0.5"
+                  ><b class="text-14 font-semibold">{{ d22('fillNext') }}</b
+                  ><small class="text-12 text-ink-3">{{ t('shell.soon') }}</small></span
                 ></span
               >
             </template>
@@ -1113,7 +1121,7 @@ async function saveAdd() {
             >
             <div
               v-if="proposals.loaded && !cards.length"
-              class="card"
+              class="card rounded-card border border-line bg-card"
             >
               <EmptyState
                 big
@@ -1135,36 +1143,42 @@ async function saveAdd() {
             >
               <div
                 v-if="p.status === 'pending'"
-                class="tw"
+                class="overflow-x-auto"
               >
-                <table class="tbl">
+                <table class="tbl w-full border-collapse text-14">
                   <tbody>
                     <tr
                       v-for="(d, i) in diffRows(p)"
                       :key="i"
                     >
-                      <td>{{ d.k }}</td>
+                      <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+                      >
+                        {{ d.k }}
+                      </td>
                       <template v-if="d.to"
                         ><td
-                          class="r num"
+                          class="r border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                           style="color: var(--ink-3)"
                         >
                           {{ d.from }}
                         </td>
                         <td
+                          class="border-b border-b-pale px-2.5 py-2 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                           aria-hidden="true"
                           style="color: var(--ink-3)"
                         >
                           →
                         </td>
                         <td
-                          class="r num"
+                          class="r border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                           style="font-weight: 700"
                         >
                           {{ d.to }}
                         </td></template
                       >
                       <td
+                        class="border-b border-b-pale px-2.5 py-2 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                         v-else
                         colspan="3"
                       />
@@ -1175,7 +1189,7 @@ async function saveAdd() {
               <template #foot>
                 <template v-if="p.status === 'pending'">
                   <span
-                    class="hint"
+                    class="text-12 text-ink-3"
                     style="flex: 1 1 200px"
                     >{{ t('pending.expires', { at: when(p.expiresAt) })
                     }}<template v-if="p.confirm === 'chat'">
@@ -1212,7 +1226,7 @@ async function saveAdd() {
                 </template>
                 <template v-else>
                   <span
-                    class="hint"
+                    class="text-12 text-ink-3"
                     style="flex: 1 1 200px"
                     >{{
                       proposals.decided[p.id] === 'reverted'
@@ -1240,7 +1254,7 @@ async function saveAdd() {
                 <b>{{ t('dashboard.upcomingPayments') }}</b>
                 <span
                   v-if="h.pays.value.length"
-                  class="hint num"
+                  class="text-12 text-ink-3 tabular-nums"
                   >{{ t('dashboard.fromToday') }} ·
                   {{
                     t('dashboard.paySummary', { n: h.pays.value.length, amount: fmtMoney(paysSum) })
@@ -1327,7 +1341,7 @@ async function saveAdd() {
                 </div>
                 <span
                   v-if="!nextChanges.length && !undated.length"
-                  class="hint"
+                  class="text-12 text-ink-3"
                   >{{ t('dashboard.noChanges') }}</span
                 >
               </PanelSection>
@@ -1366,11 +1380,13 @@ async function saveAdd() {
                 </div>
                 <span
                   v-if="!nextEvents.length"
-                  class="hint"
+                  class="text-12 text-ink-3"
                   >{{ t('dashboard.noEvents') }}</span
                 >
               </PanelSection>
-              <div class="foot">
+              <div
+                class="foot flex items-center gap-2 rounded-[0_0_var(--r-card)_var(--r-card)] bg-hover px-4 py-3"
+              >
                 <Button
                   sm
                   icon="plus"
@@ -1416,7 +1432,7 @@ async function saveAdd() {
             />
             <template #foot>
               <span
-                class="hint"
+                class="text-12 text-ink-3"
                 style="flex-grow: 1"
                 >{{ t('dashboard.home.checksLeft', { n: openChecks }) }}</span
               >
@@ -1436,7 +1452,7 @@ async function saveAdd() {
               data-testid="home-trend"
             >
               <div
-                class="sec"
+                class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5"
                 style="border-bottom: 0"
               >
                 <MiniBars
@@ -1459,7 +1475,7 @@ async function saveAdd() {
                         })
                   }}
                   ·
-                  <b class="num"
+                  <b class="tabular-nums"
                     >{{ signed(trendChange.delta) }}{{ t('dashboard.perMonth') }}</b
                   ></Note
                 >
@@ -1473,13 +1489,16 @@ async function saveAdd() {
       <template v-if="box">
         <div
           v-if="phone"
-          class="sheetbg"
+          class="hidden max-[760px]:fixed max-[760px]:inset-0 max-[760px]:z-65 max-[760px]:block max-[760px]:bg-scrim"
           aria-hidden="true"
           @click="closeBox"
         />
         <InfoPanel
           :title="boxTitle"
-          :class="{ sheet: phone }"
+          :class="{
+            'sheet max-[760px]:fixed max-[760px]:right-0 max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:z-66 max-[760px]:max-h-[85vh] max-[760px]:overflow-y-auto max-[760px]:rounded-[12px_12px_0_0] max-[760px]:border max-[760px]:border-line-2 max-[760px]:shadow-[0_16px_40px_var(--sh-18)] max-[760px]:[border-bottom:0]':
+              phone,
+          }"
           :data-box="box"
         >
           <template #actions
@@ -1497,7 +1516,7 @@ async function saveAdd() {
                   :name="t('shell.pages.income')"
               /></template>
               <b
-                class="num"
+                class="tabular-nums"
                 style="
                   font-size: 24px;
                   font-weight: 800;
@@ -1506,7 +1525,7 @@ async function saveAdd() {
                 "
                 >{{ fmtMoney(h.income.value.total) }}</b
               >
-              <span class="hint num"
+              <span class="text-12 text-ink-3 tabular-nums"
                 >{{ t('dashboard.home.expected', { amount: fmtMoney(h.income.value.expected) }) }} ·
                 {{
                   h.income.value.diff === 0
@@ -1514,7 +1533,7 @@ async function saveAdd() {
                     : t('dashboard.home.vsExpected', { amount: signed(h.income.value.diff) })
                 }}</span
               >
-              <span class="hint">{{ h.basis.value.text }}</span>
+              <span class="text-12 text-ink-3">{{ h.basis.value.text }}</span>
             </PanelSection>
             <PanelSection :title="t('dashboard.home.colItem')">
               <div>
@@ -1552,7 +1571,7 @@ async function saveAdd() {
               />
               <span
                 v-if="h.laterIn.value"
-                class="hint"
+                class="text-12 text-ink-3"
                 >{{ h.laterIn.value }}</span
               >
             </PanelSection>
@@ -1563,7 +1582,7 @@ async function saveAdd() {
             :title="t('dashboard.home.box.sendHint', { date: mdShort(dates.transfer.date) })"
           >
             <b
-              class="num"
+              class="tabular-nums"
               style="
                 font-size: 24px;
                 font-weight: 800;
@@ -1585,7 +1604,7 @@ async function saveAdd() {
             </div>
             <span
               v-if="!h.sends.value.length"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('dashboard.home.noOut') }}</span
             >
           </PanelSection>
@@ -1595,7 +1614,7 @@ async function saveAdd() {
             :title="t('dashboard.home.box.outHint')"
           >
             <b
-              class="num"
+              class="tabular-nums"
               style="
                 font-size: 24px;
                 font-weight: 800;
@@ -1629,7 +1648,7 @@ async function saveAdd() {
             </div>
             <span
               v-if="!outRows.length && !payOutRows.length"
-              class="hint"
+              class="text-12 text-ink-3"
               >{{ t('dashboard.home.box.noSpend') }}</span
             >
           </PanelSection>
@@ -1637,7 +1656,7 @@ async function saveAdd() {
           <template v-else>
             <PanelSection :title="t('dashboard.home.box.restHint')">
               <b
-                class="num"
+                class="tabular-nums"
                 data-testid="box-rest"
                 :style="{
                   fontSize: '24px',
@@ -1647,7 +1666,7 @@ async function saveAdd() {
                 }"
                 >{{ fmtMoney(fig.rest) }}</b
               >
-              <span class="hint num"
+              <span class="text-12 text-ink-3 tabular-nums"
                 >{{ t('dashboard.home.kpi.left', { amount: fmtMoney(fig.left) }) }} ·
                 {{
                   t('dashboard.home.kpi.spent', {
@@ -1657,7 +1676,7 @@ async function saveAdd() {
               >
               <span
                 v-if="h.why.value"
-                class="hint"
+                class="text-12 text-ink-3"
                 :style="fig.short ? { color: 'var(--warn-ink)' } : undefined"
                 >{{ h.why.value }}</span
               >
@@ -1696,7 +1715,7 @@ async function saveAdd() {
             </template>
             <template v-else-if="box === 'send'">
               <span
-                class="hint"
+                class="text-12 text-ink-3"
                 style="flex: 1"
                 >{{ t('dashboard.home.box.sendFoot') }}</span
               >
@@ -1709,7 +1728,7 @@ async function saveAdd() {
             </template>
             <template v-else-if="box === 'out'">
               <span
-                class="hint"
+                class="text-12 text-ink-3"
                 style="flex: 1"
                 >{{
                   fig.subsSpend > 0
@@ -1738,19 +1757,19 @@ async function saveAdd() {
       </template>
       <aside
         v-else
-        class="paside"
+        class="paside flex min-w-0 [flex:0_0_340px] flex-col gap-4"
         :aria-label="t('dashboard.home.box.label')"
         data-box=""
       >
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="home-todo"
         >
-          <h2>
+          <h2 class="m-0 text-15 font-bold">
             {{ t('dashboard.home.todo.title') }}
             <span
               v-if="todos.length"
-              class="num"
+              class="tabular-nums"
               style="font-size: 13px; color: var(--warn-ink); font-weight: 600"
               >{{ todos.length }}</span
             >
@@ -1758,10 +1777,20 @@ async function saveAdd() {
           <div
             v-for="x in todos"
             :key="x.key"
-            class="todo2"
+            class="todo2 flex items-center gap-2.5 rounded-[10px] bg-soft p-2.5"
             :data-todo="x.key"
           >
-            <span class="nm"><b v-ell>{{ x.title }}</b><small v-ell>{{ x.reason }}</small></span>
+            <span class="nm flex min-w-0 flex-1 flex-col gap-0.5"
+              ><b
+                class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold text-ellipsis whitespace-nowrap"
+                v-ell
+                >{{ x.title }}</b
+              ><small
+                class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
+                v-ell
+                >{{ x.reason }}</small
+              ></span
+            >
             <Button
               sm
               :kind="x.key === 'salary' ? 'pri' : undefined"
@@ -1772,17 +1801,17 @@ async function saveAdd() {
           </div>
           <span
             v-if="!todos.length"
-            class="hint"
+            class="text-12 text-ink-3"
             >{{ t('dashboard.home.todo.none') }}</span
           >
         </section>
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="home-soon"
         >
-          <div class="sch">
-            <h2>{{ t('dashboard.home.soon') }}</h2>
-            <span class="hint">{{ t('dashboard.home.soonAux') }}</span>
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="m-0 text-15 font-bold">{{ t('dashboard.home.soon') }}</h2>
+            <span class="text-12 text-ink-3">{{ t('dashboard.home.soonAux') }}</span>
           </div>
           <div>
             <LedgerRow
@@ -1812,12 +1841,12 @@ async function saveAdd() {
           </div>
           <span
             v-if="!soon.length"
-            class="hint"
+            class="text-12 text-ink-3"
             >{{ t('dashboard.home.noSoon') }}</span
           >
         </section>
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           data-testid="home-events"
         >
           <CapList
@@ -1924,7 +1953,7 @@ async function saveAdd() {
       >
       <template #foot>
         <span
-          class="hint"
+          class="text-13 text-ink-3"
           style="flex-grow: 1"
           >{{ t('addRecord.foot') }}</span
         >
