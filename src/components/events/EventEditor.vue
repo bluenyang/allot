@@ -156,7 +156,7 @@ async function remove() {
             />
             <span
               aria-hidden="true"
-              class="hint"
+              class="m-0 text-13 leading-[1.45] text-ink-3"
               >~</span
             >
             <MonthPicker
@@ -169,7 +169,7 @@ async function remove() {
               data-testid="ev-to"
             />
           </div>
-          <span class="hint">{{ t('timeline.rangeHint') }}</span>
+          <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('timeline.rangeHint') }}</span>
         </template>
         <template v-else>
           <TextInput
@@ -218,7 +218,7 @@ async function remove() {
         >{{ t('common.delete') }}</Button
       >
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('timeline.saveHint') }}</span
       >

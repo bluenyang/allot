@@ -68,25 +68,28 @@ const rows = computed(() =>
       data-testid="add-group"
     />
     <div
-      class="evkinds"
+      class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2 max-[760px]:grid-cols-[minmax(0,_1fr)]"
       role="list"
     >
       <button
         v-for="r in rows"
         :key="r.k"
         type="button"
-        class="fillc"
+        class="fillc flex w-full items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
         role="listitem"
         :data-kind="r.k"
         @click="emit('pick', r.k)"
       >
-        <span class="nm"><b>{{ r.name }}</b><small>{{ r.desc }}</small></span>
+        <span class="nm flex flex-col gap-0.5"
+          ><b class="text-14 font-semibold">{{ r.name }}</b
+          ><small class="text-12 text-ink-3">{{ r.desc }}</small></span
+        >
         <Icon
           :name="r.away ? 'ext' : 'chev-r'"
           :size="16"
         /><span
           v-if="r.away"
-          class="vh"
+          class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
           >{{ t('timeline.v.goes') }}</span
         >
       </button>

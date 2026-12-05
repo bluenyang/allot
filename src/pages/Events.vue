@@ -343,7 +343,7 @@ function exportCsv() {
 
 <template>
   <main
-    class="main"
+    class="mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="events"
   >
     <PageHead
@@ -368,11 +368,11 @@ function exportCsv() {
 
     <div
       v-if="tab === 'cal'"
-      class="pgrid"
+      class="flex flex-wrap items-start gap-5 max-[760px]:gap-4 [&:has(>_.fpanel)]:grid [&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.fpanel)]:grid-cols-[minmax(0,_1fr)] [&:has(>_.paside)]:grid [&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)_minmax(340px,_32%)] max-[1180px]:[&:has(>_.paside)]:grid-cols-[minmax(0,_1fr)]"
     >
-      <div class="pmain">
+      <div class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4">
         <section
-          class="scard"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           :aria-label="v('calLabel', { month: monthName })"
           data-testid="events-cal"
         >
@@ -394,14 +394,19 @@ function exportCsv() {
 
         <!-- the chosen day on a phone, right under the grid (the design's phone board) -->
         <section
-          class="scard ph-only evday"
+          class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
           style="flex-direction: column"
           data-testid="events-day-phone"
         >
-          <h2 style="margin: 0; font-size: 16px">{{ dayText(selected) }}</h2>
+          <h2
+            class="m-0 text-15 font-bold"
+            style="margin: 0; font-size: 16px"
+          >
+            {{ dayText(selected) }}
+          </h2>
           <p
             v-if="!dayEvents.length"
-            class="hint"
+            class="text-12 text-ink-3"
             style="margin: 0"
           >
             {{ v('dayEmpty') }}
@@ -420,27 +425,28 @@ function exportCsv() {
         </section>
 
         <section
-          class="scard evday"
+          class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           :aria-label="agendaTitle"
           data-testid="events-agenda"
         >
-          <div class="sch">
-            <h2>{{ agendaTitle }}</h2>
-            <span class="hint num">{{
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="m-0 text-15 font-bold">{{ agendaTitle }}</h2>
+            <span class="text-12 text-ink-3 tabular-nums">{{
               t('timeline.agendaCount', { n: monthEvents.length + plans.length })
             }}</span>
           </div>
           <template v-if="plans.length">
             <div
-              class="evhd"
+              class="flex items-center justify-between gap-2 px-0 py-1.5 text-12 font-semibold text-ink-3"
               aria-hidden="true"
             >
               {{ t('timeline.agendaPlans') }}
             </div>
             <div
+              class="flex items-center gap-2.5 border-t border-t-line"
               v-for="p in plans"
               :key="p.id"
-              :class="['evrow', { past: p.state === 'done' }]"
+              :class="['evrow', { 'opacity-60': p.state === 'done' }]"
               data-kind="plan"
             >
               <LedgerRow
@@ -455,9 +461,10 @@ function exportCsv() {
             </div>
           </template>
           <div
+            class="flex items-center gap-2.5 border-t border-t-line"
             v-for="(e, i) in monthEvents"
             :key="i"
-            :class="['evrow', { past: e.date < today }]"
+            :class="['evrow', { 'opacity-60': e.date < today }]"
             :data-kind="e.kind"
           >
             <LedgerRow
@@ -474,29 +481,37 @@ function exportCsv() {
           </div>
           <p
             v-if="!monthEvents.length && !plans.length"
-            class="hint"
+            class="text-12 text-ink-3"
             style="margin: 0"
           >
             {{ t('timeline.agendaEmpty') }}
           </p>
-          <div class="evfoot">
-            <span>{{ subsLabel }}</span><b class="num">{{ fmtMoney(subTotal) }}</b>
+          <div
+            class="evfoot flex items-center justify-between gap-2 border-t border-t-line pt-2.5 text-13"
+          >
+            <span class="text-ink-3">{{ subsLabel }}</span
+            ><b class="tabular-nums">{{ fmtMoney(subTotal) }}</b>
           </div>
         </section>
       </div>
 
       <aside
-        class="paside"
+        class="paside flex min-w-0 [flex:0_0_340px] flex-col gap-4"
         :aria-label="dayText(selected)"
       >
         <section
-          class="scard evday dk-only"
+          class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:hidden! max-[760px]:p-3"
           data-testid="events-day"
         >
-          <h2 style="margin: 0; font-size: 17px">{{ dayText(selected) }}</h2>
+          <h2
+            class="m-0 text-15 font-bold"
+            style="margin: 0; font-size: 17px"
+          >
+            {{ dayText(selected) }}
+          </h2>
           <p
             v-if="!dayEvents.length"
-            class="hint"
+            class="text-12 text-ink-3"
             style="margin: 0"
           >
             {{ v('dayEmpty') }}
@@ -521,20 +536,22 @@ function exportCsv() {
           >
         </section>
         <section
-          class="scard dk-only"
+          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:hidden! max-[760px]:p-3"
           data-testid="events-totals"
         >
-          <div class="sch">
-            <h2>{{ v('totals', { month: monthName }) }}</h2>
-            <span class="hint">{{ v('totalsHint') }}</span>
+          <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="m-0 text-15 font-bold">{{ v('totals', { month: monthName }) }}</h2>
+            <span class="text-12 text-ink-3">{{ v('totalsHint') }}</span>
           </div>
-          <dl class="kvl">
+          <dl
+            class="kvl m-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] p-0 text-13 [background:none]"
+          >
             <template
               v-for="r in totals"
               :key="r.k"
-              ><dt>{{ r.k }}</dt>
+              ><dt class="text-ink-3">{{ r.k }}</dt>
               <dd
-                class="strong num"
+                class="m-0 text-right font-bold wrap-anywhere text-ink tabular-nums"
                 :style="{ color: r.c }"
               >
                 {{ r.v }}
@@ -547,10 +564,10 @@ function exportCsv() {
 
     <section
       v-else-if="tab === 'timeline'"
-      class="scard evday"
+      class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="events-timeline"
     >
-      <div class="evbar">
+      <div class="flex flex-wrap items-center gap-2.5">
         <Dropdown
           v-model="kindFilter"
           :options="kindOpts"
@@ -562,12 +579,12 @@ function exportCsv() {
           :label="t('timeline.hideDone')"
         />
         <span
-          class="hint"
+          class="text-12 text-ink-3"
           aria-hidden="true"
           >{{ t('timeline.hideDone') }}</span
         >
         <span
-          class="hint num"
+          class="text-12 text-ink-3 tabular-nums"
           style="margin-left: auto"
           >{{ t('timeline.count', { n: filtered.length }) }}</span
         ><HelpButton :text="t('timeline.lede')" />
@@ -583,11 +600,13 @@ function exportCsv() {
         v-for="[y, list] in years"
         :key="y"
       >
-        <h3 class="evyr num">{{ y }}</h3>
+        <h3 class="mx-0 mt-1.5 mb-0 px-0 pt-2 pb-0.5 text-13 font-bold text-ink-3 tabular-nums">
+          {{ y }}
+        </h3>
         <div
           v-for="e in list"
           :key="e.id"
-          class="evrow"
+          class="evrow flex items-center gap-2.5 border-t border-t-line"
           :data-id="e.id"
         >
           <LedgerRow
@@ -599,8 +618,9 @@ function exportCsv() {
             @pick="evEd = e"
           />
           <button
+            class="inline-flex min-h-8 flex-none cursor-pointer items-center rounded-full border border-line bg-card px-3 py-0 text-12 font-semibold text-ink-2 hover:border-line-2"
             type="button"
-            :class="['evst', e.state]"
+            :class="[e.state]"
             :aria-label="stateAria(e.state)"
             @click="cycle(e)"
           >
@@ -617,11 +637,11 @@ function exportCsv() {
 
     <section
       v-else
-      class="scard evday"
+      class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="events-debts"
     >
-      <div class="sch">
-        <h2>{{ t('timeline.tabDebt') }}</h2>
+      <div class="sch flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-15 font-bold">{{ t('timeline.tabDebt') }}</h2>
         <Button
           sm
           icon="plus"

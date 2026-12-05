@@ -201,7 +201,7 @@ async function remove() {
         >{{ t('common.back') }}</Button
       >
       <span
-        class="hint"
+        class="text-13 text-ink-3"
         style="flex-grow: 1"
         >{{ t('common.stepOf', { n: step, total: 2 }) }} · {{ t('timeline.saveHint') }}</span
       >
