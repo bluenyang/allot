@@ -1458,7 +1458,7 @@ export function notificationList(
     addYm(ym, 3) > nextJan ? addYm(ym, 3) : nextJan,
   )
   const goals = goalAlerts(st, today, off)
-  const due = maturityAlerts(st, today, off, (id, ym) => kept.has(`${id}@${ym}`))
+  const due = maturityAlerts(st, today, off, (id, month) => kept.has(`${id}@${month}`))
   const list = buildNotices(st, today, off, {
     proposals,
     goalAccounts: goals.map((g) => g.account.id),

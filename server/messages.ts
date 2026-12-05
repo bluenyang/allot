@@ -495,8 +495,8 @@ export function issueMessage(
   lang: Lang,
   issue: { code?: string; message?: string } | undefined,
 ): string {
-  const m = issue?.message
-  if (m && (m in ko || m.startsWith('{"key"'))) return issueText(lang, m)
+  const raw = issue?.message
+  if (raw && (raw in ko || raw.startsWith('{"key"'))) return issueText(lang, raw)
   return text(lang, byCode[issue?.code ?? ''] ?? 'invalidInput')
 }
 

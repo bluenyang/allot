@@ -107,8 +107,8 @@ for (const t of (st.targets ?? []).filter(
 // regular card; the target above sends that money now, so the copy would count it twice (the living sum, 이 달 지출). The
 // copy goes, with a card that held only it. Only rows named after the seed's own target; nothing else is touched.
 for (const it of (st.livingItems ?? []).filter((x) => rowName(x) === 'Seed Fixed')) {
-  for (const c of (st.outgoCards ?? []).filter((c) =>
-    c.items?.some((i) => i.type === 'living' && i.id === it.id),
+  for (const c of (st.outgoCards ?? []).filter((oc) =>
+    oc.items?.some((i) => i.type === 'living' && i.id === it.id),
   )) {
     if (c.items.length === 1) {
       made++

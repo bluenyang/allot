@@ -165,15 +165,15 @@ keyRoutes.delete('/:id', async (c) => {
 
 /** A JSON column as the plugin stores it (it may have been stringified twice by an older version). */
 function parsed<T>(raw: string | null): T | null {
-  let v: unknown = raw
-  for (let i = 0; i < 2 && typeof v === 'string'; i++) {
+  let val: unknown = raw
+  for (let i = 0; i < 2 && typeof val === 'string'; i++) {
     try {
-      v = JSON.parse(v)
+      val = JSON.parse(val)
     } catch {
       return null
     }
   }
-  return v && typeof v === 'object' ? (v as T) : null
+  return val && typeof val === 'object' ? (val as T) : null
 }
 
 keyRoutes.patch('/:id', body(v.keyUpdate), async (c) => {

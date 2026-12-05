@@ -192,8 +192,8 @@ export function incomeLine(row: PreviewRow, before: Data, after: Data): string |
     const on = (r: Row) =>
       `${won(r.amount)}${r.date ? ` on ${String(r.date)}` : ''} (${String(r.source ?? 'manual')})`
     const head = `${verb(op)} actual amount for ${both(b, a, what)}: ${both(b, a, on)}`
-    const row = a ?? b!
-    if (row.subject === 'sub') {
+    const actual = a ?? b!
+    if (actual.subject === 'sub') {
       const months = [
         ...new Set(
           [b, a]
@@ -208,15 +208,15 @@ export function incomeLine(row: PreviewRow, before: Data, after: Data): string |
         return `${head}; the transfer stays, the difference is the left over's (it is charged from the account the salary comes into): ${months.map((m) => leftOver(before, after, m)).join('; ')}.`
       return `${head}; the transfer and the left over stay, only what stays in the account it is paid from changes.`
     }
-    const sp = spendOf(String(row.spendingId))
-    const no = row.subject === 'round' ? Number(row.roundNo) : 1
+    const sp = spendOf(String(actual.spendingId))
+    const no = actual.subject === 'round' ? Number(actual.roundNo) : 1
     if (sp?.payBy === 'subs')
       return `${head}; the transfer stays, only what stays in the subscription account changes.`
     const months = [
       ...new Set(
         [
-          roundMonth(before, String(row.spendingId), no),
-          roundMonth(after, String(row.spendingId), no),
+          roundMonth(before, String(actual.spendingId), no),
+          roundMonth(after, String(actual.spendingId), no),
         ].filter((m): m is string => !!m),
       ),
     ].sort()

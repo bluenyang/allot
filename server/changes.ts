@@ -285,10 +285,10 @@ export async function revert(q: Db, uid: string, id: string, rec: Recorder) {
       const [written] = await ins.values(row as never).returning()
       await rec.record(table, log.rowKey, 'insert', null, written as Row)
     } else {
-      const { userId: _u, seq: _s, ...set } = userColumns(before!) // seq is an identity: never updated
+      const { userId: _u, seq: _s, ...rest } = userColumns(before!) // seq is an identity: never updated
       const [written] = await q
         .update(table)
-        .set(set as never)
+        .set(rest as never)
         .where(whereKey(table, uid, log.rowKey))
         .returning()
       await rec.record(table, log.rowKey, 'update', current, written as Row)

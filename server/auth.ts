@@ -269,9 +269,9 @@ export function buildAuth(cfg: AuthConfig, discovery?: Discovery) {
         // spec 015 S-10, S-12: the OAuth paths answer only while the switch is on, and only the listed ones.
         if (ctx.request && isOAuthPath(ctx.path) && !oauthPathOpen(ctx.path))
           throw APIError.from('NOT_FOUND', { code: 'NOT_FOUND', message: 'Not found' })
-        const m = methodOf(ctx)
+        const method = methodOf(ctx)
         // spec 013 S-24: the policy's minimum wherever a password is set (server/password-policy.ts).
-        if (!m) {
+        if (!method) {
           await guardPasswordPath(ctx)
           return
         }
@@ -283,10 +283,10 @@ export function buildAuth(cfg: AuthConfig, discovery?: Discovery) {
           throw deny('ID_TOKEN_SIGN_IN_DISABLED', text(langOfCtx(ctx), 'idTokenDisabled'))
         }
         const latest = currentConfig ?? cfg
-        if (m === 'unknown' || !usable(latest, m))
+        if (method === 'unknown' || !usable(latest, method))
           throw deny('METHOD_DISABLED', text(langOfCtx(ctx), 'methodDisabled'))
         // spec 013 A-37: a password sign-in of a locked email is refused before the password is checked.
-        if (m === 'password') await guardPasswordPath(ctx)
+        if (method === 'password') await guardPasswordPath(ctx)
       }),
       // Admin actions: end sessions after a password reset, one log line per action.
       // Password sign-ins: count a failure, clear the count on success (only while the lockout is on).

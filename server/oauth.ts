@@ -48,10 +48,10 @@ export function effectiveScope(
   token: readonly string[],
   connection: readonly string[],
 ): AllotScope | undefined {
-  const t = allotScopeOf(token)
+  const tokScope = allotScopeOf(token)
   const c = allotScopeOf(connection)
-  if (!t || !c) return undefined
-  return ALLOT_SCOPES[Math.min(ALLOT_SCOPES.indexOf(t), ALLOT_SCOPES.indexOf(c))]
+  if (!tokScope || !c) return undefined
+  return ALLOT_SCOPES[Math.min(ALLOT_SCOPES.indexOf(tokScope), ALLOT_SCOPES.indexOf(c))]
 }
 /** null = read-only, 'ui' = proposals confirmed on the screen, 'chat' = confirmed in the chat (server/keys.ts confirmOf). */
 export const confirmOfScope = (s: AllotScope): Confirm | null => CONFIRM_OF[s]

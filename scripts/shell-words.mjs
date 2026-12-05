@@ -257,17 +257,17 @@ export function parseShell(src, { nlSpace = false, body = false } = {}) {
         else endSeg()
         i++
         for (const h of pending) {
-          let body = ''
+          let hereBody = ''
           while (i < n) {
             let e = s.indexOf('\n', i)
             if (e < 0) e = n
             const line = s.slice(i, e)
             i = e + 1
             if ((h.strip ? line.replace(/^\t+/, '') : line) === h.delim) break
-            body += `${line}\n`
+            hereBody += `${line}\n`
           }
-          h.seg.heredocs.push(body)
-          if (!h.quoted) scanBody(body)
+          h.seg.heredocs.push(hereBody)
+          if (!h.quoted) scanBody(hereBody)
         }
         pending.length = 0
       } else if (c === '&' && (s[i - 1] === '>' || s[i + 1] === '>')) {

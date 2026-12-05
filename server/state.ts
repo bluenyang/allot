@@ -140,7 +140,7 @@ export async function readState(q: Db, uid: string) {
       ...out(x, ['note']),
       rounds: spendingRounds
         .filter((r) => r.spendingId === x.id)
-        .map(({ userId: _u, spendingId: _s, ...r }) => r),
+        .map(({ userId: _u, spendingId: _sid, ...r }) => r),
     })),
     // spec 014
     incomes: incomes.map((x) => out(x, ['note'])),

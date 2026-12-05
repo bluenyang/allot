@@ -1327,23 +1327,23 @@ export async function applyBatch(
   const made: (string | undefined)[] = []
   const results: OpResult[] = []
   for (const [i, raw] of raws.entries()) {
-    const fill = (v: unknown) => {
-      const ref = typeof v === 'string' ? NEW_REF.exec(v) : null
-      if (!ref) return v
+    const fill = (val: unknown) => {
+      const ref = typeof val === 'string' ? NEW_REF.exec(val) : null
+      if (!ref) return val
       const id = made[Number(ref[1])]
-      if (Number(ref[1]) >= i || !id) throw new OpInvalid(i, `${v} names no create before it`)
+      if (Number(ref[1]) >= i || !id) throw new OpInvalid(i, `${val} names no create before it`)
       return id
     }
     let data = raw.data
     if (data && typeof data === 'object' && !Array.isArray(data)) {
       data = Object.fromEntries(
-        Object.entries(data as Record<string, unknown>).map(([k, v]) => [
+        Object.entries(data as Record<string, unknown>).map(([k, val]) => [
           k,
           k.endsWith('Id')
-            ? fill(v)
-            : k === 'amounts' && v && typeof v === 'object' && !Array.isArray(v)
-              ? Object.fromEntries(Object.entries(v).map(([key, x]) => [fill(key) as string, x]))
-              : v,
+            ? fill(val)
+            : k === 'amounts' && val && typeof val === 'object' && !Array.isArray(val)
+              ? Object.fromEntries(Object.entries(val).map(([key, x]) => [fill(key) as string, x]))
+              : val,
         ]),
       )
     }
