@@ -8,6 +8,7 @@
 import { computed, ref, watch } from 'vue'
 
 import { t } from '../../i18n'
+import Button from './Button.vue'
 import DateField from './DateField.vue'
 import Dialog from './Dialog.vue'
 import Dropdown from './Dropdown.vue'
@@ -36,6 +37,8 @@ const props = defineProps<{
   effect?: (amt: number) => { k: string; v: string; fg?: string; sub?: string } | null
   /** a receipt-photo area that is not there yet (spec 022 R-6): its words; drawn faint with 준비 중, not pressable */
   receiptSoon?: string
+  /** a save or revert is on its way: the buttons are off, so a second click records nothing twice */
+  busy?: boolean
 }>()
 const emit = defineEmits<{ close: []; save: [act: Actual]; clear: [] }>()
 const others = computed(() => props.others ?? 0)
@@ -74,6 +77,7 @@ watch(amt, () => {
   error.value = ''
 })
 function save() {
+  if (props.busy) return
   if (amt.value === null) return void (error.value = t('actual.needAmount'))
   emit('save', { amt: amt.value, date: date.value, src: src.value, memo: memo.value.trim() })
 }
@@ -180,6 +184,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
         v-if="act"
         class="sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-4 py-0 text-14 font-medium whitespace-nowrap text-ink-2 text-warn-ink! no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
+        :disabled="busy"
         @click="emit('clear')"
       >
         {{ others ? t('actual.removeOne') : salary ? t('actual.notYet') : t('actual.revert') }}
@@ -194,13 +199,14 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
       >
         {{ t('common.cancel') }}
       </button>
-      <button
-        class="sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-brand bg-brand px-4 py-0 text-14 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
-        type="button"
+      <Button
+        sm
+        kind="pri"
+        :disabled="busy"
         @click="save"
       >
         {{ t('common.save') }}
-      </button>
+      </Button>
     </template>
   </Dialog>
 </template>

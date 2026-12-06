@@ -536,6 +536,7 @@ const checkText = (c: SpendCheck) =>
       :today="today"
       :effect="A.effectLine"
       :receipt-soon="t('spending.d22.receiptPhoto')"
+      :busy="A.busy.value"
       @close="A.act.value = null"
       @save="A.save"
       @clear="A.clear"

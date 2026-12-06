@@ -72,12 +72,18 @@ export function useActual() {
       fg: -e.diff > 0 ? 'text-income-ink' : -e.diff < 0 ? 'text-warn-ink' : undefined,
     }
   }
+  /** A save or revert is on its way: the dialog's buttons are off, so a second click does not write twice. */
+  const busy = ref(false)
   async function run(fn: () => Promise<unknown>) {
+    if (busy.value) return
+    busy.value = true
     try {
       await fn()
       act.value = null
     } catch (e) {
       showToast((e as Error).message, { error: true })
+    } finally {
+      busy.value = false
     }
   }
   function save(a: Actual) {
@@ -105,5 +111,5 @@ export function useActual() {
     const id = recordOf(x)?.id
     if (id) return run(() => deleteItem('actuals', id))
   }
-  return { act, open, effectLine, save, clear }
+  return { act, busy, open, effectLine, save, clear }
 }

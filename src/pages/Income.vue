@@ -517,12 +517,18 @@ function effectLine(amt: number) {
     fg: -e.diff > 0 ? 'text-income-ink' : -e.diff < 0 ? 'text-warn-ink' : undefined,
   }
 }
+/** A save or revert of an actual is on its way: the dialog's buttons are off, so a second click records no second receipt. */
+const actBusy = ref(false)
 async function runAct(fn: () => Promise<unknown>) {
+  if (actBusy.value) return
+  actBusy.value = true
   try {
     await fn()
     actClosed()
   } catch (e) {
     showToast((e as Error).message, { error: true })
+  } finally {
+    actBusy.value = false
   }
 }
 function saveAct(a: Actual) {
@@ -1233,6 +1239,7 @@ function exportCsv() {
       :others="others"
       :today="today"
       :effect="effectLine"
+      :busy="actBusy"
       @close="actClosed"
       @save="saveAct"
       @clear="clearAct"
