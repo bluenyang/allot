@@ -5,7 +5,10 @@ defineProps<{ label: string }>()
 </script>
 
 <template>
-  <div class="card flex flex-col overflow-hidden rounded-card border border-line bg-card">
+  <div
+    data-card
+    class="group/card flex flex-col overflow-hidden rounded-card border border-line bg-card"
+  >
     <div
       v-if="$slots.tool"
       data-ltool

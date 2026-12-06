@@ -21,7 +21,7 @@ const { open, canOpen } = ed
     <div class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4">
       <section
         data-scard
-        class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+        class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         :aria-label="v('calLabel', { month: monthName })"
         data-testid="events-cal"
       >
@@ -45,7 +45,7 @@ const { open, canOpen } = ed
       <section
         data-evday
         data-scard
-        class="scard group/evday group/scard hidden min-w-0 flex-col flex-col! gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
+        class="group/evday group/scard hidden min-w-0 flex-col flex-col! gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
         data-testid="events-day-phone"
       >
         <h2 class="m-0 m-0! text-15 text-16! font-bold">

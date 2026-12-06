@@ -13,7 +13,7 @@ defineProps<{
   <dl
     :class="[
       'm-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] px-3.5 py-3',
-      box ? 'text-14' : 'text-13 [.scard>&]:bg-transparent [.scard>&]:p-0',
+      box ? 'text-14' : 'text-13 [[data-scard]>&]:bg-transparent [[data-scard]>&]:p-0',
       warn ? 'bg-warn-soft' : 'bg-soft',
     ]"
   >

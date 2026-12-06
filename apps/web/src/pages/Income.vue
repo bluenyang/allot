@@ -134,7 +134,7 @@ const {
           :class="
             phone
               ? 'flex flex-col gap-2.5'
-              : 'scard group/scard group/tcard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0'
+              : 'group/scard group/tcard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0'
           "
         >
           <LedgerTab

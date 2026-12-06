@@ -109,7 +109,8 @@ const csvLabel = computed(() =>
           :label="t('spending.kindsLabel')"
         />
         <section
-          class="card flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-card"
+          data-card
+          class="group/card flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-card"
         >
           <div
             class="flex flex-wrap justify-between gap-2 border-b border-b-line bg-soft px-5 py-3 text-13 text-ink-3 max-[760px]:pr-3.5 max-[760px]:pl-3.5"

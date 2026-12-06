@@ -7,7 +7,7 @@ defineProps<{ to: RouteLocationRaw }>()
 
 <template>
   <RouterLink
-    class="text-12 font-semibold whitespace-nowrap no-underline [.capl>.sch_&]:ml-auto [.capl>.sh_&]:ml-auto"
+    class="text-12 font-semibold whitespace-nowrap no-underline group-data-caph/caph:ml-auto"
     :to="to"
     ><slot /> →</RouterLink
   >

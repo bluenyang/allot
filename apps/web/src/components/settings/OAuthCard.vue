@@ -82,13 +82,13 @@ async function disconnect() {
 <template>
   <section
     data-scard
-    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="oauth-apps"
   >
     <div
       data-testid="sch"
       data-sch
-      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+      class="group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <span class="flex flex-wrap items-center gap-2"
         ><h2 class="m-0 text-15 font-bold">
@@ -149,9 +149,13 @@ async function disconnect() {
       class="text-12 text-ink-3"
       >{{ t('oauth.apps.none') }}</span
     >
-    <div class="setsub flex flex-col border-t border-t-line pt-1">
+    <div
+      data-setsub
+      class="group/setsub flex flex-col border-t border-t-line pt-1"
+    >
       <div
-        class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
+        data-setsrow
+        class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [[data-setsrow]+&]:group-data-setsub/setsub:border-t [[data-setsrow]+&]:group-data-setsub/setsub:border-t-line"
       >
         <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
@@ -163,7 +167,8 @@ async function disconnect() {
         ><SoonButton sm>{{ t('settings.d22.change') }}</SoonButton>
       </div>
       <div
-        class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
+        data-setsrow
+        class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [[data-setsrow]+&]:group-data-setsub/setsub:border-t [[data-setsrow]+&]:group-data-setsub/setsub:border-t-line"
       >
         <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b

@@ -51,7 +51,8 @@ const {
       >{{ t('spending.ed.rounds') }} <HelpButton :text="planHint"
     /></span>
     <div
-      class="card overflow-hidden rounded-card border border-line bg-card"
+      data-card
+      class="group/card overflow-hidden rounded-card border border-line bg-card"
       data-testid="sp-plan"
     >
       <div

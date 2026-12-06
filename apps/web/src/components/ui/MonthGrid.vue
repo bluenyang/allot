@@ -91,7 +91,7 @@ const md = (d: string) =>
         class="px-1.5 py-1 text-center text-12 font-semibold text-ink-3"
         v-for="(w, i) in WD"
         :key="i"
-        :class="{ 'sun text-warn-ink!': i === 0, 'sat text-send-ink!': i === 6 }"
+        :class="{ 'text-warn-ink!': i === 0, 'text-send-ink!': i === 6 }"
         >{{ w }}</span
       >
     </div>
@@ -100,21 +100,17 @@ const md = (d: string) =>
       aria-hidden="true"
     >
       <span
-        class="flex min-h-17 min-w-0 flex-col gap-0.5 border-r border-b border-r-line border-b-line p-1 max-[760px]:min-h-12 max-[760px]:p-0.5"
+        class="group/mgd flex min-h-17 min-w-0 flex-col gap-0.5 border-r border-b border-r-line border-b-line p-1 max-[760px]:min-h-12 max-[760px]:p-0.5"
         v-for="c in cells"
         :key="c.date"
-        :class="[
-          'mgd',
-          {
-            'other bg-soft': c.other,
-            today: c.today,
-            sun: c.dow === 0 || c.ev.length,
-            sat: c.dow === 6 && !c.ev.length,
-          },
-        ]"
+        :class="{ 'bg-soft': c.other }"
+        :data-other="c.other || undefined"
+        :data-today="c.today || undefined"
+        :data-sun="c.dow === 0 || c.ev.length > 0 || undefined"
+        :data-sat="(c.dow === 6 && !c.ev.length) || undefined"
       >
         <i
-          class="grid h-5.5 min-w-5.5 place-items-center self-start rounded-[11px] text-12 font-semibold text-ink-2 not-italic tabular-nums [.mgd.other_&]:opacity-55 [.mgd.sat_&]:text-send-ink! [.mgd.sun_&]:text-warn-ink max-[760px]:[.mgd.sun:not(.other)_&]:shadow-[inset_0_0_0_1px_var(--warn-line)] [.mgd.today_&]:bg-brand [.mgd.today_&]:text-on-brand!"
+          class="grid h-5.5 min-w-5.5 place-items-center self-start rounded-[11px] text-12 font-semibold text-ink-2 not-italic tabular-nums group-data-other/mgd:opacity-55 group-data-sat/mgd:text-send-ink! group-data-sun/mgd:text-warn-ink group-data-today/mgd:bg-brand group-data-today/mgd:text-on-brand! max-[760px]:group-[:not([data-other])]/mgd:group-data-sun/mgd:shadow-[inset_0_0_0_1px_var(--warn-line)]"
           >{{ c.day }}</i
         ><em
           class="rounded-[4px] bg-warn-soft px-1 py-0.25 text-11 leading-[1.35] wrap-anywhere text-warn-ink not-italic max-[760px]:hidden"

@@ -106,7 +106,7 @@ const BOX = computed(() => [
       <PanelSection title="고른 줄">
         <div
           data-testid="sh"
-          class="sh flex items-baseline justify-between gap-2.5"
+          class="flex items-baseline justify-between gap-2.5"
         >
           <span class="text-12 text-ink-3">{{ sel.sub }}</span
           ><Mark

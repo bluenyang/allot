@@ -83,19 +83,22 @@ const { openAsk } = revert
   </ul>
   <EmptyState
     v-if="!sets.length && !busy"
-    class="card rounded-card border border-line bg-card"
+    data-card
+    class="group/card rounded-card border border-line bg-card"
     :title="period === 'all' ? t('history.empty') : t('history.emptyPeriod')"
   />
   <EmptyState
     v-else-if="sets.length && !shown.length && more"
-    class="card rounded-card border border-line bg-card"
+    data-card
+    class="group/card rounded-card border border-line bg-card"
     data-more
     :title="t('history.emptyLoaded')"
     :hint="t('history.emptyLoadedHint')"
   />
   <EmptyState
     v-else-if="sets.length && !shown.length"
-    class="card rounded-card border border-line bg-card"
+    data-card
+    class="group/card rounded-card border border-line bg-card"
     :title="t('history.emptyFiltered')"
     :hint="t('history.emptyFilteredHint')"
   />

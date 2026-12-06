@@ -53,8 +53,9 @@ const recTip = computed(() =>
 
 <template>
   <div
-    class="flex items-center gap-1.5 border-b border-b-pale bg-card pt-0 pr-3 pb-0 pl-0 hover:bg-row-hover max-[760px]:pr-2"
-    :class="['ir', { 'on bg-sel! shadow-[inset_3px_0_0_var(--brand)]': on, off }]"
+    class="group/ir flex items-center gap-1.5 border-b border-b-pale bg-card pt-0 pr-3 pb-0 pl-0 hover:bg-row-hover max-[760px]:pr-2"
+    :class="{ 'bg-sel! shadow-[inset_3px_0_0_var(--brand)]': on }"
+    :data-off="off || undefined"
     role="listitem"
   >
     <button
@@ -71,7 +72,7 @@ const recTip = computed(() =>
       <span class="flex min-w-0 [flex:1_1_140px] flex-col gap-0.5 max-[760px]:[flex:1_1_120px]"
         ><span
           v-ell
-          class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink-2 [.ir.off_&]:text-off"
+          class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink-2 group-data-off/ir:text-off"
           >{{ name }}</span
         ><small
           class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
@@ -109,7 +110,7 @@ const recTip = computed(() =>
       <span
         class="flex min-w-28 [flex:0_0_auto] flex-col items-end gap-0.25 max-[760px]:min-w-0 [[data-irp]+&]:w-35 [[data-irp]+&]:min-w-0 [[data-irp]+&]:[flex:0_0_140px] [[data-irp]+&]:group-data-phone/phone:w-37.5 [[data-irp]+&]:group-data-phone/phone:[flex:0_0_150px] max-[760px]:[[data-irp]+&]:w-37.5 max-[760px]:[[data-irp]+&]:[flex:0_0_150px]"
         ><b
-          class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums max-[760px]:text-18 [.ir.off_&]:text-off"
+          class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums group-data-off/ir:text-off max-[760px]:text-18"
           >{{ amount }}</b
         ><small
           class="text-12 whitespace-nowrap text-ink-3 tabular-nums"

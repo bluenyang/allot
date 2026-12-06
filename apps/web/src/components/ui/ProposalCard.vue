@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 변경 제안 카드 (board .pcard): a change the assistant proposes — its icon tile, name and line, a state pill, and the
-// foot with what happens and the action. What it changes (a `.tbl` of before → after rows) goes between them.
+// foot with what happens and the action. What it changes (a table of before → after rows) goes between them.
 // The design's card of 대기 중인 변경 (spec 022 R-4): with `chip`, the head is the source chip (and the `chips` slot)
 // with a `meta` line and the state on the right, then the title (15 · 700), the `diff` line (DiffLine), and a line with
 // when it applies and its `effect` (in a meaning colour). `pickable` makes that part one button (aria-pressed =

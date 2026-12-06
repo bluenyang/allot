@@ -25,7 +25,7 @@ const { calcs, chartFrom, pick, series, shares } = props.calc
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h3 class="m-0 text-14 font-bold">
           {{ c.title

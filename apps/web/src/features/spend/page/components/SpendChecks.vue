@@ -14,7 +14,7 @@ defineEmits<{ open: [c: SpendCheck] }>()
 <template>
   <section
     data-scard
-    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="spend-checks"
   >
     <h2 class="m-0 text-15 font-bold">
@@ -30,12 +30,13 @@ defineEmits<{ open: [c: SpendCheck] }>()
       v-for="c in checks"
       :key="c.key"
       type="button"
-      :class="['spchk', { 'warn bg-warn-soft!': c.kind === 'diff' }]"
+      :class="{ 'bg-warn-soft!': c.kind === 'diff' }"
+      :data-warn="c.kind === 'diff' || undefined"
       :data-check="c.kind"
       @click="$emit('open', c)"
     >
       <Icon
-        class="mt-0.5 text-ink-3 [.spchk.warn>&]:text-warn-ink"
+        class="mt-0.5 text-ink-3 [[data-warn]>&]:text-warn-ink"
         :name="c.kind === 'diff' ? 'alert' : 'receipt'"
         :size="16"
       /><span

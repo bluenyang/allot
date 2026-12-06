@@ -38,7 +38,7 @@ async function key(e: KeyboardEvent, i: number) {
   <div
     :class="[
       'ptabs flex min-w-0 flex-none items-end gap-2 border-b border-line',
-      sub && '[.card_&]:px-5',
+      sub && 'group-data-card/card:px-5',
     ]"
   >
     <div

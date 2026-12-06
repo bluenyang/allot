@@ -9,7 +9,7 @@ defineProps<{ label: string; value: string; color?: string; hint?: string }>()
   >
     <div
       data-testid="sh"
-      class="sh flex items-baseline justify-between gap-2.5"
+      class="flex items-baseline justify-between gap-2.5"
     >
       <span class="text-label">{{ label }}</span
       ><b

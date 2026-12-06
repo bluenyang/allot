@@ -32,7 +32,10 @@ const extendOpts = computed(() => extendChoices(EXTEND, props.k.expiresAt ?? nul
       class="m-0 block text-13 font-semibold text-label"
       >{{ t('settingsAi.expiry') }}</span
     >
-    <div class="setline flex items-center gap-2">
+    <div
+      data-setline
+      class="flex items-center gap-2"
+    >
       <ReadValue>{{
         t('settingsAi.expiresNow', { date: k.expiresAt ? dateOf(k.expiresAt) : t('common.none') })
       }}</ReadValue
@@ -45,7 +48,10 @@ const extendOpts = computed(() => extendChoices(EXTEND, props.k.expiresAt ?? nul
       >
     </div>
     <template v-if="changing === 'extend'">
-      <div class="setline flex flex-wrap items-center gap-2">
+      <div
+        data-setline
+        class="flex flex-wrap items-center gap-2"
+      >
         <Button
           v-for="o in extendOpts"
           :key="o.days"

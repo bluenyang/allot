@@ -78,14 +78,14 @@ function show(app: ConnectApp) {
 <template>
   <section
     data-scard
-    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     aria-labelledby="ca-title"
     data-testid="connect-apps"
   >
     <div
       data-testid="sch"
       data-sch
-      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+      class="group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <h2
         class="m-0 text-15 font-bold"
@@ -143,17 +143,17 @@ function show(app: ConnectApp) {
       role="note"
       >{{ t('connect.oauthOff') }}</Note
     >
-    <ol class="setsteps m-0 flex list-none flex-col gap-3 p-0 [counter-reset:st]">
+    <ol class="m-0 flex list-none flex-col gap-3 p-0 [counter-reset:st]">
       <li
         class="relative flex flex-col gap-1.5 pl-7.5 text-14 leading-[1.5] [counter-increment:st] before:absolute before:top-0.25 before:left-0 before:grid before:h-5 before:w-5 before:place-items-center before:rounded-full before:bg-soft before:text-12 before:font-semibold before:text-ink-2 before:content-[counter(st)]"
         v-for="(s, i) in steps"
         :key="i"
-        :class="{ dim: off && s.mode === 'oauth' }"
+        :data-dim="(off && s.mode === 'oauth') || undefined"
       >
-        <span class="[.setsteps>li.dim>&]:first:opacity-55">{{ stepText(s) }}</span>
+        <span class="[[data-dim]>&]:first:opacity-55">{{ stepText(s) }}</span>
         <span
           v-if="off && s.mode === 'oauth' && open.auth === 'both'"
-          class="text-13 text-ink-3 [.setsteps>li.dim>&]:first:opacity-55"
+          class="text-13 text-ink-3 [[data-dim]>&]:first:opacity-55"
           >{{ t('connect.stepOauthOff') }}</span
         >
         <CodeBox

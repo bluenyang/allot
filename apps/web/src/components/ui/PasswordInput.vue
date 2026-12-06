@@ -11,7 +11,7 @@ const shown = ref(false)
 </script>
 
 <template>
-  <div class="relative [.setline>&]:min-w-0 [.setline>&]:flex-1">
+  <div class="relative [[data-setline]>&]:min-w-0 [[data-setline]>&]:flex-1">
     <input
       :id="id"
       v-model="model"

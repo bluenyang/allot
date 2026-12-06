@@ -67,14 +67,14 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
 <template>
   <section
     data-scard
-    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     aria-labelledby="g-hol"
     data-testid="set-holidays"
   >
     <div
       data-testid="sch"
       data-sch
-      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+      class="group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <h2
         class="m-0 text-15 font-bold"

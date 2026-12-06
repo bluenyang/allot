@@ -12,14 +12,14 @@ const emit = defineEmits<{ action: [index: number] }>()
 <template>
   <section
     data-scard
-    class="scard group/scard flex min-w-0 flex-col gap-0! gap-2 overflow-hidden! overflow-visible rounded-card border border-line bg-card p-0! px-4 py-3.5 max-[760px]:p-3"
+    class="group/scard flex min-w-0 flex-col gap-0! gap-2 overflow-hidden! overflow-visible rounded-card border border-line bg-card p-0! px-4 py-3.5 max-[760px]:p-3"
     :aria-label="t('budget.srcAria')"
     data-testid="budget-src"
   >
     <div
       data-testid="sch"
       data-sch
-      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2 px-4.5 pt-3.5 pb-0"
+      class="group/sch flex flex-wrap items-baseline justify-between gap-2 px-4.5 pt-3.5 pb-0"
     >
       <h2 class="m-0 text-15 font-bold">{{ t('budget.v.srcTitle') }}</h2>
       <OpenLink

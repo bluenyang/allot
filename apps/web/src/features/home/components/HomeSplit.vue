@@ -20,7 +20,7 @@ const { autoRows, fig, restNote, splitTitle, splitRows, dist, ym, d22 } = useHom
   <div class="flex flex-wrap items-stretch gap-5 max-[760px]:gap-4">
     <section
       data-scard
-      class="scard group/scard flex min-w-0 [flex:3_1_360px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 [flex:3_1_360px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="home-auto"
     >
       <!-- rule 5 (user 2026-12-04): four rows, the link to the whole list stays -->
@@ -63,13 +63,13 @@ const { autoRows, fig, restNote, splitTitle, splitRows, dist, ym, d22 } = useHom
 
     <section
       data-scard
-      class="scard group/scard flex min-w-0 [flex:2_1_280px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 [flex:2_1_280px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="home-rest"
     >
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h2 class="m-0 text-15 font-bold">{{ splitTitle }}</h2>
         <OpenLink

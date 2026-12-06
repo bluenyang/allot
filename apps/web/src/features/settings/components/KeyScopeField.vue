@@ -59,7 +59,10 @@ function start() {
       class="m-0 block text-13 font-semibold text-label"
       >{{ t('settingsAi.scopeLabel') }}</span
     >
-    <div class="setline flex items-center gap-2">
+    <div
+      data-setline
+      class="flex items-center gap-2"
+    >
       <Pill :tone="writes(k) ? 'in' : 'none'">{{ scopeText(k) }}</Pill><span class="grow" /><Button
         sm
         :disabled="busy"
@@ -87,7 +90,10 @@ function start() {
           labelledby="m-confirm"
           :cols="1"
       /></template>
-      <div class="setline flex items-center gap-2">
+      <div
+        data-setline
+        class="flex items-center gap-2"
+      >
         <Button
           sm
           kind="pri"
