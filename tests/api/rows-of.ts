@@ -5,11 +5,11 @@
 //   tsx tests/api/rows-of.ts --all > before.json             → every account's counts as JSON
 import { eq, getTableName, sql } from 'drizzle-orm'
 
-import * as a from '../../server/db/auth-schema'
-import { db, sqlClient } from '../../server/db/client'
-import { OWNED } from '../../server/db/owned'
-import * as t from '../../server/db/schema'
-import { asUser } from '../../server/db/scope'
+import * as a from '../../apps/api/src/db/auth-schema'
+import { db, sqlClient } from '../../apps/api/src/db/client'
+import { OWNED } from '../../apps/api/src/db/owned'
+import * as t from '../../apps/api/src/db/schema'
+import { asUser } from '../../apps/api/src/db/scope'
 
 const TABLES = [...OWNED, t.changeSet, t.changeLog, t.userKey]
 

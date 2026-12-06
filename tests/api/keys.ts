@@ -13,14 +13,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 import { eq, sql } from 'drizzle-orm'
 
-import { loadAuthConfig, secretRef } from '../../server/auth-config'
-import { masterKeys } from '../../server/crypto/envelope'
-import { decryptField, encryptField, forgetLostKeys, SYSTEM } from '../../server/crypto/keys'
-import * as a from '../../server/db/auth-schema'
-import { db, sqlClient } from '../../server/db/client'
-import { runMigrations } from '../../server/db/migrate'
-import * as t from '../../server/db/schema'
-import { asUser } from '../../server/db/scope'
+import { loadAuthConfig, secretRef } from '../../apps/api/src/auth-config'
+import { masterKeys } from '../../apps/api/src/crypto/envelope'
+import { decryptField, encryptField, forgetLostKeys, SYSTEM } from '../../apps/api/src/crypto/keys'
+import * as a from '../../apps/api/src/db/auth-schema'
+import { db, sqlClient } from '../../apps/api/src/db/client'
+import { runMigrations } from '../../apps/api/src/db/migrate'
+import * as t from '../../apps/api/src/db/schema'
+import { asUser } from '../../apps/api/src/db/scope'
 
 const [mode, file] = process.argv.slice(2)
 if (!mode || !file) throw new Error('usage: keys.ts seal|check|lost|cleanup <file>')

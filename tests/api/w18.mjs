@@ -30,7 +30,7 @@ if (url.hostname !== '127.0.0.1' || url.port !== '15183') {
   process.exit(2)
 }
 const MIGRATION = readFileSync(
-  new URL('../../drizzle/0058_target_mode_from_kind.sql', import.meta.url),
+  new URL('../../apps/api/drizzle/0058_target_mode_from_kind.sql', import.meta.url),
   'utf8',
 )
 const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} })

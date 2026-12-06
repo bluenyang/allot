@@ -361,26 +361,31 @@ test('recordFile: feat/a and feat__a do not collide', () => {
 })
 test('riskFiles: the session gate, the MCP endpoint, the write rules and the dependency files (review 1 F-4, F-5)', () => {
   const risky = [
-    'server/app.ts',
-    'server/mcp/index.ts',
-    'server/mcp/guard.ts',
-    'server/mcp/limiter.ts',
-    'server/routes.ts',
-    'server/ops.ts',
-    'server/validation.ts',
-    'server/auth.ts',
-    'drizzle/0001.sql',
+    'apps/api/src/app.ts',
+    'apps/api/src/mcp/index.ts',
+    'apps/api/src/mcp/guard.ts',
+    'apps/api/src/mcp/limiter.ts',
+    'apps/api/src/routes.ts',
+    'apps/api/src/ops.ts',
+    'apps/api/src/validation.ts',
+    'apps/api/src/auth.ts',
+    'apps/api/drizzle/0001.sql',
     'packages/core/src/calc.ts',
     'package.json',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
     // review 2 R2-1, R2-2
-    'server/index.ts',
-    'server/providers.ts',
-    'server/preview.ts',
+    'apps/api/src/index.ts',
+    'apps/api/src/providers.ts',
+    'apps/api/src/preview.ts',
     'scripts/shell-words.mjs',
   ]
-  const plain = ['server/docs.ts', 'src/pages/A.vue', 'docs/ROADMAP.md', 'tests/e2e/a.spec.ts']
+  const plain = [
+    'apps/api/src/docs.ts',
+    'src/pages/A.vue',
+    'docs/ROADMAP.md',
+    'tests/e2e/a.spec.ts',
+  ]
   assert.deepEqual(riskFiles([...risky, ...plain]), risky)
 })
 
@@ -793,14 +798,14 @@ test('review with Important open, then a proof or a re-review clears the head (r
     )
     assert.equal(merge(fixed).status, 0)
     // a later fix that touches a risk area (since the review, not since the proof) needs the changed part reviewed again
-    mkdirSync(join(t.dir, 'drizzle'), { recursive: true })
-    writeFileSync(join(t.dir, 'drizzle', '0001.sql'), 'select 1;')
-    t.git('add', 'drizzle/0001.sql')
+    mkdirSync(join(t.dir, 'apps/api/drizzle'), { recursive: true })
+    writeFileSync(join(t.dir, 'apps/api/drizzle', '0001.sql'), 'select 1;')
+    t.git('add', 'apps/api/drizzle/0001.sql')
     t.git('commit', '-q', '-m', 'migration fix')
     const risky = t.git('rev-parse', 'HEAD')
     const refused = mark('--proof', proof)
     assert.equal(refused.status, 1)
-    assert.match(refused.stderr, /risk area \(drizzle\/0001\.sql\)/)
+    assert.match(refused.stderr, /risk area \(apps\/api\/drizzle\/0001\.sql\)/)
     assert.equal(merge(risky).status, 2)
     // the re-review with nothing open clears it
     assert.equal(mark('--review', t.review).status, 0)
@@ -819,25 +824,25 @@ test('--proof: a file moved out of a risk path, or with a quoted name, still cou
     const mark = (...a: string[]) => t.sh(t.dir, 'node', [script, '--mark', ...a])
     const proof = join(t.root, 'proof.md')
     writeFileSync(proof, 'proof: I-1 — test passes\n')
-    mkdirSync(join(t.dir, 'server'), { recursive: true })
-    writeFileSync(join(t.dir, 'server', 'auth.ts'), 'export const a = 1\n'.repeat(20))
-    t.git('add', 'server/auth.ts')
+    mkdirSync(join(t.dir, 'apps/api/src'), { recursive: true })
+    writeFileSync(join(t.dir, 'apps/api/src', 'auth.ts'), 'export const a = 1\n'.repeat(20))
+    t.git('add', 'apps/api/src/auth.ts')
     t.git('commit', '-q', '-m', 'auth')
     const open = join(t.root, 'open.md')
     writeFileSync(open, 'model: gpt-x\nimportant: 1\n')
     assert.equal(mark('--review', open).status, 0)
-    t.git('mv', 'server/auth.ts', 'server/session-helpers.ts')
+    t.git('mv', 'apps/api/src/auth.ts', 'apps/api/src/session-helpers.ts')
     t.git('commit', '-q', '-m', 'move')
     const moved = mark('--proof', proof)
     assert.equal(moved.status, 1)
-    assert.match(moved.stderr, /risk area \(server\/auth\.ts\)/)
+    assert.match(moved.stderr, /risk area \(apps\/api\/src\/auth\.ts\)/)
     // a non-ASCII name under a risk folder is not hidden by git's path quoting
     assert.equal(mark('--review', open).status, 0)
-    mkdirSync(join(t.dir, 'drizzle'), { recursive: true })
-    writeFileSync(join(t.dir, 'drizzle', 'ä.sql'), 'select 1;')
-    t.git('add', 'drizzle')
+    mkdirSync(join(t.dir, 'apps/api/drizzle'), { recursive: true })
+    writeFileSync(join(t.dir, 'apps/api/drizzle', 'ä.sql'), 'select 1;')
+    t.git('add', 'apps/api/drizzle')
     t.git('commit', '-q', '-m', 'quoted')
-    assert.match(mark('--proof', proof).stderr, /risk area \(drizzle\/ä\.sql\)/)
+    assert.match(mark('--proof', proof).stderr, /risk area \(apps\/api\/drizzle\/ä\.sql\)/)
   } finally {
     rmSync(t.root, { recursive: true, force: true })
   }

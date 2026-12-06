@@ -500,7 +500,7 @@ test('a take-home tried on the screen moves only the pay account and the left ov
 })
 
 test('get_overview carries the same money flow (R-5): the pay account’s left is the left over', async () => {
-  const { overview } = await import('../../server/mcp/views')
+  const { overview } = await import('../../apps/api/src/mcp/views')
   const d = {
     ...user(),
     events: [],

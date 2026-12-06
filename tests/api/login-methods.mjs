@@ -51,8 +51,8 @@ if (process.env.LOCKED === 'github') {
     'admin sign-in',
   )
   // The stored row itself, not the effective value (env would hide a change to the row; review 4).
-  const { db, sqlClient } = await import('../../server/db/client.ts')
-  const { authProvider } = await import('../../server/db/schema.ts')
+  const { db, sqlClient } = await import('../../apps/api/src/db/client.ts')
+  const { authProvider } = await import('../../apps/api/src/db/schema.ts')
   const { eq } = await import('drizzle-orm')
   const stored = async () =>
     JSON.stringify(

@@ -25,10 +25,13 @@ if (url.hostname !== '127.0.0.1' || url.port !== '15183') {
   process.exit(2)
 }
 const MIGRATION = readFileSync(
-  new URL('../../drizzle/0045_copy_day_shift.sql', import.meta.url),
+  new URL('../../apps/api/drizzle/0045_copy_day_shift.sql', import.meta.url),
   'utf8',
 )
-const DROP = readFileSync(new URL('../../drizzle/0046_drop_day_shift.sql', import.meta.url), 'utf8')
+const DROP = readFileSync(
+  new URL('../../apps/api/drizzle/0046_drop_day_shift.sql', import.meta.url),
+  'utf8',
+)
 const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} })
 class Rollback extends Error {}
 const as = (q, uid) => q`select set_config('app.user_id', ${uid}, true)`

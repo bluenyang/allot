@@ -17,11 +17,11 @@ if (url.hostname !== '127.0.0.1' || url.port !== '15183') {
   )
   process.exit(2)
 }
-const { db, sqlClient } = await import('../../server/db/client')
-const { seed } = await import('../../server/db/seed')
-const { setUser } = await import('../../server/db/scope')
-const t = await import('../../server/db/schema')
-const { user } = await import('../../server/db/auth-schema')
+const { db, sqlClient } = await import('../../apps/api/src/db/client')
+const { seed } = await import('../../apps/api/src/db/seed')
+const { setUser } = await import('../../apps/api/src/db/scope')
+const t = await import('../../apps/api/src/db/schema')
+const { user } = await import('../../apps/api/src/db/auth-schema')
 type SeedData = Parameters<typeof seed>[0]
 type Tx = Parameters<typeof seed>[2]
 

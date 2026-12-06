@@ -22,7 +22,7 @@
   },
   "sortPackageJson": true,
   "ignorePatterns": [
-    "drizzle/**",
+    "apps/api/drizzle/**",
     "pnpm-lock.yaml",
     "docker/dex/config.yaml",
     ".agents/**",
