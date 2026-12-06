@@ -14,7 +14,6 @@ import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 
 import type {
   Account,
-  AccountUse,
   AllocationTarget,
   CheckItem,
   DayShift,
@@ -27,6 +26,7 @@ import type {
   Settings,
   Subscription,
 } from '../../src/data/types'
+import { accountFromGroup } from '../../src/lib/calc'
 import { settingsRow } from '../validation'
 import * as authSchema from './auth-schema'
 import { db, sqlClient, type Db } from './client'
@@ -53,28 +53,6 @@ export interface SeedData {
 }
 
 /** `set` clause that copies every non-key, non-generated column from the conflicting row. */
-const USE_OF_KIND: Record<string, AccountUse> = {
-  living: 'living',
-  subscriptions: 'subs',
-  saving: 'saving',
-  invest: 'invest',
-}
-/**
- * An account of a data file with its `use` (spec 023 R-3, as migration 0068): its own; else its `group` (saving or
- * invest, up to 0.1.10); else the label of the first target that sends to it (a target that is not Savings or
- * Investment first); else other. The `group` key goes.
- */
-export function seedAccount(
-  { group, ...a }: Account & { group?: string | null },
-  targets: readonly Pick<AllocationTarget, 'kind' | 'accountId'>[],
-): Account {
-  if (a.use) return a
-  if (group === 'saving' || group === 'invest') return { ...a, use: group }
-  const mine = targets.filter((x) => x.accountId === a.id)
-  const first = mine.find((x) => x.kind !== 'saving' && x.kind !== 'invest') ?? mine[0]
-  return { ...a, use: (first && USE_OF_KIND[first.kind]) || 'other' }
-}
-
 function excludedSet(table: PgTable): Record<string, SQL> {
   const set: Record<string, SQL> = {}
   for (const [key, col] of Object.entries(getTableColumns(table))) {
@@ -148,11 +126,12 @@ export async function seed(data: SeedData, uid: string, tx: Db = db) {
       // money goes to, and the foreign keys hold at once — on a database without rows the order is all there is (review 5
       // finding 3). A card a subscription names is not in a data file (the seed writes no cards): it is one made in the app.
       // spec 023 R-1: a data file written up to 0.1.10 names `group`, not `use` — read as migration 0068 read the saved rows
+      // (`accountFromGroup`: a new Savings or Investment item drops the amounts that counted nowhere, review PR #81 R-1)
       await upsert(
         d,
         uid,
         t.bankAccount,
-        data.accounts.map((a) => seedAccount(a, data.targets)) as never,
+        data.accounts.map((a) => accountFromGroup(a, data.targets)) as never,
       )
       await upsert(
         d,

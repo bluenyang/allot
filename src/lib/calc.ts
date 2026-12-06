@@ -1467,6 +1467,34 @@ export const ACCOUNT_USES: readonly AccountUse[] = ['living', 'subs', 'saving', 
 export const groupOf = (a: Pick<Account, 'use'> | null | undefined): BudgetGroup | null =>
   a?.use === 'saving' || a?.use === 'invest' ? a.use : null
 
+const USE_OF_LABEL: Record<AllocationKind, AccountUse> = {
+  living: 'living',
+  subscriptions: 'subs',
+  saving: 'saving',
+  invest: 'invest',
+  fixed: 'other',
+  remainder: 'other',
+}
+/**
+ * An account written up to 0.1.10 (`group`, no `use`) as it is now (spec 023 R-3; migration 0068 moves the saved rows the
+ * same way, the seed reads a data file with it): an account that has a `use` stays as it is; else its `group` (saving or
+ * invest) is its use; else the label of the first target that sends to it, a target that is not Savings or Investment
+ * first; else other. An account with no group was no menu item, so the monthly amount, ratio and phase amounts it may
+ * still hold counted nowhere: when its targets make it a Savings or Investment item they go back to none (0, null, none),
+ * so no figure moves (review PR #81 R-1). The `group` key goes.
+ */
+export function accountFromGroup(
+  { group, ...a }: Account & { group?: string | null },
+  targets: readonly Pick<AllocationTarget, 'kind' | 'accountId'>[],
+): Account {
+  if (a.use) return a
+  if (group === 'saving' || group === 'invest') return { ...a, use: group }
+  const mine = targets.filter((x) => x.accountId === a.id)
+  const first = mine.find((x) => x.kind !== 'saving' && x.kind !== 'invest') ?? mine[0]
+  const use = first ? USE_OF_LABEL[first.kind] : 'other'
+  return groupOf({ use }) ? { ...a, use, amount: 0, ratio: null, amounts: {} } : { ...a, use }
+}
+
 /** The split of a menu (S-3): saving defaults to amount, invest to ratio. */
 export const splitOf = (
   group: BudgetGroup,

@@ -13,7 +13,9 @@ import type {
   Spending,
 } from '../../src/data/types'
 import { accountMonthIn } from '../../src/lib/accounts'
+import * as calc from '../../src/lib/calc'
 import {
+  accountFromGroup,
   bufferGauge,
   goalAlerts,
   goalMonth,
@@ -26,6 +28,7 @@ import {
   yearContribution,
   type AccountState,
 } from '../../src/lib/calc'
+import * as FIX from './fixtures/actuals-month'
 
 const S: Priced = {
   netPay: 3_000_000,
@@ -491,4 +494,41 @@ test('review rc2-1 F-2: an amount-split adjustment is spread over the items, so 
   )
   assert.equal(monthMoney(st0, '2026-06').dist.rows.find((r) => r.key === 'ts')!.amount, 80_000)
   assert.equal(itemSent(accounts[2]!, st0, '2026-06'), 0)
+})
+
+test('review PR #81 R-1: an account with no group that its targets make a Savings item keeps every figure (spec 023 R-3)', () => {
+  // up to 0.1.10: `group` null, so no menu item, yet still holding a monthly amount and a ratio (they counted nowhere);
+  // the only target that sends to it is labelled 저축
+  const targets: AllocationTarget[] = [
+    ...FIX.TARGETS,
+    { id: 't-x', name: 'X', kind: 'saving', accountId: 'x', amountMode: 'amount' },
+  ]
+  const phases: Phase[] = [
+    { ...FIX.PHASES[0]!, amounts: { ...FIX.PHASES[0]!.amounts, 't-x': 200_000 } },
+  ]
+  const { use: _u, ...x } = { ...FIX.ACCOUNTS[0]!, id: 'x', name: 'x', amount: 500_000, ratio: 0.5 }
+  const old = { ...x, group: null, amounts: { p1: 400_000 } }
+  // before: the account as it counted up to 0.1.10 — no item (other)
+  const before = FIX.state({
+    accounts: [...FIX.ACCOUNTS, { ...old, use: 'other' as const }],
+    targets,
+    phases,
+  })
+  // after: the account as the upgrade reads it
+  const moved = accountFromGroup(old, targets)
+  const after = FIX.state({ accounts: [...FIX.ACCOUNTS, moved], targets, phases })
+  // every month's distribution, left over, flow totals and projected balances, as before
+  const C = calc as unknown as FIX.CalcLike
+  assert.deepEqual(FIX.numbersOf(C, after), FIX.numbersOf(C, before))
+  // it is a Savings item now (R-3), at none
+  assert.equal(moved.use, 'saving')
+  assert.deepEqual([moved.amount, moved.ratio, moved.amounts], [0, null, {}])
+  assert.equal('group' in moved, false)
+  // an account that had its group keeps its amounts; one that stays no item keeps them too (they still count nowhere)
+  const save = { ...FIX.ACCOUNTS.find((a) => a.id === 'save')!, use: undefined, group: 'saving' }
+  assert.deepEqual(accountFromGroup(save, targets), {
+    ...FIX.ACCOUNTS.find((a) => a.id === 'save')!,
+  })
+  const { use: _t, ...trip } = { ...FIX.ACCOUNTS.find((a) => a.id === 'trip')!, amount: 9 }
+  assert.deepEqual(accountFromGroup({ ...trip, group: null }, targets), { ...trip, use: 'other' })
 })

@@ -131,6 +131,12 @@
   valid_while:
     - spec: "020"
     - file: "src/lib/calc.ts"
+- file: tests/unit/budget-calc.test.ts
+  title: "review PR #81 R-1: an account with no group that its targets make a Savings item keeps every figure (spec 023 R-3)"
+  reason: "spec 023 (one account kind) spec.md R-3 (no figure moves) -> guards calc.accountFromGroup, the mapping of migration 0068 and the seed"
+  valid_while:
+    - spec: "023"
+    - file: "drizzle/0068_account_use_from_group.sql"
 - file: tests/unit/card-usage.test.ts
   title: "projection: the bill of a buffer use leaves the account on the bill date of the card's usage period"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
