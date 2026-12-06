@@ -1,5 +1,5 @@
-node_modules
-dist
+**/node_modules
+**/dist
 .git
 .loctx
 .agents
@@ -9,8 +9,8 @@ dist
 docker/.env
 docker/.env.*
 !docker/.env.example
-tests
-dist-server
+**/tests
+**/dist-server
 test-results
 playwright-report
 .github

@@ -29,7 +29,7 @@ docker compose -f docker/compose.dev.yaml exec api pnpm db:admin  # 관리자 �
 - `pnpm db:seed [파일]`은 데이터 파일(기본 `.loctx/scripts/seed-data.ts`, 로컬 전용)을 id 기준으로 upsert하고, `ADMIN_EMAIL`/`ADMIN_PASSWORD`로 로그인 계정을 만든다(이미 있으면 비밀번호를 바꾸고 기존 세션을 끊는다). 회원가입은 막혀 있다.
 - `pnpm db:admin`은 데이터 파일 없이 관리자 계정만 만든다(새로 클론했을 때). 새 계정은 기본 설정과 빈 목록으로 시작한다.
 - 관리자 이메일을 바꾸려면 `pnpm db:seed --replace-admin <예전 이메일>`(또는 `db:admin`) — 그 계정의 데이터와 변경 내역을 새 계정으로 옮긴 뒤 예전 계정과 그 세션을 지운다. 다른 계정은 건드리지 않는다.
-- web 컨테이너에는 프론트 파일(`index.html`, `vite.config.ts`, `tsconfig.json`, `src/`)만 마운트한다. Vite는 LAN의 누구에게나 root 아래 파일을 보여 주기 때문이다.
+- web 컨테이너에는 프론트 파일(`apps/web`)만 마운트한다. Vite는 LAN의 누구에게나 root 아래 파일을 보여 주기 때문이다.
 - 개발은 이 스택으로 한다. E2E·API 검사는 데이터를 만들고 지우므로, 실제로 쓰는 데이터가 든 스택이 아니라 버려도 되는 스택(새 DB)에서 돌린다. `docker/compose.yaml`은 운영 예시다(아래).
 
 ## 운영 배포 (이미지)
@@ -251,7 +251,7 @@ Allot은 MCP 서버(Streamable HTTP)다. AI 앱이 내 월급 분배·수입·�
 
 월급일·분배일·카드 결제일이 주말이나 공휴일이면 앞 영업일로 당기거나 다음 영업일로 미룰 수 있다(설정 › 일반, 기본은 그대로). 0.1.10부터 날짜마다 따로 정한다: 월급일·분배일·카드 결제일과 내 일정마다 앞당김 / 그대로 / 미룸. 카드마다 따로 둔 결제일은 카드 결제일의 규칙을 쓴다. 0.1.9까지의 규칙 하나는 올릴 때 세 날짜와 내 일정 전부에 그대로 옮겨져, 올린 직후에는 어떤 날짜도 달라지지 않는다. API의 예전 `dayShift` 입력은 계속 받는다(본문이 빼거나 저장된 값 그대로 보낸 규칙에 그 값을 넣고, 응답에는 세 규칙 `payShift`·`transferShift`·`billingShift`만 나온다). 공휴일은 규칙 세트로 정한다.
 
-- 대한민국 공휴일이 기본 세트로 들어 있다(`src/data/holidays-kr.ts`, 「관공서의 공휴일에 관한 규정」, 대체공휴일 포함). 끌 수 있다.
+- 대한민국 공휴일이 기본 세트로 들어 있다(`packages/core/src/data/holidays-kr.ts`, 「관공서의 공휴일에 관한 규정」, 대체공휴일 포함). 끌 수 있다.
 - 내 세트: 규칙마다 iCalendar `RRULE`(`FREQ=YEARLY`만) 또는 날짜 목록. 음력은 `RSCALE=DANGI`(예: 설날 `RSCALE=DANGI;FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=1`, 음력 섣달 그믐 `BYMONTHDAY=-1`). 대체 휴일은 "일요일이면" 또는 "토·일요일이면".
 - 양력 규칙은 `rrule-temporal`이, 음력은 Temporal의 `dangi` 달력이 계산한다. 음력 날짜는 2025~2050년을 천문연구원 자료와 대조했다(`tests/unit/holidays.test.ts`). 선거일·임시공휴일은 규칙이 없어 내 세트에 날짜로 넣는다.
 
@@ -261,12 +261,12 @@ Allot은 MCP 서버(Streamable HTTP)다. AI 앱이 내 월급 분배·수입·�
 
 ```bash
 pnpm install       # 의존성 설치 (CI: pnpm install --frozen-lockfile), git 훅(lefthook) 설치
-pnpm typecheck     # vue-tsc + 서버 tsc — 게이트
-pnpm build         # vite build → dist/ — 게이트
-pnpm build:server  # 서버 번들 → dist-server/ (운영 이미지)
+pnpm typecheck     # 각 패키지의 typecheck (core·api·web) + 루트 시험 tsc — 게이트
+pnpm build         # vite build → apps/web/dist/ — 게이트
+pnpm build:server  # 서버 번들 → apps/api/dist-server/ (운영 이미지에서는 dist-server/)
 pnpm dev           # Vite만 (호스트에서), /api는 localhost:3000으로
 pnpm dev:api       # API만 (호스트에서, DATABASE_URL 등 env 필요)
-pnpm db:generate   # 스키마 변경 → drizzle/ 마이그레이션 생성
+pnpm db:generate   # 스키마 변경 → apps/api/drizzle/ 마이그레이션 생성
 pnpm db:migrate    # 마이그레이션 적용
 pnpm db:admin      # 관리자 계정만 (ADMIN_EMAIL/ADMIN_PASSWORD)
 pnpm db:seed       # 관리자 계정 + 처음 데이터
@@ -274,7 +274,7 @@ pnpm keys:rotate   # 데이터 키를 지금 마스터 키로 다시 포장
 pnpm keys:forget-lost  # 잃어버린 마스터 키의 데이터 키를 버림 (그 암호문을 비움)
 pnpm test:unit     # 단위 테스트 (계산, 암호화, 공휴일·날짜 조정, 테마 대비·표시 형식, 명령 guard)
 pnpm e2e           # Playwright E2E (스택이 떠 있어야 함, 아래)
-pnpm check:migrations  # 스키마와 drizzle/ 마이그레이션이 맞는지 (db:generate가 바뀐 것이 없다고 해야 함)
+pnpm check:migrations  # 스키마와 apps/api/drizzle/ 마이그레이션이 맞는지 (db:generate가 바뀐 것이 없다고 해야 함)
 pnpm check:logs <파일>  # scripts/check-run.sh가 만든 증거 로그 검사
 ```
 
