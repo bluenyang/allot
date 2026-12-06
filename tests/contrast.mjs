@@ -1,9 +1,9 @@
-// spec 002 V-4, spec 007 V-7(a), spec 019 S-1: WCAG contrast of the palette in src/styles/tokens.css, light and dark.
+// spec 002 V-4, spec 007 V-7(a), spec 019 S-1: WCAG contrast of the palette in apps/web/src/styles/tokens.css, light and dark.
 //   node tests/contrast.mjs   → exit 0 only when every pair meets its minimum
 // Reads the tokens from the light `:root{…}` block and both dark blocks (which must be identical).
 import { readFileSync } from 'node:fs'
 
-const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8')
+const css = readFileSync(new URL('../apps/web/src/styles/tokens.css', import.meta.url), 'utf8')
 
 function tokens(block) {
   const out = {}
