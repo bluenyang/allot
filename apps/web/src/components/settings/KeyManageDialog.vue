@@ -4,21 +4,21 @@
 // with the date it gives and marked when it ends sooner; 없음 while the server allows it), the proposals it made, when
 // it was last used and its request count, and 폐기 — asked first. Each change is sent alone (PATCH /api/keys/:id) and
 // the dialog takes the server's answer.
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
-import { lang, t } from '../../i18n'
+import KeyExpiryField from '../../features/settings/components/KeyExpiryField.vue'
+import KeyScopeField from '../../features/settings/components/KeyScopeField.vue'
+import { dateOf, used, writes } from '../../features/settings/keyText'
+import { t } from '../../i18n'
 import { ApiError } from '../../lib/api'
-import { extendChoices } from '../../lib/key-extend'
 import { revokeKey, updateKey, type KeyChange, type KeyItem } from '../../lib/keys'
 import { sessionScope } from '../../lib/store'
 import { showToast } from '../../lib/toast'
 import Button from '../ui/Button.vue'
-import ChoiceCards from '../ui/ChoiceCards.vue'
 import DangerBox from '../ui/DangerBox.vue'
 import Dialog from '../ui/Dialog.vue'
 import KvList from '../ui/KvList.vue'
 import Note from '../ui/Note.vue'
-import Pill from '../ui/Pill.vue'
 import ReadValue from '../ui/ReadValue.vue'
 import TextInput from '../ui/TextInput.vue'
 
@@ -36,52 +36,12 @@ const error = ref('')
 const busy = ref(false)
 const changing = ref<'name' | 'scope' | 'extend' | null>(null)
 const nameDraft = ref('')
-const scopeDraft = ref<{ write: boolean; confirm: 'ui' | 'chat' }>({
-  write: false,
-  confirm: 'ui',
-})
 let gone = false
-
-const loc = () => (lang.value === 'en' ? 'en-US' : 'ko-KR')
-const dateOf = (at: string | null) =>
-  at ? new Date(at).toLocaleDateString(loc(), { dateStyle: 'medium' }) : ''
-const used = (at: string | null) =>
-  at
-    ? new Date(at).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' })
-    : t('settingsAi.neverUsed')
-const writes = (x: KeyItem) => (x.permissions.mcp ?? []).includes('write')
-const scopeText = (x: KeyItem) =>
-  !writes(x)
-    ? t('settingsAi.read')
-    : `${t('settingsAi.readWrite')} · ${x.confirm === 'chat' ? t('settingsAi.confirmChatShort') : t('settingsAi.confirmUiShort')}`
-const SCOPES = computed(() => [
-  { id: 'read' as const, label: t('settingsAi.scopeRead'), desc: t('settingsAi.scopeReadDesc') },
-  {
-    id: 'write' as const,
-    label: t('settingsAi.scopeWrite'),
-    desc: t('settingsAi.scopeWriteDesc'),
-  },
-])
-const CONFIRMS = computed(() => [
-  { id: 'ui' as const, label: t('settingsAi.confirmUi'), desc: t('settingsAi.confirmUiNote') },
-  {
-    id: 'chat' as const,
-    label: t('settingsAi.confirmChat'),
-    desc: t('settingsAi.confirmChatNote'),
-  },
-])
-const scopePick = computed<'read' | 'write'>({
-  get: () => (scopeDraft.value.write ? 'write' : 'read'),
-  set: (v) => {
-    scopeDraft.value.write = v === 'write'
-  },
-})
 
 function startChange(what: 'name' | 'scope' | 'extend') {
   error.value = ''
   changing.value = changing.value === what ? null : what
   nameDraft.value = k.value.name
-  scopeDraft.value = { write: writes(k.value), confirm: k.value.confirm ?? 'ui' }
 }
 async function change(body: KeyChange, done: string | ((x: KeyItem) => string)) {
   error.value = ''
@@ -106,13 +66,7 @@ function saveName() {
   if (name.length > 32) return (error.value = t('settingsAi.nameMax'))
   return change({ name }, (x) => t('security.renamed', { name: x.name }))
 }
-const saveScope = () =>
-  change(
-    scopeDraft.value.write ? { write: true, confirm: scopeDraft.value.confirm } : { write: false },
-    t('security.scopeSaved'),
-  )
-const EXTEND = [30, 90, 365]
-const extendOpts = computed(() => extendChoices(EXTEND, k.value.expiresAt ?? null))
+const saveScope = (body: KeyChange) => change(body, t('security.scopeSaved'))
 const extend = (days: number | null) => change({ extendDays: days }, t('security.extended'))
 async function revoke() {
   error.value = ''
@@ -202,114 +156,22 @@ const close = () => {
       ><ReadValue class="font-['IBM_Plex_Mono',_monospace]">{{ k.start }}…</ReadValue
       ><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('settingsAi.keyOnce') }}</span>
     </div>
-    <div
-      data-testid="field"
-      class="fld flex min-w-0 flex-col gap-2"
-    >
-      <span
-        data-testid="field-label"
-        class="m-0 block text-13 font-semibold text-label"
-        >{{ t('settingsAi.scopeLabel') }}</span
-      >
-      <div class="setline flex items-center gap-2">
-        <Pill :tone="writes(k) ? 'in' : 'none'">{{ scopeText(k) }}</Pill
-        ><span class="grow" /><Button
-          sm
-          :disabled="busy"
-          :aria-expanded="changing === 'scope' ? 'true' : 'false'"
-          @click="startChange('scope')"
-          >{{ t('settingsAi.changeScope') }}</Button
-        >
-      </div>
-      <template v-if="changing === 'scope'">
-        <ChoiceCards
-          v-model="scopePick"
-          :items="SCOPES"
-          :label="t('settingsAi.scopeLabel')"
-          :cols="1"
-        />
-        <template v-if="scopeDraft.write"
-          ><span
-            data-testid="field-label"
-            id="m-confirm"
-            class="m-0 block text-13 font-semibold text-label"
-            >{{ t('settingsAi.confirmLabel') }}</span
-          ><ChoiceCards
-            v-model="scopeDraft.confirm"
-            :items="CONFIRMS"
-            labelledby="m-confirm"
-            :cols="1"
-        /></template>
-        <div class="setline flex items-center gap-2">
-          <Button
-            sm
-            kind="pri"
-            :disabled="busy"
-            @click="saveScope"
-            >{{ t('security.scopeSave') }}</Button
-          ><Button
-            sm
-            kind="ghost"
-            @click="changing = null"
-            >{{ t('common.cancel') }}</Button
-          >
-        </div>
-      </template>
-      <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('settingsAi.writeWarn') }}</span>
-    </div>
-    <div
-      data-testid="field"
-      class="fld flex min-w-0 flex-col gap-2"
-    >
-      <span
-        data-testid="field-label"
-        class="m-0 block text-13 font-semibold text-label"
-        >{{ t('settingsAi.expiry') }}</span
-      >
-      <div class="setline flex items-center gap-2">
-        <ReadValue>{{
-          t('settingsAi.expiresNow', { date: k.expiresAt ? dateOf(k.expiresAt) : t('common.none') })
-        }}</ReadValue
-        ><Button
-          sm
-          :disabled="busy"
-          :aria-expanded="changing === 'extend' ? 'true' : 'false'"
-          @click="startChange('extend')"
-          >{{ t('settingsAi.extend') }}</Button
-        >
-      </div>
-      <template v-if="changing === 'extend'">
-        <div class="setline flex flex-wrap items-center gap-2">
-          <Button
-            v-for="o in extendOpts"
-            :key="o.days"
-            sm
-            :disabled="busy"
-            @click="extend(o.days)"
-            >{{ t('security.extendTo', { n: o.days, date: dateOf(o.at) })
-            }}<span
-              v-if="o.shorter"
-              class="text-warn-ink"
-            >
-              · {{ t('security.extendShorter') }}</span
-            ></Button
-          >
-          <Button
-            v-if="noExpiry"
-            sm
-            :disabled="busy"
-            @click="extend(null)"
-            >{{ t('security.extendNone') }}</Button
-          >
-        </div>
-        <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('security.extendHint') }}</span
-        ><span
-          v-if="!noExpiry"
-          class="m-0 text-13 leading-[1.45] text-ink-3"
-          >{{ t('settingsAi.noExpiryOff') }}</span
-        >
-      </template>
-    </div>
+    <KeyScopeField
+      :k="k"
+      :busy="busy"
+      :changing="changing"
+      @start="startChange('scope')"
+      @cancel="changing = null"
+      @save="saveScope"
+    />
+    <KeyExpiryField
+      :k="k"
+      :busy="busy"
+      :no-expiry="noExpiry"
+      :changing="changing"
+      @start="startChange('extend')"
+      @extend="extend"
+    />
     <div
       data-testid="field"
       class="fld flex min-w-0 flex-col gap-2"
