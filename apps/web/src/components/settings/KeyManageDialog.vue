@@ -4,16 +4,12 @@
 // with the date it gives and marked when it ends sooner; 없음 while the server allows it), the proposals it made, when
 // it was last used and its request count, and 폐기 — asked first. Each change is sent alone (PATCH /api/keys/:id) and
 // the dialog takes the server's answer.
-import { ref } from 'vue'
-
 import KeyExpiryField from '../../features/settings/components/KeyExpiryField.vue'
 import KeyScopeField from '../../features/settings/components/KeyScopeField.vue'
 import { dateOf, used, writes } from '../../features/settings/keyText'
+import { useKeyManage } from '../../features/settings/useKeyManage'
 import { t } from '../../i18n'
-import { ApiError } from '../../lib/api'
-import { revokeKey, updateKey, type KeyChange, type KeyItem } from '../../lib/keys'
-import { sessionScope } from '../../lib/store'
-import { showToast } from '../../lib/toast'
+import type { KeyItem } from '../../lib/keys'
 import Button from '../ui/Button.vue'
 import DangerBox from '../ui/DangerBox.vue'
 import Dialog from '../ui/Dialog.vue'
@@ -30,63 +26,21 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; changed: [] }>()
 
-const k = ref<KeyItem>(props.item)
-const confirming = ref(false)
-const error = ref('')
-const busy = ref(false)
-const changing = ref<'name' | 'scope' | 'extend' | null>(null)
-const nameDraft = ref('')
-let gone = false
-
-function startChange(what: 'name' | 'scope' | 'extend') {
-  error.value = ''
-  changing.value = changing.value === what ? null : what
-  nameDraft.value = k.value.name
-}
-async function change(body: KeyChange, done: string | ((x: KeyItem) => string)) {
-  error.value = ''
-  busy.value = true
-  const s = sessionScope()
-  try {
-    const r = await updateKey(k.value.id, body)
-    if (gone || !s.alive()) return
-    k.value = r.item
-    changing.value = null
-    showToast(typeof done === 'string' ? done : done(r.item))
-    emit('changed')
-  } catch (e) {
-    error.value = e instanceof ApiError ? e.message : t('security.updateFailed')
-  } finally {
-    busy.value = false
-  }
-}
-function saveName() {
-  const name = nameDraft.value.trim()
-  if (!name) return (error.value = t('settingsAi.needName'))
-  if (name.length > 32) return (error.value = t('settingsAi.nameMax'))
-  return change({ name }, (x) => t('security.renamed', { name: x.name }))
-}
-const saveScope = (body: KeyChange) => change(body, t('security.scopeSaved'))
-const extend = (days: number | null) => change({ extendDays: days }, t('security.extended'))
-async function revoke() {
-  error.value = ''
-  busy.value = true
-  try {
-    await revokeKey(k.value.id)
-    showToast(t('settingsAi.revoked', { name: k.value.name }))
-    emit('changed')
-    emit('close')
-  } catch (e) {
-    error.value = e instanceof ApiError ? e.message : t('settingsAi.revokeFailed')
-  } finally {
-    busy.value = false
-  }
-}
-const countText = (n: number) => t('settingsAi.proposalsN', { n: `${n}${props.capped ? '+' : ''}` })
-const close = () => {
-  gone = true
-  emit('close')
-}
+const {
+  k,
+  confirming,
+  error,
+  busy,
+  changing,
+  nameDraft,
+  startChange,
+  saveName,
+  saveScope,
+  extend,
+  revoke,
+  countText,
+  close,
+} = useKeyManage(props, emit)
 </script>
 
 <template>
