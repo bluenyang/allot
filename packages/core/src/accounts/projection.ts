@@ -1,8 +1,8 @@
-import { addYm } from '../calendar/dates'
-import { ctxOf, ymOfDate } from '../calendar/month-context'
-import type { Account, Balance } from '../data/types'
-import type { AccountState } from '../money/state'
-import { movesIn } from './moves'
+import { addYm } from '../calendar/dates.ts'
+import { ctxOf, ymOfDate } from '../calendar/month-context.ts'
+import type { Account, Balance } from '../data/types.ts'
+import type { AccountState } from '../money/state.ts'
+import { movesIn } from './moves.ts'
 
 /** The last balance record of an account (latest date; on the same date, the later one). */
 export function lastBalance(balances: Balance[], accountId: string): Balance | null {

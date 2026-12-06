@@ -1,11 +1,11 @@
 // moneyFlow, step 7 (R-4): 나가는 만큼 per target. Moved verbatim out of `moneyFlow`.
-import type { OutgoItemType } from '../data/types'
-import { modeOf, sendKind } from '../distribution/targets'
-import { rateOf } from '../subscriptions/fx'
-import { planAt } from '../subscriptions/plans'
-import type { MfBoxes } from './mf-boxes'
-import type { MfBuild } from './mf-build'
-import type { MfNeeded, MfNeededLine } from './money-flow-types'
+import type { OutgoItemType } from '../data/types.ts'
+import { modeOf, sendKind } from '../distribution/targets.ts'
+import { rateOf } from '../subscriptions/fx.ts'
+import { planAt } from '../subscriptions/plans.ts'
+import type { MfBoxes } from './mf-boxes.ts'
+import type { MfBuild } from './mf-build.ts'
+import type { MfNeeded, MfNeededLine } from './money-flow-types.ts'
 
 /** The lines each target's sending is made of. */
 export function addNeeded(bld: MfBuild, bx: MfBoxes) {

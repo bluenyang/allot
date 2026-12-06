@@ -1,8 +1,8 @@
-import type { Account, AllocationTarget, BudgetGroup } from '../data/types'
-import { groupAt } from '../distribution/groups'
-import type { MonthState } from '../money/state'
-import { moneyFlow } from './money-flow'
-import type { MfAccount, MfLine, MoneyFlow } from './money-flow-types'
+import type { Account, AllocationTarget, BudgetGroup } from '../data/types.ts'
+import { groupAt } from '../distribution/groups.ts'
+import type { MonthState } from '../money/state.ts'
+import type { MfAccount, MfLine, MoneyFlow } from './money-flow-types.ts'
+import { moneyFlow } from './money-flow.ts'
 
 /**
  * What the targets send account `accountId` in the flow's month (spec 021 R-2, R-5): its account card's lines from the

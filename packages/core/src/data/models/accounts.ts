@@ -1,4 +1,4 @@
-import type { DayShift } from './settings'
+import type { DayShift } from './settings.ts'
 
 export type BudgetGroup = 'saving' | 'invest'
 

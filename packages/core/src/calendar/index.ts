@@ -1,5 +1,5 @@
-export type { MonthCtx } from './month-context'
-export type { MonthDate, ShiftDate } from './shifts'
+export type { MonthCtx } from './month-context.ts'
+export type { MonthDate, ShiftDate } from './shifts.ts'
 export {
   DAY,
   DEFAULT_TIMEZONE,
@@ -13,6 +13,6 @@ export {
   ymOf,
   ymRange,
   ymd,
-} from './dates'
-export { SHIFT_LIMIT, monthDates, monthDay, needsHolidays, shiftOf } from './shifts'
-export { ctxOf, dayIn, dayOn, monthCtx, monthDatesIn, periodOf, ymOfDate } from './month-context'
+} from './dates.ts'
+export { SHIFT_LIMIT, monthDates, monthDay, needsHolidays, shiftOf } from './shifts.ts'
+export { ctxOf, dayIn, dayOn, monthCtx, monthDatesIn, periodOf, ymOfDate } from './month-context.ts'

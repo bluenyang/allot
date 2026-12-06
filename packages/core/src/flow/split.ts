@@ -1,5 +1,5 @@
-import type { RemainderSplit } from '../data/types'
-import type { Flow, FlowLink, FlowNode } from './types'
+import type { RemainderSplit } from '../data/types.ts'
+import type { Flow, FlowLink, FlowNode } from './types.ts'
 
 /**
  * What the map of 돈의 흐름 draws of a month's flow (spec 019 S-17, S-18): every node but the targets that are absent

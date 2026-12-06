@@ -9,10 +9,10 @@ export type {
   Payout,
   SubsOut,
   TargetOutgo,
-} from './types'
-export type { GroupMonth } from './groups'
-export type { Leftover } from './leftover'
-export type { TargetRun } from './targets'
+} from './types.ts'
+export type { GroupMonth } from './groups.ts'
+export type { Leftover } from './leftover.ts'
+export type { TargetRun } from './targets.ts'
 export {
   ACCOUNT_USES,
   accountFromGroup,
@@ -24,9 +24,9 @@ export {
   livingAt,
   splitOf,
   spreadOver,
-} from './groups'
-export { distributionAt } from './distribution'
-export { leftoverAfterTransfer, unallocated } from './leftover'
+} from './groups.ts'
+export { distributionAt } from './distribution.ts'
+export { leftoverAfterTransfer, unallocated } from './leftover.ts'
 export {
   modeOf,
   needsAccount,
@@ -36,7 +36,7 @@ export {
   targetLive,
   targetRuns,
   targetSends,
-} from './targets'
-export { outgoCardOf, outgoCardSource, outgoSourceOf } from './outgo-source'
-export { outgoPlan } from './outgo-plan'
-export { phaseAt, phaseNumbers } from './phases'
+} from './targets.ts'
+export { outgoCardOf, outgoCardSource, outgoSourceOf } from './outgo-source.ts'
+export { outgoPlan } from './outgo-plan.ts'
+export { phaseAt, phaseNumbers } from './phases.ts'

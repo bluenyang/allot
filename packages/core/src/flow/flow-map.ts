@@ -1,12 +1,12 @@
-import type { TransferOnDate } from '../accounts/transfers'
-import { dayOn, type MonthCtx } from '../calendar/month-context'
-import type { Account, OutgoCard, OutgoItemType } from '../data/types'
-import { groupAt } from '../distribution/groups'
-import type { OutgoPlan } from '../distribution/types'
-import type { incomeAt } from '../income/income'
-import type { MonthState } from '../money/state'
-import type { FlowTone } from './tones'
-import type { FlowLink, FlowNode, OutgoCardMonth } from './types'
+import type { TransferOnDate } from '../accounts/transfers.ts'
+import { dayOn, type MonthCtx } from '../calendar/month-context.ts'
+import type { Account, OutgoCard, OutgoItemType } from '../data/types.ts'
+import { groupAt } from '../distribution/groups.ts'
+import type { OutgoPlan } from '../distribution/types.ts'
+import type { incomeAt } from '../income/income.ts'
+import type { MonthState } from '../money/state.ts'
+import type { FlowTone } from './tones.ts'
+import type { FlowLink, FlowNode, OutgoCardMonth } from './types.ts'
 
 /**
  * The map of 돈의 흐름 (spec 019 S-32…S-36, the user's model of 2026-12-01: "카드 자체가 3종류"), from the month's flow:

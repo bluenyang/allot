@@ -1,5 +1,5 @@
-import type { OutgoCard, OutgoItemType } from '../data/types'
-import type { MonthState } from '../money/state'
+import type { OutgoCard, OutgoItemType } from '../data/types.ts'
+import type { MonthState } from '../money/state.ts'
 
 /**
  * The account an outgo card hangs off (S-35): its source account; for a card attached to an income card, the account the

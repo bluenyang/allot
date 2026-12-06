@@ -1,8 +1,8 @@
 // moneyFlow, step 3 (R-3): the outgo boxes and how an item is put in one. Moved verbatim out of `moneyFlow`.
-import type { OutgoCard, OutgoItemType } from '../data/types'
-import { outgoCardSource } from '../distribution/outgo-source'
-import type { MfBuild } from './mf-build'
-import type { MfItem, MfOutgo } from './money-flow-types'
+import type { OutgoCard, OutgoItemType } from '../data/types.ts'
+import { outgoCardSource } from '../distribution/outgo-source.ts'
+import type { MfBuild } from './mf-build.ts'
+import type { MfItem, MfOutgo } from './money-flow-types.ts'
 
 /** The outgo cards being built and the helpers that fill them. */
 export function makeBoxes(bld: MfBuild) {

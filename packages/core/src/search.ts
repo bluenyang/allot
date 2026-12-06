@@ -11,7 +11,7 @@ import type {
   PlanEvent,
   Spending,
   Subscription,
-} from './data/types'
+} from './data/types.ts'
 
 /** The kinds, in the order the results are grouped. */
 export const SEARCH_KINDS = [

@@ -1,4 +1,4 @@
-import type { Account, AllocationKind, AllocationTarget } from '../data/types'
+import type { Account, AllocationKind, AllocationTarget } from '../data/types.ts'
 
 /** The meaning a place of the money flow is drawn in (the kit's meaning colours, `src/components/ui/tone.ts`). */
 export type FlowTone = 'living' | 'spend' | 'saving' | 'invest' | 'rest' | 'out' | 'in' | 'bal'

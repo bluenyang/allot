@@ -1,7 +1,7 @@
-import type { MfBoxes } from './mf-boxes'
-import type { MfBuild } from './mf-build'
+import type { MfBoxes } from './mf-boxes.ts'
+import type { MfBuild } from './mf-build.ts'
 // moneyFlow, step 4 (R-3): the credit cards' bills, the pay account's own outgo and the spendings. Moved verbatim.
-import type { MfItem } from './money-flow-types'
+import type { MfItem } from './money-flow-types.ts'
 
 /** Puts the card bills, the pay account's items and the spendings into the outgo boxes. */
 export function fillBills(bld: MfBuild, bx: MfBoxes) {

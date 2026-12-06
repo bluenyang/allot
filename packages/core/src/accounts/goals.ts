@@ -1,9 +1,9 @@
-import { addYm } from '../calendar/dates'
-import { ctxOf, dayIn, monthCtx, ymOfDate } from '../calendar/month-context'
-import type { Account, Card, Settings } from '../data/types'
-import type { AccountState } from '../money/state'
-import { movesIn } from './moves'
-import { goalMonthBy } from './projection'
+import { addYm } from '../calendar/dates.ts'
+import { ctxOf, dayIn, monthCtx, ymOfDate } from '../calendar/month-context.ts'
+import type { Account, Card, Settings } from '../data/types.ts'
+import type { AccountState } from '../money/state.ts'
+import { movesIn } from './moves.ts'
+import { goalMonthBy } from './projection.ts'
 
 /**
  * What goes into an account in calendar year `year` (S-7): the planned transfers and refills of that year, plus the

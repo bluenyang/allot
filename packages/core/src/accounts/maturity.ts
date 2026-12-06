@@ -1,10 +1,10 @@
-import { addYm } from '../calendar/dates'
-import { ctxOf, ymOfDate } from '../calendar/month-context'
-import type { Account } from '../data/types'
-import { itemSent } from '../distribution/groups'
-import type { AccountState } from '../money/state'
-import { nextTransferYm, type GoalAlert } from './goals'
-import { lastBalance, projectAccount } from './projection'
+import { addYm } from '../calendar/dates.ts'
+import { ctxOf, ymOfDate } from '../calendar/month-context.ts'
+import type { Account } from '../data/types.ts'
+import { itemSent } from '../distribution/groups.ts'
+import type { AccountState } from '../money/state.ts'
+import { nextTransferYm, type GoalAlert } from './goals.ts'
+import { lastBalance, projectAccount } from './projection.ts'
 
 /** How many months from `from` to `to` (YYYY-MM each; negative when `to` is earlier). */
 export const monthsBetween = (from: string, to: string) =>

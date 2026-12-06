@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { monthMoney, type MonthState } from '../src/calc'
-import { DEFAULT_SETTINGS } from '../src/data/defaults'
+import { monthMoney, type MonthState } from '../src/calc.ts'
+import { DEFAULT_SETTINGS } from '../src/data/defaults.ts'
 import type {
   AllocationTarget,
   IncomeExtra,
@@ -15,7 +15,7 @@ import type {
   Settings,
   Spending,
   Subscription,
-} from '../src/data/types'
+} from '../src/data/types.ts'
 
 const S: Settings = {
   ...DEFAULT_SETTINGS,

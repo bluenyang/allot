@@ -1,7 +1,7 @@
-import { addYm } from '../calendar/dates'
-import type { Account, AllocationTarget, TargetAmountMode } from '../data/types'
-import type { MonthState } from '../money/state'
-import { phaseAt } from './phases'
+import { addYm } from '../calendar/dates.ts'
+import type { Account, AllocationTarget, TargetAmountMode } from '../data/types.ts'
+import type { MonthState } from '../money/state.ts'
+import { phaseAt } from './phases.ts'
 
 /**
  * How a target's amount is found (spec 019 S-26): 'amount' = the phase's amount (고정), 'outgo' = what leaves its account

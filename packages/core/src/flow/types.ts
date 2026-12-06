@@ -1,9 +1,9 @@
-import type { TransferOnDate } from '../accounts/transfers'
-import type { AllocationKind, OutgoCard, OutgoItemType } from '../data/types'
-import type { Distribution, OutgoPlan, TargetOutgo } from '../distribution/types'
-import type { incomeAt } from '../income/income'
-import type { SpendingMonth } from '../spending/outgo'
-import type { BarParts, FlowTone } from './tones'
+import type { TransferOnDate } from '../accounts/transfers.ts'
+import type { AllocationKind, OutgoCard, OutgoItemType } from '../data/types.ts'
+import type { Distribution, OutgoPlan, TargetOutgo } from '../distribution/types.ts'
+import type { incomeAt } from '../income/income.ts'
+import type { SpendingMonth } from '../spending/outgo.ts'
+import type { BarParts, FlowTone } from './tones.ts'
 
 /**
  * A place of the money flow (spec 019 S-11), in one of three columns, in the order the money moves (S-27): 0 = the account

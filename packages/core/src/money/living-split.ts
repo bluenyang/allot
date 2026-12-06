@@ -1,7 +1,7 @@
-import { livingAt } from '../distribution/groups'
-import { outgoCardOf, outgoCardSource } from '../distribution/outgo-source'
-import { monthMoney } from './month'
-import type { MonthState } from './state'
+import { livingAt } from '../distribution/groups.ts'
+import { outgoCardOf, outgoCardSource } from '../distribution/outgo-source.ts'
+import { monthMoney } from './month.ts'
+import type { MonthState } from './state.ts'
 
 /**
  * 생활's total line (spec 019 S-35, rc2-15e): what the living target sends that month — its own row of the month's split

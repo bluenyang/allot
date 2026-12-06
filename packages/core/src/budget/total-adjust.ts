@@ -1,8 +1,8 @@
-import type { Account, AllocationTarget, BudgetGroup, MonthAdjust, Phase } from '../data/types'
-import { groupAt, splitOf } from '../distribution/groups'
-import { phaseAt } from '../distribution/phases'
-import { monthMoney } from '../money/month'
-import type { MonthState } from '../money/state'
+import type { Account, AllocationTarget, BudgetGroup, MonthAdjust, Phase } from '../data/types.ts'
+import { groupAt, splitOf } from '../distribution/groups.ts'
+import { phaseAt } from '../distribution/phases.ts'
+import { monthMoney } from '../money/month.ts'
+import type { MonthState } from '../money/state.ts'
 
 export interface TotalPreview {
   phase: Phase

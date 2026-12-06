@@ -1,5 +1,5 @@
-import { DAY, addMonths, addYm, dayPlus, parseDate, ymd } from '../calendar/dates'
-import { monthDay, shiftOf } from '../calendar/shifts'
+import { DAY, addMonths, addYm, dayPlus, parseDate, ymd } from '../calendar/dates.ts'
+import { monthDay, shiftOf } from '../calendar/shifts.ts'
 import type {
   Currency,
   PayBy,
@@ -8,8 +8,8 @@ import type {
   SpendInterval,
   Spending,
   SpendingRound,
-} from '../data/types'
-import { billingDayOf, cardBillYm, payDayFrom } from './billing'
+} from '../data/types.ts'
+import { billingDayOf, cardBillYm, payDayFrom } from './billing.ts'
 
 export interface SpendInput {
   bought: string // YYYY-MM-DD

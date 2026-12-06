@@ -1,6 +1,6 @@
-import type { Card, DayShift, MonthBasis, MonthNaming, Settings } from '../data/types'
-import { addYm, dayPlus, parseDate, ymd } from './dates'
-import { monthDay, shiftOf, type MonthDate, type ShiftDate, type Shifts } from './shifts'
+import type { Card, DayShift, MonthBasis, MonthNaming, Settings } from '../data/types.ts'
+import { addYm, dayPlus, parseDate, ymd } from './dates.ts'
+import { monthDay, shiftOf, type MonthDate, type ShiftDate, type Shifts } from './shifts.ts'
 
 /** Day `day` of month `ym` as set, or the month's last day when it is shorter: before any weekend and holiday rule. */
 const NO_DAYS: ReadonlySet<string> = new Set()

@@ -1,12 +1,12 @@
 // moneyFlow, step 5 (R-3): the subscriptions on other accounts, the living items and the user's cards. Moved verbatim.
-import { parseDate, ymd } from '../calendar/dates'
-import { livingAt } from '../distribution/groups'
-import { outgoSourceOf } from '../distribution/outgo-source'
-import { chargeKrw } from '../subscriptions/fx'
-import { paymentDates } from '../subscriptions/payments'
-import { planOn } from '../subscriptions/plans'
-import type { MfBoxes } from './mf-boxes'
-import type { MfBuild } from './mf-build'
+import { parseDate, ymd } from '../calendar/dates.ts'
+import { livingAt } from '../distribution/groups.ts'
+import { outgoSourceOf } from '../distribution/outgo-source.ts'
+import { chargeKrw } from '../subscriptions/fx.ts'
+import { paymentDates } from '../subscriptions/payments.ts'
+import { planOn } from '../subscriptions/plans.ts'
+import type { MfBoxes } from './mf-boxes.ts'
+import type { MfBuild } from './mf-build.ts'
 
 /** Puts the remaining items into the outgo boxes and lists the boxes on their account cards. */
 export function fillItems(bld: MfBuild, bx: MfBoxes) {

@@ -8,7 +8,7 @@ export type {
   Plan,
   Subscription,
   PlanChange,
-} from './models/subscription'
+} from './models/subscription.ts'
 export type {
   Settings,
   ForeignCurrency,
@@ -21,7 +21,7 @@ export type {
   Preferences,
   HolidayRule,
   HolidaySet,
-} from './models/settings'
+} from './models/settings.ts'
 export type {
   Living,
   LivingCode,
@@ -30,8 +30,8 @@ export type {
   AllocationTarget,
   TargetAmountMode,
   Phase,
-} from './models/allocation'
-export type { EventKind, EventState, PlanEvent, CheckItem } from './models/events'
+} from './models/allocation.ts'
+export type { EventKind, EventState, PlanEvent, CheckItem } from './models/events.ts'
 export type {
   BudgetGroup,
   AccountUse,
@@ -42,7 +42,7 @@ export type {
   OutgoCard,
   MonthAdjust,
   Balance,
-} from './models/accounts'
+} from './models/accounts.ts'
 export type {
   IncomeItem,
   IncomeReceipt,
@@ -50,7 +50,7 @@ export type {
   ActualSubject,
   ActualAmount,
   IncomeExtra,
-} from './models/income'
+} from './models/income.ts'
 export type {
   Card,
   Debt,
@@ -61,4 +61,4 @@ export type {
   SpendInterval,
   SpendingRound,
   Spending,
-} from './models/spending'
+} from './models/spending.ts'

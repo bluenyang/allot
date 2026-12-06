@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { planRounds, projectAccount, type AccountState } from '../src/calc'
-import { DEFAULT_SETTINGS } from '../src/data/defaults'
-import type { Account, AllocationTarget, Card, Settings, Spending } from '../src/data/types'
+import { planRounds, projectAccount, type AccountState } from '../src/calc.ts'
+import { DEFAULT_SETTINGS } from '../src/data/defaults.ts'
+import type { Account, AllocationTarget, Card, Settings, Spending } from '../src/data/types.ts'
 
 const none: ReadonlySet<string> = new Set()
 const S: Settings = {

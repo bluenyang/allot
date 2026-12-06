@@ -1,5 +1,5 @@
-import type { DayShift, Settings } from '../data/types'
-import { parseDate, ymd } from './dates'
+import type { DayShift, Settings } from '../data/types.ts'
+import { parseDate, ymd } from './dates.ts'
 
 export interface MonthDate {
   nominal: string // YYYY-MM-DD: the set day, or the month's last day when the month is shorter

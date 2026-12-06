@@ -1,1 +1,1 @@
-export { md, num, usd, ymLabel } from './labels'
+export { md, num, usd, ymLabel } from './labels.ts'

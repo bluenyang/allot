@@ -18,7 +18,7 @@ import type {
   Settings,
   Spending,
   Subscription,
-} from '../data/types'
+} from '../data/types.ts'
 
 /** What `projectAccount` and the goal and limit checks read. */
 export interface AccountState extends MonthState {

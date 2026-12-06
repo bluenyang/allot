@@ -13,17 +13,17 @@
 //   - R-4 나가는 만큼: per target, the outgo cards of its account, the transfers, the currency margin and the round-up,
 //     each a line, adding up to what the target sends.
 // Pure: no store, no clock, no words (the screens name things). The server imports it (src/lib/ stays pure).
-import type { MonthCtx } from '../calendar/month-context'
-import type { MonthState } from '../money/state'
-import { fillBills } from './mf-bills'
-import { makeBoxes } from './mf-boxes'
-import { startBuild } from './mf-build'
-import { addIncomes } from './mf-incomes'
-import { fillItems } from './mf-items'
-import { addNeeded } from './mf-needed'
-import { addRest } from './mf-rest'
-import { sendTargets } from './mf-targets'
-import type { MfAccount, MoneyFlow } from './money-flow-types'
+import type { MonthCtx } from '../calendar/month-context.ts'
+import type { MonthState } from '../money/state.ts'
+import { fillBills } from './mf-bills.ts'
+import { makeBoxes } from './mf-boxes.ts'
+import { startBuild } from './mf-build.ts'
+import { addIncomes } from './mf-incomes.ts'
+import { fillItems } from './mf-items.ts'
+import { addNeeded } from './mf-needed.ts'
+import { addRest } from './mf-rest.ts'
+import { sendTargets } from './mf-targets.ts'
+import type { MfAccount, MoneyFlow } from './money-flow-types.ts'
 
 /** The month's money as income, account and outgo cards (spec 021). `pay`: a take-home tried on the screen (never saved). */
 export function moneyFlow(

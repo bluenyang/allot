@@ -1,4 +1,4 @@
-import type { SpendHow, SpendingRound } from '../data/types'
+import type { SpendHow, SpendingRound } from '../data/types.ts'
 
 export interface Replan {
   /** the new rounds with the states that carry over */

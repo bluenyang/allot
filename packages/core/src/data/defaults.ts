@@ -2,7 +2,7 @@
 // (/api/state answers these when the rows do not exist yet) and the front end's empty store.
 // Every value passes the settings rules (server/validation.ts), so the first save works as is:
 // the exchange rate must be above 0.
-import type { Living, Preferences, Settings } from './types'
+import type { Living, Preferences, Settings } from './types.ts'
 
 export const DEFAULT_SETTINGS: Settings = {
   netPay: 0,

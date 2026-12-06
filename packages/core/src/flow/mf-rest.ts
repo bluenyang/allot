@@ -1,6 +1,6 @@
 // moneyFlow, step 6: the card money, the regular transfers and the left over. Moved verbatim out of `moneyFlow`.
-import { transfersIn } from '../accounts/transfers'
-import type { MfBuild } from './mf-build'
+import { transfersIn } from '../accounts/transfers.ts'
+import type { MfBuild } from './mf-build.ts'
 
 /** The money that moves between account cards besides the targets; the left over's account. */
 export function addRest(bld: MfBuild) {
