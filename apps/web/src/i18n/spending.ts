@@ -6,7 +6,7 @@ import { i18n } from './index'
 let loading: Promise<void> | null = null
 
 export function loadSpendingMessages(): Promise<void> {
-  loading ??= Promise.all([import('./spending.ko'), import('./spending.en')])
+  loading ??= Promise.all([import('./ko/spending'), import('./en/spending')])
     .then(([ko, en]) => {
       i18n.global.mergeLocaleMessage('ko', ko.spendingKo)
       i18n.global.mergeLocaleMessage('en', en.spendingEn)
