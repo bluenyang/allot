@@ -29,7 +29,7 @@ const summary = computed(() => usersSummary(props.users))
       <span class="text-12 text-ink-3">{{ summary }}</span>
     </div>
     <div class="overflow-x-auto">
-      <table class="tbl phc w-full border-collapse text-14 max-[760px]:block">
+      <table class="w-full border-collapse text-14 max-[760px]:block">
         <thead class="max-[760px]:hidden">
           <tr
             class="max-[760px]:flex max-[760px]:flex-wrap max-[760px]:items-center max-[760px]:gap-x-3.5 max-[760px]:gap-y-1 max-[760px]:border-b max-[760px]:border-b-pale max-[760px]:px-3.5 max-[760px]:py-3 max-[760px]:after:order-1 max-[760px]:after:h-0 max-[760px]:after:[flex-basis:100%] max-[760px]:last:[border-bottom:0]"
@@ -86,7 +86,7 @@ const summary = computed(() => usersSummary(props.users))
             :data-user="u.email"
           >
             <td
-              class="nmc w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:block max-[760px]:w-auto max-[760px]:max-w-none max-[760px]:min-w-0 max-[760px]:[flex:1_1_0] max-[760px]:border-0 max-[760px]:p-0! max-[760px]:text-left max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+              class="w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:block max-[760px]:w-auto max-[760px]:max-w-none max-[760px]:min-w-0 max-[760px]:[flex:1_1_0] max-[760px]:border-0 max-[760px]:p-0! max-[760px]:text-left max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               <span class="flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
                 ><b
@@ -134,7 +134,7 @@ const summary = computed(() => usersSummary(props.users))
               {{ fmtDate(u.createdAt) }}
             </td>
             <td
-              class="r act border-b border-b-pale px-4 py-3 text-right align-middle first:pl-5 last:pr-5 max-[760px]:ml-auto max-[760px]:block max-[760px]:flex-none max-[760px]:border-0 max-[760px]:p-0! max-[760px]:text-left max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
+              class="r border-b border-b-pale px-4 py-3 text-right align-middle first:pl-5 last:pr-5 max-[760px]:ml-auto max-[760px]:block max-[760px]:flex-none max-[760px]:border-0 max-[760px]:p-0! max-[760px]:text-left max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               <RowActions
                 :items="[

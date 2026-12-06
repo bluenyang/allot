@@ -22,7 +22,7 @@ const acts = (r: Row) =>
   <div class="relative overflow-x-auto max-[760px]:hidden!">
     <table
       data-testid="sptbl"
-      class="tbl sptbl w-full border-collapse text-14"
+      class="w-full border-collapse text-14"
     >
       <thead>
         <tr>
@@ -68,11 +68,12 @@ const acts = (r: Row) =>
         <tr
           v-for="r in shown"
           :key="r.base.id"
-          :class="{ off: r.p.status === 'cancelled' }"
+          class="group/sprow"
+          :data-off="r.p.status === 'cancelled' || undefined"
           :data-sub="r.base.id"
         >
           <td
-            class="nmc w-full max-w-0 border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="w-full max-w-0 border-b border-b-pale px-3.5 py-2.5 align-middle group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <b
               data-testid="spnm"
@@ -89,17 +90,17 @@ const acts = (r: Row) =>
             >
           </td>
           <td
-            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap text-ink-2! tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap text-ink-2! tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             {{ chargeText(r) }}
           </td>
           <td
-            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle font-semibold whitespace-nowrap text-spend-ink! tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle font-semibold whitespace-nowrap text-spend-ink! tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             {{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}
           </td>
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             {{ r.next ? fmtDate(r.next) : '—'
             }}<small
@@ -110,7 +111,7 @@ const acts = (r: Row) =>
             >
           </td>
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <span class="flex flex-col items-start gap-1"
               ><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
@@ -125,7 +126,7 @@ const acts = (r: Row) =>
             >
           </td>
           <td
-            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <RowActions
               :slots="2"

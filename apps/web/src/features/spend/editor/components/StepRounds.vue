@@ -61,7 +61,7 @@ const {
       </div>
       <div class="relative max-h-60 overflow-auto! overflow-x-auto">
         <table
-          class="tbl w-full border-collapse text-14"
+          class="w-full border-collapse text-14"
           :aria-label="t('spending.ed.rounds')"
         >
           <tbody>

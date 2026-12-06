@@ -28,7 +28,7 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
       v-if="!phone"
       class="overflow-x-auto"
     >
-      <table class="tbl itbl w-full border-collapse text-14">
+      <table class="w-full border-collapse text-14">
         <thead>
           <tr>
             <th
@@ -86,15 +86,16 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
                   : `inc-row-${r.ym}-${r.line.key}`
                 : `inc-extra-${r.extra!.id}`
             "
-            :class="{ cur: r.current }"
+            class="group/ltr"
+            :data-cur="r.current || undefined"
           >
             <td
-              class="border-b border-b-pale px-4 py-3 align-middle whitespace-nowrap text-ink-3 tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+              class="border-b border-b-pale px-4 py-3 align-middle whitespace-nowrap text-ink-3 tabular-nums group-data-cur/ltr:bg-hover first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               {{ mdd(r.date) }}
             </td>
             <td
-              class="nmc w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+              class="w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle group-data-cur/ltr:bg-hover first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               <b
                 data-testid="nm"
@@ -109,22 +110,22 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
               >
             </td>
             <td
-              class="w-[60%] max-w-0 min-w-26 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+              class="w-[60%] max-w-0 min-w-26 border-b border-b-pale px-4 py-3 align-middle group-data-cur/ltr:bg-hover first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               <Ell :text="accountName(r.accountId) || '—'" />
             </td>
             <td
-              class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap text-ink-3 tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+              class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap text-ink-3 tabular-nums group-data-cur/ltr:bg-hover first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               {{ r.expected }}
             </td>
             <td
-              class="r border-b border-b-pale px-4 py-3 text-right align-middle font-semibold whitespace-nowrap text-income-ink tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+              class="r border-b border-b-pale px-4 py-3 text-right align-middle font-semibold whitespace-nowrap text-income-ink tabular-nums group-data-cur/ltr:bg-hover first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               {{ r.got }}
             </td>
             <td
-              class="border-b border-b-pale px-4 py-3 align-middle whitespace-nowrap first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+              class="border-b border-b-pale px-4 py-3 align-middle whitespace-nowrap group-data-cur/ltr:bg-hover first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               <Mark
                 :mark="r.mark"
@@ -132,7 +133,7 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
               />
             </td>
             <td
-              class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.tbl_tr.cur_&]:bg-hover"
+              class="r border-b border-b-pale px-4 py-3 text-right align-middle whitespace-nowrap group-data-cur/ltr:bg-hover first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
             >
               <RowActions
                 :slots="1"

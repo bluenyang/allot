@@ -61,7 +61,7 @@ const cards = computed(() => listFor('waiting'))
         v-if="p.status === 'pending'"
         class="overflow-x-auto"
       >
-        <table class="tbl w-full border-collapse text-14">
+        <table class="w-full border-collapse text-14">
           <tbody>
             <tr
               v-for="(d, i) in diffRows(p)"

@@ -83,7 +83,7 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
       :class="hintTone ? hintTone : undefined"
       v-else-if="hint"
       :id="hid"
-      class="text-12 text-ink-3 group-data-dlg/dlg:m-0 group-data-dlg/dlg:text-13 group-data-dlg/dlg:leading-[1.45] [.pc2-l_&]:text-13"
+      class="text-12 text-ink-3 group-data-dlg/dlg:m-0 group-data-dlg/dlg:text-13 group-data-dlg/dlg:leading-[1.45] group-data-pc2l/pc2l:text-13"
       ><slot name="hint">{{ hint }}</slot></span
     >
   </div>
