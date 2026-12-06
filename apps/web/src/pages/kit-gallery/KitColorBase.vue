@@ -9,7 +9,7 @@ import { TOK } from './data/kit-color-base'
     desc="라이트 값 옆에 다크 값 (dark/dark.py 표 그대로). 다크는 색만 바뀌고 모양은 같아요."
   >
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
-      <table class="ttab w-full border-collapse text-13">
+      <table class="w-full border-collapse text-13">
         <thead>
           <tr>
             <th
@@ -46,16 +46,17 @@ import { TOK } from './data/kit-color-base'
         </thead>
         <tbody>
           <tr
+            class="group/ttr"
             v-for="x in TOK"
             :key="x.k"
           >
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle font-semibold [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle font-semibold group-last/ttr:[border-bottom:0]"
             >
               {{ x.n }}
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle group-last/ttr:[border-bottom:0]"
             >
               <span class="inline-flex items-center gap-2"
                 ><span
@@ -67,7 +68,7 @@ import { TOK } from './data/kit-color-base'
               >
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle group-last/ttr:[border-bottom:0]"
             >
               <span class="inline-flex items-center gap-2"
                 ><span
@@ -79,12 +80,12 @@ import { TOK } from './data/kit-color-base'
               >
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2 [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle font-['IBM_Plex_Mono',_monospace] text-12 text-ink-2 group-last/ttr:[border-bottom:0]"
             >
               {{ x.v }}
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle text-12 text-ink-3 [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle text-12 text-ink-3 group-last/ttr:[border-bottom:0]"
             >
               {{ x.u }}
             </td>

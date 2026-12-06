@@ -9,7 +9,7 @@ import { contrast } from './data/kit-contrast'
     desc="글자 4.5:1, 막대·표시 3:1. 다크 값은 dark/dark.py 규칙 그대로 (주 버튼 글자는 다크에서 거의 검정 0C0D0E)."
   >
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
-      <table class="ttab w-full border-collapse text-13">
+      <table class="w-full border-collapse text-13">
         <thead>
           <tr>
             <th
@@ -58,16 +58,17 @@ import { contrast } from './data/kit-contrast'
         </thead>
         <tbody>
           <tr
+            class="group/ttr"
             v-for="c in contrast"
             :key="c.n"
           >
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle group-last/ttr:[border-bottom:0]"
             >
               {{ c.n }}
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle group-last/ttr:[border-bottom:0]"
             >
               <span
                 class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
@@ -80,12 +81,12 @@ import { contrast } from './data/kit-contrast'
               >
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums group-last/ttr:[border-bottom:0]"
             >
               {{ c.l }}
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle group-last/ttr:[border-bottom:0]"
             >
               <span
                 class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
@@ -94,18 +95,18 @@ import { contrast } from './data/kit-contrast'
               >
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums group-last/ttr:[border-bottom:0]"
             >
               {{ c.d }}
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 text-right align-middle tabular-nums group-last/ttr:[border-bottom:0]"
             >
               {{ c.need }}
             </td>
             <td
               :class="c.res === '통과' ? 'text-income-ink' : 'text-warn-ink'"
-              class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle group-last/ttr:[border-bottom:0]"
               :style="{ fontWeight: 700 }"
             >
               {{ c.res }}

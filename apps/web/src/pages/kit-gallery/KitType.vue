@@ -74,24 +74,25 @@ import { TYP, numfmt } from './data/kit-type'
     desc="금액은 언제나 원 단위 그대로 넣고, 보일 때만 줄여요."
   >
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
-      <table class="ttab w-full border-collapse text-13">
+      <table class="w-full border-collapse text-13">
         <tbody>
           <tr
+            class="group/ttr"
             v-for="x in numfmt"
             :key="x.k"
           >
             <td
-              class="w-22.5 border-b border-b-pale px-2.5 py-2 align-middle font-semibold [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="w-22.5 border-b border-b-pale px-2.5 py-2 align-middle font-semibold group-last/ttr:[border-bottom:0]"
             >
               {{ x.k }}
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle text-15 font-bold whitespace-nowrap tabular-nums [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle text-15 font-bold whitespace-nowrap tabular-nums group-last/ttr:[border-bottom:0]"
             >
               {{ x.v }}
             </td>
             <td
-              class="border-b border-b-pale px-2.5 py-2 align-middle text-12 text-ink-3 [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
+              class="border-b border-b-pale px-2.5 py-2 align-middle text-12 text-ink-3 group-last/ttr:[border-bottom:0]"
             >
               {{ x.u }}
             </td>

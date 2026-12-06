@@ -79,7 +79,8 @@ const more = ref(false)
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
       <div class="flex flex-wrap items-center items-start! gap-2.5 gap-5!">
         <div
-          class="is-phone relative flex h-160 h-170! w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
+          data-phone
+          class="group/phone relative flex h-160 h-170! w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
         >
           <PhoneHead
             v-model:theme="gTheme"
