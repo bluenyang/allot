@@ -536,6 +536,8 @@ export const RISK_PATHS = [
   /(?:^|\/)\.env/,
   // dependency pins, allowed build scripts, the gate and mark scripts (review 1 F-5)
   /^package\.json$/,
+  // the workspace packages' manifests (spec 024): their dependencies and build scripts, e.g. the API bundle the image runs
+  /^(?:apps|packages)\/[^/]+\/package\.json$/,
   /^pnpm-lock\.yaml$/,
   /^pnpm-workspace\.yaml$/,
 ]
@@ -826,6 +828,8 @@ function selfTest() {
       'apps/api/src/routes.ts',
       'apps/api/src/docs.ts',
       'package.json',
+      'apps/api/package.json',
+      'packages/core/package.json',
       'pnpm-lock.yaml',
       'src/pages/B.vue',
     ]),
@@ -836,6 +840,8 @@ function selfTest() {
       'apps/api/src/mcp/limiter.ts',
       'apps/api/src/routes.ts',
       'package.json',
+      'apps/api/package.json',
+      'packages/core/package.json',
       'pnpm-lock.yaml',
     ],
   )

@@ -372,6 +372,9 @@ test('riskFiles: the session gate, the MCP endpoint, the write rules and the dep
     'apps/api/drizzle/0001.sql',
     'packages/core/src/calc.ts',
     'package.json',
+    'apps/api/package.json',
+    'apps/web/package.json',
+    'packages/core/package.json',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
     // review 2 R2-1, R2-2
