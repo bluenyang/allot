@@ -115,7 +115,7 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
   >
     <section
       v-if="me"
-      class="scard flex min-w-0 flex-row items-center gap-3 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
+      class="scard hidden min-w-0 flex-row items-center gap-3 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
       :aria-label="t('settings.myAccount')"
     >
       <span
