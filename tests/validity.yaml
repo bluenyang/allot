@@ -197,163 +197,163 @@
   valid_while:
     - rule: "AGENTS.md: scripts/guard-env.mjs"
     - file: "scripts/guard-env.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "parseShell: each word says whether its first character was quoted or escaped"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards guard-review / shell-words.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "check: canonical forms pass"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "check: every other form is an error that names the allowed forms"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "isCandidate: raw text, quotes and backslashes removed"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "isCandidate: shell-quoting variants of merge and unknown gh pr subcommands"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "check: quoting variants never pass as an allowed form"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "isCandidate: command words are found behind separators, wrappers, substitutions and shells"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "isCandidate: launchers, redirections and wrappers are scanned, not treated as data (review of 0.1.4 guards)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "isCandidate: codex exec is an executor, not data; malformed input is refused (third review)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "isCandidate: data that flows into an executor, or a data command with an execution context, is scanned (second review)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "isCandidate: bodies that may run, and real PR commands around a body, are still candidates"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "isCandidate: fails closed on input the parser cannot take"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "check: a refused-by-form command stays refused when a harmless mention precedes it"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "tokenize: quotes and escapes"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "decide: no record blocks, equal allows, different names the range"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-rules.test.ts
   title: "recordFile: feat/a and feat__a do not collide"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-risk.test.ts
   title: "riskFiles: the session gate, the MCP endpoint, the write rules and the dependency files (review 1 F-4, F-5)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-hook.test.ts
   title: "create: needs the pushed branch, not a review mark (reins 0.4: the pull request is opened, then reviewed)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-hook.test.ts
   title: "create: branch on origin but not local is blocked by the local-branch check only"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-hook.test.ts
   title: "hook input: candidates must be readable JSON with a string command"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-mark.test.ts
   title: "--mark: branch must exist, sha must be tip or ancestor"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-mark.test.ts
   title: "--mark: needs a review record with a model line, matching the delegation table when there is one"
   reason: "AGENTS.md rules on the review mark and the PR guard -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-mark.test.ts
   title: "merge: fake gh (exact args) decides the head"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-mark.test.ts
   title: "--mark from a linked worktree writes to and reads from the common .loctx (retro 0.1.7)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-mark.test.ts
   title: "review with Important open, then a proof or a re-review clears the head (reins 0.4 review skill)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-mark.test.ts
   title: "--proof: a file moved out of a risk path, or with a quoted name, still counts (review 1 F-3, F-6)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/guard-review.test.ts
+- file: tests/unit/guard-review-mark.test.ts
   title: "--proof: a record of an earlier branch of the same name, already merged, clears nothing (review 1 F-2)"
   reason: "AGENTS.md rule on the PR guard (scripts/guard-review.mjs) -> guards scripts/guard-review.mjs"
   valid_while:
