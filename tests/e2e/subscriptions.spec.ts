@@ -204,7 +204,15 @@ test('(V-6) a cancelled subscription is still a target; an undated change and th
   await expect(s.getByText('지금 플랜: ')).toContainText('해지')
   await s.getByLabel('날짜 미정').check()
   await expect(fld(s, '적용일').locator('[data-testid="dptrig"]')).toHaveCount(0) // spec 022: no date to pick while 날짜 미정 (was a disabled field)
-  await expect(s.getByText('날짜를 정하기 전까지는')).toBeVisible()
+  // the hint is the 적용일 label's ? help now (2026-12-06), the app's drawn bubble
+  const dateHelp = fld(s, '적용일').getByRole('button', { name: '도움말', exact: true })
+  await expect(async () => {
+    await dateHelp.hover()
+    await expect(page.getByRole('tooltip')).toContainText('날짜를 정하기 전까지는', {
+      timeout: 500,
+    })
+  }).toPass()
+  await page.keyboard.press('Escape')
   await s.getByRole('button', { name: '다음' }).click()
   await s.getByRole('group', { name: '상태' }).getByRole('button', { name: '구독 중' }).click()
   await s.getByLabel('새 금액').fill('12.5')
