@@ -41,7 +41,7 @@ import type {
   ScheduleItem,
 } from '../data/types'
 import { lang, t, type MessageKey } from '../i18n'
-import { parseDate, ymd } from '../lib/calc'
+import { parseDate, ymd, ymOf } from '../lib/calc'
 import {
   calendarCsvRows,
   calendarEvents,
@@ -58,22 +58,18 @@ import { monthLong, monthShort, weekdayShort } from '../lib/format'
 import { homeFigures } from '../lib/home'
 import { debtMethodLabel, eventKindLabel, rateText } from '../lib/labels'
 import { moneyFlow } from '../lib/money-flow'
-import { thisYm } from '../lib/month'
 import { localToday } from '../lib/now'
 import { saveItem, store } from '../lib/store'
-import { view } from '../lib/view'
 
 const router = useRouter()
 const v = (k: string, vars?: Record<string, string | number>) =>
   t(`timeline.v.${k}` as MessageKey, vars ?? {})
 const today = ymd(localToday())
-const nowYm = thisYm()
-const ym = computed({
-  get: () => view.ym,
-  set: (x: string) => {
-    if (x) view.ym = x
-  },
-})
+// The grid is always the calendar month, whatever the month basis is (spec 018 S-3: 일정's calendar runs from the 1st to
+// the last day): its cells are dates, and so are the month list and the totals beside it. It opens on the calendar month
+// that holds today and moves on its own, apart from the month the other screens look at.
+const nowYm = ymOf(localToday())
+const ym = ref(nowYm)
 const monthNum = computed(() => Number(ym.value.slice(5, 7)))
 const monthName = computed(() => monthLong(monthNum.value))
 
