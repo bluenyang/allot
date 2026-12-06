@@ -129,10 +129,12 @@ const {
           :label="t('income.tabsLabel')"
         />
         <section
+          :data-scard="phone ? undefined : ''"
+          :data-tcard="phone ? undefined : ''"
           :class="
             phone
               ? 'flex flex-col gap-2.5'
-              : 'scard tcard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0'
+              : 'scard group/scard group/tcard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0'
           "
         >
           <LedgerTab

@@ -13,7 +13,8 @@ defineEmits<{ open: [c: SpendCheck] }>()
 
 <template>
   <section
-    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    data-scard
+    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="spend-checks"
   >
     <h2 class="m-0 text-15 font-bold">
@@ -39,7 +40,8 @@ defineEmits<{ open: [c: SpendCheck] }>()
         :size="16"
       /><span
         data-testid="nm"
-        class="nm flex min-w-0 flex-col gap-0.5 text-13 leading-[1.5]"
+        data-nm
+        class="group/nm flex min-w-0 flex-col gap-0.5 text-13 leading-[1.5]"
         ><b
           class="block max-w-full min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap"
           v-ell

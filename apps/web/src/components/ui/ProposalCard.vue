@@ -100,7 +100,8 @@ defineEmits<{ pick: [] }>()
     <slot />
     <div
       v-if="$slots.foot"
-      class="pc2-f flex flex-wrap items-center justify-end gap-2 border-t border-t-line pt-2.5"
+      data-pc2-f
+      class="group/pc2-f flex flex-wrap items-center justify-end gap-2 border-t border-t-line pt-2.5"
     >
       <slot name="foot" />
     </div>

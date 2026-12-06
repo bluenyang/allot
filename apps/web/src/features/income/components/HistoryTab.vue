@@ -16,7 +16,7 @@ const { phone, hist, histUp, histDown, avg } = toRefs(props.ctx)
     :class="
       phone
         ? 'scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3'
-        : '[.tcard_&]:flex [.tcard_&]:flex-col [.tcard_&]:gap-3.5 [.tcard_&]:px-5 [.tcard_&]:pt-4.5 [.tcard_&]:pb-5'
+        : 'group-data-tcard/tcard:flex group-data-tcard/tcard:flex-col group-data-tcard/tcard:gap-3.5 group-data-tcard/tcard:px-5 group-data-tcard/tcard:pt-4.5 group-data-tcard/tcard:pb-5'
     "
     data-testid="income-history"
   >

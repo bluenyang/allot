@@ -19,7 +19,8 @@ const { openAsk } = revert
 
 <template>
   <section
-    class="scard flex min-w-0 flex-col gap-2 overflow-hidden rounded-card border border-line bg-card p-0 max-[760px]:p-3"
+    data-scard
+    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-hidden rounded-card border border-line bg-card p-0 max-[760px]:p-3"
   >
     <div
       class="grid grid-cols-[130px_minmax(0,_1.6fr)_minmax(0,_1.5fr)_140px_170px] items-center gap-3 px-5 py-3 text-12 font-semibold text-ink-3"

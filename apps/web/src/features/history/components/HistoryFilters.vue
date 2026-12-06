@@ -22,8 +22,9 @@ const { area, areaItems, query, actor, kind, kindOpts, actorOpts, shown } = filt
       v-model="area"
       :items="areaItems"
       :label="t('history.areaLabel')"
+      :data-hchips="phone ? '' : undefined"
       :class="{
-        'hchips max-[760px]:-mx-4 max-[760px]:my-0 max-[760px]:flex-nowrap max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:pt-0 max-[760px]:pb-0.5':
+        'group/hchips max-[760px]:-mx-4 max-[760px]:my-0 max-[760px]:flex-nowrap max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:pt-0 max-[760px]:pb-0.5':
           phone,
       }"
     />

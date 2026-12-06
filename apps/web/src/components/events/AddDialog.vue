@@ -83,7 +83,8 @@ const rows = computed(() =>
       >
         <span
           data-testid="nm"
-          class="nm flex flex-col gap-0.5"
+          data-nm
+          class="group/nm flex flex-col gap-0.5"
           ><b class="text-14 font-semibold">{{ r.name }}</b
           ><small class="text-12 text-ink-3">{{ r.desc }}</small></span
         >

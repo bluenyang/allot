@@ -7,7 +7,8 @@ defineProps<{ n: 3 | 4 }>()
 <template>
   <div
     v-if="n === 4"
-    class="wk n4 grid grid-cols-[repeat(var(--n,_3),_minmax(0,_1fr))] gap-2.5 [--n:4] max-[760px]:grid-cols-[1fr]! max-[760px]:gap-1.5 [.dsys_.is-phone_&]:grid-cols-[1fr]! [.dsys_.is-phone_&]:gap-1.5"
+    data-wk
+    class="wk n4 group/wk grid grid-cols-[repeat(var(--n,_3),_minmax(0,_1fr))] gap-2.5 [--n:4] max-[760px]:grid-cols-[1fr]! max-[760px]:gap-1.5 [.dsys_.is-phone_&]:grid-cols-[1fr]! [.dsys_.is-phone_&]:gap-1.5"
   >
     <slot />
   </div>

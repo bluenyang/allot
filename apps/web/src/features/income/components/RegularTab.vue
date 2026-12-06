@@ -39,20 +39,23 @@ const { phone, regular, openRow, editRegular, incEdit } = toRefs(props.ctx)
       :key="g.id ?? 'salary'"
       :class="
         phone
-          ? 'rcard flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3'
-          : 'rgrow flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-t-line px-5 py-3.5 max-[760px]:px-3.5 max-[760px]:py-3 [.tfoot.top+&]:[border-top:0]'
+          ? 'group/rcard flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3'
+          : 'group/rgrow flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-t-line px-5 py-3.5 max-[760px]:px-3.5 max-[760px]:py-3 [.tfoot.top+&]:[border-top:0]'
       "
       :data-testid="g.id === null ? 'reg-salary' : `reg-${g.id}`"
+      :data-rcard="phone ? '' : undefined"
+      :data-rgrow="phone ? undefined : ''"
     >
       <span
         data-testid="nm"
-        class="nm [.rcard_&]:flex [.rcard_&]:min-w-0 [.rcard_&]:flex-col [.rcard_&]:gap-0.5 [.rgrow_&]:flex [.rgrow_&]:min-w-0 [.rgrow_&]:[flex:1_1_220px] [.rgrow_&]:flex-col [.rgrow_&]:gap-0.5"
+        data-nm
+        class="group/nm group-data-rcard/rcard:flex group-data-rcard/rcard:min-w-0 group-data-rcard/rcard:flex-col group-data-rcard/rcard:gap-0.5 group-data-rgrow/rgrow:flex group-data-rgrow/rgrow:min-w-0 group-data-rgrow/rgrow:[flex:1_1_220px] group-data-rgrow/rgrow:flex-col group-data-rgrow/rgrow:gap-0.5"
         ><b
-          class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap [.rcard_.nm_&]:text-15 [.rcard_.nm_&]:font-semibold [.rcard_.nm_&]:wrap-anywhere [.rcard_.nm_&]:break-keep [.rgrow_.nm_&]:text-15 [.rgrow_.nm_&]:font-semibold [.rgrow_.nm_&]:wrap-anywhere [.rgrow_.nm_&]:break-keep"
+          class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap group-data-nm/nm:group-data-rcard/rcard:text-15 group-data-nm/nm:group-data-rcard/rcard:font-semibold group-data-nm/nm:group-data-rcard/rcard:wrap-anywhere group-data-nm/nm:group-data-rcard/rcard:break-keep group-data-nm/nm:group-data-rgrow/rgrow:text-15 group-data-nm/nm:group-data-rgrow/rgrow:font-semibold group-data-nm/nm:group-data-rgrow/rgrow:wrap-anywhere group-data-nm/nm:group-data-rgrow/rgrow:break-keep"
           v-ell
           >{{ g.name }}</b
         ><small
-          class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap [.rcard_.nm_&]:text-12 [.rcard_.nm_&]:text-ink-3 [.rgrow_.nm_&]:text-12 [.rgrow_.nm_&]:text-ink-3"
+          class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap group-data-nm/nm:group-data-rcard/rcard:text-12 group-data-nm/nm:group-data-rcard/rcard:text-ink-3 group-data-nm/nm:group-data-rgrow/rgrow:text-12 group-data-nm/nm:group-data-rgrow/rgrow:text-ink-3"
           v-ell
           >{{ g.rule
           }}<template v-if="phone && accountName(g.accountId)">

@@ -19,7 +19,8 @@ const { autoRows, fig, restNote, splitTitle, splitRows, dist, ym, d22 } = useHom
 <template>
   <div class="flex flex-wrap items-stretch gap-5 max-[760px]:gap-4">
     <section
-      class="scard flex min-w-0 [flex:3_1_360px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      data-scard
+      class="scard group/scard flex min-w-0 [flex:3_1_360px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="home-auto"
     >
       <!-- rule 5 (user 2026-12-04): four rows, the link to the whole list stays -->
@@ -61,12 +62,14 @@ const { autoRows, fig, restNote, splitTitle, splitRows, dist, ym, d22 } = useHom
     </section>
 
     <section
-      class="scard flex min-w-0 [flex:2_1_280px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      data-scard
+      class="scard group/scard flex min-w-0 [flex:2_1_280px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="home-rest"
     >
       <div
         data-testid="sch"
-        class="sch flex flex-wrap items-baseline justify-between gap-2"
+        data-sch
+        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h2 class="m-0 text-15 font-bold">{{ splitTitle }}</h2>
         <OpenLink
@@ -92,7 +95,8 @@ const { autoRows, fig, restNote, splitTitle, splitRows, dist, ym, d22 } = useHom
           data-fill="cut"
           ><span
             data-testid="nm"
-            class="nm flex flex-col gap-0.5"
+            data-nm
+            class="group/nm flex flex-col gap-0.5"
             ><b class="text-14 font-semibold">{{ d22('fillCut') }}</b
             ><small class="text-12 text-ink-3">{{ d22('fillCutSub') }}</small></span
           ><b class="text-rest-ink tabular-nums">{{ fmtMoney(-fig.rest) }}</b></RouterLink
@@ -103,7 +107,8 @@ const { autoRows, fig, restNote, splitTitle, splitRows, dist, ym, d22 } = useHom
           data-fill="emg"
           ><span
             data-testid="nm"
-            class="nm flex flex-col gap-0.5"
+            data-nm
+            class="group/nm flex flex-col gap-0.5"
             ><b class="text-14 font-semibold">{{ d22('fillEmg') }}</b
             ><small class="text-12 text-ink-3">{{ t('shell.soon') }}</small></span
           ></span
@@ -114,7 +119,8 @@ const { autoRows, fig, restNote, splitTitle, splitRows, dist, ym, d22 } = useHom
           data-fill="next"
           ><span
             data-testid="nm"
-            class="nm flex flex-col gap-0.5"
+            data-nm
+            class="group/nm flex flex-col gap-0.5"
             ><b class="text-14 font-semibold">{{ d22('fillNext') }}</b
             ><small class="text-12 text-ink-3">{{ t('shell.soon') }}</small></span
           ></span

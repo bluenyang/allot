@@ -102,7 +102,8 @@ const ask = ref('')
       >
         <template #foot
           ><span
-            class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
+            data-pfn
+            class="group/pfn group-data-pc2-f/pc2-f:flex group-data-pc2-f/pc2-f:[flex:1_1_220px] group-data-pc2-f/pc2-f:flex-col group-data-pc2-f/pc2-f:gap-0.5 group-data-pc2-f/pc2-f:text-12 group-data-pc2-f/pc2-f:text-ink-3"
             >2026. 12. 21 21:14까지 확인할 수 있어요</span
           ><Button sm>버리기</Button
           ><Button
@@ -128,7 +129,8 @@ const ask = ref('')
       >
         <template #foot
           ><span
-            class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
+            data-pfn
+            class="group/pfn group-data-pc2-f/pc2-f:flex group-data-pc2-f/pc2-f:[flex:1_1_220px] group-data-pc2-f/pc2-f:flex-col group-data-pc2-f/pc2-f:gap-0.5 group-data-pc2-f/pc2-f:text-12 group-data-pc2-f/pc2-f:text-ink-3"
             >2026. 12. 20 적용</span
           ><Button
             sm

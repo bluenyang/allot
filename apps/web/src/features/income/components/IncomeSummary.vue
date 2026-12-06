@@ -17,7 +17,8 @@ const { phone, monthName, income, fig, diffNote, bar, incTrend, receivedNote } =
   <!-- the three numbers and the bar (a phone: one card) -->
   <section
     v-if="phone"
-    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    data-scard
+    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="income-summary"
     :aria-label="t('income.summaryLabel', { month: monthName })"
   >
@@ -92,12 +93,14 @@ const { phone, monthName, income, fig, diffNote, bar, incTrend, receivedNote } =
       />
     </section>
     <section
-      class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      data-scard
+      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="income-bar"
     >
       <div
         data-testid="sch"
-        class="sch flex flex-wrap items-baseline justify-between gap-2"
+        data-sch
+        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h2 class="m-0 text-15 font-bold">
           {{ t('income.barTitle') }}<HelpButton :text="t('income.barHelp')" />

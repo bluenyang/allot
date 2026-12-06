@@ -95,7 +95,8 @@ const uSub = ref<'list' | 'preview' | 'plan' | 'calc'>('list')
       </div>
       <div class="flex flex-wrap flex-wrap! items-center items-start! gap-2.5 gap-5!">
         <section
-          class="scard flex min-w-0 [flex:1_1_320px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+          data-scard
+          class="scard group/scard flex min-w-0 [flex:1_1_320px] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
           <CapList
             :rows="U_AUTO"
@@ -115,7 +116,8 @@ const uSub = ref<'list' | 'preview' | 'plan' | 'calc'>('list')
           </CapList>
         </section>
         <section
-          class="scard flex min-w-0 [flex:1_1_100%] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+          data-scard
+          class="scard group/scard flex min-w-0 [flex:1_1_100%] flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
           <h2 class="m-0 text-15 font-bold">줄 동작 · 말줄임</h2>
           <div class="overflow-x-auto">

@@ -69,7 +69,7 @@ function leave() {
       >
     </div>
     <div
-      class="[.dsys_&]:relative [.dsys_&]:mx-auto [.dsys_&]:my-0 [.dsys_&]:h-97 [.dsys_&]:w-172.5"
+      class="group-data-dsys/dsys:relative group-data-dsys/dsys:mx-auto group-data-dsys/dsys:my-0 group-data-dsys/dsys:h-97 group-data-dsys/dsys:w-172.5"
       :style="{
         position: 'relative',
         width: `${width}px`,

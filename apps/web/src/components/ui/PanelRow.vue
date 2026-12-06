@@ -33,7 +33,8 @@ defineEmits<{ receipt: [] }>()
     />
     <span
       data-testid="nm"
-      class="nm flex min-w-12 [flex:1_1_0] flex-col"
+      data-nm
+      class="group/nm flex min-w-12 [flex:1_1_0] flex-col"
       ><span
         class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
         v-ell

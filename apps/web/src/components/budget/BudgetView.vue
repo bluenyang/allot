@@ -117,12 +117,14 @@ const ink = (tone: StatusTone) =>
         />
         <section
           v-if="tab === listTab"
-          class="scard flex min-w-0 flex-col gap-0! gap-2 overflow-visible rounded-card border border-line bg-card p-0! px-4 py-3.5 max-[760px]:p-3"
+          data-scard
+          class="scard group/scard flex min-w-0 flex-col gap-0! gap-2 overflow-visible rounded-card border border-line bg-card p-0! px-4 py-3.5 max-[760px]:p-3"
           data-testid="budget-list"
         >
           <div
             data-testid="sch"
-            class="sch flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4 pb-3"
+            data-sch
+            class="sch group/sch flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4 pb-3"
           >
             <h2 class="m-0 text-15 font-bold">
               {{ listTitle }}<HelpButton :text="[listHint, note].filter(Boolean).join('\n')" />

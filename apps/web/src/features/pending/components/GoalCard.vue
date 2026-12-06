@@ -39,7 +39,8 @@ defineEmits<{ keep: []; stop: [] }>()
   >
     <template #foot>
       <span
-        class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
+        data-pfn
+        class="group/pfn group-data-pc2-f/pc2-f:flex group-data-pc2-f/pc2-f:[flex:1_1_220px] group-data-pc2-f/pc2-f:flex-col group-data-pc2-f/pc2-f:gap-0.5 group-data-pc2-f/pc2-f:text-12 group-data-pc2-f/pc2-f:text-ink-3"
         ><span>{{
           t(g.kind === 'goal' ? 'goals.hint' : 'goals.maturityHint', {
             ym: ymText(g.preview.month),
@@ -47,7 +48,7 @@ defineEmits<{ keep: []; stop: [] }>()
         }}</span>
         <span
           v-if="error"
-          class="warn [.pc2-f_.pfn_&]:text-warn-ink"
+          class="warn group-data-pfn/pfn:group-data-pc2-f/pc2-f:text-warn-ink"
           role="alert"
           >{{ error }}</span
         ></span

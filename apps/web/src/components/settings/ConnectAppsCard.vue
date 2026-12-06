@@ -77,13 +77,15 @@ function show(app: ConnectApp) {
 
 <template>
   <section
-    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    data-scard
+    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     aria-labelledby="ca-title"
     data-testid="connect-apps"
   >
     <div
       data-testid="sch"
-      class="sch flex flex-wrap items-baseline justify-between gap-2"
+      data-sch
+      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <h2
         class="m-0 text-15 font-bold"
@@ -115,7 +117,8 @@ function show(app: ConnectApp) {
         >
           <span
             data-testid="nm"
-            class="nm flex flex-col gap-0.5"
+            data-nm
+            class="group/nm flex flex-col gap-0.5"
             ><b class="text-14 font-semibold">{{ t(app.name) }}</b
             ><small class="text-12 text-ink-3">{{
               dimmed(app) ? t('connect.oauthOffShort') : authLabel(app)

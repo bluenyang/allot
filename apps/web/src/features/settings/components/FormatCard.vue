@@ -24,12 +24,14 @@ const {
 
 <template>
   <section
-    class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    data-scard
+    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="set-format"
   >
     <div
       data-testid="sch"
-      class="sch flex flex-wrap items-baseline justify-between gap-2"
+      data-sch
+      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <h2 class="m-0 text-15 font-bold">
         {{ g('sectionFormat') }}<HelpButton :text="t('settings.d22.formatHint')" />
