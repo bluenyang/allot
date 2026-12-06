@@ -33,15 +33,17 @@ defineEmits<{ pick: [] }>()
 
 <template>
   <section
-    class="flex flex-col gap-2.5 overflow-visible rounded-card border border-line bg-card px-4 py-3.5"
+    class="group/pcard flex flex-col gap-2.5 overflow-visible rounded-card border border-line bg-card px-4 py-3.5"
     v-if="chip"
-    :class="['pcard', 'pc2', { 'on border-2! border-brand! px-3.75! py-3.25!': picked, dim }]"
+    data-pcard
+    :class="{ 'border-2! border-brand! px-3.75! py-3.25!': picked }"
+    :data-dim="dim || undefined"
     :aria-label="label ?? title"
   >
     <component
       data-testid="pc2-b"
       :is="pickable ? 'button' : 'div'"
-      class="flex min-w-0 flex-col items-stretch gap-1.5 border-0 bg-transparent p-0 text-left text-inherit [.pcard.pc2.dim>&]:opacity-70"
+      class="flex min-w-0 flex-col items-stretch gap-1.5 border-0 bg-transparent p-0 text-left text-inherit [[data-dim]>&]:opacity-70"
       :type="pickable ? 'button' : undefined"
       :aria-pressed="pickable ? (picked ? 'true' : 'false') : undefined"
       @click="pickable && $emit('pick')"
@@ -83,8 +85,9 @@ defineEmits<{ pick: [] }>()
       />
       <span
         data-testid="pc2-l"
+        data-pc2l
         v-if="apply || effect"
-        class="pc2-l flex flex-wrap gap-x-3.5 gap-y-1 text-13"
+        class="group/pc2l flex flex-wrap gap-x-3.5 gap-y-1 text-13"
         ><span
           v-if="apply"
           class="text-13 text-ink-3"
@@ -108,7 +111,8 @@ defineEmits<{ pick: [] }>()
   </section>
   <section
     v-else
-    class="pcard overflow-hidden rounded-[10px] border border-line bg-card"
+    data-pcard
+    class="group/pcard overflow-hidden rounded-[10px] border border-line bg-card"
     :aria-label="label ?? title"
   >
     <div class="flex flex-wrap items-center gap-2.5 border-b border-b-pale px-3.5 py-3">

@@ -24,7 +24,7 @@ const ST_TONE: Record<string, 'in' | 'warn' | 'none'> = {
   <div class="relative overflow-x-auto">
     <table
       data-testid="sptbl"
-      class="tbl sptbl w-full border-collapse text-14"
+      class="w-full border-collapse text-14"
     >
       <thead>
         <tr>
@@ -70,15 +70,16 @@ const ST_TONE: Record<string, 'in' | 'warn' | 'none'> = {
         <tr
           v-for="x in det.rounds"
           :key="x.r.no"
-          :class="{ off: x.st === 'merged' }"
+          class="group/sprow"
+          :data-off="x.st === 'merged' || undefined"
         >
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             {{ x.label }}
           </td>
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
             :data-paid-in="x.paidIn ? x.rym : undefined"
           >
             {{ x.r.date
@@ -89,7 +90,7 @@ const ST_TONE: Record<string, 'in' | 'warn' | 'none'> = {
             >
           </td>
           <td
-            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle font-semibold tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle font-semibold tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             {{ fmtMoney(x.r.amount)
             }}<small
@@ -107,19 +108,19 @@ const ST_TONE: Record<string, 'in' | 'warn' | 'none'> = {
             >
           </td>
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             {{ x.reflect }}
           </td>
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <Pill :tone="ST_TONE[x.st]">{{
               t(`spending.inst.st.${x.st}` as 'spending.inst.st.paid')
             }}</Pill>
           </td>
           <td
-            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <span class="flex flex-nowrap! flex-wrap items-center justify-end gap-1! gap-2.5">
               <IconButton

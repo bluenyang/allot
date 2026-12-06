@@ -121,7 +121,7 @@ const uSub = ref<'list' | 'preview' | 'plan' | 'calc'>('list')
         >
           <h2 class="m-0 text-15 font-bold">줄 동작 · 말줄임</h2>
           <div class="overflow-x-auto">
-            <table class="tbl w-full border-collapse text-14">
+            <table class="w-full border-collapse text-14">
               <thead>
                 <tr>
                   <th

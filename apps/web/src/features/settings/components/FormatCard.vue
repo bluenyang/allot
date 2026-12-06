@@ -104,7 +104,7 @@ const {
             g('previewUnit2', { month: monthName, unit: unitName(store.preferences.amountUnit) })
           }}</span>
         </div>
-        <table class="tbl w-full border-collapse text-13">
+        <table class="w-full border-collapse text-13">
           <thead>
             <tr>
               <th

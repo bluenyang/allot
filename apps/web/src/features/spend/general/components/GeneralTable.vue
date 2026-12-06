@@ -16,7 +16,7 @@ defineProps<{ shown: GeneralRow[]; acts: (r: GeneralRow) => (RowAct | null)[] }>
   <div class="relative overflow-x-auto max-[760px]:hidden!">
     <table
       data-testid="sptbl"
-      class="tbl sptbl w-full border-collapse text-14"
+      class="w-full border-collapse text-14"
     >
       <thead>
         <tr>
@@ -68,16 +68,17 @@ defineProps<{ shown: GeneralRow[]; acts: (r: GeneralRow) => (RowAct | null)[] }>
         <tr
           v-for="r in shown"
           :key="r.s.id"
-          :class="{ off: r.st === 'cancelled' }"
+          class="group/sprow"
+          :data-off="r.st === 'cancelled' || undefined"
           :data-spending="r.s.id"
         >
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap text-ink-3! tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap text-ink-3! tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             {{ fmtDate(r.s.bought) }}
           </td>
           <td
-            class="nmc w-full max-w-0 border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="w-full max-w-0 border-b border-b-pale px-3.5 py-2.5 align-middle group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <b
               data-testid="spnm"
@@ -91,7 +92,7 @@ defineProps<{ shown: GeneralRow[]; acts: (r: GeneralRow) => (RowAct | null)[] }>
             >
           </td>
           <td
-            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap text-ink-3! tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap text-ink-3! tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             {{ fmtMoney(r.krw)
             }}<small
@@ -101,7 +102,7 @@ defineProps<{ shown: GeneralRow[]; acts: (r: GeneralRow) => (RowAct | null)[] }>
             >
           </td>
           <td
-            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap tabular-nums group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <b :class="r.mk?.cls === 'ok' ? 'text-spend-ink' : 'text-ink-3'">{{ actualText(r) }}</b
             ><small
@@ -112,14 +113,14 @@ defineProps<{ shown: GeneralRow[]; acts: (r: GeneralRow) => (RowAct | null)[] }>
             >
           </td>
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle whitespace-nowrap group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
             :data-paid-in="r.paidIn ? r.rym : undefined"
           >
             <span>{{ r.month }}</span
             ><small class="block text-12 font-normal text-ink-3">{{ r.where }}</small>
           </td>
           <td
-            class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="border-b border-b-pale px-3.5 py-2.5 align-middle group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <span class="flex flex-wrap items-center gap-1.5! gap-2.5"
               ><Mark
@@ -138,7 +139,7 @@ defineProps<{ shown: GeneralRow[]; acts: (r: GeneralRow) => (RowAct | null)[] }>
             >
           </td>
           <td
-            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
+            class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap group-data-off/sprow:text-ink-3 first:pl-5 last:pr-5"
           >
             <span>
               <RowActions

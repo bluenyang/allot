@@ -70,7 +70,7 @@ const { calcs, chartFrom, pick, series, shares } = props.calc
   <div class="relative overflow-x-auto">
     <table
       data-testid="sptbl"
-      class="tbl sptbl w-full border-collapse text-14"
+      class="w-full border-collapse text-14"
     >
       <caption class="sr-only">
         {{ t('subscriptions.shareTitle', { ym: pick.replace('-', '.') }) }}
