@@ -18,7 +18,8 @@ const { evEd } = ed
 <template>
   <section
     data-evday
-    class="scard group/evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    data-scard
+    class="scard group/evday group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="events-timeline"
   >
     <div class="flex flex-wrap items-center gap-2.5">

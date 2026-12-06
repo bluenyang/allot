@@ -99,7 +99,8 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
               <b
                 data-testid="nm"
                 v-ell
-                class="nm block max-w-full min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
+                data-nm
+                class="group/nm block max-w-full min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
                 >{{ r.name }}</b
               ><small
                 v-ell
@@ -146,7 +147,8 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
       <div
         v-for="r in rows"
         :key="r.key"
-        class="rcard flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3"
+        data-rcard
+        class="group/rcard flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3"
         :data-testid="
           r.line
             ? r.current
@@ -158,7 +160,8 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
         <div class="flex items-start justify-between gap-2.5">
           <span
             data-testid="nm"
-            class="nm flex min-w-0 flex-col gap-0.5"
+            data-nm
+            class="group/nm flex min-w-0 flex-col gap-0.5"
             ><b
               class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
               v-ell
@@ -179,7 +182,8 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
         >
           <span
             data-testid="nm"
-            class="nm flex min-w-0 flex-col gap-0.5"
+            data-nm
+            class="group/nm flex min-w-0 flex-col gap-0.5"
             ><small class="text-12 text-ink-3">{{ t('income.colExpected') }} {{ r.expected }}</small
             ><b
               class="text-16 font-bold wrap-anywhere break-keep whitespace-nowrap text-income-ink tabular-nums"

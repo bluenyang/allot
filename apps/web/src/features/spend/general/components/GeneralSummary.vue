@@ -31,7 +31,8 @@ defineProps<{
     >
       <div
         data-testid="sch"
-        class="sch flex flex-wrap items-baseline justify-between gap-2"
+        data-sch
+        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h3 class="m-0 text-14 font-bold">{{ t('spending.gen.k1', { month: mon(ym) }) }}</h3>
         <span
@@ -57,7 +58,8 @@ defineProps<{
     >
       <div
         data-testid="sch"
-        class="sch flex flex-wrap items-baseline justify-between gap-2"
+        data-sch
+        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h3 class="m-0 text-14 font-bold">
           {{ t('spending.gen.k2') }}<HelpButton :text="t('spending.gen.k2Sub')" />
@@ -97,7 +99,8 @@ defineProps<{
     >
       <div
         data-testid="sch"
-        class="sch flex flex-wrap items-baseline justify-between gap-2"
+        data-sch
+        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h3 class="m-0 text-14 font-bold">
           {{ t('spending.gen.k3') }}<HelpButton :text="t('spending.gen.k3Sub')" />

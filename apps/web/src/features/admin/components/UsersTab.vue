@@ -16,12 +16,14 @@ const summary = computed(() => usersSummary(props.users))
 
 <template>
   <section
-    class="scard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0"
+    data-scard
+    class="scard group/scard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0"
     data-testid="admin-users"
   >
     <div
       data-testid="sch"
-      class="sch flex flex-wrap items-baseline justify-between gap-2 px-5 py-4 max-[760px]:px-4 max-[760px]:py-3.5"
+      data-sch
+      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2 px-5 py-4 max-[760px]:px-4 max-[760px]:py-3.5"
     >
       <h2 class="m-0 text-15 font-bold">{{ t('admin.accounts') }}</h2>
       <span class="text-12 text-ink-3">{{ summary }}</span>
@@ -90,7 +92,8 @@ const summary = computed(() => usersSummary(props.users))
                 ><b
                   data-testid="nm"
                   v-ell
-                  class="nm block max-w-full min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
+                  data-nm
+                  class="group/nm block max-w-full min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep text-ellipsis whitespace-nowrap"
                   >{{ u.email }}</b
                 ><small
                   v-if="u.id === meId"

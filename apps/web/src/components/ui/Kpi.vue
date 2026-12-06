@@ -34,7 +34,7 @@ const vfg = computed(() =>
 
 <template>
   <div
-    class="kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-3 py-2.5 max-[760px]:px-2.5 max-[760px]:py-1.5 [.dsys_.is-phone_.wk.n4_&]:px-2.5 [.dsys_.is-phone_.wk.n4_&]:py-1.5 [.wk_&]:min-w-0 [.wk.n4_&]:block [.wk.n4_&]:px-3 [.wk.n4_&]:py-2.5 max-[760px]:[.wk.n4_&]:flex"
+    class="kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-3 py-2.5 group-data-wk/wk:min-w-0 max-[760px]:px-2.5 max-[760px]:py-1.5 [.dsys_.is-phone_.wk.n4_&]:px-2.5 [.dsys_.is-phone_.wk.n4_&]:py-1.5 [.wk.n4_&]:block [.wk.n4_&]:px-3 [.wk.n4_&]:py-2.5 max-[760px]:[.wk.n4_&]:flex"
   >
     <span
       :class="[soft(tone), ink(tone)]"
@@ -44,7 +44,7 @@ const vfg = computed(() =>
         :name="icon"
     /></span>
     <span
-      class="kt flex min-w-min [flex:1_1_0] flex-col max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 [.dsys_.is-phone_&]:gap-2 [.dsys_.is-phone_.kp:has(.kparts)_&]:flex-wrap [.dsys_.is-phone_.kp:has(.kparts)_&]:gap-y-0 [.dsys_.is-phone_.wk_&]:flex-row [.dsys_.is-phone_.wk_&]:flex-wrap [.dsys_.is-phone_.wk_&]:items-center [.dsys_.is-phone_.wk_&]:justify-between [.dsys_.is-phone_.wk_&]:gap-x-2 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0 [.wk_&]:min-w-0 [.wk_&]:flex-1 max-[760px]:[.wk_&]:flex-wrap max-[760px]:[.wk_&]:gap-x-2"
+      class="kt flex min-w-min [flex:1_1_0] flex-col group-data-wk/wk:min-w-0 group-data-wk/wk:flex-1 max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 max-[760px]:group-data-wk/wk:flex-wrap max-[760px]:group-data-wk/wk:gap-x-2 [.dsys_.is-phone_&]:gap-2 [.dsys_.is-phone_.kp:has(.kparts)_&]:flex-wrap [.dsys_.is-phone_.kp:has(.kparts)_&]:gap-y-0 [.dsys_.is-phone_.wk_&]:flex-row [.dsys_.is-phone_.wk_&]:flex-wrap [.dsys_.is-phone_.wk_&]:items-center [.dsys_.is-phone_.wk_&]:justify-between [.dsys_.is-phone_.wk_&]:gap-x-2 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0"
     >
       <small
         class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.dsys_.is-phone_.wk.n4_.kt_&]:min-h-0 [.dsys_.is-phone_.wk.n4_.kt_&]:pl-0 [.dsys_.is-phone_.wk.n4_.kt_&]:leading-[1.5] [.kp:has(.kl)_.kt_&]:pr-11.5 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:block [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
@@ -71,13 +71,13 @@ const vfg = computed(() =>
         <span
           v-if="l.tip"
           v-tip="l.tip"
-          class="[cursor:help] self-start overflow-visible! rounded-[2px] text-12 leading-[1.5] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 underline-offset-3 outline-none [text-decoration:underline_dotted] focus-visible:shadow-[0_0_0_2px_var(--ink)] [.wk_&]:block [.wk_&]:min-h-4.5 max-[760px]:[.wk_&]:[flex:1_1_100%]"
+          class="[cursor:help] self-start overflow-visible! rounded-[2px] text-12 leading-[1.5] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 underline-offset-3 outline-none [text-decoration:underline_dotted] group-data-wk/wk:block group-data-wk/wk:min-h-4.5 focus-visible:shadow-[0_0_0_2px_var(--ink)] max-[760px]:group-data-wk/wk:[flex:1_1_100%]"
           tabindex="0"
           >{{ l.text }}</span
         >
         <span
           v-else
-          class="overflow-visible! text-12 leading-[1.5] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 [.wk_&]:block [.wk_&]:min-h-4.5 max-[760px]:[.wk_&]:[flex:1_1_100%]"
+          class="overflow-visible! text-12 leading-[1.5] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 group-data-wk/wk:block group-data-wk/wk:min-h-4.5 max-[760px]:group-data-wk/wk:[flex:1_1_100%]"
           >{{ l.text }}</span
         >
       </template>

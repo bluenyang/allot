@@ -20,7 +20,10 @@ watch(sec, (s) => {
 </script>
 
 <template>
-  <div class="dsys relative flex min-h-[100vh] flex-wrap bg-page text-ink">
+  <div
+    data-dsys
+    class="dsys group/dsys relative flex min-h-[100vh] flex-wrap bg-page text-ink"
+  >
     <header
       class="flex! [flex:1_1_100%] flex-wrap items-center gap-3 border-b border-b-line bg-card p-[12px_max(32px,_calc((100%_-_1240px)_/_2_+_32px))] max-[760px]:hidden!"
     >

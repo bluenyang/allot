@@ -38,18 +38,18 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
       "
     >
       <component
-        class="[.scard_.sch_&]:[&:is(h2)]:m-0 [.scard_.sch_&]:[&:is(h2)]:text-15 [.scard_.sch_&]:[&:is(h2)]:font-bold"
+        class="group-data-sch/sch:group-data-scard/scard:[&:is(h2)]:m-0 group-data-sch/sch:group-data-scard/scard:[&:is(h2)]:text-15 group-data-sch/sch:group-data-scard/scard:[&:is(h2)]:font-bold"
         :is="level === 3 ? 'h3' : 'h2'"
         :class="
           level === 3
             ? 'group-data-sec/sec:m-0 group-data-sec/sec:text-12 group-data-sec/sec:font-semibold group-data-sec/sec:text-ink-3 group-data-sec/sec:group-data-dlg/dlg:text-14 group-data-sec/sec:group-data-dlg/dlg:text-label group-data-sec/sec:group-data-fpanel/fpanel:text-13 group-data-sec/sec:group-data-fpanel/fpanel:text-label'
-            : '[.scard_&]:m-0 [.scard_&]:text-15 [.scard_&]:font-bold'
+            : 'group-data-scard/scard:m-0 group-data-scard/scard:text-15 group-data-scard/scard:font-bold'
         "
         >{{ title }}</component
       >
       <span
         v-if="hint"
-        class="text-12 text-ink-3 tabular-nums [.sch_&]:text-12"
+        class="text-12 text-ink-3 tabular-nums group-data-sch/sch:text-12"
         >{{ hint }}</span
       >
       <OpenLink

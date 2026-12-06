@@ -169,7 +169,8 @@ const { goalBusy, goalError, keep, stop } = useGoalActions()
         data-testid="pending-aside"
       >
         <section
-          class="scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+          data-scard
+          class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
         >
           <span class="text-12 text-ink-3">{{ t('pending.asideTitle') }}</span>
           <template v-if="sel">

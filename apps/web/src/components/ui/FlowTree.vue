@@ -59,7 +59,8 @@ defineEmits<{ pick: [key: string] }>()
         />
         <span
           data-testid="nm"
-          class="nm flex min-w-0 flex-1 flex-col"
+          data-nm
+          class="group/nm flex min-w-0 flex-1 flex-col"
           ><b class="text-14 font-semibold wrap-anywhere break-keep text-ink-2">{{ r.name }}</b
           ><small
             class="text-11 text-12! font-bold text-ink-3"
