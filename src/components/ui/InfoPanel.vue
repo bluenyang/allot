@@ -32,7 +32,7 @@ defineProps<{
         <h2 class="m-0 text-19 font-bold wrap-anywhere break-keep">{{ title }}</h2>
         <b
           class="text-22 font-bold whitespace-nowrap tabular-nums"
-          :style="{ color: amountColor ?? 'var(--ink)' }"
+          :class="amountColor ?? 'text-ink'"
           >{{ amount }}</b
         >
         <small

@@ -234,7 +234,7 @@ const k3 = computed(() => {
   const parts = [
     { label: payName('card'), value: sum('card'), color: mark('spend') },
     { label: payName('salary'), value: sum('salary'), color: NONE.mark },
-    { label: payName('subs'), value: sum('subs'), color: 'var(--line-2)' },
+    { label: payName('subs'), value: sum('subs'), color: 'bg-line-2' },
   ]
   return { parts, total: parts.reduce((a, p) => a + p.value, 0), n: live.value.length }
 })
@@ -395,13 +395,13 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
             <td
               class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle whitespace-nowrap tabular-nums first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
             >
-              <b :style="{ color: r.mk?.cls === 'ok' ? 'var(--out-ink)' : 'var(--ink-3)' }">{{
+              <b :class="r.mk?.cls === 'ok' ? 'text-spend-ink' : 'text-ink-3'">{{
                 actualText(r)
               }}</b
               ><small
+                :class="r.mk.dfg"
                 v-if="r.mk?.hasD"
                 class="block text-12 font-normal text-ink-3"
-                :style="{ color: r.mk.dfg }"
                 >{{ r.mk.d }}</small
               >
             </td>

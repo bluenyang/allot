@@ -214,8 +214,11 @@ async function save() {
       <span
         v-for="(l, i) in plan.lines"
         :key="i"
-        :class="l.run ? 'tabular-nums' : 'm-0 text-13 leading-[1.45] text-ink-3'"
-        :style="l.run ? { paddingLeft: '16px', fontWeight: 600 } : { color: 'var(--label)' }"
+        :class="[
+          l.run ? 'tabular-nums' : 'm-0 text-13 leading-[1.45] text-ink-3',
+          l.run ? undefined : 'text-label',
+        ]"
+        :style="l.run ? { paddingLeft: '16px', fontWeight: 600 } : undefined"
         :data-run="l.run ? '' : undefined"
         >{{ l.text }}</span
       >

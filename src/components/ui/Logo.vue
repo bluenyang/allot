@@ -18,7 +18,7 @@ defineProps<{ size?: number; word?: boolean }>()
         width="22"
         height="5"
         rx="2.5"
-        fill="var(--in)"
+        class="fill-income"
       />
       <rect
         x="2"
@@ -26,7 +26,7 @@ defineProps<{ size?: number; word?: boolean }>()
         width="15"
         height="5"
         rx="2.5"
-        fill="var(--send)"
+        class="fill-send"
       />
       <rect
         x="2"
@@ -34,7 +34,7 @@ defineProps<{ size?: number; word?: boolean }>()
         width="9"
         height="5"
         rx="2.5"
-        fill="var(--rest)"
+        class="fill-rest"
       />
     </svg>
     <b

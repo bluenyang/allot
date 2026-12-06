@@ -94,7 +94,7 @@ const selected = defineModel<string | null>('selected', { required: true })
 const emit = defineEmits<{ add: []; edit: [id: string]; action: [index: number]; csv: [] }>()
 const listTab = computed(() => props.tabs[0]?.id ?? 'list')
 const ink = (tone: StatusTone) =>
-  tone === 'warn' || tone === 'bad' ? 'var(--warn-ink)' : 'var(--ink-3)'
+  tone === 'warn' || tone === 'bad' ? 'text-warn-ink' : 'text-ink-3'
 </script>
 
 <template>
@@ -270,9 +270,9 @@ const ink = (tone: StatusTone) =>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-t-line px-5 py-3">
             <b>{{ t('budget.sum') }} <span class="tabular-nums">{{ total.amount }}</span></b>
             <span
+              :class="ink(total.tone)"
               class="text-12 text-ink-3"
               data-testid="budget-status"
-              :style="{ color: ink(total.tone) }"
               >{{ total.msg }}</span
             >
             <span class="grow" />
@@ -315,8 +315,8 @@ const ink = (tone: StatusTone) =>
             :bars="detail.bars"
             :label="detail.chartLabel"
             width="100%"
-            current="var(--send)"
-            soft="var(--send-bg)"
+            current="out"
+            soft="out"
             :goal="detail.goal"
             :height="130"
             :legend="detail.legend"

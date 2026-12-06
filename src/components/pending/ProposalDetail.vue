@@ -42,7 +42,7 @@ const rowsOf = (c: RowChange) =>
 const line = (k: string, d: { before: number | null; after: number | null }, testid: string) =>
   changed(d)
     ? { k, v: `${money(d.before)} → ${money(d.after)}`, strong: true, testid }
-    : { k, v: money(d.before), color: 'var(--ink-3)', testid }
+    : { k, v: money(d.before), color: 'text-ink-3', testid }
 const monthItems = (mo: MonthPreview) => [
   line(t('pending.transfer'), mo.transferKrw, 'm-transfer'),
   ...mo.distribution.map((r) => line(r.name, r.amountKrw, `m-${r.targetId}`)),
@@ -102,10 +102,10 @@ const effects = computed(() =>
           class="flex flex-wrap justify-between gap-2 text-13"
           ><b class="tabular-nums">{{ monthLabel(mo.month) }}</b
           ><b
+            :class="net(mo)!.color"
             v-if="net(mo)"
             class="tabular-nums"
             data-net
-            :style="{ color: net(mo)!.color }"
             >{{ net(mo)!.text }}</b
           ></span
         >
@@ -120,10 +120,10 @@ const effects = computed(() =>
         class="flex flex-col items-end gap-0.5 text-ink-3"
         v-if="effects.length"
         ><b
+          :class="e.color"
           v-for="e in effects"
           :key="e.month"
           class="whitespace-nowrap tabular-nums"
-          :style="{ color: e.color }"
           >{{ e.text }}</b
         ></span
       >

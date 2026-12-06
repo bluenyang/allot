@@ -56,12 +56,12 @@ const diffLabel = computed(
 )
 const dfg = computed(() =>
   d.value === 0
-    ? 'var(--ink-3)'
+    ? 'text-ink-3'
     : bad.value
       ? props.income
-        ? 'var(--warn-ink)'
-        : 'var(--out-ink)'
-      : 'var(--in-ink)',
+        ? 'text-warn-ink'
+        : 'text-spend-ink'
+      : 'text-income-ink',
 )
 const eff = computed(() => props.effect?.(amt.value ?? 0) ?? null)
 const SRC = [
@@ -103,8 +103,8 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
             :id="id"
             v-model="amt"
           /><span
+            :class="dfg"
             class="m-0 text-13 leading-[1.45] text-ink-3 tabular-nums"
-            :style="{ color: dfg }"
             >{{ diffLabel }}</span
           ></Field
         >

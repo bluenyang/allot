@@ -160,9 +160,9 @@ const band = (m: string): MonthBand | undefined => {
   const n = phaseNumbers(store.phases)[p.id] ?? 0
   const two = n % 2 === 0
   return {
-    color: two ? 'var(--brand)' : 'var(--c-none)',
+    color: two ? 'bg-brand' : 'bg-neutral',
     note: p.from === m ? t('flow.phaseChip', { n, name: '' }).trim() : undefined,
-    noteColor: two ? 'var(--brand)' : 'var(--ink-2)',
+    noteColor: two ? 'text-brand' : 'text-ink-2',
     aria: t('flow.phaseChip', { n, name: p.name }),
   }
 }
@@ -614,7 +614,7 @@ function effectLine(amt: number) {
         after: fmtMoney(e.after),
       }),
       sub: t('actual.leftNote'),
-      fg: d > 0 ? 'var(--in-ink)' : d < 0 ? 'var(--warn-ink)' : undefined,
+      fg: d > 0 ? 'text-income-ink' : d < 0 ? 'text-warn-ink' : undefined,
     }
   }
   const name = e.accountId ? accName(e.accountId) : t('actual.noAccount')
@@ -626,7 +626,7 @@ function effectLine(amt: number) {
     k: t('actual.effect'),
     v,
     sub: t('actual.accountNote'),
-    fg: -e.diff > 0 ? 'var(--in-ink)' : -e.diff < 0 ? 'var(--warn-ink)' : undefined,
+    fg: -e.diff > 0 ? 'text-income-ink' : -e.diff < 0 ? 'text-warn-ink' : undefined,
   }
 }
 async function runAct(fn: () => Promise<unknown>) {
@@ -968,7 +968,7 @@ async function saveAdd() {
             :rest-label="t('dashboard.home.kpi.rest')"
             :over-label="d22('over')"
             :income-label="t('dashboard.home.kpi.in')"
-            rest-color="var(--rest)"
+            rest-color="bg-rest"
             :label="barLabel"
           />
           <p
@@ -1019,9 +1019,9 @@ async function saveAdd() {
                 <span class="tabular-nums">{{ fmtMoney(fig.send) }}</span></b
               >
               <span
+                :class="fig.short ? 'text-warn-ink' : undefined"
                 class="text-12 text-ink-3"
                 data-testid="rest-note"
-                :style="fig.short ? { color: 'var(--warn-ink)' } : undefined"
                 >{{ restNote }}</span
               >
             </div>
@@ -1341,7 +1341,7 @@ async function saveAdd() {
                 <ResultBox
                   :label="`${t('dashboard.home.leftTransfer')} ${fmtMoney(h.left.value.transfer)} − ${t('dashboard.home.leftPaid')} ${fmtMoney(h.left.value.paid)}`"
                   :value="fmtMoney(h.left.value.left)"
-                  :color="h.left.value.left < 0 ? 'var(--warn-ink)' : undefined"
+                  :color="h.left.value.left < 0 ? 'text-warn-ink' : undefined"
                   data-testid="left-after"
                   :hint="
                     h.left.value.left < 0
@@ -1448,7 +1448,7 @@ async function saveAdd() {
                   :bars="trendBars"
                   :label="trendLabel"
                   width="100%"
-                  current="var(--c-none-ink)"
+                  current="none-ink"
                 />
                 <Note v-if="trendChange"
                   >{{
@@ -1626,14 +1626,10 @@ async function saveAdd() {
           <template v-else>
             <PanelSection :title="t('dashboard.home.box.restHint')">
               <b
+                :class="fig.short ? 'text-warn-ink' : 'text-rest-ink'"
                 class="tabular-nums"
                 data-testid="box-rest"
-                :style="{
-                  fontSize: '24px',
-                  fontWeight: 800,
-                  letterSpacing: '-.02em',
-                  color: fig.short ? 'var(--warn-ink)' : 'var(--rest-ink)',
-                }"
+                :style="{ fontSize: '24px', fontWeight: 800, letterSpacing: '-.02em' }"
                 >{{ fmtMoney(fig.rest) }}</b
               >
               <span class="text-12 text-ink-3 tabular-nums"
@@ -1645,9 +1641,9 @@ async function saveAdd() {
                 }}</span
               >
               <span
+                :class="fig.short ? 'text-warn-ink' : undefined"
                 v-if="h.why.value"
                 class="text-12 text-ink-3"
-                :style="fig.short ? { color: 'var(--warn-ink)' } : undefined"
                 >{{ h.why.value }}</span
               >
             </PanelSection>

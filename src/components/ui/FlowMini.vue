@@ -9,6 +9,7 @@ import { computed } from 'vue'
 
 import { vTip } from '../../lib/tooltip'
 import Icon from './Icon.vue'
+import { asText } from './tone'
 
 export interface MiniCard {
   key: string
@@ -99,7 +100,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
         >
         <b
           class="text-17 font-bold whitespace-nowrap tabular-nums"
-          :style="{ color: head.warn ? 'var(--warn-ink)' : (head.amountColor ?? 'var(--ink)') }"
+          :class="head.warn ? 'text-warn-ink' : (head.amountColor ?? 'text-ink')"
           >{{ head.amount }}</b
         >
       </span>
@@ -122,13 +123,17 @@ const hot = (key: string) => props.selected === key || props.selected === props.
           width="22"
           :height="Math.max(3, rows.bar)"
           rx="5"
-          :style="{ fill: color, fillOpacity: head.warn ? 0.35 : 1 }"
+          class="fill-current"
+          :class="asText(color)"
+          :style="{ fillOpacity: head.warn ? 0.35 : 1 }"
         />
         <path
           v-for="r in rows.cards"
           :key="r.key"
           :d="ribbon(r)"
-          :style="{ fill: color, fillOpacity: hot(r.key) ? 0.6 : 0.28 }"
+          class="fill-current"
+          :class="asText(color)"
+          :style="{ fillOpacity: hot(r.key) ? 0.6 : 0.28 }"
         />
       </svg>
       <button
@@ -158,7 +163,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
         >
         <b
           class="text-14 font-bold whitespace-nowrap tabular-nums"
-          :style="{ color: r.warn ? 'var(--warn-ink)' : (r.amountColor ?? color) }"
+          :class="r.warn ? 'text-warn-ink' : (r.amountColor ?? asText(color))"
           >{{ r.amount }}</b
         >
       </button>

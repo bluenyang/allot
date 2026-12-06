@@ -24,7 +24,7 @@ const props = defineProps<{
   down: { label: string; color: string }
   /** the legend's dashed item for a month marked `none` */
   empty?: { label: string }
-  /** the month label's colour of the current bar (default: the brand) */
+  /** the month label's colour of the current bar, a text class (default: the brand) */
   current?: string
   /** the height of one side, px (default 64) */
   side?: number
@@ -71,7 +71,8 @@ const cols = computed(() =>
               >{{ b.short }}</small
             ><i
               class="block w-[70%] flex-none rounded-[6px_6px_0_0] [.dbcol:hover_&]:[filter:brightness(1.1)]"
-              :style="{ height: `${b.h}px`, background: b.bg }" /></template
+              :class="b.bg"
+              :style="{ height: `${b.h}px` }" /></template
         ></span>
         <span class="flex h-0.25 w-full items-center justify-center bg-line-2"
           ><i
@@ -82,7 +83,8 @@ const cols = computed(() =>
           ><template v-if="!b.none && b.value < 0"
             ><i
               class="block w-[70%] flex-none rounded-[0_0_4px_4px] [.dbcol:hover_&]:[filter:brightness(1.1)]"
-              :style="{ height: `${b.h}px`, background: b.bg }"
+              :class="b.bg"
+              :style="{ height: `${b.h}px` }"
             /><small
               class="text-11 leading-3.5 font-bold whitespace-nowrap text-ink-2 tabular-nums"
               >{{ b.short }}</small
@@ -91,7 +93,7 @@ const cols = computed(() =>
         >
         <small
           class="mt-1 text-11 leading-3.5 font-semibold text-ink-3 [.dbcol.now_&]:font-extrabold"
-          :style="b.current ? { color: current ?? 'var(--brand)' } : undefined"
+          :class="b.current ? (current ?? 'text-brand') : undefined"
           >{{ b.label }}</small
         >
       </span>
@@ -103,13 +105,13 @@ const cols = computed(() =>
       <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
           class="h-2.5 w-2.5 flex-none rounded-[3px]"
-          :style="{ background: up.color }"
+          :class="up.color"
         />{{ up.label }}</span
       >
       <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
           class="h-2.5 w-2.5 flex-none rounded-[3px]"
-          :style="{ background: down.color }"
+          :class="down.color"
         />{{ down.label }}</span
       >
       <span

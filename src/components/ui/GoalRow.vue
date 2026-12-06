@@ -94,16 +94,14 @@ defineEmits<{ pick: []; edit: [] }>()
             v-if="goal.w !== null"
             class="block h-1.5 overflow-hidden rounded-[3px] bg-soft"
             ><i
+              :class="goal.warn ? 'bg-warn' : 'bg-send'"
               class="block h-full rounded-[3px]"
-              :style="{
-                width: `${Math.max(0, Math.min(100, goal.w))}%`,
-                background: goal.warn ? 'var(--warn)' : 'var(--send)',
-              }"
+              :style="{ width: `${Math.max(0, Math.min(100, goal.w))}%` }"
           /></span>
           <small
+            :class="goal.warn ? 'text-warn-ink' : undefined"
             class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
             v-ell
-            :style="goal.warn ? { color: 'var(--warn-ink)' } : undefined"
             >{{ goal.label }}</small
           >
         </template>

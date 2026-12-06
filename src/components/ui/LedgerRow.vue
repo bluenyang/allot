@@ -5,7 +5,7 @@ import { vEll } from '../../lib/ell'
 // the line a button; `block` draws the lead as a month/day block (다가오는 일정).
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
-import { mark, type Tone } from './tone'
+import { mark, markText, type Tone } from './tone'
 
 defineProps<{
   lead?: string
@@ -57,8 +57,10 @@ defineEmits<{ pick: [] }>()
     <span
       class="inline-flex items-center gap-1 text-12 whitespace-nowrap text-ink-3"
       v-if="chip"
-      :class="[{ 'rounded-full border border-dashed border-line-2 px-2 py-0.25': chip.dashed }]"
-      :style="chip.tone && chip.tone !== 'none' ? { color: mark(chip.tone) } : undefined"
+      :class="[
+        { 'rounded-full border border-dashed border-line-2 px-2 py-0.25': chip.dashed },
+        chip.tone && chip.tone !== 'none' ? markText(chip.tone) : undefined,
+      ]"
       ><Icon
         v-if="chip.icon"
         :name="chip.icon"
@@ -66,9 +68,9 @@ defineEmits<{ pick: [] }>()
       />{{ chip.text }}</span
     >
     <span
+      :class="!tone || tone === 'ink' ? 'text-ink' : markText(tone)"
       v-if="amount"
       class="text-right text-14 font-semibold whitespace-nowrap tabular-nums"
-      :style="{ color: !tone || tone === 'ink' ? 'var(--ink)' : mark(tone) }"
       >{{ amount }}</span
     >
     <slot />

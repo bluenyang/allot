@@ -90,9 +90,9 @@ defineEmits<{ pick: [] }>()
           class="text-13 text-ink-3"
           >{{ apply }}</span
         ><b
+          :class="effect.color"
           v-if="effect"
           class="font-semibold whitespace-nowrap tabular-nums"
-          :style="{ color: effect.color }"
           >{{ effect.text }}</b
         ></span
       >

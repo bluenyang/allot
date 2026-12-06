@@ -29,7 +29,7 @@ defineEmits<{ receipt: [] }>()
   >
     <i
       class="inline-block h-2 w-2 flex-none rounded-full"
-      :style="{ background: dot }"
+      :class="dot"
     />
     <span
       data-testid="nm"
@@ -61,7 +61,7 @@ defineEmits<{ receipt: [] }>()
         v-if="mark?.hasD"
         v-ell
         class="block max-w-full min-w-0 overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
-        >예상보다 <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small
+        >예상보다 <span :class="mark.dfg">{{ mark.d }}</span></small
       ></span
     >
     <IconButton

@@ -8,6 +8,7 @@ import { computed } from 'vue'
 import { manLegend, shareText } from '../../lib/format'
 import { vTip } from '../../lib/tooltip'
 import { won } from './num'
+import { asBorder } from './tone'
 
 const props = defineProps<{
   parts: readonly {
@@ -33,13 +34,9 @@ const segs = computed(() =>
     }
   }),
 )
-/** a part's fill: its colour, or (dashed) its pale ground with a dashed outline in its colour */
-const segStyle = (g: { w: string; color: string; dashed?: boolean; bg?: string }, sw = false) => ({
-  ...(sw ? {} : { width: g.w }),
-  ...(g.dashed
-    ? { background: g.bg ?? 'transparent', borderColor: g.color }
-    : { background: g.color }),
-})
+/** a part's fill: its mark class, or (dashed) its pale ground with a dashed outline in the mark's colour */
+const segClass = (g: { color: string; dashed?: boolean; bg?: string }) =>
+  g.dashed ? [g.bg ?? 'bg-transparent', asBorder(g.color)] : g.color
 </script>
 
 <template>
@@ -56,11 +53,12 @@ const segStyle = (g: { w: string; color: string; dashed?: boolean; bg?: string }
         :class="[
           'block h-full min-w-1 cursor-default rounded-[2px] outline-none [transition:filter_0.12s_ease] first:rounded-[6px_0_0_6px] last:rounded-[2px_6px_6px_2px] only:rounded-[9px] hover:[filter:brightness(1.1)_saturate(1.05)] focus-visible:shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--ink)]',
           g.dashed && 'box-border border-[1.5px] border-dashed',
+          segClass(g),
         ]"
         tabindex="0"
         role="img"
         :aria-label="g.tip"
-        :style="segStyle(g)"
+        :style="{ width: g.w }"
       />
     </div>
     <div
@@ -74,9 +72,9 @@ const segStyle = (g: { w: string; color: string; dashed?: boolean; bg?: string }
         ><i
           :class="[
             'size-2.5 flex-none rounded-[3px]',
-            g.dashed && 'box-border border-[1.5px] border-dashed border-ink-3 bg-transparent',
+            g.dashed && 'box-border border-[1.5px] border-dashed',
+            segClass(g),
           ]"
-          :style="segStyle(g, true)"
         />{{ g.label }} <b class="text-ink tabular-nums">{{ g.amt }}</b
         ><span class="text-ink-3 tabular-nums">{{ g.pct }}</span></span
       >

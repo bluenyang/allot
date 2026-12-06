@@ -55,13 +55,8 @@ const cells = computed(() =>
       ym,
       label: monthCell(i + 1, lang.value),
       note,
-      nfg:
-        ym === props.now
-          ? 'var(--brand)'
-          : b?.note
-            ? (b.noteColor ?? 'var(--label)')
-            : 'var(--label)',
-      band: b?.color ?? 'transparent',
+      nfg: ym === props.now ? 'text-brand' : b?.note ? (b.noteColor ?? 'text-label') : 'text-label',
+      band: b?.color ?? 'bg-transparent',
       on: ym === model.value,
       isNow: ym === props.now,
       aria:
@@ -247,12 +242,12 @@ function esc(e: KeyboardEvent) {
             >
               <span>{{ c.label }}</span
               ><small
+                :class="c.nfg"
                 class="min-h-3.5 text-11 leading-3.5 font-bold [.mpc.on_&]:text-on-brand!"
-                :style="{ color: c.nfg }"
                 >{{ c.note }}</small
               ><i
                 class="absolute right-2.5 bottom-1.25 left-2.5 h-0.75 rounded-[2px] [.mpc.on_&]:opacity-75"
-                :style="{ background: c.band }"
+                :class="c.band"
               />
             </button>
           </span>

@@ -11,9 +11,9 @@ export function bandOf(phases: Phase[], m: string): MonthBand | undefined {
   const n = phaseNumbers(phases)[p.id] ?? 0
   const two = n % 2 === 0
   return {
-    color: two ? 'var(--brand)' : 'var(--c-none)',
+    color: two ? 'bg-brand' : 'bg-neutral',
     note: p.from === m ? t('flow.phaseChip', { n, name: '' }).trim() : undefined,
-    noteColor: two ? 'var(--brand)' : 'var(--ink-2)',
+    noteColor: two ? 'text-brand' : 'text-ink-2',
     aria: t('flow.phaseChip', { n, name: p.name }),
   }
 }

@@ -27,7 +27,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => document.removeEventListener('keydown', key))
 const LINK =
-  'display:flex;align-items:center;gap:14px;min-height:50px;padding:0 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px'
+  'flex min-h-12.5 items-center gap-3.5 rounded-[10px] px-3.5 py-0 text-15 font-semibold text-ink no-underline'
 </script>
 
 <template>
@@ -52,7 +52,7 @@ const LINK =
       >
         <span
           v-if="SOON.includes(id)"
-          :style="`${LINK};color:var(--ink-3)`"
+          :class="[LINK, 'text-ink-3!']"
           aria-disabled="true"
           ><Icon
             :name="ICON[id]!"
@@ -65,7 +65,7 @@ const LINK =
         <RouterLink
           v-else
           :to="morePathOf(id)"
-          :style="LINK"
+          :class="LINK"
           @click="emit('close')"
           ><Icon
             :name="ICON[id]!"
@@ -78,7 +78,10 @@ const LINK =
       </template>
       <button
         type="button"
-        :style="`${LINK};width:100%;margin-top:6px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--warn-ink);font:inherit;font-weight:600;cursor:pointer`"
+        :class="[
+          LINK,
+          'mt-1.5 w-full cursor-pointer rounded-none border-0 border-t border-t-line bg-transparent text-warn-ink!',
+        ]"
         @click="emit('logout')"
       >
         <Icon

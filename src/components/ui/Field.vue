@@ -79,10 +79,10 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
       >{{ hint }}</span
     >
     <span
+      :class="hintTone ? hintTone : undefined"
       v-else-if="hint"
       :id="hid"
       class="text-12 text-ink-3 [.dlg_&]:m-0 [.dlg_&]:text-13 [.dlg_&]:leading-[1.45] [.pc2-l_&]:text-13"
-      :style="hintTone ? { color: hintTone } : undefined"
       ><slot name="hint">{{ hint }}</slot></span
     >
   </div>

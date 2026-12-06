@@ -45,10 +45,10 @@ defineEmits<{ pick: [key: string] }>()
             '[background-image:linear-gradient(var(--line-2),_var(--line-2)),_linear-gradient(var(--line-2),_var(--line-2))] [background-size:2px_100%,_2px_100%] [background-position:23px_0,_47px_0] [background-repeat:no-repeat] pl-16!':
               r.depth >= 2,
           },
+          r.dashed ? 'bg-warn-soft' : undefined,
         ]"
         :data-node="r.key"
         :aria-pressed="selected === r.key ? 'true' : 'false'"
-        :style="r.dashed ? { backgroundColor: 'var(--warn-bg)' } : undefined"
         @click="$emit('pick', r.key)"
       >
         <IconTile
@@ -67,8 +67,8 @@ defineEmits<{ pick: [key: string] }>()
           ></span
         >
         <b
+          :class="r.bad ? 'text-warn-ink' : undefined"
           class="flex-none text-17 font-extrabold whitespace-nowrap tabular-nums"
-          :style="r.bad ? { color: 'var(--warn-ink)' } : undefined"
           >{{ r.amount }}</b
         >
       </button>

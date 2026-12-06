@@ -51,19 +51,11 @@ const moreLabel = computed(() =>
 <template>
   <nav
     data-nav="bottom"
-    class="hidden max-[760px]:grid max-[760px]:h-auto max-[760px]:self-end"
+    :class="[
+      'z-30 hidden grid-cols-5 gap-0.5 border-t border-line bg-card px-1.5 pt-1.5 pb-3.5 max-[760px]:grid max-[760px]:h-auto max-[760px]:self-end',
+      frame ? 'static flex-none self-stretch' : 'fixed inset-x-0 bottom-0',
+    ]"
     :aria-label="t('shell.menu')"
-    :style="{
-      ...(frame
-        ? { position: 'static', flex: 'none', alignSelf: 'stretch' }
-        : { position: 'fixed', left: 0, right: 0, bottom: 0 }),
-      zIndex: 30,
-      gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-      gap: '2px',
-      padding: '6px 6px 14px',
-      background: 'var(--card)',
-      borderTop: '1px solid var(--line)',
-    }"
   >
     <RouterLink
       class="relative flex flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center [.dsys_.is-phone_&]:min-h-12 [.dsys_.is-phone_&]:justify-center"

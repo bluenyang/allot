@@ -43,7 +43,7 @@ const wds = computed(() =>
     .split('')
     .map((w, i) => ({
       w,
-      fg: i === 0 ? 'var(--warn-ink)' : i === 6 ? 'var(--send-ink)' : 'var(--ink-3)',
+      fg: i === 0 ? 'text-warn-ink' : i === 6 ? 'text-send-ink' : 'text-ink-3',
     })),
 )
 const cells = computed(() =>
@@ -51,7 +51,7 @@ const cells = computed(() =>
     ...c,
     on: c.ymd === model.value,
     now: c.ymd === props.today,
-    fg: c.wd === 0 ? 'var(--warn-ink)' : c.wd === 6 ? 'var(--send-ink)' : 'var(--ink)',
+    fg: c.wd === 0 ? 'text-warn-ink' : c.wd === 6 ? 'text-send-ink' : 'text-ink',
     aria: dayFull(c.ymd, lang.value) + (c.ymd === props.today ? `, ${t('kit.today')}` : ''),
   })),
 )
@@ -215,10 +215,10 @@ function key(e: KeyboardEvent) {
           class="grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-0.5 text-center"
           aria-hidden="true"
           ><small
+            :class="w.fg"
             class="text-11 leading-5 font-bold"
             v-for="w in wds"
             :key="w.w + w.fg"
-            :style="{ color: w.fg }"
             >{{ w.w }}</small
           ></span
         >
@@ -233,6 +233,7 @@ function key(e: KeyboardEvent) {
                 'now border! border-brand!': c.now,
                 'opacity-45': c.out,
               },
+              c.fg,
             ]"
             type="button"
             :data-ymd="c.ymd"
@@ -240,7 +241,6 @@ function key(e: KeyboardEvent) {
             tabindex="-1"
             :aria-pressed="c.on ? 'true' : 'false'"
             :aria-label="c.aria"
-            :style="{ color: c.fg }"
             @click="pick(c.ymd)"
           >
             {{ c.d }}

@@ -8,6 +8,7 @@
 import { computed } from 'vue'
 
 import { vTip } from '../../lib/tooltip'
+import { HUE, type Hue } from './tone'
 
 export interface MiniBar {
   label: string
@@ -21,9 +22,9 @@ const props = defineProps<{
   bars: readonly MiniBar[]
   label: string
   width?: string
-  current?: string
+  current?: Hue
   /** the pale ground of a projected bar (default the brand's) */
-  soft?: string
+  soft?: Hue
   goal?: { value: number; label: string }
   height?: number
   legend?: { solid?: string; projected?: string; goal?: string }
@@ -33,18 +34,16 @@ const max = computed(() => Math.max(1, ...props.bars.map((b) => b.value), props.
 const tops = computed(() => props.bars.some((b) => b.top))
 /** the column's height: the tallest bar, the value above it, the month under it */
 const colH = computed(() => H.value + 22 + (tops.value ? 18 : 0))
-const ink = computed(() => props.current ?? 'var(--brand)')
+const cur = computed(() => HUE[props.current ?? 'brand'])
+const pale = computed(() => HUE[props.soft ?? 'brand'].soft)
 const look = (b: MiniBar) => {
   const h = `${Math.max(4, Math.round((H.value * Math.max(0, b.value)) / max.value))}px`
   if (b.projected)
     return {
-      height: h,
-      background: props.soft ?? 'var(--brand-bg)',
-      border: `1.5px dashed ${ink.value}`,
-      borderBottom: '0',
-      boxSizing: 'border-box' as const,
+      style: { height: h },
+      cls: [pale.value, 'box-border border-[1.5px] border-dashed border-b-0', cur.value.border],
     }
-  return { height: h, background: b.current ? ink.value : 'var(--c-none)' }
+  return { style: { height: h }, cls: b.current ? cur.value.mark : 'bg-neutral' }
 }
 /** the goal line from the columns' bottom edge (the month labels take the last 18px) */
 const goalBottom = computed(() =>
@@ -80,15 +79,14 @@ const goalBottom = computed(() =>
           >
           <i
             class="block w-[70%] rounded-[6px_6px_0_0] [.kcol:hover>&]:[filter:brightness(1.1)]"
-            :style="look(b)"
+            :class="look(b).cls"
+            :style="look(b).style"
           />
           <small
-            :style="{
-              fontSize: '11px',
-              lineHeight: '14px',
-              color: b.current ? ink : 'var(--ink-3)',
-              fontWeight: b.current ? 800 : 600,
-            }"
+            :class="[
+              'text-11 leading-3.5',
+              b.current ? [cur.markText, 'font-extrabold'] : 'font-semibold text-ink-3',
+            ]"
             >{{ b.label }}</small
           >
         </span>
@@ -115,7 +113,7 @@ const goalBottom = computed(() =>
         v-if="legend.solid"
         ><i
           class="h-2.5 w-2.5 flex-none rounded-[3px]"
-          :style="{ background: ink }"
+          :class="cur.mark"
         />{{ legend.solid }}</span
       >
       <span
@@ -123,11 +121,7 @@ const goalBottom = computed(() =>
         v-if="legend.projected"
         ><i
           class="h-2.5 w-2.5 flex-none rounded-[3px]"
-          :style="{
-            background: soft ?? 'var(--brand-bg)',
-            border: `1.5px dashed ${ink}`,
-            boxSizing: 'border-box',
-          }"
+          :class="[pale, 'box-border border-[1.5px] border-dashed', cur.border]"
         />{{ legend.projected }}</span
       >
       <span

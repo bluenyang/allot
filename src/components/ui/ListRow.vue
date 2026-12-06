@@ -118,7 +118,7 @@ const recTip = computed(() =>
           v-if="mark?.hasD"
           v-ell
           class="block max-w-full min-w-0 overflow-hidden text-right text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
-          >{{ mark.estL }} <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small
+          >{{ mark.estL }} <span :class="mark.dfg">{{ mark.d }}</span></small
         ></span
       >
     </button>

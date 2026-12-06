@@ -25,7 +25,7 @@ defineProps<{
       <dd
         class="m-0 text-right wrap-anywhere tabular-nums"
         :data-testid="x.testid"
-        :style="{ color: x.color, fontWeight: x.strong ? 700 : undefined }"
+        :class="[x.color, x.strong && 'font-bold']"
       >
         {{ x.v }}
       </dd>

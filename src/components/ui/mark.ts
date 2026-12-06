@@ -42,7 +42,7 @@ const dl = (iso?: string) =>
 
 export function markOf(est: number, act: Actual | null | undefined, o: MarkOpts = {}): MarkView {
   const nm = o.name ? `${o.name} ` : ''
-  const base = { hasD: false, estL: '', actL: '', d: '', dfg: 'var(--ink-3)', main: won(est) }
+  const base = { hasD: false, estL: '', actL: '', d: '', dfg: 'text-ink-3', main: won(est) }
   if (o.off)
     return {
       ...base,
@@ -82,11 +82,11 @@ export function markOf(est: number, act: Actual | null | undefined, o: MarkOpts 
     d: diff(d),
     dfg:
       d === 0
-        ? 'var(--ink-3)'
+        ? 'text-ink-3'
         : bad
           ? o.income
-            ? 'var(--warn-ink)'
-            : 'var(--out-ink)'
-          : 'var(--in-ink)',
+            ? 'text-warn-ink'
+            : 'text-spend-ink'
+          : 'text-income-ink',
   }
 }

@@ -737,9 +737,9 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
                     >{{ t('spending.inst.edited') }}</small
                   >
                   <small
+                    :class="x.mk.dfg"
                     v-if="x.mk?.cls === 'ok' && x.mk.hasD"
                     class="block text-12 font-normal text-ink-3"
-                    :style="{ color: x.mk.dfg }"
                     >{{ x.mk.actL }} · {{ x.mk.d }}</small
                   >
                 </td>
@@ -839,7 +839,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
           :bars="k2.bars"
           :label="k2.aria"
           width="100%"
-          current="var(--out)"
+          current="spend"
         />
       </div>
       <div

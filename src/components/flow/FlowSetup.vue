@@ -432,8 +432,9 @@ const round = computed({
             class="block h-1.5 overflow-hidden rounded-[3px] bg-pale"
             aria-hidden="true"
             ><i
+              :class="'bg-brand'"
               class="block h-full rounded-[3px]"
-              :style="{ width: `${share(l.amount)}%`, background: 'var(--brand)' }"
+              :style="{ width: `${share(l.amount)}%` }"
           /></span>
         </div>
       </div>
@@ -490,7 +491,7 @@ const round = computed({
                 })
               : t('payroll.payAccountHint')
           "
-          :hint-tone="payUnlinks.length ? 'var(--warn-ink)' : undefined"
+          :hint-tone="payUnlinks.length ? 'text-warn-ink' : undefined"
         >
           <Dropdown
             :id="id"

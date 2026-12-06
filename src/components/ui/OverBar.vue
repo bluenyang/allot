@@ -94,11 +94,11 @@ const legend = computed(() => [
           v-for="g in segs"
           :key="g.key"
           v-tip="g.tip"
-          :class="OBSEG"
+          :class="[OBSEG, g.bg]"
           tabindex="0"
           role="img"
           :aria-label="g.tip"
-          :style="{ flex: g.flex, background: g.bg }"
+          :style="{ flex: g.flex }"
         />
         <span
           v-if="over"
@@ -121,7 +121,7 @@ const legend = computed(() => [
         class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
           class="size-2.5 flex-none rounded-[3px]"
-          :style="{ background: g.bg }"
+          :class="g.bg"
         />{{ g.label }}
         <b :class="['tabular-nums', g.warn ? 'text-warn-ink' : 'text-ink']">{{ g.pct }}</b></span
       >

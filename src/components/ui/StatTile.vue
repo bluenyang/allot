@@ -12,7 +12,7 @@ import { vTip } from '../../lib/tooltip'
 import type { Trend } from '../../lib/trend'
 import Icon from './Icon.vue'
 import SparkArea from './SparkArea.vue'
-import { TONE_CLASS, mark, type Tone } from './tone'
+import { TONE_CLASS, markText, type Tone } from './tone'
 
 const props = defineProps<{
   tone: Tone
@@ -90,7 +90,7 @@ const tag = props.link ? RouterLink : 'div'
       :label="trend.label"
       :tip="trend.tip"
       :from="trend.from"
-      :color="warn ? 'var(--warn)' : mark(tone)"
+      :color="markText(warn ? 'warn' : tone)"
     />
   </component>
 </template>

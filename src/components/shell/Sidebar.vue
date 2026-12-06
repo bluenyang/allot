@@ -76,21 +76,10 @@ watch(() => props.folded, up)
 <template>
   <aside
     data-testid="side"
-    class="relative max-[760px]:hidden!"
+    class="relative flex max-w-full flex-none flex-col gap-4.5 border-r border-line bg-card px-3.5 py-5.5 max-[760px]:hidden!"
     v-if="!folded"
     :class="[{ 'dragging [cursor:col-resize] select-none': dragging }]"
-    :style="{
-      flex: '0 0 auto',
-      width: `${width}px`,
-      maxWidth: '100%',
-      background: 'var(--card)',
-      borderRight: '1px solid var(--line)',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '18px',
-      padding: '22px 14px',
-      ...height,
-    }"
+    :style="{ width: `${width}px`, ...height }"
   >
     <div class="brand flex items-center gap-2.5 pt-0.5 pr-1 pb-0 pl-2.5">
       <Logo word />
@@ -215,20 +204,9 @@ watch(() => props.folded, up)
   <aside
     data-testid="side"
     v-else
-    class="relative max-[760px]:hidden!"
+    class="relative flex w-16 flex-none flex-col items-center gap-3 border-r border-line bg-card px-0 py-4.5 max-[760px]:hidden!"
     :aria-label="t('shell.menu')"
-    :style="{
-      flex: '0 0 64px',
-      width: '64px',
-      background: 'var(--card)',
-      borderRight: '1px solid var(--line)',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: '12px',
-      padding: '18px 0',
-      ...height,
-    }"
+    :style="height"
   >
     <div class="flex w-11 flex-col items-center gap-2 border-b border-b-line pb-2.5">
       <Logo />

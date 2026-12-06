@@ -55,8 +55,8 @@ defineProps<{
             {{ r.b }}
           </td>
           <td
+            :class="r.sig ? 'text-brand' : undefined"
             class="border-b border-b-pale px-3 py-2 align-middle font-semibold wrap-anywhere tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5 [.pcard_.tbl_&]:px-2.5 [.pcard_.tbl_&]:py-2"
-            :style="r.sig ? { color: 'var(--brand)' } : undefined"
           >
             {{ r.a }}
           </td>

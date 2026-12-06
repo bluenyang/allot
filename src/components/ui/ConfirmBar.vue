@@ -7,7 +7,7 @@ import { computed } from 'vue'
 
 import { vTip } from '../../lib/tooltip'
 import { won } from './num'
-import { mark, soft, type Tone } from './tone'
+import { border, mark, soft, type Tone } from './tone'
 
 const props = defineProps<{
   confirmed: number
@@ -32,22 +32,24 @@ const estTip = computed(() => `${props.expectedLabel} ${won(props.expected)}`)
       :aria-label="label"
     >
       <span
+        :class="mark(tone)"
         v-if="ok > 0"
         v-tip="okTip"
         class="block min-w-1 h-full box-border outline-none focus-visible:shadow-[0_0_0_2px_var(--card),_0_0_0_4px_var(--ink)] first:rounded-[6px_0_0_6px] last:rounded-[0_6px_6px_0]! only:rounded-[6px]!"
         tabindex="0"
         role="img"
         :aria-label="okTip"
-        :style="{ flex: `${ok} 1 0`, background: mark(tone) }"
+        :style="{ flex: `${ok} 1 0` }"
       />
       <span
+        :class="[soft(tone), border(tone)]"
         v-if="est > 0"
         v-tip="estTip"
-        class="block min-w-1 h-full box-border outline-none [border:1.5px_dashed] focus-visible:shadow-[0_0_0_2px_var(--card),_0_0_0_4px_var(--ink)] first:rounded-[6px_0_0_6px] last:rounded-[0_6px_6px_0]! only:rounded-[6px]!"
+        class="block min-w-1 h-full box-border outline-none border-[1.5px] border-dashed focus-visible:shadow-[0_0_0_2px_var(--card),_0_0_0_4px_var(--ink)] first:rounded-[6px_0_0_6px] last:rounded-[0_6px_6px_0]! only:rounded-[6px]!"
         tabindex="0"
         role="img"
         :aria-label="estTip"
-        :style="{ flex: `${est} 1 0`, background: soft(tone), borderColor: mark(tone) }"
+        :style="{ flex: `${est} 1 0` }"
       />
       <span
         v-if="ok <= 0 && est <= 0"
@@ -57,15 +59,15 @@ const estTip = computed(() => `${props.expectedLabel} ${won(props.expected)}`)
     <div class="flex flex-wrap gap-y-1.5 gap-x-4.5 text-13 text-ink-2">
       <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
+          :class="mark(tone)"
           class="inline-block w-2.5 h-2.5 rounded-[3px] box-border"
-          :style="{ background: mark(tone) }"
         />{{ confirmedLabel }}
         <b class="tabular-nums font-semibold text-ink">{{ won(confirmed) }}</b></span
       >
       <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
-          class="inline-block w-2.5 h-2.5 rounded-[3px] box-border [border:1.5px_dashed]"
-          :style="{ background: soft(tone), borderColor: mark(tone) }"
+          :class="[soft(tone), border(tone)]"
+          class="inline-block w-2.5 h-2.5 rounded-[3px] box-border border-[1.5px] border-dashed"
         />{{ expectedLabel }}
         <b class="tabular-nums font-semibold text-ink">{{ won(expected) }}</b></span
       >

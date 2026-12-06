@@ -148,9 +148,9 @@ const band = (m: string): MonthBand | undefined => {
   const n = numbers.value[p.id] ?? 0
   const two = n % 2 === 0
   return {
-    color: two ? 'var(--brand)' : 'var(--c-none)',
+    color: two ? 'bg-brand' : 'bg-neutral',
     note: p.from === m ? t('flow.phaseChip', { n, name: '' }).trim() : undefined,
-    noteColor: two ? 'var(--brand)' : 'var(--ink-2)',
+    noteColor: two ? 'text-brand' : 'text-ink-2',
     aria: t('flow.phaseChip', { n, name: p.name }),
   }
 }
@@ -389,7 +389,7 @@ const mapCards = computed<MapCard[]>(() => {
     // but the pay account's, which is the 여유
     const restIn = x.links.some((l) => l.kind === 'rest' && l.to === a.id && l.from !== a.id)
     const inInk = a.pay ? ink('in') : restIn ? ink('rest') : ink('out')
-    const leftInk = leftAmt < 0 ? 'var(--warn-ink)' : a.pay ? ink('rest') : 'var(--ink)'
+    const leftInk = leftAmt < 0 ? 'text-warn-ink' : a.pay ? ink('rest') : 'text-ink'
     const rows = [
       { label: ko.value ? '들어옴' : 'In', value: fmtMoney(inAmt), color: inInk },
       {
@@ -1202,20 +1202,20 @@ function exportCsv() {
             >
               <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
                 ><i
+                  :class="mark('in')"
                   class="h-2.5 w-2.5 flex-none rounded-[3px]"
-                  :style="{ background: mark('in') }"
                 />{{ t('mf.legend.in') }}</span
               >
               <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
                 ><i
+                  :class="mark('out')"
                   class="h-2.5 w-2.5 flex-none rounded-[3px]"
-                  :style="{ background: mark('out') }"
                 />{{ t('mf.legend.send') }}</span
               >
               <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
                 ><i
+                  :class="mark('spend')"
                   class="h-2.5 w-2.5 flex-none rounded-[3px]"
-                  :style="{ background: mark('spend') }"
                 />{{ t('mf.legend.out') }}</span
               >
               <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -1450,7 +1450,7 @@ function exportCsv() {
                     .filter(Boolean)
                     .join(' · ')
                 "
-                :dot="r.now ? 'var(--brand)' : 'var(--c-none)'"
+                :dot="r.now ? 'bg-brand' : 'bg-neutral'"
                 amount=""
               />
               <IconButton
@@ -1484,7 +1484,7 @@ function exportCsv() {
                 plain
                 :name="n.name ?? ''"
                 :sub="n.targetKind ? labelOf(n.targetKind) : ''"
-                dot="var(--c-none)"
+                dot="bg-neutral"
                 :amount="fmtMoney(0)"
               />
               <IconButton
@@ -1515,7 +1515,7 @@ function exportCsv() {
                 :sub="
                   a.was !== null && a.was !== a.now ? t('mf.was', { amount: fmtMoney(a.was) }) : ''
                 "
-                dot="var(--c-none)"
+                dot="bg-neutral"
                 :amount="fmtMoney(a.now)"
               />
             </div>
@@ -1527,9 +1527,9 @@ function exportCsv() {
           </PanelSection>
           <PanelSection :title="t('flow.phaseRest', { ym: ymLabel(phaseView.start) })">
             <b
+              :class="phaseView.fig.rest < 0 ? 'text-warn-ink' : 'text-rest-ink'"
               data-testid="big"
               class="tabular-nums"
-              :style="{ color: phaseView.fig.rest < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
               >{{ fmtMoney(phaseView.fig.rest) }}</b
             >
             <span class="text-12 text-ink-3 tabular-nums"
@@ -1596,7 +1596,7 @@ function exportCsv() {
               plain
               :name="t('flow.inc.account')"
               :sub="dateLabel(pickedIncome.date, f.period)"
-              dot="var(--c-none)"
+              dot="bg-neutral"
               :amount="titleOf(pickedIncome.to)"
             />
             <Note>{{
@@ -1837,9 +1837,9 @@ function exportCsv() {
             data-testid="acc-left"
           >
             <b
+              :class="pickedAccount.left < 0 ? 'text-warn-ink' : 'text-rest-ink'"
               class="tabular-nums"
               data-testid="left-here"
-              :style="{ color: pickedAccount.left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
               >{{ fmtMoney(pickedAccount.left) }}</b
             >
             <span
@@ -1908,7 +1908,7 @@ function exportCsv() {
                 plain
                 :name="store.outgoCards.find((c) => c.id === id)?.name ?? ''"
                 :sub="t('flow.oc.kind.deposit')"
-                dot="var(--c-none)"
+                dot="bg-neutral"
                 amount=""
               />
               <IconButton
@@ -2094,7 +2094,7 @@ function exportCsv() {
                 plain
                 :name="itemName(m.type, m.id)"
                 :sub="t('mf.movedTo', { name: titleOf(m.where) })"
-                dot="var(--c-none)"
+                dot="bg-neutral"
                 :amount="fmtMoney(m.amount)"
               />
               <IconButton

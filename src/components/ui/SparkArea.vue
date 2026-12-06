@@ -37,6 +37,7 @@ const last = computed(() => pts.value.at(-1)!)
 <template>
   <div
     v-tip="tip"
+    :class="color"
     class="relative mt-1.5 h-10 rounded-[4px] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
     tabindex="0"
     role="img"
@@ -50,12 +51,12 @@ const last = computed(() => pts.value.at(-1)!)
     >
       <path
         :d="area"
-        :fill="color"
+        fill="currentColor"
         opacity=".12"
       />
       <path
         :d="solid"
-        :stroke="color"
+        stroke="currentColor"
         fill="none"
         stroke-width="2"
         vector-effect="non-scaling-stroke"
@@ -64,7 +65,7 @@ const last = computed(() => pts.value.at(-1)!)
       <path
         v-if="dashed"
         :d="dashed"
-        :stroke="color"
+        stroke="currentColor"
         fill="none"
         stroke-width="2"
         stroke-dasharray="4 3"
@@ -72,8 +73,8 @@ const last = computed(() => pts.value.at(-1)!)
       />
     </svg>
     <i
-      class="absolute mt-[-3.5px] mr-0 mb-0 ml-[-3.5px] h-1.75 w-1.75 rounded-full shadow-[0_0_0_2px_var(--card)]"
-      :style="{ left: `${last.x}%`, top: `${(last.y / H) * 100}%`, background: color }"
+      class="absolute mt-[-3.5px] mr-0 mb-0 ml-[-3.5px] h-1.75 w-1.75 rounded-full bg-current shadow-[0_0_0_2px_var(--card)]"
+      :style="{ left: `${last.x}%`, top: `${(last.y / H) * 100}%` }"
     />
   </div>
 </template>

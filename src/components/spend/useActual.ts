@@ -57,7 +57,7 @@ export function useActual() {
           after: fmtMoney(e.after),
         }),
         sub: t('actual.leftNote'),
-        fg: d > 0 ? 'var(--in-ink)' : d < 0 ? 'var(--warn-ink)' : undefined,
+        fg: d > 0 ? 'text-income-ink' : d < 0 ? 'text-warn-ink' : undefined,
       }
     }
     const name = e.accountId ? accName(e.accountId) : t('actual.noAccount')
@@ -69,7 +69,7 @@ export function useActual() {
       k: t('actual.effect'),
       v,
       sub: t('actual.accountNote'),
-      fg: -e.diff > 0 ? 'var(--in-ink)' : -e.diff < 0 ? 'var(--warn-ink)' : undefined,
+      fg: -e.diff > 0 ? 'text-income-ink' : -e.diff < 0 ? 'text-warn-ink' : undefined,
     }
   }
   async function run(fn: () => Promise<unknown>) {

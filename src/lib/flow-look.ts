@@ -137,8 +137,6 @@ export const BAR_TONE: Record<BarKey, Tone> = {
   spend: 'spend',
   rest: 'rest',
 }
-export const barColor = (k: BarKey): string | undefined =>
-  k === 'spend' ? 'var(--spend-mute)' : undefined
 export const barName = (k: BarKey) => t(`flow.cat.${k}`)
 
 /**

@@ -17,7 +17,7 @@ export const HIDDEN = new Set(['userId', 'seq', 'id'])
 export const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${fmtMoney(Math.abs(n))}`
 /** 여유 that grows reads in 여유's ink, one that shrinks in the warning ink. */
 export const deltaInk = (d: number) =>
-  d > 0 ? 'var(--rest-ink)' : d < 0 ? 'var(--warn-ink)' : 'var(--ink-3)'
+  d > 0 ? 'text-rest-ink' : d < 0 ? 'text-warn-ink' : 'text-ink-3'
 
 /** "지출", or "지출 외 1곳" for a proposal that changes rows in several areas. */
 export function areaText(rows: readonly RowChange[]): string {
@@ -75,7 +75,7 @@ export function effectOf(p: Proposal): { text: string; color: string } {
         text: t('pending.effLeft', { month: monthLabel(e.month), amount: signed(e.d) }),
         color: deltaInk(e.d),
       }
-    : { text: t('pending.effNone'), color: 'var(--ink-3)' }
+    : { text: t('pending.effNone'), color: 'text-ink-3' }
 }
 
 /** The remainder target's name of a month and how much it moves: "투자 −₩60,000". */

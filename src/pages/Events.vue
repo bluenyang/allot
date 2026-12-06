@@ -184,13 +184,13 @@ const leadOf = (date: string) => `${Number(date.slice(8))} ${weekdayShort(parseD
 // ---------- the month's totals (현황's four numbers: 들어옴 − 보냄 − 빠짐 = 여유) ----------
 const fig = computed(() => homeFigures(moneyFlow(store, ym.value).money))
 const totals = computed(() => [
-  { k: v('in'), v: fmtMoney(fig.value.in), c: 'var(--in-ink)' },
-  { k: v('send'), v: fmtMoney(fig.value.send), c: 'var(--send-ink)' },
-  { k: v('out'), v: fmtMoney(fig.value.out), c: 'var(--out-ink)' },
+  { k: v('in'), v: fmtMoney(fig.value.in), c: 'text-income-ink' },
+  { k: v('send'), v: fmtMoney(fig.value.send), c: 'text-send-ink' },
+  { k: v('out'), v: fmtMoney(fig.value.out), c: 'text-spend-ink' },
   {
     k: v('rest'),
     v: fmtMoney(fig.value.rest),
-    c: fig.value.rest < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)',
+    c: fig.value.rest < 0 ? 'text-warn-ink' : 'text-rest-ink',
   },
 ])
 
@@ -549,8 +549,8 @@ function exportCsv() {
               :key="r.k"
               ><dt class="text-ink-3">{{ r.k }}</dt>
               <dd
-                class="m-0 text-right font-bold wrap-anywhere text-ink tabular-nums"
-                :style="{ color: r.c }"
+                :class="r.c"
+                class="m-0 text-right font-bold wrap-anywhere tabular-nums"
               >
                 {{ r.v }}
               </dd></template

@@ -728,7 +728,7 @@ const gaugeParts = computed(() => {
       value: Math.min(Math.max(g.use, 0), Math.max(g.buffer, g.use)),
       color: g.short ? mark('warn') : mark('spend'),
     },
-    { label: t('spending.ed.gaugeLeft'), value: Math.max(g.left, 0), color: 'var(--c-none)' },
+    { label: t('spending.ed.gaugeLeft'), value: Math.max(g.left, 0), color: 'bg-neutral' },
   ]
 })
 const usdLine = computed(() => {
@@ -1277,9 +1277,9 @@ const setDate = (i: number, v: string) => {
             >
               <tbody>
                 <tr
+                  :class="r.state === 'merged' ? 'text-ink-3' : undefined"
                   v-for="r in rows"
                   :key="r.no"
-                  :style="r.state === 'merged' ? { color: 'var(--ink-3)' } : undefined"
                 >
                   <td
                     class="w-10 border-b border-b-pale px-4 py-3 align-middle tabular-nums first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"

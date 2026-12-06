@@ -291,8 +291,8 @@ const checkText = (c: SpendCheck) =>
               <span
                 class="inline-flex min-w-0 items-center gap-1.5 text-13 font-semibold text-ink-3"
                 ><i
+                  :class="mark('spend')"
                   class="inline-block h-2 w-2 flex-none rounded-full"
-                  :style="{ background: mark('spend') }"
                 />{{ t('spending.d22.monthOut') }}</span
               >
               <b
@@ -304,11 +304,9 @@ const checkText = (c: SpendCheck) =>
             <span class="hidden self-end text-12 text-ink-3 max-[760px]:flex!"
               >{{ t('spending.remainderOf', { month: monthNo }) }}
               <b
+                :class="goes.short ? 'text-warn-ink' : 'text-rest-ink'"
                 class="tabular-nums"
-                :style="{
-                  color: goes.short ? 'var(--warn-ink)' : 'var(--rest-ink)',
-                  marginLeft: '4px',
-                }"
+                :style="{ marginLeft: '4px' }"
                 >{{ remText(goes.rem) }}</b
               ></span
             >

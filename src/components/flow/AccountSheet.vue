@@ -238,15 +238,15 @@ async function confirmBalDelete() {
         class="block h-1.5 overflow-hidden rounded-[3px] bg-pale"
         aria-hidden="true"
         ><i
+          :class="gauge.left < 0 ? 'bg-warn' : 'bg-brand'"
           class="block h-full rounded-[3px]"
           :style="{
             width: `${gauge.buffer > 0 ? Math.min(100, Math.round((gauge.used / gauge.buffer) * 100)) : 100}%`,
-            background: gauge.left < 0 ? 'var(--warn)' : 'var(--brand)',
           }"
       /></span>
       <span
+        :class="gauge.left < 0 ? 'text-warn-ink' : undefined"
         class="m-0 text-13 leading-[1.45] text-ink-3 tabular-nums"
-        :style="gauge.left < 0 ? { color: 'var(--warn-ink)' } : undefined"
         >{{
           t('accounts.detail.gaugeText', {
             buffer: fmtMoney(gauge.buffer),
@@ -365,9 +365,9 @@ async function confirmBalDelete() {
           }}</span
         >
         <span
+          :class="limit.state ? 'text-warn-ink' : undefined"
           v-if="limit"
           class="m-0 text-13 leading-[1.45] text-ink-3 tabular-nums"
-          :style="limit.state ? { color: 'var(--warn-ink)' } : undefined"
           data-testid="limit-line"
         >
           {{

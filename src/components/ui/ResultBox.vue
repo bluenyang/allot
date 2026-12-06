@@ -14,7 +14,7 @@ defineProps<{ label: string; value: string; color?: string; hint?: string }>()
       <span class="text-label">{{ label }}</span
       ><b
         class="tabular-nums"
-        :style="{ color: color ?? 'var(--ink)' }"
+        :class="color ?? 'text-ink'"
         >{{ value }}</b
       >
     </div>

@@ -280,7 +280,7 @@ function save() {
         v-if="preview"
         :label="restName"
         :value="`${signed(preview.before)} → ${signed(preview.after)}`"
-        :color="preview.after < 0 ? 'var(--warn-ink)' : undefined"
+        :color="preview.after < 0 ? 'text-warn-ink' : undefined"
         :hint="preview.after < 0 ? t('budget.total.short') : undefined"
         data-testid="fe-preview"
       />

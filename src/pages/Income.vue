@@ -122,9 +122,9 @@ const band = (m: string): MonthBand | undefined => {
   const n = phaseNumbers(store.phases)[p.id] ?? 0
   const two = n % 2 === 0
   return {
-    color: two ? 'var(--brand)' : 'var(--c-none)',
+    color: two ? 'bg-brand' : 'bg-neutral',
     note: p.from === m ? t('flow.phaseChip', { n, name: '' }).trim() : undefined,
-    noteColor: two ? 'var(--brand)' : 'var(--ink-2)',
+    noteColor: two ? 'text-brand' : 'text-ink-2',
     aria: t('flow.phaseChip', { n, name: p.name }),
   }
 }
@@ -151,8 +151,7 @@ const mdd = (s: string) => {
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmtMoney(Math.abs(n))
 /** A month's difference goes to its 여유: in 여유's ink, a shortfall in the warning ink, none plain (a line's own
  *  difference is the kit mark's, under its amount). */
-const diffInk = (n: number) =>
-  n > 0 ? 'var(--rest-ink)' : n < 0 ? 'var(--warn-ink)' : 'var(--ink)'
+const diffInk = (n: number) => (n > 0 ? 'text-rest-ink' : n < 0 ? 'text-warn-ink' : 'text-ink')
 const accountName = (id: string | null | undefined) =>
   id ? (store.accounts.find((a) => a.id === id)?.name ?? '') : ''
 const itemOf = (id: string) => store.incomes.find((x) => x.id === id) ?? null
@@ -503,7 +502,7 @@ function effectLine(amt: number) {
         after: fmtMoney(e.after),
       }),
       sub: t('actual.leftNote'),
-      fg: d > 0 ? 'var(--in-ink)' : d < 0 ? 'var(--warn-ink)' : undefined,
+      fg: d > 0 ? 'text-income-ink' : d < 0 ? 'text-warn-ink' : undefined,
     }
   }
   const name = e.accountId ? accName(e.accountId) : t('actual.noAccount')
@@ -515,7 +514,7 @@ function effectLine(amt: number) {
     k: t('actual.effect'),
     v,
     sub: t('actual.accountNote'),
-    fg: -e.diff > 0 ? 'var(--in-ink)' : -e.diff < 0 ? 'var(--warn-ink)' : undefined,
+    fg: -e.diff > 0 ? 'text-income-ink' : -e.diff < 0 ? 'text-warn-ink' : undefined,
   }
 }
 async function runAct(fn: () => Promise<unknown>) {
@@ -685,8 +684,8 @@ function exportCsv() {
               data-kpi="diff"
               ><small class="text-12 font-semibold text-ink-3">{{ t('income.diffToLeft') }}</small
               ><b
+                :class="diffInk(income.diff)"
                 class="text-15 font-bold whitespace-nowrap tabular-nums"
-                :style="{ color: diffInk(income.diff) }"
                 >{{ signed(income.diff) }}</b
               ></span
             >
@@ -972,7 +971,7 @@ function exportCsv() {
                   >{{ t('income.colExpected') }} {{ fmtMoney(income.expected) }}</span
                 >
                 <b>{{ fmtMoney(income.total) }}</b>
-                <b :style="{ color: diffInk(income.diff) }">{{ signed(income.diff) }}</b>
+                <b :class="diffInk(income.diff)">{{ signed(income.diff) }}</b>
                 <span
                   class="text-12 text-ink-3"
                   data-testid="confirmed-n"
@@ -1102,7 +1101,7 @@ function exportCsv() {
             <span class="text-12 text-ink-3 tabular-nums"
               ><template v-if="avg"
                 >{{ t('income.avgLine', { n: avg.n }) }}
-                <b :style="{ color: diffInk(avg.avg) }">{{ signed(avg.avg) }}</b></template
+                <b :class="diffInk(avg.avg)">{{ signed(avg.avg) }}</b></template
               ><HelpButton :text="t('income.historyNote')"
             /></span>
           </div>
@@ -1140,16 +1139,16 @@ function exportCsv() {
           <span class="text-12 text-ink-3 tabular-nums"
             >{{ t('income.aside.leftNow') }}
             <b
+              :class="left < 0 ? 'text-warn-ink' : 'text-rest-ink'"
               data-testid="box-left"
-              :style="{ color: left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
               >{{ fmtMoney(left) }}</b
             ></span
           >
           <span class="text-12 text-ink-3 tabular-nums"
             >{{ t('income.box.leftTitle') }}
             <b
+              :class="diffInk(income.diff)"
               data-testid="box-diff"
-              :style="{ color: diffInk(income.diff) }"
               >{{ signed(income.diff) }}</b
             ></span
           >

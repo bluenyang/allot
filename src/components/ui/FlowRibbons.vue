@@ -15,7 +15,7 @@ import { hideTip, tip, vTip } from '../../lib/tooltip'
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
 import IconTile from './IconTile.vue'
-import type { Tone } from './tone'
+import { asStroke, type Tone } from './tone'
 
 export interface FlowNode {
   key: string
@@ -120,17 +120,18 @@ const amountPx = (n: FlowNode) =>
       ),
     ),
   )
-const border = (n: FlowNode) =>
+/** a card's border: picked (2px, the brand), dashed or short (the warning), a kind card (a hairline), the rest */
+const edge = (n: FlowNode) =>
   props.pick && props.selected === n.key
-    ? '2px solid var(--brand)'
+    ? 'border-2 border-brand px-2.75! py-2.25!'
     : n.dashed
-      ? '1px dashed var(--warn)'
+      ? 'border border-dashed border-warn'
       : n.warn
-        ? '1px solid var(--warn)'
+        ? 'border border-warn'
         : n.kind !== undefined
-          ? '1px solid var(--line)'
-          : '1px solid var(--line-2)'
-const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--card)')
+          ? 'border border-line'
+          : 'border border-line-2'
+const ground = (n: FlowNode) => (n.dashed || n.warn ? 'bg-warn-soft' : 'bg-card')
 </script>
 
 <template>
@@ -181,7 +182,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
           v-for="p in paths"
           :key="p.key"
           :d="p.d"
-          :stroke="p.color"
+          :class="asStroke(p.color)"
           :stroke-width="p.w"
           :stroke-opacity="opacity(p.key)"
           :data-link="p.key"
@@ -195,10 +196,15 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
         v-for="n in nodes"
         :key="n.key"
         class="absolute flex cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-14 leading-[1.3] text-ink hover:border-brand!"
-        :class="{
-          'focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2': pick,
-          'items-start! rounded-[12px]!': n.kind !== undefined,
-        }"
+        :class="[
+          edge(n),
+          ground(n),
+          {
+            'cursor-default!': !pick,
+            'focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2': pick,
+            'items-start! rounded-[12px]!': n.kind !== undefined,
+          },
+        ]"
         :type="pick ? 'button' : undefined"
         :data-node="n.key"
         :aria-pressed="pick ? (selected === n.key ? 'true' : 'false') : undefined"
@@ -208,10 +214,6 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
           top: `${n.y}px`,
           width: `${n.w}px`,
           height: `${n.h}px`,
-          cursor: pick ? 'pointer' : 'default',
-          border: border(n),
-          padding: pick && selected === n.key ? '9px 11px' : undefined,
-          background: ground(n),
         }"
         @click="pick && emit('pick', n.key)"
       >
@@ -259,8 +261,8 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
                 r.label
               }}</small
               ><b
+                :class="r.color ? r.color : undefined"
                 class="text-13 font-bold whitespace-nowrap tabular-nums [.frows_.st_&]:text-15 [.frows_.st_&]:font-extrabold"
-                :style="r.color ? { color: r.color } : undefined"
                 >{{ r.value }}</b
               ></span
             ></span
@@ -269,12 +271,9 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
             v-else
             class="flex min-w-0 items-center! items-start gap-1.5"
             ><b
-              class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums"
-              :style="{
-                fontSize: `${amountPx(n)}px`,
-                whiteSpace: 'nowrap',
-                color: n.bad || n.warn ? 'var(--warn-ink)' : (n.amountColor ?? 'var(--ink)'),
-              }"
+              class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums"
+              :class="n.bad || n.warn ? 'text-warn-ink' : (n.amountColor ?? 'text-ink')"
+              :style="{ fontSize: `${amountPx(n)}px` }"
               >{{ n.amount }}</b
             ><small
               v-if="n.tag"
@@ -307,12 +306,9 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
             >{{ n.sub }}</small
           >
           <b
-            class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums"
-            :style="{
-              fontSize: `${amountPx(n)}px`,
-              whiteSpace: 'nowrap',
-              ...(n.bad ? { color: 'var(--warn-ink)' } : {}),
-            }"
+            class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums"
+            :class="n.bad ? 'text-warn-ink' : 'text-ink'"
+            :style="{ fontSize: `${amountPx(n)}px` }"
             >{{ n.amount }}</b
           >
         </span>

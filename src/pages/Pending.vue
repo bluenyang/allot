@@ -351,15 +351,13 @@ function keepMat(a: Account, month: string) {
             </template>
             <template v-else>
               <span
+                :class="
+                  p.status === 'applied' && proposals.decided[p.id] !== 'reverted'
+                    ? 'text-income-ink'
+                    : undefined
+                "
                 class="pfn [.pc2-f_&]:flex [.pc2-f_&]:[flex:1_1_220px] [.pc2-f_&]:flex-col [.pc2-f_&]:gap-0.5 [.pc2-f_&]:text-12 [.pc2-f_&]:text-ink-3"
-                :style="{
-                  color:
-                    p.status === 'applied' && proposals.decided[p.id] !== 'reverted'
-                      ? 'var(--in-ink)'
-                      : undefined,
-                  fontWeight: 600,
-                  fontSize: '13px',
-                }"
+                :style="{ fontWeight: 600, fontSize: '13px' }"
                 >{{ handledNote(p) }}</span
               >
               <Button

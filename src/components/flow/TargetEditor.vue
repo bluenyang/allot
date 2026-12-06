@@ -332,10 +332,10 @@ async function confirmDelete() {
         />
         <ReadValue v-else>{{ groupSum }}</ReadValue>
         <span
+          :class="takenBy ? 'text-warn-ink' : undefined"
           class="mhint m-0 text-13 leading-[1.45] text-ink-3"
           data-testid="mode-hint"
           :aria-description="modeHint"
-          :style="takenBy ? { color: 'var(--warn-ink)' } : undefined"
           >{{ modeLine }}</span
         >
       </div>
@@ -419,8 +419,8 @@ async function confirmDelete() {
         >{{ t('common.back') }}</Button
       >
       <span
+        :class="pastWarn ? 'text-warn-ink' : undefined"
         class="grow text-13 text-ink-3"
-        :style="pastWarn ? { color: 'var(--warn-ink)' } : undefined"
         data-testid="tg-past"
         >{{ pastWarn || t('common.stepOf', { n: step, total: 2 }) }}</span
       >

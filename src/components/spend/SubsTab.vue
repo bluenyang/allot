@@ -190,29 +190,29 @@ const paidCell = (
   const l = r.line
   if (l) {
     if (l.confirmed && l.diff === 0)
-      return { icon: 'check', color: 'var(--in-ink)', text: t('spending.d22.subOk') }
+      return { icon: 'check', color: 'text-income-ink', text: t('spending.d22.subOk') }
     if (l.confirmed)
       return {
         icon: 'alert',
-        color: 'var(--warn-ink)',
+        color: 'text-warn-ink',
         text: `${fmtMoney(l.actual ?? 0)} · ${r.mk?.d ?? ''}`,
       }
     const first = [...l.dates].sort()[0] ?? ''
     return first && first <= today
       ? {
           icon: 'alert',
-          color: 'var(--warn-ink)',
+          color: 'text-warn-ink',
           text: t('spending.d22.subMissing', { date: md(first) }),
         }
       : {
           icon: 'receipt',
-          color: 'var(--ink-3)',
+          color: 'text-ink-3',
           text: t('spending.d22.subWait', { date: md(first) }),
         }
   }
   return {
     icon: 'calendar',
-    color: 'var(--ink-3)',
+    color: 'text-ink-3',
     text: r.next ? t('spending.d22.subNext', { month: mon(ymOfDay(ymd(r.next))) }) : '—',
   }
 }
@@ -322,7 +322,7 @@ const cmp = computed(() => {
 const planAmt = (i?: { sub: Subscription; monthly: number }) =>
   i ? `${firstLine(i.sub.plan) || '—'} · ${fmtMoney(i.monthly)}` : '—'
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmtMoney(Math.abs(n))}`
-const toneOf = (n: number) => (n > 0 ? 'var(--out-ink)' : n < 0 ? 'var(--in-ink)' : undefined)
+const toneOf = (n: number) => (n > 0 ? 'text-spend-ink' : n < 0 ? 'text-income-ink' : undefined)
 const previewNote = computed(() => {
   const { a, b } = cmp.value
   const d = b.transfer - a.transfer
@@ -647,8 +647,8 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 <span class="flex flex-col items-start gap-1"
                   ><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
                   <span
+                    :class="paidCell(r).color"
                     class="flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
-                    :style="{ color: paidCell(r).color }"
                     ><Icon
                       :name="paidCell(r).icon"
                       :size="15"
@@ -701,8 +701,8 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           </div>
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span
+              :class="paidCell(r).color"
               class="flex flex-wrap items-center gap-1.5! gap-2.5"
-              :style="{ color: paidCell(r).color }"
               ><Icon
                 :name="paidCell(r).icon"
                 :size="15"
@@ -796,8 +796,8 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 {{ planAmt(r.after) }}
               </td>
               <td
+                :class="toneOf(r.diff)"
                 class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5"
-                :style="{ color: toneOf(r.diff) }"
               >
                 {{ signed(r.diff) }}
               </td>
@@ -879,9 +879,9 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           }}</small></span
         >
         <b
+          :class="toneOf(r.effect)"
           v-if="r.effect !== null && Math.round(r.effect) !== 0"
           class="text-right text-14 font-semibold whitespace-nowrap tabular-nums"
-          :style="{ color: toneOf(r.effect) }"
           >{{ signed(Math.round(r.effect)) }}</b
         >
         <Pill
@@ -954,7 +954,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           :bars="series"
           :label="t('transferChart.ariaLabel')"
           width="100%"
-          current="var(--out)"
+          current="spend"
         />
       </div>
       <div class="relative overflow-x-auto">

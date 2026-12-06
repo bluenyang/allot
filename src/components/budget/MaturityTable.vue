@@ -140,7 +140,7 @@ const columns = computed(() => [
           v-else
           class="inline-flex flex-wrap items-center gap-2"
         >
-          <span :style="row.after ? undefined : { color: 'var(--ink-3)' }">{{
+          <span :class="row.after ? undefined : 'text-ink-3'">{{
             row.after || t('budget.maturity.afterNone')
           }}</span>
           <Button

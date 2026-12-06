@@ -281,9 +281,9 @@ const band = (m: string): MonthBand | undefined => {
   const no = m >= '2027-02' ? 2 : 1
   const st = m === '2026-08' || m === '2027-02'
   return {
-    color: no === 2 ? 'var(--brand)' : 'var(--c-none)',
+    color: no === 2 ? 'bg-brand' : 'bg-neutral',
     note: st ? `${no}단계` : undefined,
-    noteColor: no === 2 ? 'var(--brand)' : 'var(--ink-2)',
+    noteColor: no === 2 ? 'text-brand' : 'text-ink-2',
     aria: no === 2 ? '2단계 적금 증액' : '1단계 기본 분배',
   }
 }
@@ -656,7 +656,7 @@ const RATIO_DASH = [
     value: 1250000,
     color: markColour('in'),
     dashed: true,
-    bg: 'var(--in-bg)',
+    bg: 'bg-income-soft',
   },
 ]
 const dbarsNone = dbars.map((b, i) =>
@@ -666,7 +666,7 @@ const KV = [
   { k: '들어오는 날', v: '매달 25일 · 휴일이면 앞날' },
   { k: '받는 통장', v: '급여 통장' },
   { k: '분배', v: '26일 · 5곳' },
-  { k: '지난 4개월 평균 차이', v: `+${won(27520)}`, color: 'var(--rest-ink)', strong: true },
+  { k: '지난 4개월 평균 차이', v: `+${won(27520)}`, color: 'text-rest-ink', strong: true },
 ]
 const KNODES: FlowNode[] = NODES.filter((n) => n.key !== 'payL' && n.key !== 'house').map((n) => ({
   ...n,
@@ -800,9 +800,9 @@ const BOX = computed(() => [
   { name: '주택청약', sub: '27일 · 이체', dot: markColour('saving'), amount: won(100000) },
 ])
 const TBL = [
-  { a: '생활비 통장', b: won(890000), c: won(890000), d: '±₩0', fg: 'var(--ink-3)' },
-  { a: '△△은행 통장', b: won(260000), c: won(330000), d: sgn(70000), fg: 'var(--out-ink)' },
-  { a: '적금', b: won(400000), c: won(400000), d: '±₩0', fg: 'var(--ink-3)' },
+  { a: '생활비 통장', b: won(890000), c: won(890000), d: '±₩0', fg: 'text-ink-3' },
+  { a: '△△은행 통장', b: won(260000), c: won(330000), d: sgn(70000), fg: 'text-spend-ink' },
+  { a: '적금', b: won(400000), c: won(400000), d: '±₩0', fg: 'text-ink-3' },
 ]
 const TBL_COLS = [
   { key: 'a', label: '보냄', strong: true },
@@ -1391,11 +1391,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         {{ c.need }}
                       </td>
                       <td
+                        :class="c.res === '통과' ? 'text-income-ink' : 'text-warn-ink'"
                         class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
-                        :style="{
-                          fontWeight: 700,
-                          color: c.res === '통과' ? 'var(--in-ink)' : 'var(--warn-ink)',
-                        }"
+                        :style="{ fontWeight: 700 }"
                       >
                         {{ c.res }}
                       </td>
@@ -1455,19 +1453,20 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   class="grid grid-cols-[minmax(0,_1.2fr)_190px_minmax(0,_1fr)] items-baseline gap-3.5 border-b border-b-pale px-0 py-2.5 last:[border-bottom:0]"
                 >
                   <span
-                    :class="x.cls"
+                    :class="[
+                      x.cls,
+                      x.fg === '#16201B'
+                        ? 'text-ink'
+                        : x.fg === '#47534D'
+                          ? 'text-ink-2'
+                          : x.fg === '#2F3A35'
+                            ? 'text-label'
+                            : 'text-ink-3',
+                    ]"
                     :style="{
                       fontSize: `${x.fs}px`,
                       fontWeight: x.fw,
                       letterSpacing: x.ls,
-                      color:
-                        x.fg === '#16201B'
-                          ? 'var(--ink)'
-                          : x.fg === '#47534D'
-                            ? 'var(--ink-2)'
-                            : x.fg === '#2F3A35'
-                              ? 'var(--label)'
-                              : 'var(--ink-3)',
                       minWidth: 0,
                     }"
                     >{{ x.sample }}</span
@@ -2321,8 +2320,8 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     :bars="pbars"
                     label="적금 잔액 예상, 지금과 다섯 달"
                     width="320px"
-                    current="var(--send)"
-                    soft="var(--send-bg)"
+                    current="out"
+                    soft="out"
                     :height="130"
                     :goal="{ value: 4800000, label: '목표 480만' }"
                     :legend="{ solid: '지금 잔액', projected: '예상', goal: '목표' }"
@@ -2405,7 +2404,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       {
                         k: '이달 여유',
                         v: `−${won(20000)} 모자람`,
-                        color: 'var(--warn-ink)',
+                        color: 'text-warn-ink',
                         strong: true,
                       },
                     ]"
@@ -2436,7 +2435,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     <FlowMini
                       :head="MHEAD"
                       :items="MITEMS"
-                      color="var(--send)"
+                      color="text-send"
                       label="분배"
                       :selected="mpick"
                       @pick="(k) => (mpick = mpick === k ? null : k)"
@@ -2446,7 +2445,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     <FlowMini
                       :head="MHEAD2"
                       :items="MITEMS2"
-                      color="var(--out)"
+                      color="text-spend"
                       label="여유와 지출"
                       :selected="mpick"
                       @pick="(k) => (mpick = mpick === k ? null : k)"
@@ -2643,7 +2642,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     class="block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
                     >{{ selMark.estL }} →
                     <b class="font-bold text-label">{{ selMark.actL }}</b> <span
-                      :style="{ color: selMark.dfg }"
+                      :class="selMark.dfg"
                       >{{ selMark.d }}</span
                     ></small
                   >
@@ -2773,8 +2772,9 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   row-key="a"
                   ><template #cell="{ row, col }"
                     ><span
+                      :class="row.fg"
                       v-if="col === 'd'"
-                      :style="{ fontWeight: 700, color: row.fg }"
+                      :style="{ fontWeight: 700 }"
                       >{{ row.d }}</span
                     ><template v-else>{{ row[col] }}</template></template
                   ></DataTable
@@ -2829,7 +2829,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 <ResultBox
                   label="이 달 여유"
                   :value="won(-278250)"
-                  color="var(--warn-ink)"
+                  color="text-warn-ink"
                   hint="결과 상자 (.box2): 이 값이면 무엇이 바뀌나"
                 />
                 <SumLine
@@ -3052,7 +3052,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     ><small
                       v-if="x[1].hasD"
                       class="block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
-                      >{{ x[1].estL }} <span :style="{ color: x[1].dfg }">{{ x[1].d }}</span></small
+                      >{{ x[1].estL }} <span :class="x[1].dfg">{{ x[1].d }}</span></small
                     ></span
                   ><span class="text-12 text-ink-3">{{ x[2] }}</span>
                 </div>
@@ -3444,7 +3444,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   title="음악 구독 요금 바꾸기"
                   :diff="{ from: won(8690), to: won(10900) }"
                   apply="확인하면 바로 적용"
-                  :effect="{ text: `2026. 12 여유 ${sgn(-2210)}`, color: 'var(--warn-ink)' }"
+                  :effect="{ text: `2026. 12 여유 ${sgn(-2210)}`, color: 'text-warn-ink' }"
                   pickable
                   :picked="gPicked === 'p1'"
                   @pick="gPicked = 'p1'"
@@ -3469,7 +3469,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   state-tone="in"
                   title="목표 도달 · 비상금 통장"
                   :diff="{ from: won(300000), to: won(0) }"
-                  :effect="{ text: `2027. 01 여유 ${sgn(300000)}`, color: 'var(--rest-ink)' }"
+                  :effect="{ text: `2027. 01 여유 ${sgn(300000)}`, color: 'text-rest-ink' }"
                   dim
                   pickable
                   :picked="gPicked === 'p2'"
@@ -3707,7 +3707,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         <ResultBox
           label="이 달 여유"
           :value="won(-278250)"
-          color="var(--warn-ink)"
+          color="text-warn-ink"
           hint="저장하면 대기 중인 변경 없이 바로 반영돼요"
         />
       </template>
@@ -3755,7 +3755,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         (amt) => ({
           k: '이 달 여유',
           v: won(-278250 - (amt - (acts[adRow!.key]?.amt ?? adRow!.est))),
-          fg: 'var(--warn-ink)',
+          fg: 'text-warn-ink',
           sub: '예상 대신 이 금액으로 계산해요',
         })
       "
