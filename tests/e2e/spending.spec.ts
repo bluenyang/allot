@@ -160,8 +160,8 @@ test('(S-5) the reflection card: a salary-account one-off comes off the remainde
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/spend/general')
   await expect(card(page)).toBeVisible()
-  // spec 022 R-4: the card is titled 이 돈이 나가는 곳 and follows the page's month picker (the month title and the ⓘ text went)
-  await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('이 돈이 나가는 곳')
+  // spec 022 R-4: the card is titled 나가는 곳 (a short noun, 2026-12-06) and follows the page's month picker (the month title and the ⓘ text went)
+  await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('나가는 곳')
   await expect(col(page, 0)).toContainText('여유에서 빠지는 돈')
   await expect(col(page, 1)).toContainText('구독 이체에 더하는 돈')
   await expect(col(page, 2)).toContainText(/\d+월 여유/)
@@ -524,11 +524,21 @@ test('(S-6, S-7) the 일반 tab: rows, states, 반영 text, filters, counts and 
     await expect(gCards(page).nth(2).getByRole('group')).toHaveAttribute('aria-label', /^카드 ₩/)
     // the edit button opens the editor (W-7)
     await expect(page.getByRole('button', { name: `${names.bill} 수정` })).toBeEnabled()
-    // the note under the list names the billing day and links to the 할부 tab
-    await expect(page.locator('[data-testid="spfoot"]')).toContainText(
-      `카드는 청구일(매달 ${billingDay}일) 바로 앞 월급의 달이에요`,
-    )
-    await page.locator('[data-testid="spfoot"]').getByRole('link', { name: '할부' }).click()
+    // the note names the billing day and the 할부 tab: now the ? help of the tab note (2026-12-06), the app's drawn bubble
+    const noteHelp = page
+      .getByText(/^\d+월 일반 지출/)
+      .first()
+      .getByRole('button', { name: '도움말', exact: true })
+    await expect(async () => {
+      await noteHelp.hover()
+      await expect(page.getByRole('tooltip')).toContainText(
+        `카드는 청구일(매달 ${billingDay}일) 바로 앞 월급의 달이에요`,
+        { timeout: 500 },
+      )
+    }).toPass()
+    await expect(page.getByRole('tooltip')).toContainText('할부에 들어가요')
+    // the link inside the note went with it; the 할부 tab is the way to that tab
+    await page.getByRole('tab', { name: /^할부/ }).click()
     await expect(page).toHaveURL(/\/spend\/inst$/)
   })
   await page.goto('/spend/general')
