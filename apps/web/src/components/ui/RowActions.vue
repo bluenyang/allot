@@ -39,7 +39,10 @@ defineProps<{
 </script>
 
 <template>
-  <span class="racts inline-flex flex-none items-center justify-end gap-2.5">
+  <span
+    data-racts
+    class="group/racts inline-flex flex-none items-center justify-end gap-2.5"
+  >
     <span v-if="primary"
       ><Button
         sm

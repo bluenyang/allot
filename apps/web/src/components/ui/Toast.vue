@@ -19,7 +19,8 @@ defineEmits<{ action: []; close: [] }>()
 
 <template>
   <div
-    class="toast fixed bottom-6 left-[50%] z-90 flex max-w-[calc(100%-32px)] min-w-75 [transform:translateX(-50%)] items-center gap-2.5 rounded-[10px] bg-tip py-2 pr-2 pl-3.5 text-14 text-tip-ink shadow-[0_12px_32px_var(--sh-25)] max-[760px]:bottom-21 max-[760px]:min-w-0"
+    data-toast
+    class="group/toast fixed bottom-6 left-[50%] z-90 flex max-w-[calc(100%-32px)] min-w-75 [transform:translateX(-50%)] items-center gap-2.5 rounded-[10px] bg-tip py-2 pr-2 pl-3.5 text-14 text-tip-ink shadow-[0_12px_32px_var(--sh-25)] max-[760px]:bottom-21 max-[760px]:min-w-0"
     :role="error ? 'alert' : 'status'"
   >
     <Icon

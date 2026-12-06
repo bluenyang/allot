@@ -23,7 +23,7 @@ const cells = computed(() => monthCells({ ...props, year: year.value }))
 <template>
   <span
     data-testid="mppop"
-    class="absolute top-[calc(100%_+_6px)] left-0 z-41 flex w-78 flex-col gap-2 rounded-[12px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)] group-data-dlg/dlg:fixed [.mp.r_&]:right-0 [.mp.r_&]:left-auto"
+    class="absolute top-[calc(100%_+_6px)] left-0 z-41 flex w-78 flex-col gap-2 rounded-[12px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)] group-data-dlg/dlg:fixed group-data-r/mp:right-0 group-data-r/mp:left-auto"
     role="dialog"
     :aria-label="t('kit.pickMonth')"
   >
@@ -34,7 +34,7 @@ const cells = computed(() => monthCells({ ...props, year: year.value }))
     >
       <button
         data-testid="mpstep"
-        class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
+        class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 group-data-sm/mp:h-7 group-data-sm/mp:w-7 hover:bg-hover-2 hover:text-ink"
         type="button"
         :aria-label="t('kit.prevYear')"
         @click="year--"
@@ -47,7 +47,7 @@ const cells = computed(() => monthCells({ ...props, year: year.value }))
       <b class="text-16 font-extrabold tabular-nums">{{ lang === 'en' ? year : `${year}년` }}</b>
       <button
         data-testid="mpstep"
-        class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
+        class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 group-data-sm/mp:h-7 group-data-sm/mp:w-7 hover:bg-hover-2 hover:text-ink"
         type="button"
         :aria-label="t('kit.nextYear')"
         @click="year++"
@@ -64,10 +64,10 @@ const cells = computed(() => monthCells({ ...props, year: year.value }))
         v-for="c in cells"
         :key="c.ym"
         :class="[
-          'mpc',
+          'group/mpc',
           {
-            'on bg-brand! font-bold! text-on-brand!': c.on,
-            'now border! border-brand!': c.isNow,
+            'bg-brand! font-bold! text-on-brand!': c.on,
+            'border! border-brand!': c.isNow,
           },
         ]"
         type="button"
@@ -79,10 +79,10 @@ const cells = computed(() => monthCells({ ...props, year: year.value }))
         <span>{{ c.label }}</span
         ><small
           :class="c.nfg"
-          class="min-h-3.5 text-11 leading-3.5 font-bold [.mpc.on_&]:text-on-brand!"
+          class="min-h-3.5 text-11 leading-3.5 font-bold group-aria-pressed/mpc:text-on-brand!"
           >{{ c.note }}</small
         ><i
-          class="absolute right-2.5 bottom-1.25 left-2.5 h-0.75 rounded-[2px] [.mpc.on_&]:opacity-75"
+          class="absolute right-2.5 bottom-1.25 left-2.5 h-0.75 rounded-[2px] group-aria-pressed/mpc:opacity-75"
           :class="c.band"
         />
       </button>
