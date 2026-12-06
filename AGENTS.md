@@ -42,7 +42,7 @@ Allot — a self-hosted web app for personal money management: splitting the mon
 | `pnpm lint` | oxlint with `.oxlintrc.json` — gate |
 | `pnpm typecheck` | every package's `typecheck` (`pnpm -r`: core, api, web with `vue-tsc`) + `tsc -p tsconfig.json` for the root tests — gate |
 | `pnpm build` | `vite build` in `apps/web` → `apps/web/dist/` — gate |
-| `pnpm test:unit` | unit tests (`tsx --test tests/unit/*.test.ts`), no database — gate |
+| `pnpm test:unit` | unit tests (`tsx --test tests/unit/*.test.ts packages/core/tests/*.test.ts`), no database — gate |
 | `pnpm dev` / `pnpm dev:api` | Vite (`apps/web`) / API (`apps/api`) on the host (Docker is the default) |
 | `pnpm db:generate` | schema change → new migration in `apps/api/drizzle/` (commit it) |
 | `pnpm db:migrate` / `pnpm db:seed [file]` | apply migrations / upsert seed data and the login account |
@@ -74,6 +74,7 @@ Gates (`.agents/harness/gates.yaml`, order: format → lint → typecheck → bu
 - When the work departs from the plan, leave the plan file as it was agreed: collect each departure (what, why, its effect) in the completion report and the PR body. A departure that leaves the spec goes to the user first. This overrides step 5 of the `implement` skill (user, 2026-12-02).
 - **Tests carry a validity (`tests/validity.yaml`).** Every test has an entry: its file, exact title, the checked reason it exists and `valid_while` (`spec`, `file`, `rule`, `until`; all must hold). Before running unit or E2E tests, run `pnpm test:validity`: it names each test whose condition no longer holds, each test with no entry and each entry with no test (it only reads; exit 1). Delete every test it names as invalid, with its entry, in a `test: drop … (validity)` commit, then run the tests. A new test is added with its entry in the same commit; a test with no reason of that kind is not added. Gates are not changed for this (`.agents/harness/gates.yaml` needs the user's word).
 - Pure calculation goes in `packages/core/src/calc.ts` (imported as `@allot/core/calc`); types in `packages/core/src/data/types.ts`; pages in `apps/web/src/pages/`, shared UI in `apps/web/src/components/`.
+- Tests: the calculation's unit tests sit next to it in `packages/core/tests`; unit tests that import the API or the guard scripts are in `tests/unit`; API checks (`tests/api`) and E2E (`tests/e2e`) stay in the root `tests/`. `tests/validity.yaml` names every file by its path.
 - Every change goes to the API first; the store takes the server's answer (`apps/web/src/lib/store.ts`). New list editors use `EditSheet` + `useEditor`.
 - API bodies are validated with zod in `apps/api/src/validation.ts`; schema changes go through `pnpm db:generate`, never hand-written SQL. A data move that the schema diff cannot express goes in a `drizzle-kit generate --custom` migration.
 - **The repository is public** (origin `bluenyang/allot`). Never put the user's real data, account or product names, amounts or personal circumstances in code, copy, docs, commit messages or tests. Their data lives only in `.loctx/` and the database; allocation names are data (`allocation_target`).

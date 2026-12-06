@@ -24,7 +24,7 @@
     "e2e": "playwright test",
     "check:migrations": "sh scripts/check-migrations.sh",
     "check:logs": "node scripts/check-logs.mjs",
-    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:unit": "tsx --test tests/unit/*.test.ts packages/core/tests/*.test.ts",
     "test:validity": "node scripts/test-validity.mjs",
     "build:server": "pnpm --filter @allot/api build"
   },

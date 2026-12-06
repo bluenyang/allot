@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { accountMonthIn } from '@allot/core/accounts'
-import * as calc from '@allot/core/calc'
+import { accountMonthIn } from '../src/accounts'
+import * as calc from '../src/calc'
 import {
   accountFromGroup,
   bufferGauge,
@@ -18,7 +18,7 @@ import {
   projectAccount,
   yearContribution,
   type AccountState,
-} from '@allot/core/calc'
+} from '../src/calc'
 import type {
   Account,
   AllocationTarget,
@@ -27,8 +27,7 @@ import type {
   Phase,
   Priced,
   Spending,
-} from '@allot/core/data/types'
-
+} from '../src/data/types'
 import * as FIX from './fixtures/actuals-month'
 
 const S: Priced = {

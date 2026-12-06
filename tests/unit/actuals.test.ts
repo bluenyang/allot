@@ -1,5 +1,5 @@
 // spec 020 (0.1.10-rc.3) plan 1: actual amounts — what was really paid in place of the expected amount (R-1, R-2,
-// D-1…D-4). No database: the calc over a made-up month (tests/unit/fixtures/actuals-month.ts), the request schemas and
+// D-1…D-4). No database: the calc over a made-up month (packages/core/tests/fixtures/actuals-month.ts), the request schemas and
 // the resource's row rules. The API check (tests/api/actuals.mjs) writes them through the server.
 //   pnpm test:unit
 import assert from 'node:assert/strict'
@@ -31,7 +31,7 @@ import {
   SUBS,
   state,
   type CalcLike,
-} from './fixtures/actuals-month'
+} from '../../packages/core/tests/fixtures/actuals-month'
 
 // server/ops.ts reads the database module: a URL that is never connected to (as tests/unit/api-docs.test.ts)
 process.env.DATABASE_URL ??= 'postgres://nobody@127.0.0.1:1/none'
@@ -42,7 +42,10 @@ const { RESOURCES } = await import('../../apps/api/src/ops')
  * the actuals were read): `numbersOf` run with that file. With no actual written down, every number must stay this.
  */
 const BEFORE = JSON.parse(
-  readFileSync(new URL('./fixtures/actuals-month.before.json', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL('../../packages/core/tests/fixtures/actuals-month.before.json', import.meta.url),
+    'utf8',
+  ),
 )
 const C = calc as unknown as CalcLike
 const none: ReadonlySet<string> = new Set()
