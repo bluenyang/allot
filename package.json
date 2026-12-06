@@ -9,7 +9,7 @@
     "dev:api": "pnpm --filter @allot/api dev",
     "build": "pnpm --filter @allot/web build",
     "preview": "pnpm --filter @allot/web preview",
-    "lint": "oxlint",
+    "lint": "oxlint && node scripts/check-lines.mjs",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "typecheck": "pnpm -r --if-present typecheck && tsc -p tsconfig.json",
