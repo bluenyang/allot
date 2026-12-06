@@ -614,59 +614,59 @@
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Home.vue"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-1-regular-salary.spec.ts
   title: "on a phone nothing scrolls sideways and the tiles keep their names whole"
   reason: "spec 022 (design apply) spec.md:61,66 -> guards Income.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Income.vue"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-1-regular-salary.spec.ts
   title: "a regular income: added, edited to yearly (the day stays, the month comes beside it), deleted with its receipts — the question says so"
   reason: "spec 022 (design apply) spec.md:66,77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards Income.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Income.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-1-regular-salary.spec.ts
   title: "the salary's actual amount: 확인됨 with the difference and the 여유 moving by it; a second one adds up through the list; each removed alone"
   reason: "spec 020 (expected/confirmed) spec.md:36; spec 022 (design apply) spec.md:66 -> guards Income.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Income.vue"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-2-receipts-other.spec.ts
   title: "receipts written the old way — two in a month, no date, no source — read back the same; an empty amount is refused"
   reason: "spec 020 (expected/confirmed) spec.md:36; AGENTS.md convention: an old input is saved and read back by an E2E -> guards Income.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Income.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-2-receipts-other.spec.ts
   title: "other income: written for today, it adds to the month and to its 여유; edited; deleted after the question"
   reason: "spec 020 (expected/confirmed) spec.md:36; spec 022 (design apply) spec.md:66 -> guards Income.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Income.vue"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-2-receipts-other.spec.ts
   title: "(A-46) 월급: the amount saved and read back; under a pay basis a changed pay day is asked first — cancelled, nothing is saved and the dialog keeps what was typed; the calendar basis is not asked"
   reason: "spec 022 (design apply) spec.md:66,77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards Income.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Income.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-2-receipts-other.spec.ts
   title: '(A-47) a yearly income''s "다음" is the month whose period holds its date — a pay basis of the 25th puts the 28th in the next month; the calendar basis the month of its number'
   reason: "spec 022 (design apply) spec.md:66 -> guards Income.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Income.vue"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-2-receipts-other.spec.ts
   title: "the memo is a default field in every dialog: always shown, several lines, saved and read back as typed"
   reason: "spec 022 (design apply) spec.md:66,77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards Income.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Income.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/income.spec.ts
+- file: tests/e2e/income-2-receipts-other.spec.ts
   title: "on a phone, choosing 해마다 moves nothing: the month comes beside the day, the fields under it and the save button stay"
   reason: "spec 022 (design apply) spec.md:61,66 -> guards Income.vue"
   valid_while:
