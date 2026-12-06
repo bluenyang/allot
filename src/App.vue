@@ -15,9 +15,10 @@ import { t } from './i18n'
 import { api } from './lib/api'
 import { authClient } from './lib/auth-client'
 import { goalCount } from './lib/goals'
+import { inPreferencesQueue } from './lib/preferences-queue'
 import { setSideWidth, sideFolded, sideWidth, toggleSide } from './lib/sidebar'
 import { savePreferences, store } from './lib/store'
-import { hideToast, toast } from './lib/toast'
+import { hideToast, showToast, toast } from './lib/toast'
 
 interface Me {
   name: string
@@ -72,8 +73,11 @@ onBeforeUnmount(() => wide.removeEventListener('change', onWide))
 const theme = computed<'light' | 'dark' | 'system'>({
   get: () => store.preferences.themeMode,
   set: (m) => {
-    if (m !== store.preferences.themeMode)
-      void savePreferences({ ...store.preferences, themeMode: m })
+    if (m === store.preferences.themeMode) return
+    // on the same line as 설정's saves, so it never carries the old language or zone over one still on its way
+    inPreferencesQueue(() => savePreferences({ ...store.preferences, themeMode: m })).catch(
+      (e: Error) => showToast(e.message, { error: true }),
+    )
   },
 })
 

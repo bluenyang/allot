@@ -21,6 +21,7 @@ import { currencyUses, rateNum } from '../../lib/currency'
 import { dateText, money, moneyClass } from '../../lib/format'
 import { monthLine } from '../../lib/month'
 import { localToday } from '../../lib/now'
+import { inPreferencesQueue } from '../../lib/preferences-queue'
 import { runSteps } from '../../lib/session-guard'
 import {
   pricedSettings,
@@ -51,8 +52,7 @@ const c = (k: string, vars?: Record<string, string | number>) =>
   t(`currency.${k}` as MessageKey, vars)
 
 // ── 화면: language and time zone save at once ──
-/** The saves of this screen go one after the other: a pick made while one is on its way waits, then is merged onto what the server last answered (spec 010 A-21). */
-let queue: Promise<unknown> = Promise.resolve()
+/** The saves of this screen go one after the other, with the theme's too (src/lib/preferences-queue.ts): a pick made while one is on its way waits, then is merged onto what the server last answered (spec 010 A-21). */
 function saveNow(patch: Partial<Preferences>, after?: () => void, done = g('themeApplied')) {
   const scope = sessionScope()
   const run = async () => {
@@ -68,9 +68,7 @@ function saveNow(patch: Partial<Preferences>, after?: () => void, done = g('them
       if (scope.alive()) showToast((e as Error).message, { error: true })
     }
   }
-  const next = queue.then(run)
-  queue = next
-  return next
+  return inPreferencesQueue(run)
 }
 type LangChoice = 'browser' | 'ko' | 'en'
 const langChoice = computed<LangChoice>({

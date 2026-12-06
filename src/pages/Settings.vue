@@ -18,6 +18,7 @@ import type { Preferences } from '../data/types'
 import { t } from '../i18n'
 import { api } from '../lib/api'
 import { authClient } from '../lib/auth-client'
+import { inPreferencesQueue } from '../lib/preferences-queue'
 import { savePreferences, sessionScope, store } from '../lib/store'
 import { showToast } from '../lib/toast'
 
@@ -45,7 +46,8 @@ const mode = computed<Preferences['themeMode']>({
   set: (m) => {
     if (m === store.preferences.themeMode) return
     const scope = sessionScope()
-    savePreferences({ ...store.preferences, themeMode: m })
+    // after any earlier preferences save, on the preferences as they are then (src/lib/preferences-queue.ts)
+    inPreferencesQueue(() => savePreferences({ ...store.preferences, themeMode: m }))
       .then(() => {
         if (scope.alive()) showToast(t('settings.general.themeApplied'))
         return undefined
