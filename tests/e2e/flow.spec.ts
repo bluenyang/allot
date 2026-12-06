@@ -198,6 +198,7 @@ test.describe.serial('자금 흐름', () => {
         'true',
       )
       await page.getByRole('option', { name: 'Demo Trip', exact: true }).click()
+      await d.getByTestId('tg-next').click() // the memo is on step 2 (기간·메모)
       await d.locator('textarea').fill('first line\nsecond line')
       await d.getByRole('button', { name: '저장' }).click()
       await expect(d).toBeHidden()
