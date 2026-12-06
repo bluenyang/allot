@@ -8,6 +8,7 @@ import { RouterView, useRoute } from 'vue-router'
 import BottomNav from './components/shell/BottomNav.vue'
 import { pageName, type ShellUser } from './components/shell/menu'
 import MoreSheet from './components/shell/MoreSheet.vue'
+import NoticeDialog from './components/shell/NoticeDialog.vue'
 import PhoneHead from './components/shell/PhoneHead.vue'
 import SearchDialog from './components/shell/SearchDialog.vue'
 import Sidebar from './components/shell/Sidebar.vue'
@@ -64,6 +65,8 @@ const pendingN = computed(() => store.pendingProposals + goalCount.value)
 
 // 검색 (spec 013 S-19): the sidebar's box, the phone head's button, and Ctrl/⌘+K from anywhere.
 const searchOpen = ref(false)
+// 알림 (spec 013 S-20): the bell of the sidebar and of the phone head opens the list of what needs the user.
+const noticesOpen = ref(false)
 const onSearchKey = (e: KeyboardEvent) => {
   if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
     e.preventDefault()
@@ -87,6 +90,7 @@ watch(
   () => {
     moreOpen.value = false
     searchOpen.value = false
+    noticesOpen.value = false
   },
 )
 const wide = window.matchMedia('(min-width: 761px)')
@@ -132,12 +136,14 @@ const toastAction = () => {
       @width="setSideWidth"
       @logout="logout"
       @search="searchOpen = true"
+      @notices="noticesOpen = true"
     />
     <div class="flex min-w-0 flex-1 flex-col">
       <PhoneHead
         v-model:theme="theme"
         :title="pageName(page)"
         @search="searchOpen = true"
+        @notices="noticesOpen = true"
       />
       <!-- a failed save: the screen has gone back to the saved values; this says why, until it is closed (store.ts `save`) -->
       <div
@@ -191,6 +197,10 @@ const toastAction = () => {
     v-if="searchOpen && !route.meta.bare"
     :admin="!!user?.admin"
     @close="searchOpen = false"
+  />
+  <NoticeDialog
+    v-if="noticesOpen && !route.meta.bare"
+    @close="noticesOpen = false"
   />
   <Toast
     v-if="toast.message"

@@ -996,3 +996,9 @@
   valid_while:
     - spec: "022"
     - file: "src/components/shell/SearchDialog.vue"
+- file: tests/e2e/shell-restored.spec.ts
+  title: "(spec 013 S-20) notifications: the bell lists a payment due within 3 days; it opens its page; 모두 읽음 marks it read"
+  reason: "spec 013 S-20 and spec 016 S-1 (the bell and its marks on the account) kept by spec 022 + the user, 2026-12-06: 살려 -> guards shell/NoticeDialog.vue and NoticeBell.vue"
+  valid_while:
+    - spec: "022"
+    - file: "src/components/shell/NoticeDialog.vue"

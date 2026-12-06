@@ -26,6 +26,7 @@ async function api(
   const text = await r.text()
   return { status: r.status(), json: text ? (JSON.parse(text) as unknown) : null }
 }
+const kst = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10)
 const sub = (name: string, nextDate: string) => ({
   name,
   category: 'tool',
@@ -39,6 +40,9 @@ const sub = (name: string, nextDate: string) => ({
   path: 'direct',
   verified: false,
 })
+
+const dayAdd = (iso: string, n: number) =>
+  new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
 
 /** Hover a 도움말 button until the app's one drawn bubble shows (it hides on a scroll). */
 async function tipText(tip: Locator) {
@@ -109,5 +113,47 @@ test('(spec 013 S-19) search: Ctrl+K opens it, a marked row is found by part of 
     await expect(input).toBeHidden()
   } finally {
     if (id) await api(request, 'DELETE', `/api/subscriptions/${id}`)
+  }
+})
+
+test('(spec 013 S-20) notifications: the bell lists a payment due within 3 days; it opens its page; 모두 읽음 marks it read', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const name = `${MARK}-bell`
+  let id = ''
+  let before: string[] = []
+  try {
+    const r = await api(request, 'POST', '/api/subscriptions', sub(name, dayAdd(kst(), 2)))
+    expect(r.status).toBe(201)
+    id = (r.json as { id: string }).id
+    before = ((await api(request, 'GET', '/api/notices/marks')).json as { read: string[] }).read
+    await page.goto('/')
+    await expect(page.getByTestId('home-summary')).toBeVisible()
+    const bell = page.getByRole('button', { name: /^알림 · 읽지 않음 \d+건$/ })
+    await bell.click()
+    const pop = page.getByRole('dialog', { name: '알림' })
+    const row = pop.getByRole('button').filter({ hasText: `${name} 결제 D-2` })
+    await expect(row).toHaveCount(1)
+    await expect(row).toContainText('₩7,000')
+    await expect(row.getByRole('img', { name: '읽지 않음' })).toHaveCount(1)
+    await pop
+      .getByRole('group', { name: '알림 종류' })
+      .getByRole('button', { name: '결제' })
+      .click()
+    await expect(row).toHaveCount(1)
+    await pop.getByRole('button', { name: '모두 읽음' }).click()
+    await expect(row.getByRole('img', { name: '읽지 않음' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: '알림 · 읽지 않음 0건' })).toBeVisible()
+    await row.click()
+    await expect(pop).toBeHidden()
+    await expect(page).toHaveURL(/\/spend\/subs/)
+  } finally {
+    if (id) await api(request, 'DELETE', `/api/subscriptions/${id}`)
+    // the marks this run added go again (the account's, shared with every browser)
+    const now = ((await api(request, 'GET', '/api/notices/marks')).json as { read: string[] }).read
+    const added = now.filter((m) => !before.includes(m))
+    if (added.length) await api(request, 'POST', '/api/notices/marks', { read: { drop: added } })
   }
 })

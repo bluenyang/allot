@@ -4,9 +4,10 @@
 import { t } from '../../i18n'
 import IconButton from '../ui/IconButton.vue'
 import ThemeSwitch from '../ui/ThemeSwitch.vue'
+import NoticeBell from './NoticeBell.vue'
 
 defineProps<{ title: string }>()
-defineEmits<{ search: [] }>()
+defineEmits<{ search: []; notices: [] }>()
 const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true })
 </script>
 
@@ -23,7 +24,7 @@ const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true
       :label="t('shell.searchOpen')"
       :tip="t('shell.search')"
       @click="$emit('search')"
-    /><ThemeSwitch
+    /><NoticeBell @click="$emit('notices')" /><ThemeSwitch
       v-model="theme"
       compact
     />

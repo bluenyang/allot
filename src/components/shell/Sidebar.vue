@@ -16,6 +16,7 @@ import Kbd from '../ui/Kbd.vue'
 import Logo from '../ui/Logo.vue'
 import ThemeSwitch from '../ui/ThemeSwitch.vue'
 import { GROUPS, ICON, SOON, pageName, pathOf, type ShellUser } from './menu'
+import NoticeBell from './NoticeBell.vue'
 
 const props = defineProps<{
   page: string
@@ -30,6 +31,7 @@ const emit = defineEmits<{
   width: [px: number, done: boolean]
   logout: []
   search: []
+  notices: []
 }>()
 const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true })
 const soonLabel = (id: string) => `${pageName(id)} · ${t('shell.soon')}`
@@ -123,6 +125,7 @@ watch(() => props.folded, up)
           ><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span
         >
       </button>
+      <NoticeBell @click="emit('notices')" />
     </div>
     <nav
       :aria-label="t('shell.menu')"
@@ -300,6 +303,7 @@ watch(() => props.folded, up)
         :label="t('shell.searchOpen')"
         @click="emit('search')"
       />
+      <NoticeBell @click="emit('notices')" />
       <RouterLink
         class="relative flex h-10 min-h-10 w-11 items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink no-underline hover:bg-hover"
         v-for="id in lower"
