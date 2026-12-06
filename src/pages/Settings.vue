@@ -121,7 +121,7 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
         aria-hidden="true"
         >{{ (me.name || me.email).slice(0, 1) }}</span
       >
-      <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+      <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
         ><b
           class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
           >{{ me.name || me.email }}</b
@@ -195,7 +195,6 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
                 v-model="mode"
                 :items="MODES"
                 labelledby="set-mode"
-                class="setmodes"
               />
               <span class="text-12 text-ink-3">{{ t('settings.d22.modeHint') }}</span>
             </div>

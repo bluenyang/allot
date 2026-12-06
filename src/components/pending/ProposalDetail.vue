@@ -63,7 +63,7 @@ const effects = computed(() =>
 
 <template>
   <div
-    class="pdet flex flex-col gap-3"
+    class="flex flex-col gap-3"
     :data-detail="p.id"
   >
     <DiffLine
@@ -79,7 +79,7 @@ const effects = computed(() =>
       class="flex flex-col gap-1.5"
       data-row
     >
-      <span class="pdrh flex flex-wrap items-center gap-1.5 text-13"
+      <span class="flex flex-wrap items-center gap-1.5 text-13"
         ><Pill :tone="opTone(c)">{{ t(`history.op.${c.op}`) }}</Pill
         ><b class="wrap-anywhere">{{ rowTarget(c) }}</b></span
       >
@@ -113,7 +113,7 @@ const effects = computed(() =>
       </section>
     </template>
     <div
-      class="peff flex flex-wrap justify-between gap-x-2.5 gap-y-1.5 rounded-[10px] bg-soft px-3.5 py-3 text-14"
+      class="flex flex-wrap justify-between gap-x-2.5 gap-y-1.5 rounded-[10px] bg-soft px-3.5 py-3 text-14"
     >
       <span class="text-ink-3">{{ t('pending.asideEff') }}</span>
       <span

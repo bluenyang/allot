@@ -90,7 +90,7 @@ const picked = ref(false)
 
     <div
       v-else
-      class="devparts flex flex-col gap-4"
+      class="flex flex-col gap-4"
     >
       <p class="m-0 text-12 text-ink-3">{{ t('dev.parts.lead') }}</p>
       <section

@@ -5,7 +5,7 @@ defineProps<{ label: string; value: string; color?: string; hint?: string }>()
 
 <template>
   <div
-    class="box2 flex flex-col gap-1.5 rounded-[8px] border border-brand-line bg-sel px-3.5 py-3 text-14"
+    class="flex flex-col gap-1.5 rounded-[8px] border border-brand-line bg-sel px-3.5 py-3 text-14"
   >
     <div
       data-testid="sh"

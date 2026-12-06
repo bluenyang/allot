@@ -198,9 +198,12 @@ function keepMat(a: Account, month: string) {
         :aria-label="t('pending.title')"
       >
         <p
-          class="pnote m-0 flex items-start gap-2.5 rounded-card border border-line bg-card px-4 py-3 text-13 leading-[1.5] text-ink-3"
+          class="m-0 flex items-start gap-2.5 rounded-card border border-line bg-card px-4 py-3 text-13 leading-[1.5] text-ink-3"
         >
-          <Icon name="clock" /><span
+          <Icon
+            class="w-4 h-4 mt-0.5"
+            name="clock"
+          /><span
             >{{ t('pending.leftLabel') }}
             <b
               class="text-ink tabular-nums"

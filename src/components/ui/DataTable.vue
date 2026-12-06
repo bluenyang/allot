@@ -41,7 +41,7 @@ const fill = computed(() => props.columns.some((c) => c.fill))
             >
               <span
                 v-if="c.act"
-                class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
+                class="sr-only"
                 >{{ c.label }}</span
               ><template v-else>{{ c.label }}</template>
             </th>

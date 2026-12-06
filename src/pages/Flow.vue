@@ -1197,7 +1197,7 @@ function exportCsv() {
             class="sch flex flex-wrap items-baseline justify-between gap-2"
           >
             <div
-              class="klegend flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
+              class="flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
               aria-hidden="true"
             >
               <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -1266,7 +1266,7 @@ function exportCsv() {
             :label="barLabel"
             data-testid="flow-bar"
           />
-          <div class="hrow flex flex-wrap items-center justify-end gap-2! gap-2.5">
+          <div class="flex flex-wrap items-center justify-end gap-2! gap-2.5">
             <Button
               sm
               icon="plus"
@@ -1528,7 +1528,7 @@ function exportCsv() {
           <PanelSection :title="t('flow.phaseRest', { ym: ymLabel(phaseView.start) })">
             <b
               data-testid="big"
-              class="big tabular-nums"
+              class="tabular-nums"
               :style="{ color: phaseView.fig.rest < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
               >{{ fmtMoney(phaseView.fig.rest) }}</b
             >
@@ -1576,7 +1576,7 @@ function exportCsv() {
             /></template>
             <b
               data-testid="big"
-              class="big text-income-ink tabular-nums"
+              class="text-income-ink tabular-nums"
               >{{ fmtMoney(pickedIncome.amount) }}</b
             >
             <PanelRow
@@ -1663,7 +1663,7 @@ function exportCsv() {
             >
             <b
               data-testid="big"
-              class="big text-income-ink tabular-nums"
+              class="text-income-ink tabular-nums"
               >{{ fmtMoney(pickedAccount.inSum) }}</b
             >
             <div
@@ -1837,7 +1837,7 @@ function exportCsv() {
             data-testid="acc-left"
           >
             <b
-              class="big tabular-nums"
+              class="tabular-nums"
               data-testid="left-here"
               :style="{ color: pickedAccount.left < 0 ? 'var(--warn-ink)' : 'var(--rest-ink)' }"
               >{{ fmtMoney(pickedAccount.left) }}</b
@@ -2044,7 +2044,7 @@ function exportCsv() {
             >
             <b
               data-testid="big"
-              class="big text-spend-ink tabular-nums"
+              class="text-spend-ink tabular-nums"
               >{{ fmtMoney(pickedOutgo.amount) }}</b
             >
             <div>

@@ -1,8 +1,8 @@
 // Runtime theme (spec 007 S-7): the user's primary and accent colours become the colour tokens of
-// src/style.css, light and dark, with every text/background pair kept at WCAG 4.5:1 — a colour that
+// src/styles/tokens.css, light and dark, with every text/background pair kept at WCAG 4.5:1 — a colour that
 // would fall short is darkened (light) or lightened (dark) until it passes. Dark colours come from
 // the canvas `lift` formula (spec 010 S-2). derive() is pure; the
-// defaults it gives equal the tokens in style.css (tests/unit/theme.test.ts checks that).
+// defaults it gives equal the tokens in styles/tokens.css (tests/unit/theme.test.ts checks that).
 import type { Preferences } from '../data/types'
 
 export const DEFAULT_PRIMARY = '#14705A'
@@ -24,7 +24,7 @@ export const ACCENT_PRESETS: [string, string][] = [
 
 const WHITE = '#FFFFFF'
 const BLACK = '#000000'
-/** Grounds and text the colours sit on (style.css). */
+/** Grounds and text the colours sit on (styles/tokens.css). */
 export const GROUND = {
   light: { bg: '#F5F6F5', surface: '#FFFFFF', surface2: '#F9FAF9', text: '#16201B' },
   dark: { bg: '#0F1011', surface: '#17181A', surface2: '#1D1F21', text: '#ECEDEE' },
@@ -169,7 +169,7 @@ function fillDark(c: string, ink: string, ground: string): { fill: string; ink: 
 
 export type Tokens = Record<string, string>
 
-/** The colour tokens for one mode. Neutrals, semantic colours and the dark selected grounds stay in style.css. */
+/** The colour tokens for one mode. Neutrals, semantic colours and the dark selected grounds stay in styles/tokens.css. */
 export function derive(primary: string, accent: string, mode: 'light' | 'dark'): Tokens {
   const g = GROUND[mode]
   const P = primary.toUpperCase()
@@ -221,7 +221,7 @@ const block = (t: Tokens) =>
     .map(([k, v]) => `--${k}:${v}`)
     .join(';')
 
-/** CSS that overrides the colour tokens in both modes, mirroring the three blocks of style.css. */
+/** CSS that overrides the colour tokens in both modes, mirroring the three blocks of styles/tokens.css. */
 export function themeCss(primary: string, accent: string): string {
   const light = block(derive(primary, accent, 'light'))
   const dark = block(derive(primary, accent, 'dark'))

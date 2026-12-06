@@ -17,7 +17,7 @@ defineProps<{ from: string; to: string; box?: boolean }>()
     ><Icon
       name="chev-r"
       class="size-4 text-ink-3"
-    /><span class="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]">→</span
+    /><span class="sr-only">→</span
     ><b class="font-bold whitespace-nowrap text-ink tabular-nums">{{ to }}</b></span
   >
 </template>

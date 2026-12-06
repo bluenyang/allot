@@ -248,7 +248,7 @@ const mcpOn = ref(true)
       >
       <ul
         v-if="keys.length"
-        class="setlist m-0 flex list-none flex-col p-0"
+        class="m-0 flex list-none flex-col p-0"
       >
         <li
           class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
@@ -260,7 +260,7 @@ const mcpOn = ref(true)
             icon="key"
             tone="none"
           />
-          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
             ><b
               class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
               >{{ k.name }} <Pill :tone="writes(k) ? 'in' : 'none'">{{ scope(k) }}</Pill></b
@@ -344,14 +344,14 @@ const mcpOn = ref(true)
           >{{ t('settings.d22.addModel') }}</SoonButton
         >
       </div>
-      <ul class="setlist m-0 flex list-none flex-col p-0">
+      <ul class="m-0 flex list-none flex-col p-0">
         <li
           v-for="p in PROVIDERS"
           :key="p"
           aria-disabled="true"
           class="off flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3 opacity-70"
         >
-          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
             ><b
               class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
               >{{ p }}</b

@@ -61,6 +61,7 @@ async function write() {
     @close="emit('close')"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('income.salaryEditor.amount')"
       req
@@ -70,6 +71,7 @@ async function write() {
         data-testid="sal-amount"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id, lid }"
       :label="t('income.salaryEditor.day')"
       :hint="t('income.salaryEditor.dayHint')"

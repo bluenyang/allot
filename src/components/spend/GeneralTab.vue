@@ -268,18 +268,20 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 
 <template>
   <div
-    class="spbody flex min-w-0 flex-col"
+    class="flex min-w-0 flex-col"
     data-testid="spend-general"
   >
     <div
       class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
     >
       <Seg
+        class="max-w-full! overflow-x-auto!"
         v-model="scope"
         :items="scopeOpts"
         :label="t('spending.d22.scopeLabel')"
       />
       <Seg
+        class="max-w-full! overflow-x-auto!"
         v-model="status"
         :items="statusOpts"
         :label="t('spending.gen.byStatus')"
@@ -350,10 +352,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               scope="col"
               class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
             >
-              <span
-                class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
-                >{{ t('common.edit') }}</span
-              >
+              <span class="sr-only">{{ t('common.edit') }}</span>
             </th>
           </tr>
         </thead>
@@ -416,7 +415,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
             <td
               class="border-b border-b-pale px-3.5 py-2.5 align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
             >
-              <span class="hrow flex flex-wrap items-center gap-1.5! gap-2.5"
+              <span class="flex flex-wrap items-center gap-1.5! gap-2.5"
                 ><Mark
                   v-if="r.mk"
                   :mark="r.mk"
@@ -459,7 +458,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         :data-spending="r.s.id"
       >
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
+          <span class="flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
             ><b
               class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold text-ellipsis whitespace-nowrap"
               v-ell
@@ -476,7 +475,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           />
         </div>
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
+          <span class="flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
             ><small class="text-12 text-ink-3"
               >{{ t('spending.d22.colExpected') }} {{ fmtMoney(r.krw)
               }}<template v-if="r.orig"> · {{ r.orig }}</template></small
@@ -484,7 +483,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               actualText(r)
             }}</b></span
           >
-          <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5">
+          <span class="flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5">
             <RowActions
               :slots="2"
               :items="acts(r)"
@@ -507,7 +506,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
     >
       <div
         data-testid="spk"
-        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+        class="flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
       >
         <div
           data-testid="sch"
@@ -522,7 +521,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         </div>
         <b
           data-testid="spkv"
-          class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          class="text-20 font-bold wrap-anywhere tabular-nums"
           >{{ fmtMoney(k1.total) }}</b
         >
         <span class="text-12 text-ink-3">{{ k1.n ? k1.names : t('spending.gen.k1Empty') }}</span>
@@ -533,7 +532,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
       </div>
       <div
         data-testid="spk"
-        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+        class="flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
       >
         <div
           data-testid="sch"
@@ -550,7 +549,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         </div>
         <b
           data-testid="spkv"
-          class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          class="text-20 font-bold wrap-anywhere tabular-nums"
           >{{ fmtMoney(k2.total) }}
           <small class="text-12 font-semibold text-ink-3">{{ k2.range }}</small></b
         >
@@ -573,7 +572,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
       </div>
       <div
         data-testid="spk"
-        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+        class="flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
       >
         <div
           data-testid="sch"
@@ -590,7 +589,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         </div>
         <b
           data-testid="spkv"
-          class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          class="text-20 font-bold wrap-anywhere tabular-nums"
           >{{ fmtMoney(k3.total) }}</b
         >
         <RatioBar

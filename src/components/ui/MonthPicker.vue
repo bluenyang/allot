@@ -106,6 +106,7 @@ function esc(e: KeyboardEvent) {
 
 <template>
   <component
+    class="max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:[flex:1_1_auto] max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:min-w-0 max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:flex"
     :is="field ? 'div' : 'span'"
     :class="{ 'flex flex-wrap items-center gap-1.5': field }"
     ><span
@@ -142,12 +143,14 @@ function esc(e: KeyboardEvent) {
           @click="toggle"
         >
           <Icon
+            class="first:text-brand"
             name="calendar"
             :size="16"
           /><span
             class="flex-1 text-left max-[760px]:[.phm_.mptrig>&]:overflow-hidden max-[760px]:[.phm_.mptrig>&]:text-ellipsis max-[760px]:[.phm_.mptrig>&]:whitespace-nowrap"
             >{{ label }}</span
           ><Icon
+            class="first:text-brand"
             name="chev-d"
             :size="14"
           />
@@ -193,7 +196,7 @@ function esc(e: KeyboardEvent) {
         >
           <span
             data-testid="mphead"
-            class="mphead flex items-center justify-between"
+            class="flex items-center justify-between"
             :data-year="year"
           >
             <button
@@ -258,7 +261,7 @@ function esc(e: KeyboardEvent) {
             class="flex items-center justify-between gap-2 border-t border-t-pale pt-2 text-12 text-ink-3"
           >
             <button
-              class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+              class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
               type="button"
               @click="go(now)"
             >
@@ -266,7 +269,7 @@ function esc(e: KeyboardEvent) {
             </button>
             <button
               v-if="clearable && model"
-              class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+              class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
               type="button"
               @click="go('')"
             >

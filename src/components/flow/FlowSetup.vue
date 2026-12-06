@@ -215,7 +215,7 @@ const round = computed({
         data-testid="accounts-card"
       >
         <template #actions>
-          <span class="hrow flex flex-wrap items-center gap-2! gap-2.5">
+          <span class="flex flex-wrap items-center gap-2! gap-2.5">
             <Button
               sm
               icon="plus"
@@ -246,15 +246,14 @@ const round = computed({
             <template #cell="{ row, col }">
               <span
                 v-if="col === 'name'"
-                class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5 gap-x-2.5! gap-y-1!"
+                class="flex flex-nowrap! flex-wrap items-center gap-2.5 gap-x-2.5! gap-y-1!"
               >
                 <IconTile
                   :icon="row.icon"
                   tone="bal"
                 />
                 <span class="flex min-w-0 flex-col">
-                  <span
-                    class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5 gap-x-2! gap-y-1!"
+                  <span class="flex flex-nowrap! flex-wrap items-center gap-2.5 gap-x-2! gap-y-1!"
                     ><b
                       class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
                       v-ell
@@ -407,7 +406,7 @@ const round = computed({
       data-testid="living-list"
     >
       <template #actions
-        ><span class="hrow flex flex-wrap items-center gap-2.5 gap-2.5!"
+        ><span class="flex flex-wrap items-center gap-2.5 gap-2.5!"
           ><b class="tabular-nums">{{ fmtMoney(livingNow.sum) }}</b
           ><OpenLink
             to="/living"
@@ -421,7 +420,7 @@ const round = computed({
           :key="l.item.id"
           class="fld flex min-w-0 flex-col gap-1! gap-1.5"
         >
-          <span class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5"
+          <span class="flex flex-nowrap! flex-wrap items-center gap-2.5"
             ><span class="min-w-0 grow wrap-anywhere">{{ l.item.name }}</span
             ><span class="whitespace-nowrap tabular-nums"
               ><b>{{ fmtMoney(l.amount) }}</b> <small class="text-12 text-ink-3">{{
@@ -430,7 +429,7 @@ const round = computed({
             ></span
           >
           <span
-            class="prog block h-1.5 overflow-hidden rounded-[3px] bg-pale"
+            class="block h-1.5 overflow-hidden rounded-[3px] bg-pale"
             aria-hidden="true"
             ><i
               class="block h-full rounded-[3px]"
@@ -505,7 +504,7 @@ const round = computed({
         </Field>
       </div>
       <div
-        class="foot flex items-center gap-2 rounded-[0_0_var(--r-card)_var(--r-card)] bg-hover px-4 py-3"
+        class="flex items-center gap-2 rounded-[0_0_var(--r-card)_var(--r-card)] bg-hover px-4 py-3"
       >
         <span
           class="min-w-0 grow text-12 text-ink-3"

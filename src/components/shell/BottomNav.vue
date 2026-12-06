@@ -66,17 +66,17 @@ const moreLabel = computed(() =>
     }"
   >
     <RouterLink
-      class="relative flex flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center"
+      class="relative flex flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center [.dsys_.is-phone_&]:min-h-12 [.dsys_.is-phone_&]:justify-center"
       v-for="b in items"
       :key="b.id"
-      :class="['mi', { 'on bg-nav-on text-brand!': b.on }]"
+      :class="[{ 'on bg-nav-on text-brand!': b.on }]"
       :to="b.to"
       :aria-current="b.on ? 'page' : undefined"
     >
       <Icon :name="b.icon" />{{ b.label }}
     </RouterLink>
     <span
-      class="mi soon relative flex cursor-default flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-off no-underline opacity-70 max-[760px]:min-h-12 max-[760px]:justify-center"
+      class="relative flex cursor-default flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-off no-underline opacity-70 max-[760px]:min-h-12 max-[760px]:justify-center [.dsys_.is-phone_&]:min-h-12 [.dsys_.is-phone_&]:justify-center"
       aria-disabled="true"
       :aria-label="`${t('shell.tabs.pending')} · ${t('shell.soon')}`"
       ><Icon name="m-assistant" />{{ t('shell.tabs.pending')
@@ -87,8 +87,8 @@ const moreLabel = computed(() =>
       ></span
     >
     <button
-      class="relative flex cursor-pointer flex-col items-center gap-0.5 rounded-[7px] border-0 bg-transparent px-0 py-1.5 font-[inherit] text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center"
-      :class="['mi', { 'on bg-nav-on! text-brand!': moreOn }]"
+      class="relative flex cursor-pointer flex-col items-center gap-0.5 rounded-[7px] border-0 bg-transparent px-0 py-1.5 font-[inherit] text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center [.dsys_.is-phone_&]:min-h-12 [.dsys_.is-phone_&]:justify-center"
+      :class="[{ 'on bg-nav-on! text-brand!': moreOn }]"
       type="button"
       aria-haspopup="dialog"
       :aria-expanded="moreOpen ? 'true' : 'false'"

@@ -134,10 +134,10 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
 </script>
 
 <template>
-  <div class="dmap overflow-x-auto px-0 pt-1 pb-2 max-[760px]:hidden!">
+  <div class="overflow-x-auto px-0 pt-1 pb-2 max-[760px]:hidden!">
     <div
       v-if="cols?.length"
-      class="fcols relative mx-auto mt-0 mb-1.5 h-5.5 text-12 font-semibold text-ink-3"
+      class="relative mx-auto mt-0 mb-1.5 h-5.5 text-12 font-semibold text-ink-3"
       :style="{ width: `${width}px` }"
       aria-hidden="true"
     >
@@ -150,7 +150,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'var(--warn-bg)' : 'var(--
       >
     </div>
     <div
-      class="flowbox"
+      class="[.dsys_&]:relative [.dsys_&]:w-172.5 [.dsys_&]:h-97 [.dsys_&]:my-0 [.dsys_&]:mx-auto"
       :style="{
         position: 'relative',
         width: `${width}px`,

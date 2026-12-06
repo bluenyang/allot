@@ -103,7 +103,10 @@ function lkey(e: KeyboardEvent) {
         class="min-w-0 flex-1 overflow-hidden text-left font-bold text-ellipsis [.dd.full_.ddtrig_&]:font-medium [.dd.sm_.ddtrig_&]:font-semibold!"
         :id="vid"
         >{{ cur[1] }}</b
-      ><Icon name="chev-d" />
+      ><Icon
+        class="w-4 h-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)] [.dd.sm_.ddtrig_&]:w-3.5 [.dd.sm_.ddtrig_&]:h-3.5"
+        name="chev-d"
+      />
     </button>
     <template v-if="open">
       <span
@@ -119,11 +122,10 @@ function lkey(e: KeyboardEvent) {
         @keydown="lkey"
       >
         <button
-          class="flex min-h-9.5 flex-none cursor-pointer items-center justify-between gap-3 rounded-[9px] border-0 bg-transparent px-2.5 py-0 text-left text-14 whitespace-nowrap text-ink hover:bg-hover-2 hover:outline-none focus:bg-hover-2 focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--brand)] max-[760px]:min-h-11"
+          class="flex min-h-9.5 flex-none cursor-pointer items-center justify-between gap-3 rounded-[9px] border-0 bg-transparent px-2.5 py-0 text-left text-14 whitespace-nowrap text-ink hover:bg-hover-2 hover:outline-none focus:bg-hover-2 focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--brand)] max-[760px]:min-h-11 [.dsys_.is-phone_&]:min-h-11"
           v-for="o in options"
           :key="o[0]"
           :class="[
-            'ddo',
             {
               'on bg-brand-soft! font-bold text-brand!': o[0] === cur[0],
               'off cursor-not-allowed! whitespace-normal! text-ink-3! hover:bg-transparent!': isOff(
@@ -141,6 +143,7 @@ function lkey(e: KeyboardEvent) {
         >
           <span>{{ o[1] }}</span
           ><Icon
+            class="w-4 h-4"
             v-if="o[0] === cur[0]"
             name="check"
           />

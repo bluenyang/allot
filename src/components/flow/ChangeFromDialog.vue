@@ -190,6 +190,7 @@ async function save() {
     @close="emit('close')"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id, lid }"
       :label="t('flow.change.newFrom')"
       req

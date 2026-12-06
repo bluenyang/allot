@@ -157,6 +157,7 @@ async function save() {
   >
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         :label="t('flow.send.from')"
         req
@@ -173,6 +174,7 @@ async function save() {
         />
       </Field>
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         :label="t('flow.send.to')"
         req
@@ -190,6 +192,7 @@ async function save() {
       </Field>
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('flow.send.name')"
       req
@@ -216,6 +219,7 @@ async function save() {
             :text="t('flow.send.outgoHint')"
         /></span>
         <Seg
+          class="flex! w-full!"
           v-model="how"
           :items="HOWS"
           labelledby="sd-how-l"
@@ -223,6 +227,7 @@ async function save() {
         />
       </div>
       <Field
+        class="gap-2!"
         v-if="how === 'amount' && phase"
         v-slot="{ id }"
         :label="t('transfers.amount')"
@@ -245,6 +250,7 @@ async function save() {
     </template>
     <template v-else>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('transfers.amount')"
         req
@@ -255,6 +261,7 @@ async function save() {
       /></Field>
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           :label="t('transfers.day')"
           as-button
@@ -280,6 +287,7 @@ async function save() {
             >{{ t('settings.general.shiftLabel') }}</span
           >
           <Seg
+            class="flex! w-full!"
             v-model="shift"
             :items="SHIFTS"
             labelledby="sd-shift-l"
@@ -289,6 +297,7 @@ async function save() {
       </div>
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
+          class="gap-2!"
           :label="t('transfers.fromYm')"
           req
           as-button
@@ -302,6 +311,7 @@ async function save() {
           />
         </Field>
         <Field
+          class="gap-2!"
           :label="t('transfers.stopYm')"
           opt
           as-button
@@ -322,6 +332,7 @@ async function save() {
       >
     </template>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('transfers.note')"
       opt

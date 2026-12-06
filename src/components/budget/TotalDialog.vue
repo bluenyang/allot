@@ -145,6 +145,7 @@ function revert() {
     @close="emit('close')"
   >
     <Field
+      class="gap-2!"
       :label="t('budget.total.now')"
       as-button
       :hint="
@@ -162,6 +163,7 @@ function revert() {
       >
     </Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('budget.total.value')"
       req
@@ -199,6 +201,7 @@ function revert() {
         >{{ t('budget.total.scope') }}</span
       >
       <Seg
+        class="flex! w-full!"
         v-model="scope"
         :items="scopes"
         labelledby="tt-scope-l"
@@ -223,6 +226,7 @@ function revert() {
       /></span>
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id, hid }"
       :label="t('budget.adjust.reason')"
       opt

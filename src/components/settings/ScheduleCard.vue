@@ -220,18 +220,18 @@ const shifts = {
         >{{ t('settings.d22.addSchedule') }}</Button
       >
     </div>
-    <ul class="setsched m-0 list-none p-0">
+    <ul class="m-0 list-none p-0">
       <li
         class="flex flex-col gap-2.5 border-t border-t-line px-0 py-3.5"
         v-for="s in SCHEDS"
         :key="s.id"
       >
-        <div class="ss1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <b class="text-14 font-semibold wrap-anywhere">{{ g(s.name) }}</b
           ><small class="min-w-0 grow text-12 text-ink-3">{{ g(s.use) }}</small>
           <span
             v-if="shifted"
-            class="thism text-12 text-ink-3"
+            class="text-12 text-ink-3"
             >{{ g('thisMonth') }}
             <b
               class="text-13 text-ink tabular-nums"
@@ -244,14 +244,14 @@ const shifts = {
           >
           <span
             v-else
-            class="thism text-12 text-ink-3"
+            class="text-12 text-ink-3"
             >{{ g('loadingHolidays') }}</span
           >
         </div>
         <div class="flex flex-wrap items-center gap-2.5 text-13 text-ink-2">
           <span>{{ g('monthly') }}</span>
           <span
-            class="dayin flex h-10 w-24 items-center rounded-[10px] border border-line bg-field pr-2.5 focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--brand-bg)]"
+            class="flex h-10 w-24 items-center rounded-[10px] border border-line bg-field pr-2.5 focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--brand-bg)]"
             ><input
               class="h-full min-w-0 flex-1 border-0 bg-transparent pt-0 pr-1.5 pb-0 pl-2.5 text-right text-ink tabular-nums outline-none"
               :id="s.ids"
@@ -262,8 +262,7 @@ const shifts = {
               :aria-label="g(s.name)"
             /><span class="text-13 text-ink-3">{{ g('dayUnit') }}</span></span
           >
-          <span
-            class="shift ml-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 max-[760px]:ml-0"
+          <span class="ml-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 max-[760px]:ml-0"
             ><span>{{ g('shiftLabel') }}</span
             ><Seg
               v-model="shifts[s.shift].value"
@@ -275,10 +274,10 @@ const shifts = {
       <li
         v-for="x in ownItems"
         :key="x.item.id"
-        class="own flex flex-row flex-wrap items-center justify-between gap-2.5 border-t border-t-line px-0 py-3.5"
+        class="flex flex-row flex-wrap items-center justify-between gap-2.5 border-t border-t-line px-0 py-3.5"
         :data-dir="x.item.direction"
       >
-        <div class="ss1 flex min-w-0 [flex:1_1_240px] flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <div class="flex min-w-0 [flex:1_1_240px] flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <b class="text-14 font-semibold wrap-anywhere">{{ x.item.name }}</b
           ><Pill :tone="x.item.direction === 'in' ? 'in' : 'spend'">{{
             t(`schedule.kind.${x.item.direction}`)
@@ -289,7 +288,7 @@ const shifts = {
           >
           <span
             v-if="x.at"
-            class="thism text-12 text-ink-3"
+            class="text-12 text-ink-3"
             >{{ g('thisMonth') }}
             <b
               class="text-13 text-ink tabular-nums"
@@ -302,13 +301,12 @@ const shifts = {
           >
           <span
             v-else
-            class="thism text-12 text-ink-3"
+            class="text-12 text-ink-3"
             >{{ g('loadingHolidays') }}</span
           >
         </div>
         <div class="flex flex-wrap items-center gap-2.5 text-13 text-ink-2">
-          <span
-            class="shift ml-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 max-[760px]:ml-0"
+          <span class="ml-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 max-[760px]:ml-0"
             ><span>{{ g('shiftLabel') }}</span
             ><Seg
               :model-value="x.item.shift ?? 'none'"

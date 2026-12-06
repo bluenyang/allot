@@ -162,7 +162,7 @@ const ink = (tone: StatusTone) =>
           <span
             data-testid="big"
             class="flex flex-wrap items-center gap-1.5 text-15 font-bold wrap-anywhere tabular-nums"
-            :class="[{ 'big text-19!': c.big }]"
+            :class="[{ 'text-19!': c.big }]"
             >{{ c.value }}
             <Button
               v-if="c.action"
@@ -223,7 +223,7 @@ const ink = (tone: StatusTone) =>
           >
             <div class="min-w-180 max-[760px]:min-w-0">
               <div
-                class="gtr hd grid grid-cols-[minmax(0,_1fr)_48px] items-center border-t border-t-line max-[760px]:mx-0 max-[760px]:mt-0 max-[760px]:mb-2.5 max-[760px]:hidden max-[760px]:items-start max-[760px]:rounded-card max-[760px]:border max-[760px]:border-line max-[760px]:bg-card"
+                class="grid grid-cols-[minmax(0,_1fr)_48px] items-center border-t border-t-line max-[760px]:mx-0 max-[760px]:mt-0 max-[760px]:mb-2.5 max-[760px]:hidden max-[760px]:items-start max-[760px]:rounded-card max-[760px]:border max-[760px]:border-line max-[760px]:bg-card"
                 aria-hidden="true"
               >
                 <div
@@ -232,7 +232,7 @@ const ink = (tone: StatusTone) =>
                 >
                   <span>{{ cols.name }}</span
                   ><span
-                    class="gta flex flex-col items-end gap-0.5 text-right whitespace-nowrap max-[760px]:[grid-area:a]"
+                    class="flex flex-col items-end gap-0.5 text-right whitespace-nowrap max-[760px]:[grid-area:a]"
                     >{{ cols.amount }}</span
                   ><span>{{ cols.acct }}</span><span>{{ cols.goal }}</span
                   ><span
@@ -328,7 +328,7 @@ const ink = (tone: StatusTone) =>
             {{ detail.noChart }}
           </p>
           <dl
-            class="kvl m-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] p-0 text-13 [background:none]"
+            class="m-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] p-0 text-13 [background:none]"
           >
             <template
               v-for="r in detail.rows"

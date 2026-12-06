@@ -1,0 +1,77 @@
+/* The document's base: the page, links, headings, form controls, the focus ring and the scrollbars. Nothing of a part. */
+body {
+  margin: 0;
+  background: var(--page);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+a {
+  color: var(--brand);
+}
+a:hover {
+  color: var(--brand-h);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+/* Titles break between words, never inside one (user, 2026-12-03: "나누 / 기" on the phone); a word longer than the line still breaks. */
+h1,
+h2,
+h3,
+h4 {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--line-2);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-h);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* 글자 (root): 본문 14 · 400 · 1.5 · −0.005em */
+html,
+body {
+  min-height: 100%;
+}
+body {
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}

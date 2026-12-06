@@ -235,7 +235,7 @@ async function confirmBalDelete() {
         >{{ t('accounts.detail.gauge') }}</span
       >
       <span
-        class="prog block h-1.5 overflow-hidden rounded-[3px] bg-pale"
+        class="block h-1.5 overflow-hidden rounded-[3px] bg-pale"
         aria-hidden="true"
         ><i
           class="block h-full rounded-[3px]"
@@ -261,7 +261,7 @@ async function confirmBalDelete() {
       data-testid="field"
       class="fld flex min-w-0 flex-col gap-2"
     >
-      <div class="hrow flex flex-wrap items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
         <b class="grow">{{ t('accounts.detail.balances') }}</b
         ><Button
           sm
@@ -304,7 +304,7 @@ async function confirmBalDelete() {
       class="fld flex min-w-0 flex-col gap-2"
       data-testid="account-transfers"
     >
-      <div class="hrow flex flex-wrap items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
         <b class="grow">{{ t('transfers.listTitle') }}</b
         ><Button
           sm
@@ -442,6 +442,7 @@ async function confirmBalDelete() {
   >
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         :label="t('accounts.balance.date')"
         req
@@ -454,6 +455,7 @@ async function confirmBalDelete() {
           data-testid="bl-date"
       /></Field>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('accounts.balance.amount')"
         req
@@ -464,6 +466,7 @@ async function confirmBalDelete() {
       /></Field>
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('accounts.balance.deposit')"
       opt
@@ -474,6 +477,7 @@ async function confirmBalDelete() {
         data-testid="bl-deposit"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('accounts.balance.note')"
       opt

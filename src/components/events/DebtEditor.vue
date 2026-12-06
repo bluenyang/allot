@@ -110,6 +110,7 @@ async function remove() {
   >
     <template v-if="step === 1">
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('timeline.item')"
         req
@@ -121,6 +122,7 @@ async function remove() {
           data-testid="db-name"
       /></Field>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('timeline.principal')"
         req
@@ -133,6 +135,7 @@ async function remove() {
     </template>
     <template v-else>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('timeline.rate')"
         :hint="t('timeline.rateHint')"
@@ -144,6 +147,7 @@ async function remove() {
           data-testid="db-rate"
       /></Field>
       <Field
+        class="gap-2!"
         v-slot="{ lid }"
         :label="t('timeline.method')"
         as-button
@@ -168,6 +172,7 @@ async function remove() {
         </div>
       </Field>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('timeline.plan')"
         :hint="t('timeline.planHint')"

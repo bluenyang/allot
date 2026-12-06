@@ -224,6 +224,7 @@ async function confirmDelete() {
     @close="ed.close"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('flow.ocEd.name')"
       req
@@ -235,6 +236,7 @@ async function confirmDelete() {
         data-testid="oc-name"
     /></Field>
     <Field
+      class="gap-2!"
       :label="t('kit.icon')"
       as-button
     >
@@ -258,6 +260,7 @@ async function confirmDelete() {
           >{{ t('flow.ocEd.kind') }}</span
         >
         <Seg
+          class="flex! w-full!"
           v-model="kind"
           :items="KINDS"
           labelledby="oc-kind-l"
@@ -265,6 +268,7 @@ async function confirmDelete() {
         />
       </div>
       <Field
+        class="gap-2!"
         :label="t('flow.ocEd.source')"
         as-button
       >
@@ -272,6 +276,7 @@ async function confirmDelete() {
       </Field>
     </div>
     <Field
+      class="gap-2!"
       v-if="edit.kind === 'deposit'"
       v-slot="{ id, lid }"
       :label="t('flow.ocEd.deposit')"

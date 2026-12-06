@@ -106,6 +106,7 @@ async function make() {
   >
     <template v-if="!fresh">
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('settingsAi.nameLabel')"
         req
@@ -166,6 +167,7 @@ async function make() {
           class="m-0 block text-13 font-semibold text-label"
           >{{ t('settingsAi.expiry') }}</span
         ><Seg
+          class="flex! w-full!"
           v-model="draft.expires"
           :items="expOptions"
           labelledby="k-exp"

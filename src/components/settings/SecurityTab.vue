@@ -234,7 +234,7 @@ const signInAgain = () => authClient.signOut()
           {{ t('account.methods') }}<HelpButton :text="t('account.lede')" />
         </h2>
       </div>
-      <ul class="setlist m-0 flex list-none flex-col p-0">
+      <ul class="m-0 flex list-none flex-col p-0">
         <li
           class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
           v-for="a in linked"
@@ -244,7 +244,7 @@ const signInAgain = () => authClient.signOut()
             icon="shield"
             tone="none"
           />
-          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
             ><b
               class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
               >{{ nameOf(a.providerId) }}</b
@@ -439,7 +439,7 @@ const signInAgain = () => authClient.signOut()
       <div
         class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
       >
-        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+        <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
             class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
             >{{ t('settings.d22.twoFactorApp') }}</b

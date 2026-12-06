@@ -263,16 +263,50 @@
   --scrim: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
-/* 글자 (root): 본문 14 · 400 · 1.5 · −0.005em */
-html,
-body {
-  min-height: 100%;
+
+/* The theme layer (spec 022 R-2): the brand and the accent, fixed to the design. */
+:root {
+  --primary: #4547a9;
+  --primary-soft: #eaeaf7;
+  --primary-mid: #a2a3d4;
+  --primary-text: #4547a9;
+  --primary-ink: #ffffff;
+  --primary-hover: #373990;
+  --primary-tint: #f5f5fb;
+  --primary-line: #c9caec;
+  --accent: #a8511a;
+  --accent-soft: #faebe0;
+  --accent-line: #e5b796;
+  --accent-text: #a8511a;
+  --accent-ink: #ffffff;
 }
-body {
-  color: var(--ink);
-  font-family: var(--f-ui);
-  font-size: 14px;
-  line-height: 1.5;
-  letter-spacing: -0.005em;
-  -webkit-font-smoothing: antialiased;
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --primary: #8e90f0;
+    --primary-soft: #1f2040;
+    --primary-mid: #4c4e8c;
+    --primary-text: #8e90f0;
+    --primary-ink: #0f1116;
+    --primary-hover: #a9abf4;
+    --accent: #e69460;
+    --accent-soft: #2e1f15;
+    --accent-line: #7a4c2e;
+    --accent-text: #e69460;
+    --accent-ink: #0f1116;
+  }
+}
+
+:root[data-theme='dark'] {
+  --primary: #8e90f0;
+  --primary-soft: #1f2040;
+  --primary-mid: #4c4e8c;
+  --primary-text: #8e90f0;
+  --primary-ink: #0f1116;
+  --primary-hover: #a9abf4;
+  --accent: #e69460;
+  --accent-soft: #2e1f15;
+  --accent-line: #7a4c2e;
+  --accent-text: #e69460;
+  --accent-ink: #0f1116;
 }

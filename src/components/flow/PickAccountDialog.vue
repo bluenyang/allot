@@ -80,7 +80,7 @@ async function save() {
       :cols="2"
       :label="t('flow.account')"
     />
-    <div class="hrow flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2.5">
       <Button
         sm
         data-testid="pick-new-account"

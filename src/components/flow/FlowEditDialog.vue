@@ -191,6 +191,7 @@ function save() {
   >
     <template v-if="target">
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         :label="t('mf.edit.target')"
         as-button
@@ -207,6 +208,7 @@ function save() {
       </Field>
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           :label="
             start.total
@@ -232,6 +234,7 @@ function save() {
           />
         </Field>
         <Field
+          class="gap-2!"
           :label="t('mf.edit.date')"
           as-button
           :hint="t('mf.edit.dateHint')"
@@ -258,6 +261,7 @@ function save() {
         />
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id, hid }"
         :label="t('budget.adjust.reason')"
         opt
@@ -281,11 +285,12 @@ function save() {
         data-testid="fe-preview"
       />
       <div
-        class="wnote soft flex items-start gap-2.5 rounded-[10px] bg-soft p-3 text-13 leading-[1.5] text-ink-3"
+        class="flex items-start gap-2.5 rounded-[10px] bg-soft p-3 text-13 leading-[1.5] text-ink-3"
         role="note"
         data-testid="fe-when"
       >
         <Icon
+          class="mt-0.25 text-ink-3"
           name="clock"
           :size="16"
         /><span>{{ when }}</span>

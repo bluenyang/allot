@@ -37,7 +37,16 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
           : 'sch flex flex-wrap items-baseline justify-between gap-2'
       "
     >
-      <component :is="level === 3 ? 'h3' : 'h2'">{{ title }}</component>
+      <component
+        class="[.scard_.sch_&]:[&:is(h2)]:m-0 [.scard_.sch_&]:[&:is(h2)]:text-15 [.scard_.sch_&]:[&:is(h2)]:font-bold"
+        :is="level === 3 ? 'h3' : 'h2'"
+        :class="
+          level === 3
+            ? '[.sec_&]:m-0 [.sec_&]:text-12 [.sec_&]:font-semibold [.sec_&]:text-ink-3 [.dlg_.sec_&]:text-14 [.dlg_.sec_&]:text-label [.fpanel_.sec_&]:text-13 [.fpanel_.sec_&]:text-label'
+            : '[.scard_&]:m-0 [.scard_&]:text-15 [.scard_&]:font-bold'
+        "
+        >{{ title }}</component
+      >
       <span
         v-if="hint"
         class="text-12 text-ink-3 tabular-nums [.sch_&]:text-12"

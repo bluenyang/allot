@@ -62,6 +62,7 @@ const rows = computed(() =>
     @close="emit('close')"
   >
     <Seg
+      class="flex! w-full!"
       v-model="group"
       :items="groups"
       :label="t('timeline.category')"
@@ -75,7 +76,7 @@ const rows = computed(() =>
         v-for="r in rows"
         :key="r.k"
         type="button"
-        class="fillc flex w-full items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
+        class="flex w-full items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
         role="listitem"
         :data-kind="r.k"
         @click="emit('pick', r.k)"
@@ -91,7 +92,7 @@ const rows = computed(() =>
           :size="16"
         /><span
           v-if="r.away"
-          class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
+          class="sr-only"
           >{{ t('timeline.v.goes') }}</span
         >
       </button>

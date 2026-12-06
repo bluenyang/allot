@@ -169,7 +169,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
     </p>
     <button
       v-if="status.error"
-      class="btn inline-flex h-10.5 items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+      class="inline-flex h-10.5 items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
       type="button"
       @click="loadState"
     >

@@ -34,27 +34,29 @@ const vfg = computed(() =>
 
 <template>
   <div
-    class="kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-3 py-2.5 max-[760px]:px-2.5 max-[760px]:py-1.5 [.wk_&]:min-w-0 [.wk.n4_&]:block max-[760px]:[.wk.n4_&]:flex"
+    class="kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-3 py-2.5 max-[760px]:px-2.5 max-[760px]:py-1.5 [.wk_&]:min-w-0 [.wk.n4_&]:block max-[760px]:[.wk.n4_&]:flex [.dsys_.is-phone_.wk.n4_&]:py-1.5 [.dsys_.is-phone_.wk.n4_&]:px-2.5 [.wk.n4_&]:py-2.5 [.wk.n4_&]:px-3"
   >
     <span
-      class="ki grid h-9 w-9 flex-none place-items-center rounded-full max-[760px]:h-7.5 max-[760px]:w-7.5 [.wk.n4_&]:absolute [.wk.n4_&]:top-2 [.wk.n4_&]:left-2.5 [.wk.n4_&]:h-6 [.wk.n4_&]:w-6 max-[760px]:[.wk.n4_&]:static"
+      class="ki grid h-9 w-9 flex-none place-items-center rounded-full max-[760px]:h-7.5 max-[760px]:w-7.5 [.wk.n4_&]:absolute [.wk.n4_&]:top-2 [.wk.n4_&]:left-2.5 [.wk.n4_&]:h-6 [.wk.n4_&]:w-6 max-[760px]:[.wk.n4_&]:static [.dsys_.is-phone_.wk.n4_&]:w-7.5 [.dsys_.is-phone_.wk.n4_&]:h-7.5 [.dsys_.is-phone_.wk.n4_&]:static"
       :style="{ background: soft(tone), color: ink(tone) }"
-      ><Icon :name="icon"
+      ><Icon
+        class="[.wk.n4_.ki_&]:w-3.5 [.wk.n4_.ki_&]:h-3.5"
+        :name="icon"
     /></span>
     <span
-      class="kt flex min-w-min [flex:1_1_0] flex-col max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0 [.wk_&]:min-w-0 [.wk_&]:flex-1 max-[760px]:[.wk_&]:flex-wrap max-[760px]:[.wk_&]:gap-x-2"
+      class="kt flex min-w-min [flex:1_1_0] flex-col max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0 [.wk_&]:min-w-0 [.wk_&]:flex-1 max-[760px]:[.wk_&]:flex-wrap max-[760px]:[.wk_&]:gap-x-2 [.dsys_.is-phone_&]:gap-2 [.dsys_.is-phone_.kp:has(.kparts)_&]:flex-wrap [.dsys_.is-phone_.kp:has(.kparts)_&]:gap-y-0 [.dsys_.is-phone_.wk_&]:flex-row [.dsys_.is-phone_.wk_&]:justify-between [.dsys_.is-phone_.wk_&]:items-center [.dsys_.is-phone_.wk_&]:flex-wrap [.dsys_.is-phone_.wk_&]:gap-x-2"
     >
       <small
-        class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.kp:has(.kl)_.kt_&]:pr-11.5 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:block [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
+        class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.kp:has(.kl)_.kt_&]:pr-11.5 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:block [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5] [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.wk.n4_.kt_&]:pl-0 [.dsys_.is-phone_.wk.n4_.kt_&]:leading-[1.5] [.dsys_.is-phone_.wk.n4_.kt_&]:min-h-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0"
         >{{ label }}</small
       ><b
-        class="overflow-visible! text-20 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums max-[760px]:[.kpis_&]:text-16! max-[760px]:[.wk_.kt_&]:text-16 [.wk.n4_.kt_&]:text-19"
+        class="overflow-visible! text-20 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums max-[760px]:[.kpis_&]:text-16! max-[760px]:[.wk_.kt_&]:text-16 [.wk.n4_.kt_&]:text-19 [.dsys_.is-phone_.kpis_&]:text-16! [.dsys_.is-phone_.wk_.kt_&]:text-16"
         :style="{ color: vfg }"
         >{{ value }}</b
       >
       <small
         v-if="parts"
-        class="kparts flex! flex-col overflow-visible! text-11! leading-[1.35] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-nowrap! text-ink-3 tabular-nums max-[760px]:[flex:1_1_100%] max-[760px]:flex-row! max-[760px]:gap-2.5 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.kp:has(.kl)_.kt_&]:pr-0 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
+        class="kparts flex! flex-col overflow-visible! text-11! leading-[1.35] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-nowrap! text-ink-3 tabular-nums max-[760px]:[flex:1_1_100%] max-[760px]:flex-row! max-[760px]:gap-2.5 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.kp:has(.kl)_.kt_&]:pr-0 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5] [.dsys_.is-phone_&]:flex-row! [.dsys_.is-phone_&]:[flex:1_1_100%] [.dsys_.is-phone_&]:gap-2.5 [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.wk.n4_.kt_&]:leading-[1.5] [.dsys_.is-phone_.wk.n4_.kt_&]:pl-0 [.dsys_.is-phone_.wk.n4_.kt_&]:min-h-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0"
         ><span class="overflow-visible! wrap-anywhere [text-overflow:clip]! whitespace-normal!">{{
           parts[0]
         }}</span
@@ -82,7 +84,7 @@ const vfg = computed(() =>
     </span>
     <IconButton
       v-if="edit"
-      class="kbtn absolute top-1.5 right-1.5 m-0 ml-auto max-[760px]:static"
+      class="kbtn absolute top-1.5 right-1.5 m-0 ml-auto max-[760px]:static [.dsys_.is-phone_.kp>&]:static"
       icon="pencil"
       kind="pri"
       sm
@@ -91,7 +93,7 @@ const vfg = computed(() =>
     />
     <RouterLink
       v-if="link"
-      class="kl absolute top-2.25 right-3 text-12 font-semibold whitespace-nowrap no-underline max-[760px]:static max-[760px]:ml-1"
+      class="kl absolute top-2.25 right-3 text-12 font-semibold whitespace-nowrap no-underline max-[760px]:static max-[760px]:ml-1 [.dsys_.is-phone_.kp_&]:static [.dsys_.is-phone_.kp_&]:ml-1"
       :to="link.to"
       >{{ link.label }}</RouterLink
     >

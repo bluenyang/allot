@@ -295,6 +295,7 @@ async function confirmDelete() {
   >
     <template v-if="step === 1">
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('subscriptions.serviceName')"
         req
@@ -322,6 +323,7 @@ async function confirmDelete() {
         />
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('subscriptions.colPlan')"
         :hint="t('subscriptions.planHint')"
@@ -341,6 +343,7 @@ async function confirmDelete() {
           >{{ t('subscriptions.status') }}</span
         >
         <Seg
+          class="flex! w-full!"
           v-model="edit.status"
           :items="statusOpts"
           labelledby="e-st-l"
@@ -357,6 +360,7 @@ async function confirmDelete() {
           >{{ t('subscriptions.pay.label') }}</span
         >
         <Seg
+          class="flex! w-full!"
           v-model="payKind"
           :items="payKindOpts"
           labelledby="e-pay-l"
@@ -403,8 +407,9 @@ async function confirmDelete() {
             for="e-amount"
             >{{ t('subscriptions.amount') }} <span class="text-warn-ink">*</span></label
           >
-          <div class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5">
+          <div class="flex flex-nowrap! flex-wrap items-center gap-2.5">
             <CurrencyPick
+              class="flex! w-full!"
               v-model="currency"
               :options="currencyOpts"
               :label="t('subscriptions.currency')"
@@ -451,6 +456,7 @@ async function confirmDelete() {
             >{{ t('subscriptions.billingCycle') }}</span
           >
           <Seg
+            class="flex! w-full!"
             v-model="edit.cycle"
             :items="cycleOpts"
             labelledby="e-cy-l"
@@ -503,7 +509,7 @@ async function confirmDelete() {
             class="m-0 block text-13 font-semibold text-label"
             >{{ t('subscriptions.colReceipt') }} <HelpButton :text="t('subscriptions.receiptTip')"
           /></span>
-          <span class="hrow flex min-h-11 flex-wrap items-center gap-2.5"
+          <span class="flex min-h-11 flex-wrap items-center gap-2.5"
             ><Switch
               v-model="edit.verified"
               :label="t('subscriptions.verifiedLabel')"
@@ -512,6 +518,7 @@ async function confirmDelete() {
         </div>
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('subscriptions.note')"
         opt
@@ -541,7 +548,7 @@ async function confirmDelete() {
           <b>{{ f.now }}</b></template
         >.
         {{ t('subscriptions.overrideOutro') }}
-        <span class="hrow mt-1.5 flex flex-wrap items-center gap-2.5"
+        <span class="mt-1.5 flex flex-wrap items-center gap-2.5"
           ><Button
             v-for="c in overridden.changes"
             :key="c.id"

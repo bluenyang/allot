@@ -25,7 +25,7 @@ defineEmits<{ receipt: [] }>()
 <template>
   <div
     data-testid="mkrow"
-    class="mkrow flex min-h-11 flex-nowrap items-center gap-2 border-b border-b-pale px-0 py-1 text-14 last:[border-bottom:0]"
+    class="flex min-h-11 flex-nowrap items-center gap-2 border-b border-b-pale px-0 py-1 text-14 last:[border-bottom:0]"
   >
     <i
       class="inline-block h-2 w-2 flex-none rounded-full"
@@ -55,12 +55,12 @@ defineEmits<{ receipt: [] }>()
     />
     <span
       data-testid="am"
-      class="am flex max-w-28 min-w-0 flex-none flex-col items-end"
+      class="flex max-w-28 min-w-0 flex-none flex-col items-end"
       ><b class="tabular-nums">{{ amount }}</b
       ><small
         v-if="mark?.hasD"
         v-ell
-        class="mkd block max-w-full min-w-0 overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
+        class="block max-w-full min-w-0 overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
         >예상보다 <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small
       ></span
     >

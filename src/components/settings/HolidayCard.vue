@@ -94,9 +94,9 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
       role="alert"
       >{{ holErr }}</Note
     >
-    <ul class="setlist m-0 flex list-none flex-col p-0">
+    <ul class="m-0 flex list-none flex-col p-0">
       <li class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3">
-        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+        <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
             class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
             >{{ krName }} <Pill>{{ g('builtin') }}</Pill></b
@@ -114,7 +114,7 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
         v-for="s in ownSets"
         :key="s.id"
       >
-        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+        <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
             class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
             >{{ s.name }}</b

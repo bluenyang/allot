@@ -253,6 +253,7 @@ async function confirmDelete() {
   >
     <template v-if="step === 1">
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('payroll.name')"
         req
@@ -263,6 +264,7 @@ async function confirmDelete() {
           data-testid="tg-name"
       /></Field>
       <Field
+        class="gap-2!"
         :label="t('kit.icon')"
         as-button
         ><IconPicker
@@ -274,6 +276,7 @@ async function confirmDelete() {
       <!-- S-25, S-26: the label and the account, two to a row on a PC -->
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           :label="t('flow.labelLabel')"
           as-button
@@ -289,6 +292,7 @@ async function confirmDelete() {
           />
         </Field>
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           :label="t('payroll.colAccount')"
           req
@@ -319,6 +323,7 @@ async function confirmDelete() {
           >{{ t('flow.modeLabel') }}<HelpButton :text="modeHelp"
         /></span>
         <Seg
+          class="flex! w-full!"
           v-if="hasMode"
           v-model="mode"
           :items="MODES"
@@ -337,6 +342,7 @@ async function confirmDelete() {
     </template>
     <template v-else>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('payroll.note')"
         opt
@@ -354,6 +360,7 @@ async function confirmDelete() {
           class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
         >
           <Field
+            class="gap-2!"
             :label="t('flow.range.from')"
             opt
             as-button
@@ -367,6 +374,7 @@ async function confirmDelete() {
               data-testid="tg-from"
           /></Field>
           <Field
+            class="gap-2!"
             :label="t('flow.range.stop')"
             opt
             as-button

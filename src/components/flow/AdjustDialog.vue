@@ -158,6 +158,7 @@ function revert() {
     @close="emit('close')"
   >
     <Field
+      class="gap-2!"
       :label="start.total ? t('budget.adjust.baseTotal', { cat }) : t('budget.adjust.base')"
       as-button
       :hint="
@@ -175,6 +176,7 @@ function revert() {
       >
     </Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="start.total ? t('budget.adjust.amountTotal', { cat }) : t('budget.adjust.amount')"
       req
@@ -201,7 +203,7 @@ function revert() {
         class="m-0 text-13 leading-[1.45] text-ink-3"
         >{{ t('budget.adjust.totalHint', { cat }) }}</span
       >
-      <div class="chips flex flex-wrap gap-1.5">
+      <div class="flex flex-wrap gap-1.5">
         <button
           v-for="d in QUICK"
           :key="d"
@@ -224,6 +226,7 @@ function revert() {
         >{{ t('budget.adjust.scope') }}</span
       >
       <Seg
+        class="flex! w-full!"
         v-model="scope"
         :items="scopes"
         labelledby="ad-scope-l"
@@ -244,6 +247,7 @@ function revert() {
     </div>
     <!-- the reason is kept with the month's adjustment only: always shown, off for the phase scope -->
     <Field
+      class="gap-2!"
       v-slot="{ id, hid }"
       :label="t('budget.adjust.reason')"
       opt

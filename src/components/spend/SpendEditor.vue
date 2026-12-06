@@ -852,6 +852,7 @@ const setDate = (i: number, v: string) => {
     <!-- 1/3 무엇을 샀나요 -->
     <template v-if="step === 1">
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('spending.ed.name')"
         req
@@ -872,8 +873,9 @@ const setDate = (i: number, v: string) => {
           for="sp-amount"
           >{{ t('spending.ed.amount') }} <span class="text-warn-ink">*</span></label
         >
-        <div class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5">
+        <div class="flex flex-nowrap! flex-wrap items-center gap-2.5">
           <CurrencyPick
+            class="flex! w-full!"
             v-model="curModel"
             :options="currencyOpts"
             :label="t('spending.ed.currency')"
@@ -982,6 +984,7 @@ const setDate = (i: number, v: string) => {
           >{{ t('spending.ed.how') }} <HelpButton :text="t('spending.ed.howTip')"
         /></span>
         <Seg
+          class="flex! w-full!"
           v-model="how"
           :items="howOpts"
           labelledby="sp-how-l"
@@ -1030,12 +1033,14 @@ const setDate = (i: number, v: string) => {
           >{{ countLabel }}</span
         >
         <Seg
+          class="flex! w-full!"
           v-model="countSel"
           :items="countOpts"
           labelledby="sp-n-l"
         />
       </div>
       <Field
+        class="gap-2!"
         v-if="multi && countSel === 'c'"
         v-slot="{ id }"
         :label="t('spending.ed.countCustom', { label: countLabel })"
@@ -1059,12 +1064,14 @@ const setDate = (i: number, v: string) => {
           >{{ t('spending.ed.interest') }} <HelpButton :text="t('spending.ed.interestTip')"
         /></span>
         <Seg
+          class="flex! w-full!"
           v-model="feeSel"
           :items="feeOpts"
           labelledby="sp-fee-l"
         />
       </div>
       <Field
+        class="gap-2!"
         v-if="how === 'installment' && feeOn"
         v-slot="{ id }"
         :label="t('spending.ed.fee')"
@@ -1074,6 +1081,7 @@ const setDate = (i: number, v: string) => {
           prefix=""
       /></Field>
       <Field
+        class="gap-2!"
         v-if="how === 'split'"
         v-slot="{ id, lid }"
         :label="t('spending.ed.intervalLabel')"
@@ -1258,7 +1266,7 @@ const setDate = (i: number, v: string) => {
           data-testid="sp-plan"
         >
           <div
-            class="hrow flex flex-wrap items-center justify-between gap-2.5 border-b border-b-line bg-soft px-3.5 py-2.5 text-13"
+            class="flex flex-wrap items-center justify-between gap-2.5 border-b border-b-line bg-soft px-3.5 py-2.5 text-13"
           >
             <span>{{ planLine }}</span><b class="tabular-nums">{{ eachLine }}</b>
           </div>
@@ -1327,6 +1335,7 @@ const setDate = (i: number, v: string) => {
           >{{ t('spending.inst.round.state') }} <HelpButton :text="t('spending.ed.stateTip')"
         /></span>
         <Seg
+          class="flex! w-full!"
           v-model="lumpState"
           :items="stateOpts"
           labelledby="sp-st-l"
@@ -1340,6 +1349,7 @@ const setDate = (i: number, v: string) => {
         {{ t('spending.ed.replanText', { marks }) }}</Note
       >
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('spending.ed.note')"
         opt

@@ -118,7 +118,7 @@ const all = ref(false)
     >
     <ul
       v-if="rows.length"
-      class="setlist m-0 flex list-none flex-col p-0"
+      class="m-0 flex list-none flex-col p-0"
     >
       <li
         class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
@@ -130,7 +130,7 @@ const all = ref(false)
           :icon="r.icon"
           tone="none"
         />
-        <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+        <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
             class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
             ><span

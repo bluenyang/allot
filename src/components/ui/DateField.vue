@@ -100,7 +100,7 @@ function key(e: KeyboardEvent) {
       data-testid="dptrig"
       :id="id"
       ref="trig"
-      class="dptrig inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-card px-3 py-0 text-left text-ink hover:border-brand aria-[expanded=true]:border-brand [.dlg_&]:text-15"
+      class="inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-card px-3 py-0 text-left text-ink hover:border-brand aria-[expanded=true]:border-brand [.dlg_&]:text-15"
       type="button"
       :data-value="model ?? ''"
       :aria-labelledby="labelledby ? `${labelledby} ${vid}` : undefined"
@@ -109,6 +109,7 @@ function key(e: KeyboardEvent) {
       @click="toggle"
     >
       <Icon
+        class="first:text-brand first:w-4 first:h-4 last:text-ink-3! last:w-4 last:h-4"
         name="calendar"
         :size="16"
       /><b
@@ -116,6 +117,7 @@ function key(e: KeyboardEvent) {
         class="min-w-0 flex-1 overflow-hidden font-medium text-ellipsis whitespace-nowrap tabular-nums"
         >{{ label }}</b
       ><Icon
+        class="first:text-brand first:w-4 first:h-4 last:text-ink-3! last:w-4 last:h-4"
         name="chev-d"
         :size="16"
       />
@@ -142,7 +144,7 @@ function key(e: KeyboardEvent) {
       >
         <span
           data-testid="mphead"
-          class="mphead flex items-center justify-between"
+          class="flex items-center justify-between"
           :data-ym="`${view.y}-${String(view.m).padStart(2, '0')}`"
         >
           <span class="inline-flex gap-0.5">
@@ -210,7 +212,7 @@ function key(e: KeyboardEvent) {
           </span>
         </span>
         <span
-          class="dpgrid grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-0.5 text-center"
+          class="grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-0.5 text-center"
           aria-hidden="true"
           ><small
             class="text-11 leading-5 font-bold"
@@ -220,7 +222,7 @@ function key(e: KeyboardEvent) {
             >{{ w.w }}</small
           ></span
         >
-        <span class="dpgrid grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-0.5 text-center">
+        <span class="grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-0.5 text-center">
           <button
             class="h-9 cursor-pointer rounded-[8px] border border-transparent bg-transparent text-14 font-semibold tabular-nums hover:bg-hover-2 hover:outline-none focus:bg-hover-2 focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--brand)]"
             v-for="c in cells"
@@ -248,7 +250,7 @@ function key(e: KeyboardEvent) {
           data-testid="mpfoot"
           class="flex items-center justify-between gap-2 border-t border-t-pale pt-2 text-12 text-ink-3"
           ><button
-            class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+            class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
             type="button"
             @click="pick(today)"
           >

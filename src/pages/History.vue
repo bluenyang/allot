@@ -530,7 +530,7 @@ async function revert() {
         :placeholder="t('history.searchPh')"
       />
     </div>
-    <div class="hbar2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2">
       <Seg
         v-model="actor"
         :items="actorOpts"
@@ -548,14 +548,14 @@ async function revert() {
       />
       <span
         v-if="period === 'custom'"
-        class="hbar2 flex flex-wrap items-center gap-x-2.5 gap-y-2"
+        class="flex flex-wrap items-center gap-x-2.5 gap-y-2"
       >
         <span
           role="group"
           aria-labelledby="h-from"
           ><span
             id="h-from"
-            class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
+            class="sr-only"
             >{{ t('history.periodFrom') }}</span
           ><DateField
             v-model="pFrom"
@@ -573,7 +573,7 @@ async function revert() {
           aria-labelledby="h-to"
           ><span
             id="h-to"
-            class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
+            class="sr-only"
             >{{ t('history.periodTo') }}</span
           ><DateField
             v-model="pTo"
@@ -591,7 +591,7 @@ async function revert() {
     <!-- desktop: the design's table -->
     <section
       v-if="!phone"
-      class="scard flex min-w-0 flex-col gap-2 overflow-hidden rounded-card border border-line bg-card p-0"
+      class="scard flex min-w-0 flex-col gap-2 overflow-hidden rounded-card border border-line bg-card p-0 max-[760px]:p-3"
     >
       <div
         class="grid grid-cols-[130px_minmax(0,_1.6fr)_minmax(0,_1.5fr)_140px_170px] items-center gap-3 px-5 py-3 text-12 font-semibold text-ink-3"
@@ -602,7 +602,7 @@ async function revert() {
         ><span></span>
       </div>
       <ul
-        class="hlist m-0 list-none p-0"
+        class="m-0 list-none p-0"
         :aria-label="t('history.listLabel')"
       >
         <li
@@ -615,12 +615,12 @@ async function revert() {
           <div
             class="grid grid-cols-[130px_minmax(0,_1.6fr)_minmax(0,_1.5fr)_140px_170px] items-center gap-3 px-5 py-3 text-14"
           >
-            <span class="hwhen flex min-w-0 flex-col gap-0.5"
+            <span class="flex min-w-0 flex-col gap-0.5"
               ><span class="tabular-nums">{{ dayOf(s.at) }}</span
               ><small class="text-12 text-ink-3 tabular-nums">{{ timeOf(s.at) }}</small></span
             >
-            <span class="hwhat flex min-w-0 flex-col gap-0.5">
-              <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
+            <span class="flex min-w-0 flex-col gap-0.5">
+              <span class="flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
                 ><span
                   class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
                   v-ell
@@ -675,7 +675,7 @@ async function revert() {
           </div>
           <div
             v-if="open.has(s.id)"
-            class="hdet flex flex-col gap-2.5 pt-0 pr-5 pb-3.5 pl-40.5 max-[760px]:p-0"
+            class="flex flex-col gap-2.5 pt-0 pr-5 pb-3.5 pl-40.5 max-[760px]:p-0"
           >
             <template
               v-for="c in s.changes"
@@ -738,11 +738,11 @@ async function revert() {
           class="flex flex-col gap-2 rounded-card border border-line bg-card px-3.5 py-3"
           v-for="s in shown"
           :key="s.id"
-          :class="['hcard', { 'bg-brand-soft!': s.revertOf }]"
+          :class="[{ 'bg-brand-soft!': s.revertOf }]"
           :data-set="s.id"
         >
           <div class="flex items-start justify-between gap-2.5">
-            <span class="hwhat flex min-w-0 flex-col gap-0.5"
+            <span class="flex min-w-0 flex-col gap-0.5"
               ><b
                 class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold text-ellipsis whitespace-nowrap"
                 v-ell
@@ -789,7 +789,7 @@ async function revert() {
           </div>
           <div
             v-if="open.has(s.id)"
-            class="hdet flex flex-col gap-2.5 pt-0 pr-5 pb-3.5 pl-40.5 max-[760px]:p-0"
+            class="flex flex-col gap-2.5 pt-0 pr-5 pb-3.5 pl-40.5 max-[760px]:p-0"
           >
             <template
               v-for="c in s.changes"
@@ -851,7 +851,7 @@ async function revert() {
       @close="ask = null"
     >
       <div
-        class="kvl m-0 flex! grid grid-cols-[auto_1fr] flex-col gap-0.5! gap-x-3.5 gap-y-2 rounded-[10px] bg-soft px-3.5 py-3 text-13"
+        class="m-0 flex! grid grid-cols-[auto_1fr] flex-col gap-0.5! gap-x-3.5 gap-y-2 rounded-[10px] bg-soft px-3.5 py-3 text-13"
       >
         <small class="text-13 text-ink-3"
           >{{ actorOf(ask) }} · {{ dayOf(ask.at) }} {{ timeOf(ask.at) }}</small

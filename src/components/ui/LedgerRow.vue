@@ -32,7 +32,7 @@ defineEmits<{ pick: [] }>()
   >
     <span
       v-if="block"
-      class="lgb flex h-11 w-12 flex-none flex-col items-center justify-center rounded-[8px] bg-soft"
+      class="flex h-11 w-12 flex-none flex-col items-center justify-center rounded-[8px] bg-soft"
       aria-hidden="true"
       ><small class="text-11 leading-[1.2] text-ink-3">{{ block.m }}</small
       ><b class="text-16 leading-[1.2] font-bold tabular-nums">{{ block.d }}</b></span

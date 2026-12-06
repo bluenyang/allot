@@ -187,7 +187,9 @@ async function save() {
     data-testid="provider-dialog"
     @close="emit('close')"
   >
-    <SettingsRow :title="t('admin.turnOnLabel', { name: TITLE(pv.id) })"
+    <SettingsRow
+      class="py-3! px-0!"
+      :title="t('admin.turnOnLabel', { name: TITLE(pv.id) })"
       ><Switch
         v-model="e.enabled"
         :label="t('admin.turnOnLabel', { name: TITLE(pv.id) })"
@@ -199,6 +201,7 @@ async function save() {
         <b>{{ t('admin.pwPolicyTitle') }}</b>
         <Note v-if="pwPolicy && !pwPolicy.stored">{{ t('security.defaultNote') }}</Note>
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           :label="t('security.minLength')"
           :hint="t('security.minLengthHint')"
@@ -224,6 +227,7 @@ async function save() {
           /></span>
         </div>
         <SettingsRow
+          class="py-3! px-0!"
           :title="t('security.lockout')"
           :desc="t('security.lockoutHint')"
           ><Switch
@@ -235,6 +239,7 @@ async function save() {
           class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3.5 max-[760px]:grid-cols-[1fr]"
         >
           <Field
+            class="gap-2!"
             v-slot="{ id }"
             :label="t('security.attempts')"
             :hint="t('security.attemptsHint')"
@@ -249,6 +254,7 @@ async function save() {
               step="1"
           /></Field>
           <Field
+            class="gap-2!"
             v-slot="{ id }"
             :label="t('security.minutes')"
             :hint="t('security.minutesHint')"
@@ -274,14 +280,14 @@ async function save() {
           >
           <ul
             v-if="locks.length"
-            class="setlist m-0 flex list-none flex-col p-0"
+            class="m-0 flex list-none flex-col p-0"
           >
             <li
               class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
               v-for="l in locks"
               :key="l.email"
             >
-              <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+              <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
                 ><b
                   class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
                   >{{ l.email }}</b
@@ -309,6 +315,7 @@ async function save() {
     </template>
     <template v-else-if="step === 1">
       <Field
+        class="gap-2!"
         v-if="pv.id === 'oidc'"
         v-slot="{ id }"
         label="discovery URL"
@@ -322,6 +329,7 @@ async function save() {
           :disabled="locked('discoveryUrl')"
       /></Field>
       <Field
+        class="gap-2!"
         v-if="pv.id === 'oidc'"
         v-slot="{ id }"
         :label="t('admin.buttonName')"
@@ -332,6 +340,7 @@ async function save() {
           :disabled="locked('name')"
       /></Field>
       <Field
+        class="gap-2!"
         v-if="pv.id === 'oidc'"
         v-slot="{ id }"
         label="Scope"
@@ -343,6 +352,7 @@ async function save() {
           :disabled="locked('scopes')"
       /></Field>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         label="client id"
         ><TextInput
@@ -353,6 +363,7 @@ async function save() {
           :disabled="locked('clientId')"
       /></Field>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="`client secret ${pv.secretSet ? t('admin.secretSaved') : t('admin.secretNone')}`"
         :hint="t('admin.secretHint')"
@@ -364,6 +375,7 @@ async function save() {
           :disabled="locked('clientSecret')"
       /></Field>
       <SettingsRow
+        class="py-3! px-0!"
         v-if="pv.secretSet && !locked('clientSecret')"
         :title="t('admin.dropSecret')"
         ><Switch
@@ -403,6 +415,7 @@ async function save() {
         />
       </div>
       <Field
+        class="gap-2!"
         v-if="pv.id === 'oidc'"
         v-slot="{ id }"
         :label="t('admin.groupClaim')"
@@ -414,6 +427,7 @@ async function save() {
           :disabled="locked('groupsClaim')"
       /></Field>
       <Field
+        class="gap-2!"
         v-for="k in pv.ruleKinds"
         :key="k"
         v-slot="{ id }"

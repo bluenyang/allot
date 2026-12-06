@@ -61,7 +61,7 @@ const cols = computed(() =>
         role="img"
         :aria-label="b.tip"
       >
-        <span class="dbup flex h-[var(--side)] w-full flex-col items-center justify-end gap-0.5"
+        <span class="flex h-[var(--side)] w-full flex-col items-center justify-end gap-0.5"
           ><i
             v-if="b.none"
             class="box-border block w-[70%] flex-none rounded-[6px_6px_0_0] border-[1.5px] border-dashed border-ink-3 [border-bottom:0] [.dbcol:hover_&]:[filter:brightness(1.1)]"
@@ -73,12 +73,12 @@ const cols = computed(() =>
               class="block w-[70%] flex-none rounded-[6px_6px_0_0] [.dbcol:hover_&]:[filter:brightness(1.1)]"
               :style="{ height: `${b.h}px`, background: b.bg }" /></template
         ></span>
-        <span class="dbax flex h-0.25 w-full items-center justify-center bg-line-2"
+        <span class="flex h-0.25 w-full items-center justify-center bg-line-2"
           ><i
             class="block h-0.75 w-[30%] rounded-[2px] bg-neutral [.dbcol:hover_&]:[filter:brightness(1.1)]"
             v-if="!b.none && b.value === 0"
         /></span>
-        <span class="dbdn flex h-[var(--side)] w-full flex-col items-center justify-start gap-0.5"
+        <span class="flex h-[var(--side)] w-full flex-col items-center justify-start gap-0.5"
           ><template v-if="!b.none && b.value < 0"
             ><i
               class="block w-[70%] flex-none rounded-[0_0_4px_4px] [.dbcol:hover_&]:[filter:brightness(1.1)]"
@@ -97,7 +97,7 @@ const cols = computed(() =>
       </span>
     </div>
     <div
-      class="klegend flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
+      class="flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
       aria-hidden="true"
     >
       <span class="inline-flex items-center gap-1.5 whitespace-nowrap"

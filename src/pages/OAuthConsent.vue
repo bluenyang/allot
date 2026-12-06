@@ -86,7 +86,7 @@ async function decide(accept: boolean) {
 </script>
 
 <template>
-  <div class="lg flex min-h-[100vh] max-w-full min-w-0 [flex:1_1_100%] flex-col">
+  <div class="flex min-h-[100vh] max-w-full min-w-0 [flex:1_1_100%] flex-col">
     <main
       class="flex max-w-full min-w-0 flex-1 items-start justify-center px-4 pt-22 pb-10 max-[760px]:items-start max-[760px]:gap-4! max-[760px]:p-4!"
     >
@@ -110,7 +110,7 @@ async function decide(accept: boolean) {
           >
             <Icon name="user" />{{ t('oauth.consent.account', { email: session.data.user.email }) }}
           </p>
-          <div class="lback flex flex-col gap-1 rounded-[10px] bg-tile p-3">
+          <div class="flex flex-col gap-1 rounded-[10px] bg-tile p-3">
             <span class="text-12 text-ink-3">{{ t('oauth.consent.returnsTo') }}</span>
             <b class="font-['IBM_Plex_Mono',_monospace] text-18 wrap-anywhere">{{
               req.redirectHost
@@ -118,17 +118,23 @@ async function decide(accept: boolean) {
           </div>
           <p
             v-if="req.localhostOnly"
-            class="wnote m-0 flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
+            class="m-0 flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
             role="note"
           >
-            <Icon name="alert" /><span>{{ t('oauth.consent.localhostWarn') }}</span>
+            <Icon
+              class="mt-0.25 text-warn-ink"
+              name="alert"
+            /><span>{{ t('oauth.consent.localhostWarn') }}</span>
           </p>
           <p
             v-if="!req.requested.length"
-            class="wnote m-0 flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
+            class="m-0 flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
             role="note"
           >
-            <Icon name="alert" /><span>{{ t('oauth.consent.noneAsked') }}</span>
+            <Icon
+              class="mt-0.25 text-warn-ink"
+              name="alert"
+            /><span>{{ t('oauth.consent.noneAsked') }}</span>
           </p>
           <div
             data-testid="field"
@@ -152,7 +158,7 @@ async function decide(accept: boolean) {
           </div>
           <div class="lacts flex grid-cols-[1fr_1fr] gap-2">
             <button
-              class="btn inline-flex h-11 w-full flex-1 items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 text-15 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
+              class="inline-flex h-11 w-full flex-1 items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 text-15 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
               type="button"
               :disabled="busy"
               @click="decide(false)"
@@ -160,7 +166,7 @@ async function decide(accept: boolean) {
               {{ t('oauth.consent.deny') }}
             </button>
             <button
-              class="btn inline-flex h-11 w-full flex-1 items-center justify-center gap-1.5 rounded-ctl border border-brand bg-brand px-4 py-0 text-15 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
+              class="inline-flex h-11 w-full flex-1 items-center justify-center gap-1.5 rounded-ctl border border-brand bg-brand px-4 py-0 text-15 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
               type="button"
               :disabled="!canAllow"
               @click="decide(true)"

@@ -59,7 +59,7 @@ function pkey(e: KeyboardEvent) {
     <button
       data-testid="ddtrig"
       ref="trig"
-      class="ddtrig cptrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand"
+      class="ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand"
       type="button"
       aria-haspopup="dialog"
       :aria-expanded="open ? 'true' : 'false'"
@@ -74,7 +74,10 @@ function pkey(e: KeyboardEvent) {
       /><b
         class="min-w-0 flex-1 overflow-hidden text-left font-['IBM_Plex_Mono',_monospace] font-bold text-ellipsis"
         >{{ model }}</b
-      ><Icon name="chev-d" />
+      ><Icon
+        class="w-4 h-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
+        name="chev-d"
+      />
     </button>
     <template v-if="open">
       <span

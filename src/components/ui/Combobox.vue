@@ -129,7 +129,10 @@ function key(e: KeyboardEvent) {
         @keydown="key"
       >
         <b class="min-w-0 flex-1 overflow-hidden text-left font-bold text-ellipsis">{{ cur[1] }}</b
-        ><Icon name="chev-d" />
+        ><Icon
+          class="w-4 h-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
+          name="chev-d"
+        />
       </button>
       <template v-if="open">
         <span
@@ -142,8 +145,10 @@ function key(e: KeyboardEvent) {
           class="fixed z-41 flex max-h-80 min-w-45 flex-col gap-1.5 overflow-hidden rounded-[10px] border border-line bg-card p-1.5 shadow-[0_12px_32px_var(--sh-16)]"
         >
           <span
-            class="dsq flex h-9.5 flex-none items-center gap-1.5 rounded-[9px] border border-line-2 bg-card px-2.5 py-0 focus-within:border-brand focus-within:shadow-[0_0_0_1px_var(--brand)]"
-            ><Icon name="search" /><input
+            class="flex h-9.5 flex-none items-center gap-1.5 rounded-[9px] border border-line-2 bg-card px-2.5 py-0 focus-within:border-brand focus-within:shadow-[0_0_0_1px_var(--brand)]"
+            ><Icon
+              class="w-4 h-4 text-ink-3"
+              name="search" /><input
               class="h-full min-w-0 flex-1 border-0 bg-transparent text-14 text-ink outline-none"
               ref="qin"
               v-model="q"
@@ -161,7 +166,7 @@ function key(e: KeyboardEvent) {
           <span
             :id="`${id}-lb`"
             ref="lb"
-            class="dslist flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto"
+            class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto"
             role="listbox"
             :aria-label="title"
           >
@@ -171,7 +176,6 @@ function key(e: KeyboardEvent) {
               :id="oid(i)"
               :key="x[0]"
               :class="[
-                'ddo',
                 {
                   'on bg-brand-soft! font-bold text-brand!': x[0] === cur[0],
                   'bg-hover-2! shadow-[inset_0_0_0_2px_var(--brand)]': i === act,
@@ -187,6 +191,7 @@ function key(e: KeyboardEvent) {
               <span>{{ x[1] }}</span
               ><small class="ml-auto text-12 font-medium text-ink-3">{{ x[2] }}</small
               ><Icon
+                class="w-4 h-4"
                 v-if="x[0] === cur[0]"
                 name="check"
               />

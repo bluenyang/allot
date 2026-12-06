@@ -246,6 +246,7 @@ async function confirmDelete() {
         />
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('budget.editor.name')"
         req
@@ -315,6 +316,7 @@ async function confirmDelete() {
           >{{ t('budget.editor.from') }}</span
         >
         <Seg
+          class="flex! w-full!"
           v-model="fromSel"
           :items="fromOpts"
           labelledby="lv-from-l"
@@ -338,6 +340,7 @@ async function confirmDelete() {
         }}</span>
         <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
           <Field
+            class="gap-2!"
             v-for="p in phaseList"
             :key="p.id"
             v-slot="{ id }"
@@ -358,6 +361,7 @@ async function confirmDelete() {
         </div>
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('budget.editor.note')"
         opt

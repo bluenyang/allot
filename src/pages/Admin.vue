@@ -240,7 +240,7 @@ async function providerDone(msg: string) {
 
     <template v-if="tab === 'users'">
       <section
-        class="scard admtbl flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0"
+        class="scard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0"
         data-testid="admin-users"
       >
         <div
@@ -296,10 +296,7 @@ async function providerDone(msg: string) {
                   scope="col"
                   class="r border-b border-b-line px-4 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                 >
-                  <span
-                    class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
-                    >{{ t('admin.manage') }}</span
-                  >
+                  <span class="sr-only">{{ t('admin.manage') }}</span>
                 </th>
               </tr>
             </thead>
@@ -313,7 +310,7 @@ async function providerDone(msg: string) {
                 <td
                   class="nmc w-full max-w-0 border-b border-b-pale px-4 py-3 align-middle first:pl-5 last:pr-5 max-[760px]:block max-[760px]:w-auto max-[760px]:max-w-none max-[760px]:min-w-0 max-[760px]:[flex:1_1_0] max-[760px]:border-0 max-[760px]:p-0! max-[760px]:text-left max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                 >
-                  <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
+                  <span class="flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
                     ><b
                       data-testid="nm"
                       v-ell
@@ -454,7 +451,7 @@ async function providerDone(msg: string) {
         <div
           class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
         >
-          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
             ><b
               class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
               >{{ t('oauth.admin.label') }}</b
@@ -503,7 +500,7 @@ async function providerDone(msg: string) {
           v-if="keyPolicy"
           class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
         >
-          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
             ><b
               class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
               >{{ t('admin.noExpiryLabel') }}</b
@@ -576,7 +573,7 @@ async function providerDone(msg: string) {
           <div
             class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
           >
-            <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+            <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
               ><b
                 class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
                 >{{ t('admin.d22.autoBackup') }}</b
@@ -622,7 +619,7 @@ async function providerDone(msg: string) {
           <div
             class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
           >
-            <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+            <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
               ><b
                 class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
                 >{{ t('settings.d22.twoFactor') }}</b

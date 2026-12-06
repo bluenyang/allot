@@ -77,6 +77,21 @@ const weeks = computed(() => {
     }),
   )
 })
+/** A chip's ground and ink by what it is, and its dot (the meaning colours of tokens.css). */
+const CHIP: Record<CalChipTone, string> = {
+  in: 'bg-income-soft text-income-ink',
+  send: 'bg-send-soft text-send-ink',
+  spend: 'bg-spend-soft text-spend-ink',
+  plan: 'bg-pale text-ink-2',
+  none: 'bg-neutral-soft text-neutral-ink',
+}
+const DOT: Record<CalChipTone, string> = {
+  in: 'bg-income',
+  send: 'bg-send',
+  spend: 'bg-spend',
+  plan: 'bg-ink-3',
+  none: 'bg-neutral',
+}
 </script>
 
 <template>
@@ -137,7 +152,7 @@ const weeks = computed(() => {
               class="flex flex-col gap-0.25 rounded-[6px] px-1.5 py-0.75 text-11 leading-[1.3] max-[760px]:hidden"
               v-for="c in d.chips"
               :key="c.key"
-              :class="['cgc', `t-${c.tone}`, { 'border border-dashed border-current': c.dashed }]"
+              :class="[CHIP[c.tone], { 'border border-dashed border-current': c.dashed }]"
               ><b
                 class="[display:-webkit-box] min-w-0 overflow-hidden font-semibold wrap-anywhere break-keep whitespace-normal text-ink [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]"
                 v-ell="2"
@@ -155,13 +170,13 @@ const weeks = computed(() => {
             >
             <span
               v-if="d.dots.length"
-              class="cgdots hidden h-1.5 justify-center gap-0.75 max-[760px]:flex"
+              class="hidden h-1.5 justify-center gap-0.75 max-[760px]:flex"
               aria-hidden="true"
               ><i
                 class="h-1.5 w-1.5 rounded-[3px]"
                 v-for="c in d.dots"
                 :key="c.key"
-                :class="`t-${c.tone}`"
+                :class="DOT[c.tone]"
             /></span>
           </button>
         </div>
@@ -169,7 +184,7 @@ const weeks = computed(() => {
     </div>
     <div
       v-if="legend?.length"
-      class="cgl -order-1 flex flex-wrap gap-x-4 gap-y-1 px-1 py-0 text-12 max-[760px]:order-1 max-[760px]:justify-center max-[760px]:gap-x-3 max-[760px]:gap-y-1 max-[760px]:text-11"
+      class="-order-1 flex flex-wrap gap-x-4 gap-y-1 px-1 py-0 text-12 max-[760px]:order-1 max-[760px]:justify-center max-[760px]:gap-x-3 max-[760px]:gap-y-1 max-[760px]:text-11"
     >
       <span
         class="inline-flex items-center gap-1.25"
@@ -177,7 +192,7 @@ const weeks = computed(() => {
         :key="l.tone"
         ><i
           class="h-2.25 w-2.25 rounded-[3px] max-[760px]:h-1.75 max-[760px]:w-1.75 max-[760px]:rounded-[4px]"
-          :class="`t-${l.tone}`"
+          :class="DOT[l.tone]"
           aria-hidden="true"
         />{{ l.label }}</span
       >

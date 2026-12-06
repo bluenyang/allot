@@ -26,7 +26,7 @@ defineProps<{ label: string }>()
     </p>
     <div
       v-if="$slots.foot"
-      class="lfoot flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-b-[6px] bg-hover px-4 py-3 max-[760px]:px-3.5"
+      class="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-b-[6px] bg-hover px-4 py-3 max-[760px]:px-3.5"
     >
       <slot name="foot" />
     </div>

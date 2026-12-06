@@ -81,14 +81,14 @@ const hot = (key: string) => props.selected === key || props.selected === props.
       :data-node="head.key"
       @click="emit('pick', head.key)"
     >
-      <span class="fmt flex min-w-0 flex-col items-start gap-0.5"
+      <span class="flex min-w-0 flex-col items-start gap-0.5"
         ><small
           class="text-12 text-ink-3"
           v-if="head.kind"
           >{{ head.kind }}</small
         ><b class="text-15 font-bold wrap-anywhere break-keep">{{ head.name }}</b></span
       >
-      <span class="fmv flex flex-col items-end gap-0.5">
+      <span class="flex flex-col items-end gap-0.5">
         <span
           v-if="head.warn"
           class="inline-flex items-center gap-0.75 text-12 font-bold whitespace-nowrap text-warn-ink"
@@ -138,7 +138,6 @@ const hot = (key: string) => props.selected === key || props.selected === props.
         v-tip="r.tip ?? null"
         type="button"
         :class="[
-          'fmc',
           {
             'on border-2! border-brand! shadow-[0_0_0_4px_var(--brand-bg)]': selected === r.key,
             'border! border-dashed! border-warn! bg-warn-soft!': r.dashed,
@@ -149,7 +148,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
         :style="{ top: `${r.y}px`, minHeight: `${r.h}px` }"
         @click="emit('pick', r.key)"
       >
-        <span class="fmt flex min-w-0 flex-col items-start gap-0.5"
+        <span class="flex min-w-0 flex-col items-start gap-0.5"
           ><b class="text-14 font-bold wrap-anywhere break-keep">{{ r.name }}</b
           ><small
             class="text-12 text-ink-3"

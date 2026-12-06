@@ -23,10 +23,10 @@ function key(e: KeyboardEvent) {
 
 <template>
   <div
-    class="cin flex flex-col gap-2 rounded-[0_0_6px_6px] border-t border-t-line bg-panel px-3.5 py-3"
+    class="flex flex-col gap-2 rounded-[0_0_6px_6px] border-t border-t-line bg-panel px-3.5 py-3"
   >
     <label
-      class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
+      class="sr-only"
       :for="id"
       >{{ label }}</label
     ><textarea

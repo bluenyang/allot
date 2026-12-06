@@ -1,11 +1,10 @@
 <script setup lang="ts">
 // The kit gallery (/_kit, signed-in users only, not in the menu): every kit part in every state, in the order and groups
 // of the NextSystem board (canvas v148), with the board's demo values, so it can be put next to the board's screenshots.
-// The page layout is the board's own (kit-gallery.css). The demo month is the board's (2026-11, today 2026-11-18).
+// The page layout is the board's own (utilities on the elements). The demo month is the board's (2026-11, today 2026-11-18).
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import './kit-gallery.css'
 import BottomNav from '../components/shell/BottomNav.vue'
 import MoreSheet from '../components/shell/MoreSheet.vue'
 import PhoneHead from '../components/shell/PhoneHead.vue'
@@ -976,7 +975,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
     <main
       class="mx-auto my-0 flex w-full max-w-310 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     >
-      <div class="phead flex flex-wrap items-center justify-between gap-3.5 max-[760px]:gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-3.5 max-[760px]:gap-2.5">
         <h1
           class="m-0 text-26 leading-[1.25] font-bold tracking-[-0.02em] max-[760px]:hidden max-[760px]:text-20!"
         >
@@ -997,7 +996,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         aria-labelledby="rules-t"
       >
         <div
-          class="ch flex items-center justify-between gap-3 border-b border-b-line px-3.5 px-4.5! py-2.5 py-3!"
+          class="flex items-center justify-between gap-3 border-b border-b-line px-3.5 px-4.5! py-2.5 py-3!"
         >
           <h2
             class="m-0 text-15 font-bold"
@@ -1008,14 +1007,17 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <span class="text-12 text-ink-3">사용자 규칙 · 모든 화면</span>
         </div>
         <ul
-          class="rules m-0 grid list-none grid-cols-[repeat(3,_minmax(0,_1fr))] gap-x-6 gap-y-1 px-4.5 pt-3 pb-4"
+          class="m-0 grid list-none grid-cols-[repeat(3,_minmax(0,_1fr))] gap-x-6 gap-y-1 px-4.5 pt-3 pb-4"
         >
           <li
             class="flex min-w-0 items-start gap-2.5 px-0 py-1.5"
             v-for="r in RULES"
             :key="r.b"
           >
-            <Icon name="check" /><span
+            <Icon
+              class="mt-0.25 text-brand"
+              name="check"
+            /><span
               ><b class="block text-13 font-bold">{{ r.b }}</b
               ><small class="block text-12 leading-[1.45] text-ink-3">{{ r.s }}</small></span
             >
@@ -1024,7 +1026,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
       </section>
       <div class="flex items-start gap-5 max-[760px]:flex-col max-[760px]:items-stretch">
         <nav
-          class="snav sticky top-3 flex max-w-60 [flex:1_1_200px] flex-col gap-0.5 self-start rounded-card border border-line bg-card p-2 max-[760px]:static max-[760px]:-mx-4 max-[760px]:my-0 max-[760px]:w-full max-[760px]:max-w-none max-[760px]:[flex:1_1_100%] max-[760px]:[scrollbar-width:none] max-[760px]:flex-row max-[760px]:gap-1.5 max-[760px]:overflow-x-auto max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:px-4 max-[760px]:pt-0 max-[760px]:pb-0.5 max-[760px]:[&::-webkit-scrollbar]:hidden"
+          class="sticky top-3 flex max-w-60 [flex:1_1_200px] flex-col gap-0.5 self-start rounded-card border border-line bg-card p-2 max-[760px]:static max-[760px]:-mx-4 max-[760px]:my-0 max-[760px]:w-full max-[760px]:max-w-none max-[760px]:[flex:1_1_100%] max-[760px]:[scrollbar-width:none] max-[760px]:flex-row max-[760px]:gap-1.5 max-[760px]:overflow-x-auto max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:px-4 max-[760px]:pt-0 max-[760px]:pb-0.5 max-[760px]:[&::-webkit-scrollbar]:hidden"
           aria-label="디자인 시스템 구획"
         >
           <button
@@ -1039,7 +1041,10 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
             :aria-current="sec === s[0] ? 'true' : 'false'"
             @click="sec = s[0]"
           >
-            <Icon :name="s[2]" />{{ s[1] }}
+            <Icon
+              class="w-4.25 h-4.25"
+              :name="s[2]"
+            />{{ s[1] }}
           </button>
           <span
             class="mt-1.5 border-t border-t-pale px-2.5 pt-2 pb-1 text-11 text-ink-3 max-[760px]:hidden"
@@ -1052,7 +1057,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 색 ───────── -->
           <div
             v-if="sec === 'color'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <Card
               title="바탕 · 선 · 글자 · 브랜드"
@@ -1165,7 +1170,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       x.v
                     }}</small></span
                   >
-                  <span class="sw3 flex items-end gap-1.5"
+                  <span class="flex items-end gap-1.5"
                     ><span
                       class="flex flex-col items-center gap-0.5 text-10 text-ink-3"
                       v-for="c in [x.bar, x.ink, x.pale]"
@@ -1179,7 +1184,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       ></span
                     ></span
                   >
-                  <span class="sw3 flex items-end gap-1.5"
+                  <span class="flex items-end gap-1.5"
                     ><span
                       class="flex flex-col items-center gap-0.5 text-10 text-ink-3"
                       v-for="c in [x.db, x.di, x.dp]"
@@ -1194,9 +1199,12 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   >
                   <span class="flex flex-wrap items-center gap-2"
                     ><span
-                      class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
+                      class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                       :style="{ background: x.pale, color: x.ink }"
-                      ><Icon :name="x.ic" />{{ x.k }}</span
+                      ><Icon
+                        class="w-3.25 h-3.25"
+                        :name="x.ic"
+                      />{{ x.k }}</span
                     ><i
                       :style="{
                         display: 'inline-block',
@@ -1209,9 +1217,12 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       class="inline-flex items-center gap-1.5 rounded-[8px] px-2 py-1.5"
                       :style="{ background: `#${dark.card}` }"
                       ><span
-                        class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
+                        class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                         :style="{ background: `#${x.dp}`, color: `#${x.di}` }"
-                        ><Icon :name="x.ic" />{{ x.k }}</span
+                        ><Icon
+                          class="w-3.25 h-3.25"
+                          :name="x.ic"
+                        />{{ x.k }}</span
                       ><i
                         :style="{
                           display: 'inline-block',
@@ -1233,7 +1244,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               desc="값은 CSS에서 그대로 모았어요."
             >
               <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
-                <div class="rad grid grid-cols-[repeat(auto-fill,_minmax(150px,_1fr))] gap-2.5">
+                <div class="grid grid-cols-[repeat(auto-fill,_minmax(150px,_1fr))] gap-2.5">
                   <div
                     class="flex items-center gap-2.5 text-12 text-ink-2"
                     v-for="r in radii"
@@ -1247,7 +1258,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 </div>
                 <p class="m-0 text-12 leading-[1.5] text-ink-3">999px = 둥근 (50%).</p>
                 <div
-                  class="spc flex flex-col gap-1.5 rounded-card border border-line bg-card px-3.5 py-3"
+                  class="flex flex-col gap-1.5 rounded-card border border-line bg-card px-3.5 py-3"
                 >
                   <div
                     class="flex items-center gap-2.5 text-12 text-ink-2"
@@ -1261,9 +1272,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     /><span>{{ x.u }}</span>
                   </div>
                 </div>
-                <div
-                  class="shd grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-4 px-1 pt-1.5 pb-2.5"
-                >
+                <div class="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-4 px-1 pt-1.5 pb-2.5">
                   <div
                     class="flex flex-col gap-1 rounded-[10px] bg-card p-3.5 text-12 text-ink-2"
                     v-for="x in shadows"
@@ -1348,7 +1357,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
                       >
                         <span
-                          class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
+                          class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                           :style="{
                             background: c.bgl,
                             color: c.fgl,
@@ -1366,7 +1375,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         class="border-b border-b-pale px-2.5 py-2 align-middle [.dsys_.ttab_tr:last-child_&]:[border-bottom:0]"
                       >
                         <span
-                          class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
+                          class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                           :style="{ background: `#${c.bgd}`, color: `#${c.fgd}` }"
                           >가나 ₩12</span
                         >
@@ -1404,7 +1413,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 글자 · 숫자 ───────── -->
           <div
             v-if="sec === 'type'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <Card
               title="글꼴"
@@ -1517,7 +1526,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 아이콘 ───────── -->
           <div
             v-if="sec === 'icons'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <Card
               title="항목 아이콘 39개 (아이콘 고르기)"
@@ -1528,11 +1537,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   <div
                     v-for="x in icoItem"
                     :key="x.n"
-                    class="icc flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
+                    class="flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
                     role="img"
                     :aria-label="`${x.n} ${x.l}`"
                   >
-                    <Icon :name="x.n" /><code
+                    <Icon
+                      class="w-5.5 h-5.5 text-ink"
+                      :name="x.n"
+                    /><code
                       class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
                       >{{ x.n }}</code
                     ><small class="text-11 text-ink-3">{{ x.l }}</small>
@@ -1549,11 +1561,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   <div
                     v-for="x in icoUi"
                     :key="x.n"
-                    class="icc flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
+                    class="flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
                     role="img"
                     :aria-label="x.n"
                   >
-                    <Icon :name="x.n" /><code
+                    <Icon
+                      class="w-5.5 h-5.5 text-ink"
+                      :name="x.n"
+                    /><code
                       class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
                       >{{ x.n }}</code
                     ><small class="text-11 text-ink-3" />
@@ -1564,11 +1579,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   <div
                     v-for="x in icoMore"
                     :key="x.n"
-                    class="icc flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
+                    class="flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
                     role="img"
                     :aria-label="x.n"
                   >
-                    <Icon :name="x.n" /><code
+                    <Icon
+                      class="w-5.5 h-5.5 text-ink"
+                      :name="x.n"
+                    /><code
                       class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
                       >{{ x.n }}</code
                     ><small class="text-11 text-ink-3" />
@@ -1585,11 +1603,14 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   <div
                     v-for="x in icoMenu"
                     :key="x.n"
-                    class="icc flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
+                    class="flex min-w-0 flex-col items-center gap-1 rounded-[8px] border border-pale bg-card px-1 pt-2.5 pb-2 text-center"
                     role="img"
                     :aria-label="`${x.n} ${x.l}`"
                   >
-                    <Icon :name="x.n" /><code
+                    <Icon
+                      class="w-5.5 h-5.5 text-ink"
+                      :name="x.n"
+                    /><code
                       class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
                       >{{ x.n }}</code
                     ><small class="text-11 text-ink-3">{{ x.l }}</small>
@@ -1602,7 +1623,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               desc="아이콘만 있는 버튼 = aria-label + kit 말풍선 (title 쓰지 않음). 누를 수 있다는 단서는 한두 개: 둥근 바탕(올림) + 색."
             >
               <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
-                <div class="isz flex flex-wrap items-end gap-4.5">
+                <div class="flex flex-wrap items-end gap-4.5">
                   <span
                     class="flex max-w-22.5 flex-col items-center gap-1.5 text-center text-11 text-ink-3"
                     v-for="x in sizes"
@@ -1685,7 +1706,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 버튼 · 입력 ───────── -->
           <div
             v-if="sec === 'controls'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <Card
               title="버튼"
@@ -1941,7 +1962,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 고르기 칸 ───────── -->
           <div
             v-if="sec === 'pickers'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <Card
               title="고르기 칸 (dropdown)"
@@ -2096,7 +2117,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     v-model="hex"
                     :presets="[...PRI, ...ACC]"
                   /><span
-                    class="kpill inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
+                    class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                     :style="{ background: hex, color: '#FFFFFF' }"
                     >미리보기</span
                   ><span class="text-12 text-ink-3">테마 색에만 (뜻 색은 고르지 않음)</span>
@@ -2204,7 +2225,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── KPI · 차트 ───────── -->
           <div
             v-if="sec === 'charts'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <HeroCard
               title="자금 흐름"
@@ -2545,7 +2566,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 목록 · 상자 ───────── -->
           <div
             v-if="sec === 'lists'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <div
               class="flex flex-wrap items-start gap-4! gap-5 max-[760px]:flex-col max-[760px]:items-stretch"
@@ -2561,6 +2582,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 <ListBox label="일반 지출">
                   <template #tool
                     ><Seg
+                      class="max-w-full! overflow-x-auto!"
                       v-model="segF"
                       :items="SEG_F"
                       label="상태로 거르기"
@@ -2618,7 +2640,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                   }}</b>
                   <small
                     v-if="selMark.hasD"
-                    class="mkd block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
+                    class="block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
                     >{{ selMark.estL }} →
                     <b class="font-bold text-label">{{ selMark.actL }}</b> <span
                       :style="{ color: selMark.dfg }"
@@ -2668,7 +2690,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               <div class="overflow-x-auto">
                 <div class="min-w-180 max-[760px]:min-w-0">
                   <div
-                    class="gtr hd grid grid-cols-[minmax(0,_1fr)_48px] items-center border-t border-t-line max-[760px]:mx-0 max-[760px]:mt-0 max-[760px]:mb-2.5 max-[760px]:hidden max-[760px]:items-start max-[760px]:rounded-card max-[760px]:border max-[760px]:border-line max-[760px]:bg-card"
+                    class="grid grid-cols-[minmax(0,_1fr)_48px] items-center border-t border-t-line max-[760px]:mx-0 max-[760px]:mt-0 max-[760px]:mb-2.5 max-[760px]:hidden max-[760px]:items-start max-[760px]:rounded-card max-[760px]:border max-[760px]:border-line max-[760px]:bg-card"
                     aria-hidden="true"
                   >
                     <div
@@ -2677,7 +2699,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     >
                       <span>이름</span
                       ><span
-                        class="gta flex flex-col items-end gap-0.5 text-right whitespace-nowrap max-[760px]:[grid-area:a]"
+                        class="flex flex-col items-end gap-0.5 text-right whitespace-nowrap max-[760px]:[grid-area:a]"
                         >금액 · 비율</span
                       ><span>은행 · 계좌</span><span>목표</span
                       ><span
@@ -2836,7 +2858,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 창 · 표시 · 알림 ───────── -->
           <div
             v-if="sec === 'dialogs'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <Card
               title="큰 창 (데스크톱)"
@@ -2872,7 +2894,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div class="flex flex-wrap items-center items-start! gap-2.5 gap-5!">
                   <div
-                    class="pframe is-phone relative flex h-135! h-160 w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
+                    class="is-phone relative flex h-135! h-160 w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
                   >
                     <PhoneHead
                       v-model:theme="gTheme"
@@ -2912,6 +2934,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       @close="dlgP = false"
                     >
                       <Field
+                        class="gap-2!"
                         v-slot="{ id }"
                         label="이름"
                         ><input
@@ -2921,6 +2944,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                           value="생활비 통장"
                       /></Field>
                       <Field
+                        class="gap-2!"
                         v-slot="{ id, lid }"
                         label="받는 통장"
                         as-button
@@ -2933,9 +2957,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                           :labelledby="lid"
                       /></Field>
                       <Field
+                        class="gap-2!"
                         label="주기"
                         as-button
                         ><Seg
+                          class="flex! w-full!"
                           v-model="cyc"
                           :items="CYC"
                           label="주기"
@@ -2944,6 +2970,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
                       >
                         <Field
+                          class="gap-2!"
                           v-slot="{ id, lid }"
                           label="들어오는 날"
                           as-button
@@ -2956,6 +2983,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                             :labelledby="lid"
                         /></Field>
                         <Field
+                          class="gap-2!"
                           v-if="cyc === 'y'"
                           v-slot="{ id, lid }"
                           label="들어오는 달"
@@ -2970,6 +2998,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         /></Field>
                       </div>
                       <Field
+                        class="gap-2!"
                         v-slot="{ id }"
                         label="메모"
                         opt
@@ -3010,7 +3039,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                 <div
                   v-for="x in MARKERS"
                   :key="x[0]"
-                  class="mkt grid grid-cols-[120px_84px_140px_minmax(0,_1fr)] items-center gap-3 border-b border-b-pale px-0 py-2 text-13 last:[border-bottom:0]"
+                  class="grid grid-cols-[120px_84px_140px_minmax(0,_1fr)] items-center gap-3 border-b border-b-pale px-0 py-2 text-13 last:[border-bottom:0]"
                 >
                   <b class="text-13">{{ x[0] }}</b
                   ><Mark
@@ -3018,11 +3047,11 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     focusable
                   /><span
                     data-testid="am"
-                    class="am flex flex-col items-end"
+                    class="flex flex-col items-end"
                     ><b class="tabular-nums">{{ x[1].main }}</b
                     ><small
                       v-if="x[1].hasD"
-                      class="mkd block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
+                      class="block max-w-full overflow-hidden text-11 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
                       >{{ x[1].estL }} <span :style="{ color: x[1].dfg }">{{ x[1].d }}</span></small
                     ></span
                   ><span class="text-12 text-ink-3">{{ x[2] }}</span>
@@ -3069,7 +3098,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           <!-- ───────── 틀 · 화면 부품 ───────── -->
           <div
             v-if="sec === 'shell'"
-            class="dsc flex min-w-0 flex-col gap-4"
+            class="flex min-w-0 flex-col gap-4"
           >
             <Card
               title="같은 역할 · 같은 모양 (화면 머리 · 머리 아래 줄 · 탭 · 줄 동작 · 몇 줄만 · 말줄임)"
@@ -3187,10 +3216,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                             <th
                               class="r border-b border-b-line px-4 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                             >
-                              <span
-                                class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
-                                >동작</span
-                              >
+                              <span class="sr-only">동작</span>
                             </th>
                           </tr>
                         </thead>
@@ -3242,7 +3268,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div class="flex flex-wrap items-center items-stretch! gap-2.5 gap-4!">
                   <div
-                    class="sbf flex h-225 min-w-0 [flex:1_1_420px] overflow-hidden rounded-[10px] border border-line-2 bg-page"
+                    class="flex h-225 min-w-0 [flex:1_1_420px] overflow-hidden rounded-[10px] border border-line-2 bg-page"
                   >
                     <Sidebar
                       v-model:theme="gTheme"
@@ -3264,7 +3290,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     </div>
                   </div>
                   <div
-                    class="sbf flex h-225 min-w-0 [flex:0_1_300px] overflow-hidden rounded-[10px] border border-line-2 bg-page"
+                    class="flex h-225 min-w-0 [flex:0_1_300px] overflow-hidden rounded-[10px] border border-line-2 bg-page"
                   >
                     <Sidebar
                       v-model:theme="gTheme"
@@ -3293,7 +3319,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
                 <div class="flex flex-wrap items-center items-start! gap-2.5 gap-5!">
                   <div
-                    class="pframe is-phone relative flex h-160 h-170! w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
+                    class="is-phone relative flex h-160 h-170! w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
                   >
                     <PhoneHead
                       v-model:theme="gTheme"
@@ -3541,7 +3567,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     >
                       또는
                     </p>
-                    <div class="lext flex flex-col gap-2.5">
+                    <div class="flex flex-col gap-2.5">
                       <Button icon="key">패스키로 로그인</Button>
                     </div>
                     <p
@@ -3570,6 +3596,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
     >
       <template v-if="step === 1">
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           label="이름"
           req
@@ -3581,6 +3608,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
         /></Field>
         <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
           <Field
+            class="gap-2!"
             v-slot="{ id, lid }"
             label="받는 통장"
             as-button
@@ -3593,6 +3621,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               :labelledby="lid"
           /></Field>
           <Field
+            class="gap-2!"
             label="시작 달"
             hint="비워 두면 이번 달부터"
             as-button
@@ -3606,6 +3635,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           /></Field>
         </div>
         <Field
+          class="gap-2!"
           label="아이콘"
           as-button
           ><IconPicker
@@ -3616,6 +3646,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
       <template v-if="step === 2">
         <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
           <Field
+            class="gap-2!"
             v-slot="{ id }"
             label="금액"
             req
@@ -3625,6 +3656,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
               v-model="money"
           /></Field>
           <Field
+            class="gap-2!"
             v-slot="{ id, lid }"
             label="결제일"
             as-button
@@ -3637,6 +3669,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
           /></Field>
         </div>
         <Field
+          class="gap-2!"
           label="내는 방법"
           as-button
           ><ChoiceCards
@@ -3645,14 +3678,17 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
             label="내는 방법"
         /></Field>
         <Field
+          class="gap-2!"
           label="반복"
           as-button
           ><Seg
+            class="flex! w-full!"
             v-model="segU"
             :items="SEG_U"
             label="반복"
         /></Field>
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           label="메모"
           opt

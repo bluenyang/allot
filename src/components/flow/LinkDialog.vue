@@ -62,6 +62,7 @@ async function save() {
     @close="emit('close')"
   >
     <Field
+      class="gap-2!"
       v-for="tg in store.targets"
       :key="tg.id"
       v-slot="{ id, lid }"
@@ -79,7 +80,7 @@ async function save() {
         :data-testid="`lk-${tg.id}`"
       />
     </Field>
-    <div class="hrow flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2.5">
       <Button
         sm
         data-testid="link-new-account"

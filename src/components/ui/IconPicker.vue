@@ -38,13 +38,16 @@ function toDefault() {
       ></span
     >
     <button
-      class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-line bg-card px-3 py-0 text-13 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+      class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-line bg-card px-3 py-0 text-13 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
       type="button"
       :aria-expanded="open ? 'true' : 'false'"
       :aria-label="t('kit.iconAria', { name })"
       @click="open = !open"
     >
-      <Icon name="pencil" />{{ t('kit.iconChange') }}
+      <Icon
+        class="w-4 h-4"
+        name="pencil"
+      />{{ t('kit.iconChange') }}
     </button>
   </div>
   <div
@@ -58,10 +61,7 @@ function toDefault() {
       v-for="c in ITEM_ICONS"
       :key="c[0]"
       v-tip="c[1]"
-      :class="[
-        'ipc',
-        { 'on border! border-brand! bg-brand-soft! text-brand!': c[0] === model && !def },
-      ]"
+      :class="[{ 'on border! border-brand! bg-brand-soft! text-brand!': c[0] === model && !def }]"
       type="button"
       role="radio"
       :aria-checked="c[0] === model && !def ? 'true' : 'false'"
@@ -71,11 +71,14 @@ function toDefault() {
         open = false
       "
     >
-      <Icon :name="c[0]" />
+      <Icon
+        class="w-5 h-5"
+        :name="c[0]"
+      />
     </button>
     <button
       v-if="canDef"
-      class="btn sm col-[1/-1] inline-flex h-8.5 items-center justify-center gap-1.5 [justify-self:start] rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+      class="sm col-[1/-1] inline-flex h-8.5 items-center justify-center gap-1.5 [justify-self:start] rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
       type="button"
       :disabled="def"
       @click="toDefault"

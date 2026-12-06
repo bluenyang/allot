@@ -97,6 +97,7 @@ async function remove() {
     @close="ed.close"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('schedule.name')"
       req
@@ -108,6 +109,7 @@ async function remove() {
         data-testid="si-name"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id, lid }"
       :label="t('schedule.day')"
       :hint="t('schedule.dayHint')"
@@ -122,26 +124,31 @@ async function remove() {
         data-testid="si-day"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ lid }"
       :label="t('schedule.direction')"
       as-button
       ><Seg
+        class="flex! w-full!"
         v-model="edit.direction"
         :items="dirs"
         :labelledby="lid"
         data-testid="si-dir"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ lid }"
       :label="t('settings.general.shiftLabel')"
       as-button
       ><Seg
+        class="flex! w-full!"
         v-model="edit.shift"
         :items="shifts"
         :labelledby="lid"
         data-testid="si-shift"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id, lid }"
       :label="t('schedule.account')"
       opt
@@ -156,6 +163,7 @@ async function remove() {
         data-testid="si-acc"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('schedule.note')"
       opt

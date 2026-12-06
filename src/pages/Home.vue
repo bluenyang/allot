@@ -1012,7 +1012,7 @@ async function saveAdd() {
               :title="t('dashboard.home.noOut')"
             />
             <div
-              class="hrow flex flex-wrap items-center justify-between gap-2.5 border-t border-t-line pt-2"
+              class="flex flex-wrap items-center justify-between gap-2.5 border-t border-t-line pt-2"
             >
               <b
                 >{{ t('dashboard.total') }}
@@ -1044,16 +1044,17 @@ async function saveAdd() {
             </div>
             <template v-if="fig.short">
               <div
-                class="wnote flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
+                class="flex items-start gap-2.5 rounded-[10px] bg-warn-soft p-3 text-13 leading-[1.5]"
                 role="note"
               >
                 <Icon
+                  class="mt-0.25 text-warn-ink"
                   name="alert"
                   :size="18"
                 /><span>{{ d22('shortNote', { amount: fmtMoney(-fig.rest) }) }}</span>
               </div>
               <RouterLink
-                class="fillc flex w-full items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
+                class="flex w-full items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
                 :to="flowTo(ym)"
                 data-fill="cut"
                 ><span
@@ -1064,7 +1065,7 @@ async function saveAdd() {
                 ><b class="text-rest-ink tabular-nums">{{ fmtMoney(-fig.rest) }}</b></RouterLink
               >
               <span
-                class="fillc flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
+                class="flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
                 aria-disabled="true"
                 data-fill="emg"
                 ><span
@@ -1075,7 +1076,7 @@ async function saveAdd() {
                 ></span
               >
               <span
-                class="fillc flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
+                class="flex w-full cursor-default items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline opacity-65 hover:border-line"
                 aria-disabled="true"
                 data-fill="next"
                 ><span
@@ -1376,7 +1377,7 @@ async function saveAdd() {
                 >
               </PanelSection>
               <div
-                class="foot flex items-center gap-2 rounded-[0_0_var(--r-card)_var(--r-card)] bg-hover px-4 py-3"
+                class="flex items-center gap-2 rounded-[0_0_var(--r-card)_var(--r-card)] bg-hover px-4 py-3"
               >
                 <Button
                   sm
@@ -1737,7 +1738,7 @@ async function saveAdd() {
           <div
             v-for="x in todos"
             :key="x.key"
-            class="todo2 flex items-center gap-2.5 rounded-[10px] bg-soft p-2.5"
+            class="flex items-center gap-2.5 rounded-[10px] bg-soft p-2.5"
             :data-todo="x.key"
           >
             <span
@@ -1864,6 +1865,7 @@ async function saveAdd() {
         :cols="2"
       />
       <Field
+        class="gap-2!"
         v-if="addKind === 'todo'"
         v-slot="{ id }"
         :label="t('addRecord.content')"
@@ -1875,6 +1877,7 @@ async function saveAdd() {
       /></Field>
       <template v-else-if="addKind === 'event'">
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           :label="t('addRecord.eventTitle')"
           req
@@ -1884,6 +1887,7 @@ async function saveAdd() {
             :placeholder="t('addRecord.eventTitlePh')"
         /></Field>
         <Field
+          class="gap-2!"
           v-slot="{ id, hid }"
           :label="t('addRecord.when')"
           req
@@ -1895,6 +1899,7 @@ async function saveAdd() {
             :describedby="hid"
         /></Field>
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           :label="t('addRecord.eventKind')"
           as-button
@@ -1943,6 +1948,7 @@ async function saveAdd() {
       @close="chkEd.close"
     >
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('dashboard.details')"
         req

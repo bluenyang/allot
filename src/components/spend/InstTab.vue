@@ -502,13 +502,14 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
 
 <template>
   <div
-    class="spbody flex min-w-0 flex-col"
+    class="flex min-w-0 flex-col"
     data-testid="spend-inst"
   >
     <div
       class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
     >
       <Seg
+        class="max-w-full! overflow-x-auto!"
         v-model="status"
         :items="statusOpts"
         :label="t('spending.inst.byStatus')"
@@ -539,7 +540,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         data-testid="spi1"
         class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 [.spi.off_&]:opacity-75"
       >
-        <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
+        <span class="flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
           ><b
             data-testid="spnm"
             v-ell
@@ -551,8 +552,8 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
             >{{ c.note }}</small
           ></span
         >
-        <span class="hrow flex flex-wrap items-center justify-end gap-2.5 gap-2.5!">
-          <span class="spamt flex flex-col items-end gap-0.5"
+        <span class="flex flex-wrap items-center justify-end gap-2.5 gap-2.5!">
+          <span class="flex flex-col items-end gap-0.5"
             ><b class="text-15 font-bold whitespace-nowrap text-spend-ink tabular-nums">{{
               c.amount
             }}</b
@@ -610,9 +611,9 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         class="flex flex-col gap-3 rounded-[10px] border border-line bg-panel p-3.5"
         :data-detail="c.i.s.id"
       >
-        <div class="hrow flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
           <span class="text-12 text-ink-3">{{ det.sub }}</span>
-          <span class="hrow flex flex-wrap items-center gap-1.5! gap-2.5">
+          <span class="flex flex-wrap items-center gap-1.5! gap-2.5">
             <Button
               sm
               :aria-label="t('common.editLabel', { name: det.s.name })"
@@ -698,10 +699,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
                   scope="col"
                   class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
                 >
-                  <span
-                    class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
-                    >{{ t('common.edit') }}</span
-                  >
+                  <span class="sr-only">{{ t('common.edit') }}</span>
                 </th>
               </tr>
             </thead>
@@ -760,9 +758,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
                 <td
                   class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle first:pl-5 last:pr-5 [.sptbl_tr.off_&]:text-ink-3"
                 >
-                  <span
-                    class="hrow flex flex-nowrap! flex-wrap items-center justify-end gap-1! gap-2.5"
-                  >
+                  <span class="flex flex-nowrap! flex-wrap items-center justify-end gap-1! gap-2.5">
                     <IconButton
                       v-if="x.of && x.mk"
                       icon="receipt"
@@ -819,7 +815,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
     >
       <div
         data-testid="spk"
-        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+        class="flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
       >
         <div
           data-testid="sch"
@@ -834,7 +830,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         </div>
         <b
           data-testid="spkv"
-          class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          class="text-20 font-bold wrap-anywhere tabular-nums"
           >{{ fmtMoney(k2.value) }}
           <small class="text-12 font-semibold text-ink-3">{{ k2.right }}</small></b
         >
@@ -848,7 +844,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
       </div>
       <div
         data-testid="spk"
-        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+        class="flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
       >
         <div
           data-testid="sch"
@@ -863,7 +859,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         </div>
         <b
           data-testid="spkv"
-          class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          class="text-20 font-bold wrap-anywhere tabular-nums"
           >{{ fmtMoney(k1.left) }}
           <small class="text-12 font-semibold text-ink-3">{{
             t('spending.inst.k1Right')
@@ -883,7 +879,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
       </div>
       <div
         data-testid="spk"
-        class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+        class="flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
       >
         <div
           data-testid="sch"
@@ -900,7 +896,7 @@ const openAct = (of: Extract<ActualOf, { kind: 'round' }>, name: string) =>
         </div>
         <b
           data-testid="spkv"
-          class="spkv text-20 font-bold wrap-anywhere tabular-nums"
+          class="text-20 font-bold wrap-anywhere tabular-nums"
           >{{ fmtMoney(k3.fee) }}
           <small class="text-12 font-semibold text-ink-3">{{ k3.right }}</small></b
         >

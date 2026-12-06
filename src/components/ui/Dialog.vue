@@ -69,7 +69,7 @@ onMounted(async () => {
   await nextTick()
   box.value
     ?.querySelector<HTMLElement>(
-      'input, textarea, button.ddtrig, button.dptrig, [data-slot="foot"] [data-kind="pri"]',
+      'input, textarea, button[data-testid="ddtrig"], button[data-testid="dptrig"], [data-slot="foot"] [data-kind="pri"]',
     )
     ?.focus()
 })
@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
       <div
         v-if="$slots.foot"
         data-slot="foot"
-        class="foot flex flex-none items-center gap-2 rounded-b-card bg-hover px-5 py-2.5 max-[760px]:px-4"
+        class="flex flex-none items-center gap-2 rounded-b-card bg-hover px-5 py-2.5 max-[760px]:px-4"
       >
         <slot name="foot" />
       </div>

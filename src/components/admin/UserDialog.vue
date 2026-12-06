@@ -217,6 +217,7 @@ function makePassword() {
     @close="emit('close')"
   >
     <Field
+      class="gap-2!"
       v-if="!u"
       v-slot="{ id }"
       :label="t('login.email')"
@@ -230,6 +231,7 @@ function makePassword() {
         data-testid="u-email"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('admin.name')"
       ><TextInput
@@ -248,6 +250,7 @@ function makePassword() {
         class="m-0 block text-13 font-semibold text-label"
         >{{ t('admin.role') }}</span
       ><Seg
+        class="flex! w-full!"
         v-model="e.role"
         :items="ROLES"
         labelledby="u-role"
@@ -264,6 +267,7 @@ function makePassword() {
         class="m-0 block text-13 font-semibold text-label"
         >{{ t('admin.status') }}</span
       ><Seg
+        class="flex! w-full!"
         v-model="e.status"
         :items="STATES"
         labelledby="u-st"
@@ -281,6 +285,7 @@ function makePassword() {
     >
 
     <Field
+      class="gap-2!"
       v-if="e.typePw"
       v-slot="{ id }"
       :label="u ? t('admin.newPw') : t('admin.tempPw')"
@@ -362,6 +367,7 @@ function makePassword() {
       </DangerBox>
       <template v-if="e.asking && u.id !== meId">
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           :label="t('admin.deleteLabel')"
           ><TextInput

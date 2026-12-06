@@ -151,6 +151,7 @@ const usageNow = computed(() => {
   >
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('accounts.cardEditor.name')"
         req
@@ -162,6 +163,7 @@ const usageNow = computed(() => {
           data-testid="cd-name"
       /></Field>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('accounts.cardEditor.last4')"
         opt
@@ -175,6 +177,7 @@ const usageNow = computed(() => {
       /></Field>
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id, lid }"
       :label="t('accounts.cardEditor.account')"
       opt
@@ -192,6 +195,7 @@ const usageNow = computed(() => {
       />
     </Field>
     <Field
+      class="gap-2!"
       v-slot="{ id, lid }"
       :label="t('accounts.cardEditor.day')"
       opt
@@ -213,6 +217,7 @@ const usageNow = computed(() => {
       class="fld flex min-w-0 flex-col gap-2"
     >
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         :label="t('accounts.cardEditor.usage')"
         opt
@@ -238,6 +243,7 @@ const usageNow = computed(() => {
       >
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('accounts.cardEditor.note')"
       opt

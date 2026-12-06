@@ -31,7 +31,7 @@ defineEmits<{ csv: []; add: []; secondary: [] }>()
 </script>
 
 <template>
-  <header class="phead flex flex-wrap items-center justify-between gap-3.5 max-[760px]:gap-2.5">
+  <header class="flex flex-wrap items-center justify-between gap-3.5 max-[760px]:gap-2.5">
     <div class="flex min-w-0 flex-col gap-1">
       <h1 class="m-0 text-26 leading-[1.25] font-bold tracking-[-0.02em] max-[760px]:hidden">
         {{ title }}

@@ -38,9 +38,7 @@ const COLOUR = computed(() =>
         v-ell
         :class="[ELL, 'min-w-0']"
         ><slot /></span
-      ><span class="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]">{{
-        t('shell.soon')
-      }}</span>
+      ><span class="sr-only">{{ t('shell.soon') }}</span>
     </button></span
   >
   <button

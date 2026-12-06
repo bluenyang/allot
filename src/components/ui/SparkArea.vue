@@ -37,7 +37,7 @@ const last = computed(() => pts.value.at(-1)!)
 <template>
   <div
     v-tip="tip"
-    class="spark relative mt-1.5 h-10 rounded-[4px] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
+    class="relative mt-1.5 h-10 rounded-[4px] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
     tabindex="0"
     role="img"
     :aria-label="label"

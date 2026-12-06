@@ -439,6 +439,7 @@ async function confirmDelete() {
         }}</Note
       >
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('payroll.account')"
         req
@@ -456,6 +457,7 @@ async function confirmDelete() {
         />
       </Field>
       <Field
+        class="gap-2!"
         :label="t('kit.icon')"
         as-button
       >
@@ -509,6 +511,7 @@ async function confirmDelete() {
       >
         <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
           <Field
+            class="gap-2!"
             v-slot="{ id }"
             :label="t(group === 'invest' ? 'budget.editor.bankInvest' : 'accounts.editor.bank')"
             opt
@@ -526,6 +529,7 @@ async function confirmDelete() {
             />
           </Field>
           <Field
+            class="gap-2!"
             v-slot="{ id }"
             :label="t('accounts.editor.last4')"
             opt
@@ -545,6 +549,7 @@ async function confirmDelete() {
         }}</span>
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('accounts.editor.memo')"
         opt
@@ -559,6 +564,7 @@ async function confirmDelete() {
       </Field>
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           :label="t('payroll.inflow')"
           opt
@@ -571,6 +577,7 @@ async function confirmDelete() {
           />
         </Field>
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           :label="t('payroll.outflow')"
           opt
@@ -584,6 +591,7 @@ async function confirmDelete() {
         </Field>
       </div>
       <Field
+        class="gap-2!"
         v-if="edit.id"
         :label="t('accounts.editor.receives')"
         :hint="t('accounts.editor.receivesHint')"
@@ -678,6 +686,7 @@ async function confirmDelete() {
             class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]"
           >
             <Field
+              class="gap-2!"
               v-for="p in phaseList"
               :key="p.id"
               v-slot="{ id }"
@@ -746,6 +755,7 @@ async function confirmDelete() {
             />
           </div>
           <Field
+            class="gap-2!"
             v-slot="{ id, hid }"
             :label="t('budget.editor.afterMaturity')"
             opt
@@ -783,6 +793,7 @@ async function confirmDelete() {
           }}</span>
         </div>
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           :label="t('accounts.editor.goal')"
           opt
@@ -831,6 +842,7 @@ async function confirmDelete() {
           >{{ t('budget.editor.from') }}</span
         >
         <Seg
+          class="flex! w-full!"
           v-model="fromSel"
           :items="fromOpts"
           labelledby="bi-from-l"
@@ -839,6 +851,7 @@ async function confirmDelete() {
         <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('budget.v.fromHint') }}</span>
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('accounts.editor.note')"
         opt

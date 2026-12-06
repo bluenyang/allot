@@ -172,6 +172,7 @@ async function confirmDelete() {
       >{{ t('transfers.noAccounts') }}</Note
     >
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('transfers.name')"
       req
@@ -184,6 +185,7 @@ async function confirmDelete() {
         data-testid="tr-name"
     /></Field>
     <Field
+      class="gap-2!"
       :label="t('kit.icon')"
       as-button
     >
@@ -197,6 +199,7 @@ async function confirmDelete() {
     </Field>
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         :label="t('transfers.from')"
         req
@@ -213,6 +216,7 @@ async function confirmDelete() {
         />
       </Field>
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         :label="t('transfers.to')"
         req
@@ -230,6 +234,7 @@ async function confirmDelete() {
       </Field>
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('transfers.amount')"
       req
@@ -244,6 +249,7 @@ async function confirmDelete() {
     >
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           :label="t('transfers.day')"
           as-button
@@ -269,6 +275,7 @@ async function confirmDelete() {
             >{{ t('settings.general.shiftLabel') }}</span
           >
           <Seg
+            class="flex! w-full!"
             v-model="shift"
             :items="SHIFTS"
             labelledby="tr-shift-l"
@@ -284,6 +291,7 @@ async function confirmDelete() {
     >
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
         <Field
+          class="gap-2!"
           :label="t('transfers.fromYm')"
           req
           as-button
@@ -297,6 +305,7 @@ async function confirmDelete() {
           />
         </Field>
         <Field
+          class="gap-2!"
           :label="t('transfers.stopYm')"
           opt
           as-button
@@ -315,6 +324,7 @@ async function confirmDelete() {
       <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('transfers.stopHint') }}</span>
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('transfers.note')"
       opt

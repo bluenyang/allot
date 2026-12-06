@@ -88,6 +88,7 @@ function remove() {
   >
     <template v-if="step === 1">
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="g('setName')"
         req
@@ -122,6 +123,7 @@ function remove() {
           {{ g('ruleNo', { n: i + 1 }) }}
         </legend>
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           :label="g('ruleName')"
           ><TextInput
@@ -130,6 +132,7 @@ function remove() {
             :placeholder="g('ruleNamePh')"
         /></Field>
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           :label="g('ruleKind')"
           as-button
@@ -143,6 +146,7 @@ function remove() {
             :labelledby="lid"
         /></Field>
         <Field
+          class="gap-2!"
           v-if="r.kind === 'dates'"
           v-slot="{ id }"
           :label="g('datesLabel')"
@@ -152,6 +156,7 @@ function remove() {
             placeholder="2027-06-03"
         /></Field>
         <Field
+          class="gap-2!"
           v-else
           v-slot="{ id }"
           label="RRULE"
@@ -162,6 +167,7 @@ function remove() {
             placeholder="FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=17"
         /></Field>
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           :label="g('substitute')"
           as-button

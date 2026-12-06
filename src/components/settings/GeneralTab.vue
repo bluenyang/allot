@@ -372,7 +372,7 @@ function pickBasis(v: MonthBasis) {
       <div
         class="grid grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)] items-start gap-4 max-[760px]:grid-cols-[1fr]"
       >
-        <div class="setfs flex min-w-0 flex-col gap-3.5">
+        <div class="flex min-w-0 flex-col gap-3.5">
           <div
             data-testid="field"
             class="fld flex min-w-0 flex-col gap-1.5"
@@ -384,7 +384,7 @@ function pickBasis(v: MonthBasis) {
               >{{ g('dateFormat') }}</span
             ><Seg
               v-model="dateFormat"
-              class="font-['IBM_Plex_Mono',_monospace]"
+              class="font-['IBM_Plex_Mono',_monospace] flex-wrap!"
               :items="DATES"
               labelledby="g-date"
             /><span class="text-12 text-ink-3">{{ g('dateFormatDesc') }}</span>
@@ -399,6 +399,7 @@ function pickBasis(v: MonthBasis) {
               class="m-0 block text-12 font-semibold text-label"
               >{{ g('amountUnit') }}</span
             ><Seg
+              class="flex-wrap!"
               v-model="amountUnit"
               :items="UNITS"
               labelledby="g-unit"
@@ -414,6 +415,7 @@ function pickBasis(v: MonthBasis) {
               class="m-0 block text-12 font-semibold text-label"
               >{{ g('negative') }}</span
             ><Seg
+              class="flex-wrap!"
               v-model="negative"
               :items="NEGS"
               labelledby="g-neg"
@@ -421,13 +423,11 @@ function pickBasis(v: MonthBasis) {
           </div>
         </div>
         <div
-          class="setpv min-w-0 overflow-hidden rounded-[10px] border border-line"
+          class="min-w-0 overflow-hidden rounded-[10px] border border-line"
           role="group"
           :aria-label="g('preview')"
         >
-          <div
-            class="setpvh flex flex-wrap items-baseline justify-between gap-1.5 px-3.5 pt-3 pb-2"
-          >
+          <div class="flex flex-wrap items-baseline justify-between gap-1.5 px-3.5 pt-3 pb-2">
             <b class="text-13">{{ g('previewTitle2') }}</b
             ><span class="text-12 text-ink-3">{{
               g('previewUnit2', { month: monthName, unit: unitName(store.preferences.amountUnit) })
@@ -486,7 +486,7 @@ function pickBasis(v: MonthBasis) {
                   {{ g('noPayments') }}
                 </td>
               </tr>
-              <tr class="sum">
+              <tr>
                 <td
                   class="px-3.5! py-2! align-middle font-bold [border-bottom:0] first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                   colspan="2"
@@ -559,7 +559,7 @@ function pickBasis(v: MonthBasis) {
           >{{ g('otherCurrencies') }}</span
         >
         <ul
-          class="setlist m-0 flex list-none flex-col p-0"
+          class="m-0 flex list-none flex-col p-0"
           :aria-label="g('otherCurrencies')"
         >
           <li
@@ -572,7 +572,7 @@ function pickBasis(v: MonthBasis) {
               class="inline-flex min-w-11 flex-none justify-center rounded-full bg-brand-soft px-1.75 py-0.5 font-['IBM_Plex_Mono',_monospace] text-12 font-semibold text-brand"
               >{{ r.code }}</span
             >
-            <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+            <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
               ><b
                 class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
                 >{{ r.code === 'USD' ? g('usd') : curName(r.code) }}</b
@@ -581,7 +581,7 @@ function pickBasis(v: MonthBasis) {
               ></span
             >
             <span
-              class="setnm r flex min-w-0 [flex:0_1_auto] flex-col items-end gap-0.5 text-right max-[760px]:items-start max-[760px]:text-left"
+              class="r flex min-w-0 [flex:0_1_auto] flex-col items-end gap-0.5 text-right max-[760px]:items-start max-[760px]:text-left"
               ><b
                 class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep tabular-nums"
                 >{{ rateText(r) }}</b

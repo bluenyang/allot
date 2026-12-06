@@ -137,6 +137,7 @@ const where = computed(() => {
         >{{ t('spending.inst.round.state') }} <HelpButton :text="t('spending.inst.round.stateTip')"
       /></span>
       <Seg
+        class="flex! w-full!"
         v-model="state"
         :items="opts"
         labelledby="rd-st"

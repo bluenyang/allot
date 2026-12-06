@@ -121,7 +121,7 @@ watch(() => props.folded, up)
         >
           <span
             v-if="SOON.includes(id)"
-            class="nav soon flex min-h-9.5 cursor-default items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink-3 no-underline hover:bg-transparent"
+            class="flex min-h-9.5 cursor-default items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink-3 no-underline hover:bg-transparent"
             aria-disabled="true"
             :aria-label="soonLabel(id)"
             ><Icon :name="ICON[id]!" /><span>{{ pageName(id) }}</span
@@ -134,7 +134,7 @@ watch(() => props.folded, up)
           <RouterLink
             class="flex min-h-9.5 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink no-underline hover:bg-hover"
             v-else
-            :class="['nav', { 'on bg-nav-on font-bold! text-brand!': page === id }]"
+            :class="[{ 'on bg-nav-on font-bold! text-brand!': page === id }]"
             :to="pathOf(id)"
             :aria-current="page === id ? 'page' : undefined"
           >
@@ -159,7 +159,7 @@ watch(() => props.folded, up)
         class="flex min-h-9.5 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink no-underline hover:bg-hover"
         v-for="id in lower"
         :key="id"
-        :class="['nav', { 'on bg-nav-on font-bold! text-brand!': page === id }]"
+        :class="[{ 'on bg-nav-on font-bold! text-brand!': page === id }]"
         :to="pathOf(id)"
         :aria-current="page === id ? 'page' : undefined"
         ><Icon :name="ICON[id]!" /><span>{{ pageName(id) }}</span></RouterLink
@@ -215,7 +215,7 @@ watch(() => props.folded, up)
   <aside
     data-testid="side"
     v-else
-    class="mini relative max-[760px]:hidden!"
+    class="relative max-[760px]:hidden!"
     :aria-label="t('shell.menu')"
     :style="{
       flex: '0 0 64px',
@@ -263,7 +263,7 @@ watch(() => props.folded, up)
           <span
             v-if="SOON.includes(id)"
             v-tip="soonLabel(id)"
-            class="nav soon relative flex h-10 min-h-10 w-11 cursor-default items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink-3 no-underline hover:bg-transparent"
+            class="relative flex h-10 min-h-10 w-11 cursor-default items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink-3 no-underline hover:bg-transparent"
             aria-disabled="true"
             tabindex="0"
             :aria-label="soonLabel(id)"
@@ -273,7 +273,7 @@ watch(() => props.folded, up)
             class="relative flex h-10 min-h-10 w-11 items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink no-underline hover:bg-hover"
             v-else
             v-tip="pendingLabel(id)"
-            :class="['nav', { 'on bg-nav-on font-bold! text-brand!': page === id }]"
+            :class="[{ 'on bg-nav-on font-bold! text-brand!': page === id }]"
             :to="pathOf(id)"
             :aria-current="page === id ? 'page' : undefined"
             :aria-label="pendingLabel(id)"
@@ -291,7 +291,7 @@ watch(() => props.folded, up)
         v-for="id in lower"
         :key="id"
         v-tip="pageName(id)"
-        :class="['nav', { 'on bg-nav-on font-bold! text-brand!': page === id }]"
+        :class="[{ 'on bg-nav-on font-bold! text-brand!': page === id }]"
         :to="pathOf(id)"
         :aria-current="page === id ? 'page' : undefined"
         :aria-label="pageName(id)"

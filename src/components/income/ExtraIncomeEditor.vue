@@ -71,6 +71,7 @@ async function remove() {
     @close="ed.close"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id, lid }"
       :label="t('income.extra.date')"
       req
@@ -83,6 +84,7 @@ async function remove() {
         data-testid="ex-date"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('income.extra.name')"
       req
@@ -94,6 +96,7 @@ async function remove() {
         data-testid="ex-name"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('income.extra.amount')"
       req
@@ -103,6 +106,7 @@ async function remove() {
         data-testid="ex-amount"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('income.note')"
       opt

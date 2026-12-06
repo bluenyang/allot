@@ -75,7 +75,7 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
     <span
       v-if="hint && asHelp"
       :id="hid"
-      class="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
+      class="sr-only"
       >{{ hint }}</span
     >
     <span

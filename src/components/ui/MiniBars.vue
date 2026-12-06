@@ -95,7 +95,7 @@ const goalBottom = computed(() =>
       </div>
       <div
         v-if="goal"
-        class="mbgoal pointer-events-none absolute right-0 left-0 z-1 border-t-2 border-dashed border-t-rest-ink"
+        class="pointer-events-none absolute right-0 left-0 z-1 border-t-2 border-dashed border-t-rest-ink"
         aria-hidden="true"
         :style="{ bottom: `${goalBottom}px` }"
       >
@@ -107,7 +107,7 @@ const goalBottom = computed(() =>
     </div>
     <div
       v-if="legend"
-      class="klegend flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
+      class="flex flex-wrap gap-x-4 gap-y-1 text-13 text-ink-2"
       aria-hidden="true"
     >
       <span

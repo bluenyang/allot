@@ -95,6 +95,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
       />
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3 max-[760px]:grid-cols-[1fr]">
         <Field
+          class="gap-2!"
           v-slot="{ id }"
           label="실제 금액"
           req
@@ -108,6 +109,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
           ></Field
         >
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           label="날짜"
           hint="결제한 날 · 영수증의 날짜"
@@ -122,17 +124,21 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
       </div>
       <div
         v-if="receiptSoon"
-        class="drop soon flex min-h-14 cursor-default flex-row items-center justify-center gap-1.5 rounded-[10px] border-2 [border-width:1.5px] border-dashed border-line-2 bg-soft p-3 text-center text-ink-3 hover:border-line-2 hover:bg-soft"
+        class="flex min-h-14 cursor-default flex-row items-center justify-center gap-1.5 rounded-[10px] border-2 [border-width:1.5px] border-dashed border-line-2 bg-soft p-3 text-center text-ink-3 hover:border-line-2 hover:bg-soft"
         role="note"
         :aria-label="`${receiptSoon} · ${t('shell.soon')}`"
       >
-        <Icon name="receipt" /><b class="text-14 text-ink-3">{{ receiptSoon }}</b
+        <Icon
+          class="text-ink-3"
+          name="receipt"
+        /><b class="text-14 text-ink-3">{{ receiptSoon }}</b
         ><span
           class="rounded-full bg-card px-1.75 py-0.25 text-11 font-semibold whitespace-nowrap text-ink-3"
           >{{ t('shell.soon') }}</span
         >
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         label="출처"
         hint="영수증 분석 · 직접 입력 · 에이전트가 넣은 값"
@@ -146,6 +152,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
           :labelledby="lid"
       /></Field>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         label="메모"
         opt
@@ -171,7 +178,7 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
     <template #foot>
       <button
         v-if="act"
-        class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-4 py-0 text-14 font-medium whitespace-nowrap text-ink-2 text-warn-ink! no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-4 py-0 text-14 font-medium whitespace-nowrap text-ink-2 text-warn-ink! no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         @click="emit('clear')"
       >
@@ -181,14 +188,14 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
         act ? '고친 값은 변경 내역에 남아요' : '저장하면 이 금액으로 계산해요'
       }}</span>
       <button
-        class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-line bg-card px-4 py-0 text-14 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-line bg-card px-4 py-0 text-14 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         @click="emit('close')"
       >
         {{ t('common.cancel') }}
       </button>
       <button
-        class="btn sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-brand bg-brand px-4 py-0 text-14 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="sm inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-brand bg-brand px-4 py-0 text-14 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         @click="save"
       >

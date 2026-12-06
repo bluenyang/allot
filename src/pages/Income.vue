@@ -660,7 +660,7 @@ function exportCsv() {
         >
           <div
             data-testid="isum"
-            class="isum grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2"
+            class="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2"
           >
             <span
               class="flex min-w-0 flex-col gap-0.75"
@@ -824,10 +824,7 @@ function exportCsv() {
                       class="border-b border-b-line px-4 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5 max-[760px]:first:pl-3.5 max-[760px]:last:pr-3.5"
                       scope="col"
                     >
-                      <span
-                        class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]"
-                        >{{ t('income.colAction') }}</span
-                      >
+                      <span class="sr-only">{{ t('income.colAction') }}</span>
                     </th>
                   </tr>
                 </thead>

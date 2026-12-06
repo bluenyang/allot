@@ -136,6 +136,7 @@ async function confirmDelete() {
     @close="ed.close"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('income.editor.name')"
       req
@@ -157,6 +158,7 @@ async function confirmDelete() {
         >{{ t('income.editor.cycle') }} <HelpButton :text="t('income.editor.cycleTip')"
       /></span>
       <Seg
+        class="flex! w-full!"
         v-model="cycle"
         :items="CYCLES"
         labelledby="inc-cycle-l"
@@ -172,6 +174,7 @@ async function confirmDelete() {
         class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
       >
         <Field
+          class="gap-2!"
           v-slot="{ id, lid }"
           :label="t('income.editor.day')"
           as-button
@@ -187,6 +190,7 @@ async function confirmDelete() {
           />
         </Field>
         <Field
+          class="gap-2!"
           v-if="edit.cycle === 'yearly'"
           v-slot="{ id, lid }"
           :label="t('income.editor.month')"
@@ -206,6 +210,7 @@ async function confirmDelete() {
       <span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('income.editor.dayHint') }}</span>
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('income.editor.amount')"
       req
@@ -215,6 +220,7 @@ async function confirmDelete() {
         data-testid="inc-amount"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id, lid }"
       :label="t('income.editor.account')"
       opt
@@ -231,6 +237,7 @@ async function confirmDelete() {
       />
     </Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('income.note')"
       opt

@@ -260,7 +260,7 @@ const checkText = (c: SpendCheck) =>
 
 <template>
   <main
-    class="spend mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
+    class="mx-auto my-0 flex w-full max-w-420 grow flex-col gap-4 px-6 pt-5 pb-10 max-[760px]:gap-3.5! max-[760px]:p-4!"
     data-testid="spend"
   >
     <PageHead
@@ -313,7 +313,7 @@ const checkText = (c: SpendCheck) =>
               ></span
             >
             <span
-              class="spsplit flex flex-wrap gap-x-5.5 gap-y-1.5 text-13 max-[760px]:grid max-[760px]:w-full max-[760px]:grid-cols-[repeat(3,_minmax(0,_1fr))] max-[760px]:gap-2"
+              class="flex flex-wrap gap-x-5.5 gap-y-1.5 text-13 max-[760px]:grid max-[760px]:w-full max-[760px]:grid-cols-[repeat(3,_minmax(0,_1fr))] max-[760px]:gap-2"
             >
               <span
                 class="flex flex-col gap-0.5"
@@ -351,7 +351,7 @@ const checkText = (c: SpendCheck) =>
           class="card flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-card"
         >
           <div
-            class="spnote flex flex-wrap justify-between gap-2 border-b border-b-line bg-soft px-5 py-3 text-13 text-ink-3 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+            class="flex flex-wrap justify-between gap-2 border-b border-b-line bg-soft px-5 py-3 text-13 text-ink-3 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
           >
             <span
               >{{ tabNote.text
@@ -417,6 +417,7 @@ const checkText = (c: SpendCheck) =>
             @click="openCheck(c)"
           >
             <Icon
+              class="mt-0.5 text-ink-3 [.spchk.warn>&]:text-warn-ink"
               :name="c.kind === 'diff' ? 'alert' : 'receipt'"
               :size="16"
             /><span
@@ -498,7 +499,7 @@ const checkText = (c: SpendCheck) =>
           </div>
           <span
             v-if="goes.short"
-            class="hrow flex flex-wrap items-center gap-2.5"
+            class="flex flex-wrap items-center gap-2.5"
             ><Pill
               tone="warn"
               icon="alert"

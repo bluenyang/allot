@@ -12,7 +12,7 @@ const model = defineModel<K>({ required: true })
 <template>
   <div
     data-testid="seg"
-    class="seg inline-flex [scrollbar-width:none] gap-0.5 rounded-[10px] bg-soft p-0.75 [.dlg_&]:flex [.dlg_&]:w-full"
+    class="inline-flex [scrollbar-width:none] gap-0.5 rounded-[10px] bg-soft p-0.75 [.dlg_&]:flex [.dlg_&]:w-full"
     role="group"
     :aria-label="labelledby ? undefined : label"
     :aria-labelledby="labelledby"

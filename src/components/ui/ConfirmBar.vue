@@ -25,16 +25,16 @@ const estTip = computed(() => `${props.expectedLabel} ${won(props.expected)}`)
 </script>
 
 <template>
-  <div class="cbar">
+  <div class="flex flex-col gap-2.5">
     <div
-      class="cbtrack"
+      class="flex gap-0.5 h-4.5"
       role="group"
       :aria-label="label"
     >
       <span
         v-if="ok > 0"
         v-tip="okTip"
-        class="cbseg"
+        class="block min-w-1 h-full box-border outline-none focus-visible:shadow-[0_0_0_2px_var(--card),_0_0_0_4px_var(--ink)] first:rounded-[6px_0_0_6px] last:rounded-[0_6px_6px_0]! only:rounded-[6px]!"
         tabindex="0"
         role="img"
         :aria-label="okTip"
@@ -43,7 +43,7 @@ const estTip = computed(() => `${props.expectedLabel} ${won(props.expected)}`)
       <span
         v-if="est > 0"
         v-tip="estTip"
-        class="cbseg est"
+        class="block min-w-1 h-full box-border outline-none [border:1.5px_dashed] focus-visible:shadow-[0_0_0_2px_var(--card),_0_0_0_4px_var(--ink)] first:rounded-[6px_0_0_6px] last:rounded-[0_6px_6px_0]! only:rounded-[6px]!"
         tabindex="0"
         role="img"
         :aria-label="estTip"
@@ -51,21 +51,23 @@ const estTip = computed(() => `${props.expectedLabel} ${won(props.expected)}`)
       />
       <span
         v-if="ok <= 0 && est <= 0"
-        class="cbseg none"
+        class="block min-w-1 h-full box-border outline-none flex-1 bg-soft rounded-[6px] focus-visible:shadow-[0_0_0_2px_var(--card),_0_0_0_4px_var(--ink)] first:rounded-[6px_0_0_6px] last:rounded-[0_6px_6px_0]! only:rounded-[6px]!"
       />
     </div>
-    <div class="cblegend">
-      <span
+    <div class="flex flex-wrap gap-y-1.5 gap-x-4.5 text-13 text-ink-2">
+      <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
-          class="cbsw"
+          class="inline-block w-2.5 h-2.5 rounded-[3px] box-border"
           :style="{ background: mark(tone) }"
-        />{{ confirmedLabel }} <b class="num">{{ won(confirmed) }}</b></span
+        />{{ confirmedLabel }}
+        <b class="tabular-nums font-semibold text-ink">{{ won(confirmed) }}</b></span
       >
-      <span
+      <span class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
-          class="cbsw est"
+          class="inline-block w-2.5 h-2.5 rounded-[3px] box-border [border:1.5px_dashed]"
           :style="{ background: soft(tone), borderColor: mark(tone) }"
-        />{{ expectedLabel }} <b class="num">{{ won(expected) }}</b></span
+        />{{ expectedLabel }}
+        <b class="tabular-nums font-semibold text-ink">{{ won(expected) }}</b></span
       >
     </div>
   </div>

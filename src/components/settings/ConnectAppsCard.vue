@@ -98,7 +98,7 @@ function show(app: ConnectApp) {
       >{{ t('connect.oauthOff') }}</Note
     >
     <ul
-      class="setapps m-0 grid list-none grid-cols-[repeat(auto-fill,_minmax(220px,_1fr))] gap-2 p-0"
+      class="m-0 grid list-none grid-cols-[repeat(auto-fill,_minmax(220px,_1fr))] gap-2 p-0"
       :aria-label="t('connect.title')"
     >
       <li
@@ -108,7 +108,7 @@ function show(app: ConnectApp) {
         <button
           class="flex h-full w-full cursor-pointer items-center justify-between gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.75 text-left text-ink no-underline hover:border-brand"
           type="button"
-          :class="['fillc', { 'dim opacity-55': dimmed(app) }]"
+          :class="[{ 'dim opacity-55': dimmed(app) }]"
           :aria-label="t('connect.open', { name: t(app.name) })"
           :data-app="app.id"
           @click="show(app)"
@@ -194,14 +194,14 @@ function show(app: ConnectApp) {
       >
       <ul
         v-else-if="skills"
-        class="setlist m-0 flex list-none flex-col p-0"
+        class="m-0 flex list-none flex-col p-0"
       >
         <li
           class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-0 py-3"
           v-for="sk in skills"
           :key="sk.name"
         >
-          <span class="setnm flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
+          <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
             ><b
               class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
               >{{ skillTitle(sk.name) }}</b
@@ -219,7 +219,7 @@ function show(app: ConnectApp) {
         </li>
       </ul>
     </section>
-    <div class="sethelp flex flex-col gap-1 text-13">
+    <div class="flex flex-col gap-1 text-13">
       <span
         data-testid="field-label"
         class="mb-2 block text-13 font-semibold text-label"

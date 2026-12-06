@@ -453,7 +453,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
 
 <template>
   <div
-    class="spbody flex min-w-0 flex-col"
+    class="flex min-w-0 flex-col"
     data-testid="spend-subs"
   >
     <section
@@ -503,6 +503,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
       sub
     >
       <Button
+        class="mb-1.5!"
         v-if="view === 'changes'"
         sm
         icon="plus"
@@ -517,6 +518,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
         class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
       >
         <Seg
+          class="max-w-full! overflow-x-auto!"
           v-model="status"
           :items="statusOpts"
           :label="t('subscriptions.byStatus')"
@@ -590,10 +592,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 scope="col"
                 class="r border-b border-b-line px-3.5 py-2.5 text-right text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
               >
-                <span
-                  class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
-                  >{{ t('common.edit') }}</span
-                >
+                <span class="sr-only">{{ t('common.edit') }}</span>
               </th>
             </tr>
           </thead>
@@ -648,7 +647,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 <span class="flex flex-col items-start gap-1"
                   ><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
                   <span
-                    class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
+                    class="flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
                     :style="{ color: paidCell(r).color }"
                     ><Icon
                       :name="paidCell(r).icon"
@@ -681,7 +680,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           :data-sub="r.base.id"
         >
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span class="spcn flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
+            <span class="flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
               ><b
                 class="block max-w-full min-w-0 overflow-hidden text-15 font-semibold text-ellipsis whitespace-nowrap"
                 v-ell
@@ -693,7 +692,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
                 {{ subLine(r) }}</small
               ></span
             >
-            <span class="spamt flex flex-col items-end gap-0.5"
+            <span class="flex flex-col items-end gap-0.5"
               ><b
                 class="text-15 font-bold whitespace-nowrap text-spend-ink text-spend-ink! tabular-nums"
                 >{{ r.p.status === 'active' ? fmtMoney(r.monthly) : '—' }}</b
@@ -702,14 +701,14 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           </div>
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span
-              class="hrow flex flex-wrap items-center gap-1.5! gap-2.5"
+              class="flex flex-wrap items-center gap-1.5! gap-2.5"
               :style="{ color: paidCell(r).color }"
               ><Icon
                 :name="paidCell(r).icon"
                 :size="15"
               /><span class="text-13">{{ paidCell(r).text }}</span></span
             >
-            <span class="hrow flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
+            <span class="flex flex-nowrap! flex-wrap items-center gap-1.5! gap-2.5"
               ><Pill :tone="verifiedPill(r).tone">{{ verifiedPill(r).text }}</Pill>
               <RowActions
                 :slots="2"
@@ -853,7 +852,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
       </div>
       <p
         data-testid="spfoot"
-        class="spfoot m-0 border-t border-t-line bg-soft px-5 py-3 text-12 text-ink-3 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+        class="m-0 border-t border-t-line bg-soft px-5 py-3 text-12 text-ink-3 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
       >
         {{ previewNote }}
       </p>
@@ -913,7 +912,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           data-testid="spk"
           v-for="(c, i) in calcs"
           :key="c.m"
-          class="spk flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
+          class="flex min-w-0 flex-col gap-2 rounded-[10px] border border-line bg-card px-4 py-3.5"
         >
           <div
             data-testid="sch"
@@ -963,9 +962,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
           data-testid="sptbl"
           class="tbl sptbl w-full border-collapse text-14"
         >
-          <caption
-            class="absolute h-0.25 w-0.25 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
-          >
+          <caption class="sr-only">
             {{ t('subscriptions.shareTitle', { ym: pick.replace('-', '.') }) }}
           </caption>
           <thead>

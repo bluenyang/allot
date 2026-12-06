@@ -173,6 +173,7 @@ async function confirmDelete() {
     @close="ed.close"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('payroll.name')"
       req
@@ -184,6 +185,7 @@ async function confirmDelete() {
         data-testid="ph-name"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('payroll.note')"
       opt
@@ -196,6 +198,7 @@ async function confirmDelete() {
       class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"
     >
       <Field
+        class="gap-2!"
         :label="t('payroll.startMonth')"
         req
         as-button
@@ -208,6 +211,7 @@ async function confirmDelete() {
           data-testid="ph-from"
       /></Field>
       <Field
+        class="gap-2!"
         :label="t('payroll.endMonth')"
         as-button
         ><MonthPicker
@@ -236,6 +240,7 @@ async function confirmDelete() {
         class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]"
       >
         <Field
+          class="gap-2!"
           v-for="tg in shown"
           :key="tg.id"
           v-slot="{ id }"
@@ -264,7 +269,7 @@ async function confirmDelete() {
         >
         <div
           v-if="addOpen"
-          class="chips flex flex-wrap gap-1.5"
+          class="flex flex-wrap gap-1.5"
           role="group"
           :aria-label="t('flow.phaseAddLabel')"
         >
@@ -290,7 +295,7 @@ async function confirmDelete() {
           class="m-0 block text-13 font-semibold text-label"
           >{{ tg.name }}</span
         >
-        <span class="hrow flex flex-wrap items-center gap-2! gap-2.5"
+        <span class="flex flex-wrap items-center gap-2! gap-2.5"
           ><span class="m-0 text-13 leading-[1.45] text-ink-3">{{ t('payroll.phaseItemSum') }}</span
           ><OpenLink
             :to="menuOf(tg.kind)!.to"

@@ -1,3 +1,16 @@
+/* The app's CSS entry. Tailwind v4 without preflight: base.css is the document's base. tokens.css is the single source of
+   values (light and dark switch there); the @theme block below only names them, so a utility reads var(--token) and
+   follows the theme. */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities) source(none);
+@source '../';
+@source '../../index.html';
+@import './tokens.css' layer(theme);
+@import './fonts.css' layer(base);
+@import './base.css' layer(base);
+
 /* Tailwind's names for the tokens of tokens.css (spec 022 R-1). `@theme inline` makes a utility read var(--token) itself,
    so the light / dark switch in tokens.css reaches every utility; nothing here holds a value of its own.
    One class per meaning: income (들어옴), send (보냄), spend (지출, --out), rest (여유), warn (경고), bal (잔액), the
@@ -113,4 +126,24 @@
   --radius-sm: var(--r-sm);
   --font-ui: var(--f-ui);
   --font-mono: var(--f-mono);
+}
+
+/* the tooltip's entrance and the chat's waiting dots (used as `[animation:ktipin_...]` and `[animation:dotb_...]`) */
+@keyframes ktipin {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dotb {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
+  }
 }

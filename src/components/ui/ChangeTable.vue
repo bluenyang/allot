@@ -12,7 +12,7 @@ defineProps<{
 <template>
   <div class="overflow-x-auto">
     <table
-      class="tbl ctbl w-full border-collapse text-13"
+      class="tbl w-full border-collapse text-13"
       :aria-label="label"
     >
       <thead>

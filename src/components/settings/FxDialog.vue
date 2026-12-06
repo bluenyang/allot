@@ -123,6 +123,7 @@ function remove() {
     @close="emit('close')"
   >
     <Field
+      class="gap-2!"
       v-if="!isUsd"
       v-slot="{ id }"
       :label="c('code')"
@@ -159,6 +160,7 @@ function remove() {
         class="m-0 block text-13 font-semibold text-label"
         >{{ g('fxMode') }}</span
       ><Seg
+        class="flex! w-full!"
         v-model="mode"
         :items="MODES"
         labelledby="fx-mode"
@@ -172,6 +174,7 @@ function remove() {
       }}</span>
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="c('rateLabel', { code })"
       :hint="c('rateHint', { code })"
@@ -187,6 +190,7 @@ function remove() {
       />
     </Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="g('buffer')"
       :hint="g('fxNote')"

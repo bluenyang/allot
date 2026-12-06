@@ -486,7 +486,7 @@ function exportCsv() {
             {{ t('timeline.agendaEmpty') }}
           </p>
           <div
-            class="evfoot flex items-center justify-between gap-2 border-t border-t-line pt-2.5 text-13"
+            class="flex items-center justify-between gap-2 border-t border-t-line pt-2.5 text-13"
           >
             <span class="text-ink-3">{{ subsLabel }}</span
             ><b class="tabular-nums">{{ fmtMoney(subTotal) }}</b>
@@ -542,7 +542,7 @@ function exportCsv() {
             <span class="text-12 text-ink-3">{{ v('totalsHint') }}</span>
           </div>
           <dl
-            class="kvl m-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] p-0 text-13 [background:none]"
+            class="m-0 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-2 rounded-[10px] p-0 text-13 [background:none]"
           >
             <template
               v-for="r in totals"

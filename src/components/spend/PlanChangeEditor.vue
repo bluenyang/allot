@@ -250,6 +250,7 @@ async function confirmDelete() {
   >
     <template v-if="step === 1">
       <Field
+        class="gap-2!"
         v-slot="{ id, lid }"
         :label="t('subscriptions.targetSub')"
         req
@@ -279,7 +280,7 @@ async function confirmDelete() {
           }}<HelpButton
             :text="undated ? t('subscriptions.dateHintUndated') : t('subscriptions.dateHintDated')"
         /></span>
-        <span class="hrow flex flex-wrap items-center gap-2.5"
+        <span class="flex flex-wrap items-center gap-2.5"
           ><Switch
             v-model="undated"
             :label="t('subscriptions.noDate')"
@@ -297,6 +298,7 @@ async function confirmDelete() {
 
     <template v-else>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('subscriptions.newPlan')"
         :hint="t('subscriptions.keepHint')"
@@ -315,8 +317,9 @@ async function confirmDelete() {
           for="c-amt"
           >{{ t('subscriptions.newAmount') }}</label
         >
-        <div class="hrow flex flex-nowrap! flex-wrap items-center gap-2.5">
+        <div class="flex flex-nowrap! flex-wrap items-center gap-2.5">
           <CurrencyPick
+            class="flex! w-full!"
             v-model="currency"
             :options="currencyOpts"
             :label="t('subscriptions.currency')"
@@ -332,6 +335,7 @@ async function confirmDelete() {
         </div>
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         label="VAT (%)"
         :hint="!isForeign ? t('currency.vatForeignOnly') : undefined"
@@ -352,6 +356,7 @@ async function confirmDelete() {
           >{{ t('subscriptions.billingCycle') }}</span
         >
         <Seg
+          class="flex! w-full!"
           v-model="cycle"
           :items="cycleOpts"
           labelledby="c-cy-l"
@@ -368,6 +373,7 @@ async function confirmDelete() {
           >{{ t('subscriptions.status') }}</span
         >
         <Seg
+          class="flex! w-full!"
           v-model="status"
           :items="statusOpts"
           labelledby="c-st-l"
@@ -377,6 +383,7 @@ async function confirmDelete() {
         }}</span>
       </div>
       <Field
+        class="gap-2!"
         v-slot="{ id }"
         :label="t('subscriptions.note')"
         opt

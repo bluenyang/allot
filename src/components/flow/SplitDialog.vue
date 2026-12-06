@@ -133,7 +133,7 @@ async function confirmDelete() {
       data-testid="split-sum"
       >{{ t('payroll.ratioSum', { n: ratioSum }) }}</Note
     >
-    <span class="hrow flex flex-wrap items-center gap-1.5! gap-2.5"
+    <span class="flex flex-wrap items-center gap-1.5! gap-2.5"
       ><Button
         sm
         data-testid="split-add"
@@ -159,6 +159,7 @@ async function confirmDelete() {
     @close="ed.close"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('payroll.item')"
       req
@@ -169,6 +170,7 @@ async function confirmDelete() {
         data-testid="rs-name"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('payroll.code')"
       ><TextInput
@@ -179,6 +181,7 @@ async function confirmDelete() {
         data-testid="rs-code"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('payroll.ratioPct')"
       ><MoneyInput

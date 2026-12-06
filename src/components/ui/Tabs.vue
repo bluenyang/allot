@@ -43,7 +43,7 @@ async function key(e: KeyboardEvent, i: number) {
   >
     <div
       ref="box"
-      class="tabs flex [scrollbar-width:none] flex-nowrap gap-0.5 overflow-x-auto max-[760px]:max-w-full"
+      class="flex [scrollbar-width:none] flex-nowrap gap-0.5 overflow-x-auto max-[760px]:max-w-full"
       role="tablist"
       :aria-label="label"
     >

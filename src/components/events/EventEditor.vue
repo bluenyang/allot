@@ -104,6 +104,7 @@ async function remove() {
     @close="ed.close"
   >
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('timeline.details')"
       req
@@ -115,12 +116,14 @@ async function remove() {
         data-testid="ev-title"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ lid }"
       :label="t('timeline.when')"
       as-button
     >
       <div class="flex flex-col gap-2">
         <Seg
+          class="flex! w-full!"
           v-model="mode"
           :items="modeOpts"
           :labelledby="lid"
@@ -176,6 +179,7 @@ async function remove() {
       </div>
     </Field>
     <Field
+      class="gap-2!"
       v-slot="{ lid }"
       :label="t('timeline.category')"
       as-button
@@ -186,10 +190,12 @@ async function remove() {
         data-testid="ev-kind"
     /></Field>
     <Field
+      class="gap-2!"
       v-slot="{ lid }"
       :label="t('timeline.status')"
       as-button
       ><Seg
+        class="flex! w-full!"
         v-model="edit.state"
         :items="stateOpts"
         :labelledby="lid"

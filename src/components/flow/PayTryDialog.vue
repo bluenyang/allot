@@ -36,6 +36,7 @@ function apply() {
   >
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
+        class="gap-2!"
         :label="t('payroll.netPay')"
         as-button
         ><ReadValue
@@ -47,6 +48,7 @@ function apply() {
         ></Field
       >
       <Field
+        class="gap-2!"
         :label="t('payroll.payIncome')"
         as-button
         ><ReadValue
@@ -59,6 +61,7 @@ function apply() {
       >
     </div>
     <Field
+      class="gap-2!"
       v-slot="{ id }"
       :label="t('payroll.payTry')"
       ><MoneyInput

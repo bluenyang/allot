@@ -31,7 +31,7 @@ defineEmits<{ pick: []; edit: [] }>()
 <template>
   <div
     class="grid grid-cols-[minmax(0,_1fr)_48px] items-center border-t border-t-line max-[760px]:mx-0 max-[760px]:mt-0 max-[760px]:mb-2.5 max-[760px]:items-start max-[760px]:rounded-card max-[760px]:border max-[760px]:border-line max-[760px]:bg-card"
-    :class="['gtr', { 'on bg-sel max-[760px]:border-2! max-[760px]:border-brand!': on }]"
+    :class="[{ 'on bg-sel max-[760px]:border-2! max-[760px]:border-brand!': on }]"
   >
     <button
       data-testid="gtm"
@@ -40,7 +40,7 @@ defineEmits<{ pick: []; edit: [] }>()
       :aria-pressed="on ? 'true' : 'false'"
       @click="$emit('pick')"
     >
-      <span class="gtn flex min-w-0 flex-col gap-0.5 max-[760px]:[grid-area:n]">
+      <span class="flex min-w-0 flex-col gap-0.5 max-[760px]:[grid-area:n]">
         <b
           class="block max-w-full min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap"
           v-ell
@@ -68,7 +68,7 @@ defineEmits<{ pick: []; edit: [] }>()
           >{{ acct }}</small
         >
       </span>
-      <span class="gta flex flex-col items-end gap-0.5 whitespace-nowrap max-[760px]:[grid-area:a]"
+      <span class="flex flex-col items-end gap-0.5 whitespace-nowrap max-[760px]:[grid-area:a]"
         ><b class="font-semibold text-send-ink tabular-nums">{{ amount }}</b
         ><small
           v-if="amountSub"
@@ -83,7 +83,7 @@ defineEmits<{ pick: []; edit: [] }>()
           >{{ acct }}</span
         ></span
       >
-      <span class="gtg flex min-w-0 flex-col gap-1.25 text-13 max-[760px]:[grid-area:g]">
+      <span class="flex min-w-0 flex-col gap-1.25 text-13 max-[760px]:[grid-area:g]">
         <template v-if="goal">
           <span
             class="block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
@@ -92,7 +92,7 @@ defineEmits<{ pick: []; edit: [] }>()
           >
           <span
             v-if="goal.w !== null"
-            class="gtbar block h-1.5 overflow-hidden rounded-[3px] bg-soft"
+            class="block h-1.5 overflow-hidden rounded-[3px] bg-soft"
             ><i
               class="block h-full rounded-[3px]"
               :style="{
@@ -118,6 +118,7 @@ defineEmits<{ pick: []; edit: [] }>()
       >
     </button>
     <RowActions
+      class="max-[760px]:mt-2!"
       :items="[
         { icon: 'pencil', label: editLabel, tip: t('kit.edit'), onClick: () => $emit('edit') },
       ]"

@@ -68,7 +68,7 @@ const recTip = computed(() =>
         :icon="icon"
         :tone="tone"
       />
-      <span class="irt flex min-w-0 [flex:1_1_140px] flex-col gap-0.5 max-[760px]:[flex:1_1_120px]"
+      <span class="flex min-w-0 [flex:1_1_140px] flex-col gap-0.5 max-[760px]:[flex:1_1_120px]"
         ><span
           v-ell
           class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink-2 [.ir.off_&]:text-off"
@@ -82,10 +82,10 @@ const recTip = computed(() =>
       >
       <span
         v-if="side || progress"
-        class="irs flex min-w-0 [flex:0_1_210px] flex-col gap-1 text-12 leading-[1.35] text-ink-3 max-[760px]:order-4 max-[760px]:[flex:1_1_100%] max-[760px]:pl-11.5"
+        class="flex min-w-0 [flex:0_1_210px] flex-col gap-1 text-12 leading-[1.35] text-ink-3 max-[760px]:order-4 max-[760px]:[flex:1_1_100%] max-[760px]:pl-11.5"
         ><span
           v-if="progress"
-          class="prog block h-1.5 w-full overflow-hidden rounded-[3px] bg-pale text-ellipsis whitespace-nowrap"
+          class="block h-1.5 w-full overflow-hidden rounded-[3px] bg-pale text-ellipsis whitespace-nowrap"
           ><i
             class="block h-full rounded-[3px]"
             :style="{
@@ -106,7 +106,7 @@ const recTip = computed(() =>
         ><Mark :mark="mark"
       /></span>
       <span
-        class="ira flex min-w-28 [flex:0_0_auto] flex-col items-end gap-0.25 max-[760px]:min-w-0 [.irp+&]:w-35 [.irp+&]:min-w-0 [.irp+&]:[flex:0_0_140px] max-[760px]:[.irp+&]:w-37.5 max-[760px]:[.irp+&]:[flex:0_0_150px]"
+        class="flex min-w-28 [flex:0_0_auto] flex-col items-end gap-0.25 max-[760px]:min-w-0 [.irp+&]:w-35 [.irp+&]:min-w-0 [.irp+&]:[flex:0_0_140px] max-[760px]:[.irp+&]:w-37.5 max-[760px]:[.irp+&]:[flex:0_0_150px] [.dsys_.is-phone_.irm+&]:[flex:0_0_150px] [.dsys_.is-phone_.irm+&]:w-37.5 [.dsys_.is-phone_.irp+&]:[flex:0_0_150px] [.dsys_.is-phone_.irp+&]:w-37.5"
         ><b
           class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums max-[760px]:text-18 [.ir.off_&]:text-off"
           >{{ amount }}</b
@@ -117,7 +117,7 @@ const recTip = computed(() =>
         ><small
           v-if="mark?.hasD"
           v-ell
-          class="mkd block max-w-full min-w-0 overflow-hidden text-right text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
+          class="block max-w-full min-w-0 overflow-hidden text-right text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3 tabular-nums"
           >{{ mark.estL }} <span :style="{ color: mark.dfg }">{{ mark.d }}</span></small
         ></span
       >

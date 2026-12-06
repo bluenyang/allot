@@ -66,7 +66,7 @@ async function social(id: string) {
 </script>
 
 <template>
-  <div class="lg flex min-h-[100vh] max-w-full min-w-0 [flex:1_1_100%] flex-col">
+  <div class="flex min-h-[100vh] max-w-full min-w-0 [flex:1_1_100%] flex-col">
     <main
       class="flex max-w-full min-w-0 flex-1 items-start justify-center px-4 pt-22 pb-10 max-[760px]:items-start max-[760px]:gap-4! max-[760px]:p-4!"
     >
@@ -127,11 +127,14 @@ async function social(id: string) {
             />
           </div>
           <button
-            class="btn inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-brand bg-brand px-4 py-0 text-15 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
+            class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-brand bg-brand px-4 py-0 text-15 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
             type="submit"
             :disabled="busy"
           >
-            <Icon name="login" />{{ busy ? t('login.submitting') : t('login.submit') }}
+            <Icon
+              class="w-4 h-4"
+              name="login"
+            />{{ busy ? t('login.submitting') : t('login.submit') }}
           </button>
         </form>
         <p
@@ -143,12 +146,12 @@ async function social(id: string) {
         </p>
         <div
           v-if="externals().length"
-          class="lext flex flex-col gap-2.5"
+          class="flex flex-col gap-2.5"
         >
           <button
             v-for="m in externals()"
             :key="m.id"
-            class="btn inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 text-15 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
+            class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 text-15 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
             type="button"
             :disabled="busy"
             @click="social(m.id)"
@@ -173,7 +176,7 @@ async function social(id: string) {
       </LoginCard>
     </main>
     <footer
-      class="lfoot flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-none border-t border-t-line bg-card px-8 py-4 text-12 text-ink-3 max-[760px]:flex-col max-[760px]:px-4! max-[760px]:py-3.5! max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+      class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-none border-t border-t-line bg-card px-8 py-4 text-12 text-ink-3 max-[760px]:flex-col max-[760px]:px-4! max-[760px]:py-3.5! max-[760px]:pr-3.5 max-[760px]:pl-3.5"
     >
       <span
         ><b>Allot</b> <span class="font-['IBM_Plex_Mono',_monospace]">v{{ version }}</span> ·

@@ -51,7 +51,7 @@ const look = (s: RoundCell) =>
     </div>
     <div
       v-if="legend?.length"
-      class="rlegend flex flex-wrap gap-x-5 gap-y-1.5 text-13 text-ink-2 max-[760px]:grid max-[760px]:grid-cols-[repeat(3,_minmax(0,_1fr))] max-[760px]:gap-1.5"
+      class="flex flex-wrap gap-x-5 gap-y-1.5 text-13 text-ink-2 max-[760px]:grid max-[760px]:grid-cols-[repeat(3,_minmax(0,_1fr))] max-[760px]:gap-1.5"
     >
       <span
         class="inline-flex items-center gap-1.5 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-0.5"

@@ -61,7 +61,7 @@ const md = (d: string) =>
     role="group"
     :aria-label="label"
   >
-    <div class="mgh flex items-center gap-1.5">
+    <div class="flex items-center gap-1.5">
       <b class="text-15 tabular-nums">{{ monthName(ym) }}</b><span class="grow" />
       <IconButton
         icon="chev-l"
@@ -71,7 +71,7 @@ const md = (d: string) =>
       />
       <button
         type="button"
-        class="btn sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         @click="ym = initial"
       >
         {{ t('kit.today') }}
@@ -84,7 +84,7 @@ const md = (d: string) =>
       />
     </div>
     <div
-      class="mgw grid grid-cols-[repeat(7,_minmax(0,_1fr))]"
+      class="grid grid-cols-[repeat(7,_minmax(0,_1fr))]"
       aria-hidden="true"
     >
       <span
@@ -125,7 +125,7 @@ const md = (d: string) =>
         >
       </span>
     </div>
-    <ul class="mgl m-0 flex list-none flex-col gap-1 p-0 text-13">
+    <ul class="m-0 flex list-none flex-col gap-1 p-0 text-13">
       <li
         class="flex gap-2.5"
         v-for="e in list"
