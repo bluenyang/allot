@@ -8,15 +8,13 @@ import { computed, nextTick, ref } from 'vue'
 
 import { lang, t } from '../../i18n'
 import { vTip } from '../../lib/tooltip'
-import { addMonths, monthCell, monthFull, monthShortNum, parseYm } from './dates'
+import { addMonths, monthFull, monthShortNum, parseYm } from './dates'
 import Icon from './Icon.vue'
+import { type MonthBand as Band, placeYear } from './month-picker'
+import MonthPopup from './MonthPopup.vue'
 
-export interface MonthBand {
-  color?: string
-  note?: string
-  noteColor?: string
-  aria?: string
-}
+export type MonthBand = Band
+
 const props = defineProps<{
   now: string
   sm?: boolean
@@ -30,10 +28,8 @@ const props = defineProps<{
 }>()
 const model = defineModel<string>({ required: true })
 const open = ref(false)
-const year = ref(0)
 const root = ref<HTMLElement | null>(null)
 const trig = ref<HTMLButtonElement | null>(null)
-const pop = ref<HTMLElement | null>(null)
 const shown = computed(() => (parseYm(model.value) ? model.value : props.now))
 const label = computed(() => {
   if (!parseYm(model.value)) return props.placeholder ?? t('kit.pickMonth')
@@ -45,46 +41,16 @@ const label = computed(() => {
 })
 // faint on this month, and on an empty field (it shows this month's place)
 const atNow = computed(() => shown.value === props.now)
-const cells = computed(() =>
-  Array.from({ length: 12 }, (_, i) => {
-    const ym = `${String(year.value).padStart(4, '0')}-${String(i + 1).padStart(2, '0')}`
-    const b = props.field ? undefined : props.band?.(ym)
-    const ch = !props.field && !!props.changed?.(ym)
-    const note = ym === props.now ? t('kit.now') : (b?.note ?? (ch ? t('kit.changed') : ''))
-    return {
-      ym,
-      label: monthCell(i + 1, lang.value),
-      note,
-      nfg: ym === props.now ? 'text-brand' : b?.note ? (b.noteColor ?? 'text-label') : 'text-label',
-      band: b?.color ?? 'bg-transparent',
-      on: ym === model.value,
-      isNow: ym === props.now,
-      aria:
-        monthFull(ym, lang.value) +
-        (b?.aria ? `, ${b.aria}` : '') +
-        (note === t('kit.now') || note === t('kit.changed') ? `, ${note}` : ''),
-    }
-  }),
-)
-
 async function toggle() {
   if (open.value) {
     open.value = false
     return
   }
-  year.value = Number(shown.value.slice(0, 4))
   open.value = true
   await nextTick()
-  // in a dialog: fixed, under the field (above when there is more room there), inside the screen (board _mpk)
-  const p = pop.value
+  const p = root.value?.querySelector<HTMLElement>('[data-testid="mppop"]')
   const box = root.value?.querySelector<HTMLElement>('[role="group"]')
-  if (!p || !box || !root.value?.closest('[role="dialog"]')) return
-  const b = box.getBoundingClientRect()
-  const vh = window.innerHeight
-  const vw = document.documentElement.clientWidth
-  const below = vh - b.bottom - 12
-  p.style.top = `${Math.round(p.offsetHeight > below && b.top - 12 > below ? Math.max(8, b.top - 6 - p.offsetHeight) : b.bottom + 6)}px`
-  p.style.left = `${Math.round(Math.max(8, Math.min(b.left, vw - 8 - p.offsetWidth)))}px`
+  if (p && box && root.value?.closest('[role="dialog"]')) placeYear(p, box)
 }
 function go(ym: string) {
   model.value = ym
@@ -182,97 +148,17 @@ function esc(e: KeyboardEvent) {
           class="fixed inset-0 z-40"
           @click="open = false"
         />
-        <span
-          data-testid="mppop"
-          ref="pop"
-          class="absolute top-[calc(100%_+_6px)] left-0 z-41 flex w-78 flex-col gap-2 rounded-[12px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)] [.dlg_&]:fixed [.mp.r_&]:right-0 [.mp.r_&]:left-auto"
-          role="dialog"
-          :aria-label="t('kit.pickMonth')"
-        >
-          <span
-            data-testid="mphead"
-            class="flex items-center justify-between"
-            :data-year="year"
-          >
-            <button
-              data-testid="mpstep"
-              class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
-              type="button"
-              :aria-label="t('kit.prevYear')"
-              @click="year--"
-            >
-              <Icon
-                name="chev-l"
-                :size="16"
-              />
-            </button>
-            <b class="text-16 font-extrabold tabular-nums">{{
-              lang === 'en' ? year : `${year}년`
-            }}</b>
-            <button
-              data-testid="mpstep"
-              class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
-              type="button"
-              :aria-label="t('kit.nextYear')"
-              @click="year++"
-            >
-              <Icon
-                name="chev-r"
-                :size="16"
-              />
-            </button>
-          </span>
-          <span class="grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-1.5">
-            <button
-              class="relative flex h-14 cursor-pointer flex-col items-center justify-center gap-0.25 overflow-hidden rounded-[9px] border border-transparent bg-transparent text-15 font-semibold text-ink hover:bg-hover-2"
-              v-for="c in cells"
-              :key="c.ym"
-              :class="[
-                'mpc',
-                {
-                  'on bg-brand! font-bold! text-on-brand!': c.on,
-                  'now border! border-brand!': c.isNow,
-                },
-              ]"
-              type="button"
-              :data-ym="c.ym"
-              :aria-pressed="c.on ? 'true' : 'false'"
-              :aria-label="c.aria"
-              @click="go(c.ym)"
-            >
-              <span>{{ c.label }}</span
-              ><small
-                :class="c.nfg"
-                class="min-h-3.5 text-11 leading-3.5 font-bold [.mpc.on_&]:text-on-brand!"
-                >{{ c.note }}</small
-              ><i
-                class="absolute right-2.5 bottom-1.25 left-2.5 h-0.75 rounded-[2px] [.mpc.on_&]:opacity-75"
-                :class="c.band"
-              />
-            </button>
-          </span>
-          <span
-            data-testid="mpfoot"
-            class="flex items-center justify-between gap-2 border-t border-t-pale pt-2 text-12 text-ink-3"
-          >
-            <button
-              class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
-              type="button"
-              @click="go(now)"
-            >
-              {{ t('kit.thisMonth') }}
-            </button>
-            <button
-              v-if="clearable && model"
-              class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
-              type="button"
-              @click="go('')"
-            >
-              {{ t('kit.clear') }}
-            </button>
-            <slot name="legend" />
-          </span>
-        </span>
+        <MonthPopup
+          :model="model"
+          :shown="shown"
+          :now="now"
+          :field="field"
+          :clearable="clearable"
+          :band="band"
+          :changed="changed"
+          @go="go"
+          ><template #legend><slot name="legend" /></template
+        ></MonthPopup>
       </template> </span
   ></component>
 </template>
