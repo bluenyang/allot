@@ -6,6 +6,9 @@ FROM node:26.13.0-alpine AS builder
 RUN npm install -g pnpm@12.18.0
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/core/package.json ./packages/core/
+COPY apps/web/package.json ./apps/web/
+COPY apps/api/package.json ./apps/api/
 COPY scripts ./scripts
 RUN pnpm install --frozen-lockfile
 COPY . .
@@ -15,7 +18,11 @@ FROM node:26.13.0-alpine AS deps
 RUN npm install -g pnpm@12.18.0
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+COPY packages/core/package.json ./packages/core/
+COPY apps/web/package.json ./apps/web/
+COPY apps/api/package.json ./apps/api/
+# the api's production dependencies only (core is bundled into dist-server, the web app is built into dist)
+RUN pnpm --filter @allot/api deploy --prod --ignore-scripts /out
 
 FROM node:26.13.0-alpine
 ENV NODE_ENV=production \
@@ -23,11 +30,11 @@ ENV NODE_ENV=production \
     API_PORT=3000 \
     STATIC_DIR=/app/dist
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/dist-server ./dist-server
-COPY drizzle ./drizzle
-# the skills download (spec 017 S-4): server/skills.ts makes one ZIP per folder
+COPY --from=deps /out/node_modules ./node_modules
+COPY --from=builder /app/apps/web/dist ./dist
+COPY --from=builder /app/apps/api/dist-server ./dist-server
+COPY apps/api/drizzle ./drizzle
+# the skills download (spec 017 S-4): apps/api/src/skills.ts makes one ZIP per folder
 COPY skills ./skills
 COPY package.json ./
 USER node

@@ -1,6 +1,7 @@
 # The staging stack on :15173 (the user's real data): a BUILT snapshot of one commit, run with node — not the
 # working tree (retro 0.1.7, user: "빌드해서 노드로 올려두는 식으로"). `scripts/test-server/stage.sh [<commit>]` checks the
-# commit out with `git archive` into .loctx/staging/<sha>/, builds it inside the dev image (vite build, build:server),
+# commit out with `git archive` into .loctx/staging/<sha>/, builds it inside the dev image (vite build, build:server;
+# the web app ends in apps/web/dist, the bundled api in apps/api/dist-server),
 # backs up the database and points .loctx/staging/current at it; this file mounts only that snapshot. Editing or
 # switching the main checkout changes nothing here. Also PostgreSQL 16 and Dex as a test OIDC provider (reached through
 # the web proxy at /dex). Values from docker/.env.dev (gitignored; copy docker/.env.example and fill in test values).
@@ -15,7 +16,7 @@ services:
     # Read-only: the runner config loader writes no bundled config file next to vite.config.ts.
     command:
       [
-        "/stage/node_modules/.bin/vite",
+        "/stage/apps/web/node_modules/.bin/vite",
         "preview",
         "--configLoader",
         "runner",
@@ -25,7 +26,7 @@ services:
         "15173",
         "--strictPort",
       ]
-    working_dir: /stage
+    working_dir: /stage/apps/web
     ports: ["0.0.0.0:15173:15173"]
     env_file: [.env.dev]
     environment:
@@ -46,10 +47,12 @@ services:
 
   api:
     build: { context: .., dockerfile: docker/Dockerfile }
-    # The snapshot's bundled server, as the production image runs it (migrations from its drizzle/ at start).
+    # The snapshot's bundled server, as the production image runs it (migrations from apps/api/drizzle at start).
     command: ["node", "dist-server/index.mjs"]
-    working_dir: /stage
+    working_dir: /stage/apps/api
     environment:
+      # The api finds drizzle/ and the skills folders from its working directory: here apps/api/drizzle, and skills/ at the snapshot's root.
+      SKILLS_DIR: /stage/skills
       # Only the web service (Vite proxy) reaches the api, and it overwrites this header.
       TRUSTED_PROXY_IP_HEADER: x-allot-client-ip
     env_file: [.env.dev]
