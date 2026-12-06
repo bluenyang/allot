@@ -205,3 +205,27 @@ test('(spec 013 S-21) footer: the version and the project links are on every scr
     await anon.dispose()
   }
 })
+
+test('(spec 022) a failed save is explained: the screen goes back to the saved value and a banner says why until it is closed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await expect(page.getByTestId('home-summary')).toBeVisible()
+  // the server refuses the save of the preferences (the shell's theme switch)
+  await page.route('**/api/preferences', (r) =>
+    r.request().method() === 'PUT'
+      ? r.fulfill({ status: 500, json: { error: '저장하지 못했어요 (E2E)' } })
+      : r.continue(),
+  )
+  const modes = page.getByRole('complementary').getByRole('radio')
+  const on = await modes.evaluateAll((e) => e.findIndex((x) => x.ariaChecked === 'true'))
+  await modes.nth(on === 0 ? 1 : 0).click()
+  const banner = page.getByTestId('save-error')
+  await expect(banner).toContainText('저장하지 못했어요 (E2E)')
+  await expect(banner).toHaveAttribute('role', 'alert')
+  // the switch is back on the saved mode
+  await expect(modes.nth(on)).toHaveAttribute('aria-checked', 'true')
+  await banner.getByRole('button', { name: '닫기' }).click()
+  await expect(banner).toHaveCount(0)
+})

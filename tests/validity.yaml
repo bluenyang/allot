@@ -1008,3 +1008,9 @@
   valid_while:
     - spec: "022"
     - file: "src/components/shell/MoreSheet.vue"
+- file: tests/e2e/shell-restored.spec.ts
+  title: "(spec 022) a failed save is explained: the screen goes back to the saved value and a banner says why until it is closed"
+  reason: "spec 022 (a feature the design does not draw is kept: the shell's save-error banner, store.ts save) + the user, 2026-12-06 -> guards App.vue's banner"
+  valid_while:
+    - spec: "022"
+    - file: "src/lib/store.ts"
