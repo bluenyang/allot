@@ -51,10 +51,10 @@ import { HUE, mark, NONE, type Tone } from '../components/ui/tone'
 import type { EventKind } from '../data/types'
 import { t, lang, type MessageKey } from '../i18n'
 import { effectOf, expectedOf, recordOf, type ActualOf } from '../lib/actuals'
-import { addYm, barKeyOf, parseDate, phaseNumbers, ymd, ymOf } from '../lib/calc'
+import { addYm, barKeyOf, incomeAt, parseDate, phaseNumbers, ymd, ymOf } from '../lib/calc'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { vEll } from '../lib/ell'
-import { whenShort } from '../lib/event-when'
+import { whenParts, whenShort } from '../lib/event-when'
 import { accName, barName } from '../lib/flow-look'
 import { monthLong, monthShort, weekdayShort } from '../lib/format'
 import { homeFigures } from '../lib/home'
@@ -383,50 +383,81 @@ const nextEvents = computed(() =>
   store.events.filter((e) => e.state !== 'done' && e.when.slice(0, 7) <= horizon.value),
 )
 const openChecks = computed(() => store.checks.filter((c) => !c.done).length)
-/** 다가오는 일정 (spec 022 R-4): the next pay and split, the dated plan changes and the events, soonest first (5 at most). */
-const schedRows = computed(() => {
-  const rows: { key: string; date: string; name: string; note: string }[] = []
-  const d = dates.value
-  if (d.transfer.date >= today)
-    rows.push({
-      key: 'xfer',
-      date: d.transfer.date,
-      name: d22('evXfer'),
-      note: t('dashboard.home.kpi.sendSub', {
-        day: Number(d.transfer.date.slice(8)),
-        n: h.sends.value.length,
-      }),
-    })
-  const nextPay = d.pay.date >= today ? d.pay.date : monthDatesOf(addYm(ym.value, 1)).pay.date
-  rows.push({
-    key: 'pay',
-    date: nextPay,
-    name: d22('evPay'),
-    note: fmtMoney(h.income.value.expected),
-  })
-  for (const c of nextChanges.value.slice(0, 3))
-    rows.push({
-      key: `c-${c.id}`,
-      date: c.effective!,
-      name: d22('evChange'),
-      note: d22('evPlan', { name: subName(c.subId), note: c.to.plan || c.note || '' }).replace(
-        / · $/,
-        '',
-      ),
-    })
-  const evs = nextEvents.value.slice(0, 3).map((e) => ({
-    key: `e-${e.id}`,
-    date: `${e.when.slice(0, 7)}-${e.when.length > 7 ? e.when.slice(-2) : '01'}`,
-    name: e.title,
-    note: `${whenShort(e.when)} · ${e.kind}`,
-  }))
-  return [...rows, ...evs]
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    .slice(0, 5)
-})
+/** The date block of an upcoming row: the month and the day. */
 const blockOf = (iso: string) => ({
   m: monthShort(Number(iso.slice(5, 7))),
   d: String(Number(iso.slice(8, 10))),
+})
+/**
+ * An event has a month or a range of months, never a day (spec 013 S-18): its block shows the year over the month (a
+ * range: `1~2`) and it sorts after the dated rows of its first month; a text that is no month sorts last.
+ */
+function eventSlot(text: string): { sort: string; block: { m: string; d: string } } {
+  const p = whenParts(text)
+  if (p.mode === 'raw') return { sort: '9999-99-99', block: { m: '', d: '—' } }
+  const n = (key: string) => Number(key.slice(5, 7))
+  const range = p.mode === 'range' && p.to !== p.from
+  return {
+    sort: `${p.from}-99`,
+    block: {
+      m: p.from.slice(0, 4),
+      d: range ? `${n(p.from)}~${n(p.to)}` : monthShort(n(p.from)),
+    },
+  }
+}
+/** 다가오는 일정 (spec 022 R-4): the next pay and split, the dated plan changes and the events, soonest first (5 at most). */
+const schedRows = computed(() => {
+  const rows: {
+    key: string
+    sort: string
+    block: { m: string; d: string }
+    name: string
+    note: string
+  }[] = []
+  const dated = (key: string, date: string, title: string, line: string) =>
+    rows.push({ key, sort: date, block: blockOf(date), name: title, note: line })
+  const d = dates.value
+  if (d.transfer.date >= today)
+    dated(
+      'xfer',
+      d.transfer.date,
+      d22('evXfer'),
+      t('dashboard.home.kpi.sendSub', {
+        day: Number(d.transfer.date.slice(8)),
+        n: h.sends.value.length,
+      }),
+    )
+  // the next pay day still to come: this month's, else the next month's; none when the month shown is long past
+  // (a past date is never listed as upcoming). The amount is the salary's own, of the month that pays it.
+  for (const m of [ym.value, addYm(ym.value, 1)]) {
+    const pay = monthDatesOf(m).pay.date
+    if (pay < today) continue
+    const salary =
+      m === ym.value ? h.salary.value : incomeAt(store, m).rows.find((r) => r.key === 'salary')
+    dated('pay', pay, d22('evPay'), fmtMoney(salary?.expected ?? 0))
+    break
+  }
+  for (const c of nextChanges.value.slice(0, 3))
+    dated(
+      `c-${c.id}`,
+      c.effective!,
+      d22('evChange'),
+      d22('evPlan', { name: subName(c.subId), note: c.to.plan || c.note || '' }).replace(
+        / · $/,
+        '',
+      ),
+    )
+  for (const e of nextEvents.value.slice(0, 3)) {
+    const slot = eventSlot(e.when)
+    rows.push({
+      key: `e-${e.id}`,
+      sort: slot.sort,
+      block: slot.block,
+      name: e.title,
+      note: `${whenShort(e.when)} · ${e.kind}`,
+    })
+  }
+  return rows.sort((a, b) => (a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : 0)).slice(0, 5)
 })
 const tabs = computed(() => [
   {
@@ -1827,7 +1858,7 @@ async function saveAdd() {
           >
             <template #default="{ row: e }"
               ><LedgerRow
-                :block="blockOf(e.date)"
+                :block="e.block"
                 :name="e.name"
                 :sub="e.note"
             /></template>
