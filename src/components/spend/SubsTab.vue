@@ -842,7 +842,7 @@ const acts = (r: (typeof shown.value)[number]): (RowAct | null)[] => [
               </td>
               <td
                 class="r border-b border-b-pale px-3.5 py-2.5 text-right align-middle tabular-nums first:pl-5 last:pr-5"
-                :style="{ color: toneOf(cmp.sb - cmp.sa) }"
+                :class="toneOf(cmp.sb - cmp.sa)"
               >
                 {{ signed(Math.round(cmp.sb) - Math.round(cmp.sa)) }}
               </td>
