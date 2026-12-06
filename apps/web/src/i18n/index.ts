@@ -1,36 +1,24 @@
 // Screen language (spec 008 S-9): Korean and English. Messages are plain TypeScript objects
-// (ko.ts is the source, en.ts must have every key). `t` is the typed shortcut for the pages and
+// (ko/ is the source, en/ must have every key). `t` is the typed shortcut for the pages and
 // the plain functions of src/lib; it follows the language reactively wherever it is read in a
 // template, computed or watcher.
 import { createI18n } from 'vue-i18n'
 
-import { accountsEn } from './accounts.en'
-import { accountsKo, type AccountsMessages } from './accounts.ko'
-import { budgetEn } from './budget.en'
-import { budgetKo, type BudgetMessages } from './budget.ko'
-import { connectEn } from './connect.en'
-import { connectKo, type ConnectMessages } from './connect.ko'
-import { currencyEn } from './currency.en'
-import { currencyKo, type CurrencyMessages } from './currency.ko'
-import { en } from './en'
-import { flowaccEn } from './flowacc.en'
-import { flowaccKo, type FlowaccMessages } from './flowacc.ko'
-import { flowdlgEn } from './flowdlg.en'
-import { flowdlgKo, type FlowdlgMessages } from './flowdlg.ko'
-import { goalsEn } from './goals.en'
-import { goalsKo, type GoalsMessages } from './goals.ko'
-import { incomeEn } from './income.en'
-import { incomeKo, type IncomeMessages } from './income.ko'
-import { ko, type Messages } from './ko'
-import { mfEn } from './mf.en'
-import { mfKo, type MfMessages } from './mf.ko'
-import { oauthEn } from './oauth.en'
-import { oauthKo, type OAuthMessages } from './oauth.ko'
-import { scheduleEn } from './schedule.en'
-import { scheduleKo, type ScheduleMessages } from './schedule.ko'
-import { securityEn } from './security.en'
-import { securityKo, type SecurityMessages } from './security.ko'
-import type { SpendingMessages } from './spending.ko'
+import { en, enExtras } from './en'
+import { ko, koExtras, type Messages } from './ko'
+import type { AccountsMessages } from './ko/accounts'
+import type { BudgetMessages } from './ko/budget'
+import type { ConnectMessages } from './ko/connect'
+import type { CurrencyMessages } from './ko/currency'
+import type { FlowaccMessages } from './ko/flowacc'
+import type { FlowdlgMessages } from './ko/flowdlg'
+import type { GoalsMessages } from './ko/goals'
+import type { IncomeMessages } from './ko/income'
+import type { MfMessages } from './ko/mf'
+import type { OAuthMessages } from './ko/oauth'
+import type { ScheduleMessages } from './ko/schedule'
+import type { SecurityMessages } from './ko/security'
+import type { SpendingMessages } from './ko/spending'
 
 export type Lang = 'ko' | 'en'
 export const LANGS: readonly Lang[] = ['ko', 'en']
@@ -99,36 +87,8 @@ export const i18n = createI18n({
   fallbackLocale: 'ko',
   // spec 013: the budget pages, accounts, goal cards and the rc.3 settings keep their messages in their own modules, merged here
   messages: {
-    ko: {
-      ...ko,
-      ...budgetKo,
-      ...accountsKo,
-      ...goalsKo,
-      ...scheduleKo,
-      ...currencyKo,
-      ...securityKo,
-      ...incomeKo,
-      ...oauthKo,
-      ...connectKo,
-      ...mfKo,
-      ...flowdlgKo,
-      ...flowaccKo,
-    },
-    en: {
-      ...en,
-      ...budgetEn,
-      ...accountsEn,
-      ...goalsEn,
-      ...scheduleEn,
-      ...currencyEn,
-      ...securityEn,
-      ...incomeEn,
-      ...oauthEn,
-      ...connectEn,
-      ...mfEn,
-      ...flowdlgEn,
-      ...flowaccEn,
-    },
+    ko: { ...ko, ...koExtras },
+    en: { ...en, ...enExtras },
   },
   missingWarn: false,
   fallbackWarn: false,
