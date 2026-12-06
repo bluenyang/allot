@@ -21,7 +21,7 @@ Allot — a self-hosted web app for personal money management: splitting the mon
 
 ## Stack and commands
 
-- Vue 3.5 + Vite 8 + TypeScript 6.0 · Hono 4 on Node · Drizzle ORM 0.45 + postgres.js · PostgreSQL 16 · Better Auth 1.7 · zod 4 · Playwright. Node 26 in Docker, ≥ 24 on the host. TypeScript 6.x (why: `.agents/knowledge/2026-11-16_typescript-6-for-vue-tsc.md`).
+- Vue 3.5 + Vite 8 + TypeScript 6.0 + Tailwind CSS 4 (styles only through its classes; CSS files by kind in `src/styles/`: `tailwind.css`, `tokens.css`, `fonts.css`, `base.css`) · Hono 4 on Node · Drizzle ORM 0.45 + postgres.js · PostgreSQL 16 · Better Auth 1.7 · zod 4 · Playwright. Node 26 in Docker, ≥ 24 on the host. TypeScript 6.x (why: `.agents/knowledge/2026-11-16_typescript-6-for-vue-tsc.md`).
 - Package manager: **pnpm** only (`packageManager: pnpm@12.18.0`, `pnpm-lock.yaml`). Do not use npm or yarn, and do not add `package-lock.json`.
 - Dependencies are pinned to exact versions (`pnpm add -E`). The lockfile changes in the same commit as `package.json`; CI-style check: `pnpm install --frozen-lockfile`.
 - Build scripts are denied unless set to `true` under `allowBuilds` in `pnpm-workspace.yaml`; add a package there only when it needs one.
@@ -38,6 +38,8 @@ Allot — a self-hosted web app for personal money management: splitting the mon
 | Command | What |
 |---|---|
 | `pnpm install` | install; also runs `lefthook install` on a host checkout (`prepare`) |
+| `pnpm format:check` / `pnpm format` | oxfmt check (gate) / write the format (`.oxfmtrc.json`) |
+| `pnpm lint` | oxlint with `.oxlintrc.json` — gate |
 | `pnpm typecheck` | `vue-tsc --noEmit` + `tsc -p tsconfig.server.json` — gate |
 | `pnpm build` | `vite build` → `dist/` — gate |
 | `pnpm test:unit` | unit tests (`tsx --test tests/unit/*.test.ts`), no database — gate |
@@ -53,7 +55,7 @@ Allot — a self-hosted web app for personal money management: splitting the mon
 | `docker build -t allot:test .` | production image (root `Dockerfile`, linux/amd64) |
 | Actions → **Allot Release** | manual release, run on the user's word: version → tag → gates → `ghcr.io/bluenyang/allot` → draft Release; try `dry_run` first. A version with a hyphen (`0.1.7-rc.3`, `0.1.7-fix.1`) is a prerelease: it never moves the `latest` image tag |
 
-Gates (`.agents/harness/gates.yaml`, order: typecheck → build → test; e2e is optional) run before every commit and push through **lefthook** (`lefthook.yml`), which calls `sh .agents/harness/run-gates.sh pre-commit|pre-push`; each run is kept in `.loctx/reports/gates/<tree>.log`. Gates are check-only; never add a command that rewrites files.
+Gates (`.agents/harness/gates.yaml`, order: format → lint → typecheck → build → validity → test; e2e is optional) run before every commit and push through **lefthook** (`lefthook.yml`), which calls `sh .agents/harness/run-gates.sh pre-commit|pre-push`; each run is kept in `.loctx/reports/gates/<tree>.log`. Gates are check-only; never add a command that rewrites files.
 - Change `gates.yaml` (and the hook wiring) only on the user's instruction, in a dedicated `config(gates): …` commit that touches nothing else.
 
 ## Conventions
