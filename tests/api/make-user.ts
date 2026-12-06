@@ -6,8 +6,8 @@ import { randomUUID } from 'node:crypto'
 import { hashPassword } from 'better-auth/crypto'
 import { eq } from 'drizzle-orm'
 
-import * as a from '../../server/db/auth-schema'
-import { db, sqlClient } from '../../server/db/client'
+import * as a from '../../apps/api/src/db/auth-schema'
+import { db, sqlClient } from '../../apps/api/src/db/client'
 
 const [email, password] = process.argv.slice(2)
 if (!email || !password || password.length < 8)

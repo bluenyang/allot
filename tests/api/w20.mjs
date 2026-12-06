@@ -706,10 +706,13 @@ async function targetsPart() {
 // still reverts; a second run changes nothing.
 async function migration() {
   const MIGRATION =
-    readFileSync(new URL('../../drizzle/0063_targets_to_cards.sql', import.meta.url), 'utf8') +
+    readFileSync(
+      new URL('../../apps/api/drizzle/0063_targets_to_cards.sql', import.meta.url),
+      'utf8',
+    ) +
     '\n' +
     readFileSync(
-      new URL('../../drizzle/0064_remainder_off_no_account.sql', import.meta.url),
+      new URL('../../apps/api/drizzle/0064_remainder_off_no_account.sql', import.meta.url),
       'utf8',
     )
   const calc = await import('@allot/core/calc.ts')

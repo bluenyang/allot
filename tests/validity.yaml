@@ -76,19 +76,19 @@
   reason: "spec 020 (expected/confirmed) spec.md:24,57 -> guards server/validation.ts"
   valid_while:
     - spec: "020"
-    - file: "server/validation.ts"
+    - file: "apps/api/src/validation.ts"
 - file: tests/unit/actuals.test.ts
   title: "the row written: only its subject's key, the source only when sent (an update keeps the saved one) (D-1)"
   reason: "spec 020 (expected/confirmed) spec.md:57 -> guards server/ops.ts, RESOURCES.actuals"
   valid_while:
     - spec: "020"
-    - file: "server/ops.ts"
+    - file: "apps/api/src/ops.ts"
 - file: tests/unit/actuals.test.ts
   title: "an income receipt's source: optional, kept when sent, not written when left out (D-2)"
   reason: "spec 020 (expected/confirmed) spec.md:59 -> guards server/ops.ts, income-receipts"
   valid_while:
     - spec: "020"
-    - file: "server/ops.ts"
+    - file: "apps/api/src/ops.ts"
 - file: tests/unit/budget-calc.test.ts
   title: "projection: from the last record, transfers in on the transfer day, the buffer bill out and refills in (S-6, S-8)"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
@@ -136,7 +136,7 @@
   reason: "spec 023 (one account kind) spec.md R-3 (no figure moves) -> guards calc.accountFromGroup, the mapping of migration 0068 and the seed"
   valid_while:
     - spec: "023"
-    - file: "drizzle/0068_account_use_from_group.sql"
+    - file: "apps/api/drizzle/0068_account_use_from_group.sql"
 - file: tests/unit/card-usage.test.ts
   title: "projection: the bill of a buffer use leaves the account on the bill date of the card's usage period"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
@@ -442,7 +442,7 @@
   reason: "spec 021 (money flow) spec.md:23 -> guards server/mcp/views.ts, overview"
   valid_while:
     - spec: "021"
-    - file: "server/mcp/views.ts"
+    - file: "apps/api/src/mcp/views.ts"
 - file: tests/unit/spending-calc.test.ts
   title: "spendingIn: calendar month, split by account and kind, merged and cancelled-left leave out"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.spendingIn"

@@ -12,12 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": [
-    "server/**/*.ts",
-    "drizzle.config.ts",
-    "vite.config.ts",
-    "playwright.config.ts",
-    "tests/e2e/**/*.ts",
-    "tests/unit/**/*.ts"
-  ]
+  "include": ["vite.config.ts", "playwright.config.ts", "tests/e2e/**/*.ts", "tests/unit/**/*.ts"]
 }

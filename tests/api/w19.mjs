@@ -39,7 +39,7 @@ if (part === 'migration') {
   })
 }
 const MIGRATION = readFileSync(
-  new URL('../../drizzle/0059_target_off_pay_account.sql', import.meta.url),
+  new URL('../../apps/api/drizzle/0059_target_off_pay_account.sql', import.meta.url),
   'utf8',
 )
 

@@ -4,12 +4,12 @@
 //   docker exec -w /app allot-dev-api-1 pnpm exec tsx tests/api/ops.ts
 import { randomUUID } from 'node:crypto'
 
-import { Recorder } from '../../server/changes'
-import * as a from '../../server/db/auth-schema'
-import { db, sqlClient } from '../../server/db/client'
-import { asUser, setUser } from '../../server/db/scope'
-import { applyOps, OpInvalid, parseOp, Rejected, type Op } from '../../server/ops'
-import { readState } from '../../server/state'
+import { Recorder } from '../../apps/api/src/changes'
+import * as a from '../../apps/api/src/db/auth-schema'
+import { db, sqlClient } from '../../apps/api/src/db/client'
+import { asUser, setUser } from '../../apps/api/src/db/scope'
+import { applyOps, OpInvalid, parseOp, Rejected, type Op } from '../../apps/api/src/ops'
+import { readState } from '../../apps/api/src/state'
 
 let failed = 0
 const ok = (cond: boolean, msg: string) => {

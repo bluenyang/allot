@@ -7,15 +7,15 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { today, ymOf } from '@allot/core/calc'
 import { eq, sql } from 'drizzle-orm'
 
-import { Recorder } from '../../server/changes'
-import * as a from '../../server/db/auth-schema'
-import { db, sqlClient } from '../../server/db/client'
-import { OWNED } from '../../server/db/owned'
-import * as t from '../../server/db/schema'
-import { asUser } from '../../server/db/scope'
-import { ensureAdmin } from '../../server/db/seed'
-import { overview } from '../../server/mcp/views'
-import { applyOps, type Op, parseOp } from '../../server/ops'
+import { Recorder } from '../../apps/api/src/changes'
+import * as a from '../../apps/api/src/db/auth-schema'
+import { db, sqlClient } from '../../apps/api/src/db/client'
+import { OWNED } from '../../apps/api/src/db/owned'
+import * as t from '../../apps/api/src/db/schema'
+import { asUser } from '../../apps/api/src/db/scope'
+import { ensureAdmin } from '../../apps/api/src/db/seed'
+import { overview } from '../../apps/api/src/mcp/views'
+import { applyOps, type Op, parseOp } from '../../apps/api/src/ops'
 import {
   applyProposal,
   getProposal,
@@ -25,8 +25,8 @@ import {
   ProposalError,
   rejectProposal,
   type KeyInfo,
-} from '../../server/proposals'
-import { readState } from '../../server/state'
+} from '../../apps/api/src/proposals'
+import { readState } from '../../apps/api/src/state'
 
 let failed = 0
 const ok = (cond: boolean, msg: string) => {

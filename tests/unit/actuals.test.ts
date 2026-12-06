@@ -21,7 +21,7 @@ import {
 } from '@allot/core/calc'
 import type { ActualAmount } from '@allot/core/data/types'
 
-import * as v from '../../server/validation'
+import * as v from '../../apps/api/src/validation'
 import {
   ACCOUNTS,
   CARDS,
@@ -35,7 +35,7 @@ import {
 
 // server/ops.ts reads the database module: a URL that is never connected to (as tests/unit/api-docs.test.ts)
 process.env.DATABASE_URL ??= 'postgres://nobody@127.0.0.1:1/none'
-const { RESOURCES } = await import('../../server/ops')
+const { RESOURCES } = await import('../../apps/api/src/ops')
 
 /**
  * Every number of the fixture as the calc gave it before spec 020 (src/lib/calc.ts of commit efc800d, the commit before

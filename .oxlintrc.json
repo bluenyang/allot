@@ -79,9 +79,9 @@
     }
   ],
   "ignorePatterns": [
-    "dist/**",
-    "dist-server/**",
-    "drizzle/**",
+    "**/dist/**",
+    "**/dist-server/**",
+    "apps/api/drizzle/**",
     "coverage/**",
     "playwright-report/**",
     "test-results/**"

@@ -48,10 +48,10 @@ export default defineConfig({
         '*.{crt,pem}',
         '**/.git/**',
         '**/.loctx/**',
-        '**/server/**',
+        '**/apps/api/**',
         '**/tests/**',
         '**/docker/**',
-        '**/drizzle/**',
+
         '*.md',
         '**/.auth.json',
         '**/.state.json',
