@@ -95,7 +95,7 @@ test('(S-4) a page keeps its state when you come back; an editor closes when you
 test('(S-4) a page whose code cannot be loaded says so', async ({ page }) => {
   await page.route(/\/assets\/Spend-[^/]+\.js$/, (r) => r.abort())
   await page.goto('/spend/general')
-  await expect(page.locator('.page-load-error')).toBeVisible()
+  await expect(page.getByTestId('page-load-error')).toBeVisible()
   await expect(page.getByRole('button', { name: '새로고침' })).toBeVisible()
 })
 

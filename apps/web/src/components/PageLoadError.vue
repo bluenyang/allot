@@ -9,7 +9,8 @@ const reload = () => location.reload()
 <template>
   <section
     data-scard
-    class="scard page-load-error group/scard flex flex! min-w-0 flex-col flex-col! items-start gap-2 gap-3! overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    data-testid="page-load-error"
+    class="scard group/scard flex flex! min-w-0 flex-col flex-col! items-start gap-2 gap-3! overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     role="alert"
   >
     <p class="m-0">{{ t('common.pageLoadFailed') }}</p>

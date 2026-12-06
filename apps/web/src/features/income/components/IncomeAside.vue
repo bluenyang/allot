@@ -21,7 +21,8 @@ const { monthName, salaryName, salaryKv, left, income, days, tab, openRow, ym, n
 
 <template>
   <aside
-    class="paside flex min-w-0 [flex:0_0_340px] flex-col gap-4"
+    data-paside
+    class="flex min-w-0 [flex:0_0_340px] flex-col gap-4"
     :aria-label="t('income.box.title', { month: monthName })"
     data-testid="income-box"
   >
