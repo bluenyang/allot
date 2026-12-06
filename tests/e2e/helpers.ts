@@ -199,7 +199,7 @@ export async function clearMonth(field: Locator) {
 
 /** A section of 설정 or 관리 (spec 022: a section menu of links, the shown one aria-current="page"; was a tab list). */
 export const section = (page: Page, name: string | RegExp) =>
-  page.locator('nav.snav').getByRole('link', { name })
+  page.getByTestId('section-nav').getByRole('link', { name })
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /**
