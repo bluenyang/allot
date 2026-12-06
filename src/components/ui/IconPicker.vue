@@ -1,103 +1,89 @@
 <script setup lang="ts">
-// 아이콘 고르기 (spec 019 S-19; kit `picker()` / `_ipick`, `.ipf .ipgrid .ipc`): the icon now in a tile with its name and
-// '바꾸기' (aria-expanded). '바꾸기' opens the kit's 39 icons as a radio group (10 a row, 6 on a phone) in a card that
-// floats under the button (above it when there is no room), so the dialog neither grows nor scrolls and no other control
-// moves (the user's rule; A-? W-13); a pick, Esc or a click outside closes it and the focus goes back to the button.
-// The value is the kit's name or null (= the default of its kind, `fallback`); '기본 아이콘으로' sets null. A stored name
-// the list does not know is shown as the default and kept until the user picks another (S-22).
-import { computed, nextTick, ref } from 'vue'
+// 아이콘 고르기 (board 고르기 칸 > 아이콘 고르기): the icon now (a 44px tile in its meaning colours), its name, and 바꾸기,
+// which opens the 39 item icons as a grid (radiogroup; each icon's name is its tooltip). Picking closes the grid.
+// `def`: the icon shown is the default of its kind (the value is empty): its name reads "기본 (name)" and no icon of the
+// grid is marked. `canDef`: the grid ends with 기본 아이콘으로, which emits `def` (the caller empties the value).
+import { computed, ref } from 'vue'
+
 import { t } from '../../i18n'
-import Icon from '../Icon.vue'
 import { vTip } from '../../lib/tooltip'
-import { drawName, knownIcon, PICK_ICONS, type PickIcon } from '../../lib/icon-pick'
+import Icon from './Icon.vue'
+import { ITEM_ICONS, type IconName } from './icons'
+import IconTile from './IconTile.vue'
+import type { Tone } from './tone'
 
-const props = defineProps<{ modelValue: string | null | undefined; fallback: PickIcon; id?: string }>()
-const emit = defineEmits<{ 'update:modelValue': [v: string | null] }>()
+const props = defineProps<{ tone?: Tone; note?: string; def?: boolean; canDef?: boolean }>()
+const emit = defineEmits<{ def: [] }>()
+const model = defineModel<IconName>({ required: true })
 const open = ref(false)
-const btn = ref<HTMLButtonElement | null>(null)
-const grid = ref<HTMLElement | null>(null)
-const pos = ref<Record<string, string>>({})
-const cur = computed(() => knownIcon(props.modelValue))
-const shown = computed(() => cur.value ?? props.fallback)
-const nameOf = (n: PickIcon) => t(`iconPick.names.${n}`)
-const curLabel = computed(() => (cur.value ? nameOf(cur.value) : t('iconPick.defName', { name: nameOf(props.fallback) })))
-const lid = computed(() => `${props.id ?? 'ip'}-l`)
-
-async function toggle() {
-  if (open.value) return close()
-  const r = btn.value!.getBoundingClientRect()
-  const w = Math.min(440, window.innerWidth - 32)
-  const h = window.innerWidth <= 760 ? 7 * 44 + 56 : 4 * 44 + 56
-  const below = r.bottom + 6 + h <= window.innerHeight - 8
-  const left = Math.max(16, Math.min(r.right - w, window.innerWidth - w - 16))
-  pos.value = { left: `${left}px`, width: `${w}px`, ...(below ? { top: `${r.bottom + 6}px` } : { bottom: `${window.innerHeight - r.top + 6}px` }) }
-  open.value = true
-  await nextTick()
-  ;(grid.value?.querySelector<HTMLElement>('.ipc.on') ?? grid.value?.querySelector<HTMLElement>('.ipc'))?.focus()
-}
-function close() {
-  open.value = false
-  btn.value?.focus()
-}
-function pick(n: PickIcon) {
-  emit('update:modelValue', n)
-  close()
-}
+const own = computed(() => ITEM_ICONS.find((x) => x[0] === model.value)?.[1] ?? model.value)
+const name = computed(() => (props.def ? t('iconPick.defName', { name: own.value }) : own.value))
 function toDefault() {
-  emit('update:modelValue', null)
-  close()
-}
-/** ←→↑↓ move between the icons; Esc closes the card only (not the dialog under it). */
-function key(e: KeyboardEvent, i: number) {
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return }
-  const g = grid.value?.querySelector('.ipg')
-  const cols = g ? getComputedStyle(g).gridTemplateColumns.split(' ').length || 10 : 10
-  const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? cols : e.key === 'ArrowUp' ? -cols : 0
-  if (!step) return
-  e.preventDefault()
-  const next = Math.min(PICK_ICONS.length - 1, Math.max(0, i + step))
-  ;(g?.children[next] as HTMLElement | undefined)?.focus()
+  emit('def')
+  open.value = false
 }
 </script>
 
 <template>
-  <div class="field ipwrap" :data-testid="id ? `${id}-picker` : 'icon-picker'">
-    <span :id="lid" class="lbl">{{ t('iconPick.label') }}</span>
-    <div class="ipf">
-      <span class="tile" aria-hidden="true"><Icon :name="drawName(shown)" :size="22" /></span>
-      <b class="ipt" data-testid="icon-current">{{ curLabel }}</b>
-      <button ref="btn" class="btn sm" type="button" :aria-expanded="open ? 'true' : 'false'" :aria-label="t('iconPick.changeOf', { name: curLabel })" data-testid="icon-change" @click="toggle">
-        <Icon name="pencil" :size="16" />{{ t('iconPick.change') }}
-      </button>
-    </div>
-    <template v-if="open">
-      <span class="ipbg" aria-hidden="true" @click="close" @wheel="close"></span>
-      <div ref="grid" class="ippop" :style="pos" @keydown.esc.stop.prevent="close">
-        <div class="ipg" role="radiogroup" :aria-label="t('iconPick.grid')">
-          <button v-for="(n, i) in PICK_ICONS" :key="n" v-tip="nameOf(n)" class="ipc" :class="{ on: cur === n }" type="button" role="radio" :aria-checked="cur === n ? 'true' : 'false'" :aria-label="nameOf(n)" :data-icon="n" @click="pick(n)" @keydown="key($event, i)">
-            <Icon :name="drawName(n)" :size="20" />
-          </button>
-        </div>
-        <button class="lnk" type="button" :disabled="!modelValue" data-testid="icon-default" @click="toDefault">{{ t('iconPick.def') }} · {{ nameOf(fallback) }}</button>
-      </div>
-    </template>
+  <div class="ipf flex items-center gap-3">
+    <IconTile
+      :icon="model"
+      :tone="tone"
+    />
+    <span class="flex min-w-0 flex-1 flex-col"
+      ><b class="text-15">{{ name }}</b
+      ><small
+        class="text-12 text-ink-3 [.dlg_&]:text-13 [.dlg_.fld_&]:m-0 [.dlg_.fld_&]:leading-[1.45]"
+        >{{ note ?? t('kit.iconNote') }}</small
+      ></span
+    >
+    <button
+      class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-line bg-card px-3 py-0 text-13 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+      type="button"
+      :aria-expanded="open ? 'true' : 'false'"
+      :aria-label="t('kit.iconAria', { name })"
+      @click="open = !open"
+    >
+      <Icon
+        class="h-4 w-4"
+        name="pencil"
+      />{{ t('kit.iconChange') }}
+    </button>
+  </div>
+  <div
+    v-if="open"
+    class="grid grid-cols-[repeat(10,_minmax(0,_1fr))] gap-1 rounded-[10px] border border-line bg-panel p-2 max-[760px]:grid-cols-[repeat(6,_minmax(0,_1fr))]"
+    role="radiogroup"
+    :aria-label="t('kit.iconPick')"
+  >
+    <button
+      class="grid h-10 cursor-pointer place-items-center rounded-[8px] border border-transparent bg-transparent p-0 text-ink-2 hover:bg-ibh hover:text-ink"
+      v-for="c in ITEM_ICONS"
+      :key="c[0]"
+      v-tip="c[1]"
+      :class="[{ 'on border! border-brand! bg-brand-soft! text-brand!': c[0] === model && !def }]"
+      type="button"
+      role="radio"
+      :aria-checked="c[0] === model && !def ? 'true' : 'false'"
+      :aria-label="c[1]"
+      @click="
+        model = c[0];
+        open = false
+      "
+    >
+      <Icon
+        class="h-5 w-5"
+        :name="c[0]"
+      />
+    </button>
+    <button
+      v-if="canDef"
+      class="sm col-[1/-1] inline-flex h-8.5 items-center justify-center gap-1.5 [justify-self:start] rounded-[8px] border border-transparent bg-transparent px-3 py-0 text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+      type="button"
+      :disabled="def"
+      @click="toDefault"
+    >
+      {{ t('iconPick.def') }}
+    </button>
   </div>
 </template>
-
-<style scoped>
-.lbl{font-size:13px;font-weight:600;color:var(--label,var(--text-2))}
-.ipf{display:flex;align-items:center;gap:10px;min-height:44px}
-.tile{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--fill);color:var(--text-2)}
-.ipt{flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
-.ipf .btn{flex:none;gap:6px}
-.ipbg{position:fixed;inset:0;z-index:60}
-.ippop{position:fixed;z-index:61;display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:var(--shadow-pop)}
-.ipg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
-.ipc{display:grid;place-items:center;height:40px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text-2);cursor:pointer}
-.ipc:hover{background:var(--ib-hover);color:var(--text)}
-.ipc.on{background:var(--primary-soft);border-color:var(--primary-text);color:var(--primary-text)}
-.ipc:focus-visible{outline:2px solid var(--primary-text);outline-offset:1px}
-.lnk{align-self:flex-start;height:28px;padding:0 4px;border:0;background:none;color:var(--primary-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.lnk:disabled{color:var(--subtle);cursor:default}
-@media (max-width:760px){.ipg{grid-template-columns:repeat(6,minmax(0,1fr))}}
-</style>

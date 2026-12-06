@@ -5,7 +5,9 @@ import { DEFAULT_TIMEZONE } from './calc'
 /** The UTC offset of `tz` at `at`, as 'UTC+09:00' ('UTC+00:00' for UTC itself); null for a zone this runtime does not know. */
 export function utcOffset(tz: string, at: Date = new Date()): string | null {
   try {
-    const part = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' }).formatToParts(at).find((p) => p.type === 'timeZoneName')?.value
+    const part = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' })
+      .formatToParts(at)
+      .find((p) => p.type === 'timeZoneName')?.value
     if (!part) return null
     const off = part.replace(/^GMT/, '')
     return `UTC${off || '+00:00'}`
@@ -34,9 +36,15 @@ export function supportedZones(): string[] {
  * The picker's options: the listed zones, plus the default zone and the saved one when the list lacks them (a zone the
  * browser does not list still shows and stays saved — no refusal), sorted by name.
  */
-export function zoneOptions(saved: string | null | undefined, listed: readonly string[], at: Date = new Date()): { value: string; label: string }[] {
+export function zoneOptions(
+  saved: string | null | undefined,
+  listed: readonly string[],
+  at: Date = new Date(),
+): { value: string; label: string }[] {
   const names = new Set(listed)
   names.add(DEFAULT_TIMEZONE)
   if (saved) names.add(saved)
-  return [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map((z) => ({ value: z, label: zoneLabel(z, at) }))
+  return [...names]
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    .map((z) => ({ value: z, label: zoneLabel(z, at) }))
 }

@@ -2,8 +2,9 @@
 // carry it (spec 007 V-1): it is fetched the first time a holiday is needed — a calendar, the
 // holiday settings, or monthly dates with a weekend/holiday shift other than 'none'.
 import { shallowRef } from 'vue'
-import type * as H from './holidays'
+
 import type { HolidaySet } from '../data/types'
+import type * as H from './holidays'
 
 const mod = shallowRef<typeof H | null>(null)
 let loading: Promise<typeof H> | null = null
@@ -19,13 +20,19 @@ export function loadHolidays(): Promise<typeof H> {
  */
 export function offDays(sets: HolidaySet[], from: string, to: string): Set<string> | null {
   const m = mod.value
-  if (!m) { void loadHolidays(); return null }
+  if (!m) {
+    void loadHolidays()
+    return null
+  }
   return new Set(m.holidaysIn(m.enabledSets(sets), from, to).map((h) => h.date))
 }
 
 /** The holidays themselves (name, date, substitute), or null until the code is here. */
 export function holidayList(sets: HolidaySet[], from: string, to: string): H.Holiday[] | null {
   const m = mod.value
-  if (!m) { void loadHolidays(); return null }
+  if (!m) {
+    void loadHolidays()
+    return null
+  }
   return m.holidaysIn(m.enabledSets(sets), from, to)
 }

@@ -16,5 +16,7 @@ export function holidayName(name: string): string {
 
 /** The name to show for a holiday set (the built-in one follows the language). */
 export function setName(set: { name: string; builtin?: string | null }): string {
-  return lang.value === 'en' && (set.builtin === 'kr' || set.name === KR_NAME) ? KR_NAME_EN : set.name
+  return lang.value === 'en' && (set.builtin === 'kr' || set.name === KR_NAME)
+    ? KR_NAME_EN
+    : set.name
 }

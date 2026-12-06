@@ -21,7 +21,7 @@ Allot — a self-hosted web app for personal money management: splitting the mon
 
 ## Stack and commands
 
-- Vue 3.5 + Vite 8 + TypeScript 6.0 · Hono 4 on Node · Drizzle ORM 0.45 + postgres.js · PostgreSQL 16 · Better Auth 1.7 · zod 4 · Playwright. Node 26 in Docker, ≥ 24 on the host. TypeScript 6.x (why: `.agents/knowledge/2026-11-16_typescript-6-for-vue-tsc.md`).
+- Vue 3.5 + Vite 8 + TypeScript 6.0 + Tailwind CSS 4 (styles only through its classes; CSS files by kind in `src/styles/`: `tailwind.css`, `tokens.css`, `fonts.css`, `base.css`) · Hono 4 on Node · Drizzle ORM 0.45 + postgres.js · PostgreSQL 16 · Better Auth 1.7 · zod 4 · Playwright. Node 26 in Docker, ≥ 24 on the host. TypeScript 6.x (why: `.agents/knowledge/2026-11-16_typescript-6-for-vue-tsc.md`).
 - Package manager: **pnpm** only (`packageManager: pnpm@12.18.0`, `pnpm-lock.yaml`). Do not use npm or yarn, and do not add `package-lock.json`.
 - Dependencies are pinned to exact versions (`pnpm add -E`). The lockfile changes in the same commit as `package.json`; CI-style check: `pnpm install --frozen-lockfile`.
 - Build scripts are denied unless set to `true` under `allowBuilds` in `pnpm-workspace.yaml`; add a package there only when it needs one.
@@ -32,12 +32,14 @@ Allot — a self-hosted web app for personal money management: splitting the mon
 - `docker/compose.yaml` is the production example (released image, Traefik) and uses `docker/.env`, the user's real values: never create or read that file, and never start `compose.yaml` locally.
 - **A release is done only when** the published image passed its check on :15174, :15173 is staged to the release commit (`stage.sh`), :15174 is down (`down.sh`), and the release's GitHub page is in the state the user asked for (rc: draft prerelease; stable: published). Report it done after all four, each with its log.
   - The published image's check is short: it starts, answers `/healthz`, passes `tests/api/oauth.mjs` and the API checks of what the version changed. The branch's E2E stands for the image's when `git diff --stat <tested head> <release commit>` shows only the version and documents; write that diff in the log. Any other difference: run the changed screens' E2E on the published image too.
-  - Known failures: a check that fails only by a known failure counts as passed, and the report says so by name ("passed except the known Dex failure"), never plainly "passed". The list: `tests/e2e/auth.spec.ts:105` (Dex sign-in; :15174 has no Dex). A new failure is never added to this list without the user's word.
+  - Known failures: a check that fails only by a known failure counts as passed, and the report says so by name ("passed except the known Dex failure"), never plainly "passed". The list is empty now (its one entry, the Dex sign-in test, was deleted: user, 2026-12-04). A new failure is never added to this list without the user's word.
 - **Screen checks per rc:** after an rc is staged on :15173, ask the user for that rc's screen check and record the answer for that rc; a check given once for several rcs is recorded as such, never as one per rc.
 
 | Command | What |
 |---|---|
 | `pnpm install` | install; also runs `lefthook install` on a host checkout (`prepare`) |
+| `pnpm format:check` / `pnpm format` | oxfmt check (gate) / write the format (`.oxfmtrc.json`) |
+| `pnpm lint` | oxlint with `.oxlintrc.json` — gate |
 | `pnpm typecheck` | `vue-tsc --noEmit` + `tsc -p tsconfig.server.json` — gate |
 | `pnpm build` | `vite build` → `dist/` — gate |
 | `pnpm test:unit` | unit tests (`tsx --test tests/unit/*.test.ts`), no database — gate |
@@ -53,7 +55,7 @@ Allot — a self-hosted web app for personal money management: splitting the mon
 | `docker build -t allot:test .` | production image (root `Dockerfile`, linux/amd64) |
 | Actions → **Allot Release** | manual release, run on the user's word: version → tag → gates → `ghcr.io/bluenyang/allot` → draft Release; try `dry_run` first. A version with a hyphen (`0.1.7-rc.3`, `0.1.7-fix.1`) is a prerelease: it never moves the `latest` image tag |
 
-Gates (`.agents/harness/gates.yaml`, order: typecheck → build → test; e2e is optional) run before every commit and push through **lefthook** (`lefthook.yml`), which calls `sh .agents/harness/run-gates.sh pre-commit|pre-push`; each run is kept in `.loctx/reports/gates/<tree>.log`. Gates are check-only; never add a command that rewrites files.
+Gates (`.agents/harness/gates.yaml`, order: format → lint → typecheck → build → validity → test; e2e is optional) run before every commit and push through **lefthook** (`lefthook.yml`), which calls `sh .agents/harness/run-gates.sh pre-commit|pre-push`; each run is kept in `.loctx/reports/gates/<tree>.log`. Gates are check-only; never add a command that rewrites files.
 - Change `gates.yaml` (and the hook wiring) only on the user's instruction, in a dedicated `config(gates): …` commit that touches nothing else.
 
 ## Conventions
@@ -70,6 +72,7 @@ Gates (`.agents/harness/gates.yaml`, order: typecheck → build → test; e2e is
 - **Simple work: review, no test run on :15174 (the PM's call).** Simple means its effect can be judged from the diff alone: documents and records, copy text, comments, a rename, a small script or test fix. Not simple, whatever the size: input validation or anything that refuses input, data or migrations, auth, routing, money calculations, the release. The review and the gates still run, and the PR body says "tests skipped — simple work: <why>". When in doubt, it is not simple.
 - `scripts/guard-review.mjs` (PreToolUse hook in `.claude/settings.json`) allows only `gh pr create --head <branch> [--base|--title|--body-file <v>] [--draft]` and `gh pr merge <number> [--merge|--subject|--body|--body-file <v>|--delete-branch]`, each standing alone (no chaining, `-R`, env prefix or `gh api`). A pull request is opened once the branch is pushed, then reviewed (the `review` skill). `gh pr merge` is refused until the head is cleared: `pnpm review:mark --review <file>` after the first review or a re-review clears it when `important: 0`; `pnpm review:mark --proof <file>` clears Important fixes proven mechanically without a re-review, unless the commits since the review touch a risk path (`RISK_PATHS` in the script: auth, secrets, migrations, money, release, the guards and harness), which need the changed part reviewed again.
 - When the work departs from the plan, leave the plan file as it was agreed: collect each departure (what, why, its effect) in the completion report and the PR body. A departure that leaves the spec goes to the user first. This overrides step 5 of the `implement` skill (user, 2026-12-02).
+- **Tests carry a validity (`tests/validity.yaml`).** Every test has an entry: its file, exact title, the checked reason it exists and `valid_while` (`spec`, `file`, `rule`, `until`; all must hold). Before running unit or E2E tests, run `pnpm test:validity`: it names each test whose condition no longer holds, each test with no entry and each entry with no test (it only reads; exit 1). Delete every test it names as invalid, with its entry, in a `test: drop … (validity)` commit, then run the tests. A new test is added with its entry in the same commit; a test with no reason of that kind is not added. Gates are not changed for this (`.agents/harness/gates.yaml` needs the user's word).
 - Pure calculation goes in `src/lib/calc.ts`; types in `src/data/types.ts`; pages in `src/pages/`, shared UI in `src/components/`.
 - Every change goes to the API first; the store takes the server's answer (`src/lib/store.ts`). New list editors use `EditSheet` + `useEditor`.
 - API bodies are validated with zod in `server/validation.ts`; schema changes go through `pnpm db:generate`, never hand-written SQL. A data move that the schema diff cannot express goes in a `drizzle-kit generate --custom` migration.

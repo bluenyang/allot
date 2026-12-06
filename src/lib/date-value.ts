@@ -17,7 +17,8 @@ export function ymdToValue(s: string | null | undefined): DateValue | undefined 
   const m = YMD.exec(s ?? '')
   if (!m) return undefined
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
-  if (y < 1 || mo < 1 || mo > 12 || d < 1 || d > new Date(Date.UTC(y, mo, 0)).getUTCDate()) return undefined
+  if (y < 1 || mo < 1 || mo > 12 || d < 1 || d > new Date(Date.UTC(y, mo, 0)).getUTCDate())
+    return undefined
   return parseStringToDateValue(`${p4(y)}-${p2(mo)}-${p2(d)}`, REF)
 }
 
@@ -28,7 +29,8 @@ export function ymToValue(s: string | null | undefined): DateValue | undefined {
   return ymdToValue(`${m[1]}-${m[2]}-01`)
 }
 
-export const valueToYmd = (v: { year: number; month: number; day: number }) => `${p4(v.year)}-${p2(v.month)}-${p2(v.day)}`
+export const valueToYmd = (v: { year: number; month: number; day: number }) =>
+  `${p4(v.year)}-${p2(v.month)}-${p2(v.day)}`
 export const valueToYm = (v: { year: number; month: number }) => `${p4(v.year)}-${p2(v.month)}`
 
 /**

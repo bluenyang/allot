@@ -10,18 +10,29 @@ export const FX_TIMEOUT_MS = 10_000
 /** The largest rate taken (KRW per unit, above 0; spec 013 S-26): the USD settings column is numeric(8,2), the list numeric(14,6). */
 const RATE_MAX = 999_999.99
 
-export type FetchFn = (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>
+export type FetchFn = (
+  url: string,
+  init?: { signal?: AbortSignal },
+) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>
 
 /**
  * Why a refresh did not change a rate, stored in `*_auto_error` (the screen words the known ones):
  * unknown_code — the service has no rate for the code; http_<n> — another answer status; timeout; network — no answer;
  * bad_answer — an answer without a KRW rate; out_of_range — a rate the column cannot hold (0 after rounding, or too big).
  */
-export type FxError = 'unknown_code' | `http_${number}` | 'timeout' | 'network' | 'bad_answer' | 'out_of_range'
+export type FxError =
+  | 'unknown_code'
+  | `http_${number}`
+  | 'timeout'
+  | 'network'
+  | 'bad_answer'
+  | 'out_of_range'
 export type FxResult = { rate: number } | { error: FxError }
 
-export const fxBase = (env: Record<string, string | undefined> = process.env) => (env.ALLOT_FX_URL?.trim() || FX_DEFAULT_URL).replace(/\/+$/, '')
-export const fxEnabled = (env: Record<string, string | undefined> = process.env) => env.ALLOT_FX_REFRESH?.trim().toLowerCase() !== 'off'
+export const fxBase = (env: Record<string, string | undefined> = process.env) =>
+  (env.ALLOT_FX_URL?.trim() || FX_DEFAULT_URL).replace(/\/+$/, '')
+export const fxEnabled = (env: Record<string, string | undefined> = process.env) =>
+  env.ALLOT_FX_REFRESH?.trim().toLowerCase() !== 'off'
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 const round6 = (n: number) => Math.round(n * 1e6) / 1e6
@@ -30,10 +41,17 @@ const round6 = (n: number) => Math.round(n * 1e6) / 1e6
  * KRW per one unit of `code`, or why there is none. Never throws. Rounded to the column it goes to: USD's settings rate
  * has 2 decimals, the currency list 6 (review rc3-1 F-2, A-43).
  */
-export async function fetchRate(code: string, fetchFn: FetchFn, base = fxBase(), timeoutMs = FX_TIMEOUT_MS): Promise<FxResult> {
+export async function fetchRate(
+  code: string,
+  fetchFn: FetchFn,
+  base = fxBase(),
+  timeoutMs = FX_TIMEOUT_MS,
+): Promise<FxResult> {
   let res: Awaited<ReturnType<FetchFn>>
   try {
-    res = await fetchFn(`${base}/latest?from=${encodeURIComponent(code)}&to=KRW`, { signal: AbortSignal.timeout(timeoutMs) })
+    res = await fetchFn(`${base}/latest?from=${encodeURIComponent(code)}&to=KRW`, {
+      signal: AbortSignal.timeout(timeoutMs),
+    })
   } catch (e) {
     const name = (e as { name?: string })?.name
     return { error: name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'network' }
@@ -79,20 +97,31 @@ export interface FxWrite {
  * failure keeps the rate and the time of the last success and writes the reason. Rows whose switch is off, or whose code
  * was not fetched, are left alone.
  */
-export function planWrites(s: FxState, results: ReadonlyMap<string, FxResult>, now: string): FxWrite {
+export function planWrites(
+  s: FxState,
+  results: ReadonlyMap<string, FxResult>,
+  now: string,
+): FxWrite {
   const out: FxWrite = { currencies: [] }
   const usd = s.settings?.fxAuto ? results.get('USD') : undefined
   if (usd) {
-    out.settings = 'rate' in usd
-      ? { ...(usd.rate !== s.settings!.fxRate ? { fxRate: usd.rate } : {}), fxAutoAt: now, fxAutoError: null }
-      : { fxAutoError: usd.error }
+    out.settings =
+      'rate' in usd
+        ? {
+            ...(usd.rate !== s.settings!.fxRate ? { fxRate: usd.rate } : {}),
+            fxAutoAt: now,
+            fxAutoError: null,
+          }
+        : { fxAutoError: usd.error }
   }
   for (const c of s.currencies) {
     const r = c.auto ? results.get(c.code) : undefined
     if (!r) continue
-    out.currencies.push('rate' in r
-      ? { id: c.id, ...(r.rate !== c.rate ? { rate: r.rate } : {}), autoAt: now, autoError: null }
-      : { id: c.id, autoError: r.error })
+    out.currencies.push(
+      'rate' in r
+        ? { id: c.id, ...(r.rate !== c.rate ? { rate: r.rate } : {}), autoAt: now, autoError: null }
+        : { id: c.id, autoError: r.error },
+    )
   }
   return out
 }
@@ -111,7 +140,13 @@ export interface FxStore {
  * Refresh one user's auto rates: nothing is fetched when no switch is on. The requests run outside any transaction, so
  * the user's data is not locked while the service answers. `cache` shares one answer per code within a run.
  */
-export async function refreshUser(uid: string, store: FxStore, fetchFn: FetchFn, cache = new Map<string, Promise<FxResult>>(), base = fxBase()): Promise<boolean> {
+export async function refreshUser(
+  uid: string,
+  store: FxStore,
+  fetchFn: FetchFn,
+  cache = new Map<string, Promise<FxResult>>(),
+  base = fxBase(),
+): Promise<boolean> {
   const codes = autoCodes(await store.read(uid))
   if (!codes.length) return false
   const results = new Map<string, FxResult>()
@@ -124,7 +159,12 @@ export async function refreshUser(uid: string, store: FxStore, fetchFn: FetchFn,
 }
 
 /** Refresh every user (one failing user does not stop the others); returns how many users had an auto rate. */
-export async function refreshAll(store: FxStore, fetchFn: FetchFn, base = fxBase(), log: (msg: string, e: unknown) => void = console.error): Promise<number> {
+export async function refreshAll(
+  store: FxStore,
+  fetchFn: FetchFn,
+  base = fxBase(),
+  log: (msg: string, e: unknown) => void = console.error,
+): Promise<number> {
   const cache = new Map<string, Promise<FxResult>>()
   let n = 0
   for (const uid of await store.users()) {

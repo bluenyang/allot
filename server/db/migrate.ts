@@ -1,4 +1,5 @@
 import { migrate } from 'drizzle-orm/postgres-js/migrator'
+
 import { db } from './client'
 
 // Applies committed migrations in ./drizzle. Safe to run on every start.

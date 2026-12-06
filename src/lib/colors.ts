@@ -5,7 +5,14 @@ import { store } from './store'
  * green, subscriptions the signal orange, the fixed ones take the secondary green, the info blue and
  * then the series hues in their order, and the remainder is grey.
  */
-const FIXED = ['var(--primary-mid)', 'var(--info)', 'var(--c4)', 'var(--c6)', 'var(--c5)', 'var(--c3)']
+const FIXED = [
+  'var(--primary-mid)',
+  'var(--info)',
+  'var(--c4)',
+  'var(--c6)',
+  'var(--c5)',
+  'var(--c3)',
+]
 export function allocColor(targetId: string): string {
   const t = store.targets.find((x) => x.id === targetId)
   if (!t) return 'var(--c7)'
@@ -16,5 +23,10 @@ export function allocColor(targetId: string): string {
   return FIXED[(i < 0 ? 0 : i) % FIXED.length]!
 }
 export const CAT_COLORS: Record<string, string> = {
-  ai: 'var(--c1)', telecom: 'var(--c2)', content: 'var(--c3)', tool: 'var(--c5)', insurance: 'var(--c4)', life: 'var(--c6)',
+  ai: 'var(--c1)',
+  telecom: 'var(--c2)',
+  content: 'var(--c3)',
+  tool: 'var(--c5)',
+  insurance: 'var(--c4)',
+  life: 'var(--c6)',
 }

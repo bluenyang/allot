@@ -11,8 +11,16 @@ export interface ExtendChoice {
   shorter: boolean
 }
 
-export const extendChoices = (days: readonly number[], expiresAt: string | null, now: Date = new Date()): ExtendChoice[] =>
+export const extendChoices = (
+  days: readonly number[],
+  expiresAt: string | null,
+  now: Date = new Date(),
+): ExtendChoice[] =>
   days.map((n) => {
     const at = new Date(now.getTime() + n * DAY_MS)
-    return { days: n, at: at.toISOString(), shorter: expiresAt === null || at.getTime() < Date.parse(expiresAt) }
+    return {
+      days: n,
+      at: at.toISOString(),
+      shorter: expiresAt === null || at.getTime() < Date.parse(expiresAt),
+    }
   })

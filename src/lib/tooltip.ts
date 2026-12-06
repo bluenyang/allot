@@ -8,7 +8,13 @@ import { reactive, type Directive } from 'vue'
 
 export const TIP_ID = 'allot-tip'
 
-export const tip = reactive({ text: '', x: 0, top: 0, bottom: 0, target: null as HTMLElement | null })
+export const tip = reactive({
+  text: '',
+  x: 0,
+  top: 0,
+  bottom: 0,
+  target: null as HTMLElement | null,
+})
 
 const texts = new WeakMap<HTMLElement, string>()
 const handlers = new WeakMap<HTMLElement, Record<string, (e: Event) => void>>()
@@ -29,7 +35,9 @@ export function showTip(el: HTMLElement, text = texts.get(el) ?? '') {
 }
 
 function unlink(el: HTMLElement) {
-  const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((x) => x && x !== TIP_ID)
+  const ids = (el.getAttribute('aria-describedby') ?? '')
+    .split(/\s+/)
+    .filter((x) => x && x !== TIP_ID)
   if (ids.length) el.setAttribute('aria-describedby', ids.join(' '))
   else el.removeAttribute('aria-describedby')
 }
@@ -41,13 +49,25 @@ export function hideTip(el?: HTMLElement) {
   tip.target = null
 }
 
+// Escape hides the bubble. When the bubble belongs to the topmost dialog (or no dialog is open) that is all the key does
+// (spec 010 A-11: the editor stays); a bubble left open behind another dialog does not take its Escape (A-13).
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape' && tip.text) hideTip()
+  if (e.key !== 'Escape' || !tip.text) return
+  const top = (globalThis as { __dlgStack?: HTMLElement[] }).__dlgStack?.at(-1)
+  const mine = !top || (!!tip.target && top.contains(tip.target))
+  hideTip()
+  if (mine) e.preventDefault()
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('keydown', onKey, true)
   // a scroll moves the target away from the bubble: hide it rather than leave it floating
-  document.addEventListener('scroll', () => { if (tip.text) hideTip() }, true)
+  document.addEventListener(
+    'scroll',
+    () => {
+      if (tip.text) hideTip()
+    },
+    true,
+  )
 }
 
 /** `v-tip="text"`: the drawn tooltip on this element. An empty text shows nothing. */
@@ -57,7 +77,9 @@ export const vTip: Directive<HTMLElement, string | undefined | null> = {
     const h = {
       mouseenter: () => showTip(el),
       mouseleave: () => hideTip(el),
-      focus: () => { if (el.matches(':focus-visible')) showTip(el) },
+      focus: () => {
+        if (el.matches(':focus-visible')) showTip(el)
+      },
       blur: () => hideTip(el),
       pointerdown: () => hideTip(el),
     }

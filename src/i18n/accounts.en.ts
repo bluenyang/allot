@@ -7,7 +7,8 @@ export const accountsEn: AccountsMessages = {
     colMonth: 'This month',
     colAction: 'Edit',
     stopped: 'Stopped',
-    unlinked: '{n} split targets ({names}) are not linked to an account yet. Linking them makes the money flow and the balance forecast accurate.',
+    unlinked:
+      '{n} split targets ({names}) are not linked to an account yet. Linking them makes Flow and the balance forecast accurate.',
     linkBtn: 'Link accounts',
     link: {
       title: 'Link accounts',
@@ -23,22 +24,35 @@ export const accountsEn: AccountsMessages = {
       stepBasic: 'Basics',
       stepMoney: 'Money',
       bank: 'Bank',
-      bankHint: 'The full account number is never stored. Keep only the last 4 digits to tell accounts apart.',
+      bankHint:
+        'The full account number is never stored. Keep only the last 4 digits to tell accounts apart.',
       last4: 'Last 4 digits',
       last4Ph: 'e.g. 1234',
       roleSaving: 'Savings',
       roleInvest: 'Investing',
       receives: 'Split targets it receives',
       receivesNone: 'No split target is linked to it.',
-      receivesHint: 'Change it in the split target editor or under \'Link accounts\'.',
+      receivesHint: "Change it in the split target editor or under 'Link accounts'.",
       buffer: 'Buffer',
-      bufferTip: 'Money always kept in this account. A buffer use pays the card bill from it first and refills it on pay days over the months you set.',
+      bufferTip:
+        'Money always kept in this account. A buffer use pays the card bill from it first and refills it on pay days over the months you set.',
       bufferHint: 'Empty means 0.',
       goal: 'Goal',
       goalHint: 'When the forecast balance reaches the goal, Pending changes tells you.',
       annualLimit: 'Yearly contribution limit',
-      limitHint: 'You are told when the year\'s contributions come close to the limit. Saving is never blocked.',
+      limitHint:
+        "You are told when the year's contributions come close to the limit. Saving is never blocked.",
       note: 'Note',
+      use: 'Kind',
+      useTip:
+        'The money flow, Savings, Investment and Home all read this. A split target only says which account its money goes to.',
+      usePay: "The salary account shows as 'Salary' whatever its kind.",
+      useItem:
+        'Savings or Investment makes it an item of that menu: write what it gets each month and the product details.',
+      memo: 'One-line memo',
+      memoHint: "The old 'Role' field. What you wrote there stays.",
+      item: 'Savings · Investment',
+      leaveItem: 'It leaves {cat}. Saving clears its monthly amount, ratio and phase amounts.',
       stoppedText: 'Sending to this account stopped from {ym}.',
       resume: 'Send again',
     },
@@ -57,7 +71,8 @@ export const accountsEn: AccountsMessages = {
       colIn: 'In',
       colOut: 'Out',
       colEnd: 'Month-end balance',
-      projNote: 'The money for card bills paid from this account comes in with that month\'s transfer and goes out on the billing dates (the same for an account that takes the left over: it comes in beside the left over) · the charges of subscriptions paid from this account, or with a card it pays, go out too (with a card, on the card\'s billing date) · other money going out is not counted. No interest.',
+      projNote:
+        "The money for card bills paid from this account comes in with that month's transfer and goes out on the billing dates (the same for an account that takes the left over: it comes in beside the left over) · the charges of subscriptions paid from this account, or with a card it pays, go out too (with a card, on the card's billing date) · other money going out is not counted. No interest.",
       goalLine: 'Goal {goal} · reached in {ym}',
       goalNone: 'Goal {goal} · not reached in the forecast yet',
       goalMark: 'Goal reached',
@@ -72,7 +87,8 @@ export const accountsEn: AccountsMessages = {
       date: 'Date',
       amount: 'Balance',
       deposit: 'Money put in this time',
-      depositHint: 'Write it when money was put in at once that day, like a maturity payout. It counts toward the yearly limit; a balance alone is not counted as paid in.',
+      depositHint:
+        'Write it when money was put in at once that day, like a maturity payout. It counts toward the yearly limit; a balance alone is not counted as paid in.',
       note: 'Note',
       needDate: 'Pick a date.',
       needAmount: 'Enter the balance.',
@@ -106,9 +122,11 @@ export const accountsEn: AccountsMessages = {
       dayHint: 'Empty follows the billing day in settings.',
       usage: 'First day of the usage period',
       usageNone: 'Not set',
-      usageHint: 'The first day of the period your card company bills together (e.g. usually the 12th when the billing day is the 25th). What you buy in a period is billed on the first billing day after it ends. Empty: billed on the billing day of the month after the purchase.',
+      usageHint:
+        'The first day of the period your card company bills together (e.g. usually the 12th when the billing day is the 25th). What you buy in a period is billed on the first billing day after it ends. Empty: billed on the billing day of the month after the purchase.',
       usageNow: 'Right now, what you buy from {start} to {end} is billed on {bill}.',
-      usageNote: 'Used for spendings you add from now on; the round dates of saved spendings stay. The card bill date of a buffer use is not saved but worked out each time, so it follows this period as soon as you save. If the period ends a day or two before the billing day, the real bill may differ.',
+      usageNote:
+        'Used for spendings you add from now on; the round dates of saved spendings stay. The card bill date of a buffer use is not saved but worked out each time, so it follows this period as soon as you save. If the period ends a day or two before the billing day, the real bill may differ.',
       note: 'Note',
       needName: 'Enter the card name.',
     },

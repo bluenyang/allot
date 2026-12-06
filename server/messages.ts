@@ -28,7 +28,8 @@ const ko = {
   oneLiving: "'생활' 이름표 대상은 하나만 둘 수 있어요.",
   oneSubscriptions: "'구독' 이름표 대상은 하나만 둘 수 있어요.",
   oneRemainder: "'여유 전부' 대상은 하나만 둘 수 있어요.",
-  targetOnPayAccount: '월급 받는 통장은 분배 대상의 연결 통장이 될 수 없어요. 월급은 이미 그 통장에 들어와요.',
+  targetOnPayAccount:
+    '월급 받는 통장은 분배 대상의 연결 통장이 될 수 없어요. 월급은 이미 그 통장에 들어와요.',
   targetNeedsAccount: '분배 대상은 통장에 연결해야 해요. 받을 통장을 골라 주세요.',
   // budget core (spec 013)
   amountsTargetsOnly: '구간 금액은 여유 전부 대상에는 넣을 수 없어요.',
@@ -44,8 +45,10 @@ const ko = {
   // outgo cards (spec 019 S-35)
   outgoOneSource: '지출 카드는 수입 카드나 분배 카드 하나에 붙여야 해요.',
   outgoDepositAccount: '예적금 카드는 통장을 하나 골라야 해요.',
-  outgoItemTaken: "'{name}'은(는) 이미 '{card}' 지출 카드에 들어 있어요. 한 항목은 지출 카드 하나에만 넣을 수 있어요.",
-  outgoItemAccount: "'{name}'은(는) '{account}' 통장에서 나가요. 그 통장 카드에 붙은 지출 카드에만 넣을 수 있어요.",
+  outgoItemTaken:
+    "'{name}'은(는) 이미 '{card}' 지출 카드에 들어 있어요. 한 항목은 지출 카드 하나에만 넣을 수 있어요.",
+  outgoItemAccount:
+    "'{name}'은(는) '{account}' 통장에서 나가요. 그 통장 카드에 붙은 지출 카드에만 넣을 수 있어요.",
   refillOnlyBuffer: '채우기 시작 날짜는 버퍼 사용에만 있어요.',
   accountBufferInUse: '이 통장 버퍼를 쓰는 지출이 있어요. 그 지출을 먼저 바꾸거나 지우세요.',
   cardBufferInUse: '이 카드로 버퍼를 쓰는 지출이 있어요. 그 지출을 먼저 바꾸거나 지우세요.',
@@ -56,8 +59,10 @@ const ko = {
   currencyInUse: "'{code}'를 쓰는 구독이나 지출이 있어요. 그 항목을 먼저 바꾸거나 지우세요.",
   timezoneInvalid: '시간대는 IANA 이름(예: Asia/Seoul)으로 골라 주세요.',
   changeGone: '이 변경은 지금은 없는 표(예전 생활비)를 바꿔서 되돌릴 수 없어요.',
-  revertBuffer: "되돌리면 버퍼 사용 '{name}'의 카드에 결제 통장이 없어져요. 나중에 바뀐 변경이 있어 되돌릴 수 없어요.",
-  revertCurrency: "되돌리면 통화 목록에 없는 '{code}'를 쓰는 항목이 생겨요. 먼저 설정 > 통화에 '{code}'를 추가하세요.",
+  revertBuffer:
+    "되돌리면 버퍼 사용 '{name}'의 카드에 결제 통장이 없어져요. 나중에 바뀐 변경이 있어 되돌릴 수 없어요.",
+  revertCurrency:
+    "되돌리면 통화 목록에 없는 '{code}'를 쓰는 항목이 생겨요. 먼저 설정 > 통화에 '{code}'를 추가하세요.",
   beforeNotTime: 'before는 시각이어야 해요.',
   beforeBoth: 'before와 beforeId는 함께 보내야 해요.',
   changeNotFound: '변경 묶음을 찾을 수 없어요.',
@@ -79,7 +84,8 @@ const ko = {
   proposalOwnKey: '이 키가 올린 제안만 다룰 수 있어요.',
   proposalTooMany: '대기 중인 제안이 {max}개예요. 먼저 확인하거나 거절해 주세요.',
   proposalNoEffect: '바뀌는 것이 없어요.',
-  proposalRevertScope: 'AI는 이 변경 묶음을 되돌릴 수 없어요. 계좌·부채·공휴일·표시 설정이 들어 있어요.',
+  proposalRevertScope:
+    'AI는 이 변경 묶음을 되돌릴 수 없어요. 계좌·부채·공휴일·표시 설정이 들어 있어요.',
   proposalAt: '{n}번째 변경: ',
   proposalAccount: '이 계정은 지금 쓸 수 없어요.',
   // validation (zod)
@@ -139,7 +145,8 @@ const ko = {
   oauthAppNotFound: '연결된 앱이 없어요.',
   // adding a password (spec 016)
   passwordOff: '관리자가 비밀번호 로그인을 꺼 두었어요. 비밀번호를 추가할 수 없어요.',
-  passwordReauth: '보안을 위해 다시 로그인한 뒤 비밀번호를 만들 수 있어요(로그인한 지 하루가 지났어요).',
+  passwordReauth:
+    '보안을 위해 다시 로그인한 뒤 비밀번호를 만들 수 있어요(로그인한 지 하루가 지났어요).',
   passwordAlreadySet: '이미 비밀번호가 있어요. 비밀번호 변경에서 바꿔 주세요.',
   skillNotFound: '그런 스킬이 없어요.',
   providerUnknown: '없는 로그인 방식이에요.',
@@ -147,7 +154,8 @@ const ko = {
   passwordToggleOnly: '비밀번호는 켜고 끄기만 할 수 있어요.',
   ruleNotAllowed: '{id}에는 {rule} 규칙을 쓸 수 없어요.',
   oidcOnly: '{opt}는 OIDC에만 있어요.',
-  passwordOffNoAdmin: '비밀번호를 끄면 관리자가 로그인할 방법이 없어요. 관리자 계정에 다른 로그인 방식을 먼저 연결해 주세요.',
+  passwordOffNoAdmin:
+    '비밀번호를 끄면 관리자가 로그인할 방법이 없어요. 관리자 계정에 다른 로그인 방식을 먼저 연결해 주세요.',
   applyFailed: '설정을 적용하지 못했어요. 이전 설정으로 되돌렸어요.',
   userMissing: '없는 사용자예요.',
   lastAdminDemote: '마지막 관리자는 사용자로 바꿀 수 없어요.',
@@ -175,7 +183,8 @@ const ko = {
   discoveryHttps: '운영에서는 discovery URL이 https여야 해요.',
   scopeOpenid: "scope에 'openid'가 있어야 해요.",
   groupsClaimEmpty: 'group 클레임 이름이 비어 있어요.',
-  lostSecret: '저장된 client secret을 풀 수 없어요. 마스터 키가 바뀌었다면 이전 키를 ALLOT_MASTER_KEY_PREVIOUS에 넣거나, secret을 다시 넣어 주세요(README: 암호화 키).',
+  lostSecret:
+    '저장된 client secret을 풀 수 없어요. 마스터 키가 바뀌었다면 이전 키를 ALLOT_MASTER_KEY_PREVIOUS에 넣거나, secret을 다시 넣어 주세요(README: 암호화 키).',
   discoveryConnect: 'discovery URL에 연결하지 못했어요.',
   discoveryStatus: 'discovery URL이 {status}로 답했어요.',
   discoveryJson: 'discovery 응답이 JSON이 아니에요.',
@@ -220,13 +229,15 @@ const en: Record<MsgKey, string> = {
   oneLiving: "Only one target labelled 'Living' is allowed.",
   oneSubscriptions: "Only one target labelled 'Subscriptions' is allowed.",
   oneRemainder: "Only one 'All left over' target is allowed.",
-  targetOnPayAccount: "The account the salary comes into cannot be a target's account: the salary is already there.",
+  targetOnPayAccount:
+    "The account the salary comes into cannot be a target's account: the salary is already there.",
   targetNeedsAccount: 'A target must be linked to an account: choose the account it sends to.',
   // budget core (spec 013)
   amountsTargetsOnly: 'Phase amounts cannot be set for the All left over target.',
   last4Format: 'The last 4 digits must be 4 numbers, or left empty.',
   ratioDecimals: 'A ratio can have up to 4 decimals (0.01%).',
-  groupOnly: 'A monthly amount, ratio or phase amounts belong only to an account that is a Savings or Investment item.',
+  groupOnly:
+    'A monthly amount, ratio or phase amounts belong only to an account that is a Savings or Investment item.',
   bufferNeedsCard: 'A buffer use needs a card with a paying account.',
   cardOnlyCard: 'A card can only be chosen for a spending paid by card.',
   payOneOf: 'A subscription is paid with a card or from an account, not both.',
@@ -236,19 +247,28 @@ const en: Record<MsgKey, string> = {
   // outgo cards (spec 019 S-35)
   outgoOneSource: 'An outgo card is attached to one income card or one account card.',
   outgoDepositAccount: 'A savings deposit card needs one account.',
-  outgoItemTaken: "'{name}' is already in the outgo card '{card}'. An item can be in one outgo card only.",
-  outgoItemAccount: "'{name}' is paid from the account '{account}'. It can only go in an outgo card attached to that account.",
+  outgoItemTaken:
+    "'{name}' is already in the outgo card '{card}'. An item can be in one outgo card only.",
+  outgoItemAccount:
+    "'{name}' is paid from the account '{account}'. It can only go in an outgo card attached to that account.",
   refillOnlyBuffer: 'A refill start date belongs only to a buffer use.',
-  accountBufferInUse: "A spending uses this account's buffer. Change or delete that spending first.",
-  cardBufferInUse: 'A spending uses a buffer through this card. Change or delete that spending first.',
+  accountBufferInUse:
+    "A spending uses this account's buffer. Change or delete that spending first.",
+  cardBufferInUse:
+    'A spending uses a buffer through this card. Change or delete that spending first.',
   currencyCode: 'A currency code is three capital letters (ISO 4217).',
-  currencyBase: 'KRW is the base currency and USD uses the rate in the settings, so neither goes in the list.',
-  currencyUnknown: "The currency '{code}' is not in the currency list. Add it under Settings > Currency first.",
+  currencyBase:
+    'KRW is the base currency and USD uses the rate in the settings, so neither goes in the list.',
+  currencyUnknown:
+    "The currency '{code}' is not in the currency list. Add it under Settings > Currency first.",
   currencyInUse: "A subscription or spending uses '{code}'. Change or delete it first.",
   timezoneInvalid: 'Pick a time zone by its IANA name (e.g. Asia/Seoul).',
-  changeGone: 'This change touched a table that no longer exists (the old living costs), so it cannot be reverted.',
-  revertBuffer: "Reverting it would leave the buffer use '{name}' with a card that has no paying account. A later change depends on it, so it cannot be reverted.",
-  revertCurrency: "Reverting it would leave an item in '{code}', which is not in the currency list. Add '{code}' under Settings > Currency first.",
+  changeGone:
+    'This change touched a table that no longer exists (the old living costs), so it cannot be reverted.',
+  revertBuffer:
+    "Reverting it would leave the buffer use '{name}' with a card that has no paying account. A later change depends on it, so it cannot be reverted.",
+  revertCurrency:
+    "Reverting it would leave an item in '{code}', which is not in the currency list. Add '{code}' under Settings > Currency first.",
   beforeNotTime: 'before must be a timestamp.',
   beforeBoth: 'before and beforeId must be sent together.',
   changeNotFound: 'Change set not found.',
@@ -264,13 +284,15 @@ const en: Record<MsgKey, string> = {
   proposalNotPending: 'This proposal has already been handled.',
   proposalExpired: 'The proposal has expired. Ask the AI to propose it again.',
   proposalStale: 'Your data changed after the proposal was made. Ask the AI to propose it again.',
-  proposalKeyGone: 'The key that made this proposal can no longer be used: it was revoked, has expired or has no write scope.',
+  proposalKeyGone:
+    'The key that made this proposal can no longer be used: it was revoked, has expired or has no write scope.',
   proposalAppGone: 'The app that made this proposal is disconnected or has no write permission.',
   proposalUiOnly: 'This proposal must be confirmed in Allot.',
   proposalOwnKey: 'A key can handle only the proposals it made.',
   proposalTooMany: 'There are already {max} pending proposals. Confirm or reject some first.',
   proposalNoEffect: 'Nothing would change.',
-  proposalRevertScope: 'An AI cannot revert this change set: it touches accounts, debts, holiday sets or display settings.',
+  proposalRevertScope:
+    'An AI cannot revert this change set: it touches accounts, debts, holiday sets or display settings.',
   proposalAt: 'Change {n}: ',
   proposalAccount: 'This account cannot be used right now.',
   dateInvalid: 'That date does not exist.',
@@ -288,7 +310,8 @@ const en: Record<MsgKey, string> = {
   nameReq: 'Enter a name.',
   incomeMonthReq: 'Choose the month of a yearly income.',
   incomeMonthMonthly: 'A monthly income has no month.',
-  actualKeyReq: 'Say what the actual amount is for: a subscription and its month, a spending, or a spending and its round.',
+  actualKeyReq:
+    'Say what the actual amount is for: a subscription and its month, a spending, or a spending and its round.',
   spendRounds: 'The rounds do not match the spending.',
   spendHow: 'The way to pay does not match the number of rounds, the fee or the interval.',
   spendFx: 'A foreign-currency spending needs an exchange rate; a KRW one has none.',
@@ -309,9 +332,11 @@ const en: Record<MsgKey, string> = {
   rule_tooLong: 'The rule is too long.',
   rule_freq: 'Holiday rules only support FREQ=YEARLY.',
   rule_dangiKey: 'A lunar rule (RSCALE=DANGI) cannot use {key}.',
-  rule_dangiMonth: 'BYMONTH in a lunar rule is a single value from 1 to 12 (leap months are not supported).',
+  rule_dangiMonth:
+    'BYMONTH in a lunar rule is a single value from 1 to 12 (leap months are not supported).',
   rule_dangiDay: 'BYMONTHDAY in a lunar rule is a single value from 1 to 30, or -1 or -2.',
-  rule_rscale: 'RSCALE={scale} is not supported. Leave it out for the solar calendar, or use DANGI for the lunar one.',
+  rule_rscale:
+    'RSCALE={scale} is not supported. Leave it out for the solar calendar, or use DANGI for the lunar one.',
   rule_key: 'The rule cannot use {key}.',
   rule_needMonth: 'A solar rule needs BYMONTH (1 to 12).',
   rule_month: 'BYMONTH is 1 to 12.',
@@ -322,10 +347,12 @@ const en: Record<MsgKey, string> = {
   rule_parse: 'Could not read the rule: {reason}',
   adminOnly: 'Admins only.',
   envLocked: 'Settings fixed by env cannot be changed here.',
-  oauthRequestBad: 'This connection request is not valid or has expired. Connect again from the app.',
+  oauthRequestBad:
+    'This connection request is not valid or has expired. Connect again from the app.',
   oauthAppNotFound: 'No such connected app.',
   passwordOff: 'The admin turned password sign-in off, so a password cannot be added.',
-  passwordReauth: 'For security, sign in again before adding a password (you signed in more than a day ago).',
+  passwordReauth:
+    'For security, sign in again before adding a password (you signed in more than a day ago).',
   passwordAlreadySet: 'This account already has a password. Change it under Change password.',
   skillNotFound: 'There is no such skill.',
   providerUnknown: 'No such login method.',
@@ -333,7 +360,8 @@ const en: Record<MsgKey, string> = {
   passwordToggleOnly: 'Password login can only be turned on or off.',
   ruleNotAllowed: '{id} does not support {rule} rules.',
   oidcOnly: '{opt} is only available for OIDC.',
-  passwordOffNoAdmin: 'With password login off, no admin could sign in. Link another login method to an admin account first.',
+  passwordOffNoAdmin:
+    'With password login off, no admin could sign in. Link another login method to an admin account first.',
   applyFailed: 'Could not apply the settings. The previous settings were restored.',
   userMissing: 'No such user.',
   lastAdminDemote: 'The last admin cannot be changed to a regular user.',
@@ -360,7 +388,8 @@ const en: Record<MsgKey, string> = {
   discoveryHttps: 'In production the discovery URL must use https.',
   scopeOpenid: "The scopes must include 'openid'.",
   groupsClaimEmpty: 'The groups claim name is empty.',
-  lostSecret: 'The saved client secret cannot be decrypted. If the master key changed, put the old key in ALLOT_MASTER_KEY_PREVIOUS, or enter the secret again (README: encryption keys).',
+  lostSecret:
+    'The saved client secret cannot be decrypted. If the master key changed, put the old key in ALLOT_MASTER_KEY_PREVIOUS, or enter the secret again (README: encryption keys).',
   discoveryConnect: 'Could not connect to the discovery URL.',
   discoveryStatus: 'The discovery URL answered {status}.',
   discoveryJson: 'The discovery response is not JSON.',
@@ -384,21 +413,35 @@ const en: Record<MsgKey, string> = {
 const lists: Record<Lang, Record<MsgKey, string>> = { ko, en }
 
 /** A message and its values, not yet in a language: what a rule that fails deep in the code carries up to the route. */
-export interface Msg { key: MsgKey; vars?: Vars }
+export interface Msg {
+  key: MsgKey
+  vars?: Vars
+}
 export const m = (key: MsgKey, vars?: Vars): Msg => ({ key, vars })
 
 /** An error that carries a message to translate where the request (and its language) is known. */
 export class MsgError extends Error {
-  constructor(public ref: Msg) { super(text('en', ref)) }
+  constructor(public ref: Msg) {
+    super(text('en', ref))
+  }
 }
 
 /** The language of an Accept-Language header: the first listed tag (by q) that is ko or en; else Korean. */
 export function langFromHeader(h: string | null | undefined): Lang {
-  const tags = (h ?? '').split(',').map((part, i) => {
-    const [tag = '', ...params] = part.trim().split(';')
-    const q = Number(params.find((p) => p.trim().startsWith('q='))?.trim().slice(2) ?? 1)
-    return { tag: tag.trim().toLowerCase(), q: Number.isFinite(q) ? q : 0, i }
-  }).filter((x) => x.tag).sort((a, b) => b.q - a.q || a.i - b.i)
+  const tags = (h ?? '')
+    .split(',')
+    .map((part, i) => {
+      const [tag = '', ...params] = part.trim().split(';')
+      const q = Number(
+        params
+          .find((p) => p.trim().startsWith('q='))
+          ?.trim()
+          .slice(2) ?? 1,
+      )
+      return { tag: tag.trim().toLowerCase(), q: Number.isFinite(q) ? q : 0, i }
+    })
+    .filter((x) => x.tag)
+    .sort((a, b) => b.q - a.q || a.i - b.i)
   for (const { tag } of tags) {
     if (tag === 'en' || tag.startsWith('en-')) return 'en'
     if (tag === 'ko' || tag.startsWith('ko-')) return 'ko'
@@ -423,7 +466,11 @@ export function issueText(lang: Lang, message: string | undefined): string {
   if (!message) return text(lang, 'invalidInput')
   if (message in ko) return text(lang, message as MsgKey)
   if (message.startsWith('{"key"')) {
-    try { return text(lang, JSON.parse(message) as Msg) } catch { /* not ours */ }
+    try {
+      return text(lang, JSON.parse(message) as Msg)
+    } catch {
+      /* not ours */
+    }
   }
   return message
 }
@@ -444,9 +491,12 @@ const byCode: Record<string, MsgKey> = {
 }
 
 /** The message of a zod issue in `lang`: our key (explicit) when the rule has one, else a generic one by the issue's code; never zod's own English. */
-export function issueMessage(lang: Lang, issue: { code?: string; message?: string } | undefined): string {
-  const m = issue?.message
-  if (m && (m in ko || m.startsWith('{"key"'))) return issueText(lang, m)
+export function issueMessage(
+  lang: Lang,
+  issue: { code?: string; message?: string } | undefined,
+): string {
+  const raw = issue?.message
+  if (raw && (raw in ko || raw.startsWith('{"key"'))) return issueText(lang, raw)
   return text(lang, byCode[issue?.code ?? ''] ?? 'invalidInput')
 }
 

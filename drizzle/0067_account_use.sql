@@ -1,0 +1,2 @@
+ALTER TABLE "bank_account" ADD COLUMN "use" text DEFAULT 'other' NOT NULL;--> statement-breakpoint
+ALTER TABLE "bank_account" ADD CONSTRAINT "bank_account_use" CHECK ("bank_account"."use" in ('living', 'subs', 'saving', 'invest', 'other'));

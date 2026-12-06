@@ -5,6 +5,7 @@
 // with its type stripping (Node 24 or later).
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+
 import { skillNames, skillZip } from '../server/skill-zip.ts'
 
 const ROOT = new URL('..', import.meta.url).pathname

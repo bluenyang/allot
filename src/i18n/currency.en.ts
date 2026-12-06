@@ -24,8 +24,10 @@ export const currencyEn: CurrencyMessages = {
     codeHint: 'Three letters, ISO 4217 (e.g. EUR, JPY). Pick one from the list or type it.',
     rateLabel: '{code} → KRW',
     rateHint: 'How many won one {code} is.',
-    autoHint: 'Once a day the public rate (ECB) replaces it. If it cannot be fetched, the current value stays and the failure shows.',
-    autoUnknownHint: 'A currency without a public rate can be switched on too; if it cannot be refreshed, your value stays.',
+    autoHint:
+      'Once a day the public rate (ECB) replaces it. If it cannot be fetched, the current value stays and the failure shows.',
+    autoUnknownHint:
+      'A currency without a public rate can be switched on too; if it cannot be refreshed, your value stays.',
     deleteHint: 'A currency that a subscription or spending uses cannot be deleted.',
     editLabel: 'Edit {code}',
     why: {

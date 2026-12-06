@@ -10,7 +10,11 @@ export function loadSpendingMessages(): Promise<void> {
     .then(([ko, en]) => {
       i18n.global.mergeLocaleMessage('ko', ko.spendingKo)
       i18n.global.mergeLocaleMessage('en', en.spendingEn)
+      return undefined
     })
-    .catch((e) => { loading = null; throw e })
+    .catch((e) => {
+      loading = null
+      throw e
+    })
   return loading
 }

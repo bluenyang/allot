@@ -3,18 +3,25 @@
 // answer then replaces the marks (the store takes the server's answer). Before 0.1.9-rc.2 they were in this browser's
 // localStorage: the first sign-in here sends them to the account once and removes them (S-2).
 import { reactive } from 'vue'
+
+import { t } from '../i18n'
 import { api } from './api'
 import { sessionScope } from './store'
 import { showToast } from './toast'
-import { t } from '../i18n'
 
 export const OLD_READ_KEY = 'allot.notices.read'
 export const OLD_KEPT_KEY = 'allot.maturityKept'
 /** One request carries at most this many marks (server/validation.ts noticeMarks). */
 export const MAX_PER_REQUEST = 500
 
-interface Marks { read: string[]; maturityKept: string[] }
-export interface MarkChange { read?: { add?: string[]; drop?: string[] }; maturityKept?: { add?: string[] } }
+interface Marks {
+  read: string[]
+  maturityKept: string[]
+}
+export interface MarkChange {
+  read?: { add?: string[]; drop?: string[] }
+  maturityKept?: { add?: string[] }
+}
 
 export const marks = reactive({ read: new Set<string>(), kept: new Set<string>() })
 
@@ -51,7 +58,9 @@ export function resetMarks() {
 function oldList(key: string): string[] {
   try {
     const v: unknown = JSON.parse(globalThis.localStorage?.getItem(key) ?? '[]')
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 200) : []
+    return Array.isArray(v)
+      ? v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 200)
+      : []
   } catch {
     return []
   }
@@ -64,7 +73,8 @@ function oldList(key: string): string[] {
 export function splitChange(change: MarkChange): MarkChange[] {
   const out: MarkChange[] = []
   const push = (list: readonly string[], make: (part: string[]) => MarkChange) => {
-    for (let i = 0; i < list.length; i += MAX_PER_REQUEST) out.push(make(list.slice(i, i + MAX_PER_REQUEST)))
+    for (let i = 0; i < list.length; i += MAX_PER_REQUEST)
+      out.push(make(list.slice(i, i + MAX_PER_REQUEST)))
   }
   push(change.read?.drop ?? [], (drop) => ({ read: { drop } }))
   push(change.read?.add ?? [], (add) => ({ read: { add } }))
@@ -73,7 +83,8 @@ export function splitChange(change: MarkChange): MarkChange[] {
 }
 
 /** This browser's old marks as requests (S-2). */
-export const uploadChunks = (read: readonly string[], kept: readonly string[]) => splitChange({ read: { add: [...read] }, maturityKept: { add: [...kept] } })
+export const uploadChunks = (read: readonly string[], kept: readonly string[]) =>
+  splitChange({ read: { add: [...read] }, maturityKept: { add: [...kept] } })
 
 /** S-2: send this browser's old marks to the account once; they are removed only after every request succeeded. */
 async function uploadOld(scope: ReturnType<typeof sessionScope>, current: () => boolean) {
@@ -87,7 +98,9 @@ async function uploadOld(scope: ReturnType<typeof sessionScope>, current: () => 
   try {
     globalThis.localStorage?.removeItem(OLD_READ_KEY)
     globalThis.localStorage?.removeItem(OLD_KEPT_KEY)
-  } catch { /* storage blocked: it had nothing to send */ }
+  } catch {
+    /* storage blocked: it had nothing to send */
+  }
   if (last && scope.alive() && current()) apply(last)
 }
 
@@ -117,7 +130,9 @@ export async function refreshMarks() {
   try {
     const m = await inTurn(() => api<Marks>('GET', '/api/notices/marks'))
     if (scope.alive() && current()) apply(m)
-  } catch { /* keep the marks on screen */ }
+  } catch {
+    /* keep the marks on screen */
+  }
 }
 
 /** Save a change. The marks show at once; a refused or failed save puts the server's marks back and says so. */

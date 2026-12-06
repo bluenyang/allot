@@ -11,19 +11,37 @@ export const FX_CACHE_OK_MS = 10 * 60_000
 export const FX_CACHE_FAIL_MS = 60_000
 
 type Answer = Awaited<ReturnType<FetchFn>>
-type Snapshot = { thrown: unknown } | { ok: boolean; status: number; body: { value: unknown } | { error: unknown } }
-interface Entry { until: number; snap: Promise<Snapshot> }
+type Snapshot =
+  | { thrown: unknown }
+  | { ok: boolean; status: number; body: { value: unknown } | { error: unknown } }
+interface Entry {
+  until: number
+  snap: Promise<Snapshot>
+}
 
 const replay = (s: Snapshot): Answer => {
   if ('thrown' in s) throw s.thrown
   const { body } = s
-  return { ok: s.ok, status: s.status, json: async () => { if ('error' in body) throw body.error; return body.value } }
+  return {
+    ok: s.ok,
+    status: s.status,
+    json: async () => {
+      if ('error' in body) throw body.error
+      return body.value
+    },
+  }
 }
 const isRate = (s: Snapshot) =>
-  !('thrown' in s) && s.ok && 'value' in s.body && typeof (s.body.value as { rates?: { KRW?: unknown } } | null)?.rates?.KRW === 'number'
+  !('thrown' in s) &&
+  s.ok &&
+  'value' in s.body &&
+  typeof (s.body.value as { rates?: { KRW?: unknown } } | null)?.rates?.KRW === 'number'
 
 /** `fetchFn` with a memory per URL: a success is reused for `okMs`, a failure for `failMs` (at most `okMs`). */
-export function cachedFetch(fetchFn: FetchFn, opts: { okMs?: number; failMs?: number; now?: () => number } = {}): FetchFn {
+export function cachedFetch(
+  fetchFn: FetchFn,
+  opts: { okMs?: number; failMs?: number; now?: () => number } = {},
+): FetchFn {
   const okMs = opts.okMs ?? FX_CACHE_OK_MS
   const failMs = Math.min(opts.failMs ?? FX_CACHE_FAIL_MS, okMs)
   const now = opts.now ?? Date.now
@@ -50,7 +68,10 @@ export function cachedFetch(fetchFn: FetchFn, opts: { okMs?: number; failMs?: nu
       })()
       const e: Entry = { until: Number.POSITIVE_INFINITY, snap } // in flight: shared until it settles
       memo.set(url, e)
-      void snap.then((s) => { e.until = now() + (isRate(s) ? okMs : failMs) })
+      void snap.then((s) => {
+        e.until = now() + (isRate(s) ? okMs : failMs)
+        return undefined
+      })
       entry = e
     }
     return replay(await entry.snap)

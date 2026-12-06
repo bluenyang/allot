@@ -27,12 +27,22 @@ export function ok(cond, msg) {
   console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`)
   if (cond) return
   failed++
-  if (inCleanup > 0) { if (armed && !stopped) owed ??= msg; return }
-  if (armed && !stopped) { stopped = true; throw new Stop(msg) }
+  if (inCleanup > 0) {
+    if (armed && !stopped) owed ??= msg
+    return
+  }
+  if (armed && !stopped) {
+    stopped = true
+    throw new Stop(msg)
+  }
 }
 
-export const arm = () => { armed = true }
-export const disarm = () => { stopped = true }
+export const arm = () => {
+  armed = true
+}
+export const disarm = () => {
+  stopped = true
+}
 export const failures = () => failed
 
 export async function cleanupStep(label, fn) {
@@ -52,7 +62,10 @@ export async function cleanupStep(label, fn) {
 }
 
 export function settle() {
-  if (owed === null || !armed || stopped) { owed = null; return }
+  if (owed === null || !armed || stopped) {
+    owed = null
+    return
+  }
   const msg = owed
   owed = null
   stopped = true

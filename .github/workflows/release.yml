@@ -25,12 +25,12 @@ on:
         description: Exact version without leading v (e.g. 0.1.0). Leave empty to bump.
         required: false
         type: string
-        default: ''
+        default: ""
       version_suffix:
         description: Prerelease suffix without leading hyphen (e.g. rc.1). Empty = none.
         required: false
         type: string
-        default: ''
+        default: ""
       dry_run:
         description: Check and build only (no commit, tag, image push or draft)
         required: true
@@ -46,7 +46,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: '26'
+  NODE_VERSION: "26"
   IMAGE_NAME: ghcr.io/${{ github.repository }}
 
 jobs:

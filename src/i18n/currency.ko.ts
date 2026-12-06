@@ -26,7 +26,8 @@ export const currencyKo = {
     codeHint: 'ISO 4217 세 글자(예: EUR, JPY). 목록에서 고르거나 직접 적어요.',
     rateLabel: '{code} → KRW',
     rateHint: '1 {code}가 몇 원인지 적어요.',
-    autoHint: '하루 한 번 공개 환율(ECB 기준)로 바꿔요. 받지 못하면 지금 값을 그대로 쓰고 실패를 보여요.',
+    autoHint:
+      '하루 한 번 공개 환율(ECB 기준)로 바꿔요. 받지 못하면 지금 값을 그대로 쓰고 실패를 보여요.',
     autoUnknownHint: '공개 환율에 없는 통화도 켤 수 있어요. 갱신이 안 되면 넣은 값을 그대로 써요.',
     deleteHint: '이 통화를 쓰는 구독이나 지출이 있으면 지울 수 없어요.',
     editLabel: '{code} 수정',

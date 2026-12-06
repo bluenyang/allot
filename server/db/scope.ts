@@ -3,10 +3,12 @@
 // Without it (no set_config), the policies see null and no row matches: reads are empty,
 // writes fail. That is the safe default.
 import { sql } from 'drizzle-orm'
+
 import { db, type Db } from './client'
 
 /** Make `uid` the row-level-security user for the rest of the current transaction. */
-export const setUser = (q: Db, uid: string) => q.execute(sql`select set_config('app.user_id', ${uid}, true)`)
+export const setUser = (q: Db, uid: string) =>
+  q.execute(sql`select set_config('app.user_id', ${uid}, true)`)
 
 /** Run `fn` in a transaction (a savepoint if `q` already is one) as `uid`. */
 export function asUser<R>(uid: string, fn: (q: Db) => Promise<R>, q: Db = db): Promise<R> {
@@ -23,6 +25,18 @@ export function asUser<R>(uid: string, fn: (q: Db) => Promise<R>, q: Db = db): P
  * `data` is the lock of the user's whole data (spec 009 review 2): every writer of user data and every proposal
  * preview and apply takes it FIRST, so a proposal's fingerprint check and its writes see one state.
  */
-export async function lockFor(q: Db, name: 'data' | 'phase' | 'allocation_target' | 'settings' | 'living' | 'preference' | 'proposal' | string, uid: string) {
+export async function lockFor(
+  q: Db,
+  name:
+    | 'data'
+    | 'phase'
+    | 'allocation_target'
+    | 'settings'
+    | 'living'
+    | 'preference'
+    | 'proposal'
+    | string,
+  uid: string,
+) {
   await q.execute(sql`select pg_advisory_xact_lock(hashtext(${`allot:${name}:`} || ${uid}))`)
 }

@@ -3,7 +3,10 @@
 import { lang, t } from '../i18n'
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
     super(message)
   }
 }
@@ -15,7 +18,10 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   const res = await fetch(path, {
     method,
     credentials: 'same-origin',
-    headers: { 'accept-language': lang.value, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+    headers: {
+      'accept-language': lang.value,
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   if (res.status === 204) return undefined as T
@@ -24,6 +30,10 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
     onUnauthorized.handler()
     throw new ApiError(401, t('api.unauthorized'))
   }
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string } | null)?.error ?? t('api.failed', { status: res.status }))
+  if (!res.ok)
+    throw new ApiError(
+      res.status,
+      (data as { error?: string } | null)?.error ?? t('api.failed', { status: res.status }),
+    )
   return data as T
 }

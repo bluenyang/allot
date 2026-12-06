@@ -13,7 +13,18 @@ services:
     build: { context: .., dockerfile: docker/Dockerfile }
     # `vite preview` serves only the snapshot's built dist/ (with the same /api and /dex proxy as the dev server).
     # Read-only: the runner config loader writes no bundled config file next to vite.config.ts.
-    command: ["/stage/node_modules/.bin/vite", "preview", "--configLoader", "runner", "--host", "0.0.0.0", "--port", "15173", "--strictPort"]
+    command:
+      [
+        "/stage/node_modules/.bin/vite",
+        "preview",
+        "--configLoader",
+        "runner",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "15173",
+        "--strictPort",
+      ]
     working_dir: /stage
     ports: ["0.0.0.0:15173:15173"]
     env_file: [.env.dev]
@@ -73,7 +84,11 @@ services:
     volumes:
       - ./dex/config.yaml:/etc/dex/allot.yaml:ro
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5556/dex/.well-known/openid-configuration >/dev/null"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:5556/dex/.well-known/openid-configuration >/dev/null",
+        ]
       interval: 2s
       timeout: 3s
       retries: 30

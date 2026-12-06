@@ -15,8 +15,12 @@ const MINUS = '−'
 function magnitude(n: number, unit: Fmt['amountUnit'], l: Lang): string {
   const a = Math.abs(n)
   const loc = l === 'en' ? 'en-US' : 'ko-KR'
-  if (unit === 'thousand') return tl(l, 'format.thousand', { n: Math.round(a / 1000).toLocaleString(loc) })
-  if (unit === 'man') return tl(l, 'format.man', { n: (a / 10_000).toLocaleString(loc, { maximumFractionDigits: 1 }) })
+  if (unit === 'thousand')
+    return tl(l, 'format.thousand', { n: Math.round(a / 1000).toLocaleString(loc) })
+  if (unit === 'man')
+    return tl(l, 'format.man', {
+      n: (a / 10_000).toLocaleString(loc, { maximumFractionDigits: 1 }),
+    })
   return tl(l, 'format.won', { n: Math.round(a).toLocaleString(loc) })
 }
 
@@ -28,7 +32,12 @@ export function money(n: number, p: Fmt, l: Lang = lang.value): string {
   const body = magnitude(n, p.amountUnit, l)
   // Rounding can turn a tiny negative into zero: no sign then.
   const a = Math.abs(n)
-  const zero = p.amountUnit === 'thousand' ? Math.round(a / 1000) === 0 : p.amountUnit === 'man' ? Math.round(a / 1000) === 0 : Math.round(a) === 0
+  const zero =
+    p.amountUnit === 'thousand'
+      ? Math.round(a / 1000) === 0
+      : p.amountUnit === 'man'
+        ? Math.round(a / 1000) === 0
+        : Math.round(a) === 0
   if (n >= 0 || zero) return body
   return p.negative === 'paren' ? `(${body})` : MINUS + body
 }
@@ -49,13 +58,17 @@ export function moneyShort(n: number, l: Lang = lang.value): string {
   if (a === 0) return `${sign}<₩1`
   if (a < 1000) return `${sign}₩${a}`
   const tenths = Math.round(a / 1000) // 0.1만 steps
-  const short = (n: string) => tl(l, 'format.manShort', { n })
-  const body = tenths < 100 ? short(`${Math.floor(tenths / 10)}${tenths % 10 ? `.${tenths % 10}` : ''}`) : short(Math.round(a / 10_000).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR'))
+  const short = (text: string) => tl(l, 'format.manShort', { n: text })
+  const body =
+    tenths < 100
+      ? short(`${Math.floor(tenths / 10)}${tenths % 10 ? `.${tenths % 10}` : ''}`)
+      : short(Math.round(a / 10_000).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR'))
   return sign + body
 }
 
 /** A plain won amount for inputs, editors and previews: 1,234원 in Korean, ₩1,234 in English. */
-export const wonText = (n: number, l: Lang = lang.value) => tl(l, 'format.wonPlain', { n: Math.round(n).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR') })
+export const wonText = (n: number, l: Lang = lang.value) =>
+  tl(l, 'format.wonPlain', { n: Math.round(n).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR') })
 
 /** An amount in units of 10,000 for chart axes and bars: 12.5만 in Korean, 12.5×10K in English. */
 export const manText = (n: number, l: Lang = lang.value) => {
@@ -71,7 +84,11 @@ export const manText = (n: number, l: Lang = lang.value) => {
 export const manLegend = (n: number, l: Lang = lang.value) =>
   Math.abs(n) < 5000
     ? tl(l, 'format.won', { n: Math.round(n).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR') })
-    : tl(l, 'format.manShort', { n: (Math.round(n / 1000) / 10).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { maximumFractionDigits: 1 }) })
+    : tl(l, 'format.manShort', {
+        n: (Math.round(n / 1000) / 10).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', {
+          maximumFractionDigits: 1,
+        }),
+      })
 
 /**
  * A part's share of a whole as the bars, legends and rows write it — the one rule for a share (rc2-10 item 9; kit: a
@@ -84,13 +101,19 @@ export function shareText(value: number, total: number, l: Lang = lang.value): s
 }
 
 /** Short month ("11월", "Nov") and weekday ("토", "Sat") names in the screen language. */
-export const monthShort = (n: number, l: Lang = lang.value) => new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'short' })
-export const monthLong = (n: number, l: Lang = lang.value) => new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'long' })
-export const weekdayShort = (d: Date, l: Lang = lang.value) => d.toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { weekday: 'short' })
+export const monthShort = (n: number, l: Lang = lang.value) =>
+  new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'short' })
+export const monthLong = (n: number, l: Lang = lang.value) =>
+  new Date(2000, n - 1, 1).toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { month: 'long' })
+export const weekdayShort = (d: Date, l: Lang = lang.value) =>
+  d.toLocaleString(l === 'en' ? 'en-US' : 'ko-KR', { weekday: 'short' })
 
 /** A date (YYYY-MM-DD or Date) as 2026-11-14, 2026. 11. 14. or 11/14/2026. */
 export function dateText(d: string | Date, p: Fmt): string {
-  const s = typeof d === 'string' ? d : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const s =
+    typeof d === 'string'
+      ? d
+      : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)
   if (!m) return s
   const [, y, mo, da] = m
@@ -103,8 +126,13 @@ export function dateText(d: string | Date, p: Fmt): string {
 export function dayText(d: string, p: Pick<Fmt, 'dateFormat'>): string {
   const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(d)
   if (!m) return d
-  return p.dateFormat === 'dot' ? `${m[1]}. ${m[2]}.` : p.dateFormat === 'us' ? `${m[1]}/${m[2]}` : `${m[1]}-${m[2]}`
+  return p.dateFormat === 'dot'
+    ? `${m[1]}. ${m[2]}.`
+    : p.dateFormat === 'us'
+      ? `${m[1]}/${m[2]}`
+      : `${m[1]}-${m[2]}`
 }
 
 /** The dates of a month's period next to its name (spec 018 S-3): 11-25~12-24, 11. 25.~12. 24. or 11/25~12/24. */
-export const periodText = (start: string, end: string, p: Pick<Fmt, 'dateFormat'>): string => `${dayText(start, p)}~${dayText(end, p)}`
+export const periodText = (start: string, end: string, p: Pick<Fmt, 'dateFormat'>): string =>
+  `${dayText(start, p)}~${dayText(end, p)}`

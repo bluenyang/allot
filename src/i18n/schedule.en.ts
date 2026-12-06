@@ -18,7 +18,7 @@ export const scheduleEn: ScheduleMessages = {
     needName: 'Enter a name',
     day: 'Day of the month',
     dayOf: 'Day {n}',
-    dayHint: 'A day a month does not have (such as the 31st) is that month\'s last day',
+    dayHint: "A day a month does not have (such as the 31st) is that month's last day",
     account: 'Account',
     accountNone: 'None',
     direction: 'Money',

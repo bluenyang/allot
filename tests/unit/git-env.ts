@@ -6,7 +6,9 @@
 import { execFileSync } from 'node:child_process'
 
 const LOCAL = execFileSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8', env: {} })
-  .split('\n').map((s) => s.trim()).filter(Boolean)
+  .split('\n')
+  .map((s) => s.trim())
+  .filter(Boolean)
 
 export function gitFreeEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...base }

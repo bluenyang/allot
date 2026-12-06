@@ -10,14 +10,24 @@
 
 /** ALLOT_APP_RETURN_URLS: comma-separated, exact app URLs (custom scheme), e.g. allot://auth. */
 export function parseAppReturnUrls(raw: string | undefined): string[] {
-  const list = (raw ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  const list = (raw ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
   for (const u of list) {
     let url: URL
-    try { url = new URL(u) } catch { throw new Error(`ALLOT_APP_RETURN_URLS: not a URL: ${u}`) }
-    if (['http:', 'https:', 'javascript:', 'data:', 'file:'].includes(url.protocol)) {
-      throw new Error(`ALLOT_APP_RETURN_URLS: use the app's own scheme (like allot://auth), got ${u}`)
+    try {
+      url = new URL(u)
+    } catch {
+      throw new Error(`ALLOT_APP_RETURN_URLS: not a URL: ${u}`)
     }
-    if (url.search || url.hash) throw new Error(`ALLOT_APP_RETURN_URLS: no query or fragment, got ${u}`)
+    if (['http:', 'https:', 'javascript:', 'data:', 'file:'].includes(url.protocol)) {
+      throw new Error(
+        `ALLOT_APP_RETURN_URLS: use the app's own scheme (like allot://auth), got ${u}`,
+      )
+    }
+    if (url.search || url.hash)
+      throw new Error(`ALLOT_APP_RETURN_URLS: no query or fragment, got ${u}`)
   }
   return list
 }
@@ -25,4 +35,5 @@ export function parseAppReturnUrls(raw: string | undefined): string[] {
 export const APP_RETURN_URLS = parseAppReturnUrls(process.env.ALLOT_APP_RETURN_URLS)
 
 /** The exact listed URL, or undefined. */
-export const allowedReturn = (u: unknown) => (typeof u === 'string' && APP_RETURN_URLS.includes(u) ? u : undefined)
+export const allowedReturn = (u: unknown) =>
+  typeof u === 'string' && APP_RETURN_URLS.includes(u) ? u : undefined

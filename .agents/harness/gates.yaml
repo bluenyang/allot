@@ -1,12 +1,21 @@
 # discovered by reins install — the loop reads only this file (design §5)
 schema: reins/gates@2
 gates:
+  format:
+    cmd: pnpm format:check
+    from: package.json#scripts.format:check
+  lint:
+    cmd: pnpm lint
+    from: package.json#scripts.lint
   typecheck:
     cmd: pnpm typecheck
     from: package.json#scripts.typecheck
   build:
     cmd: pnpm build
     from: package.json#scripts.build
+  validity:
+    cmd: pnpm test:validity
+    from: package.json#scripts.test:validity
   test:
     cmd: pnpm test:unit
     from: package.json#scripts.test:unit
@@ -15,8 +24,11 @@ gates:
     from: package.json#scripts.e2e
     optional: true
 order:
+  - format
+  - lint
   - typecheck
   - build
+  - validity
   - test
   - e2e
 mutating_forbidden: true

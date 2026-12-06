@@ -2,7 +2,12 @@
 // <Toast v-if="toast.message" ...> from this (wired in the shell unit); anything may call showToast.
 import { reactive } from 'vue'
 
-export const toast = reactive({ message: '', actionLabel: '', error: false, onAction: null as (() => void) | null })
+export const toast = reactive({
+  message: '',
+  actionLabel: '',
+  error: false,
+  onAction: null as (() => void) | null,
+})
 
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -15,7 +20,10 @@ export function hideToast() {
 }
 
 /** Show `message`; it goes away by itself after `ms` (default 4s, 8s with an action) unless it is an error, which stays until dismissed. */
-export function showToast(message: string, opts: { actionLabel?: string; onAction?: () => void; error?: boolean; ms?: number } = {}) {
+export function showToast(
+  message: string,
+  opts: { actionLabel?: string; onAction?: () => void; error?: boolean; ms?: number } = {},
+) {
   clearTimeout(timer)
   toast.message = message
   toast.actionLabel = opts.actionLabel ?? ''

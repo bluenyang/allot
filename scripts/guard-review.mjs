@@ -27,6 +27,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { PH, parseShell } from './shell-words.mjs'
 
 // Threat model: this hook stops the agent's own accidental or habitual PR create/merge without a
@@ -53,20 +54,37 @@ export const FORMS = [
   '(each flag as its own token with its value as the next token; the command stands alone: no ; && || | & newline ` $ < >, no env assignment, plain `gh`)',
 ].join('\n  ')
 
-const SAFE_PR = new Set(['view', 'checks', 'list', 'diff', 'status', 'edit', 'close', 'comment', 'ready', 'reopen'])
+const SAFE_PR = new Set([
+  'view',
+  'checks',
+  'list',
+  'diff',
+  'status',
+  'edit',
+  'close',
+  'comment',
+  'ready',
+  'reopen',
+])
 
 // Text rules: the default for every command, and the only reading of hook input that is not JSON with a string command (so there
 // are no command words to look at): any reading of the text that spells a PR operation.
 // `gh pr` followed by anything but a literal safe subcommand (so `gh pr ${x}ge`, `gh pr $(echo merge)`)
-const UNKNOWN_PR = new RegExp(`\\bgh\\s+pr\\s+(?!(?:${[...SAFE_PR].join('|')})(?=$|[\\s"'}\\],\\\;&|)]))`)
+const UNKNOWN_PR = new RegExp(
+  `\\bgh\\s+pr\\s+(?!(?:${[...SAFE_PR].join('|')})(?=$|[\\s"'}\\],\\;&|)]))`,
+)
 const looksLikePr = (t) =>
   (/\bgh\b/.test(t) && /\bpr\b/.test(t) && /\b(create|merge)\b/.test(t)) ||
   (/\bgh\b/.test(t) && /\bapi\b/.test(t) && /\b(pulls|merge)\b/.test(t)) ||
   UNKNOWN_PR.test(t)
 
 const decodeEscapes = (t) =>
-  t.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
-    .replace(/\\([tnr/bf"\\])/g, (_, c) => ({ t: '\t', n: '\n', r: '\r', b: '\b', f: '\f' })[c] ?? c)
+  t
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(
+      /\\([tnr/bf"\\])/g,
+      (_, c) => ({ t: '\t', n: '\n', r: '\r', b: '\b', f: '\f' })[c] ?? c,
+    )
 
 const GH_VALUE_FLAGS = new Set(['-R', '--repo', '-H', '--hostname'])
 const REDIR = /^\d*(?:>>?|<|<>|>\||>&|&>)/
@@ -85,7 +103,11 @@ function stripRedirs(words, quoted = []) {
   let hasIn = false
   for (let i = 0; i < words.length; i++) {
     const w = quoted[i] ? words[i] : fdless(words[i])
-    if (quoted[i] || !REDIR.test(w)) { args.push(words[i]); argq.push(!!quoted[i]); continue }
+    if (quoted[i] || !REDIR.test(w)) {
+      args.push(words[i])
+      argq.push(!!quoted[i])
+      continue
+    }
     if (/^\d*<(?!<)/.test(w)) hasIn = true
     if (REDIR_ONLY.test(w) || /^\d*<<<$/.test(w)) i++ // the operator stands alone: its target is the next word
   }
@@ -107,49 +129,76 @@ const PLAIN_OPTIONS = {
 }
 PLAIN_OPTIONS.egrep = PLAIN_OPTIONS.grep
 PLAIN_OPTIONS.fgrep = PLAIN_OPTIONS.grep
-const GREP_PROGRAMS = new Set(['grep', 'egrep', 'fgrep'])
 // More plain programs (retro 0.1.8, user: "보호는 두고 오탐만 줄임" — about ten harmless lines were refused in 0.1.8):
 // they read, list or compare files and run no program named in their arguments, whatever their options
 // (sort can, so it has an option list above). A line that also runs git is checked for writes (isPlainLine).
-const DATA_PROGS = new Set(['ls', 'cd', 'pwd', 'mkdir', 'cut', 'tr', 'diff', 'cmp', 'date', 'basename', 'dirname',
-  'realpath', 'readlink', 'stat', 'du', 'df', 'file', 'nl', 'tac', 'rev', 'column', 'jq', 'true', 'false'])
+const DATA_PROGS = new Set([
+  'ls',
+  'cd',
+  'pwd',
+  'mkdir',
+  'cut',
+  'tr',
+  'diff',
+  'cmp',
+  'date',
+  'basename',
+  'dirname',
+  'realpath',
+  'readlink',
+  'stat',
+  'du',
+  'df',
+  'file',
+  'nl',
+  'tac',
+  'rev',
+  'column',
+  'jq',
+  'true',
+  'false',
+])
 // git: each subcommand with the options an agent writes by habit (user, after three reviews of the denylist found a
 // way through each time: "git은 허용 옵션 목록으로"). Any other option — one that runs a program (--exec,
 // --upload-pack, --ext-diff, -x, ...), writes a file (--output), or an abbreviation git would accept — makes the
 // command not plain. Words that are not options (paths, refs, values) and everything after `--` are data.
 const LOG_OPTS = String.raw`-\d+|-n\d*|-[psiS]|-[SG].+|--oneline|--stat|--shortstat|--numstat|--name-only|--name-status|--summary|--graph|--decorate(?:=\w+)?|--no-decorate|--all|--reverse|--no-merges|--merges|--first-parent|--follow|--abbrev-commit|--left-right|--cherry-pick|--no-patch|--patch|--source|--boundary|--no-color|--color(?:=\w+)?|--date=[\w-]+|--(?:format|pretty|since|until|after|before|author|committer|grep|max-count|skip|diff-filter|abbrev)=.*`
-const GIT_OPTS = new Map(Object.entries({
-  status: String.raw`-[sbz]+|-u(?:no|normal|all)?|--short|--branch|--porcelain(?:=v[12])?|--untracked-files(?:=(?:no|normal|all))?|--ignored|--ahead-behind|--no-ahead-behind`,
-  log: LOG_OPTS,
-  show: `${LOG_OPTS}|-q|--quiet`,
-  diff: String.raw`-U\d+|-[wbRM]|--stat(?:=[\d,]+)?|--shortstat|--numstat|--name-only|--name-status|--summary|--cached|--staged|--check|--unified=\d+|--word-diff(?:=\w+)?|--color(?:=\w+)?|--no-color|--quiet|--exit-code|--ignore-all-space|--ignore-space-change|--diff-filter=\w+|--no-index|--merge-base|--find-renames`,
-  add: '-[AuNfvn]+|--all|--update|--intent-to-add|--force|--verbose|--dry-run',
-  restore: '-[SWqs]+|--staged|--worktree|--quiet|--source=.+',
-  rm: '-[rfq]+|--cached|--quiet|--force',
-  mv: '-[fkvn]+',
-  fetch: String.raw`-[qpv]+|--quiet|--prune|--tags|--no-tags|--all|--depth=\d+|--unshallow|--verbose|--dry-run`,
-  pull: '-[qv]+|--quiet|--ff-only|--ff|--no-ff|--rebase|--no-rebase|--prune|--tags|--no-edit',
-  push: '-[qunvd]+|--quiet|--set-upstream|--tags|--follow-tags|--force-with-lease(?:=.+)?|--delete|--dry-run|--no-verify|--verbose',
-  branch: '-[arvdDmMfu]+|--list|--show-current|--all|--remotes|--merged|--no-merged|--contains|--delete|--move|--force|--verbose|--no-color|--(?:set-upstream-to|sort|format)=.+',
-  checkout: '-[bBqft]+|--detach|--track|--quiet|--force',
-  switch: '-[cCqd]+|--detach|--create|--force-create|--quiet|--discard-changes',
-  merge: '-[qm]|--quiet|--ff-only|--ff|--no-ff|--no-edit|--squash|--abort|--continue',
-  'rev-parse': String.raw`-q|--quiet|--short(?:=\d+)?|--abbrev-ref|--verify|--show-toplevel|--git-dir|--git-common-dir|--absolute-git-dir|--is-inside-work-tree|--show-prefix|--symbolic-full-name`,
-  'rev-list': String.raw`-n|-\d+|--count|--all|--left-right|--max-count=\d+|--reverse|--first-parent|--no-merges|--merges|--oneline`,
-  'merge-base': '--is-ancestor|--all|--fork-point|--octopus',
-  'ls-remote': '-[htbq]+|--heads|--tags|--branches|--refs|--quiet|--exit-code|--symref',
-  'ls-files': '-[cdmosiuz]+|--others|--modified|--deleted|--cached|--stage|--exclude-standard|--error-unmatch|--ignored|--full-name',
-  worktree: '-[bBfqv]+|--force|--detach|--porcelain|--quiet|--verbose|--expire=.+',
-  tag: String.raw`-[lda]|-n\d*|-m|--list|--delete|--contains|--points-at|--(?:sort|format)=.+`,
-  remote: '-v|--verbose',
-  describe: String.raw`--tags|--always|--dirty|--exact-match|--long|--all|--abbrev=\d+`,
-  shortlog: '-[sne]+|--summary|--numbered|--email|--all|--no-merges|--since=.+',
-  blame: String.raw`-L.*|-[wselnf]+|--porcelain|--line-porcelain|--date=[\w-]+`,
-  reflog: String.raw`-n\d*|-\d+|--oneline|--all|--date=[\w-]+|--format=.+`,
-  'cat-file': '-[tspe]',
-  'check-ignore': '-[vqn]+|--verbose|--quiet|--non-matching|--no-index',
-  stash: '-[uqmp]|--include-untracked|--quiet|--stat|--patch',
-}).map(([k, v]) => [k, new RegExp(`^(?:${v})$`)]))
+const GIT_OPTS = new Map(
+  Object.entries({
+    status: String.raw`-[sbz]+|-u(?:no|normal|all)?|--short|--branch|--porcelain(?:=v[12])?|--untracked-files(?:=(?:no|normal|all))?|--ignored|--ahead-behind|--no-ahead-behind`,
+    log: LOG_OPTS,
+    show: `${LOG_OPTS}|-q|--quiet`,
+    diff: String.raw`-U\d+|-[wbRM]|--stat(?:=[\d,]+)?|--shortstat|--numstat|--name-only|--name-status|--summary|--cached|--staged|--check|--unified=\d+|--word-diff(?:=\w+)?|--color(?:=\w+)?|--no-color|--quiet|--exit-code|--ignore-all-space|--ignore-space-change|--diff-filter=\w+|--no-index|--merge-base|--find-renames`,
+    add: '-[AuNfvn]+|--all|--update|--intent-to-add|--force|--verbose|--dry-run',
+    restore: '-[SWqs]+|--staged|--worktree|--quiet|--source=.+',
+    rm: '-[rfq]+|--cached|--quiet|--force',
+    mv: '-[fkvn]+',
+    fetch: String.raw`-[qpv]+|--quiet|--prune|--tags|--no-tags|--all|--depth=\d+|--unshallow|--verbose|--dry-run`,
+    pull: '-[qv]+|--quiet|--ff-only|--ff|--no-ff|--rebase|--no-rebase|--prune|--tags|--no-edit',
+    push: '-[qunvd]+|--quiet|--set-upstream|--tags|--follow-tags|--force-with-lease(?:=.+)?|--delete|--dry-run|--no-verify|--verbose',
+    branch:
+      '-[arvdDmMfu]+|--list|--show-current|--all|--remotes|--merged|--no-merged|--contains|--delete|--move|--force|--verbose|--no-color|--(?:set-upstream-to|sort|format)=.+',
+    checkout: '-[bBqft]+|--detach|--track|--quiet|--force',
+    switch: '-[cCqd]+|--detach|--create|--force-create|--quiet|--discard-changes',
+    merge: '-[qm]|--quiet|--ff-only|--ff|--no-ff|--no-edit|--squash|--abort|--continue',
+    'rev-parse': String.raw`-q|--quiet|--short(?:=\d+)?|--abbrev-ref|--verify|--show-toplevel|--git-dir|--git-common-dir|--absolute-git-dir|--is-inside-work-tree|--show-prefix|--symbolic-full-name`,
+    'rev-list': String.raw`-n|-\d+|--count|--all|--left-right|--max-count=\d+|--reverse|--first-parent|--no-merges|--merges|--oneline`,
+    'merge-base': '--is-ancestor|--all|--fork-point|--octopus',
+    'ls-remote': '-[htbq]+|--heads|--tags|--branches|--refs|--quiet|--exit-code|--symref',
+    'ls-files':
+      '-[cdmosiuz]+|--others|--modified|--deleted|--cached|--stage|--exclude-standard|--error-unmatch|--ignored|--full-name',
+    worktree: '-[bBfqv]+|--force|--detach|--porcelain|--quiet|--verbose|--expire=.+',
+    tag: String.raw`-[lda]|-n\d*|-m|--list|--delete|--contains|--points-at|--(?:sort|format)=.+`,
+    remote: '-v|--verbose',
+    describe: String.raw`--tags|--always|--dirty|--exact-match|--long|--all|--abbrev=\d+`,
+    shortlog: '-[sne]+|--summary|--numbered|--email|--all|--no-merges|--since=.+',
+    blame: String.raw`-L.*|-[wselnf]+|--porcelain|--line-porcelain|--date=[\w-]+`,
+    reflog: String.raw`-n\d*|-\d+|--oneline|--all|--date=[\w-]+|--format=.+`,
+    'cat-file': '-[tspe]',
+    'check-ignore': '-[vqn]+|--verbose|--quiet|--non-matching|--no-index',
+    stash: '-[uqmp]|--include-untracked|--quiet|--stat|--patch',
+  }).map(([k, v]) => [k, new RegExp(`^(?:${v})$`)]),
+)
 const GIT_COMMIT_BARE = new Set(['-q', '-a', '-s', '--amend', '--no-edit', '--allow-empty'])
 // -am and -qm end in -m: the next word is the message (review 5 N-1)
 const GIT_COMMIT_VALUED = new Set(['-m', '-am', '-qm', '-F', '--message', '--file'])
@@ -162,8 +211,14 @@ function ghSafe(rest) {
   const nextNonFlag = (from) => {
     let j = from
     while (j < rest.length) {
-      if (GH_VALUE_FLAGS.has(rest[j])) { j += 2; continue }
-      if (/^--(?:repo|hostname)=/.test(rest[j])) { j++; continue }
+      if (GH_VALUE_FLAGS.has(rest[j])) {
+        j += 2
+        continue
+      }
+      if (/^--(?:repo|hostname)=/.test(rest[j])) {
+        j++
+        continue
+      }
       if (rest[j].startsWith('-')) return -1
       return j
     }
@@ -186,11 +241,24 @@ function isPlainData(seg) {
   const rest = args.slice(1)
   // git and gh read their words as a subcommand: a here-string, or a standalone redirection operator before anything
   // but /dev/null or a descriptor, is not plain for them (review 3 H-1)
-  if ((prog === 'git' || prog === 'gh') && seg.words.some((w, i) => w.includes('<<<') ||
-    (!seg.quoted[i] && REDIR_ONLY.test(fdless(w)) && !/^(?:\/dev\/null|\d+-?|-)$/.test(seg.words[i + 1] ?? '')))) return false
+  if (
+    (prog === 'git' || prog === 'gh') &&
+    seg.words.some(
+      (w, i) =>
+        w.includes('<<<') ||
+        (!seg.quoted[i] &&
+          REDIR_ONLY.test(fdless(w)) &&
+          !/^(?:\/dev\/null|\d+-?|-)$/.test(seg.words[i + 1] ?? '')),
+    )
+  )
+    return false
   // a word whose value the shell computes ($x, $(..), $_, brace expansion {a,b} or {a..b}) can turn into an option
   // of a program that reads options as commands; `stash@{0}` has no comma (review 4 F-3)
-  if (['git', 'gh', 'sort', 'uniq'].includes(prog) && rest.some((w) => w.includes(PH) || /\{[^{}]*(?:,|\.\.)[^{}]*\}/.test(w))) return false
+  if (
+    ['git', 'gh', 'sort', 'uniq'].includes(prog) &&
+    rest.some((w) => w.includes(PH) || /\{[^{}]*(?:,|\.\.)[^{}]*\}/.test(w))
+  )
+    return false
   // a glob that starts a word (*, ?, [ unquoted) can expand to a file named like an option (`--upload-pack=...`);
   // for git, words after the subcommand's `--` are paths (but pull hands them to fetch) — review 5 G-3; a `--` that is
   // the value of -C, before the subcommand, ends nothing (review 6 H-2)
@@ -217,9 +285,17 @@ function isPlainData(seg) {
     let operands = 0
     for (let i = 0; i < rest.length; i++) {
       const x = rest[i]
-      if (/^-[fsw]$/.test(x)) { i++; continue }
+      if (/^-[fsw]$/.test(x)) {
+        i++
+        continue
+      }
       if (x === '-' || !x.startsWith('-')) operands++
-      else if (!/^-(?:[cdDiuz]+|[fsw]\d+)$|^--(?:count|repeated|all-repeated|ignore-case|unique|zero-terminated|(?:skip-fields|skip-chars|check-chars)=\d+)$/.test(x)) return false
+      else if (
+        !/^-(?:[cdDiuz]+|[fsw]\d+)$|^--(?:count|repeated|all-repeated|ignore-case|unique|zero-terminated|(?:skip-fields|skip-chars|check-chars)=\d+)$/.test(
+          x,
+        )
+      )
+        return false
     }
     return operands <= 1
   }
@@ -236,7 +312,9 @@ function isPlainData(seg) {
     if (sub === 'commit') {
       for (let i = 0; i < opts.length; i++) {
         const x = opts[i]
-        if (GIT_COMMIT_VALUED.has(x)) { if (opts[++i] === undefined) return false } else if (!GIT_COMMIT_BARE.has(x)) return false
+        if (GIT_COMMIT_VALUED.has(x)) {
+          if (opts[++i] === undefined) return false
+        } else if (!GIT_COMMIT_BARE.has(x)) return false
       }
       return true
     }
@@ -274,9 +352,23 @@ function writesFile(words) {
   for (let i = 0; i < words.length; i++) {
     const w = fdless(words[i])
     // `>&2` copies a descriptor; a standalone `>&` before a word that is not a descriptor writes that file (review 2 G-2)
-    if (/^\d*>&$/.test(w)) { if (/^(?:\d+-?|-|\/dev\/null)$/.test(words[i + 1] ?? '')) { i++; continue } return true }
-    if (!w.includes('>') || /^\d*>&\d+-?$|^\d*>&-$/.test(w) || /^\d*(?:>>?|&>>?|>\|)\/dev\/null$/.test(w)) continue
-    if (/^\d*(?:>>?|&>>?|>\|)$/.test(w) && words[i + 1] === '/dev/null') { i++; continue }
+    if (/^\d*>&$/.test(w)) {
+      if (/^(?:\d+-?|-|\/dev\/null)$/.test(words[i + 1] ?? '')) {
+        i++
+        continue
+      }
+      return true
+    }
+    if (
+      !w.includes('>') ||
+      /^\d*>&\d+-?$|^\d*>&-$/.test(w) ||
+      /^\d*(?:>>?|&>>?|>\|)\/dev\/null$/.test(w)
+    )
+      continue
+    if (/^\d*(?:>>?|&>>?|>\|)$/.test(w) && words[i + 1] === '/dev/null') {
+      i++
+      continue
+    }
     return true
   }
   return false
@@ -298,15 +390,24 @@ export function isCandidate(raw) {
     if (text.length > MAX_INPUT) return true
     const views = [text, decodeEscapes(text)]
     let c
-    try { c = JSON.parse(text)?.tool_input?.command } catch { /* not JSON: raw views only */ }
+    try {
+      c = JSON.parse(text)?.tool_input?.command
+    } catch {
+      /* not JSON: raw views only */
+    }
     if (typeof c === 'string') {
       if (isPlainLine(c)) return false
       views.push(c)
     }
     // shell line continuations (backslash-newline) vanish before the shell splits words: join them first
-    for (const v of [...views]) views.push(v.replace(/\\\r?\n/g, ''))
+    for (const v of views.slice()) views.push(v.replace(/\\\r?\n/g, ''))
     // ANSI-C / locale quoting ($'..', $"..") can spell any word: always a candidate
-    return views.some((v) => /\$['"]/.test(v) || looksLikePr(v.replace(/\\/g, ' ').replace(/['"]/g, '')) || looksLikePr(v.replace(/[\\'"]/g, '')))
+    return views.some(
+      (v) =>
+        /\$['"]/.test(v) ||
+        looksLikePr(v.replace(/\\/g, ' ').replace(/['"]/g, '')) ||
+        looksLikePr(v.replace(/[\\'"]/g, '')),
+    )
   } catch {
     return true
   }
@@ -323,7 +424,9 @@ export function tokenize(cmd) {
     if (c === "'") {
       const j = cmd.indexOf("'", i + 1)
       if (j < 0) return null
-      cur += cmd.slice(i + 1, j); inTok = true; i = j
+      cur += cmd.slice(i + 1, j)
+      inTok = true
+      i = j
     } else if (c === '"') {
       inTok = true
       let j = i + 1
@@ -335,10 +438,18 @@ export function tokenize(cmd) {
       i = j
     } else if (c === '\\') {
       if (i + 1 >= cmd.length) return null
-      cur += cmd[++i]; inTok = true
+      cur += cmd[++i]
+      inTok = true
     } else if (c === ' ' || c === '\t') {
-      if (inTok) { out.push(cur); cur = ''; inTok = false }
-    } else { cur += c; inTok = true }
+      if (inTok) {
+        out.push(cur)
+        cur = ''
+        inTok = false
+      }
+    } else {
+      cur += c
+      inTok = true
+    }
   }
   if (inTok) out.push(cur)
   return out
@@ -349,14 +460,18 @@ export function check(command) {
   const bad = (why) => ({ error: `${why}. Allowed forms:\n  ${FORMS}` })
   const w = tokenize(String(command ?? ''))
   if (!w) return bad('unbalanced quote or unsupported shell construct in a PR command')
-  if (w[0] !== 'gh' || w[1] !== 'pr' || (w[2] !== 'create' && w[2] !== 'merge')) return bad(`not an allowed PR command (${w.slice(0, 3).join(' ')} ...)`)
+  if (w[0] !== 'gh' || w[1] !== 'pr' || (w[2] !== 'create' && w[2] !== 'merge'))
+    return bad(`not an allowed PR command (${w.slice(0, 3).join(' ')} ...)`)
   const kind = w[2]
   const rest = w.slice(3)
   let arg = null
   let head = null
   const seen = new Set()
   const bare = kind === 'create' ? ['--draft'] : ['--merge', '--delete-branch']
-  const valued = kind === 'create' ? ['--base', '--head', '--title', '--body-file'] : ['--subject', '--body', '--body-file']
+  const valued =
+    kind === 'create'
+      ? ['--base', '--head', '--title', '--body-file']
+      : ['--subject', '--body', '--body-file']
   let i = 0
   if (kind === 'merge') {
     if (!/^\d+$/.test(rest[0] ?? '')) return bad('gh pr merge needs a plain PR number first')
@@ -371,7 +486,8 @@ export function check(command) {
     const v = rest[++i]
     if (v === undefined || v === '') return bad(`${f} needs a value`)
     if (f === '--head') {
-      if (!/^[A-Za-z0-9._/-]+$/.test(v)) return bad(`--head must be a plain branch name of this repository (got ${v})`)
+      if (!/^[A-Za-z0-9._/-]+$/.test(v))
+        return bad(`--head must be a plain branch name of this repository (got ${v})`)
       head = v
     }
   }
@@ -394,26 +510,48 @@ export function decide({ command, branch, headSha, recorded }) {
 // Risk areas of the review skill (authentication and permissions, secrets, migrations, money and figures,
 // anything irreversible) in this repository: a fix that touches one is reviewed again, never cleared by a proof.
 export const RISK_PATHS = [
-  /^drizzle\//, /^server\/db\//, /^server\/auth[^/]*$/, /^server\/crypto\//, /^server\/oauth[^/]*$/, /^server\/app-login\.ts$/,
-  /^server\/(?:account-password|password-[^/]+|api-key-policy|keys|admin[^/]*|token-crypto)\.ts$/, /^server\/(?:outgo|fx-[^/]+)\.ts$/,
+  /^drizzle\//,
+  /^server\/db\//,
+  /^server\/auth[^/]*$/,
+  /^server\/crypto\//,
+  /^server\/oauth[^/]*$/,
+  /^server\/app-login\.ts$/,
+  /^server\/(?:account-password|password-[^/]+|api-key-policy|keys|admin[^/]*|token-crypto)\.ts$/,
+  /^server\/(?:outgo|fx-[^/]+)\.ts$/,
   // the session gate of /api, every write's rules and records, input validation, deletion; the MCP endpoint (review 1 F-4)
-  /^server\/(?:app|routes|ops|changes|proposals|validation|retention|state)\.ts$/, /^server\/mcp\//,
+  /^server\/(?:app|routes|ops|changes|proposals|validation|retention|state)\.ts$/,
+  /^server\/mcp\//,
   // the start-up gate (master key, migrations, admin, key policy, RLS check), OIDC token checks, the figures a
   // proposal shows before it is confirmed, and the shell parser both guards depend on (review 2 R2-1, R2-2)
-  /^server\/(?:index|providers|preview)\.ts$/, /^scripts\/shell-words\.mjs$/,
-  /^src\/lib\/calc\.ts$/, /^\.github\//, /^Dockerfile$/, /^docker\//, /^scripts\/(?:guard-|test-server\/)/, /^\.claude\//,
-  /^\.agents\/harness\//, /^lefthook\.yml$/, /(?:^|\/)\.env/,
+  /^server\/(?:index|providers|preview)\.ts$/,
+  /^scripts\/shell-words\.mjs$/,
+  /^src\/lib\/calc\.ts$/,
+  /^\.github\//,
+  /^Dockerfile$/,
+  /^docker\//,
+  /^scripts\/(?:guard-|test-server\/)/,
+  /^\.claude\//,
+  /^\.agents\/harness\//,
+  /^lefthook\.yml$/,
+  /(?:^|\/)\.env/,
   // dependency pins, allowed build scripts, the gate and mark scripts (review 1 F-5)
-  /^package\.json$/, /^pnpm-lock\.yaml$/, /^pnpm-workspace\.yaml$/,
+  /^package\.json$/,
+  /^pnpm-lock\.yaml$/,
+  /^pnpm-workspace\.yaml$/,
 ]
 // The default branch (AGENTS.md: master), local and on origin.
 export const DEFAULT_REFS = ['refs/heads/master', 'refs/remotes/origin/master']
 export const riskFiles = (files) => files.filter((f) => RISK_PATHS.some((r) => r.test(f)))
 
-export const recordFile = (dir, branch) => join(dir, '.loctx', 'reviews', `${encodeURIComponent(branch)}.sha`)
+export const recordFile = (dir, branch) =>
+  join(dir, '.loctx', 'reviews', `${encodeURIComponent(branch)}.sha`)
 
 function git(dir, ...args) {
-  return execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  return execFileSync('git', args, {
+    cwd: dir,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim()
 }
 
 /** The folder that holds the common .loctx: the parent of the git common dir (the main checkout, also from a linked worktree). */
@@ -430,15 +568,31 @@ export function parseRecord(text) {
   const lines = String(text ?? '').split('\n')
   const first = lines[0].trim()
   const cleared = first && first !== 'none' ? first : null
-  const field = (k) => lines.slice(1).map((l) => l.match(new RegExp(`^${k}:[ \\t]*(\\S.*?)[ \\t]*$`))).find(Boolean)?.[1] ?? null
-  return { cleared, reviewed: field('reviewed') ?? cleared, review: field('review'), proof: field('proof') }
+  const field = (k) =>
+    lines
+      .slice(1)
+      .map((l) => l.match(new RegExp(`^${k}:[ \\t]*(\\S.*?)[ \\t]*$`)))
+      .find(Boolean)?.[1] ?? null
+  return {
+    cleared,
+    reviewed: field('reviewed') ?? cleared,
+    review: field('review'),
+    proof: field('proof'),
+  }
 }
 
 function readRecord(dir, branch) {
-  try { return parseRecord(readFileSync(recordFile(commonRoot(dir), branch), 'utf8')).cleared } catch { return null }
+  try {
+    return parseRecord(readFileSync(recordFile(commonRoot(dir), branch), 'utf8')).cleared
+  } catch {
+    return null
+  }
 }
 
-function fail(msg) { console.error(`guard-review: ${msg}`); process.exit(1) }
+function fail(msg) {
+  console.error(`guard-review: ${msg}`)
+  process.exit(1)
+}
 
 const MARK_FORM = 'pnpm review:mark --review <file> | --proof <file> [<branch>] [<commit>]'
 
@@ -448,69 +602,133 @@ export function reviewerModels(text) {
   for (const line of String(text).split('\n')) {
     const cells = line.split('|').map((c) => c.trim())
     if (cells.length < 3 || !/^pl\/(code|doc)-reviewer$/.test(cells[1])) continue
-    for (const entry of cells[2].split(',').map((e) => e.trim()).filter(Boolean)) names.push(entry, entry.split(/\s+/).pop())
+    for (const entry of cells[2]
+      .split(',')
+      .map((e) => e.trim())
+      .filter(Boolean))
+      names.push(entry, entry.split(/\s+/).pop())
   }
   return names.length ? names : null
 }
 
 function mark(args) {
   const i = args.findIndex((a) => a === '--review' || a === '--proof')
-  if (i < 0 || !args[i + 1] || args[i + 1].startsWith('--')) fail(`a review or proof record is required: ${MARK_FORM}`)
+  if (i < 0 || !args[i + 1] || args[i + 1].startsWith('--'))
+    fail(`a review or proof record is required: ${MARK_FORM}`)
   const mode = args[i] === '--review' ? 'review' : 'proof'
   const file = args[i + 1]
   const rest = args.filter((_, k) => k !== i && k !== i + 1)
-  if (rest.some((a) => a.startsWith('--'))) fail(`one of --review or --proof, with its record after it: ${MARK_FORM}`)
+  if (rest.some((a) => a.startsWith('--')))
+    fail(`one of --review or --proof, with its record after it: ${MARK_FORM}`)
   const dir = projectDir()
   const root = commonRoot(dir)
   const path = resolve(process.cwd(), file)
-  if (!existsSync(path) || !statSync(path).isFile()) fail(`record ${file} does not exist (${MARK_FORM})`)
+  if (!existsSync(path) || !statSync(path).isFile())
+    fail(`record ${file} does not exist (${MARK_FORM})`)
   const text = readFileSync(path, 'utf8')
   let table = null
   let models = []
   let open = 0
   if (mode === 'review') {
     models = [...text.matchAll(/^model:[ \t]*(\S.*?)[ \t]*$/gm)].map((m) => m[1])
-    if (models.length === 0) fail(`review record ${file} has no \`model: <name>\` line (${MARK_FORM})`)
-    try { table = reviewerModels(readFileSync(join(root, '.loctx', 'delegation.local.md'), 'utf8')) } catch { /* no personal table */ }
+    if (models.length === 0)
+      fail(`review record ${file} has no \`model: <name>\` line (${MARK_FORM})`)
+    try {
+      table = reviewerModels(readFileSync(join(root, '.loctx', 'delegation.local.md'), 'utf8'))
+    } catch {
+      /* no personal table */
+    }
     const unlisted = table ? models.find((m) => !table.includes(m)) : undefined
-    if (unlisted) fail(`review record model ${unlisted} is not a pl/code-reviewer or pl/doc-reviewer model of .loctx/delegation.local.md (${[...new Set(table)].join(', ')})`)
+    if (unlisted)
+      fail(
+        `review record model ${unlisted} is not a pl/code-reviewer or pl/doc-reviewer model of .loctx/delegation.local.md (${[...new Set(table)].join(', ')})`,
+      )
     const counts = [...text.matchAll(/^important:[ \t]*(\d+)[ \t]*$/gm)].map((m) => Number(m[1]))
-    if (counts.length !== 1) fail(`review record ${file} needs one line \`important: <n>\`, the Important findings still open (0 when none)`)
+    if (counts.length !== 1)
+      fail(
+        `review record ${file} needs one line \`important: <n>\`, the Important findings still open (0 when none)`,
+      )
     open = counts[0]
   } else if (!/^proof:[ \t]*\S/m.test(text)) {
-    fail(`proof record ${file} has no \`proof: ...\` line (a passing reproduction test, the error gone, a grep result, a local edit within the flagged lines)`)
+    fail(
+      `proof record ${file} has no \`proof: ...\` line (a passing reproduction test, the error gone, a grep result, a local edit within the flagged lines)`,
+    )
   }
   const branch = rest[0] || git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')
   let tip
-  try { tip = git(dir, 'rev-parse', '--verify', `refs/heads/${branch}^{commit}`) } catch { fail(`no local branch ${branch}`) }
+  try {
+    tip = git(dir, 'rev-parse', '--verify', `refs/heads/${branch}^{commit}`)
+  } catch {
+    fail(`no local branch ${branch}`)
+  }
   let sha = tip
   if (rest[1]) {
-    try { sha = git(dir, 'rev-parse', '--verify', `${rest[1]}^{commit}`) } catch { fail(`unknown commit ${rest[1]}`) }
-    try { git(dir, 'merge-base', '--is-ancestor', sha, tip) } catch { fail(`${sha} is not the tip of ${branch} or one of its ancestors`) }
+    try {
+      sha = git(dir, 'rev-parse', '--verify', `${rest[1]}^{commit}`)
+    } catch {
+      fail(`unknown commit ${rest[1]}`)
+    }
+    try {
+      git(dir, 'merge-base', '--is-ancestor', sha, tip)
+    } catch {
+      fail(`${sha} is not the tip of ${branch} or one of its ancestors`)
+    }
   }
   const out = recordFile(root, branch)
   mkdirSync(join(root, '.loctx', 'reviews'), { recursive: true })
   if (mode === 'review') {
     writeFileSync(out, `${open === 0 ? sha : 'none'}\nreviewed: ${sha}\nreview: ${file}\n`)
-    console.log(`guard-review: ${open === 0 ? `cleared ${sha}` : `reviewed ${sha} with ${open} Important open, not cleared`} for ${branch} (${out}), review ${file} by ${models.join(', ')}`)
+    console.log(
+      `guard-review: ${open === 0 ? `cleared ${sha}` : `reviewed ${sha} with ${open} Important open, not cleared`} for ${branch} (${out}), review ${file} by ${models.join(', ')}`,
+    )
     return
   }
   let prev = null
-  try { prev = parseRecord(readFileSync(out, 'utf8')) } catch { /* no record yet */ }
-  if (!prev?.reviewed) fail(`no review recorded for ${branch}: run the first review and \`pnpm review:mark --review <file>\` first`)
-  try { git(dir, 'merge-base', '--is-ancestor', prev.reviewed, sha) } catch { fail(`${sha} does not descend from the reviewed commit ${prev.reviewed}; review it`) }
+  try {
+    prev = parseRecord(readFileSync(out, 'utf8'))
+  } catch {
+    /* no record yet */
+  }
+  if (!prev?.reviewed)
+    fail(
+      `no review recorded for ${branch}: run the first review and \`pnpm review:mark --review <file>\` first`,
+    )
+  try {
+    git(dir, 'merge-base', '--is-ancestor', prev.reviewed, sha)
+  } catch {
+    fail(`${sha} does not descend from the reviewed commit ${prev.reviewed}; review it`)
+  }
   // a record left by an earlier branch of the same name: its reviewed commit is already on the default branch (review 1 F-2)
   for (const ref of DEFAULT_REFS) {
     let onDefault = false
-    try { git(dir, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`); git(dir, 'merge-base', '--is-ancestor', prev.reviewed, ref); onDefault = true } catch { /* no such ref, or not merged */ }
-    if (onDefault) fail(`the reviewed commit ${prev.reviewed.slice(0, 12)} is already on ${ref}: the record is from an earlier branch named ${branch}; run the first review and \`pnpm review:mark --review <file>\``)
+    try {
+      git(dir, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`)
+      git(dir, 'merge-base', '--is-ancestor', prev.reviewed, ref)
+      onDefault = true
+    } catch {
+      /* no such ref, or not merged */
+    }
+    if (onDefault)
+      fail(
+        `the reviewed commit ${prev.reviewed.slice(0, 12)} is already on ${ref}: the record is from an earlier branch named ${branch}; run the first review and \`pnpm review:mark --review <file>\``,
+      )
   }
   // both sides of a rename (--no-renames), paths unquoted (-z): review 1 F-3, F-6
-  const changed = git(dir, 'diff', '--name-only', '--no-renames', '-z', prev.reviewed, sha).split('\0').filter(Boolean)
+  const changed = git(dir, 'diff', '--name-only', '--no-renames', '-z', prev.reviewed, sha)
+    .split('\0')
+    .filter(Boolean)
   const risky = riskFiles(changed)
-  if (risky.length) fail(`the commits since the review (${prev.reviewed.slice(0, 12)}..${sha.slice(0, 12)}) touch a risk area (${risky.join(', ')}): review the changed part again and \`pnpm review:mark --review <file>\``)
-  writeFileSync(out, `${sha}\nreviewed: ${prev.reviewed}\n${prev.review ? `review: ${prev.review}\n` : ''}proof: ${file}\n`)
-  console.log(`guard-review: cleared ${sha} for ${branch} by proof ${file} (reviewed ${prev.reviewed}; ${changed.length} files since)`)
+  if (risky.length)
+    fail(
+      `the commits since the review (${prev.reviewed.slice(0, 12)}..${sha.slice(0, 12)}) touch a risk area (${risky.join(', ')}): review the changed part again and \`pnpm review:mark --review <file>\``,
+    )
+  writeFileSync(
+    out,
+    `${sha}\nreviewed: ${prev.reviewed}\n${prev.review ? `review: ${prev.review}\n` : ''}proof: ${file}\n`,
+  )
+  console.log(
+    `guard-review: cleared ${sha} for ${branch} by proof ${file} (reviewed ${prev.reviewed}; ${changed.length} files since)`,
+  )
 }
 
 function selfTest() {
@@ -523,24 +741,128 @@ function selfTest() {
   const okc = (c) => !check(c).error
   t('create ok', okc('gh pr create --head x --base master --title "a b" --draft'), true)
   t('merge ok', okc("gh pr merge 24 --merge --subject 's t'"), true)
-  for (const c of ['/usr/bin/gh pr merge 24', 'gh -Rother/repo pr merge 24', 'gh pr create -Hother',
-    'git push x && gh pr merge 24', 'gh pr create --head=x', 'gh pr create --head o:x', 'gh pr create', 'gh pr merge 24 --admin',
-    'gh pr merge feat', 'GH_REPO=o/r gh pr merge 24', 'gh pr merge 24; gh pr merge 25', 'gh pr merge "24']) t(`block ${c}`, okc(c), false)
-  t('candidates', ['gh pr mer\\ge 24', 'gh api --raw-field=t=x repos/o/r/pulls', '"gh" "pr" "merge"'].map(isCandidate), [true, true, true])
-  t('not candidates', ['git push -u origin x', 'gh pr view 24', 'gh pr checks 24', 'gh pr edit 24 --body-file f', 'gh pr close 22', 'git commit -F msg.txt'].map(isCandidate), [false, false, false, false, false, false])
+  for (const c of [
+    '/usr/bin/gh pr merge 24',
+    'gh -Rother/repo pr merge 24',
+    'gh pr create -Hother',
+    'git push x && gh pr merge 24',
+    'gh pr create --head=x',
+    'gh pr create --head o:x',
+    'gh pr create',
+    'gh pr merge 24 --admin',
+    'gh pr merge feat',
+    'GH_REPO=o/r gh pr merge 24',
+    'gh pr merge 24; gh pr merge 25',
+    'gh pr merge "24',
+  ])
+    t(`block ${c}`, okc(c), false)
+  t(
+    'candidates',
+    ['gh pr mer\\ge 24', 'gh api --raw-field=t=x repos/o/r/pulls', '"gh" "pr" "merge"'].map(
+      isCandidate,
+    ),
+    [true, true, true],
+  )
+  t(
+    'not candidates',
+    [
+      'git push -u origin x',
+      'gh pr view 24',
+      'gh pr checks 24',
+      'gh pr edit 24 --body-file f',
+      'gh pr close 22',
+      'git commit -F msg.txt',
+    ].map(isCandidate),
+    [false, false, false, false, false, false],
+  )
   const cand = (c) => isCandidate(JSON.stringify({ tool_name: 'Bash', tool_input: { command: c } }))
-  t('mentions are data', ['echo "gh pr merge 24" > prompt.md', "grep -n '^codex$' f", "python3 - <<'EOF'\nPR 28 merge, create notes\nEOF"].map(cand), [false, false, false])
-  t('command words are candidates', ['git push x && gh pr merge 24', 'sh -c "gh pr merge 24"', 'env GH_REPO=o/r gh pr create --head b', "gh pr $'\\155erge' 24"].map(cand), [true, true, true, true])
-  t('equal allows', decide({ command: 'gh pr merge 1', branch: 'b', headSha: 'aaa', recorded: 'aaa' }), null)
-  t('create needs no mark', decide({ command: 'gh pr create --head b', branch: 'b', headSha: 'bbb', recorded: null }), null)
-  t('risk paths', riskFiles(['drizzle/0001.sql', 'src/pages/A.vue', 'server/auth.ts', 'src/lib/calc.ts', 'docs/x.md']), ['drizzle/0001.sql', 'server/auth.ts', 'src/lib/calc.ts'])
-  t('risk paths, review 1 F-4/F-5', riskFiles(['server/app.ts', 'server/mcp/index.ts', 'server/mcp/guard.ts', 'server/mcp/limiter.ts', 'server/routes.ts', 'server/docs.ts', 'package.json', 'pnpm-lock.yaml', 'src/pages/B.vue']),
-    ['server/app.ts', 'server/mcp/index.ts', 'server/mcp/guard.ts', 'server/mcp/limiter.ts', 'server/routes.ts', 'package.json', 'pnpm-lock.yaml'])
-  t('old record', parseRecord('abc\nreview: r.md\n'), { cleared: 'abc', reviewed: 'abc', review: 'r.md', proof: null })
+  t(
+    'mentions are data',
+    [
+      'echo "gh pr merge 24" > prompt.md',
+      "grep -n '^codex$' f",
+      "python3 - <<'EOF'\nPR 28 merge, create notes\nEOF",
+    ].map(cand),
+    [false, false, false],
+  )
+  t(
+    'command words are candidates',
+    [
+      'git push x && gh pr merge 24',
+      'sh -c "gh pr merge 24"',
+      'env GH_REPO=o/r gh pr create --head b',
+      "gh pr $'\\155erge' 24",
+    ].map(cand),
+    [true, true, true, true],
+  )
+  t(
+    'equal allows',
+    decide({ command: 'gh pr merge 1', branch: 'b', headSha: 'aaa', recorded: 'aaa' }),
+    null,
+  )
+  t(
+    'create needs no mark',
+    decide({ command: 'gh pr create --head b', branch: 'b', headSha: 'bbb', recorded: null }),
+    null,
+  )
+  t(
+    'risk paths',
+    riskFiles([
+      'drizzle/0001.sql',
+      'src/pages/A.vue',
+      'server/auth.ts',
+      'src/lib/calc.ts',
+      'docs/x.md',
+    ]),
+    ['drizzle/0001.sql', 'server/auth.ts', 'src/lib/calc.ts'],
+  )
+  t(
+    'risk paths, review 1 F-4/F-5',
+    riskFiles([
+      'server/app.ts',
+      'server/mcp/index.ts',
+      'server/mcp/guard.ts',
+      'server/mcp/limiter.ts',
+      'server/routes.ts',
+      'server/docs.ts',
+      'package.json',
+      'pnpm-lock.yaml',
+      'src/pages/B.vue',
+    ]),
+    [
+      'server/app.ts',
+      'server/mcp/index.ts',
+      'server/mcp/guard.ts',
+      'server/mcp/limiter.ts',
+      'server/routes.ts',
+      'package.json',
+      'pnpm-lock.yaml',
+    ],
+  )
+  t('old record', parseRecord('abc\nreview: r.md\n'), {
+    cleared: 'abc',
+    reviewed: 'abc',
+    review: 'r.md',
+    proof: null,
+  })
   t('open record', parseRecord('none\nreviewed: abc\nreview: r.md\n').cleared, null)
-  t('different blocks', decide({ command: 'gh pr merge 1', branch: 'b', headSha: 'bbb', recorded: 'aaa' }) !== null, true)
-  t('reviewer models', reviewerModels('| pl/code-reviewer | openai gpt-x | c |\n| implementer/code | claude y | c |\n| pl/doc-reviewer | claude z | c |'), ['openai gpt-x', 'gpt-x', 'claude z', 'z'])
-  t('several models in one cell', reviewerModels('| pl/code-reviewer | openai model-a, openai model-b | c |'), ['openai model-a', 'model-a', 'openai model-b', 'model-b'])
+  t(
+    'different blocks',
+    decide({ command: 'gh pr merge 1', branch: 'b', headSha: 'bbb', recorded: 'aaa' }) !== null,
+    true,
+  )
+  t(
+    'reviewer models',
+    reviewerModels(
+      '| pl/code-reviewer | openai gpt-x | c |\n| implementer/code | claude y | c |\n| pl/doc-reviewer | claude z | c |',
+    ),
+    ['openai gpt-x', 'gpt-x', 'claude z', 'z'],
+  )
+  t(
+    'several models in one cell',
+    reviewerModels('| pl/code-reviewer | openai model-a, openai model-b | c |'),
+    ['openai model-a', 'model-a', 'openai model-b', 'model-b'],
+  )
   t('collision-free path', recordFile('/p', 'feat/a') !== recordFile('/p', 'feat__a'), true)
   console.log(bad ? `${bad} FAILED` : 'all ok')
   process.exit(bad ? 1 : 0)
@@ -554,33 +876,58 @@ function resolveHead(dir, p) {
     const remote = line ? line.split(/\s+/)[0] : ''
     if (!remote) throw new Error(`branch ${branch} is not on origin; push the branch first`)
     let local = null
-    try { local = git(dir, 'rev-parse', '--verify', `refs/heads/${branch}^{commit}`) } catch { /* no local branch */ }
+    try {
+      local = git(dir, 'rev-parse', '--verify', `refs/heads/${branch}^{commit}`)
+    } catch {
+      /* no local branch */
+    }
     if (!local) throw new Error(`no local branch ${branch}`)
-    if (local !== remote) throw new Error(`local ${branch} (${local}) differs from origin (${remote}); push the branch first`)
+    if (local !== remote)
+      throw new Error(
+        `local ${branch} (${local}) differs from origin (${remote}); push the branch first`,
+      )
     return { branch, headSha: remote }
   }
-  const out = execFileSync(ghBin, ['pr', 'view', ...(p.arg ? [p.arg] : []), '--json', 'headRefName,headRefOid,isCrossRepository'],
-    { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  const out = execFileSync(
+    ghBin,
+    ['pr', 'view', ...(p.arg ? [p.arg] : []), '--json', 'headRefName,headRefOid,isCrossRepository'],
+    { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  )
   const j = JSON.parse(out)
-  if (!j.headRefName || !j.headRefOid || typeof j.isCrossRepository !== 'boolean') throw new Error('gh pr view returned incomplete fields')
-  if (j.isCrossRepository) throw new Error('the pull request comes from a fork; review and merge it by hand')
+  if (!j.headRefName || !j.headRefOid || typeof j.isCrossRepository !== 'boolean')
+    throw new Error('gh pr view returned incomplete fields')
+  if (j.isCrossRepository)
+    throw new Error('the pull request comes from a fork; review and merge it by hand')
   return { branch: j.headRefName, headSha: j.headRefOid }
 }
 
 function hook() {
   let input = ''
-  process.stdin.on('data', (d) => { input += d })
+  process.stdin.on('data', (d) => {
+    input += d
+  })
   const handle = () => {
-    const block = (why) => { console.error(`guard-review: ${why}`); process.exit(2) }
+    const block = (why) => {
+      console.error(`guard-review: ${why}`)
+      process.exit(2)
+    }
     // A non-candidate cannot contain a PR operation, so unreadable or command-less input that is not a
     // candidate is allowed: blocking every call on a format change would stop all work. A Bash call
     // without a string command is the one input-contract failure that is refused.
     let parsed
-    try { parsed = JSON.parse(input) } catch { /* not JSON */ }
+    try {
+      parsed = JSON.parse(input)
+    } catch {
+      /* not JSON */
+    }
     const command = parsed?.tool_input?.command
-    if (parsed?.tool_name === 'Bash' && typeof command !== 'string') block('hook input without a command (tool_name Bash); refusing')
+    if (parsed?.tool_name === 'Bash' && typeof command !== 'string')
+      block('hook input without a command (tool_name Bash); refusing')
     if (!isCandidate(input)) process.exit(0)
-    if (typeof command !== 'string') block(`unreadable hook input that looks like a PR command; refusing. Allowed forms:\n  ${FORMS}`)
+    if (typeof command !== 'string')
+      block(
+        `unreadable hook input that looks like a PR command; refusing. Allowed forms:\n  ${FORMS}`,
+      )
     const p = check(command)
     if (p.error) block(p.error)
     let dir, branch, headSha
@@ -588,7 +935,13 @@ function hook() {
       dir = projectDir()
       ;({ branch, headSha } = resolveHead(dir, p))
     } catch (e) {
-      block(`cannot resolve the branch head for \`gh pr ${p.kind}\` (${String(e.stderr || e.message).trim().split('\n')[0]}); refusing.`)
+      block(
+        `cannot resolve the branch head for \`gh pr ${p.kind}\` (${
+          String(e.stderr || e.message)
+            .trim()
+            .split('\n')[0]
+        }); refusing.`,
+      )
     }
     const why = decide({ command, branch, headSha, recorded: readRecord(dir, branch) })
     if (why) block(why)
@@ -596,8 +949,12 @@ function hook() {
   }
   // fail closed: a parser error, a size or nesting limit, or any other failure refuses the call
   process.stdin.on('end', () => {
-    try { handle() } catch (e) {
-      console.error(`guard-review: failed closed (${String(e?.message ?? e).split('\n')[0]}); refusing. Allowed forms:\n  ${FORMS}`)
+    try {
+      handle()
+    } catch (e) {
+      console.error(
+        `guard-review: failed closed (${String(e?.message ?? e).split('\n')[0]}); refusing. Allowed forms:\n  ${FORMS}`,
+      )
       process.exit(2)
     }
   })

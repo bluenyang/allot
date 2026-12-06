@@ -1,0 +1,61 @@
+<script setup lang="ts">
+// 정보 상자 (board 목록 · 상자 > .fpanel, 360px): on the right of a screen, it only shows the details of the chosen row
+// (no forms: editing is the row's pencil → a big dialog). Title, sections, and a foot line with a link.
+// The design's "고른 카드 내역" head (spec 022 R-4, 자금 흐름): with `amount`, the head shows a small `kind` line, the
+// title larger, the amount in `amountColor` and a `sub` line; the actions (고치기) stay on its right.
+defineProps<{
+  title: string
+  label?: string
+  kind?: string
+  amount?: string
+  amountColor?: string
+  sub?: string
+}>()
+</script>
+
+<template>
+  <aside
+    data-testid="fpanel"
+    class="card fpanel flex min-w-0 flex-[0_1_360px] flex-col rounded-card border border-line bg-panel text-14 max-[760px]:order-1 max-[760px]:flex-[1_1_100%] [&.fbox]:flex-[1_1_280px] max-[760px]:[&.sheet]:fixed max-[760px]:[&.sheet]:right-0 max-[760px]:[&.sheet]:bottom-0 max-[760px]:[&.sheet]:left-0 max-[760px]:[&.sheet]:z-66 max-[760px]:[&.sheet]:max-h-[85vh] max-[760px]:[&.sheet]:overflow-y-auto max-[760px]:[&.sheet]:rounded-t-[12px] max-[760px]:[&.sheet]:rounded-b-none max-[760px]:[&.sheet]:border-b-0 max-[760px]:[&.sheet]:border-line-2 max-[760px]:[&.sheet]:shadow-[0_16px_40px_var(--sh-18)]"
+    :aria-label="label ?? title"
+  >
+    <div
+      v-if="amount !== undefined"
+      class="flex items-start justify-between gap-2.5 border-b border-line pt-4 pr-3 pb-3 pl-4"
+    >
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <small
+          v-if="kind"
+          class="text-12 text-ink-3"
+          >{{ kind }}</small
+        >
+        <h2 class="m-0 text-19 font-bold wrap-anywhere break-keep">{{ title }}</h2>
+        <b
+          class="text-22 font-bold whitespace-nowrap tabular-nums"
+          :class="amountColor ?? 'text-ink'"
+          >{{ amount }}</b
+        >
+        <small
+          v-if="sub"
+          class="text-12 text-ink-3"
+          >{{ sub }}</small
+        >
+      </div>
+      <slot name="actions" />
+    </div>
+    <div
+      v-else
+      class="flex items-start gap-2.5 border-b border-line pt-3.5 pr-3 pb-3 pl-4"
+    >
+      <h2 class="m-0 grow py-1 text-16">{{ title }}</h2>
+      <slot name="actions" />
+    </div>
+    <slot />
+    <div
+      v-if="$slots.foot"
+      class="flex flex-wrap items-center gap-2 rounded-b-card bg-hover px-4 py-3"
+    >
+      <slot name="foot" />
+    </div>
+  </aside>
+</template>

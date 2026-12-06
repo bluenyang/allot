@@ -1,13 +1,20 @@
 <script setup lang="ts">
-// A row of KPI tiles (spec 019 S-6, kit `.kpis` / `.wk`): three or four equal columns; one per line on a phone.
-defineProps<{ n?: 3 | 4; label?: string }>()
+// KPI 줄 (board): 3-up (들어옴 · 보냄 · 여유, `.kpis`) or 4-up (the 현황 equation 들어옴 − 보냄 − 빠짐 = 여유, `.wk.n4`:
+// the icon goes up beside the name). One tile per line on a phone.
+defineProps<{ n: 3 | 4 }>()
 </script>
 
 <template>
-  <div class="kpis" :style="{ '--n': n ?? 3 }" role="group" :aria-label="label"><slot /></div>
+  <div
+    v-if="n === 4"
+    class="wk n4 grid grid-cols-[repeat(var(--n,_3),_minmax(0,_1fr))] gap-2.5 [--n:4] max-[760px]:grid-cols-[1fr]! max-[760px]:gap-1.5 [.dsys_.is-phone_&]:grid-cols-[1fr]! [.dsys_.is-phone_&]:gap-1.5"
+  >
+    <slot />
+  </div>
+  <div
+    v-else
+    class="kpis grid grid-cols-[repeat(3,_minmax(0,_1fr))]! gap-2.5! max-[760px]:grid-cols-[1fr]! max-[760px]:gap-1.5! [.dsys_.is-phone_&]:grid-cols-[1fr]! [.dsys_.is-phone_&]:gap-1.5!"
+  >
+    <slot />
+  </div>
 </template>
-
-<style>
-.kpis{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px}
-@media (max-width:760px){.kpis{grid-template-columns:1fr;gap:6px}}
-</style>

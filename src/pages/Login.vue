@@ -1,7 +1,13 @@
 <script setup lang="ts">
+// Sign-in (the board's login card, NextSystem 틀 · 화면 부품 > 로그인 카드): email and password, the sign-in methods
+// the server offers, and the error. The logic is the one the old screen had (spec 006, spec 013 A-37).
 import { onMounted, ref } from 'vue'
-import { authClient } from '../lib/auth-client'
+
+import Icon from '../components/ui/Icon.vue'
+import LoginCard from '../components/ui/LoginCard.vue'
+import PasswordInput from '../components/ui/PasswordInput.vue'
 import { lang, t } from '../i18n'
+import { authClient } from '../lib/auth-client'
 import { loadMethods, startSocial, takeErrorFromUrl, type Method } from '../lib/auth-ui'
 
 /** Opened by a mobile app (#app-login): after signing in, the browser goes back to the app. */
@@ -25,17 +31,25 @@ async function submit() {
   err.value = ''
   busy.value = true
   // The language goes along so a lockout answer (spec 013 A-37) comes in the screen's language.
-  const { error } = await authClient.signIn.email({ email: email.value.trim(), password: password.value }, { headers: { 'accept-language': lang.value } })
+  const { error } = await authClient.signIn.email(
+    { email: email.value.trim(), password: password.value },
+    { headers: { 'accept-language': lang.value } },
+  )
   busy.value = false
   if (!error) return
   err.value =
     // spec 013 A-37: the server's lockout answer names the minutes left, the same for any email.
-    error.code === 'LOGIN_LOCKED' && error.message ? error.message
-    : error.status === 429 ? t('login.tooMany')
-    : error.status === 401 ? t('login.wrong')
-    : error.code === 'BANNED_USER' ? t('login.banned')
-    : error.code === 'PENDING_APPROVAL' ? t('login.pending')
-    : t('login.failed')
+    error.code === 'LOGIN_LOCKED' && error.message
+      ? error.message
+      : error.status === 429
+        ? t('login.tooMany')
+        : error.status === 401
+          ? t('login.wrong')
+          : error.code === 'BANNED_USER'
+            ? t('login.banned')
+            : error.code === 'PENDING_APPROVAL'
+              ? t('login.pending')
+              : t('login.failed')
 }
 
 async function social(id: string) {
@@ -52,58 +66,123 @@ async function social(id: string) {
 </script>
 
 <template>
-  <div class="lg">
-    <main class="login">
-      <section class="lcard" aria-labelledby="l-t">
-        <div class="brand"><span class="logo" aria-hidden="true">A</span><span class="bn"><b>Allot</b><small>{{ t('login.tagline') }}</small></span></div>
-        <div class="pbody">
-          <h1 id="l-t">{{ t('login.title') }}</h1>
-          <p v-if="appReturn" class="note">{{ t('login.returnNote') }}</p>
-          <p v-if="methods === null" class="note">{{ t('common.loading') }}</p>
-          <form v-if="hasPassword()" class="pw" @submit.prevent="submit">
-            <div class="field"><label for="l-email">{{ t('login.email') }}</label><input id="l-email" v-model="email" class="in" type="email" autocomplete="username" required></div>
-            <div class="field"><label for="l-pw">{{ t('login.password') }}</label><input id="l-pw" v-model="password" class="in" type="password" autocomplete="current-password" required></div>
-            <button class="btn pri" type="submit" :disabled="busy">{{ busy ? t('login.submitting') : t('login.submit') }}</button>
-          </form>
-          <p v-if="hasPassword() && externals().length" class="or" aria-hidden="true">{{ t('login.or') }}</p>
-          <div v-if="externals().length" class="ext">
-            <button v-for="m in externals()" :key="m.id" class="btn" type="button" :disabled="busy" @click="social(m.id)">{{ t('login.with', { name: m.name }) }}</button>
+  <div class="flex min-h-[100vh] max-w-full min-w-0 [flex:1_1_100%] flex-col">
+    <main
+      class="flex max-w-full min-w-0 flex-1 items-start justify-center px-4 pt-22 pb-10 max-[760px]:items-start max-[760px]:gap-4! max-[760px]:p-4!"
+    >
+      <LoginCard
+        :title="t('login.title')"
+        :tagline="t('login.tagline')"
+        title-id="l-t"
+      >
+        <p
+          v-if="appReturn"
+          class="m-0 flex items-center gap-2 rounded-[8px] bg-tile px-3 py-2.5 text-13 text-label"
+        >
+          <Icon name="phone" />{{ t('login.returnNote') }}
+        </p>
+        <p
+          v-if="methods === null"
+          class="m-0 flex items-center gap-2 rounded-[8px] bg-tile px-3 py-2.5 text-13 text-label"
+        >
+          {{ t('common.loading') }}
+        </p>
+        <form
+          v-if="hasPassword()"
+          class="contents"
+          @submit.prevent="submit"
+        >
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-1.5"
+          >
+            <label
+              data-testid="field-label"
+              class="m-0 block text-13 font-semibold text-label"
+              for="l-email"
+              >{{ t('login.email') }}</label
+            ><input
+              id="l-email"
+              v-model="email"
+              class="block h-11 w-full rounded-[10px] border border-line bg-field px-3 py-0 text-15 text-ink"
+              type="email"
+              autocomplete="username"
+              required
+            />
           </div>
-          <p v-if="methods !== null && !methods.length" class="err">{{ t('login.noMethods') }}</p>
-          <p v-if="err" class="err" role="alert">{{ err }}</p>
+          <div
+            data-testid="field"
+            class="fld flex min-w-0 flex-col gap-1.5"
+          >
+            <label
+              data-testid="field-label"
+              class="m-0 block text-13 font-semibold text-label"
+              for="l-pw"
+              >{{ t('login.password') }}</label
+            ><PasswordInput
+              id="l-pw"
+              v-model="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button
+            class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-brand bg-brand px-4 py-0 text-15 font-semibold whitespace-nowrap text-on-brand no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
+            type="submit"
+            :disabled="busy"
+          >
+            <Icon
+              class="h-4 w-4"
+              name="login"
+            />{{ busy ? t('login.submitting') : t('login.submit') }}
+          </button>
+        </form>
+        <p
+          v-if="hasPassword() && externals().length"
+          class="m-0 flex items-center gap-2.5 text-12 text-ink-3 before:h-0.25 before:flex-1 before:bg-line after:h-0.25 after:flex-1 after:bg-line"
+          aria-hidden="true"
+        >
+          {{ t('login.or') }}
+        </p>
+        <div
+          v-if="externals().length"
+          class="flex flex-col gap-2.5"
+        >
+          <button
+            v-for="m in externals()"
+            :key="m.id"
+            class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 text-15 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
+            type="button"
+            :disabled="busy"
+            @click="social(m.id)"
+          >
+            {{ t('login.with', { name: m.name }) }}
+          </button>
         </div>
-      </section>
+        <p
+          v-if="methods !== null && !methods.length"
+          class="m-0 flex items-start gap-2 rounded-[8px] border border-warn-line bg-warn-box px-3 py-2.5 text-13 text-warn-ink"
+          role="alert"
+        >
+          <Icon name="alert" /><span>{{ t('login.noMethods') }}</span>
+        </p>
+        <p
+          v-if="err"
+          class="m-0 flex items-start gap-2 rounded-[8px] border border-warn-line bg-warn-box px-3 py-2.5 text-13 text-warn-ink"
+          role="alert"
+        >
+          <Icon name="alert" /><span>{{ err }}</span>
+        </p>
+      </LoginCard>
     </main>
-    <footer class="foot-bar">
-      <div class="fl"><b>Allot</b><span class="mono">v{{ version }}</span><span aria-hidden="true">·</span><span>{{ t('shell.footerTagline') }}</span></div>
-      <div>{{ t('shell.dataNote') }}</div>
+    <footer
+      class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-none border-t border-t-line bg-card px-8 py-4 text-12 text-ink-3 max-[760px]:flex-col max-[760px]:px-4! max-[760px]:py-3.5! max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+    >
+      <span
+        ><b>Allot</b> <span class="font-['IBM_Plex_Mono',_monospace]">v{{ version }}</span> ·
+        {{ t('shell.footerTagline') }}</span
+      >
+      <span>{{ t('shell.dataNote') }}</span>
     </footer>
   </div>
 </template>
-
-<style scoped>
-.lg{min-height:100vh;display:flex;flex-direction:column}
-.login{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 16px}
-.lcard{width:400px;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pop);overflow:hidden;box-shadow:var(--shadow-login)}
-.brand{display:flex;align-items:center;gap:10px;padding:20px 24px 16px;border-bottom:1px solid var(--border)}
-.bn{display:flex;flex-direction:column}
-.bn b{font-weight:700;font-size:17px}
-.bn small{font-size:11px;color:var(--subtle)}
-.pbody{padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px}
-h1{margin:0;font-size:18px;font-weight:700}
-.pw,.ext{display:flex;flex-direction:column;gap:16px}
-.ext{gap:12px}
-.field{gap:0}
-.field label{font-size:13px;margin-bottom:6px}
-.lcard .in{height:44px;font-size:14px;padding:0 12px}
-.lcard .btn{height:44px;width:100%}
-.or{margin:0;text-align:center;font-size:12px;color:var(--muted)}
-.err{margin:0;color:var(--neg-text);font-size:13px}
-.note{margin:0;font-size:13px;color:var(--muted)}
-.foot-bar{padding:16px 32px;flex-direction:row;align-items:center}
-@media (max-width:760px){
-  .login{padding:24px 16px;align-items:flex-start}
-  .lcard{margin-top:48px}
-  .foot-bar{flex-direction:column;align-items:flex-start;padding:14px 16px}
-}
-</style>

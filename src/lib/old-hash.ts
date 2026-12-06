@@ -7,11 +7,14 @@
 // `#app-login?return=…` (the mobile app's sign-in, spec 006 S-6) and an empty hash give null and are
 // left alone; any other hash that is not an old app address shows the overview, as `read()` did.
 
-export interface NewAddress { path: string; query: Record<string, string | null> }
+export interface NewAddress {
+  path: string
+  query: Record<string, string | null>
+}
 
 export const SPEND_TABS = ['general', 'inst', 'subs'] as const
 export const SETTINGS_TABS = ['general', 'theme', 'ai', 'security'] as const
-const PLAIN = ['pay', 'events', 'pending', 'history', 'admin', 'dev']
+const PLAIN = new Set(['pay', 'events', 'pending', 'history', 'admin', 'dev'])
 
 /** The query of a hash (`#spend/subs?x=1&add` → { x: '1', add: null }); a key without a value is null. */
 function hashQuery(q: string): Record<string, string | null> {
@@ -32,14 +35,15 @@ export function fromOldHash(hash: string): NewAddress | null {
   const rawQuery = at < 0 ? '' : body.slice(at + 1)
   const query = hashQuery(rawQuery)
   // `#subs?add%61` opened the editor in 0.1.5 (raw test); the decoded key is `adda`, so add the key the page looks for.
-  if (RAW_ADD.test(rawQuery) && !Object.keys(query).some((k) => /^add(?!\w)/.test(k))) query.add = null
+  if (RAW_ADD.test(rawQuery) && !Object.keys(query).some((k) => /^add(?!\w)/.test(k)))
+    query.add = null
   const tab = (tabs: readonly string[]) => (tabs.includes(sub) ? sub : tabs[0]!)
   if (head === '' || head === 'home') return { path: '/', query }
   if (head === 'account') return { path: '/settings/security', query }
   if (head === 'subs') return { path: '/spend/subs', query }
   if (head === 'spend') return { path: `/spend/${tab(SPEND_TABS)}`, query }
   if (head === 'settings') return { path: `/settings/${tab(SETTINGS_TABS)}`, query }
-  if (PLAIN.includes(head)) return { path: `/${head}`, query }
+  if (PLAIN.has(head)) return { path: `/${head}`, query }
   return { path: '/', query } // unknown: the overview, as `read()` showed
 }
 

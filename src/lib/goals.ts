@@ -6,19 +6,38 @@
 // still sends. 멈추기 writes its stop month (in the database, revertible); 계속 보내기 is kept with the account's bell marks
 // (spec 016 S-1, src/lib/notice-marks.ts: per account and maturity month, not in the change history), so every device agrees.
 import { computed } from 'vue'
-import { addYm, goalAlerts, itemSent, lastBalance, maturityAlerts, monthMoney, needsHolidays, sendKind, ymd, type AccountState, type GoalAlert } from './calc'
-import { offDays } from './holidays-lazy'
-import { store } from './store'
-import { marks, saveMarks } from './notice-marks'
+
 import type { Account, ScheduleItem } from '../data/types'
+import {
+  addYm,
+  goalAlerts,
+  groupOf,
+  itemSent,
+  lastBalance,
+  maturityAlerts,
+  monthMoney,
+  needsHolidays,
+  sendKind,
+  ymd,
+  type AccountState,
+  type GoalAlert,
+} from './calc'
+import { offDays } from './holidays-lazy'
+import { marks, saveMarks } from './notice-marks'
 import { localToday } from './now'
+import { store } from './store'
 
 /**
  * The dates the goal check needs holidays for: from the month before the earliest last balance record of an account with a
  * goal (where its projection starts) to three months after `today` (the stop month is this month or the next). Null when no
  * account has a goal and a record, or when no rule moves a date for holidays (the three dates' or a schedule item's, `needsHolidays`).
  */
-export function goalOffRange(st: Pick<AccountState, 'accounts' | 'balances' | 'settings'> & { schedules?: readonly ScheduleItem[] }, todayYmd: string): [string, string] | null {
+export function goalOffRange(
+  st: Pick<AccountState, 'accounts' | 'balances' | 'settings'> & {
+    schedules?: readonly ScheduleItem[]
+  },
+  todayYmd: string,
+): [string, string] | null {
   if (!needsHolidays(st.settings, st.schedules)) return null
   let first = ''
   for (const a of st.accounts) {
@@ -40,9 +59,16 @@ export function goalOffRange(st: Pick<AccountState, 'accounts' | 'balances' | 's
 export function accountSendIn(acc: Account, st: AccountState, ym: string): number {
   const a = st.accounts.find((x) => x.id === acc.id) ?? acc
   // a Savings / Investment item: its item amount, and what targets linked to it send (spec 019 S-37), as any account
-  const item = a.group ? itemSent(a, st, ym) : 0
-  const linked = new Set(st.targets.filter((t) => sendKind(t) && t.accountId === a.id).map((t) => t.id))
-  return item + monthMoney(st, ym).dist.rows.filter((r) => linked.has(r.key)).reduce((s, r) => s + r.amount, 0)
+  const item = groupOf(a) ? itemSent(a, st, ym) : 0
+  const linked = new Set(
+    st.targets.filter((t) => sendKind(t) && t.accountId === a.id).map((t) => t.id),
+  )
+  return (
+    item +
+    monthMoney(st, ym)
+      .dist.rows.filter((r) => linked.has(r.key))
+      .reduce((s, r) => s + r.amount, 0)
+  )
 }
 
 export interface StopPreview {
@@ -56,11 +82,20 @@ export interface StopPreview {
 /** What "멈추기" changes (S-7): the month's item amount and remainder, worked out on a copy where the account has `stopFrom`. */
 export function stopPreview(st: AccountState, alert: GoalAlert): StopPreview {
   const month = alert.stopFrom
-  const after: AccountState = { ...st, accounts: st.accounts.map((a) => (a.id === alert.account.id ? { ...a, stopFrom: month } : a)) }
+  const after: AccountState = {
+    ...st,
+    accounts: st.accounts.map((a) => (a.id === alert.account.id ? { ...a, stopFrom: month } : a)),
+  }
   return {
     month,
-    send: { before: accountSendIn(alert.account, st, month), after: accountSendIn(alert.account, after, month) },
-    remainder: { before: monthMoney(st, month).dist.remainder, after: monthMoney(after, month).dist.remainder },
+    send: {
+      before: accountSendIn(alert.account, st, month),
+      after: accountSendIn(alert.account, after, month),
+    },
+    remainder: {
+      before: monthMoney(st, month).dist.remainder,
+      after: monthMoney(after, month).dist.remainder,
+    },
   }
 }
 
@@ -68,8 +103,13 @@ export function stopPreview(st: AccountState, alert: GoalAlert): StopPreview {
 export const goalCards = computed(() => {
   const now = ymd(localToday())
   const range = goalOffRange(store, now)
-  const off: ReadonlySet<string> = range ? offDays(store.holidaySets, range[0], range[1]) ?? new Set() : new Set()
-  return goalAlerts(store, now, off).map((alert) => ({ alert, preview: stopPreview(store, alert) }))
+  const off: ReadonlySet<string> = range
+    ? (offDays(store.holidaySets, range[0], range[1]) ?? new Set())
+    : new Set()
+  return goalAlerts(store, now, off).map((alert) => ({
+    alert,
+    preview: stopPreview(store, alert),
+  }))
 })
 
 // ---------- maturity cards (S-15) ----------
@@ -85,10 +125,17 @@ export const maturityCards = computed(() => {
   const now = ymd(localToday())
   const s = store.settings
   // only the next transfer month needs the holidays (this month's transfer date)
-  const off: ReadonlySet<string> = !needsHolidays(s, store.schedules) ? new Set()
-    : offDays(store.holidaySets, `${addYm(now.slice(0, 7), -1)}-01`, `${addYm(now.slice(0, 7), 3)}-01`) ?? new Set()
+  const off: ReadonlySet<string> = !needsHolidays(s, store.schedules)
+    ? new Set()
+    : (offDays(
+        store.holidaySets,
+        `${addYm(now.slice(0, 7), -1)}-01`,
+        `${addYm(now.slice(0, 7), 3)}-01`,
+      ) ?? new Set())
   const done = marks.kept
-  return maturityAlerts(store, now, off, (id, ym) => done.has(maturityKey(id, ym))).map((alert) => ({ alert, preview: stopPreview(store, alert) }))
+  return maturityAlerts(store, now, off, (id, ym) => done.has(maturityKey(id, ym))).map(
+    (alert) => ({ alert, preview: stopPreview(store, alert) }),
+  )
 })
 
 /** How many goal and maturity cards wait: counted with the AI proposals in 대기 중인 변경 and on the sidebar badge (S-7, S-15). */

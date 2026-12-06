@@ -65,22 +65,50 @@ const canonical = (t: string) => t === '' || groupMoney(t) === t
  * a paste or any text with a comma not in thousands position is kept as it is and reads as "not a number".
  * Deleting a generated separator (Delete before "1|,234", Backspace after it) removes the neighbouring digit instead.
  */
-export function editMoney(prev: string, raw: string, caret: number, inputType = ''): { text: string; caret: number } {
+export function editMoney(
+  prev: string,
+  raw: string,
+  caret: number,
+  inputType = '',
+): { text: string; caret: number } {
   let i = 0
   while (i < prev.length && i < raw.length && prev[i] === raw[i]) i++
   let j = 0
-  while (j < prev.length - i && j < raw.length - i && prev[prev.length - 1 - j] === raw[raw.length - 1 - j]) j++
+  while (
+    j < prev.length - i &&
+    j < raw.length - i &&
+    prev[prev.length - 1 - j] === raw[raw.length - 1 - j]
+  )
+    j++
   const removed = prev.slice(i, prev.length - j)
   const added = raw.slice(i, raw.length - j)
   let base = raw
   let at = caret
-  if (/^delete/.test(inputType) && added === '' && removed.length === 1 && /[, ]/.test(removed) && canonical(prev)) {
+  if (
+    inputType.startsWith('delete') &&
+    added === '' &&
+    removed.length === 1 &&
+    /[, ]/.test(removed) &&
+    canonical(prev)
+  ) {
     const k = inputType.endsWith('Forward') ? i : i - 1
-    if (k >= 0 && k < raw.length) { base = raw.slice(0, k) + raw.slice(k + 1); at = k }
+    if (k >= 0 && k < raw.length) {
+      base = raw.slice(0, k) + raw.slice(k + 1)
+      at = k
+    }
   }
-  const text = canonical(prev) && !/[, ]/.test(added) ? groupMoney(base) : parseMoney(base).kind === 'ok' ? groupMoney(base) : base
+  const text =
+    canonical(prev) && !/[, ]/.test(added)
+      ? groupMoney(base)
+      : parseMoney(base).kind === 'ok'
+        ? groupMoney(base)
+        : base
   const want = nonSep(base.slice(0, at))
-  let n = 0, pos = 0
-  while (pos < text.length && n < want) { if (!/[, ]/.test(text[pos]!)) n++; pos++ }
+  let n = 0,
+    pos = 0
+  while (pos < text.length && n < want) {
+    if (!/[, ]/.test(text[pos]!)) n++
+    pos++
+  }
   return { text, caret: at >= base.length ? text.length : pos }
 }
