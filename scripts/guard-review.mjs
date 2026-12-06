@@ -516,16 +516,18 @@ export const RISK_PATHS = [
   /^apps\/api\/src\/crypto\//,
   /^apps\/api\/src\/oauth[^/]*$/,
   /^apps\/api\/src\/app-login\.ts$/,
-  /^apps\/api\/src\/(?:account-password|password-[^/]+|api-key-policy|keys|admin[^/]*|token-crypto)\.ts$/,
+  // spec 024 plan 2: a module split into a folder of the same name (e.g. admin-routes/) stays a risk path
+  /^apps\/api\/src\/(?:account-password|password-[^/]+|api-key-policy|keys|admin[^/]*|token-crypto)(?:\.ts|\/.+\.ts)$/,
   /^apps\/api\/src\/(?:outgo|fx-[^/]+)\.ts$/,
   // the session gate of /api, every write's rules and records, input validation, deletion; the MCP endpoint (review 1 F-4)
-  /^apps\/api\/src\/(?:app|routes|ops|changes|proposals|validation|retention|state)\.ts$/,
+  /^apps\/api\/src\/(?:app|routes|ops|changes|proposals|validation|retention|state)(?:\.ts|\/.+\.ts)$/,
   /^apps\/api\/src\/mcp\//,
   // the start-up gate (master key, migrations, admin, key policy, RLS check), OIDC token checks, the figures a
   // proposal shows before it is confirmed, and the shell parser both guards depend on (review 2 R2-1, R2-2)
   /^apps\/api\/src\/(?:index|providers|preview)\.ts$/,
   /^scripts\/shell-words\.mjs$/,
-  /^packages\/core\/src\/calc\.ts$/,
+  // the pure domain: every calculation of money, dates and figures (calc.ts was split by domain in spec 024 plan 2)
+  /^packages\/core\/src\//,
   /^\.github\//,
   /^Dockerfile$/,
   /^docker\//,
@@ -814,9 +816,19 @@ function selfTest() {
       'src/pages/A.vue',
       'apps/api/src/auth.ts',
       'packages/core/src/calc.ts',
+      'packages/core/src/spending/rounds.ts',
+      'apps/api/src/ops/apply.ts',
+      'apps/api/src/admin-routes/users.ts',
       'docs/x.md',
     ]),
-    ['apps/api/drizzle/0001.sql', 'apps/api/src/auth.ts', 'packages/core/src/calc.ts'],
+    [
+      'apps/api/drizzle/0001.sql',
+      'apps/api/src/auth.ts',
+      'packages/core/src/calc.ts',
+      'packages/core/src/spending/rounds.ts',
+      'apps/api/src/ops/apply.ts',
+      'apps/api/src/admin-routes/users.ts',
+    ],
   )
   t(
     'risk paths, review 1 F-4/F-5',
