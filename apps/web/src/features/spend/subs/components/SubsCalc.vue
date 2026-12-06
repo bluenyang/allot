@@ -38,7 +38,8 @@ const { calcs, chartFrom, pick, series, shares } = props.calc
     </div>
   </div>
   <div
-    class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+    data-ltool
+    class="group/ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
   >
     <b class="text-14">{{ t('subscriptions.needed12') }}</b>
     <span class="grow" />

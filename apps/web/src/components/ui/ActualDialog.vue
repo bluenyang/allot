@@ -90,7 +90,10 @@ const title = computed(() => `${props.act ? t('kit.actEdit') : t('kit.actAdd')} 
     :width="600"
     @close="emit('close')"
   >
-    <div class="adlg contents">
+    <div
+      data-adlg
+      class="group/adlg contents"
+    >
       <SumLine
         :name="name"
         :sub="when"

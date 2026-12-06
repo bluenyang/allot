@@ -36,8 +36,9 @@ defineEmits<{ pick: [key: string] }>()
       <button
         class="flex min-h-14 w-full cursor-pointer items-center gap-2.5 border-0 border-t border-t-pale bg-card px-4 py-2 text-left text-14 text-ink"
         type="button"
+        data-trow
         :class="[
-          'trow',
+          'group/trow',
           {
             'on bg-brand-soft!': selected === r.key,
             '[background-image:linear-gradient(var(--line-2),_var(--line-2))] [background-size:2px_100%] [background-position:23px_0] [background-repeat:no-repeat] pl-10!':

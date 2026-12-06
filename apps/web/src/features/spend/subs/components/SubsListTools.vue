@@ -13,7 +13,8 @@ const { status, statusOpts, q, cat, catOpts, path, pathOpts, shown } = props.row
 
 <template>
   <div
-    class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+    data-ltool
+    class="group/ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
   >
     <Seg
       class="max-w-full! overflow-x-auto!"
@@ -21,7 +22,9 @@ const { status, statusOpts, q, cat, catOpts, path, pathOpts, shown } = props.row
       :items="statusOpts"
       :label="t('subscriptions.byStatus')"
     />
-    <span class="spsearch inline-flex items-center gap-1.5 text-ink-3 max-[760px]:w-full"
+    <span
+      data-spsearch
+      class="group/spsearch inline-flex items-center gap-1.5 text-ink-3 max-[760px]:w-full"
       ><Icon
         name="search"
         :size="16" /><TextInput

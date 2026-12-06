@@ -26,7 +26,10 @@ const emit = defineEmits<{ action: [index: number] }>()
       />
     </div>
     <slot name="notice" />
-    <div class="bsrc2 grid grid-cols-[repeat(auto-fit,_minmax(180px,_1fr))] p-0">
+    <div
+      data-bsrc2
+      class="group/bsrc2 grid grid-cols-[repeat(auto-fit,_minmax(180px,_1fr))] p-0"
+    >
       <div
         class="flex min-w-0 flex-col gap-1 border-l border-l-line px-4.5 py-3.5 first:[border-left:0] max-[760px]:border-t max-[760px]:border-t-line max-[760px]:[border-left:0] max-[760px]:first:[border-top:0]"
         v-for="(c, i) in cells"

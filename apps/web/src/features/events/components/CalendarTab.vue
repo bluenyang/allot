@@ -42,7 +42,8 @@ const { open, canOpen } = ed
 
       <!-- the chosen day on a phone, right under the grid (the design's phone board) -->
       <section
-        class="scard evday hidden min-w-0 flex-col flex-col! gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
+        data-evday
+        class="scard group/evday hidden min-w-0 flex-col flex-col! gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:flex! max-[760px]:p-3"
         data-testid="events-day-phone"
       >
         <h2 class="m-0 m-0! text-15 text-16! font-bold">

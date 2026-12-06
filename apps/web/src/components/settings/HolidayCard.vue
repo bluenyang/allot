@@ -153,7 +153,8 @@ const setEdit = ref<{ set: HolidaySet | null } | null>(null)
     </span>
     <ul
       v-if="showYear"
-      class="sethl m-0 list-none [columns:2_220px] p-0 text-13"
+      data-sethl
+      class="group/sethl m-0 list-none [columns:2_220px] p-0 text-13"
     >
       <li
         v-if="!yearHolidays"

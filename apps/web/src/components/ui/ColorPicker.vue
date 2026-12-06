@@ -90,7 +90,8 @@ function pkey(e: KeyboardEvent) {
       />
       <span
         ref="pop"
-        class="cppop fixed z-41 flex max-h-80 w-66 min-w-45 flex-col gap-2 overflow-y-auto rounded-[10px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)]"
+        data-cppop
+        class="group/cppop fixed z-41 flex max-h-80 w-66 min-w-45 flex-col gap-2 overflow-y-auto rounded-[10px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)]"
         role="dialog"
         :aria-label="t('kit.pickColour', { v: model })"
         @keydown="pkey"

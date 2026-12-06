@@ -48,7 +48,8 @@ const acts = (r: GeneralRow) => rowActs(r, on, md)
     data-testid="spend-general"
   >
     <div
-      class="ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+      data-ltool
+      class="group/ltool flex flex-wrap items-center gap-2 border-b border-b-pale bg-panel px-5 py-2.5 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
     >
       <Seg
         class="max-w-full! overflow-x-auto!"

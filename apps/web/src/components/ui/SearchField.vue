@@ -18,7 +18,7 @@ const inner = computed(() =>
 <template>
   <label
     :class="[
-      'box-border flex h-10 w-70 max-w-full items-center gap-2 rounded-[10px] border border-line bg-field px-3 py-0 text-ink-3 focus-within:border-brand [&_.ic]:size-4 max-[760px]:[.hbar_&]:w-full',
+      'box-border flex h-10 w-70 max-w-full items-center gap-2 rounded-[10px] border border-line bg-field px-3 py-0 text-ink-3 focus-within:border-brand max-[760px]:group-data-hbar/hbar:w-full [&_.ic]:size-4',
       attrs.class,
     ]"
     :style="attrs.style as never"

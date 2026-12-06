@@ -17,7 +17,8 @@ const { open, canOpen, adding } = ed
     :aria-label="dayText(selected)"
   >
     <section
-      class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:hidden! max-[760px]:p-3"
+      data-evday
+      class="scard group/evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:hidden! max-[760px]:p-3"
       data-testid="events-day"
     >
       <h2 class="m-0 m-0! text-15 text-17! font-bold">

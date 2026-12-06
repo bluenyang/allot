@@ -173,7 +173,10 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
             focusable
           />
         </div>
-        <div class="rcb flex items-center justify-between gap-2.5">
+        <div
+          data-rcb
+          class="group/rcb flex items-center justify-between gap-2.5"
+        >
           <span
             data-testid="nm"
             class="nm flex min-w-0 flex-col gap-0.5"
