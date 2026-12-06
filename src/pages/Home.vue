@@ -47,7 +47,7 @@ import Switch from '../components/ui/Switch.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import TextButton from '../components/ui/TextButton.vue'
 import TextInput from '../components/ui/TextInput.vue'
-import { mark, NONE, type Tone } from '../components/ui/tone'
+import { HUE, mark, NONE, type Tone } from '../components/ui/tone'
 import type { EventKind } from '../data/types'
 import { t, lang, type MessageKey } from '../i18n'
 import { effectOf, expectedOf, recordOf, type ActualOf } from '../lib/actuals'
@@ -559,7 +559,7 @@ const payOf = (p: DuePay): ActualOf =>
     ? { kind: 'sub', sub: p.sub, ym: ymOfDay(ymd(p.date)) }
     : { kind: 'round', spending: p.spending, round: p.round }
 /** An event's dot: neutral (a colour there would mean money in or out); one in progress darker. */
-const evDot = (state: string) => (state === 'doing' ? NONE.ink : NONE.mark)
+const evDot = (state: string) => (state === 'doing' ? HUE['none-ink'].mark : NONE.mark)
 
 // ---------- the actual-amount dialog (spec 020 R-3, R-5) ----------
 interface ActOpen {
