@@ -136,7 +136,13 @@
           {
             "patterns": [
               {
-                "group": ["@allot/api", "@allot/api/*", "**/apps/api/**"],
+                "group": [
+                  "@allot/api",
+                  "@allot/api/*",
+                  "**/apps/api/**",
+                  "**/api/src/**",
+                  "**/api/drizzle/**"
+                ],
                 "message": "the web app never imports the API: talk to it over HTTP (src/lib/api.ts)."
               },
               {
@@ -174,7 +180,8 @@
                   "vue/*",
                   "@vue/*",
                   "reka-ui",
-                  "reka-ui/*"
+                  "reka-ui/*",
+                  "**/web/src/**"
                 ],
                 "message": "the API never imports the web app or Vue."
               }
