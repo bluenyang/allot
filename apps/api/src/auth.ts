@@ -1,7 +1,4 @@
 import { apiKey } from '@better-auth/api-key'
-import { cimd } from '@better-auth/cimd'
-import { fetchClientMetadataResource } from '@better-auth/cimd/node'
-import { mcp } from '@better-auth/mcp'
 // Better Auth. Login and access methods are plugins and options on this instance.
 //
 // The instance is built from the login-method configuration (server/auth-config.ts: defaults ←
@@ -17,24 +14,19 @@ import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { admin } from 'better-auth/plugins/admin'
 import { bearer } from 'better-auth/plugins/bearer'
 import { genericOAuth } from 'better-auth/plugins/generic-oauth'
-import { jwt } from 'better-auth/plugins/jwt'
 import { oneTimeToken } from 'better-auth/plugins/one-time-token'
 
 import { ADMIN_CLOSED_PATHS, adminCanSignInWithout, afterAdminPath, guardAdminPath } from './admin'
 import { APP_RETURN_URLS } from './app-login'
-import { EXTERNAL, loadAuthConfig, usable, type AuthConfig, type ProviderId } from './auth-config'
+import { EXTERNAL, loadAuthConfig, usable, type AuthConfig } from './auth-config'
 import { afterNewUser, makeValidateUserInfo, newUserFields, refusePending } from './auth-policy'
+import { CLOSED_PATHS, methodOf } from './auth/methods'
+import { oauthPlugins } from './auth/oauth-plugins'
+import { parseOrigins } from './auth/origins'
 import * as authSchema from './db/auth-schema'
 import { db } from './db/client'
 import { m, MsgError, text, langOfCtx } from './messages'
-import {
-  isOAuthPath,
-  mcpResource,
-  OAUTH_SCOPES,
-  oauthPathOpen,
-  oauthPossible,
-  publicBase,
-} from './oauth'
+import { isOAuthPath, oauthPathOpen } from './oauth'
 import { afterSignIn, guardPasswordPath } from './password-policy'
 import { fetchDiscovery, oidcProviders, socialProviders, type Discovery } from './providers'
 import { dropTokenUpdates, sealNewAccountTokens } from './token-crypto'
@@ -42,25 +34,7 @@ import { dropTokenUpdates, sealNewAccountTokens } from './token-crypto'
 const secret = process.env.BETTER_AUTH_SECRET
 if (!secret || secret.length < 32) throw new Error('BETTER_AUTH_SECRET must be set (32+ chars)')
 
-/** TRUSTED_ORIGINS: comma-separated origins (scheme://host[:port]); unset or empty = development behaviour. */
-export function parseOrigins(raw: string | undefined): string[] | undefined {
-  const list = (raw ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
-  if (!list.length) return undefined
-  for (const o of list) {
-    let u: URL
-    try {
-      u = new URL(o)
-    } catch {
-      throw new Error(`TRUSTED_ORIGINS: not a URL: ${o}`)
-    }
-    if (u.origin !== o.replace(/\/$/, ''))
-      throw new Error(`TRUSTED_ORIGINS: give only scheme://host[:port], got ${o}`)
-  }
-  return list.map((o) => o.replace(/\/$/, ''))
-}
+export { parseOrigins }
 const TRUSTED_ORIGINS = parseOrigins(process.env.TRUSTED_ORIGINS)
 
 /** Header the Vite proxy sets from the socket address; clients cannot reach the api directly. */
@@ -73,71 +47,6 @@ let currentIssuer: string | undefined
 export const getOidcIssuer = () => currentIssuer
 
 const deny = (code: string, message: string) => APIError.from('FORBIDDEN', { code, message })
-
-/** Which login method a Better Auth path starts or completes, if any. */
-function methodOf(ctx: {
-  path: string
-  body?: unknown
-  params?: Record<string, string | undefined>
-}): ProviderId | 'unknown' | undefined {
-  if (ctx.path === '/sign-in/email') return 'password'
-  if (ctx.path === '/sign-in/social' || ctx.path === '/link-social') {
-    const p = (ctx.body as { provider?: unknown } | undefined)?.provider
-    return typeof p === 'string' && ['oidc', 'github', 'google'].includes(p)
-      ? (p as ProviderId)
-      : 'unknown'
-  }
-  if (ctx.path === '/callback/:id') {
-    const p = ctx.params?.id
-    return p && ['oidc', 'github', 'google'].includes(p) ? (p as ProviderId) : 'unknown'
-  }
-  return undefined
-}
-
-/** Better Auth endpoints that hand out stored provider tokens: nothing uses them in 0.1.2 and the tokens are sealed. */
-const CLOSED_PATHS = ['/get-access-token', '/refresh-token', '/account-info']
-
-/**
- * The OAuth authorization server for /mcp (spec 015 S-2–S-8, S-12). Installed only when the public URL can carry it
- * (https, or http on loopback: server/oauth.ts oauthPossible); whether its paths answer is the switch, checked in the hook.
- */
-function oauthPlugins() {
-  if (!oauthPossible()) return []
-  const base = publicBase()
-  return [
-    // Signs the access tokens (EdDSA keys in `jwks`, private keys encrypted). The issuer is the origin, so the
-    // authorization server metadata sits at the root /.well-known/oauth-authorization-server (server/app.ts).
-    // No set-auth-jwt header on sessions and no /token: the app's own sessions stay cookies.
-    jwt({ disableSettingJwtHeader: true, jwt: { issuer: base } }),
-    mcp({
-      resource: mcpResource(base),
-      // Both are the app's screens (src/Root.vue): sign in, then the consent screen.
-      loginPage: '/oauth/login',
-      consentPage: '/oauth/consent',
-      scopes: OAUTH_SCOPES,
-      // S-8: a refresh token is used once; a second use is refused (no 30 s window).
-      refreshTokenReuseInterval: 0,
-      // S-3: dynamic registration for every client (open while the switch is on), with CIMD next to it.
-      allowDynamicClientRegistration: true,
-      allowUnauthenticatedClientRegistration: true,
-      // Native clients (Claude Code, Codex, Gemini CLI) that leave out application_type and call back on
-      // loopback register as native; web clients keep the exact redirect rules.
-      clientRegistrationDefaultApplicationType: 'infer',
-      // S-12: the plugin's defaults, written out.
-      accessTokenExpiresIn: 3600,
-      refreshTokenExpiresIn: 30 * 24 * 3600,
-      codeExpiresIn: 600,
-      rateLimit: {
-        register: { window: 60, max: 5 },
-        token: { window: 60, max: 20 },
-        authorize: { window: 60, max: 30 },
-      },
-    }),
-    // S-3: Client ID Metadata Documents, fetched only through the package's Node transport (resolve once, public
-    // addresses only, pinned connection, no redirects).
-    cimd({ fetchClientMetadataResource, metadataProfile: 'mcp-2026-07-28' }),
-  ]
-}
 
 export function buildAuth(cfg: AuthConfig, discovery?: Discovery) {
   const password = usable(cfg, 'password')
