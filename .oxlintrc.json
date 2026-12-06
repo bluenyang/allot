@@ -86,7 +86,31 @@
                 "message": "core knows no database, server or auth."
               },
               {
-                "group": ["node:*"],
+                "group": [
+                  "node:*",
+                  "assert",
+                  "buffer",
+                  "child_process",
+                  "crypto",
+                  "dns",
+                  "events",
+                  "fs",
+                  "fs/*",
+                  "http",
+                  "https",
+                  "net",
+                  "os",
+                  "path",
+                  "path/*",
+                  "process",
+                  "stream",
+                  "stream/*",
+                  "tls",
+                  "url",
+                  "util",
+                  "worker_threads",
+                  "zlib"
+                ],
                 "message": "core is pure: no Node built-ins."
               },
               {
@@ -141,7 +165,8 @@
                   "@allot/api/*",
                   "**/apps/api/**",
                   "**/api/src/**",
-                  "**/api/drizzle/**"
+                  "**/api/drizzle/**",
+                  "@allot/api/**"
                 ],
                 "message": "the web app never imports the API: talk to it over HTTP (src/lib/api.ts)."
               },
@@ -155,7 +180,31 @@
                   "better-auth/adapters/*",
                   "@hono/*",
                   "@modelcontextprotocol/*",
-                  "node:*"
+                  "node:*",
+                  "assert",
+                  "buffer",
+                  "child_process",
+                  "crypto",
+                  "dns",
+                  "events",
+                  "fs",
+                  "fs/*",
+                  "http",
+                  "https",
+                  "net",
+                  "os",
+                  "path",
+                  "path/*",
+                  "process",
+                  "stream",
+                  "stream/*",
+                  "tls",
+                  "url",
+                  "util",
+                  "worker_threads",
+                  "zlib",
+                  "drizzle-orm/**",
+                  "better-auth/node"
                 ],
                 "message": "the web app runs in the browser: no database, server or Node code."
               }
