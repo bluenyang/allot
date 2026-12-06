@@ -77,7 +77,7 @@ export async function deleteInSheet(page: Page, title: string | RegExp) {
 }
 
 export async function noSaveError(page: Page) {
-  await expect(page.locator('.save-err')).toHaveCount(0)
+  await expect(page.locator('[data-testid="save-error"]')).toHaveCount(0)
 }
 
 /** Pick an option of a Select (spec 010 S-13) by label, or by stored value as a string. */
