@@ -6,8 +6,8 @@ import type { Debt } from '@allot/core/data/types'
 // (pressing the chosen one again clears it: Chips `clearable`); 계획 is a two-line text. useEditor; delete asks first.
 import { computed, ref, watch } from 'vue'
 
+import { useDebtMethod } from '../../features/events/useDebtMethod'
 import { t } from '../../i18n'
-import { DEBT_METHODS, debtMethodLabel, isDebtMethod } from '../../lib/labels'
 import { useEditor } from '../../lib/useEditor'
 import Button from '../ui/Button.vue'
 import Chips from '../ui/Chips.vue'
@@ -60,39 +60,7 @@ const principal = computed({
   },
 })
 
-// 상환 방식: a stored value that is none of the three is the text of 기타; an empty one selects nothing.
-const OTHER = 'other'
-const otherOpen = ref(!!props.initial?.method && !isDebtMethod(props.initial.method))
-const other = ref(otherOpen.value ? props.initial!.method : '')
-const methodOpts = computed(() => [
-  ...DEBT_METHODS.map((m) => ({ id: m as string, label: debtMethodLabel(m) })),
-  { id: OTHER, label: t('timeline.methodOther') },
-])
-const method = computed({
-  get: () =>
-    otherOpen.value
-      ? OTHER
-      : edit.value && isDebtMethod(edit.value.method)
-        ? edit.value.method
-        : '',
-  set: (id: string) => {
-    if (id === OTHER) {
-      otherOpen.value = true
-      edit.value!.method = other.value
-    } else {
-      otherOpen.value = false
-      edit.value!.method = id
-    }
-  },
-})
-function clearMethod() {
-  if (otherOpen.value) return // 기타 pressed again stays 기타 with its text, as before
-  otherOpen.value = false
-  edit.value!.method = ''
-}
-watch(other, (v) => {
-  if (otherOpen.value && edit.value) edit.value.method = v
-})
+const { otherOpen, other, methodOpts, method, clearMethod } = useDebtMethod(edit, props.initial)
 const asking = ref(false)
 async function remove() {
   asking.value = false
