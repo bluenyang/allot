@@ -120,7 +120,11 @@ const digits = (s: string) => {
 // spec 022 R-4: the month's reflection card is the aside's "이 돈이 나가는 곳": three rows, in the same order as the card's
 // three columns before (여유에서 빠지는 돈 · 구독 이체에 더하는 돈 · N월 여유), each a kit PanelRow (.mkrow: name, line, amount)
 const card = (page: Page) => page.getByTestId('spend-goes')
-const col = (page: Page, i: number) => card(page).locator('[data-testid="mkrow"]').nth(i)
+// the first and the last row carry their own testid (strip-out, spend-rest) in place of mkrow: the three in page order
+const col = (page: Page, i: number) =>
+  card(page)
+    .locator('[data-testid="strip-out"], [data-testid="mkrow"], [data-testid="spend-rest"]')
+    .nth(i)
 const big = async (page: Page, i: number) =>
   digits(await col(page, i).locator('[data-testid="am"] b').first().innerText())
 /** The amounts written in a row's line (`일반 ₩1, 할부 ₩2`; `구독 통장 이체 ₩1 → ₩2 · …`), in order. */
@@ -210,9 +214,16 @@ test('(S-5) a negative remainder says 모자라요, keeps other amounts, and lin
     await expect(rem.locator('[data-testid="am"] b')).toContainText('−₩')
     expect(await big(page, 2)).toBe(rem0 - 900_000_000)
     await expect(card(page).getByText('모자라요', { exact: true })).toBeVisible()
-    await expect(rem).toContainText('다른 금액은 자동으로 바꾸지 않아요')
+    // the sentence is the card's ? help now (the app's one drawn bubble, on hover)
+    const help = card(page).getByRole('button', { name: '도움말', exact: true })
+    await expect(async () => {
+      await help.hover()
+      await expect(page.getByRole('tooltip')).toContainText('다른 금액은 자동으로 바꾸지 않아요', {
+        timeout: 500,
+      })
+    }).toPass()
     // spec 022: the link goes to 자금 흐름 (월급 분배's address since spec 019) on the page's month
-    const link = card(page).getByRole('link', { name: '월급 분배에서 조정 →' })
+    const link = card(page).getByRole('link', { name: '흐름 열기' })
     await expect(link).toHaveAttribute('href', `/flow?ym=${thisYm()}`)
     await link.click()
     await expect(page).toHaveURL(/\/flow\?ym=\d{4}-\d{2}$/)
