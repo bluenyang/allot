@@ -26,14 +26,14 @@ defineEmits<{ click: [e: MouseEvent] }>()
 // One class per meaning: the kind picks the colours (plain ink 3, pri brand, danger red on hover, on filled brand), `sm`
 // 32px, `head` the page head's bordered square. In a dialog (`group-data-dlg/dlg`) the button is 40px.
 const BASE =
-  'inline-grid flex-none cursor-pointer place-items-center rounded-full border-0 p-0 [transition:background-color_0.12s_ease,color_0.12s_ease] group-data-dlg/dlg:size-10 [.racts_&]:aria-disabled:cursor-default [.racts_&]:aria-disabled:opacity-38 [.racts_&]:aria-disabled:hover:bg-transparent [.racts_&]:aria-disabled:hover:text-ink-3 [.toast_&]:text-line-2 [.toast_&]:hover:bg-label [.toast_&]:hover:text-on-label'
+  'inline-grid flex-none cursor-pointer place-items-center rounded-full border-0 p-0 [transition:background-color_0.12s_ease,color_0.12s_ease] group-data-dlg/dlg:size-10 group-data-racts/racts:aria-disabled:cursor-default group-data-racts/racts:aria-disabled:opacity-38 group-data-racts/racts:aria-disabled:hover:bg-transparent group-data-racts/racts:aria-disabled:hover:text-ink-3 group-data-toast/toast:text-line-2 group-data-toast/toast:hover:bg-label group-data-toast/toast:hover:text-on-label'
 const KIND = {
   plain:
     'bg-transparent text-ink-3 hover:bg-ibh hover:text-ink active:bg-iba aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
-  pri: 'bg-transparent text-brand hover:bg-brand-soft hover:text-brand-h active:bg-iba [.racts_&]:text-ink-3 [.racts_&]:hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
+  pri: 'bg-transparent text-brand hover:bg-brand-soft hover:text-brand-h active:bg-iba group-data-racts/racts:text-ink-3 group-data-racts/racts:hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
   danger:
-    'bg-transparent text-ink-3 hover:bg-warn-soft hover:text-warn-ink active:bg-iba [.racts_&]:hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
-  on: 'bg-brand text-on-brand hover:bg-brand-h [.racts_&]:text-ink-3 [.racts_&]:hover:text-ink',
+    'bg-transparent text-ink-3 hover:bg-warn-soft hover:text-warn-ink active:bg-iba group-data-racts/racts:hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
+  on: 'bg-brand text-on-brand hover:bg-brand-h group-data-racts/racts:text-ink-3 group-data-racts/racts:hover:text-ink',
 }
 const cls = computed(() =>
   props.head

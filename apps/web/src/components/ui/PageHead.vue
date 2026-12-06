@@ -49,7 +49,8 @@ defineEmits<{ csv: []; add: []; secondary: [] }>()
     >
       <div
         v-if="$slots.month || csv"
-        class="phm flex flex-wrap items-center gap-2 max-[760px]:flex-[1_1_100%] max-[760px]:flex-nowrap"
+        data-phm
+        class="group/phm flex flex-wrap items-center gap-2 max-[760px]:flex-[1_1_100%] max-[760px]:flex-nowrap"
       >
         <slot name="month" />
         <IconButton

@@ -67,23 +67,25 @@ function esc(e: KeyboardEvent) {
 
 <template>
   <component
-    class="max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:flex max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:min-w-0 max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:[flex:1_1_auto]"
+    class="max-[760px]:[&:is(span)]:has-[[data-mp]]:[[data-phm]>&]:flex max-[760px]:[&:is(span)]:has-[[data-mp]]:[[data-phm]>&]:min-w-0 max-[760px]:[&:is(span)]:has-[[data-mp]]:[[data-phm]>&]:[flex:1_1_auto]"
     :is="field ? 'div' : 'span'"
     :class="{ 'flex flex-wrap items-center gap-1.5': field }"
     ><span
-      class="relative inline-flex max-[760px]:[.phm_&]:flex max-[760px]:[.phm_&]:min-w-0 max-[760px]:[.phm_&]:[flex:1_1_auto]"
+      class="group/mp relative inline-flex max-[760px]:group-data-phm/phm:flex max-[760px]:group-data-phm/phm:min-w-0 max-[760px]:group-data-phm/phm:[flex:1_1_auto]"
       ref="root"
-      :class="['mp', { sm, r: right }]"
+      data-mp
+      :data-sm="sm ? '' : undefined"
+      :data-r="right ? '' : undefined"
       @keydown="esc"
     >
       <span
-        class="inline-flex items-center gap-0.5 rounded-[10px] border border-line bg-card p-0.75 group-data-dlg/dlg:h-11 group-data-dlg/dlg:p-1 max-[760px]:[.phm_&]:min-w-0 max-[760px]:[.phm_&]:flex-1"
+        class="inline-flex items-center gap-0.5 rounded-[10px] border border-line bg-card p-0.75 group-data-dlg/dlg:h-11 group-data-dlg/dlg:p-1 max-[760px]:group-data-phm/phm:min-w-0 max-[760px]:group-data-phm/phm:flex-1"
         role="group"
         :aria-label="group ?? t('kit.month')"
       >
         <button
           data-testid="mpstep"
-          class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
+          class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 group-data-sm/mp:h-7 group-data-sm/mp:w-7 hover:bg-hover-2 hover:text-ink"
           type="button"
           :aria-label="t('kit.prevMonth')"
           @click="go(addMonths(shown, -1))"
@@ -96,7 +98,8 @@ function esc(e: KeyboardEvent) {
         <button
           data-testid="mptrig"
           ref="trig"
-          class="mptrig inline-flex h-8.5 min-w-46.5 cursor-pointer items-center justify-start gap-1.75 rounded-[7px] border-0 bg-transparent px-2 py-0 text-14 font-semibold tracking-[-0.01em] text-ink tabular-nums group-data-dlg/dlg:min-w-37.5 group-data-dlg/dlg:text-15 hover:bg-hover-2 aria-[expanded=true]:bg-hover-2 [.mp.sm_&]:h-7 [.mp.sm_&]:min-w-26 [.mp.sm_&]:text-13 max-[760px]:[.phm_&]:min-w-0 max-[760px]:[.phm_&]:flex-1"
+          data-mptrig
+          class="inline-flex h-8.5 min-w-46.5 cursor-pointer items-center justify-start gap-1.75 rounded-[7px] border-0 bg-transparent px-2 py-0 text-14 font-semibold tracking-[-0.01em] text-ink tabular-nums group-data-dlg/dlg:min-w-37.5 group-data-dlg/dlg:text-15 group-data-sm/mp:h-7 group-data-sm/mp:min-w-26 group-data-sm/mp:text-13 hover:bg-hover-2 aria-[expanded=true]:bg-hover-2 max-[760px]:group-data-phm/phm:min-w-0 max-[760px]:group-data-phm/phm:flex-1"
           type="button"
           :data-value="model ?? ''"
           aria-haspopup="dialog"
@@ -108,7 +111,7 @@ function esc(e: KeyboardEvent) {
             name="calendar"
             :size="16"
           /><span
-            class="flex-1 text-left max-[760px]:[.phm_.mptrig>&]:overflow-hidden max-[760px]:[.phm_.mptrig>&]:text-ellipsis max-[760px]:[.phm_.mptrig>&]:whitespace-nowrap"
+            class="flex-1 text-left max-[760px]:[[data-phm]_[data-mptrig]>&]:overflow-hidden max-[760px]:[[data-phm]_[data-mptrig]>&]:text-ellipsis max-[760px]:[[data-phm]_[data-mptrig]>&]:whitespace-nowrap"
             >{{ label }}</span
           ><Icon
             class="first:text-brand"
@@ -118,7 +121,7 @@ function esc(e: KeyboardEvent) {
         </button>
         <button
           data-testid="mpstep"
-          class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
+          class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 group-data-sm/mp:h-7 group-data-sm/mp:w-7 hover:bg-hover-2 hover:text-ink"
           type="button"
           :aria-label="t('kit.nextMonth')"
           @click="go(addMonths(shown, 1))"
@@ -131,7 +134,7 @@ function esc(e: KeyboardEvent) {
         <button
           data-testid="mpstep"
           v-tip="t('kit.thisMonth')"
-          class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 hover:bg-hover-2 hover:text-ink aria-[disabled=true]:cursor-default aria-[disabled=true]:opacity-35 aria-[disabled=true]:hover:bg-transparent [.mp.sm_&]:h-7 [.mp.sm_&]:w-7"
+          class="inline-grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 group-data-sm/mp:h-7 group-data-sm/mp:w-7 hover:bg-hover-2 hover:text-ink aria-[disabled=true]:cursor-default aria-[disabled=true]:opacity-35 aria-[disabled=true]:hover:bg-transparent"
           type="button"
           :aria-label="t('kit.thisMonth')"
           :aria-disabled="atNow ? 'true' : 'false'"

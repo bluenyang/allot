@@ -64,7 +64,9 @@ const emit = defineEmits<{
       :off="c.off"
     />
     <!-- rule 6: the row's actions are icons in one zone: 실제 금액, 회차 보기 (opens the rounds), 고치기 -->
-    <span class="racts inline-flex flex-none items-center justify-end gap-2.5 self-end"
+    <span
+      data-racts
+      class="group/racts inline-flex flex-none items-center justify-end gap-2.5 self-end"
       ><span class="inline-flex items-center justify-end gap-0.5">
         <IconButton
           v-if="c.of"

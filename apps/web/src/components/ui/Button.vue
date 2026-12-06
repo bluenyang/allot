@@ -28,7 +28,7 @@ const props = defineProps<{
 // One class per meaning: the kind picks the colours, `sm` / `head` the size; the `[.x_&]:` classes are the places the
 // button sits in (a dialog, the login card, a toast, …), which set their own height or width.
 const BASE =
-  'inline-flex items-center justify-center gap-1.5 py-0 border whitespace-nowrap no-underline disabled:cursor-not-allowed disabled:opacity-50 [&_.ic]:size-4 group-data-dlg/dlg:h-10 [.toast_&]:h-8 [.toast_&]:border-ink-2 [.toast_&]:bg-transparent [.toast_&]:text-tip-ink [.toast_&]:hover:bg-transparent [.lbody_&]:h-11 [.lbody_&]:w-full [.lbody_&]:text-15 max-[760px]:[.rcb_&]:min-h-11 max-[760px]:[.pc2-f_&]:min-h-11 [.setrule>&]:self-start [.lacts_&]:flex-1'
+  'inline-flex items-center justify-center gap-1.5 py-0 border whitespace-nowrap no-underline disabled:cursor-not-allowed disabled:opacity-50 [&_.ic]:size-4 group-data-dlg/dlg:h-10 group-data-toast/toast:h-8 group-data-toast/toast:border-ink-2 group-data-toast/toast:bg-transparent group-data-toast/toast:text-tip-ink group-data-toast/toast:hover:bg-transparent [.lbody_&]:h-11 [.lbody_&]:w-full [.lbody_&]:text-15 max-[760px]:[.rcb_&]:min-h-11 max-[760px]:[.pc2-f_&]:min-h-11 [.setrule>&]:self-start [.lacts_&]:flex-1'
 const KIND = {
   plain: 'border-line bg-card font-medium text-ink hover:bg-hover',
   pri: 'border-brand bg-brand font-semibold text-on-brand',
