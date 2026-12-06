@@ -94,26 +94,36 @@ export function incomeLedger(st: Parameters<typeof incomeAt>[0], ym: string, n =
     .reverse()
     .map((m) => {
       const at = incomeAt(st, m)
-      const lines: LedgerLine[] = at.rows
-        .filter((r) => r.expected > 0 || r.received !== null)
-        .map((r) => {
-          const itemId = r.key === 'salary' ? null : r.key
-          const receipts = receiptsOf(st, itemId, m)
-          return {
-            ym: m,
-            key: r.key,
-            itemId,
-            name: r.name,
-            day: r.day,
-            ...(r.date ? { date: r.date } : {}),
-            expected: r.expected,
-            received: r.received,
-            receipts,
-            got: lastDate(receipts),
-          }
-        })
+      const lines = monthLines(st, m).filter(isWritten)
       return { ym: m, lines, extras: at.extras }
     })
+}
+
+/** A line that expects something or has something written: the 받은 돈 table lists only these. */
+export const isWritten = (l: Pick<LedgerLine, 'expected' | 'received'>) =>
+  l.expected > 0 || l.received !== null
+
+/**
+ * Every regular line of month `ym` (incomeAt's rows) with its receipts, also one that expects ₩0 and has nothing written:
+ * the table leaves that one out, but its 정기 수입 row still takes an actual amount (spec 020 R-5).
+ */
+export function monthLines(st: Parameters<typeof incomeAt>[0], ym: string): LedgerLine[] {
+  return incomeAt(st, ym).rows.map((r) => {
+    const itemId = r.key === 'salary' ? null : r.key
+    const receipts = receiptsOf(st, itemId, ym)
+    return {
+      ym,
+      key: r.key,
+      itemId,
+      name: r.name,
+      day: r.day,
+      ...(r.date ? { date: r.date } : {}),
+      expected: r.expected,
+      received: r.received,
+      receipts,
+      got: lastDate(receipts),
+    }
+  })
 }
 
 /**

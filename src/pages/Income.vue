@@ -52,6 +52,8 @@ import {
   incomeFigures,
   incomeHistory,
   incomeLedger,
+  isWritten,
+  monthLines,
   newExtraDate,
   receiptsOf,
   type LedgerLine,
@@ -286,40 +288,42 @@ watch(ym, () => {
   ledgerMonths.value = 6
 })
 const ledger = computed(() => incomeLedger(store, ym.value, ledgerMonths.value))
+/** A regular line as a row of the table (and of 정기 수입). */
+function lineRow(l: LedgerLine, current: boolean): Row {
+  const name = lineName(l)
+  const memo =
+    l.receipts.length === 1
+      ? (l.receipts[0]!.note ?? '')
+      : l.receipts.length > 1
+        ? t('income.receiptsN', { n: l.receipts.length })
+        : ''
+  const note = [
+    lineWhen(l) || t('income.noteRegular'),
+    current ? t('income.noteThisMonth') : '',
+    l.got ? t('dashboard.home.gotOn', { date: mdd(l.got) }) : '',
+    memo,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return {
+    key: `${l.ym}:${l.key}`,
+    ym: l.ym,
+    date: lineDate(l),
+    name,
+    note,
+    accountId: lineAccount(l),
+    expected: fmtMoney(l.expected),
+    got: l.received === null ? '—' : fmtMoney(l.received),
+    mark: lineMark(l, name),
+    open: l.received === null,
+    line: l,
+    current,
+  }
+}
 const rows = computed<Row[]>(() =>
   ledger.value.flatMap((m) => {
     const current = m.ym === ym.value
-    const lines = m.lines.map((l): Row => {
-      const name = lineName(l)
-      const memo =
-        l.receipts.length === 1
-          ? (l.receipts[0]!.note ?? '')
-          : l.receipts.length > 1
-            ? t('income.receiptsN', { n: l.receipts.length })
-            : ''
-      const note = [
-        lineWhen(l) || t('income.noteRegular'),
-        current ? t('income.noteThisMonth') : '',
-        l.got ? t('dashboard.home.gotOn', { date: mdd(l.got) }) : '',
-        memo,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-      return {
-        key: `${m.ym}:${l.key}`,
-        ym: m.ym,
-        date: lineDate(l),
-        name,
-        note,
-        accountId: lineAccount(l),
-        expected: fmtMoney(l.expected),
-        got: l.received === null ? '—' : fmtMoney(l.received),
-        mark: lineMark(l, name),
-        open: l.received === null,
-        line: l,
-        current,
-      }
-    })
+    const lines = m.lines.map((l) => lineRow(l, current))
     const extras = m.extras.map((x): Row => ({
       key: `${m.ym}:x:${x.id}`,
       ym: m.ym,
@@ -338,6 +342,15 @@ const rows = computed<Row[]>(() =>
   }),
 )
 const monthRows = computed(() => rows.value.filter((r) => r.current && r.line))
+/** The month's lines that expect ₩0 and have nothing written: not in the table, but their 정기 수입 row takes an actual amount. */
+const zeroRows = computed(() =>
+  monthLines(store, ym.value)
+    .filter((l) => !isWritten(l))
+    .map((l) => lineRow(l, true)),
+)
+const regularRow = (itemId: string | null) =>
+  monthRows.value.find((r) => r.line!.itemId === itemId) ??
+  zeroRows.value.find((r) => r.line!.itemId === itemId)
 /** a line's name in its buttons: the month's own lines by name, an earlier month's with its date */
 const rowName = (r: Row) => (r.current ? r.name : `${r.name} ${mdd(r.date)}`)
 
@@ -352,7 +365,7 @@ const regular = computed(() => [
     rule: salaryRule.value,
     accountId: store.settings.payAccountId || null,
     amount: store.settings.netPay,
-    row: monthRows.value.find((r) => r.line!.itemId === null),
+    row: regularRow(null),
   },
   ...store.incomes.map((i) => ({
     id: i.id as string | null,
@@ -362,7 +375,7 @@ const regular = computed(() => [
       .filter(Boolean)
       .join(' · '),
     amount: i.amount,
-    row: monthRows.value.find((r) => r.line!.itemId === i.id),
+    row: regularRow(i.id),
   })),
 ])
 
@@ -463,6 +476,7 @@ const openRow = (r: Row) => {
 function writeFirst() {
   const r =
     monthRows.value.find((x) => x.open && x.line!.expected > 0) ??
+    zeroRows.value.find((x) => x.open) ??
     monthRows.value.find((x) => x.line!.itemId === null) ??
     monthRows.value[0]
   if (r?.line) openLine(r.line)
