@@ -1,24 +1,15 @@
 <script setup lang="ts">
-import {
-  addYm,
-  lastBalance,
-  maturityAmount,
-  maturityOf,
-  needsHolidays,
-  ymLabel,
-} from '@allot/core/calc'
-import type { Account } from '@allot/core/data/types'
 // 만기 일정 (spec 013 S-15; spec 022 R-4 in the kit's table): the Savings items whose term reads "N개월" or "YYYY-MM까지"
 // and that have a `from` month (`maturityOf`), by maturity month: 받을 돈 (before tax, no interest) = the projected
 // balance before the maturity month when the item has a balance record, else what the plan sends it until then
 // (`maturityAmount`); 만기 후 = the account's `afterMaturity` (its "정해 두기" / 고치기 opens the item editor's second
 // step). Items without a readable term are not listed; the line under the table names them.
-import { computed } from 'vue'
+import { ymLabel } from '@allot/core/calc'
+import type { Account } from '@allot/core/data/types'
 
+import { useMaturity } from '../../features/budget/useMaturity'
 import { t } from '../../i18n'
 import { fmtMoney } from '../../lib/display'
-import { offDays } from '../../lib/holidays-lazy'
-import { store } from '../../lib/store'
 import Button from '../ui/Button.vue'
 import DataTable from '../ui/DataTable.vue'
 import EmptyState from '../ui/EmptyState.vue'
@@ -31,49 +22,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ edit: [id: string] }>()
 
-const read = computed(() => props.items.map((a) => ({ a, m: maturityOf(a) })))
-const unread = computed(() => read.value.filter((x) => !x.m).map((x) => x.a.name))
-/** Holidays from the earliest balance record of a listed item to the month after the last maturity (none without a shift). */
-const off = computed<ReadonlySet<string>>(() => {
-  const listed = read.value.filter((x) => x.m)
-  if (!listed.length || !needsHolidays(store.settings, store.schedules)) return new Set()
-  let first = `${props.now}-01`
-  let last = props.now
-  for (const { a, m } of listed) {
-    const rec = lastBalance(store.balances, a.id)
-    if (rec && rec.date < first) first = rec.date
-    if (m!.ym > last) last = m!.ym
-  }
-  return (
-    offDays(store.holidaySets, `${addYm(first.slice(0, 7), -1)}-01`, `${addYm(last, 1)}-01`) ??
-    new Set()
-  )
-})
-const rows = computed(() =>
-  read.value
-    .filter((x) => x.m)
-    .map(({ a, m }) => {
-      const got = maturityAmount(a, store, off.value, m!)
-      return {
-        id: a.id,
-        name: a.name,
-        ym: m!.ym,
-        months: m!.months,
-        amount: got.amount,
-        projected: got.projected,
-        state: m!.ym < props.now ? 'past' : m!.ym === props.now ? 'now' : '',
-        stopped: !!a.stopFrom,
-        after: a.afterMaturity?.trim() ?? '',
-      }
-    })
-    .sort((x, y) => (x.ym < y.ym ? -1 : x.ym > y.ym ? 1 : 0)),
-)
-const columns = computed(() => [
-  { key: 'ym' as const, label: t('budget.maturity.colWhen') },
-  { key: 'name' as const, label: t('budget.maturity.colName') },
-  { key: 'amount' as const, label: t('budget.maturity.colAmount'), right: true },
-  { key: 'after' as const, label: t('budget.maturity.colAfter') },
-])
+const { unread, rows, columns } = useMaturity(props)
 </script>
 
 <template>
