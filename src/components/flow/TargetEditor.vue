@@ -333,7 +333,7 @@ async function confirmDelete() {
         <ReadValue v-else>{{ groupSum }}</ReadValue>
         <span
           :class="takenBy ? 'text-warn-ink' : undefined"
-          class="mhint m-0 text-13 leading-[1.45] text-ink-3"
+          class="m-0 min-h-[1.45em] text-13 leading-[1.45] text-ink-3"
           data-testid="mode-hint"
           :aria-description="modeHint"
           >{{ modeLine }}</span
@@ -475,10 +475,3 @@ async function confirmDelete() {
     </template>
   </Dialog>
 </template>
-
-<style scoped>
-/* the mode's one short line keeps its height, so the fields under it never move */
-.mhint {
-  min-height: 1.45em;
-}
-</style>

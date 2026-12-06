@@ -122,7 +122,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
   </p>
   <div
     v-else-if="limited"
-    class="boot"
+    class="grid justify-items-start gap-2.5 p-6"
     role="status"
   >
     <p class="text-12 text-ink-3">{{ t('boot.tooMany') }}</p>
@@ -134,11 +134,12 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
   <OAuthConsent v-else-if="oauthPage === 'consent'" />
   <div
     v-else-if="appReturn"
-    class="boot"
+    class="grid justify-items-start gap-2.5 p-6"
     role="status"
   >
     <p
       v-if="relay === 'error'"
+      class="m-0 text-warn-ink"
       role="alert"
     >
       {{ relayError }}
@@ -153,10 +154,11 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
   <App v-else-if="status.loaded" />
   <div
     v-else
-    class="boot"
+    class="grid justify-items-start gap-2.5 p-6"
   >
     <p
       v-if="status.error"
+      class="m-0 text-warn-ink"
       role="alert"
     >
       {{ status.error }}
@@ -178,16 +180,3 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
   </div>
   <Tooltip />
 </template>
-
-<style scoped>
-.boot {
-  padding: 24px;
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-}
-.err {
-  margin: 0;
-  color: var(--warn-ink);
-}
-</style>

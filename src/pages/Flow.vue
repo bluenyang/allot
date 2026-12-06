@@ -1317,7 +1317,7 @@ function exportCsv() {
           v-if="pick"
           #actions
         >
-          <div class="btns flex-none justify-end">
+          <div class="flex flex-none flex-wrap items-center justify-end gap-2">
             <Button
               v-if="boxEdit"
               sm
@@ -1394,7 +1394,7 @@ function exportCsv() {
             <div
               v-for="x in transfersThisMonth"
               :key="x.l.key"
-              class="lrow2"
+              class="flex items-center gap-0.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1"
               data-testid="sched-transfer"
             >
               <PanelRow
@@ -1435,7 +1435,7 @@ function exportCsv() {
             <div
               v-for="r in phaseRows"
               :key="r.p.id"
-              class="lrow2"
+              class="flex items-center gap-0.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1"
               data-testid="phase-row"
               :data-phase="r.p.name"
             >
@@ -1476,7 +1476,7 @@ function exportCsv() {
             <div
               v-for="n in absent"
               :key="n.id"
-              class="lrow2"
+              class="flex items-center gap-0.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1"
               data-testid="absent-row"
               :data-name="n.name"
             >
@@ -1542,7 +1542,7 @@ function exportCsv() {
               >{{ phaseView.p.note }}</span
             >
           </PanelSection>
-          <div class="btns abtns">
+          <div class="flex flex-wrap items-center gap-2 border-b border-b-pale px-4 py-3.5">
             <Button
               sm
               icon="pencil"
@@ -1605,7 +1605,7 @@ function exportCsv() {
                 : t('mf.poolNote', { name: titleOf(pickedIncome.to), pay: payName })
             }}</Note>
           </PanelSection>
-          <div class="btns abtns">
+          <div class="flex flex-wrap items-center gap-2 border-b border-b-pale px-4 py-3.5">
             <Button
               sm
               icon="plus"
@@ -1634,7 +1634,7 @@ function exportCsv() {
           <PanelSection :title="t('flow.unlinkedText')">
             <span class="text-12 text-ink-3">{{ t('flow.link.noneOff') }}</span>
           </PanelSection>
-          <div class="btns abtns">
+          <div class="flex flex-wrap items-center gap-2 border-b border-b-pale px-4 py-3.5">
             <Button
               sm
               kind="pri"
@@ -1669,7 +1669,7 @@ function exportCsv() {
             <div
               v-for="l in pickedAccount.in"
               :key="l.key"
-              class="lrow2"
+              class="flex items-center gap-0.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1"
               data-testid="in-line"
               :data-kind="l.kind"
             >
@@ -1732,7 +1732,7 @@ function exportCsv() {
               :key="`act-${l.key}`"
             >
               <div
-                class="btns"
+                class="flex flex-wrap items-center gap-2"
                 :data-target="l.targetId"
               >
                 <span class="[flex:1_1_100%] text-12 text-ink-3">{{
@@ -1785,7 +1785,7 @@ function exportCsv() {
             <div
               v-for="l in pickedAccount.out"
               :key="l.key"
-              class="lrow2"
+              class="flex items-center gap-0.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1"
               data-testid="out-line"
               :data-kind="l.kind"
             >
@@ -1902,7 +1902,7 @@ function exportCsv() {
             <div
               v-for="id in pickedAccount.deposits"
               :key="id"
-              class="lrow2"
+              class="flex items-center gap-0.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1"
             >
               <PanelRow
                 plain
@@ -1949,7 +1949,7 @@ function exportCsv() {
           </PanelSection>
 
           <div
-            class="btns abtns"
+            class="flex flex-wrap items-center gap-2 border-b border-b-pale px-4 py-3.5"
             data-testid="acc-actions"
           >
             <template v-if="pickedAccount.pay">
@@ -2086,7 +2086,7 @@ function exportCsv() {
             <div
               v-for="m in pickedOutgo.moved"
               :key="`${m.type}:${m.id}`"
-              class="lrow2"
+              class="flex items-center gap-0.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1"
               data-testid="moved-item"
               :data-where="m.where"
             >
@@ -2119,7 +2119,7 @@ function exportCsv() {
               }}</span
             >
           </PanelSection>
-          <div class="btns abtns">
+          <div class="flex flex-wrap items-center gap-2 border-b border-b-pale px-4 py-3.5">
             <Button
               v-if="pickedOutgo.kind === 'user'"
               sm
@@ -2336,32 +2336,3 @@ function exportCsv() {
     />
   </main>
 </template>
-
-<style scoped>
-.big {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-/* a box line with its own buttons on the right */
-.lrow2 {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.lrow2 > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-.btns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-/* the box's buttons: under its sections, left aligned */
-.abtns {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--pale);
-}
-</style>
