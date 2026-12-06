@@ -9,7 +9,7 @@ agreed: { at: 2026-12-06, words: "진행해" }
 
 파일을 옮기고 import 경로만 고친다. 코드 내용, 계산, 화면, API, DB는 바꾸지 않는다. 큰 파일 쪼개기는 plan 2.
 
-브랜치: `feat/ui-rebuild` 위에 `refactor/monorepo`를 쌓는다(PR #81을 기다리지 않음 — 사용자 2026-12-06). PR의 base는 `feat/ui-rebuild`, #81이 합쳐지면 master로 바꾼다.
+브랜치: #81이 rc.3 브랜치에 병합된 뒤(2026-12-06), `feat/0.1.10-rc3`에서 `refactor/monorepo`를 연다. PR의 base는 `feat/0.1.10-rc3`(rc.3 안에서 한다 — 사용자 2026-12-06). 사용자는 Rebase and merge로 병합하므로 revert·cherry-pick 없이 리베이스가 깨끗한 커밋으로 쌓는다.
 
 ## 바꿀 파일과 순서
 1. **작업공간** (D-1)
