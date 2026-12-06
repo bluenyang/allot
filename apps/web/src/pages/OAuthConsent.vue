@@ -95,7 +95,7 @@ async function decide(accept: boolean) {
         :title="req ? t('oauth.consent.asks', { name: req.name }) : t('oauth.consent.title')"
         :tagline="t('oauth.consent.title')"
         title-id="c-t"
-        class="consent"
+        data-consent
       >
         <p
           v-if="!req && !err"

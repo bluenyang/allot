@@ -17,7 +17,8 @@ defineProps<{
   <aside
     data-testid="fpanel"
     data-fpanel
-    class="card group/fpanel flex min-w-0 flex-[0_1_360px] flex-col rounded-card border border-line bg-panel text-14 max-[760px]:order-1 max-[760px]:flex-[1_1_100%] [&.fbox]:flex-[1_1_280px] max-[760px]:[&.sheet]:fixed max-[760px]:[&.sheet]:right-0 max-[760px]:[&.sheet]:bottom-0 max-[760px]:[&.sheet]:left-0 max-[760px]:[&.sheet]:z-66 max-[760px]:[&.sheet]:max-h-[85vh] max-[760px]:[&.sheet]:overflow-y-auto max-[760px]:[&.sheet]:rounded-t-[12px] max-[760px]:[&.sheet]:rounded-b-none max-[760px]:[&.sheet]:border-b-0 max-[760px]:[&.sheet]:border-line-2 max-[760px]:[&.sheet]:shadow-[0_16px_40px_var(--sh-18)]"
+    data-card
+    class="group/card group/fpanel flex min-w-0 flex-[0_1_360px] flex-col rounded-card border border-line bg-panel text-14 data-fbox:flex-[1_1_280px] max-[760px]:order-1 max-[760px]:flex-[1_1_100%] max-[760px]:data-sheet:fixed max-[760px]:data-sheet:right-0 max-[760px]:data-sheet:bottom-0 max-[760px]:data-sheet:left-0 max-[760px]:data-sheet:z-66 max-[760px]:data-sheet:max-h-[85vh] max-[760px]:data-sheet:overflow-y-auto max-[760px]:data-sheet:rounded-t-[12px] max-[760px]:data-sheet:rounded-b-none max-[760px]:data-sheet:border-b-0 max-[760px]:data-sheet:border-line-2 max-[760px]:data-sheet:shadow-[0_16px_40px_var(--sh-18)]"
     :aria-label="label ?? title"
   >
     <div

@@ -28,7 +28,8 @@ const ask = ref('')
   >
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
       <section
-        class="card flex min-w-0 [flex:1_1_520px] flex-none! flex-col rounded-card border border-line bg-card"
+        data-card
+        class="group/card flex min-w-0 [flex:1_1_520px] flex-none! flex-col rounded-card border border-line bg-card"
         aria-label="대화 예"
       >
         <ChatMessages>

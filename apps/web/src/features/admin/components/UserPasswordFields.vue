@@ -21,7 +21,10 @@ const e = defineModel<UserFormState>({ required: true })
     :label="u ? t('admin.newPw') : t('admin.tempPw')"
     :hint="u ? t('admin.newPwHint') : t('admin.tempPwNote')"
   >
-    <div class="setline flex items-center gap-2">
+    <div
+      data-setline
+      class="flex items-center gap-2"
+    >
       <PasswordInput
         :id="id"
         v-model="e.password"
@@ -35,7 +38,10 @@ const e = defineModel<UserFormState>({ required: true })
     data-fld
     class="group/fld flex min-w-0 flex-col gap-2"
   >
-    <div class="setline flex flex-wrap items-center gap-2">
+    <div
+      data-setline
+      class="flex flex-wrap items-center gap-2"
+    >
       <span class="min-w-0 grow">{{ t('admin.noPwBox') }}</span
       ><Button
         sm

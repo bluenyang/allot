@@ -37,7 +37,8 @@ const cards = computed(() => listFor('waiting'))
     >
     <div
       v-if="proposals.loaded && !cards.length"
-      class="card rounded-card border border-line bg-card"
+      data-card
+      class="group/card rounded-card border border-line bg-card"
     >
       <EmptyState
         big

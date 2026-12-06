@@ -21,7 +21,7 @@ const { todos, soon, payMark, openPay, schedRows, bare } = useHomeCtx()
   >
     <section
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="home-todo"
     >
       <h2 class="m-0 text-15 font-bold">
@@ -68,13 +68,13 @@ const { todos, soon, payMark, openPay, schedRows, bare } = useHomeCtx()
     </section>
     <section
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="home-soon"
     >
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h2 class="m-0 text-15 font-bold">{{ t('dashboard.home.soon') }}</h2>
         <span class="text-12 text-ink-3">{{ t('dashboard.home.soonAux') }}</span>
@@ -113,7 +113,7 @@ const { todos, soon, payMark, openPay, schedRows, bare } = useHomeCtx()
     </section>
     <section
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="home-events"
     >
       <CapList

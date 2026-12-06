@@ -24,13 +24,19 @@ import { ddPay, segU, sw1 } from './state'
   <Card title="빈 상태 · 표 · 설정 줄">
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
       <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4">
-        <div class="card overflow-hidden rounded-card border border-line bg-card">
+        <div
+          data-card
+          class="group/card overflow-hidden rounded-card border border-line bg-card"
+        >
           <EmptyState
             title="이 조건의 지출이 없어요"
             hint="+ 지출 추가로 더해요"
           />
         </div>
-        <div class="card rounded-card border border-line bg-card">
+        <div
+          data-card
+          class="group/card rounded-card border border-line bg-card"
+        >
           <EmptyState
             big
             icon="sparkles"

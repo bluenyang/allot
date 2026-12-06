@@ -81,7 +81,7 @@ const picked = ref(false)
     <section
       v-if="tab === 'json'"
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       :aria-label="t('dev.tabData')"
     >
       <pre
@@ -96,7 +96,7 @@ const picked = ref(false)
       <p class="m-0 text-12 text-ink-3">{{ t('dev.parts.lead') }}</p>
       <section
         data-scard
-        class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+        class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       >
         <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.kpi') }}</h2>
         <section
@@ -124,7 +124,7 @@ const picked = ref(false)
       </section>
       <section
         data-scard
-        class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+        class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       >
         <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.bar') }}</h2>
         <RatioBar
@@ -138,7 +138,7 @@ const picked = ref(false)
         <div class="flex min-w-0 [flex:999_1_520px] flex-col gap-5 max-[760px]:gap-4">
           <section
             data-scard
-            class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+            class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           >
             <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.list') }}</h2>
             <div role="list">
@@ -156,7 +156,7 @@ const picked = ref(false)
           </section>
           <section
             data-scard
-            class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+            class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           >
             <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.marks') }}</h2>
             <p class="flex flex-wrap items-center gap-3">
@@ -170,7 +170,7 @@ const picked = ref(false)
           </section>
           <section
             data-scard
-            class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+            class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
           >
             <h2 class="m-0 text-15 font-bold">{{ t('dev.parts.empty') }}</h2>
             <EmptyState :title="t('dev.parts.emptyText')" />

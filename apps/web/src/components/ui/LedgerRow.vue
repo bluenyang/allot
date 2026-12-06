@@ -23,10 +23,11 @@ defineEmits<{ pick: [] }>()
 
 <template>
   <component
-    class="flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-0 py-2.25 text-left text-ink [font:inherit] group-data-evday/evday:px-0 group-data-evday/evday:py-2.5 first-of-type:border-t! first-of-type:border-t-line! [.evrow>&]:min-w-0 [.evrow>&]:flex-1 [.evrow>&]:[border-top:0]"
+    class="group/lgr flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-0 py-2.25 text-left text-ink [font:inherit] group-data-evday/evday:px-0 group-data-evday/evday:py-2.5 first-of-type:border-t! first-of-type:border-t-line! [[data-evrow]>&]:min-w-0 [[data-evrow]>&]:flex-1 [[data-evrow]>&]:[border-top:0]"
     :is="pick ? 'button' : 'div'"
     :type="pick ? 'button' : undefined"
-    :class="['lgr', { 'pick cursor-pointer': pick, blk: !!block }]"
+    :class="{ 'cursor-pointer': pick }"
+    :data-pick="pick || undefined"
     :aria-label="pick ? label : undefined"
     @click="pick && $emit('pick')"
   >
@@ -42,9 +43,9 @@ defineEmits<{ pick: [] }>()
       class="min-w-9 flex-none text-13 text-ink-3 tabular-nums"
       >{{ lead }}</span
     >
-    <span class="lgn flex min-w-0 flex-1 flex-col gap-0.5"
+    <span class="flex min-w-0 flex-1 flex-col gap-0.5"
       ><b
-        class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold text-ellipsis whitespace-nowrap [.lgr.pick:hover_.lgn_&]:text-brand"
+        class="block max-w-full min-w-0 overflow-hidden text-14 font-semibold text-ellipsis whitespace-nowrap group-data-pick/lgr:group-hover/lgr:text-brand"
         v-ell
         >{{ name }}</b
       ><small

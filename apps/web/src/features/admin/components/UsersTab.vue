@@ -17,13 +17,13 @@ const summary = computed(() => usersSummary(props.users))
 <template>
   <section
     data-scard
-    class="scard group/scard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0"
+    class="group/scard flex min-w-0 flex-col gap-0 overflow-visible rounded-card border border-line bg-card p-0"
     data-testid="admin-users"
   >
     <div
       data-testid="sch"
       data-sch
-      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2 px-5 py-4 max-[760px]:px-4 max-[760px]:py-3.5"
+      class="group/sch flex flex-wrap items-baseline justify-between gap-2 px-5 py-4 max-[760px]:px-4 max-[760px]:py-3.5"
     >
       <h2 class="m-0 text-15 font-bold">{{ t('admin.accounts') }}</h2>
       <span class="text-12 text-ink-3">{{ summary }}</span>

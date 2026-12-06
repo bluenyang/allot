@@ -67,7 +67,8 @@ const goalBottom = computed(() =>
           v-for="b in bars"
           :key="b.label"
           v-tip="b.tip"
-          class="kcol flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 rounded-[7px] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
+          data-kcol
+          class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 rounded-[7px] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
           tabindex="0"
           role="img"
           :aria-label="b.tip"
@@ -78,7 +79,7 @@ const goalBottom = computed(() =>
             >{{ b.top ?? '' }}</small
           >
           <i
-            class="block w-[70%] rounded-[6px_6px_0_0] [.kcol:hover>&]:[filter:brightness(1.1)]"
+            class="block w-[70%] rounded-[6px_6px_0_0] [[data-kcol]:hover>&]:[filter:brightness(1.1)]"
             :class="look(b).cls"
             :style="look(b).style"
           />

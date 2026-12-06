@@ -19,7 +19,7 @@ const emit = defineEmits<{ edit: [id: string] }>()
     <section
       v-if="detail"
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 gap-3.5! overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 gap-3.5! overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="budget-detail"
     >
       <div class="flex flex-col gap-0.75">
@@ -76,7 +76,7 @@ const emit = defineEmits<{ edit: [id: string] }>()
     <section
       v-else
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     >
       <EmptyState :title="empty" />
     </section>

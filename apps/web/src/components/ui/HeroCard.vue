@@ -6,7 +6,8 @@ defineProps<{ title: string; label?: string }>()
 
 <template>
   <section
-    class="card flex flex-col gap-3.5 rounded-card border border-hero-line bg-card p-4 shadow-[0_1px_2px_var(--sh-05),0_4px_14px_var(--sh-05)] max-[760px]:p-3.5"
+    data-card
+    class="group/card flex flex-col gap-3.5 rounded-card border border-hero-line bg-card p-4 shadow-[0_1px_2px_var(--sh-05),0_4px_14px_var(--sh-05)] max-[760px]:p-3.5"
     :aria-label="label ?? title"
   >
     <div class="flex flex-wrap items-center gap-2.5">

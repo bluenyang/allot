@@ -68,16 +68,16 @@ const emit = defineEmits<{ pick: [] }>()
       >
       <span
         v-if="n.rows"
-        class="frows mt-0.5 flex flex-col gap-0.25"
+        class="mt-0.5 flex flex-col gap-0.25"
         ><span
-          class="flex min-w-0 items-baseline justify-between gap-1.5"
+          class="group/frow flex min-w-0 items-baseline justify-between gap-1.5"
           v-for="r in n.rows"
           :key="r.label"
-          :class="{ st: r.strong }"
+          :data-st="r.strong || undefined"
           ><small class="text-11 font-semibold whitespace-nowrap text-ink-3">{{ r.label }}</small
           ><b
             :class="r.color ? r.color : undefined"
-            class="text-13 font-bold whitespace-nowrap tabular-nums [.frows_.st_&]:text-15 [.frows_.st_&]:font-extrabold"
+            class="text-13 font-bold whitespace-nowrap tabular-nums group-data-st/frow:text-15 group-data-st/frow:font-extrabold"
             >{{ r.value }}</b
           ></span
         ></span

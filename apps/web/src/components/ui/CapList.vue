@@ -25,16 +25,17 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
 
 <template>
   <div
-    class="capl flex min-w-0 flex-col gap-2"
+    class="flex min-w-0 flex-col gap-2"
     :data-cut="rows.length > shown.length ? 'true' : undefined"
   >
     <div
       data-testid="sh"
+      data-caph
       v-if="title"
       :class="
         level === 3
-          ? 'sh flex items-baseline justify-between gap-2.5'
-          : 'sch flex flex-wrap items-baseline justify-between gap-2'
+          ? 'group/caph flex items-baseline justify-between gap-2.5'
+          : 'group/caph flex flex-wrap items-baseline justify-between gap-2'
       "
     >
       <component

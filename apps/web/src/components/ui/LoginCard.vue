@@ -5,9 +5,8 @@ defineProps<{ title: string; tagline: string; wide?: boolean; titleId?: string }
 </script>
 
 <template>
-  <!-- `lcard` and `lbody` stay as hooks: the kit rules of the login pages' own content (.lcard .lnote, .lcard.consent …, .lbody …) -->
   <section
-    class="lcard w-105 max-w-full overflow-hidden rounded-[12px] border border-line bg-card shadow-[0_1px_2px_var(--sh-05),0_12px_32px_var(--sh-12)] max-[760px]:mt-8 max-[760px]:w-full!"
+    class="group/lcard w-105 max-w-full overflow-hidden rounded-[12px] border border-line bg-card shadow-[0_1px_2px_var(--sh-05),0_12px_32px_var(--sh-12)] max-[760px]:mt-8 max-[760px]:w-full!"
     :aria-labelledby="titleId"
     :style="wide ? { width: '480px' } : undefined"
   >
@@ -27,7 +26,7 @@ defineProps<{ title: string; tagline: string; wide?: boolean; titleId?: string }
     >
       <h1
         :id="titleId"
-        class="m-0 text-20 font-bold tracking-[-0.02em] [.lcard.consent_&]:wrap-anywhere"
+        class="m-0 text-20 font-bold tracking-[-0.02em] group-data-consent/lcard:wrap-anywhere"
       >
         {{ title }}
       </h1>

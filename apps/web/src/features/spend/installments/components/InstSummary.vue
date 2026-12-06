@@ -25,7 +25,7 @@ const { k1, k2, k3 } = props.summary
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h3 class="m-0 text-14 font-bold">{{ t('spending.inst.k2') }}</h3>
         <span
@@ -55,7 +55,7 @@ const { k1, k2, k3 } = props.summary
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h3 class="m-0 text-14 font-bold">{{ t('spending.inst.k1') }}</h3>
         <span
@@ -89,7 +89,7 @@ const { k1, k2, k3 } = props.summary
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h3 class="m-0 text-14 font-bold">
           {{ t('spending.inst.k3') }}<HelpButton :text="t('spending.inst.k3Help')" />

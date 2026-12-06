@@ -4,7 +4,7 @@
 
 <template>
   <span
-    class="inline-flex h-8.5 items-center gap-2 rounded-[8px] border border-line bg-hover px-3 py-0 text-13 font-semibold text-label [.setline>&]:min-w-0 [.setline>&]:flex-1"
+    class="inline-flex h-8.5 items-center gap-2 rounded-[8px] border border-line bg-hover px-3 py-0 text-13 font-semibold text-label [[data-setline]>&]:min-w-0 [[data-setline]>&]:flex-1"
     ><slot
   /></span>
 </template>

@@ -28,7 +28,7 @@ const { monthName, salaryName, salaryKv, left, income, days, tab, openRow, ym, n
   >
     <section
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       data-testid="income-salary"
     >
       <h2 class="m-0 text-15 font-bold">{{ salaryName }}</h2>
@@ -36,12 +36,12 @@ const { monthName, salaryName, salaryKv, left, income, days, tab, openRow, ym, n
     </section>
     <section
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     >
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h2 class="m-0 text-15 font-bold">
           {{ t('income.aside.changeTitle') }}<HelpButton :text="t('income.aside.changeText')" />
@@ -70,7 +70,7 @@ const { monthName, salaryName, salaryKv, left, income, days, tab, openRow, ym, n
     </section>
     <section
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     >
       <!-- rule 5: the next three days; the link opens the 받은 돈 tab, which lists them all -->
       <CapList
@@ -96,12 +96,12 @@ const { monthName, salaryName, salaryKv, left, income, days, tab, openRow, ym, n
     </section>
     <section
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     >
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <h2 class="m-0 text-15 font-bold">
           {{ t('income.box.next', { month: monthNameOf(addYm(ym, 1)) })

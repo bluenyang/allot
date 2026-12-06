@@ -51,7 +51,7 @@ watch(sec, (s) => {
 <template>
   <div
     data-dsys
-    class="dsys group/dsys relative flex min-h-[100vh] flex-wrap bg-page text-ink"
+    class="group/dsys relative flex min-h-[100vh] flex-wrap bg-page text-ink"
   >
     <header
       class="flex! [flex:1_1_100%] flex-wrap items-center gap-3 border-b border-b-line bg-card p-[12px_max(32px,_calc((100%_-_1240px)_/_2_+_32px))] max-[760px]:hidden!"
@@ -108,7 +108,8 @@ watch(sec, (s) => {
         </p>
       </div>
       <section
-        class="card rounded-card border border-line bg-card"
+        data-card
+        class="group/card rounded-card border border-line bg-card"
         aria-labelledby="rules-t"
       >
         <div

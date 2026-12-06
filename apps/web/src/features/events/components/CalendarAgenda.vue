@@ -17,14 +17,14 @@ const { open, canOpen, evEd } = ed
   <section
     data-evday
     data-scard
-    class="scard group/evday group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    class="group/evday group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     :aria-label="agendaTitle"
     data-testid="events-agenda"
   >
     <div
       data-testid="sch"
       data-sch
-      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+      class="group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <h2 class="m-0 text-15 font-bold">{{ agendaTitle }}</h2>
       <span class="text-12 text-ink-3 tabular-nums">{{
@@ -43,7 +43,8 @@ const { open, canOpen, evEd } = ed
         class="flex items-center gap-2.5 border-t border-t-line"
         v-for="p in plans"
         :key="p.id"
-        :class="['evrow', { 'opacity-60': p.state === 'done' }]"
+        :class="{ 'opacity-60': p.state === 'done' }"
+        data-evrow
         data-kind="plan"
       >
         <LedgerRow
@@ -62,7 +63,8 @@ const { open, canOpen, evEd } = ed
       class="flex items-center gap-2.5 border-t border-t-line"
       v-for="(e, i) in monthEvents"
       :key="i"
-      :class="['evrow', { 'opacity-60': e.date < today }]"
+      :class="{ 'opacity-60': e.date < today }"
+      data-evrow
       :data-kind="e.kind"
     >
       <LedgerRow

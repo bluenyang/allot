@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 카드 (board .card/.ch): a white box with a 6px corner and a line; its head has the title (15 · 600), an optional line
 // under it and actions on the right. `help` (spec 023 R-6): the card's explanation as the ? tooltip after the title,
-// never a sentence in the card. `settings`: the settings card (.scard) whose rows are SettingsRow.
+// never a sentence in the card. `settings`: the settings card (data-scard) whose rows are SettingsRow.
 import HelpButton from './HelpButton.vue'
 
 defineProps<{
@@ -16,11 +16,11 @@ defineProps<{
 <template>
   <section
     :class="[
-      // `card` / `scard` stay as hooks: kit rules of page content inside a card (.scard > h2, .card .ptabs.sub, …)
-      'card rounded-card border border-line bg-card',
-      settings &&
-        'scard ' + 'flex min-w-0 flex-col gap-2 overflow-visible px-4 py-3.5 max-[760px]:p-3',
+      'group/card rounded-card border border-line bg-card',
+      settings && 'flex min-w-0 flex-col gap-2 overflow-visible px-4 py-3.5 max-[760px]:p-3',
     ]"
+    data-card
+    :data-scard="settings || undefined"
     :data-testid="settings ? 'settings-card' : undefined"
     :aria-label="label ?? title"
   >

@@ -19,13 +19,13 @@ const emit = defineEmits<{
 <template>
   <div
     data-testid="spi"
-    class="flex flex-col gap-3 border-t border-t-line px-5 py-4 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
-    :class="['spi', { off: c.off }]"
+    class="group/spi flex flex-col gap-3 border-t border-t-line px-5 py-4 max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+    :data-off="c.off || undefined"
     :data-spending="c.i.s.id"
   >
     <div
       data-testid="spi1"
-      class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 [.spi.off_&]:opacity-75"
+      class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 group-data-off/spi:opacity-75"
     >
       <span class="flex min-w-0 [flex:1_1_160px] flex-col gap-0.5"
         ><b

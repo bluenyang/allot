@@ -47,7 +47,7 @@ const model = defineModel<K>({ required: true })
       /><b class="group-data-dlg/dlg:text-14!">{{ x.label }}</b
       ><small
         v-if="x.desc && !x.off"
-        class="text-12 text-ink-3 group-data-dlg/dlg:text-13 group-data-fld/fld:group-data-dlg/dlg:leading-[1.45] [.lcard.consent_&]:wrap-anywhere"
+        class="text-12 text-ink-3 group-data-consent/lcard:wrap-anywhere group-data-dlg/dlg:text-13 group-data-fld/fld:group-data-dlg/dlg:leading-[1.45]"
         >{{ x.desc }}</small
       >
     </button>

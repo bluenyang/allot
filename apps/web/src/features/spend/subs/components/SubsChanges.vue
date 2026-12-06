@@ -18,13 +18,13 @@ const changeRows = useSubsChanges()
     data-testid="spchg"
     v-for="r in changeRows"
     :key="r.c.id"
-    class="lgr flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-5 py-2.5 text-left text-ink max-[760px]:pr-3.5 max-[760px]:pl-3.5"
+    class="flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-5 py-2.5 text-left text-ink max-[760px]:pr-3.5 max-[760px]:pl-3.5"
     :data-change="r.c.id"
   >
     <span class="min-w-9 min-w-21! flex-none text-13 text-ink-3 tabular-nums">{{
       r.c.effective ? fmtDate(r.c.effective) : t('subscriptions.noDate')
     }}</span>
-    <span class="lgn flex min-w-0 flex-1 flex-col gap-0.5"
+    <span class="flex min-w-0 flex-1 flex-col gap-0.5"
       ><b class="text-14 font-semibold">{{ r.title }}</b
       ><small class="text-12 text-ink-3">{{
         r.c.effective

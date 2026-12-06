@@ -26,13 +26,13 @@ const oauthPill = computed(() => oauthPillOf(props.oauth))
       v-for="p in providers"
       :key="p.id"
       data-scard
-      class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+      class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
       :data-provider="p.id"
     >
       <div
         data-testid="sch"
         data-sch
-        class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+        class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
         <span class="flex flex-wrap items-center gap-2"
           ><IconTile
@@ -80,13 +80,13 @@ const oauthPill = computed(() => oauthPillOf(props.oauth))
   <section
     v-if="oauth"
     data-scard
-    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     data-testid="admin-oauth"
   >
     <div
       data-testid="sch"
       data-sch
-      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+      class="group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <h2 class="m-0 text-15 font-bold">{{ t('oauth.admin.title') }}</h2>
       <Pill
@@ -95,9 +95,7 @@ const oauthPill = computed(() => oauthPillOf(props.oauth))
         >{{ oauthPill.text }}</Pill
       >
     </div>
-    <div
-      class="setsrow flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5 [.setsub_.setsrow+&]:border-t [.setsub_.setsrow+&]:border-t-line"
-    >
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0 py-2.5">
       <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
         ><b
           class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"

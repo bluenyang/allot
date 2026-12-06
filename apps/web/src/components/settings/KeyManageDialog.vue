@@ -110,7 +110,8 @@ const close = () => {
       >
       <div
         v-if="changing !== 'name'"
-        class="setline flex items-center gap-2"
+        data-setline
+        class="flex items-center gap-2"
       >
         <ReadValue>{{ k.name }}</ReadValue
         ><Button
@@ -122,7 +123,8 @@ const close = () => {
       </div>
       <div
         v-else
-        class="setline flex items-center gap-2"
+        data-setline
+        class="flex items-center gap-2"
       >
         <TextInput
           v-model="nameDraft"

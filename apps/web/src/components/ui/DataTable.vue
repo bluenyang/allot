@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="R extends Record<string, unknown>">
 import { computed } from 'vue'
-// 표 (board .tbl): a plain table in a card; numbers right-aligned in tabular figures. A cell's look comes from the
+// 표 (board table): a plain table in a card; numbers right-aligned in tabular figures. A cell's look comes from the
 // `cell` slot (e.g. a coloured difference). One column may be `fill`: the flexible one, its name cut with … (rule 9);
 // the others keep their width (no wrap). `act`: the row actions' column (RowActions). `cards`: on a phone the rows are
 // row cards (rule 8): the name and the actions on the first line, the other columns with their labels under them — no sideways
@@ -22,7 +22,10 @@ const fill = computed(() => props.columns.some((c) => c.fill))
 </script>
 
 <template>
-  <div class="card overflow-hidden rounded-card border border-line bg-card">
+  <div
+    data-card
+    class="group/card overflow-hidden rounded-card border border-line bg-card"
+  >
     <div class="overflow-x-auto">
       <table
         class="group/phc w-full border-collapse text-14"

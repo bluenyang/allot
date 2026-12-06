@@ -21,7 +21,7 @@ const props = defineProps<{
 }>()
 const label = t('kit.openOf', { name: props.name })
 const cls = computed(() => [
-  'inline-flex h-8 min-w-8 flex-none cursor-pointer items-center justify-center gap-1 rounded-[16px] border-0 bg-transparent py-0 font-[inherit] text-13 font-semibold whitespace-nowrap text-brand no-underline [transition:background-color_0.12s_ease] hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand [.capl>.sch_&]:ml-auto [.capl>.sh_&]:ml-auto',
+  'inline-flex h-8 min-w-8 flex-none cursor-pointer items-center justify-center gap-1 rounded-[16px] border-0 bg-transparent py-0 font-[inherit] text-13 font-semibold whitespace-nowrap text-brand no-underline [transition:background-color_0.12s_ease] hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand group-data-caph/caph:ml-auto',
   props.bare ? 'w-8 px-0' : 'px-2',
 ])
 </script>

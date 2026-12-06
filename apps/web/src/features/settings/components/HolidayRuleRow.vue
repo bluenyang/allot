@@ -33,7 +33,8 @@ const SUBS = computed(
 
 <template>
   <fieldset
-    class="setrule m-0 flex min-w-0 flex-col gap-3.5 rounded-[10px] border border-line p-3.5"
+    data-setrule
+    class="m-0 flex min-w-0 flex-col gap-3.5 rounded-[10px] border border-line p-3.5"
   >
     <legend class="px-1.5 py-0 text-12 font-semibold text-ink-3">
       {{ g('ruleNo', { n }) }}

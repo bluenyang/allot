@@ -20,10 +20,11 @@ const { phone, regular, openRow, editRegular, incEdit } = toRefs(props.ctx)
     :class="phone ? 'flex flex-col gap-2.5' : ''"
   >
     <div
+      :data-tfoot="phone ? undefined : ''"
       :class="
         phone
           ? 'flex items-center gap-2'
-          : 'tfoot top flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-b-line px-5 py-3 [border-top:0]'
+          : 'flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-b-line px-5 py-3 [border-top:0]'
       "
     >
       <b>{{ t('income.regularTitle') }}</b><span class="grow" />
@@ -40,7 +41,7 @@ const { phone, regular, openRow, editRegular, incEdit } = toRefs(props.ctx)
       :class="
         phone
           ? 'group/rcard flex flex-col gap-2.5 rounded-card border border-line bg-card px-3.5 py-3'
-          : 'group/rgrow flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-t-line px-5 py-3.5 max-[760px]:px-3.5 max-[760px]:py-3 [.tfoot.top+&]:[border-top:0]'
+          : 'group/rgrow flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-t-line px-5 py-3.5 max-[760px]:px-3.5 max-[760px]:py-3 [[data-tfoot]+&]:[border-top:0]'
       "
       :data-testid="g.id === null ? 'reg-salary' : `reg-${g.id}`"
       :data-rcard="phone ? '' : undefined"

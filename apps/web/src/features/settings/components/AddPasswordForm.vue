@@ -13,7 +13,7 @@ defineProps<{ s: SecurityState }>()
   <form
     v-if="s.listed && !s.hasPassword() && s.me"
     data-scard
-    class="scard group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    class="group/scard flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     :aria-label="t('account.addPw')"
     data-testid="add-password"
     @submit.prevent="s.addPassword"
@@ -21,7 +21,7 @@ defineProps<{ s: SecurityState }>()
     <div
       data-testid="sch"
       data-sch
-      class="sch group/sch flex flex-wrap items-baseline justify-between gap-2"
+      class="group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <h2 class="m-0 text-15 font-bold">{{ t('account.addPw') }}</h2>
     </div>
@@ -33,7 +33,10 @@ defineProps<{ s: SecurityState }>()
       :label="t('account.newPw')"
       :hint="t('security.minLine', { min: s.minLength })"
     >
-      <div class="setline flex items-center gap-2">
+      <div
+        data-setline
+        class="flex items-center gap-2"
+      >
         <PasswordInput
           :id="id"
           v-model="s.np.next"

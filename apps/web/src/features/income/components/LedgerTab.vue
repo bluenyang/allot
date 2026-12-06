@@ -212,7 +212,7 @@ const { phone, rows, rowAct, ledgerMonths, monthName, income, fig, monthRows, ex
       ><span class="text-12 text-ink-3">{{ t('income.shownMonths', { n: ledgerMonths }) }}</span>
     </div>
     <div
-      class="tfoot flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-5 py-3"
+      class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-t-line px-5 py-3"
       data-testid="inc-total"
     >
       <span class="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">

@@ -86,9 +86,10 @@ watch(() => props.folded, up)
 <template>
   <aside
     data-testid="side"
-    class="relative flex max-w-full flex-none flex-col gap-4.5 border-r border-line bg-card px-3.5 py-5.5 max-[760px]:hidden!"
+    class="group/side relative flex max-w-full flex-none flex-col gap-4.5 border-r border-line bg-card px-3.5 py-5.5 max-[760px]:hidden!"
     v-if="!folded"
-    :class="[{ 'dragging [cursor:col-resize] select-none': dragging }]"
+    :class="{ '[cursor:col-resize] select-none': dragging }"
+    :data-dragging="dragging || undefined"
     :style="{ width: `${width}px`, ...height }"
   >
     <div class="brand flex items-center gap-2.5 pt-0.5 pr-1 pb-0 pl-2.5">
@@ -212,7 +213,7 @@ watch(() => props.folded, up)
     </div>
     <div
       v-tip="t('shell.sideWidthHint')"
-      class="grip absolute top-0 -right-1.5 bottom-0 z-5 w-3 [cursor:col-resize] [touch-action:none] after:absolute after:top-0 after:bottom-0 after:left-1.25 after:w-0.5 after:bg-transparent hover:after:bg-brand focus-visible:outline-none focus-visible:after:bg-brand max-[760px]:hidden! [.dragging_&]:after:bg-brand"
+      class="group/grip absolute top-0 -right-1.5 bottom-0 z-5 w-3 [cursor:col-resize] [touch-action:none] after:absolute after:top-0 after:bottom-0 after:left-1.25 after:w-0.5 after:bg-transparent group-data-dragging/side:after:bg-brand hover:after:bg-brand focus-visible:outline-none focus-visible:after:bg-brand max-[760px]:hidden!"
       role="separator"
       aria-orientation="vertical"
       :aria-label="t('shell.sideWidth')"
@@ -228,7 +229,7 @@ watch(() => props.folded, up)
       @dblclick="emit('width', SIDE.default, true)"
     >
       <span
-        class="absolute top-90 left-[50%] h-11 w-2.5 [transform:translateX(-50%)] rounded-[5px] border border-line-2 bg-card shadow-[0_1px_3px_rgba(0,_0,_0,_0.08)] after:absolute after:top-3.25 after:left-0.75 after:h-4 after:w-0.5 after:bg-neutral [.dragging_.grip_&]:border-brand [.grip:focus-visible_&]:border-brand [.grip:hover_&]:border-brand"
+        class="absolute top-90 left-[50%] h-11 w-2.5 [transform:translateX(-50%)] rounded-[5px] border border-line-2 bg-card shadow-[0_1px_3px_rgba(0,_0,_0,_0.08)] group-hover/grip:border-brand group-focus-visible/grip:border-brand group-data-dragging/side:border-brand after:absolute after:top-3.25 after:left-0.75 after:h-4 after:w-0.5 after:bg-neutral"
         aria-hidden="true"
       />
     </div>
