@@ -1,0 +1,131 @@
+<script setup lang="ts">
+// One card of the flow ribbons (see FlowRibbons.vue for what each field of a node means).
+import { vTip } from '../../lib/tooltip'
+import { amountPx, edge, ground, type FlowNode } from './flow-ribbons'
+import Icon from './Icon.vue'
+import IconTile from './IconTile.vue'
+
+defineProps<{ n: FlowNode; pick?: boolean; selected?: string | null }>()
+const emit = defineEmits<{ pick: [] }>()
+</script>
+
+<template>
+  <component
+    :is="pick ? 'button' : 'div'"
+    class="absolute flex cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-14 leading-[1.3] text-ink hover:border-brand!"
+    :class="[
+      edge(n, pick, selected),
+      ground(n),
+      {
+        'cursor-default!': !pick,
+        'focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2': pick,
+        'items-start! rounded-[12px]!': n.kind !== undefined,
+      },
+    ]"
+    :type="pick ? 'button' : undefined"
+    :data-node="n.key"
+    :aria-pressed="pick ? (selected === n.key ? 'true' : 'false') : undefined"
+    :aria-label="pick ? (n.aria ?? `${n.name} ${n.amount}`) : undefined"
+    :style="{
+      left: `${n.x}px`,
+      top: `${n.y}px`,
+      width: `${n.w}px`,
+      height: `${n.h}px`,
+    }"
+    @click="pick && emit('pick')"
+  >
+    <IconTile
+      v-if="!n.big && n.icon && n.kind === undefined"
+      :icon="n.icon"
+      :tone="n.tone"
+      size="sm"
+    />
+    <span
+      v-if="n.kind !== undefined"
+      class="flex min-w-0 flex-1 flex-col gap-0.75"
+    >
+      <span
+        v-if="n.warn"
+        class="flex items-center justify-between gap-1.5"
+        ><span
+          class="inline-flex items-center gap-0.75 text-12 font-bold whitespace-nowrap text-warn-ink"
+          ><Icon
+            name="alert"
+            :size="12"
+          />{{ n.warn }}</span
+        ></span
+      >
+      <span class="flex min-w-0 items-start gap-1.5"
+        ><span
+          v-tip="n.name"
+          class="min-w-0 [flex:1_1_auto] overflow-hidden text-14 font-bold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink"
+          >{{ n.name }}</span
+        ><small
+          v-if="n.type"
+          class="ml-auto flex-none text-11 leading-4.5 font-semibold text-ink-3"
+          >{{ n.type }}</small
+        ></span
+      >
+      <span
+        v-if="n.rows"
+        class="frows mt-0.5 flex flex-col gap-0.25"
+        ><span
+          class="flex min-w-0 items-baseline justify-between gap-1.5"
+          v-for="r in n.rows"
+          :key="r.label"
+          :class="{ st: r.strong }"
+          ><small class="text-11 font-semibold whitespace-nowrap text-ink-3">{{ r.label }}</small
+          ><b
+            :class="r.color ? r.color : undefined"
+            class="text-13 font-bold whitespace-nowrap tabular-nums [.frows_.st_&]:text-15 [.frows_.st_&]:font-extrabold"
+            >{{ r.value }}</b
+          ></span
+        ></span
+      >
+      <span
+        v-else
+        class="flex min-w-0 items-center! items-start gap-1.5"
+        ><b
+          class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums"
+          :class="n.bad || n.warn ? 'text-warn-ink' : (n.amountColor ?? 'text-ink')"
+          :style="{ fontSize: `${amountPx(n)}px` }"
+          >{{ n.amount }}</b
+        ><small
+          v-if="n.tag"
+          class="mt-0.25 flex-none rounded-[8px] border border-dashed border-line-2 px-1.5 py-0 text-11 leading-4 font-semibold text-ink-3"
+          >{{ n.tag }}</small
+        ></span
+      >
+      <small
+        v-if="!n.rows && n.sub"
+        class="overflow-hidden text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3"
+        >{{ n.sub }}</small
+      >
+    </span>
+    <span
+      v-else
+      class="flex min-w-0 flex-1 flex-col gap-0.75"
+    >
+      <span
+        v-tip="pick ? n.name : null"
+        class="overflow-hidden text-14 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink-2"
+        :class="{
+          '[display:-webkit-box] leading-[1.25] wrap-anywhere break-keep whitespace-normal! [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]':
+            pick,
+        }"
+        >{{ n.name }}</span
+      >
+      <small
+        v-if="n.sub"
+        class="overflow-hidden text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3"
+        >{{ n.sub }}</small
+      >
+      <b
+        class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums"
+        :class="n.bad ? 'text-warn-ink' : 'text-ink'"
+        :style="{ fontSize: `${amountPx(n)}px` }"
+        >{{ n.amount }}</b
+      >
+    </span>
+  </component>
+</template>
