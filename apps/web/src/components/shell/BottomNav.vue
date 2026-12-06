@@ -58,7 +58,7 @@ const moreLabel = computed(() =>
     :aria-label="t('shell.menu')"
   >
     <RouterLink
-      class="relative flex flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center [.dsys_.is-phone_&]:min-h-12 [.dsys_.is-phone_&]:justify-center"
+      class="relative flex flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-ink-3 no-underline group-data-phone/phone:min-h-12 group-data-phone/phone:justify-center max-[760px]:min-h-12 max-[760px]:justify-center"
       v-for="b in items"
       :key="b.id"
       :class="[{ 'on bg-nav-on text-brand!': b.on }]"
@@ -68,7 +68,7 @@ const moreLabel = computed(() =>
       <Icon :name="b.icon" />{{ b.label }}
     </RouterLink>
     <span
-      class="relative flex cursor-default flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-off no-underline opacity-70 max-[760px]:min-h-12 max-[760px]:justify-center [.dsys_.is-phone_&]:min-h-12 [.dsys_.is-phone_&]:justify-center"
+      class="relative flex cursor-default flex-col items-center gap-0.5 rounded-[7px] px-0 py-1.5 text-11 font-semibold text-off no-underline opacity-70 group-data-phone/phone:min-h-12 group-data-phone/phone:justify-center max-[760px]:min-h-12 max-[760px]:justify-center"
       aria-disabled="true"
       :aria-label="`${t('shell.tabs.pending')} · ${t('shell.soon')}`"
       ><Icon name="m-assistant" />{{ t('shell.tabs.pending')
@@ -79,7 +79,7 @@ const moreLabel = computed(() =>
       ></span
     >
     <button
-      class="relative flex cursor-pointer flex-col items-center gap-0.5 rounded-[7px] border-0 bg-transparent px-0 py-1.5 font-[inherit] text-11 font-semibold text-ink-3 no-underline max-[760px]:min-h-12 max-[760px]:justify-center [.dsys_.is-phone_&]:min-h-12 [.dsys_.is-phone_&]:justify-center"
+      class="relative flex cursor-pointer flex-col items-center gap-0.5 rounded-[7px] border-0 bg-transparent px-0 py-1.5 font-[inherit] text-11 font-semibold text-ink-3 no-underline group-data-phone/phone:min-h-12 group-data-phone/phone:justify-center max-[760px]:min-h-12 max-[760px]:justify-center"
       :class="[{ 'on bg-nav-on! text-brand!': moreOn }]"
       type="button"
       aria-haspopup="dialog"

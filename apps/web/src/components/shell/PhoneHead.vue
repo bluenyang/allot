@@ -14,7 +14,7 @@ const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true
 <template>
   <div class="hidden items-center gap-2.5 bg-page px-4 pt-3.5 pb-2.5 max-[760px]:flex">
     <h1
-      class="m-0 grow text-22! leading-[1.2] font-bold tracking-[-0.02em] [.dsys_.is-phone_&]:text-20!"
+      class="m-0 grow text-22! leading-[1.2] font-bold tracking-[-0.02em] group-data-phone/phone:text-20!"
     >
       {{ title }}
     </h1>

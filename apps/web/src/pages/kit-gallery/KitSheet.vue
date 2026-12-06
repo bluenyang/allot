@@ -30,7 +30,8 @@ const dlgP = ref(false)
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
       <div class="flex flex-wrap items-center items-start! gap-2.5 gap-5!">
         <div
-          class="is-phone relative flex h-135! h-160 w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
+          data-phone
+          class="group/phone relative flex h-135! h-160 w-97.5 max-w-full [transform:translateZ(0)] flex-col flex-nowrap [align-content:stretch] items-stretch overflow-hidden rounded-[16px] border border-line-2 bg-page"
         >
           <PhoneHead
             v-model:theme="gTheme"
@@ -45,15 +46,16 @@ const dlgP = ref(false)
           >
           <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
             <div
-              class="kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-2.5 py-1.5 max-[760px]:px-2.5 max-[760px]:py-1.5"
+              data-kp
+              class="group/kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-2.5 py-1.5 max-[760px]:px-2.5 max-[760px]:py-1.5"
             >
               <span
-                class="ki grid h-7.5 w-7.5 flex-none place-items-center rounded-full bg-living-soft text-living-ink max-[760px]:h-7.5 max-[760px]:w-7.5"
+                class="grid h-7.5 w-7.5 flex-none place-items-center rounded-full bg-living-soft text-living-ink max-[760px]:h-7.5 max-[760px]:w-7.5"
                 ><Icon name="wallet" /></span
               ><span
-                class="kt flex min-w-min flex-1 flex-row items-center justify-between gap-2 max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 [.dsys_.is-phone_.kp:has(.kparts)_&]:flex-wrap [.dsys_.is-phone_.kp:has(.kparts)_&]:gap-y-0 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0"
+                class="flex min-w-min flex-1 flex-row items-center justify-between gap-2 group-has-[[data-kparts]]/kp:group-data-phone/phone:flex-wrap group-has-[[data-kparts]]/kp:group-data-phone/phone:gap-y-0 max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 max-[760px]:group-has-[[data-kparts]]/kp:flex-wrap max-[760px]:group-has-[[data-kparts]]/kp:gap-y-0"
                 ><small
-                  class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.kp:has(.kl)_.kt_&]:pr-11.5 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0"
+                  class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 group-has-[[data-kl]]/kp:pr-11.5 group-has-[[data-kl]]/kp:group-data-phone/phone:pr-0 group-has-[>[data-kbtn]]/kp:first:pr-7.5 group-has-[>[data-kbtn]]/kp:group-data-phone/phone:first:pr-0 max-[760px]:group-has-[[data-kl]]/kp:pr-0 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep max-[760px]:group-has-[>[data-kbtn]]/kp:first:pr-0"
                   >생활비 통장</small
                 ><b
                   class="overflow-visible! text-17 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums max-[760px]:text-17"
