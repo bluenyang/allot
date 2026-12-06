@@ -10,14 +10,17 @@ import { pageName, type ShellUser } from './components/shell/menu'
 import MoreSheet from './components/shell/MoreSheet.vue'
 import PhoneHead from './components/shell/PhoneHead.vue'
 import Sidebar from './components/shell/Sidebar.vue'
+import Button from './components/ui/Button.vue'
+import Note from './components/ui/Note.vue'
 import Toast from './components/ui/Toast.vue'
 import { t } from './i18n'
 import { api } from './lib/api'
 import { authClient } from './lib/auth-client'
 import { goalCount } from './lib/goals'
+import { monthKey, thisMonthKey } from './lib/month'
 import { inPreferencesQueue } from './lib/preferences-queue'
 import { setSideWidth, sideFolded, sideWidth, toggleSide } from './lib/sidebar'
-import { savePreferences, store } from './lib/store'
+import { savePreferences, status, store } from './lib/store'
 import { hideToast, showToast, toast } from './lib/toast'
 
 interface Me {
@@ -46,6 +49,15 @@ const logout = () => authClient.signOut()
 
 const route = useRoute()
 const page = computed(() => route.meta.page ?? 'home')
+// A kept page worked out "this month" when it was made. When the user changes what a month is (spec 018 S-3) the pages are
+// made again on their next visit, so none shows the month of the old basis (the settings page, where the change is made,
+// stays as it is). The same when this month itself becomes another one under the same basis: the holiday dates arrived
+// after the first screen, or a holiday set was edited (review 2 F-1). With the calendar basis the key is the page.
+const pageKey = computed(() =>
+  page.value === 'settings' || monthKey.value === 'calendar'
+    ? page.value
+    : `${page.value}|${monthKey.value}|${thisMonthKey.value}`,
+)
 /** What waits on 대기 중인 변경: AI proposals and goal cards. */
 const pendingN = computed(() => store.pendingProposals + goalCount.value)
 
@@ -110,12 +122,32 @@ const toastAction = () => {
         v-model:theme="theme"
         :title="pageName(page)"
       />
+      <!-- a failed save: the screen has gone back to the saved values; this says why, until it is closed (store.ts `save`) -->
+      <div
+        v-if="status.error"
+        class="mx-auto w-full max-w-420 px-6 pt-4 max-[760px]:px-4 max-[760px]:pt-0"
+      >
+        <Note
+          warn
+          role="alert"
+          data-testid="save-error"
+          class="flex items-center justify-between gap-3"
+        >
+          <span class="min-w-0">{{ status.error }}</span>
+          <Button
+            sm
+            kind="ghost"
+            @click="status.error = ''"
+            >{{ t('common.close') }}</Button
+          >
+        </Note>
+      </div>
       <!-- spec 012 S-4: a page keeps its state when you come back to it (one cached page per menu entry, its tabs inside) -->
       <RouterView v-slot="{ Component }">
         <KeepAlive>
           <component
             :is="Component"
-            :key="page"
+            :key="pageKey"
           />
         </KeepAlive>
       </RouterView>
