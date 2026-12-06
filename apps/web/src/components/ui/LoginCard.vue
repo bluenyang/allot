@@ -21,7 +21,10 @@ defineProps<{ title: string; tagline: string; wide?: boolean; titleId?: string }
         ><small class="text-12 text-ink-3">{{ tagline }}</small></span
       >
     </div>
-    <div class="lbody flex flex-col gap-4 px-6 pt-5.5 pb-6">
+    <div
+      data-lbody
+      class="group/lbody flex flex-col gap-4 px-6 pt-5.5 pb-6"
+    >
       <h1
         :id="titleId"
         class="m-0 text-20 font-bold tracking-[-0.02em] [.lcard.consent_&]:wrap-anywhere"

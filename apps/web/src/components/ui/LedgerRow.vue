@@ -23,7 +23,7 @@ defineEmits<{ pick: [] }>()
 
 <template>
   <component
-    class="flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-0 py-2.25 text-left text-ink [font:inherit] first-of-type:border-t! first-of-type:border-t-line! [.evday_&]:px-0 [.evday_&]:py-2.5 [.evrow>&]:min-w-0 [.evrow>&]:flex-1 [.evrow>&]:[border-top:0]"
+    class="flex w-full items-center gap-3 border-0 border-t border-t-line bg-transparent px-0 py-2.25 text-left text-ink [font:inherit] group-data-evday/evday:px-0 group-data-evday/evday:py-2.5 first-of-type:border-t! first-of-type:border-t-line! [.evrow>&]:min-w-0 [.evrow>&]:flex-1 [.evrow>&]:[border-top:0]"
     :is="pick ? 'button' : 'div'"
     :type="pick ? 'button' : undefined"
     :class="['lgr', { 'pick cursor-pointer': pick, blk: !!block }]"

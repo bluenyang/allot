@@ -32,13 +32,13 @@ const sizes = computed(() =>
 <template>
   <span
     :class="[
-      'grid flex-none place-items-center [.ph_&]:mt-0.5',
+      'grid flex-none place-items-center group-data-ph/ph:mt-0.5',
       sizes,
       colours,
-      '[.trow_&]:size-7.5 [.trow_&]:rounded-[8px] [.trow_&]:[&_.ic]:size-4.25',
-      '[.ipf_&]:size-11 [.ipf_&]:rounded-[12px] [.ipf_&]:[&_.ic]:size-6',
-      '[.empty2_&]:size-12 [.empty2_&]:rounded-full',
-      '[.ma_&]:size-8 [.ma_&]:rounded-full max-[760px]:[.ma_&]:size-6.5 [.ma_&]:[&_.ic]:size-4.25',
+      'group-data-trow/trow:size-7.5 group-data-trow/trow:rounded-[8px] group-data-trow/trow:[&_.ic]:size-4.25',
+      'group-data-ipf/ipf:size-11 group-data-ipf/ipf:rounded-[12px] group-data-ipf/ipf:[&_.ic]:size-6',
+      'group-data-empty2/empty2:size-12 group-data-empty2/empty2:rounded-full',
+      'group-data-ma/ma:size-8 group-data-ma/ma:rounded-full max-[760px]:group-data-ma/ma:size-6.5 group-data-ma/ma:[&_.ic]:size-4.25',
     ]"
     ><Icon
       :name="icon"

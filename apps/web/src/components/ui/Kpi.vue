@@ -51,7 +51,7 @@ const vfg = computed(() =>
         >{{ label }}</small
       ><b
         :class="vfg"
-        class="overflow-visible! text-20 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums [.dsys_.is-phone_.kpis_&]:text-16! [.dsys_.is-phone_.wk_.kt_&]:text-16 max-[760px]:[.kpis_&]:text-16! max-[760px]:[.wk_.kt_&]:text-16 [.wk.n4_.kt_&]:text-19"
+        class="overflow-visible! text-20 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums max-[760px]:group-data-kpis/kpis:text-16! [.dsys_.is-phone_.kpis_&]:text-16! [.dsys_.is-phone_.wk_.kt_&]:text-16 max-[760px]:[.wk_.kt_&]:text-16 [.wk.n4_.kt_&]:text-19"
         >{{ value }}</b
       >
       <small

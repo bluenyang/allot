@@ -25,7 +25,10 @@ function toDefault() {
 </script>
 
 <template>
-  <div class="ipf flex items-center gap-3">
+  <div
+    data-ipf
+    class="group/ipf flex items-center gap-3"
+  >
     <IconTile
       :icon="model"
       :tone="tone"

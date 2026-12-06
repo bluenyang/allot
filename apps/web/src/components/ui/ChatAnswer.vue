@@ -7,7 +7,10 @@ defineProps<{ typing?: boolean; typingLabel?: string }>()
 </script>
 
 <template>
-  <div class="ma flex max-w-[92%] items-start gap-2.5 max-[760px]:max-w-full max-[760px]:gap-2">
+  <div
+    data-ma
+    class="group/ma flex max-w-[92%] items-start gap-2.5 max-[760px]:max-w-full max-[760px]:gap-2"
+  >
     <IconTile
       icon="sparkles"
       tone="brand"

@@ -15,7 +15,8 @@ const { open, canOpen, evEd } = ed
 
 <template>
   <section
-    class="scard evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
+    data-evday
+    class="scard group/evday flex min-w-0 flex-col gap-2 overflow-visible rounded-card border border-line bg-card px-4 py-3.5 max-[760px]:p-3"
     :aria-label="agendaTitle"
     data-testid="events-agenda"
   >

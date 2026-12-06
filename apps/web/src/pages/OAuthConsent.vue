@@ -157,7 +157,10 @@ async function decide(accept: boolean) {
               @update:model-value="pick"
             />
           </div>
-          <div class="lacts flex grid-cols-[1fr_1fr] gap-2">
+          <div
+            data-lacts
+            class="group/lacts flex grid-cols-[1fr_1fr] gap-2"
+          >
             <button
               class="inline-flex h-11 w-full flex-1 items-center justify-center gap-1.5 rounded-ctl border border-line bg-card px-4 py-0 text-15 font-medium whitespace-nowrap text-ink no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&[disabled]]:cursor-not-allowed [&[disabled]]:opacity-50"
               type="button"

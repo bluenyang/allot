@@ -10,7 +10,8 @@ defineProps<{ title: string; hint?: string; big?: boolean; icon?: IconName }>()
 <template>
   <div
     v-if="big"
-    class="empty2 flex flex-1 flex-col items-center justify-center gap-2.5 px-4 py-5.5 text-center text-ink-2"
+    data-empty2
+    class="group/empty2 flex flex-1 flex-col items-center justify-center gap-2.5 px-4 py-5.5 text-center text-ink-2"
   >
     <span
       v-if="icon"

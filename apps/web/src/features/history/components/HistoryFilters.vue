@@ -14,7 +14,10 @@ const { area, areaItems, query, actor, kind, kindOpts, actorOpts, shown } = filt
 </script>
 
 <template>
-  <div class="hbar flex flex-wrap items-center justify-between gap-2.5">
+  <div
+    data-hbar
+    class="group/hbar flex flex-wrap items-center justify-between gap-2.5"
+  >
     <Chips
       v-model="area"
       :items="areaItems"

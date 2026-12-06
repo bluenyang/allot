@@ -29,12 +29,12 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
   <div
     data-testid="field"
     data-fld
-    class="group/fld flex min-w-0 flex-col gap-1.5 group-data-dlg/dlg:gap-2 [.adlg_&]:gap-2"
+    class="group/fld flex min-w-0 flex-col gap-1.5 group-data-adlg/adlg:gap-2 group-data-dlg/dlg:gap-2"
   >
     <label
       v-if="!asButton"
       data-testid="field-label"
-      class="m-0 block text-12 font-semibold text-label group-data-dlg/dlg:text-13 [.lbody_&]:text-13"
+      class="m-0 block text-12 font-semibold text-label group-data-dlg/dlg:text-13 group-data-lbody/lbody:text-13"
       :for="id"
       :id="lid"
       >{{ label }}
@@ -53,7 +53,7 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
     <span
       v-else
       data-testid="field-label"
-      class="m-0 block text-12 font-semibold text-label group-data-dlg/dlg:text-13 [.lbody_&]:text-13"
+      class="m-0 block text-12 font-semibold text-label group-data-dlg/dlg:text-13 group-data-lbody/lbody:text-13"
       :id="lid"
       >{{ label }}
       <span

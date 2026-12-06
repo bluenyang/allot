@@ -22,7 +22,7 @@ const model = defineModel<K>({ required: true })
       :key="x.id"
       type="button"
       :class="[
-        'inline-flex h-8.5 items-center gap-1.5 rounded-[7px] border-0 px-3 py-0 text-14 group-data-dlg/dlg:h-10 group-data-dlg/dlg:min-w-0 group-data-dlg/dlg:flex-[1_1_0] group-data-dlg/dlg:justify-center group-data-dlg/dlg:px-2 disabled:cursor-not-allowed disabled:opacity-45 [.ltool_&]:flex-none [.ltool_&]:whitespace-nowrap',
+        'inline-flex h-8.5 items-center gap-1.5 rounded-[7px] border-0 px-3 py-0 text-14 group-data-dlg/dlg:h-10 group-data-dlg/dlg:min-w-0 group-data-dlg/dlg:flex-[1_1_0] group-data-dlg/dlg:justify-center group-data-dlg/dlg:px-2 group-data-ltool/ltool:flex-none group-data-ltool/ltool:whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45',
         x.id === model
           ? 'bg-card font-bold text-ink shadow-[0_1px_3px_var(--sh-12)]'
           : 'bg-transparent font-medium text-ink-3 hover:text-ink',
