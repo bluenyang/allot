@@ -23,7 +23,7 @@ const colours = computed(() =>
     v-tip="tip"
     data-testid="pill"
     :class="[
-      'inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap [&_.ic]:size-3.25',
+      'inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap **:data-ic:size-3.25',
       colours,
     ]"
     :tabindex="tip ? 0 : undefined"

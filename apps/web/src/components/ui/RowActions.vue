@@ -68,7 +68,7 @@ defineProps<{
             v-tip="a.tip ?? a.label"
             :to="a.to"
             :class="[
-              'inline-grid size-8 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 no-underline [transition:background-color_0.12s_ease,color_0.12s_ease] hover:text-ink active:bg-iba [&_.ic]:size-[17px]',
+              'inline-grid size-8 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 no-underline [transition:background-color_0.12s_ease,color_0.12s_ease] hover:text-ink active:bg-iba **:data-ic:size-[17px]',
               a.kind === 'pri'
                 ? 'hover:bg-brand-soft'
                 : a.kind === 'danger'

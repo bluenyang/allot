@@ -24,8 +24,8 @@ const sizes = computed(() =>
   props.size === 'lg'
     ? 'size-11 rounded-[12px]'
     : props.size === 'sm'
-      ? 'size-7.5 rounded-[8px] [&_.ic]:size-4'
-      : 'size-9 rounded-[10px] [&_.ic]:size-5',
+      ? 'size-7.5 rounded-[8px] **:data-ic:size-4'
+      : 'size-9 rounded-[10px] **:data-ic:size-5',
 )
 </script>
 
@@ -35,10 +35,10 @@ const sizes = computed(() =>
       'grid flex-none place-items-center group-data-ph/ph:mt-0.5',
       sizes,
       colours,
-      'group-data-trow/trow:size-7.5 group-data-trow/trow:rounded-[8px] group-data-trow/trow:[&_.ic]:size-4.25',
-      'group-data-ipf/ipf:size-11 group-data-ipf/ipf:rounded-[12px] group-data-ipf/ipf:[&_.ic]:size-6',
+      'group-data-trow/trow:size-7.5 group-data-trow/trow:rounded-[8px] group-data-trow/trow:**:data-ic:size-4.25',
+      'group-data-ipf/ipf:size-11 group-data-ipf/ipf:rounded-[12px] group-data-ipf/ipf:**:data-ic:size-6',
       'group-data-empty2/empty2:size-12 group-data-empty2/empty2:rounded-full',
-      'group-data-ma/ma:size-8 group-data-ma/ma:rounded-full max-[760px]:group-data-ma/ma:size-6.5 group-data-ma/ma:[&_.ic]:size-4.25',
+      'group-data-ma/ma:size-8 group-data-ma/ma:rounded-full group-data-ma/ma:**:data-ic:size-4.25 max-[760px]:group-data-ma/ma:size-6.5',
     ]"
     ><Icon
       :name="icon"

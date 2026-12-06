@@ -13,7 +13,8 @@ const { open, canOpen, adding } = ed
 
 <template>
   <aside
-    class="paside flex min-w-0 [flex:0_0_340px] flex-col gap-4"
+    data-paside
+    class="flex min-w-0 [flex:0_0_340px] flex-col gap-4"
     :aria-label="dayText(selected)"
   >
     <section

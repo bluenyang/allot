@@ -17,7 +17,8 @@ const style = computed(() => ({
   <!-- eslint-disable-next-line vue/no-v-html -- fixed drawings from icons.ts, never user text -->
   <svg
     class="[:where(&)]:inline-block [:where(&)]:size-4.5 [:where(&)]:flex-none [:where(&)]:fill-none [:where(&)]:stroke-current [:where(&)]:align-[-3px] [:where(&)]:[stroke-linecap:round] [:where(&)]:[stroke-linejoin:round]"
-    :class="['ic', name.startsWith('m-') ? '[:where(&)]:stroke-[1.75]' : '[:where(&)]:stroke-2']"
+    data-ic
+    :class="[name.startsWith('m-') ? '[:where(&)]:stroke-[1.75]' : '[:where(&)]:stroke-2']"
     viewBox="0 0 24 24"
     aria-hidden="true"
     focusable="false"

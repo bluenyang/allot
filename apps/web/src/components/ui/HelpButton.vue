@@ -10,7 +10,7 @@ defineProps<{ text: string; label?: string }>()
 <template>
   <button
     v-tip="text"
-    class="ml-1 inline-grid size-6 cursor-[help] place-items-center rounded-full border-0 bg-transparent p-0 align-[-6px] text-ink-3 hover:bg-pale hover:text-ink focus-visible:bg-pale focus-visible:text-ink [&_.ic]:size-4"
+    class="ml-1 inline-grid size-6 cursor-[help] place-items-center rounded-full border-0 bg-transparent p-0 align-[-6px] text-ink-3 hover:bg-pale hover:text-ink focus-visible:bg-pale focus-visible:text-ink **:data-ic:size-4"
     type="button"
     :aria-label="label ?? t('kit.help')"
   >

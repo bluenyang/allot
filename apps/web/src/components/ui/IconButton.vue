@@ -37,8 +37,8 @@ const KIND = {
 }
 const cls = computed(() =>
   props.head
-    ? 'inline-grid size-10.5 flex-none cursor-pointer place-items-center rounded-[10px] border border-line bg-card p-0 text-ink-2 [transition:background-color_0.12s_ease,color_0.12s_ease] hover:bg-hover hover:text-ink [&_.ic]:size-4.5 [&_.ic]:stroke-[1.8]'
-    : [BASE, KIND[props.kind ?? 'plain'], props.sm ? 'size-8 [&_.ic]:size-[17px]' : 'size-9'],
+    ? 'inline-grid size-10.5 flex-none cursor-pointer place-items-center rounded-[10px] border border-line bg-card p-0 text-ink-2 [transition:background-color_0.12s_ease,color_0.12s_ease] hover:bg-hover hover:text-ink **:data-ic:size-4.5 **:data-ic:stroke-[1.8]'
+    : [BASE, KIND[props.kind ?? 'plain'], props.sm ? 'size-8 **:data-ic:size-[17px]' : 'size-9'],
 )
 </script>
 

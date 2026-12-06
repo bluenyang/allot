@@ -14,7 +14,7 @@ import type { IconName } from './icons'
 const props = defineProps<{ icon?: IconName; sm?: boolean; pri?: boolean; head?: boolean }>()
 // A button that is not there yet: dashed, faint, never pressable (the `Soon` label is its reason). Same shapes as Button.
 const BASE =
-  'inline-flex cursor-default items-center justify-center gap-1.5 border border-dashed py-0 whitespace-nowrap text-ink-3 no-underline [&_.ic]:size-4 group-data-dlg/dlg:h-10'
+  'inline-flex cursor-default items-center justify-center gap-1.5 border border-dashed py-0 whitespace-nowrap text-ink-3 no-underline **:data-ic:size-4 group-data-dlg/dlg:h-10'
 const COLOUR = computed(() =>
   props.pri ? 'border-line bg-soft' : 'border-line bg-card hover:bg-hover',
 )

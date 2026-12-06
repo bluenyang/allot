@@ -19,7 +19,7 @@ export interface SectionItem {
 defineProps<{ items: readonly SectionItem[]; current: string; label: string }>()
 // An item: a row of the side menu; a pill on a phone (the menu scrolls sideways there).
 const ITEM =
-  'flex h-10 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 whitespace-nowrap no-underline max-[760px]:h-9.5 max-[760px]:flex-none max-[760px]:rounded-full max-[760px]:border max-[760px]:px-3.5 max-[760px]:text-13 max-[760px]:[&_.ic]:hidden'
+  'flex h-10 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 whitespace-nowrap no-underline max-[760px]:h-9.5 max-[760px]:flex-none max-[760px]:rounded-full max-[760px]:border max-[760px]:px-3.5 max-[760px]:text-13 max-[760px]:**:data-ic:hidden'
 </script>
 
 <template>
