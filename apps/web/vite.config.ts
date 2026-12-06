@@ -10,7 +10,7 @@ const api = process.env.API_URL ?? 'http://localhost:3000'
 const dex = process.env.DEX_URL
 // Shown in the footer (spec 007 S-2).
 const version = (
-  JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+  JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
     version: string
   }
 ).version

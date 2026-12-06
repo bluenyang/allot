@@ -17,7 +17,7 @@
   "htmlWhitespaceSensitivity": "css",
   "sortImports": true,
   "sortTailwindcss": {
-    "stylesheet": "./src/styles/tailwind.css",
+    "stylesheet": "./apps/web/src/styles/tailwind.css",
     "attributes": [":class"]
   },
   "sortPackageJson": true,
