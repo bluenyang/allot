@@ -983,3 +983,10 @@
   valid_while:
     - spec: "023"
     - file: "src/pages/Flow.vue"
+- file: tests/e2e/shell-restored.spec.ts
+  title: "(spec 020 R-8) a foreign-currency charge says its date is the time zone of the screen, in the date label’s ? help: 구독 and 지출"
+  reason: "spec 020 R-8 (a foreign charge's date is the user's time zone's, said in the date field's help) + the user, 2026-12-06: restore what the rebuild dropped -> guards spend/SubEditor.vue and SpendEditor.vue"
+  valid_while:
+    - spec: "020"
+    - file: "src/components/spend/SubEditor.vue"
+    - file: "src/components/spend/SpendEditor.vue"

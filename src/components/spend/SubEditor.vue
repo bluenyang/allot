@@ -21,7 +21,7 @@ import { currencyCodes, fxAmount, rateFor, rateNum } from '../../lib/currency'
 import { wonText } from '../../lib/format'
 import { CATEGORY_IDS, catLabel, cycleLabel, pathLabel, statusLabel } from '../../lib/labels'
 import { monthBasis, ymOfDay } from '../../lib/month'
-import { localToday } from '../../lib/now'
+import { foreignDateHint, localToday } from '../../lib/now'
 import { pricedSettings, store } from '../../lib/store'
 import { useEditor } from '../../lib/useEditor'
 import Button from '../ui/Button.vue'
@@ -470,8 +470,12 @@ async function confirmDelete() {
             data-testid="field-label"
             id="e-next-l"
             class="m-0 block text-13 font-semibold text-label"
-            >{{ t('subscriptions.nextDate') }} <span class="text-warn-ink">*</span></span
-          >
+            >{{ t('subscriptions.nextDate') }} <span class="text-warn-ink">*</span
+            ><HelpButton
+              v-if="edit.currency !== 'KRW'"
+              data-testid="foreign-date"
+              :text="foreignDateHint()"
+          /></span>
           <DateField
             id="e-next"
             v-model="edit.nextDate"

@@ -38,7 +38,7 @@ import { currencyCodes, rateFor, rateNum } from '../../lib/currency'
 import { fmtMoney } from '../../lib/display'
 import { offDays } from '../../lib/holidays-lazy'
 import { roundYmOf } from '../../lib/month'
-import { localToday } from '../../lib/now'
+import { foreignDateHint, localToday } from '../../lib/now'
 import { store } from '../../lib/store'
 import { useEditor } from '../../lib/useEditor'
 import Button from '../ui/Button.vue'
@@ -899,7 +899,14 @@ const setDate = (i: number, v: string) => {
           data-testid="field-label"
           id="sp-bought-l"
           class="m-0 block text-13 font-semibold text-label"
-          >{{ t('spending.ed.bought') }} <HelpButton :text="t('spending.ed.boughtTip')"
+          >{{ t('spending.ed.bought') }}
+          <HelpButton
+            :data-testid="foreign ? 'foreign-date' : undefined"
+            :text="
+              foreign
+                ? `${t('spending.ed.boughtTip')} ${foreignDateHint()}`
+                : t('spending.ed.boughtTip')
+            "
         /></span>
         <DateField
           id="sp-bought"
