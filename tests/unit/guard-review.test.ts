@@ -371,6 +371,14 @@ test('riskFiles: the session gate, the MCP endpoint, the write rules and the dep
     'apps/api/src/auth.ts',
     'apps/api/drizzle/0001.sql',
     'packages/core/src/calc.ts',
+    // spec 024 plan 2: split modules and the core domain folders
+    'packages/core/src/distribution/outgo-plan.ts',
+    'packages/core/src/flow/mf-boxes.ts',
+    'apps/api/src/ops/resources.ts',
+    'apps/api/src/validation/income.ts',
+    'apps/api/src/changes/revert.ts',
+    'apps/api/src/proposals/decide.ts',
+    'apps/api/src/admin-routes/users.ts',
     'package.json',
     'apps/api/package.json',
     'apps/web/package.json',
@@ -385,6 +393,8 @@ test('riskFiles: the session gate, the MCP endpoint, the write rules and the dep
   ]
   const plain = [
     'apps/api/src/docs.ts',
+    'apps/api/src/messages/ko.ts',
+    'apps/web/src/features/flow/useFlow.ts',
     'src/pages/A.vue',
     'docs/ROADMAP.md',
     'tests/e2e/a.spec.ts',
