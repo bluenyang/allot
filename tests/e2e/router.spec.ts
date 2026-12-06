@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { menu, section, sheet } from './helpers'
 
-const ALL_SUBS = '구독 전체 →' // spec 019 S-13: on 현황's 예정 tab (was '구독 전체 보기' beside the payments)
+const ALL_SUBS = '구독 열기' // spec 019 S-13, spec 022: on 현황's 예정 tab the link to all subscriptions is an OpenLink (was '구독 전체 →')
 const HOME = '현황' // spec 019 S-13: 현황's title (the month moved into its month field; was /^\d{4}년 \d{1,2}월$/)
 const h1 = (page: Page) => page.locator('main h1').first()
 const tab = (page: Page, name: string | RegExp) => page.getByRole('tab', { name })
