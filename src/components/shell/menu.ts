@@ -69,6 +69,8 @@ const PATH: Record<string, string> = {
 export const pathOf = (id: string) => PATH[id] ?? `/${id}`
 /** The address of a 더보기 entry: as the sheet before spec 022, its 지출 opens the 구독 tab (spec 011 V-7). */
 export const morePathOf = (id: string) => (id === 'spend' ? '/spend/subs' : pathOf(id))
+/** The API docs (spec 013 S-21): a page the server makes, for a signed-in user. */
+export const API_DOCS = '/api/docs'
 export const pageName = (id: string) => t(`shell.pages.${id}` as MessageKey)
 export interface ShellUser {
   name: string

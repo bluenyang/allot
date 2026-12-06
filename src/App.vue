@@ -6,7 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 
 import BottomNav from './components/shell/BottomNav.vue'
-import { pageName, type ShellUser } from './components/shell/menu'
+import { API_DOCS, pageName, type ShellUser } from './components/shell/menu'
 import MoreSheet from './components/shell/MoreSheet.vue'
 import NoticeDialog from './components/shell/NoticeDialog.vue'
 import PhoneHead from './components/shell/PhoneHead.vue'
@@ -112,6 +112,17 @@ const theme = computed<'light' | 'dark' | 'system'>({
   },
 })
 
+// ── the footer (spec 013 S-21)
+const version = __APP_VERSION__
+const REPO = 'https://github.com/bluenyang/allot'
+const LINK = 'font-medium text-ink-2 no-underline hover:text-brand hover:underline'
+const FOOT_LINKS = computed(() => [
+  { label: 'GitHub', href: REPO },
+  { label: t('shell.changelog'), href: `${REPO}/releases` },
+  { label: t('shell.issues'), href: `${REPO}/issues` },
+  { label: t('shell.apiDocs'), href: API_DOCS },
+])
+
 const toastAction = () => {
   const f = toast.onAction
   hideToast()
@@ -174,6 +185,31 @@ const toastAction = () => {
           />
         </KeepAlive>
       </RouterView>
+      <!-- the footer (spec 013 S-21): the version, the project's links and the API docs the server makes for a signed-in user -->
+      <footer
+        data-testid="foot-bar"
+        class="mx-auto flex w-full max-w-420 flex-wrap items-center gap-x-4 gap-y-1.5 px-6 pt-2 pb-6 text-12 text-ink-3 max-[760px]:px-4"
+      >
+        <div class="flex items-center gap-1.5">
+          <b class="text-ink-2">Allot</b><span class="font-mono">v{{ version }}</span
+          ><span aria-hidden="true">·</span><span>{{ t('shell.footerTagline') }}</span>
+        </div>
+        <nav
+          class="flex flex-wrap gap-x-3.5 gap-y-1"
+          :aria-label="t('shell.footerLabel')"
+        >
+          <a
+            v-for="l in FOOT_LINKS"
+            :key="l.href"
+            :class="LINK"
+            :href="l.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            >{{ l.label }}</a
+          >
+        </nav>
+        <span class="ml-auto max-[760px]:ml-0">{{ t('shell.dataNote') }}</span>
+      </footer>
       <div
         class="hidden h-18 flex-none max-[760px]:flex!"
         aria-hidden="true"

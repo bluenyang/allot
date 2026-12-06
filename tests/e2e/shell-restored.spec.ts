@@ -3,7 +3,13 @@
 // (S-21), the failed-save banner, and the foreign-currency date hint of the two editors (spec 020 R-8). Rows made here
 // carry the run mark and are removed in `finally`. It writes rows, so it runs only on the throwaway test server (:15174)
 // or the hot-reload dev server in front of it (:15183), never the staging stack the user uses.
-import { expect, test, type APIRequestContext, type Locator } from '@playwright/test'
+import {
+  expect,
+  request as pwRequest,
+  test,
+  type APIRequestContext,
+  type Locator,
+} from '@playwright/test'
 
 import { MARK as RUN, sheet } from './helpers'
 
@@ -155,5 +161,47 @@ test('(spec 013 S-20) notifications: the bell lists a payment due within 3 days;
     const now = ((await api(request, 'GET', '/api/notices/marks')).json as { read: string[] }).read
     const added = now.filter((m) => !before.includes(m))
     if (added.length) await api(request, 'POST', '/api/notices/marks', { read: { drop: added } })
+  }
+})
+
+test('(spec 013 S-21) footer: the version and the project links are on every screen, 더보기 has API 문서; /api/docs answers a signed-in user with the routes and the MCP tools and refuses without a session', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const foot = page.getByTestId('foot-bar')
+  await expect(foot).toContainText(/Allot\s*v\d+\.\d+\.\d+/)
+  const href = async (name: string) => foot.getByRole('link', { name }).getAttribute('href')
+  expect(await href('GitHub')).toBe('https://github.com/bluenyang/allot')
+  expect(await href('변경 기록')).toBe('https://github.com/bluenyang/allot/releases')
+  expect(await href('문제 신고')).toBe('https://github.com/bluenyang/allot/issues')
+  expect(await href('API 문서')).toBe('/api/docs')
+  // a phone: the footer is under the page, the 더보기 sheet has the API 문서 row
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(foot.getByRole('link', { name: 'API 문서' })).toBeVisible()
+  await page.getByRole('button', { name: '더보기' }).click()
+  await expect(
+    page.getByRole('dialog', { name: '더보기' }).getByRole('link', { name: 'API 문서' }),
+  ).toHaveAttribute('href', '/api/docs')
+  // the page itself
+  const r = await request.get('/api/docs')
+  expect(r.status()).toBe(200)
+  expect(r.headers()['content-type']).toContain('text/html')
+  expect(r.headers()['cache-control']).toContain('no-store')
+  const html = await r.text()
+  for (const x of ['/api/state', 'get_budget', 'list_notifications', 'propose_changes'])
+    expect(html, x).toContain(x)
+  const base = test.info().project.use.baseURL!
+  const anon = await pwRequest.newContext({
+    baseURL: base,
+    storageState: { cookies: [], origins: [] },
+  })
+  try {
+    const a = await anon.get('/api/docs')
+    expect(a.status()).toBe(401)
+    expect(await a.text()).not.toContain('get_budget')
+  } finally {
+    await anon.dispose()
   }
 })

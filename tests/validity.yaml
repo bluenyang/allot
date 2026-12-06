@@ -1002,3 +1002,9 @@
   valid_while:
     - spec: "022"
     - file: "src/components/shell/NoticeDialog.vue"
+- file: tests/e2e/shell-restored.spec.ts
+  title: "(spec 013 S-21) footer: the version and the project links are on every screen, 더보기 has API 문서; /api/docs answers a signed-in user with the routes and the MCP tools and refuses without a session"
+  reason: "spec 013 S-21 (API docs link, footer) kept by spec 022 + the user, 2026-12-06: 살려 -> guards App.vue's footer and shell/MoreSheet.vue"
+  valid_while:
+    - spec: "022"
+    - file: "src/components/shell/MoreSheet.vue"

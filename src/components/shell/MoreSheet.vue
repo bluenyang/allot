@@ -8,7 +8,7 @@ import { RouterLink } from 'vue-router'
 import { t } from '../../i18n'
 import Count from '../ui/Count.vue'
 import Icon from '../ui/Icon.vue'
-import { ICON, MORE, SOON, morePathOf, pageName } from './menu'
+import { API_DOCS, ICON, MORE, SOON, morePathOf, pageName } from './menu'
 
 const props = defineProps<{ admin: boolean; pending?: number }>()
 const emit = defineEmits<{ close: []; logout: [] }>()
@@ -76,6 +76,17 @@ const LINK =
             warn
         /></RouterLink>
       </template>
+      <a
+        :class="LINK"
+        :href="API_DOCS"
+        target="_blank"
+        rel="noopener"
+        @click="emit('close')"
+        ><Icon
+          name="book"
+          :size="20"
+        /><span class="grow">{{ t('shell.apiDocs') }}</span></a
+      >
       <button
         type="button"
         :class="[
