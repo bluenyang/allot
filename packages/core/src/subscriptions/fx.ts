@@ -1,4 +1,4 @@
-import type { Currency, ForeignCurrency, Plan, Priced, Settings } from '../data/types'
+import type { Currency, ForeignCurrency, Plan, Priced, Settings } from '../data/types.ts'
 
 /** Settings and the foreign currencies together (spec 013 S-23): what the subscription sums take. */
 export const priced = (s: Settings, currencies: ForeignCurrency[] = []): Priced => ({

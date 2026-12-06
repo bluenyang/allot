@@ -1,6 +1,6 @@
-import { CALENDAR, dayOn, type MonthCtx } from '../calendar/month-context'
-import type { MonthDate } from '../calendar/shifts'
-import type { Account, AccountTransfer } from '../data/types'
+import { CALENDAR, dayOn, type MonthCtx } from '../calendar/month-context.ts'
+import type { MonthDate } from '../calendar/shifts.ts'
+import type { Account, AccountTransfer } from '../data/types.ts'
 
 /** A regular transfer of a month with its date (spec 019 S-8). */
 export interface TransferOnDate {

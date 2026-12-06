@@ -1,7 +1,7 @@
-export type { LaterPayment, Payment } from './payments'
-export type { TransferCalc } from './plans'
-export { changesIn, planAt, planOn, transferAt } from './plans'
-export { chargeKrw, monthlyKrw, priced, rateOf } from './fx'
+export type { LaterPayment, Payment } from './payments.ts'
+export type { TransferCalc } from './plans.ts'
+export { changesIn, planAt, planOn, transferAt } from './plans.ts'
+export { chargeKrw, monthlyKrw, priced, rateOf } from './fx.ts'
 export {
   clusterDots,
   dotPercent,
@@ -10,5 +10,5 @@ export {
   paymentDates,
   paysAfter31,
   upcomingPayments,
-} from './payments'
-export { subChargeActual } from './charges'
+} from './payments.ts'
+export { subChargeActual } from './charges.ts'

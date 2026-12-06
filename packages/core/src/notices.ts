@@ -15,8 +15,8 @@ import {
   ymd,
   ymOfDate,
   type AccountState,
-} from './calc'
-import type { PayBy, SpendHow } from './data/types'
+} from './calc.ts'
+import type { PayBy, SpendHow } from './data/types.ts'
 
 export type NoticeGroup = 'pending' | 'pay' | 'budget'
 

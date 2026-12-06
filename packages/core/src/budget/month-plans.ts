@@ -1,9 +1,9 @@
-import { addYm } from '../calendar/dates'
-import type { Account, BudgetGroup } from '../data/types'
-import { groupAt, livingAt } from '../distribution/groups'
-import { groupSent } from '../flow/group-sent'
-import { monthMoney } from '../money/month'
-import type { MonthState } from '../money/state'
+import { addYm } from '../calendar/dates.ts'
+import type { Account, BudgetGroup } from '../data/types.ts'
+import { groupAt, livingAt } from '../distribution/groups.ts'
+import { groupSent } from '../flow/group-sent.ts'
+import { monthMoney } from '../money/month.ts'
+import type { MonthState } from '../money/state.ts'
 
 export interface MonthPlan {
   ym: string

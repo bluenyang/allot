@@ -1,7 +1,7 @@
-import type { ActualAmount, Spending, SpendingRound, Subscription } from '../data/types'
-import type { IncomeLine } from '../income/income'
-import type { MonthState } from '../money/state'
-import { roundActual } from './keys'
+import type { ActualAmount, Spending, SpendingRound, Subscription } from '../data/types.ts'
+import type { IncomeLine } from '../income/income.ts'
+import type { MonthState } from '../money/state.ts'
+import { roundActual } from './keys.ts'
 
 /**
  * One line as the screens mark it (spec 020 R-3): `expected`, what was really paid (`actual`, null while it is 예상),

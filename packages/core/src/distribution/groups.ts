@@ -9,9 +9,9 @@ import type {
   Phase,
   Settings,
   SplitMode,
-} from '../data/types'
-import type { MonthState } from '../money/state'
-import { phaseAt } from './phases'
+} from '../data/types.ts'
+import type { MonthState } from '../money/state.ts'
+import { phaseAt } from './phases.ts'
 
 /** An item's amount in `phase`: the phase's own amount when it has one, else the item's (S-4). */
 const amountIn = (base: number, amounts: Record<string, number> | undefined, phase: Phase | null) =>

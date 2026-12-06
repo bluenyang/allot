@@ -1,9 +1,9 @@
-import { addYm } from '../calendar/dates'
-import type { MonthCtx } from '../calendar/month-context'
-import { monthDay, shiftOf, type MonthDate, type Shifts } from '../calendar/shifts'
-import type { Settings } from '../data/types'
-import { billingDayOf, type BillCard } from './billing'
-import { roundYm } from './round-ym'
+import { addYm } from '../calendar/dates.ts'
+import type { MonthCtx } from '../calendar/month-context.ts'
+import { monthDay, shiftOf, type MonthDate, type Shifts } from '../calendar/shifts.ts'
+import type { Settings } from '../data/types.ts'
+import { billingDayOf, type BillCard } from './billing.ts'
+import { roundYm } from './round-ym.ts'
 
 /** A card bill: what the month a bill counts in reads (`roundYm`). */
 export const CARD_BILL = { how: 'lump', payBy: 'card' } as const

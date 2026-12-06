@@ -1,7 +1,7 @@
-import { addYm } from '../calendar/dates'
-import { nominalDay, ymOfDate, type MonthCtx } from '../calendar/month-context'
-import { monthDay, shiftOf } from '../calendar/shifts'
-import type { Spending, SpendingRound } from '../data/types'
+import { addYm } from '../calendar/dates.ts'
+import { nominalDay, ymOfDate, type MonthCtx } from '../calendar/month-context.ts'
+import { monthDay, shiftOf } from '../calendar/shifts.ts'
+import type { Spending, SpendingRound } from '../data/types.ts'
 
 /**
  * The last actual pay date — the pay day of a calendar month, moved by the pay rule — strictly before `date`, and the

@@ -1,4 +1,4 @@
-import type { ActualAmount, Spending, SpendingRound } from '../data/types'
+import type { ActualAmount, Spending, SpendingRound } from '../data/types.ts'
 
 /** What an actual amount is for: a subscription's charge of a month, a lump-sum spending, one round of a spending. */
 export type ActualKey =

@@ -13,8 +13,8 @@ import {
   transfersIn,
   type AccountState,
   type Distribution,
-} from './calc'
-import type { Account, AccountTransfer, AllocationTarget } from './data/types'
+} from './calc.ts'
+import type { Account, AccountTransfer, AllocationTarget } from './data/types.ts'
 
 /** The regular transfers that leave or reach account `accountId` (spec 019 S-8): its sheet lists them; its delete takes them (S-9). */
 export const transfersOf = (transfers: readonly AccountTransfer[], accountId: string) =>

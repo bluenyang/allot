@@ -7,7 +7,7 @@
 //
 // substitute.on: the weekdays that move the holiday to the next business day; a holiday that falls
 // on another holiday also moves. 설날·추석 count as one three-day block (제3조 제1항).
-import type { HolidayRule } from './types'
+import type { HolidayRule } from './types.ts'
 
 export const KR_NAME = '대한민국 공휴일'
 export const KR_NAME_EN = 'South Korea public holidays'

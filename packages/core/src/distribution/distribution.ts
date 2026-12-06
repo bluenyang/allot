@@ -1,4 +1,4 @@
-import { CALENDAR, type MonthCtx } from '../calendar/month-context'
+import { CALENDAR, type MonthCtx } from '../calendar/month-context.ts'
 import type {
   Account,
   AllocationTarget,
@@ -9,13 +9,13 @@ import type {
   PlanChange,
   Priced,
   Subscription,
-} from '../data/types'
-import type { PaidThrough } from '../spending/outgo'
-import { transferAt } from '../subscriptions/plans'
-import { groupAt, livingAt } from './groups'
-import { phaseAt } from './phases'
-import { modeOf, sendKind, targetLive } from './targets'
-import type { AllocRow, Distribution, Payout, TargetOutgo } from './types'
+} from '../data/types.ts'
+import type { PaidThrough } from '../spending/outgo.ts'
+import { transferAt } from '../subscriptions/plans.ts'
+import { groupAt, livingAt } from './groups.ts'
+import { phaseAt } from './phases.ts'
+import { modeOf, sendKind, targetLive } from './targets.ts'
+import type { AllocRow, Distribution, Payout, TargetOutgo } from './types.ts'
 
 /**
  * The month's pay split over the user's targets, in their order (spec 013 S-3; spec 019 S-25, S-26 — the label does not

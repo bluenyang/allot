@@ -1,5 +1,5 @@
-import type { MonthState } from '../money/state'
-import type { FlowKind, MoneyFlow } from './money-flow-types'
+import type { MonthState } from '../money/state.ts'
+import type { FlowKind, MoneyFlow } from './money-flow-types.ts'
 
 /**
  * The kind of every account (R-2), whatever the month: its `use` (spec 023 R-1: the one value, set in the account dialog;

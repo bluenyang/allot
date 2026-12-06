@@ -1,4 +1,4 @@
-import { addYm } from '../calendar/dates'
+import { addYm } from '../calendar/dates.ts'
 
 export interface Chip {
   id: string

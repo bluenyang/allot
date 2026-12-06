@@ -1,7 +1,7 @@
 // moneyFlow, step 2: the targets, out of the pay account. Moved verbatim out of `moneyFlow`.
-import type { Account } from '../data/types'
-import { groupAt } from '../distribution/groups'
-import type { MfBuild } from './mf-build'
+import type { Account } from '../data/types.ts'
+import { groupAt } from '../distribution/groups.ts'
+import type { MfBuild } from './mf-build.ts'
 
 /** What each target sends out of the pay account. */
 export function sendTargets(bld: MfBuild) {

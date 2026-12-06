@@ -1,7 +1,7 @@
 // moneyFlow, step 1 (R-1): the income cards. Moved verbatim out of `moneyFlow`.
-import { dayIn, dayOn } from '../calendar/month-context'
-import type { MfBuild } from './mf-build'
-import type { MfIncome } from './money-flow-types'
+import { dayIn, dayOn } from '../calendar/month-context.ts'
+import type { MfBuild } from './mf-build.ts'
+import type { MfIncome } from './money-flow-types.ts'
 
 /** The income cards of the month, each into its account. */
 export function addIncomes(bld: MfBuild) {

@@ -2,8 +2,8 @@
 // a list, the percent ↔ ratio of an item, the chips that fill a free-text field, the "언제부터" choice and
 // the preview of a total change. No store, no messages: the pages turn the codes into text.
 // Tested without a database (tests/unit/budget-page.test.ts).
-import type { Phase } from '../data/types'
-import type { GroupMonth } from '../distribution/groups'
+import type { Phase } from '../data/types.ts'
+import type { GroupMonth } from '../distribution/groups.ts'
 
 export type SumStatus =
   | { code: 'living' }

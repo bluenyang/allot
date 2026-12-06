@@ -1,5 +1,5 @@
-import { DAY, addYm, dayPlus, parseDate, ymd } from '../calendar/dates'
-import { ctxOf, dayIn } from '../calendar/month-context'
+import { DAY, addYm, dayPlus, parseDate, ymd } from '../calendar/dates.ts'
+import { ctxOf, dayIn } from '../calendar/month-context.ts'
 import type {
   Card,
   ForeignCurrency,
@@ -8,13 +8,13 @@ import type {
   Settings,
   Spending,
   Subscription,
-} from '../data/types'
-import { spendingIn } from '../spending/outgo'
-import { liveRounds } from '../spending/rounds'
-import { priced } from '../subscriptions/fx'
-import { upcomingPayments } from '../subscriptions/payments'
-import { transferAt } from '../subscriptions/plans'
-import type { Distribution } from './types'
+} from '../data/types.ts'
+import { spendingIn } from '../spending/outgo.ts'
+import { liveRounds } from '../spending/rounds.ts'
+import { priced } from '../subscriptions/fx.ts'
+import { upcomingPayments } from '../subscriptions/payments.ts'
+import { transferAt } from '../subscriptions/plans.ts'
+import type { Distribution } from './types.ts'
 
 export interface Leftover {
   /** the subscription transfer of `ym` (after rounding up) */

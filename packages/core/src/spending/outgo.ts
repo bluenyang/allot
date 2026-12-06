@@ -1,8 +1,14 @@
-import { roundActual } from '../actuals/keys'
-import { CALENDAR, type MonthCtx } from '../calendar/month-context'
-import type { ActualAmount, AllocationTarget, Card, Spending, SpendingRound } from '../data/types'
-import { roundYm } from './round-ym'
-import { liveRounds } from './rounds'
+import { roundActual } from '../actuals/keys.ts'
+import { CALENDAR, type MonthCtx } from '../calendar/month-context.ts'
+import type {
+  ActualAmount,
+  AllocationTarget,
+  Card,
+  Spending,
+  SpendingRound,
+} from '../data/types.ts'
+import { roundYm } from './round-ym.ts'
+import { liveRounds } from './rounds.ts'
 
 export interface SpendingItem {
   spending: Spending

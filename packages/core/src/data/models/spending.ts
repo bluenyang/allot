@@ -1,4 +1,4 @@
-import type { Currency } from './subscription'
+import type { Currency } from './subscription.ts'
 
 /**
  * A card (spec 013 S-13): its bill is paid from `accountId` on `billingDay` (null = the settings' billing day).

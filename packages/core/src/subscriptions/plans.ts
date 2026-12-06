@@ -1,6 +1,6 @@
-import { CALENDAR, ymOfDate, type MonthCtx } from '../calendar/month-context'
-import type { PlanChange, Priced, Subscription } from '../data/types'
-import { monthlyKrw, rateOf } from './fx'
+import { CALENDAR, ymOfDate, type MonthCtx } from '../calendar/month-context.ts'
+import type { PlanChange, Priced, Subscription } from '../data/types.ts'
+import { monthlyKrw, rateOf } from './fx.ts'
 
 /**
  * 해당 월까지 발효된 변경을 순서대로 적용한 플랜. A change counts from the month its effective date lies in: the month of

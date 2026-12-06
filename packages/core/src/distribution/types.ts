@@ -1,4 +1,4 @@
-import type { AllocationKind, AllocationTarget, Phase } from '../data/types'
+import type { AllocationKind, AllocationTarget, Phase } from '../data/types.ts'
 
 export interface AllocRow {
   key: string // target id

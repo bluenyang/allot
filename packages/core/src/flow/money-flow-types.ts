@@ -1,6 +1,6 @@
-import type { AllocationKind, OutgoItemType } from '../data/types'
-import type { OutgoPlan } from '../distribution/types'
-import type { monthMoney } from '../money/month'
+import type { AllocationKind, OutgoItemType } from '../data/types.ts'
+import type { OutgoPlan } from '../distribution/types.ts'
+import type { monthMoney } from '../money/month.ts'
 
 /** What an account is for (R-2): the label of the targets that send to it; 'pay' = the account the salary comes into. */
 export type FlowKind = 'pay' | 'living' | 'subs' | 'saving' | 'invest' | 'other'

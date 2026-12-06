@@ -1,7 +1,7 @@
-import { DAY, addMonths, dayPlus, parseDate, ymd } from '../calendar/dates'
-import type { Cycle, PlanChange, Priced, Subscription } from '../data/types'
-import { chargeKrw } from './fx'
-import { planOn } from './plans'
+import { DAY, addMonths, dayPlus, parseDate, ymd } from '../calendar/dates.ts'
+import type { Cycle, PlanChange, Priced, Subscription } from '../data/types.ts'
+import { chargeKrw } from './fx.ts'
+import { planOn } from './plans.ts'
 
 export function nextOccurrence(sub: Subscription, from: Date): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(sub.nextDate)) return null

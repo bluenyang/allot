@@ -1,13 +1,13 @@
-import { ctxOf, type MonthCtx } from '../calendar/month-context'
-import type { Phase, Settings, Spending } from '../data/types'
-import { distributionAt } from '../distribution/distribution'
-import { outgoPlan } from '../distribution/outgo-plan'
-import { incomeAt } from '../income/income'
-import { cardBillDate, type BillCard } from '../spending/billing'
-import { spendingIn } from '../spending/outgo'
-import { priced } from '../subscriptions/fx'
-import { transferAt } from '../subscriptions/plans'
-import type { MonthState } from './state'
+import { ctxOf, type MonthCtx } from '../calendar/month-context.ts'
+import type { Phase, Settings, Spending } from '../data/types.ts'
+import { distributionAt } from '../distribution/distribution.ts'
+import { outgoPlan } from '../distribution/outgo-plan.ts'
+import { incomeAt } from '../income/income.ts'
+import { cardBillDate, type BillCard } from '../spending/billing.ts'
+import { spendingIn } from '../spending/outgo.ts'
+import { priced } from '../subscriptions/fx.ts'
+import { transferAt } from '../subscriptions/plans.ts'
+import type { MonthState } from './state.ts'
 
 /**
  * The month's real money in one call (spec 011 S-5): the subscription transfer with the month's

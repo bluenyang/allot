@@ -1,4 +1,4 @@
-import type { Phase } from '../data/types'
+import type { Phase } from '../data/types.ts'
 
 export function phaseAt(phases: Phase[], ym: string): Phase | null {
   return phases.find((p) => p.from <= ym && (p.to === null || ym <= p.to)) ?? null

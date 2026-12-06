@@ -1,11 +1,11 @@
 // moneyFlow, step 0: the shared state of a build (spec 021). Moved verbatim out of `moneyFlow`.
-import { ctxOf, dayIn, periodOf, type MonthCtx } from '../calendar/month-context'
-import { outgoPlan } from '../distribution/outgo-plan'
-import { monthMoney } from '../money/month'
-import type { MonthState } from '../money/state'
-import { priced } from '../subscriptions/fx'
-import { accountKinds } from './account-kinds'
-import type { MfAccount, MfLine, MfLink } from './money-flow-types'
+import { ctxOf, dayIn, periodOf, type MonthCtx } from '../calendar/month-context.ts'
+import { outgoPlan } from '../distribution/outgo-plan.ts'
+import { monthMoney } from '../money/month.ts'
+import type { MonthState } from '../money/state.ts'
+import { priced } from '../subscriptions/fx.ts'
+import { accountKinds } from './account-kinds.ts'
+import type { MfAccount, MfLine, MfLink } from './money-flow-types.ts'
 
 const ac = (id: string | null | undefined) => `ac:${id ?? ''}`
 

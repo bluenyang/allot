@@ -1,4 +1,4 @@
-import type { Account, Phase } from '../data/types'
+import type { Account, Phase } from '../data/types.ts'
 
 export type Tone = 'muted' | 'ok' | 'warn' | 'bad'
 /** One cell of the "들어오는 돈" strip; `action` is a button beside the value (총액 수정). */

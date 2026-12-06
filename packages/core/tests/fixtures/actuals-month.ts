@@ -1,11 +1,11 @@
-import type { AccountState } from '../../src/calc'
+import type { AccountState } from '../../src/calc.ts'
 // A made-up month of data in the shape a user's real data has (spec 020 plan 1, risk "여유 숫자가 바뀜"): a pay account,
 // a subscription account, a card account, a buffer account, savings and a left-over account; subscriptions paid from an
 // account, with a card, in USD, yearly and with no way of paying said; every kind of spending (a card lump sum, a card
 // installment with a paid round, a split from the salary, a lump sum from the subscription account, a buffer use, a
 // cancelled one with a paid round); an extra income with a receipt, a plan change, a regular transfer, an outgo card and
 // balance records. No database; tests/unit/actuals.test.ts reads it, and `numbersOf` is what it compares.
-import { DEFAULT_SETTINGS } from '../../src/data/defaults'
+import { DEFAULT_SETTINGS } from '../../src/data/defaults.ts'
 import type {
   Account,
   AccountTransfer,
@@ -23,7 +23,7 @@ import type {
   Spending,
   SpendingRound,
   Subscription,
-} from '../../src/data/types'
+} from '../../src/data/types.ts'
 
 export const S: Settings = {
   ...DEFAULT_SETTINGS,

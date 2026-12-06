@@ -1,7 +1,7 @@
-import { addYm, dayPlus, parseDate, ymd } from '../calendar/dates'
-import { nominalDay } from '../calendar/month-context'
-import { monthDay, shiftOf } from '../calendar/shifts'
-import type { Settings } from '../data/types'
+import { addYm, dayPlus, parseDate, ymd } from '../calendar/dates.ts'
+import { nominalDay } from '../calendar/month-context.ts'
+import { monthDay, shiftOf } from '../calendar/shifts.ts'
+import type { Settings } from '../data/types.ts'
 
 /** What a bill date reads from a card: its billing day and the first day of its usage period (both may be empty). */
 export type BillCard = { billingDay?: number | null; usageFrom?: number | null }

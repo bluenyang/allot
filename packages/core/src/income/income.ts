@@ -1,6 +1,6 @@
-import { ctxOf, nominalDay, ymOfDate, type MonthCtx } from '../calendar/month-context'
-import type { IncomeItem } from '../data/types'
-import type { MonthState } from '../money/state'
+import { ctxOf, nominalDay, ymOfDate, type MonthCtx } from '../calendar/month-context.ts'
+import type { IncomeItem } from '../data/types.ts'
+import type { MonthState } from '../money/state.ts'
 
 /** One income line of a month (spec 014 S-5): `received` is the sum of its receipts, null when none; `used` is what counts. */
 export interface IncomeLine {
