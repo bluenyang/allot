@@ -3,23 +3,22 @@ import type { HolidaySet } from '@allot/core/data/types'
 // 공휴일 세트 추가·수정 (spec 010 S-11; spec 022: the kit's large dialog with its step line): 1 세트 (name), 2 규칙 (rows:
 // name, dates or a repeat rule, substitute day; src/lib/holiday-rows.ts keeps what the rows do not show). useEditor; the
 // API decides what is valid. Delete is asked first.
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 
-import { t, type MessageKey } from '../../i18n'
+import HolidayRuleRow from '../../features/settings/components/HolidayRuleRow.vue'
+import { g } from '../../features/settings/text'
+import { t } from '../../i18n'
 import { emptyRow, toRows, toRules, type RuleRow } from '../../lib/holiday-rows'
 import { useEditor } from '../../lib/useEditor'
 import Button from '../ui/Button.vue'
 import DangerBox from '../ui/DangerBox.vue'
 import Dialog from '../ui/Dialog.vue'
-import Dropdown from '../ui/Dropdown.vue'
 import Field from '../ui/Field.vue'
 import Note from '../ui/Note.vue'
 import TextInput from '../ui/TextInput.vue'
 
 const props = defineProps<{ initial: HolidaySet | null }>()
 const emit = defineEmits<{ close: [] }>()
-const g = (k: string, vars?: Record<string, string | number>) =>
-  t(`settings.general.${k}` as MessageKey, vars)
 
 const ed = useEditor(
   'holidaySets',
@@ -41,22 +40,6 @@ watch(edit, (v) => {
 const rows = ref<RuleRow[]>(props.initial ? toRows(props.initial.rules) : [emptyRow()])
 const step = ref(1)
 const askDel = ref(false)
-const KINDS = computed(
-  () =>
-    [
-      ['dates', g('kindDates')],
-      ['rrule', g('kindRrule')],
-    ] as const,
-)
-const SUBS = computed(
-  () =>
-    [
-      ['', t('common.none')],
-      ['SU', g('subSU')],
-      ['SA', g('subSA')],
-      ['SA,SU', g('subBoth')],
-    ] as const,
-)
 function next() {
   if (!edit.value?.name.trim()) {
     ed.error.value = g('needSetName')
@@ -114,80 +97,13 @@ function remove() {
       </DangerBox>
     </template>
     <template v-else>
-      <fieldset
+      <HolidayRuleRow
         v-for="(r, i) in rows"
         :key="i"
-        class="setrule m-0 flex min-w-0 flex-col gap-3.5 rounded-[10px] border border-line p-3.5"
-      >
-        <legend class="px-1.5 py-0 text-12 font-semibold text-ink-3">
-          {{ g('ruleNo', { n: i + 1 }) }}
-        </legend>
-        <Field
-          class="gap-2!"
-          v-slot="{ id }"
-          :label="g('ruleName')"
-          ><TextInput
-            :id="id"
-            v-model="r.name"
-            :placeholder="g('ruleNamePh')"
-        /></Field>
-        <Field
-          class="gap-2!"
-          v-slot="{ id, lid }"
-          :label="g('ruleKind')"
-          as-button
-          ><Dropdown
-            :id="id"
-            :model-value="r.kind"
-            @update:model-value="r.kind = $event"
-            :options="KINDS"
-            :title="g('ruleKind')"
-            full
-            :labelledby="lid"
-        /></Field>
-        <Field
-          class="gap-2!"
-          v-if="r.kind === 'dates'"
-          v-slot="{ id }"
-          :label="g('datesLabel')"
-          ><TextInput
-            :id="id"
-            v-model="r.dates"
-            placeholder="2027-06-03"
-        /></Field>
-        <Field
-          class="gap-2!"
-          v-else
-          v-slot="{ id }"
-          label="RRULE"
-          ><TextInput
-            :id="id"
-            v-model="r.rrule"
-            mono
-            placeholder="FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=17"
-        /></Field>
-        <Field
-          class="gap-2!"
-          v-slot="{ id, lid }"
-          :label="g('substitute')"
-          as-button
-          ><Dropdown
-            :id="id"
-            :model-value="r.sub"
-            @update:model-value="r.sub = $event"
-            :options="SUBS"
-            :title="g('substitute')"
-            full
-            :labelledby="lid"
-        /></Field>
-        <Button
-          sm
-          kind="bad"
-          icon="minus"
-          @click="rows.splice(i, 1)"
-          >{{ g('removeRule', { n: i + 1 }) }}</Button
-        >
-      </fieldset>
+        v-model:rule="rows[i]!"
+        :n="i + 1"
+        @remove="rows.splice(i, 1)"
+      />
       <Button
         sm
         icon="plus"
