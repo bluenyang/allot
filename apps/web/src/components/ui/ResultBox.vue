@@ -20,7 +20,7 @@ defineProps<{ label: string; value: string; color?: string; hint?: string }>()
     </div>
     <small
       v-if="hint"
-      class="text-12 text-ink-3 [.dlg_&]:text-13"
+      class="text-12 text-ink-3 group-data-dlg/dlg:text-13"
       >{{ hint }}</small
     >
   </div>

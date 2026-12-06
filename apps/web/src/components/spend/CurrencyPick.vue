@@ -13,7 +13,7 @@ const list = computed(() => props.options.map((o) => [o.id, o.label] as const))
 
 <template>
   <Seg
-    class="[.dlg_&]:flex [.dlg_&]:w-full"
+    class="group-data-dlg/dlg:flex group-data-dlg/dlg:w-full"
     v-if="props.options.length <= 5"
     v-model="model"
     :items="props.options"

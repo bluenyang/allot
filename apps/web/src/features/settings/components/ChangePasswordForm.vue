@@ -49,7 +49,8 @@ defineProps<{ s: SecurityState }>()
     <div
       data-testid="field"
       v-if="s.made && s.pw.next === s.made"
-      class="fld flex min-w-0 flex-col gap-1.5"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-1.5"
     >
       <span
         data-testid="field-label"

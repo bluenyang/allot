@@ -18,7 +18,8 @@ const { group, buffer, goal, limit, limitFilled, fromSel, fromOpts, note } = toR
   <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
     <div
       data-testid="field"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
     >
       <span
         data-testid="field-label"
@@ -51,7 +52,8 @@ const { group, buffer, goal, limit, limitFilled, fromSel, fromOpts, note } = toR
   </div>
   <div
     data-testid="field"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -76,7 +78,8 @@ const { group, buffer, goal, limit, limitFilled, fromSel, fromOpts, note } = toR
   <div
     data-testid="field"
     v-if="group"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"

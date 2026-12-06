@@ -22,7 +22,8 @@ const stop = defineModel<string>('stop', { required: true })
 <template>
   <div
     data-testid="field"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field
@@ -43,7 +44,8 @@ const stop = defineModel<string>('stop', { required: true })
       </Field>
       <div
         data-testid="field"
-        class="fld flex min-w-0 flex-col gap-2"
+        data-fld
+        class="group/fld flex min-w-0 flex-col gap-2"
       >
         <span
           data-testid="field-label"
@@ -64,7 +66,8 @@ const stop = defineModel<string>('stop', { required: true })
   </div>
   <div
     data-testid="field"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">
       <Field

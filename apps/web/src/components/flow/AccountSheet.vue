@@ -72,7 +72,8 @@ const openBal = (id: string) => {
 
     <div
       v-if="gauge && (gauge.buffer > 0 || gauge.used > 0)"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
       data-testid="buffer-gauge"
     >
       <span
@@ -105,7 +106,8 @@ const openBal = (id: string) => {
 
     <div
       data-testid="field"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
     >
       <div class="flex flex-wrap items-center gap-2.5">
         <b class="grow">{{ t('accounts.detail.balances') }}</b
@@ -147,7 +149,8 @@ const openBal = (id: string) => {
     </div>
 
     <div
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
       data-testid="account-transfers"
     >
       <div class="flex flex-wrap items-center gap-2.5">

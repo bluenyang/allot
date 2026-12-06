@@ -18,7 +18,7 @@ const model = defineModel<string>({ required: true })
     :id="id"
     v-model="model"
     :class="[
-      'block h-11 w-full rounded-[10px] border border-line bg-field px-3.5 py-0 text-ink [.cppop_&]:h-9.5! [.cppop_&]:text-14! [.cppop_&]:aria-invalid:border-warn-ink [.dlg_&]:px-3 [.dlg_&]:text-15 [.lbody_&]:px-3 [.lbody_&]:text-15 [.pwbox_&]:pr-12 [.setline>&]:min-w-0 [.setline>&]:flex-1 [.spsearch_&]:w-45 max-[760px]:[.spsearch_&]:w-full',
+      'block h-11 w-full rounded-[10px] border border-line bg-field px-3.5 py-0 text-ink group-data-dlg/dlg:px-3 group-data-dlg/dlg:text-15 [.cppop_&]:h-9.5! [.cppop_&]:text-14! [.cppop_&]:aria-invalid:border-warn-ink [.lbody_&]:px-3 [.lbody_&]:text-15 [.pwbox_&]:pr-12 [.setline>&]:min-w-0 [.setline>&]:flex-1 [.spsearch_&]:w-45 max-[760px]:[.spsearch_&]:w-full',
       mono && 'font-mono [.sethl_&]:mr-1.5 [.sethl_&]:text-ink-3',
     ]"
     :type="type ?? 'text'"

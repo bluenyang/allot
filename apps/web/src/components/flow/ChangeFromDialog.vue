@@ -208,7 +208,8 @@ async function save() {
     </Field>
     <div
       v-if="plan.lines.length"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
       data-testid="change-plan"
     >
       <span

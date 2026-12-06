@@ -94,7 +94,8 @@ async function social(id: string) {
         >
           <div
             data-testid="field"
-            class="fld flex min-w-0 flex-col gap-1.5"
+            data-fld
+            class="group/fld flex min-w-0 flex-col gap-1.5"
           >
             <label
               data-testid="field-label"
@@ -112,7 +113,8 @@ async function social(id: string) {
           </div>
           <div
             data-testid="field"
-            class="fld flex min-w-0 flex-col gap-1.5"
+            data-fld
+            class="group/fld flex min-w-0 flex-col gap-1.5"
           >
             <label
               data-testid="field-label"

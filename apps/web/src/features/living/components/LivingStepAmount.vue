@@ -19,7 +19,8 @@ const { amount, others, fromSel, fromOpts, numbers, phaseList, phaseValue, setPh
 <template>
   <div
     data-testid="field"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -39,7 +40,8 @@ const { amount, others, fromSel, fromOpts, numbers, phaseList, phaseValue, setPh
   </div>
   <div
     data-testid="field"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -59,7 +61,8 @@ const { amount, others, fromSel, fromOpts, numbers, phaseList, phaseValue, setPh
   <div
     data-testid="field"
     v-if="phaseList.length"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"

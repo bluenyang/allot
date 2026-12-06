@@ -15,7 +15,7 @@ const shown = ref(false)
     <input
       :id="id"
       v-model="model"
-      class="block h-11 w-full rounded-[10px] border border-line bg-field py-0 pr-12 pl-3.5 text-ink [.dlg_&]:pl-3 [.dlg_&]:text-15 [.lbody_&]:pl-3 [.lbody_&]:text-15"
+      class="block h-11 w-full rounded-[10px] border border-line bg-field py-0 pr-12 pl-3.5 text-ink group-data-dlg/dlg:pl-3 group-data-dlg/dlg:text-15 [.lbody_&]:pl-3 [.lbody_&]:text-15"
       :type="shown ? 'text' : 'password'"
       :autocomplete="autocomplete"
       :required="required"

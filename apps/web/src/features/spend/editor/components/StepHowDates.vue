@@ -20,7 +20,8 @@ const { today, setDate } = f
   <template v-if="isBuf">
     <div
       data-testid="field"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
     >
       <span
         data-testid="field-label"
@@ -38,7 +39,8 @@ const { today, setDate } = f
     </div>
     <div
       v-if="gauge"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
       data-testid="sp-gauge"
     >
       <span
@@ -86,7 +88,8 @@ const { today, setDate } = f
       data-testid="field"
       v-for="(d, i) in customDates"
       :key="i"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
     >
       <span
         data-testid="field-label"
@@ -106,7 +109,8 @@ const { today, setDate } = f
   <div
     data-testid="field"
     v-else
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"

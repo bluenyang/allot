@@ -47,7 +47,8 @@ const tabs = computed(() => FLOW_TABS.map((id) => ({ id, label: t(`flow.tabs.${i
 
 <template>
   <div
-    class="fld flex min-w-0 flex-col gap-1.5 gap-3!"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-1.5 gap-3!"
     data-testid="flow-setup"
   >
     <Tabs

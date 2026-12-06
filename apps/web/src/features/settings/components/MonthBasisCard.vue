@@ -32,7 +32,8 @@ const { BASES, NAMINGS, mbBasis, mbNaming, mbCardId, mbCardOpts, mbCardNote, mbN
     </div>
     <div
       data-testid="field"
-      class="fld flex min-w-0 flex-col gap-1.5"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-1.5"
     >
       <span
         data-testid="field-label"
@@ -70,7 +71,8 @@ const { BASES, NAMINGS, mbBasis, mbNaming, mbCardId, mbCardOpts, mbCardNote, mbN
     <div
       data-testid="field"
       v-if="mbBasis !== 'calendar'"
-      class="fld flex min-w-0 flex-col gap-1.5"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-1.5"
     >
       <span
         data-testid="field-label"

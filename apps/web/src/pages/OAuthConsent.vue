@@ -139,7 +139,8 @@ async function decide(accept: boolean) {
           <div
             data-testid="field"
             v-else
-            class="fld flex min-w-0 flex-col gap-1.5"
+            data-fld
+            class="group/fld flex min-w-0 flex-col gap-1.5"
           >
             <p
               data-testid="field-label"

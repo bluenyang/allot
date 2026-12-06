@@ -36,7 +36,8 @@ const {
         :name="t('shell.pages.settings')"
     /></template>
     <div
-      class="sec flex flex-col gap-2 gap-4! border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
+      data-sec
+      class="group/sec flex flex-col gap-2 gap-4! border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
     >
       <Field
         v-slot="{ id }"

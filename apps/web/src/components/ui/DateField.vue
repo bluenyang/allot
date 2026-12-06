@@ -63,7 +63,7 @@ function pick(ymd: string) {
       data-testid="dptrig"
       :id="id"
       ref="trig"
-      class="inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-card px-3 py-0 text-left text-ink hover:border-brand aria-[expanded=true]:border-brand [.dlg_&]:text-15"
+      class="inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-card px-3 py-0 text-left text-ink group-data-dlg/dlg:text-15 hover:border-brand aria-[expanded=true]:border-brand"
       type="button"
       :data-value="model ?? ''"
       :aria-labelledby="labelledby ? `${labelledby} ${vid}` : undefined"
