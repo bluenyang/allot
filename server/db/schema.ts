@@ -1,3 +1,4 @@
+import type { HolidayRule, Plan } from '@allot/core/data/types'
 // App tables. Better Auth's tables live in ./auth-schema.ts.
 // Every row has an owner (user_id). References between tables carry user_id too, so a row can
 // only point at rows of the same user (foreign-key checks do not go through row-level security).
@@ -27,7 +28,6 @@ import {
   type PgColumn,
 } from 'drizzle-orm/pg-core'
 
-import type { HolidayRule, Plan } from '../../src/data/types'
 import { user } from './auth-schema'
 
 /**

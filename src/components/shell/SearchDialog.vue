@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import {
+  fold,
+  foldQuery,
+  markParts,
+  search,
+  SEARCH_KINDS,
+  type SearchKind,
+} from '@allot/core/search'
 // 검색 (spec 013 S-19, spec 022: drawn with the kit): a dialog over the page. It finds rows in the state the app already
 // has (src/lib/search.ts: name and memo, any part, case-insensitive) and the menus by name, grouped by kind. ↑ ↓ move,
 // Enter or a click opens the row's page, Esc closes; focus goes back to what opened it (Dialog). The pages have no "open
@@ -7,7 +15,6 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { t, type MessageKey } from '../../i18n'
-import { fold, foldQuery, markParts, search, SEARCH_KINDS, type SearchKind } from '../../lib/search'
 import { store } from '../../lib/store'
 import Dialog from '../ui/Dialog.vue'
 import Kbd from '../ui/Kbd.vue'

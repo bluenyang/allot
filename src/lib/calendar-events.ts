@@ -1,5 +1,3 @@
-import type { HolidaySet } from '../data/types'
-import { t, type MessageKey } from '../i18n'
 // What the month calendar shows (spec 007 S-11; spec 022 R-7: the 일정 screen's month grid, CalendarGrid): our own dates.
 // Monthly dates after the weekend/holiday shift (the three fixed ones and the user's own), the incomes with what came in,
 // the split with what the month sends, subscription payments and spending rounds with their actual amounts, scheduled plan
@@ -27,14 +25,17 @@ import {
   ymOf,
   ymOfDate,
   DAY,
-} from './calc'
+} from '@allot/core/calc'
+import type { HolidaySet } from '@allot/core/data/types'
+import { enabledSets, holidaysIn } from '@allot/core/holidays'
+import { scheduleItemsIn } from '@allot/core/schedule-items'
+
+import { t, type MessageKey } from '../i18n'
 import { wonCell, type CsvCell } from './csv'
 import { fmtMoney } from './display'
 import { holidayName } from './holiday-names'
-import { enabledSets, holidaysIn } from './holidays'
 import { homeFigures } from './home'
 import { roundSuffix } from './labels'
-import { scheduleItemsIn } from './schedule-items'
 import { pricedSettings, store, subName } from './store'
 
 /** 'in' and 'out': the user's own monthly dates (spec 013 S-22), by the way the money goes. */

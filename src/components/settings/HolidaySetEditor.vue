@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { HolidaySet } from '@allot/core/data/types'
 // 공휴일 세트 추가·수정 (spec 010 S-11; spec 022: the kit's large dialog with its step line): 1 세트 (name), 2 규칙 (rows:
 // name, dates or a repeat rule, substitute day; src/lib/holiday-rows.ts keeps what the rows do not show). useEditor; the
 // API decides what is valid. Delete is asked first.
 import { computed, ref, watch } from 'vue'
 
-import type { HolidaySet } from '../../data/types'
 import { t, type MessageKey } from '../../i18n'
 import { emptyRow, toRows, toRules, type RuleRow } from '../../lib/holiday-rows'
 import { useEditor } from '../../lib/useEditor'

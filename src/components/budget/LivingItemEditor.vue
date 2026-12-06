@@ -1,14 +1,4 @@
 <script setup lang="ts">
-// 생활비 항목 추가·수정 (spec 013 S-2, S-4; spec 022 R-4, R-5: master's LivingItemEditor in the kit's large dialog, every
-// field kept). Step 1: 분류 (chips 식비·교통·용돈·생필품·기타; 기타 → free text; pressing the chosen chip again chooses none;
-// a stored value that is no chip stays as typed), 이름, 주로 쓰는 결제 수단 (chips, optional, pressing the chosen one
-// clears it; a stored value that is no chip is kept as an extra chip). Step 2: 매달 금액, 언제부터 (this or next month, or
-// the stored month as it is — null stays null), 구간별 금액 (optional, one field per phase; empty = the monthly amount),
-// 메모. Delete asks first. Every change goes to the API (useEditor).
-import { computed, ref, watch } from 'vue'
-
-import type { LivingItem } from '../../data/types'
-import { t, type MessageKey } from '../../i18n'
 import {
   baseAmount,
   chipOf,
@@ -18,8 +8,18 @@ import {
   type Chip,
   type ChipPick,
   type FromChoice,
-} from '../../lib/budget-page'
-import { addYm, livingAt, phaseAt, phaseNumbers } from '../../lib/calc'
+} from '@allot/core/budget-page'
+import { addYm, livingAt, phaseAt, phaseNumbers } from '@allot/core/calc'
+import type { LivingItem } from '@allot/core/data/types'
+// 생활비 항목 추가·수정 (spec 013 S-2, S-4; spec 022 R-4, R-5: master's LivingItemEditor in the kit's large dialog, every
+// field kept). Step 1: 분류 (chips 식비·교통·용돈·생필품·기타; 기타 → free text; pressing the chosen chip again chooses none;
+// a stored value that is no chip stays as typed), 이름, 주로 쓰는 결제 수단 (chips, optional, pressing the chosen one
+// clears it; a stored value that is no chip is kept as an extra chip). Step 2: 매달 금액, 언제부터 (this or next month, or
+// the stored month as it is — null stays null), 구간별 금액 (optional, one field per phase; empty = the monthly amount),
+// 메모. Delete asks first. Every change goes to the API (useEditor).
+import { computed, ref, watch } from 'vue'
+
+import { t, type MessageKey } from '../../i18n'
 import { wonText } from '../../lib/format'
 import { thisYm } from '../../lib/month'
 import { store } from '../../lib/store'

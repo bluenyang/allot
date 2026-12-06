@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { IncomeExtra } from '@allot/core/data/types'
 // 기타 수입 (spec 014 S-4; 0.1.10 rebuild in the kit's large dialog): money that came in once — the day it came in, a
 // name, the amount and a memo (optional). It counts in the month of its day. useEditor; the API decides what is valid.
 // Delete asks first.
 import { computed, ref, watch } from 'vue'
 
-import type { IncomeExtra } from '../../data/types'
 import { t } from '../../i18n'
 import { useEditor } from '../../lib/useEditor'
 import Button from '../ui/Button.vue'

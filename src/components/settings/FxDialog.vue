@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { ForeignCurrency } from '@allot/core/data/types'
 // 통화 추가·수정 (spec 013 S-23, A-35, A-39; spec 022: the kit's large dialog). USD (row id null) keeps its rate in the
 // settings (fxRate, fxBuffer, fxAuto); a listed code saves its row (code, rate, buffer, auto). A listed code can be
 // deleted (asked first). The API checks the code (S-26) and a rename of a code in use (A-35); its message is shown.
 import { computed, ref } from 'vue'
 
-import type { ForeignCurrency } from '../../data/types'
 import { lang, t, type MessageKey } from '../../i18n'
 import { COMMON_CODES, normalCode } from '../../lib/currency'
 import { money } from '../../lib/format'

@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { BUILTIN_SETS } from '@allot/core/data/holidays-kr'
+import type { HolidaySet } from '@allot/core/data/types'
 // 설정 › 일반 › 공휴일 세트 (spec 010 S-11; spec 022: a card of the design). The built-in KR set (on/off), the user's own
 // sets (on/off, 고치기 in a two-step editor, + 세트 추가), this year's list and a month calendar of the holidays of the
 // sets that are on. A switch saves at once.
 import { computed, defineAsyncComponent, ref } from 'vue'
 
-import { BUILTIN_SETS } from '../../data/holidays-kr'
-import type { HolidaySet } from '../../data/types'
 import { t, type MessageKey } from '../../i18n'
 import { dateText } from '../../lib/format'
 import { holidayName, setName } from '../../lib/holiday-names'

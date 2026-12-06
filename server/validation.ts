@@ -1,10 +1,10 @@
+import { isTimeZone, timeZoneName } from '@allot/core/calc'
+import { ruleProblem } from '@allot/core/holidays'
+import { ROUND_MAX, roundsProblem } from '@allot/core/spending-rules'
 // Request bodies, one schema per resource. The same rules as the UI editors.
 // Messages are keys of server/messages.ts (server/body.ts picks the language per request).
 import { z } from 'zod'
 
-import { isTimeZone, timeZoneName } from '../src/lib/calc'
-import { ruleProblem } from '../src/lib/holidays'
-import { ROUND_MAX, roundsProblem } from '../src/lib/spending-rules'
 import { m, type MsgKey } from './messages'
 
 /** A real calendar date (rejects 2031-02-30), YYYY-MM-DD. */

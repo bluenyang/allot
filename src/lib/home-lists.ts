@@ -1,9 +1,21 @@
+import {
+  monthMoney,
+  upcomingPayments,
+  upcomingSpendRounds,
+  ymRange,
+  type MonthState,
+} from '@allot/core/calc'
 // 현황 (0.1.10 UI rebuild of spec 019 S-13, S-14): the lists the screen shows that the old page worked out inline — the
 // payments due from today (subscription charges and spending rounds, by date), the six months of the subscription
 // monthly sum, what a scheduled plan change does to that sum, and which to-dos the info box lists. Pure: the store,
 // the clock and the month basis come in as arguments; the money is monthMoney's and upcomingPayments'.
-import type { PlanChange, Priced, Spending, SpendingRound, Subscription } from '../data/types'
-import { monthMoney, upcomingPayments, upcomingSpendRounds, ymRange, type MonthState } from './calc'
+import type {
+  PlanChange,
+  Priced,
+  Spending,
+  SpendingRound,
+  Subscription,
+} from '@allot/core/data/types'
 
 /** One payment due: a subscription's charge or a spending's round. */
 export type DuePay =

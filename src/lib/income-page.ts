@@ -1,9 +1,9 @@
+import { addYm, incomeAt, ymRange } from '@allot/core/calc'
 // 수입 (0.1.10 UI rebuild of spec 014 S-2–S-4, spec 020 R-5): what the old page worked out inline — the month's
 // confirmed and still-expected sums and the counts beside them, the receipts of one line, the last day written among
 // them, the six months of what came in against what was expected, and the day a new 기타 수입 starts on. Pure: the
 // store and the month come in as arguments; the money is incomeAt's.
-import type { IncomeReceipt } from '../data/types'
-import { addYm, incomeAt, ymRange } from './calc'
+import type { IncomeReceipt } from '@allot/core/data/types'
 
 type MonthIncome = Pick<ReturnType<typeof incomeAt>, 'rows' | 'extras' | 'extraSum'>
 

@@ -1,13 +1,3 @@
-// The goal cards of 대기 중인 변경 (spec 013 S-7, W-8): an account whose projected balance has reached its goal
-// asks whether to stop sending to it. The pure parts (the holiday range, what a stop changes) take the state as an
-// argument so the unit tests run them without a store; `goalCards` and `goalCount` read the store for the screens
-// (the page's cards, the waiting count and the sidebar badge).
-// The maturity cards (spec 013 S-15, rc.2) have the same shape: a Savings item whose maturity month has come and which
-// still sends. 멈추기 writes its stop month (in the database, revertible); 계속 보내기 is kept with the account's bell marks
-// (spec 016 S-1, src/lib/notice-marks.ts: per account and maturity month, not in the change history), so every device agrees.
-import { computed } from 'vue'
-
-import type { Account, ScheduleItem } from '../data/types'
 import {
   addYm,
   goalAlerts,
@@ -21,7 +11,17 @@ import {
   ymd,
   type AccountState,
   type GoalAlert,
-} from './calc'
+} from '@allot/core/calc'
+import type { Account, ScheduleItem } from '@allot/core/data/types'
+// The goal cards of 대기 중인 변경 (spec 013 S-7, W-8): an account whose projected balance has reached its goal
+// asks whether to stop sending to it. The pure parts (the holiday range, what a stop changes) take the state as an
+// argument so the unit tests run them without a store; `goalCards` and `goalCount` read the store for the screens
+// (the page's cards, the waiting count and the sidebar badge).
+// The maturity cards (spec 013 S-15, rc.2) have the same shape: a Savings item whose maturity month has come and which
+// still sends. 멈추기 writes its stop month (in the database, revertible); 계속 보내기 is kept with the account's bell marks
+// (spec 016 S-1, src/lib/notice-marks.ts: per account and maturity month, not in the change history), so every device agrees.
+import { computed } from 'vue'
+
 import { offDays } from './holidays-lazy'
 import { marks, saveMarks } from './notice-marks'
 import { localToday } from './now'

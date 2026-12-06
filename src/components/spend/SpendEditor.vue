@@ -1,24 +1,4 @@
 <script setup lang="ts">
-// 지출 추가·수정 (spec 011 S-2, S-3, S-4, S-6, S-8; spec 022 R-4, R-5: the kit's large dialog, the same three steps and
-// fields as before) — 무엇을 샀나요, 내는 방식, 회차 확인 — for a one-off spending of the 일반 tab (a lump sum) and of the
-// 할부 tab (card installment, split, buffer use). The rounds are worked out by `planRounds` (calc.ts) and shown on the
-// last step before they are saved; the saved spending carries them in its body. Edit mode opens with the stored values.
-// While the inputs that decide the rounds (amount, currency, how, count, fee, interval, dates, card) are as they were,
-// the stored rounds are saved untouched (edited flags and all); once one is changed the rounds are worked out again and
-// the editor says so first (A-22). Delete asks first. Spec 013: a card payment may name its card (S-13), and 버퍼 사용
-// (S-8) pays the card bill from the buffer of the card's paying account and refills it on pay days over the chosen months.
-import { computed, ref, watch } from 'vue'
-
-import type {
-  Card,
-  Currency,
-  PayBy,
-  Spending,
-  SpendingRound,
-  SpendHow,
-  SpendInterval,
-} from '../../data/types'
-import { t } from '../../i18n'
 import {
   addYm,
   billingDayOf,
@@ -33,7 +13,27 @@ import {
   shiftOf,
   spendingKrw,
   ymd,
-} from '../../lib/calc'
+} from '@allot/core/calc'
+import type {
+  Card,
+  Currency,
+  PayBy,
+  Spending,
+  SpendingRound,
+  SpendHow,
+  SpendInterval,
+} from '@allot/core/data/types'
+// 지출 추가·수정 (spec 011 S-2, S-3, S-4, S-6, S-8; spec 022 R-4, R-5: the kit's large dialog, the same three steps and
+// fields as before) — 무엇을 샀나요, 내는 방식, 회차 확인 — for a one-off spending of the 일반 tab (a lump sum) and of the
+// 할부 tab (card installment, split, buffer use). The rounds are worked out by `planRounds` (calc.ts) and shown on the
+// last step before they are saved; the saved spending carries them in its body. Edit mode opens with the stored values.
+// While the inputs that decide the rounds (amount, currency, how, count, fee, interval, dates, card) are as they were,
+// the stored rounds are saved untouched (edited flags and all); once one is changed the rounds are worked out again and
+// the editor says so first (A-22). Delete asks first. Spec 013: a card payment may name its card (S-13), and 버퍼 사용
+// (S-8) pays the card bill from the buffer of the card's paying account and refills it on pay days over the chosen months.
+import { computed, ref, watch } from 'vue'
+
+import { t } from '../../i18n'
 import { currencyCodes, rateFor, rateNum } from '../../lib/currency'
 import { fmtMoney } from '../../lib/display'
 import { offDays } from '../../lib/holidays-lazy'

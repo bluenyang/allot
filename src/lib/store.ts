@@ -1,6 +1,5 @@
-import { computed, markRaw, reactive } from 'vue'
-
-import { DEFAULT_LIVING, DEFAULT_PREFERENCES, DEFAULT_SETTINGS } from '../data/defaults'
+import { needsHolidays, priced } from '@allot/core/calc'
+import { DEFAULT_LIVING, DEFAULT_PREFERENCES, DEFAULT_SETTINGS } from '@allot/core/data/defaults'
 import type {
   ActualAmount,
   Account,
@@ -29,10 +28,11 @@ import type {
   MonthAdjust,
   Spending,
   Subscription,
-} from '../data/types'
+} from '@allot/core/data/types'
+import { computed, markRaw, reactive } from 'vue'
+
 import { t } from '../i18n'
 import { ApiError, api } from './api'
-import { needsHolidays, priced } from './calc'
 import { offDays } from './holidays-lazy'
 import { createSessionGuard, type Scope } from './session-guard'
 

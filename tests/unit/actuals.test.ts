@@ -6,9 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-import * as v from '../../server/validation'
-import type { ActualAmount } from '../../src/data/types'
-import * as calc from '../../src/lib/calc'
+import * as calc from '@allot/core/calc'
 import {
   actualLine,
   flowAt,
@@ -20,7 +18,10 @@ import {
   projectAccount,
   roundActual,
   roundLine,
-} from '../../src/lib/calc'
+} from '@allot/core/calc'
+import type { ActualAmount } from '@allot/core/data/types'
+
+import * as v from '../../server/validation'
 import {
   ACCOUNTS,
   CARDS,

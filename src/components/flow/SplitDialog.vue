@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { pctOf } from '@allot/core/budget-page'
+import { splitRemainder } from '@allot/core/calc'
+import type { RemainderSplit } from '@allot/core/data/types'
 // 여유 나누기 (spec 019 S-12, rc2-15c; 0.1.10 rebuild in the kit's large dialog, a port of the old 돈의 흐름 split list):
 // the user's split items of the left over — name, code, ratio % and the amount (`splitRemainder` of `remainder`), each
 // with a visible pencil; the warning when the ratios do not sum to 100%; the note; '+ 여유 분배 추가'. The item editor is
@@ -6,10 +9,7 @@
 // edited (the field shows it rounded to 0.01%). Saved through useEditor; the API decides what is valid.
 import { computed, ref } from 'vue'
 
-import type { RemainderSplit } from '../../data/types'
 import { t } from '../../i18n'
-import { pctOf } from '../../lib/budget-page'
-import { splitRemainder } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { store } from '../../lib/store'
 import { useEditor } from '../../lib/useEditor'

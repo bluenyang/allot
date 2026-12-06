@@ -16,10 +16,10 @@ const ALLOWED = new Set([
   'src/i18n/security.ko.ts',
   'src/i18n/income.ko.ts', // spec 014: the income page
   'src/i18n/en.ts', // the native name of the Korean language in the language list
-  'src/data/holidays-kr.ts', // the built-in holidays (names are data) and their English names
-  'src/data/types.ts', // EventKind: the stored Korean kinds
+  'packages/core/src/data/holidays-kr.ts', // the built-in holidays (names are data) and their English names
+  'packages/core/src/data/types.ts', // EventKind: the stored Korean kinds
   'src/lib/labels.ts', // maps the stored Korean event kinds to message keys
-  'src/lib/holidays.ts', // names the substitute holidays it computes (대체공휴일)
+  'packages/core/src/holidays.ts', // names the substitute holidays it computes (대체공휴일)
   'src/lib/holiday-names.ts', // reads that name back to translate it
 ])
 const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/

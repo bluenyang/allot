@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { DEFAULT_SETTINGS } from '../../src/data/defaults'
-import type { Account, AllocationTarget, Settings, Spending } from '../../src/data/types'
-import { flowAt, monthMoney, type AccountState } from '../../src/lib/calc'
+import { flowAt, monthMoney, type AccountState } from '@allot/core/calc'
+import { DEFAULT_SETTINGS } from '@allot/core/data/defaults'
+import type { Account, AllocationTarget, Settings, Spending } from '@allot/core/data/types'
 
 // Calendar months, pay day 25, transfer day 26. Net pay 3,000,000. Targets: living (no account, 500,000), subscriptions
 // to 'subs' (no subscriptions: 0), a fixed one to 'rent' (800,000), a fixed one with no account (200,000), saving (the

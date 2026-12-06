@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { modeOf, outgoCarriers } from '@allot/core/calc'
+import type { AllocationKind, AllocationTarget, TargetAmountMode } from '@allot/core/data/types'
+import { moneyFlow } from '@allot/core/money-flow'
 // 분배 대상 추가·수정 (spec 019 S-19, S-25, S-26, S-30, S-34, rc2-7b, rc2-10 item 11; 0.1.10 rebuild in the kit's large
 // dialog, a port of the old 돈의 흐름 target editor): name*, icon (the default of its label when none), the label
 // (생활·구독·저축·투자·기타; 생활·구독 marked "(이미 있음)" when another target has it, still choosable: the server answers),
@@ -8,12 +11,9 @@
 // decides what is valid and its message is shown. A start month before this month is said in the foot, never refused.
 import { computed, ref, watch } from 'vue'
 
-import type { AllocationKind, AllocationTarget, TargetAmountMode } from '../../data/types'
 import { t } from '../../i18n'
-import { modeOf, outgoCarriers } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { knownIcon, targetDefault } from '../../lib/icon-pick'
-import { moneyFlow } from '../../lib/money-flow'
 import { startsInPast, thisYm } from '../../lib/month'
 import { store } from '../../lib/store'
 import { useEditor } from '../../lib/useEditor'

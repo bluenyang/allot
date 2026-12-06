@@ -4,8 +4,8 @@
 import { RRuleTemporal } from 'rrule-temporal'
 import { Temporal } from 'temporal-polyfill/full'
 
-import { BUILTIN_SETS } from '../data/holidays-kr'
-import type { HolidayRule, HolidaySet } from '../data/types'
+import { BUILTIN_SETS } from './data/holidays-kr'
+import type { HolidayRule, HolidaySet } from './data/types'
 
 const DAY = /^-?\d{1,2}$/
 

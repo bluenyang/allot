@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { modeOf, monthMoney, phaseAt, sendKind, splitOf, ymLabel } from '@allot/core/calc'
+import type { AllocationKind, BudgetGroup, Phase } from '@allot/core/data/types'
 // 구간 추가·수정 (spec 010–019, S-17; 0.1.10 rebuild in the kit's large dialog, a port of the old 돈의 흐름 phase editor):
 // name*, memo, the start month, the end month (empty = no end, null), the amounts of the targets shown — a 고정 target of
 // a sending label and the Savings / Investment total split by ratio — two to a row (an emptied field means 0, as the
@@ -8,9 +10,7 @@
 // was; the phase number is automatic. Saved through useEditor; the API decides what is valid and its message is shown.
 import { computed, ref, watch } from 'vue'
 
-import type { AllocationKind, BudgetGroup, Phase } from '../../data/types'
 import { t } from '../../i18n'
-import { modeOf, monthMoney, phaseAt, sendKind, splitOf, ymLabel } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { barName } from '../../lib/flow-look'
 import { homeBar, homeFigures } from '../../lib/home'

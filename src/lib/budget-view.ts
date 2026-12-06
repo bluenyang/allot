@@ -1,10 +1,11 @@
+import { pctOf } from '@allot/core/budget-page'
+import { lastBalance } from '@allot/core/calc'
 // Pure helpers of the rebuilt Living, Savings and Investment screens (spec 022 R-4, R-7; inventory B G8, G9): the
 // Investment weights now (from the balance records) against the target weights, the nearest goal or maturity, and the
 // CSV rows of a menu. No store, no messages: the pages give the labels and turn the codes into text.
 // Tested without a database (tests/unit/budget-view.test.ts).
-import type { Account, Balance, LivingItem, SplitMode } from '../data/types'
-import { pctOf } from './budget-page'
-import { lastBalance } from './calc'
+import type { Account, Balance, LivingItem, SplitMode } from '@allot/core/data/types'
+
 import type { CsvCell } from './csv'
 
 // ---------- 투자: 목표 비중 · 지금 비중 ----------

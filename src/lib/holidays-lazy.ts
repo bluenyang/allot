@@ -1,16 +1,15 @@
+import type { HolidaySet } from '@allot/core/data/types'
+import type * as H from '@allot/core/holidays'
 // The holiday code (rrule-temporal and the Temporal polyfill) is large, so the first screen does not
 // carry it (spec 007 V-1): it is fetched the first time a holiday is needed — a calendar, the
 // holiday settings, or monthly dates with a weekend/holiday shift other than 'none'.
 import { shallowRef } from 'vue'
 
-import type { HolidaySet } from '../data/types'
-import type * as H from './holidays'
-
 const mod = shallowRef<typeof H | null>(null)
 let loading: Promise<typeof H> | null = null
 
 export function loadHolidays(): Promise<typeof H> {
-  loading ??= import('./holidays').then((m) => (mod.value = m))
+  loading ??= import('@allot/core/holidays').then((m) => (mod.value = m))
   return loading
 }
 

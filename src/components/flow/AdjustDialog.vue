@@ -1,15 +1,4 @@
 <script setup lang="ts">
-// 조정 (spec 013 S-14; 0.1.10 rebuild in the kit's large dialog, a port of BudgetAdjustEditor without its `total` mode):
-// one target of the pay split in one month. "이번 달만" writes a month adjustment of that month and target (one row,
-// `month-adjusts`) with its reason; "이 구간 끝까지" writes the amount of that month's phase with every other field of the
-// phase as it was (not offered for a Savings / Investment total in the amount split, nor without a phase that month:
-// `phaseScope`), and takes away the month's adjustment, which would hide the new amount. "조정 되돌리기" deletes the
-// month's adjustment. The remainder before → after (and each Savings / Investment item's new amount) is worked out on a
-// copy of the state (`adjustPreview`). An emptied amount field means 0; anything else goes to the API as typed.
-import { computed, ref } from 'vue'
-
-import type { AllocationTarget } from '../../data/types'
-import { t, type MessageKey } from '../../i18n'
 import {
   adjustOf,
   adjustPreview,
@@ -20,8 +9,19 @@ import {
   withTotal,
   withoutAdjust,
   type AdjustScope,
-} from '../../lib/budget-page'
-import { groupAt, phaseNumbers, ymLabel } from '../../lib/calc'
+} from '@allot/core/budget-page'
+import { groupAt, phaseNumbers, ymLabel } from '@allot/core/calc'
+import type { AllocationTarget } from '@allot/core/data/types'
+// 조정 (spec 013 S-14; 0.1.10 rebuild in the kit's large dialog, a port of BudgetAdjustEditor without its `total` mode):
+// one target of the pay split in one month. "이번 달만" writes a month adjustment of that month and target (one row,
+// `month-adjusts`) with its reason; "이 구간 끝까지" writes the amount of that month's phase with every other field of the
+// phase as it was (not offered for a Savings / Investment total in the amount split, nor without a phase that month:
+// `phaseScope`), and takes away the month's adjustment, which would hide the new amount. "조정 되돌리기" deletes the
+// month's adjustment. The remainder before → after (and each Savings / Investment item's new amount) is worked out on a
+// copy of the state (`adjustPreview`). An emptied amount field means 0; anything else goes to the API as typed.
+import { computed, ref } from 'vue'
+
+import { t, type MessageKey } from '../../i18n'
 import { wonText } from '../../lib/format'
 import { deleteItem, saveItem, sessionScope, store } from '../../lib/store'
 import Button from '../ui/Button.vue'

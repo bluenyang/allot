@@ -8,10 +8,7 @@ import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { hashPassword } from 'better-auth/crypto'
-import { and, eq, getTableColumns, inArray, ne, notInArray, sql, type SQL } from 'drizzle-orm'
-import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
-
+import { accountFromGroup } from '@allot/core/calc'
 import type {
   Account,
   AllocationTarget,
@@ -25,8 +22,11 @@ import type {
   RemainderSplit,
   Settings,
   Subscription,
-} from '../../src/data/types'
-import { accountFromGroup } from '../../src/lib/calc'
+} from '@allot/core/data/types'
+import { hashPassword } from 'better-auth/crypto'
+import { and, eq, getTableColumns, inArray, ne, notInArray, sql, type SQL } from 'drizzle-orm'
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
+
 import { settingsRow } from '../validation'
 import * as authSchema from './auth-schema'
 import { db, sqlClient, type Db } from './client'

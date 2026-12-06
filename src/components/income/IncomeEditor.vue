@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import type { IncomeItem } from '@allot/core/data/types'
 // 정기 수입 추가·수정 (spec 014 S-2; 0.1.10 rebuild in the kit's large dialog): name, cycle 매달/해마다, for a yearly
 // income its month (1–12), the day (1–31), the expected amount, the account it goes to (optional) and a memo
 // (optional). useEditor; the API decides what is valid and its message is shown. Delete asks first and says that the
 // amounts received for the income go with it (the server deletes them and an undo brings them back).
 import { computed, ref, watch } from 'vue'
 
-import type { IncomeItem } from '../../data/types'
 import { t } from '../../i18n'
 import { store } from '../../lib/store'
 import { useEditor } from '../../lib/useEditor'

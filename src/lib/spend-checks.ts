@@ -2,7 +2,7 @@
 // month's lines (`monthActuals`): every subscription charged in the month's period and every spending round the month
 // counts, each with its expected amount and what was really paid. Pure: no store, no sums of the calc redone — a line
 // counts by what it is (확인됨: the actual, else the expected amount).
-import type { ActualLine, RoundActual, SubActual } from './calc'
+import type { ActualLine, RoundActual, SubActual } from '@allot/core/calc'
 
 /** The lines of one month, as `monthActuals` gives them. */
 export interface SpendLines {

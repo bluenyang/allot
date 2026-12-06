@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { OutgoCard, OutgoItemType } from '@allot/core/data/types'
 // 지출 카드 추가·수정 (spec 019 S-35, W-20; 0.1.10 rebuild in the kit's large dialog): a bundle of what goes out, attached to
 // the card it was opened from — an account card, the pay card or an income card (its source, shown, not changed here).
 // Kind 정기지출 (subscriptions, living items) or 일반지출 (spendings, credit cards): the items as check boxes (CheckList) —
@@ -7,7 +8,6 @@
 // into it. Name* and icon (none = the kind's). useEditor; the API's message is shown. Delete asks first.
 import { computed, ref, watch } from 'vue'
 
-import type { OutgoCard, OutgoItemType } from '../../data/types'
 import { t } from '../../i18n'
 import { fmtMoney } from '../../lib/display'
 import { OUTGO_ICON, accName } from '../../lib/flow-look'

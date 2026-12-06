@@ -1,7 +1,8 @@
 // Display formats (spec 007 S-8): amounts in summary cards and tables, dates in tables, lists and
 // the schedule follow the user's display settings. Pure: the settings are an argument. Inputs,
 // editors and the JSON view keep plain won (calc.ts `won`).
-import type { Preferences } from '../data/types'
+import type { Preferences } from '@allot/core/data/types'
+
 import { lang, tl, type Lang } from '../i18n'
 
 type Fmt = Pick<Preferences, 'amountUnit' | 'negative' | 'dateFormat'>

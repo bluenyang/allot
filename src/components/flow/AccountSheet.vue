@@ -1,15 +1,5 @@
 <script setup lang="ts">
-// 통장 보기 (spec 013 S-5…S-8, spec 019 S-8; 0.1.10 rebuild in the kit's large dialog): the account's bank line, role and
-// the targets it receives, the stopped note, the buffer gauge, the balance records (date, balance, money put in at once,
-// memo; added, changed and deleted through the API in a dialog of their own), the regular transfers in and out of the
-// account (a new one is the page's TransferEditor, `addTransfer`; an existing one opens here), and the next 12 months
-// forecast from the last record (projectAccount, holidays by offDays as before) with the goal and yearly-limit lines.
-// Editing the account itself is the page's AccountDialog (`edit`).
-import { computed, ref, watch } from 'vue'
-
-import type { AccountTransfer, Balance } from '../../data/types'
-import { t } from '../../i18n'
-import { bankLine, targetsOf, transfersOf } from '../../lib/accounts'
+import { bankLine, targetsOf, transfersOf } from '@allot/core/accounts'
 import {
   addYm,
   bufferGauge,
@@ -19,7 +9,17 @@ import {
   yearContribution,
   ymLabel,
   ymd,
-} from '../../lib/calc'
+} from '@allot/core/calc'
+import type { AccountTransfer, Balance } from '@allot/core/data/types'
+// 통장 보기 (spec 013 S-5…S-8, spec 019 S-8; 0.1.10 rebuild in the kit's large dialog): the account's bank line, role and
+// the targets it receives, the stopped note, the buffer gauge, the balance records (date, balance, money put in at once,
+// memo; added, changed and deleted through the API in a dialog of their own), the regular transfers in and out of the
+// account (a new one is the page's TransferEditor, `addTransfer`; an existing one opens here), and the next 12 months
+// forecast from the last record (projectAccount, holidays by offDays as before) with the goal and yearly-limit lines.
+// Editing the account itself is the page's AccountDialog (`edit`).
+import { computed, ref, watch } from 'vue'
+
+import { t } from '../../i18n'
 import { fmtMoney } from '../../lib/display'
 import { offDays } from '../../lib/holidays-lazy'
 import { knownIcon, transferDefault } from '../../lib/icon-pick'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Account } from '@allot/core/data/types'
 import { computed, onActivated, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -20,7 +21,6 @@ import PageHead from '../components/ui/PageHead.vue'
 import Pill from '../components/ui/Pill.vue'
 import ProposalCard from '../components/ui/ProposalCard.vue'
 import Tabs from '../components/ui/Tabs.vue'
-import type { Account } from '../data/types'
 import { t } from '../i18n'
 import { ApiError } from '../lib/api'
 import { fmtMoney } from '../lib/display'

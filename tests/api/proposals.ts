@@ -4,6 +4,7 @@
 //   docker exec -w /app allot-dev-api-1 pnpm exec tsx tests/api/proposals.ts
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 
+import { today, ymOf } from '@allot/core/calc'
 import { eq, sql } from 'drizzle-orm'
 
 import { Recorder } from '../../server/changes'
@@ -26,7 +27,6 @@ import {
   type KeyInfo,
 } from '../../server/proposals'
 import { readState } from '../../server/state'
-import { today, ymOf } from '../../src/lib/calc'
 
 let failed = 0
 const ok = (cond: boolean, msg: string) => {

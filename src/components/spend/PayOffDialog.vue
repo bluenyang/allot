@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import { payOffEarly, ymd } from '@allot/core/calc'
+import type { Spending } from '@allot/core/data/types'
 // 중도 완납 (spec 011 S-6; spec 022 R-5: the kit's dialog, the same fields): pick the payoff date (today) and the amount
 // (the sum of the rounds left, which can be lowered when the rest of the fee is waived). Every round left is merged into
 // one new round (`payOffEarly`); the merged ones stay in the list. Saved as the whole spending.
 import { computed, ref, watch } from 'vue'
 
-import type { Spending } from '../../data/types'
 import { t } from '../../i18n'
-import { payOffEarly, ymd } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { localToday } from '../../lib/now'
 import { useEditor } from '../../lib/useEditor'

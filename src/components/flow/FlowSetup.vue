@@ -8,20 +8,20 @@ export const flowTab = ref<FlowTab>('accounts')
 </script>
 
 <script setup lang="ts">
+import { accountMonthIn, bankLine, unlinkedTargets } from '@allot/core/accounts'
+import { livingAt, monthMoney } from '@allot/core/calc'
+import type { Account, Card as CardRow, Settings } from '@allot/core/data/types'
+import { accountKinds } from '@allot/core/money-flow'
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import type { Account, Card as CardRow, Settings } from '../../data/types'
 import { t, type MessageKey } from '../../i18n'
-import { accountMonthIn, bankLine, unlinkedTargets } from '../../lib/accounts'
-import { livingAt, monthMoney } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { vEll } from '../../lib/ell'
 import { accName } from '../../lib/flow-look'
 import { shareText } from '../../lib/format'
 import { accountDefault, knownIcon } from '../../lib/icon-pick'
 import { usageLabel } from '../../lib/labels'
-import { accountKinds } from '../../lib/money-flow'
 import { thisYm } from '../../lib/month'
 import { saveSettings, store } from '../../lib/store'
 import Button from '../ui/Button.vue'

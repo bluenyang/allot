@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { monthDay } from '@allot/core/calc'
 // The kit gallery (/_kit, signed-in users only, not in the menu): every kit part in every state, in the order and groups
 // of the NextSystem board (canvas v148), with the board's demo values, so it can be put next to the board's screenshots.
 // The page layout is the board's own (utilities on the elements). The demo month is the board's (2026-11, today 2026-11-18).
@@ -96,7 +97,6 @@ import TextInput from '../components/ui/TextInput.vue'
 import Toast from '../components/ui/Toast.vue'
 import TodoBox from '../components/ui/TodoBox.vue'
 import { mark as markColour } from '../components/ui/tone'
-import { monthDay } from '../lib/calc'
 import {
   contrast,
   dark,

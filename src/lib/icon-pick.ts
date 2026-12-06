@@ -1,7 +1,7 @@
 // The icons a user can give an account or a target (spec 019 S-19; kit `ITEM`, `_icoList`): 39 names in the kit's order.
 // A name is stored as the kit names it (`home`, not the app's `k-home`); the app draws it with `drawName`. A stored name
 // that is not in the list (a client that knows other names, S-22) is kept and drawn as the default of its kind.
-import type { Account, AccountTransfer, AllocationTarget } from '../data/types'
+import type { Account, AccountTransfer, AllocationTarget } from '@allot/core/data/types'
 
 export const PICK_ICONS = [
   'utensils',

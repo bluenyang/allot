@@ -1,11 +1,4 @@
-// 현황 (spec 019 S-13, S-14; rebuilt from the design system in 0.1.10): what the screen and its info box show of one
-// month, worked out once from the store and put into words. The money comes from `moneyFlow` (src/lib/money-flow.ts, spec 021 R-5: `monthMoney` laid out as 자금 흐름 shows it),
-// `homeFigures` (src/lib/home.ts) and the lists of src/lib/home-lists.ts; this file only words them.
-import { computed, type Ref } from 'vue'
-
-import type { AllocationKind } from '../../data/types'
-import { t, type MessageKey } from '../../i18n'
-import { pctOf } from '../../lib/budget-page'
+import { pctOf } from '@allot/core/budget-page'
 import {
   addYm,
   cardBillsIn,
@@ -20,7 +13,15 @@ import {
   upcomingPayments,
   ymd,
   type TargetOutgo,
-} from '../../lib/calc'
+} from '@allot/core/calc'
+import type { AllocationKind } from '@allot/core/data/types'
+import { moneyFlow } from '@allot/core/money-flow'
+// 현황 (spec 019 S-13, S-14; rebuilt from the design system in 0.1.10): what the screen and its info box show of one
+// month, worked out once from the store and put into words. The money comes from `moneyFlow` (src/lib/money-flow.ts, spec 021 R-5: `monthMoney` laid out as 자금 흐름 shows it),
+// `homeFigures` (src/lib/home.ts) and the lists of src/lib/home-lists.ts; this file only words them.
+import { computed, type Ref } from 'vue'
+
+import { t, type MessageKey } from '../../i18n'
 import { downloadCsv, wonCell, type CsvCell } from '../../lib/csv'
 import { fmtMoney } from '../../lib/display'
 import { monthShort } from '../../lib/format'
@@ -29,7 +30,6 @@ import { homeFigures, KIND_ICON, outItems, rowTone } from '../../lib/home'
 import { duePays, planChangeDelta, subsTrend } from '../../lib/home-lists'
 import { targetIconOf } from '../../lib/icon-pick'
 import { kindDetail, roundSuffix } from '../../lib/labels'
-import { moneyFlow } from '../../lib/money-flow'
 import { monthBasis, monthDatesOf, periodOfYm, ymOfDay } from '../../lib/month'
 import { pricedSettings, store } from '../../lib/store'
 import { ICONS, type IconName } from '../ui/icons'

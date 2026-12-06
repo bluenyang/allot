@@ -1,4 +1,30 @@
 <script setup lang="ts">
+import { unlinkedTargets } from '@allot/core/accounts'
+import { adjustable, adjustOf } from '@allot/core/budget-page'
+import {
+  addYm,
+  drawnOf,
+  flowAt,
+  lastBalance,
+  modeOf,
+  needsHolidays,
+  phaseAt,
+  phaseNumbers,
+  projectAccount,
+  sendKind,
+  ymd,
+  ymLabel,
+} from '@allot/core/calc'
+import type {
+  Account,
+  AccountTransfer,
+  AllocationKind,
+  AllocationTarget,
+  Card as CardRow,
+  OutgoCard,
+  Phase,
+} from '@allot/core/data/types'
+import { moneyFlow, type MfAccount, type MfLine, type MfOutgo } from '@allot/core/money-flow'
 // 자금 흐름 (spec 021; spec 022 R-4: the design canvas's layout). The numbers are `moneyFlow`'s (src/lib/money-flow.ts):
 // nothing is worked out here. The head: the month, CSV and 분배 고치기 (one dialog with 이 달만 / 이 구간 / 새 구간,
 // FlowEditDialog); under it the 구간 toolbar (a phase dropdown that goes to it, the phase pill, the period, + 통장,
@@ -57,32 +83,7 @@ import RatioBar from '../components/ui/RatioBar.vue'
 import StatTile from '../components/ui/StatTile.vue'
 import TodoBox from '../components/ui/TodoBox.vue'
 import { ink, mark, type Tone } from '../components/ui/tone'
-import type {
-  Account,
-  AccountTransfer,
-  AllocationKind,
-  AllocationTarget,
-  Card as CardRow,
-  OutgoCard,
-  Phase,
-} from '../data/types'
 import { t, lang } from '../i18n'
-import { unlinkedTargets } from '../lib/accounts'
-import { adjustable, adjustOf } from '../lib/budget-page'
-import {
-  addYm,
-  drawnOf,
-  flowAt,
-  lastBalance,
-  modeOf,
-  needsHolidays,
-  phaseAt,
-  phaseNumbers,
-  projectAccount,
-  sendKind,
-  ymd,
-  ymLabel,
-} from '../lib/calc'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { accName, dateLabel, dayOf } from '../lib/flow-look'
@@ -90,7 +91,6 @@ import { manLegend, monthLong, monthShort } from '../lib/format'
 import { offDays } from '../lib/holidays-lazy'
 import { homeFigures } from '../lib/home'
 import { accountIcon, targetIconOf, transferIcon } from '../lib/icon-pick'
-import { moneyFlow, type MfAccount, type MfLine, type MfOutgo } from '../lib/money-flow'
 import { periodLabel, ymOfDay } from '../lib/month'
 import { localToday } from '../lib/now'
 import { layoutMap } from '../lib/sankey'

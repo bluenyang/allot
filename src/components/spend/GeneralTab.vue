@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { spendState, spendingIn, ymd } from '@allot/core/calc'
+import type { PayBy, Spending } from '@allot/core/data/types'
 import { computed, ref } from 'vue'
 
-import type { PayBy, Spending } from '../../data/types'
 import { t } from '../../i18n'
 import type { ActualOf } from '../../lib/actuals'
-import { spendState, spendingIn, ymd } from '../../lib/calc'
 import { downloadCsv } from '../../lib/csv'
 import { fmtDate, fmtMoney } from '../../lib/display'
 import { vEll } from '../../lib/ell'

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { addYm, phaseNumbers, ymLabel } from '@allot/core/calc'
+import type { AllocationKind } from '@allot/core/data/types'
 // 보내는 통장 바꾸기 (spec 019 S-16, S-30; rc2-7b; 0.1.10 rebuild in the kit's large dialog): the account a fixed target or a
 // regular transfer is sent from. The new sending account (a drawn select), then what the change does, said before it is
 // made — the plan lines of `targetToTransfers` / `transferToTarget` (src/lib/send-change.ts) — and its changes as one
@@ -6,9 +8,7 @@
 // cannot be made the reason is said instead. Nothing before the month looked at moves; a past month is said in the foot.
 import { computed, ref } from 'vue'
 
-import type { AllocationKind } from '../../data/types'
 import { t } from '../../i18n'
-import { addYm, phaseNumbers, ymLabel } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { accName } from '../../lib/flow-look'
 import { startsInPast } from '../../lib/month'

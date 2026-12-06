@@ -1,11 +1,3 @@
-import type {
-  ActualAmount,
-  ActualSource,
-  IncomeReceipt,
-  Spending,
-  SpendingRound,
-  Subscription,
-} from '../data/types'
 import {
   addYm,
   ctxOf,
@@ -16,7 +8,16 @@ import {
   outgoOf,
   roundActual,
   subOffPay,
-} from './calc'
+} from '@allot/core/calc'
+import type {
+  ActualAmount,
+  ActualSource,
+  IncomeReceipt,
+  Spending,
+  SpendingRound,
+  Subscription,
+} from '@allot/core/data/types'
+
 import { leftHere } from './flow-look'
 // The actual-amount dialog's figures (spec 020 R-3): what a line is (a subscription's month, a lump sum, a round, an
 // income), what it was expected to be, the record written for it, and what saving another amount would change — the

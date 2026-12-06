@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { addYm, incomeNextYm, monthMoney, parseDate, phaseNumbers, ymd } from '@allot/core/calc'
+import type { IncomeExtra, IncomeItem, IncomeReceipt } from '@allot/core/data/types'
 // 수입 (spec 014 S-2–S-4, spec 020 R-5; spec 022 R-4: the design canvas's layout). The head: the month, what comes in
 // and when, the month picker, CSV and 실제 금액 넣기 (the first line still expected); under it the phase and the period,
 // 기타 수입 and 수입 추가. Three numbers (이달 예상, 받은 돈, 차이 → 여유 with a link to 현황), the bar of what is confirmed
@@ -38,10 +40,8 @@ import StatTile from '../components/ui/StatTile.vue'
 import SumLine from '../components/ui/SumLine.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import { mark, soft } from '../components/ui/tone'
-import type { IncomeExtra, IncomeItem, IncomeReceipt } from '../data/types'
 import { t, type MessageKey } from '../i18n'
 import { effectOf, expectedOf, type ActualOf } from '../lib/actuals'
-import { addYm, incomeNextYm, monthMoney, parseDate, phaseNumbers, ymd } from '../lib/calc'
 import { downloadCsv, wonCell, type CsvCell } from '../lib/csv'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { vEll } from '../lib/ell'

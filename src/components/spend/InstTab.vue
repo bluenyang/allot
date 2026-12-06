@@ -1,9 +1,4 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-
-import type { Card, Spending, SpendingRound } from '../../data/types'
-import { t } from '../../i18n'
-import type { ActualOf } from '../../lib/actuals'
 import {
   addYm,
   billingDayOf,
@@ -13,7 +8,12 @@ import {
   spendingIn,
   spendingKrw,
   ymLabel,
-} from '../../lib/calc'
+} from '@allot/core/calc'
+import type { Card, Spending, SpendingRound } from '@allot/core/data/types'
+import { computed, ref } from 'vue'
+
+import { t } from '../../i18n'
+import type { ActualOf } from '../../lib/actuals'
 import { downloadCsv } from '../../lib/csv'
 import { fmtDate, fmtMoney } from '../../lib/display'
 // 할부 tab (spec 011 S-4, S-6, S-7; spec 022 R-4: the design's cards — name and its line, the round amount, the state,

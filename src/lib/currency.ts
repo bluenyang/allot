@@ -1,3 +1,4 @@
+import { usd } from '@allot/core/calc'
 // Currency helpers for the screens (spec 013 S-23): which codes a picker offers, a code's rate and buffer, how a foreign
 // amount reads, and how many items use a code. Pure: the pages pass in what the store holds.
 import type {
@@ -7,8 +8,7 @@ import type {
   Settings,
   Spending,
   Subscription,
-} from '../data/types'
-import { usd } from './calc'
+} from '@allot/core/data/types'
 
 /** Codes offered when adding a currency (any three capitals may be typed too). KRW and USD are not in the list. */
 export const COMMON_CODES = [

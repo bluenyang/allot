@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Preferences } from '@allot/core/data/types'
 // 설정 (spec 007 S-12, spec 010 S-11; spec 022 R-4: the design's layout). The head, then the section menu (a list in a
 // card beside the content on a desktop, a row that scrolls on a phone) and the section shown. The sections are the
 // addresses they were (/settings/general|theme|ai|security); the design's 알림 and 데이터 have no feature yet and are
@@ -14,7 +15,6 @@ import Button from '../components/ui/Button.vue'
 import ChoiceCards from '../components/ui/ChoiceCards.vue'
 import PageHead from '../components/ui/PageHead.vue'
 import SectionNav, { type SectionItem } from '../components/ui/SectionNav.vue'
-import type { Preferences } from '../data/types'
 import { t } from '../i18n'
 import { api } from '../lib/api'
 import { authClient } from '../lib/auth-client'

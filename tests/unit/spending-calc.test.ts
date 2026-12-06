@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import type { Spending, SpendingRound } from '../../src/data/types'
-import { spendingIn } from '../../src/lib/calc'
+import { spendingIn } from '@allot/core/calc'
+import type { Spending, SpendingRound } from '@allot/core/data/types'
 
 function spending(over: Partial<Spending>): Spending {
   return {

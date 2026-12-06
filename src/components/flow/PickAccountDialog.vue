@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { bankLine } from '@allot/core/accounts'
+import { flowAt } from '@allot/core/calc'
 // 통장 고르기 for one target (canvas NextFlowLink; spec 019 S-30, S-34; 0.1.10 rebuild in the kit's large dialog): the
 // accounts as choice cards (the bank line and role under each name). The account the salary comes into is shown, not
 // chosen, with why (S-30); '연결 안 함' is shown, not chosen, with why (S-34: a target needs an account). '+ 새 통장' asks the
@@ -7,8 +9,6 @@
 import { computed, ref } from 'vue'
 
 import { t } from '../../i18n'
-import { bankLine } from '../../lib/accounts'
-import { flowAt } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { thisYm } from '../../lib/month'
 import { saveItem, store } from '../../lib/store'

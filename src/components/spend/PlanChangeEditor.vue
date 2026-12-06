@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import { addYm, monthlyKrw, monthMoney, num, planAt, ymd } from '@allot/core/calc'
+import type { Plan, PlanChange, Subscription } from '@allot/core/data/types'
 // 플랜 전환 예약·수정 (spec 010 S-7; spec 022 R-5: the kit's large dialog, the same two steps and fields), 대상 · 적용일
 // and 새 플랜 · 금액. Every field of the change stays optional as it is (S-10): VAT, 상태 and "그대로" choices, and a
 // cancelled subscription is still a target (re-subscribing is a plan change). 예약 취소 (edit mode) asks first.
 import { computed, ref, watch } from 'vue'
 
-import type { Plan, PlanChange, Subscription } from '../../data/types'
 import { t } from '../../i18n'
-import { addYm, monthlyKrw, monthMoney, num, planAt, ymd } from '../../lib/calc'
 import { chargeLabel, currencyCodes } from '../../lib/currency'
 import { fmtMoney } from '../../lib/display'
 import { cycleLabel, statusLabel } from '../../lib/labels'

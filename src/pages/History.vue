@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DEFAULT_TIMEZONE, isTimeZone, ymd } from '@allot/core/calc'
 import { computed, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import Button from '../components/ui/Button.vue'
@@ -18,7 +19,6 @@ import SearchField from '../components/ui/SearchField.vue'
 import Seg from '../components/ui/Seg.vue'
 import { lang, t, type MessageKey } from '../i18n'
 import { ApiError, api } from '../lib/api'
-import { DEFAULT_TIMEZONE, isTimeZone, ymd } from '../lib/calc'
 import {
   AREA_IDS,
   AMOUNT_FIELDS,

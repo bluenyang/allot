@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ymLabel } from '@allot/core/calc'
+import type { Notice, NoticeGroup } from '@allot/core/notices'
 // 알림 (spec 013 S-20, spec 016, spec 022: drawn with the kit): what needs the user, from the state (src/lib/notices.ts):
 // AI proposals and goal cards waiting, the next charges and rounds, 여유 short, a yearly limit near or over, a buffer
 // short. A kind filter, 모두 읽음, and a read mark per notice that is kept on the account (src/lib/notice-store.ts, read
@@ -7,11 +9,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { t, type MessageKey } from '../../i18n'
-import { ymLabel } from '../../lib/calc'
 import { fmtDate, fmtMoney } from '../../lib/display'
 import { refreshMarks } from '../../lib/notice-marks'
 import { isRead, markAllRead, markRead, notices, unread } from '../../lib/notice-store'
-import type { Notice, NoticeGroup } from '../../lib/notices'
 import Button from '../ui/Button.vue'
 import Dialog from '../ui/Dialog.vue'
 import type { IconName } from '../ui/icons'

@@ -1,3 +1,4 @@
+import { phaseNumbers } from '@allot/core/calc'
 import type {
   Phase,
   AllocationKind,
@@ -8,11 +9,11 @@ import type {
   Spending,
   SpendingRound,
   SubStatus,
-} from '../data/types'
+} from '@allot/core/data/types'
+
 // Display names of the stored enum values (spec 008 S-9): the data keeps its codes (and the
 // Korean event kinds), the screens show them in the current language.
 import { t, type MessageKey } from '../i18n'
-import { phaseNumbers } from './calc'
 
 export const CATEGORY_IDS: Category[] = [
   'ai',

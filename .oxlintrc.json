@@ -28,6 +28,56 @@
     "oxc/no-map-spread": "off",
     "no-underscore-dangle": "off"
   },
+  "overrides": [
+    {
+      "files": ["packages/core/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "vue",
+                  "vue/*",
+                  "vue-*",
+                  "@vue/*",
+                  "reka-ui",
+                  "reka-ui/*",
+                  "@fullcalendar/*"
+                ],
+                "message": "core is UI-free: no Vue."
+              },
+              {
+                "group": [
+                  "drizzle-orm",
+                  "drizzle-orm/*",
+                  "postgres",
+                  "hono",
+                  "hono/*",
+                  "better-auth",
+                  "better-auth/*",
+                  "@better-auth/*",
+                  "@hono/*",
+                  "@modelcontextprotocol/*"
+                ],
+                "message": "core knows no database, server or auth."
+              },
+              { "group": ["node:*"], "message": "core is pure: no Node built-ins." },
+              {
+                "group": ["@allot/web", "@allot/web/*", "@allot/api", "@allot/api/*", "**/apps/**"],
+                "message": "core never imports an app."
+              },
+              {
+                "group": ["**/store", "**/store.ts"],
+                "message": "core never imports the web store."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "ignorePatterns": [
     "dist/**",
     "dist-server/**",

@@ -1,10 +1,3 @@
-// What a month is on the screens (spec 018 S-3, S-4): the user's month basis from the store — the settings, the cards
-// and the store's holiday dates — and what the screens ask of it: this month, the month of a date, a month's dates and
-// the text of its period. The sums take the same basis from the store itself (calc `ctxOf`), so a screen and its numbers
-// cannot disagree. With the calendar basis every answer is what the screens showed before: the calendar month, no period.
-import { computed } from 'vue'
-
-import type { Card, Settings, Spending, SpendingRound } from '../data/types'
 import {
   ctxOf,
   dayOn,
@@ -16,7 +9,14 @@ import {
   ymLabel,
   ymOfDate,
   type MonthCtx,
-} from './calc'
+} from '@allot/core/calc'
+import type { Card, Settings, Spending, SpendingRound } from '@allot/core/data/types'
+// What a month is on the screens (spec 018 S-3, S-4): the user's month basis from the store — the settings, the cards
+// and the store's holiday dates — and what the screens ask of it: this month, the month of a date, a month's dates and
+// the text of its period. The sums take the same basis from the store itself (calc `ctxOf`), so a screen and its numbers
+// cannot disagree. With the calendar basis every answer is what the screens showed before: the calendar month, no period.
+import { computed } from 'vue'
+
 import { periodText } from './format'
 import { localToday } from './now'
 import { store } from './store'
