@@ -2,6 +2,7 @@
 import Button from '../../../components/ui/Button.vue'
 import Dropdown from '../../../components/ui/Dropdown.vue'
 import EmptyState from '../../../components/ui/EmptyState.vue'
+import HelpButton from '../../../components/ui/HelpButton.vue'
 import LedgerRow from '../../../components/ui/LedgerRow.vue'
 import Switch from '../../../components/ui/Switch.vue'
 import { t } from '../../../i18n'
