@@ -715,7 +715,7 @@ async function migration() {
       new URL('../../apps/api/drizzle/0064_remainder_off_no_account.sql', import.meta.url),
       'utf8',
     )
-  const calc = await import('@allot/core/calc.ts')
+  const calc = await import('@allot/core/calc')
   const uid = made[0].id
   const now = new Date()
   const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`

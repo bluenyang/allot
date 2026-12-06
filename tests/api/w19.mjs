@@ -342,7 +342,7 @@ async function apiPart(salary, rent, targets) {
 }
 
 async function migration(salary, rent) {
-  const calc = await import('@allot/core/calc.ts')
+  const calc = await import('@allot/core/calc')
   const uid = made[0].id
   const save = (
     await U('POST', '/api/accounts', {
