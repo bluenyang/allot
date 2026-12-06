@@ -86,11 +86,12 @@ onBeforeUnmount(() => {
     class="fixed inset-0 z-60 flex items-start justify-center bg-scrim px-4 py-6 max-[760px]:z-80 max-[760px]:items-end max-[760px]:p-0"
     @click.self="emit('close')"
   >
-    <!-- `dlg`, `sec` and `foot` stay as hooks: the kit rules of the page content inside a dialog (.dlg .fld, .sec h3, .dlg .foot .sp, …) -->
+    <!-- `data-dlg` with the `group/dlg` group: the kit rules of the page content inside a dialog (`group-data-dlg/dlg:` variants) -->
     <section
       data-testid="dlg"
       ref="box"
-      class="dlg flex max-h-[calc(100dvh-48px)] max-w-full flex-col overflow-hidden rounded-dlg border border-line bg-card text-15 shadow-[0_24px_64px_var(--sh-25)] max-[760px]:max-h-[90vh] max-[760px]:w-full! max-[760px]:rounded-t-dlg max-[760px]:rounded-b-none max-[760px]:border-b-0"
+      data-dlg
+      class="group/dlg flex max-h-[calc(100dvh-48px)] max-w-full flex-col overflow-hidden rounded-dlg border border-line bg-card text-15 shadow-[0_24px_64px_var(--sh-25)] max-[760px]:max-h-[90vh] max-[760px]:w-full! max-[760px]:rounded-t-dlg max-[760px]:rounded-b-none max-[760px]:border-b-0"
       role="dialog"
       aria-modal="true"
       :aria-label="title"
@@ -143,7 +144,8 @@ onBeforeUnmount(() => {
         </template>
       </ol>
       <div
-        class="sec flex min-h-0 flex-[1_1_auto] flex-col gap-3.5 overflow-y-auto border-b-0 px-5 py-3.5 max-[760px]:px-4 max-[760px]:py-3"
+        data-sec
+        class="group/sec flex min-h-0 flex-[1_1_auto] flex-col gap-3.5 overflow-y-auto border-b-0 px-5 py-3.5 max-[760px]:px-4 max-[760px]:py-3"
       >
         <slot />
       </div>

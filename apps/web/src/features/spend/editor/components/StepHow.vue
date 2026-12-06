@@ -48,7 +48,8 @@ const {
   />
   <div
     data-testid="field"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -66,7 +67,8 @@ const {
   <div
     data-testid="field"
     v-if="isBuf"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -97,7 +99,8 @@ const {
   <div
     data-testid="field"
     v-if="multi"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -128,7 +131,8 @@ const {
   <div
     data-testid="field"
     v-if="how === 'installment'"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -172,7 +176,8 @@ const {
   <div
     data-testid="field"
     v-if="!isBuf"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -192,7 +197,8 @@ const {
   <div
     data-testid="field"
     v-if="cardShown"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"

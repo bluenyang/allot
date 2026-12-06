@@ -23,7 +23,7 @@ const cells = computed(() => monthCells({ ...props, year: year.value }))
 <template>
   <span
     data-testid="mppop"
-    class="absolute top-[calc(100%_+_6px)] left-0 z-41 flex w-78 flex-col gap-2 rounded-[12px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)] [.dlg_&]:fixed [.mp.r_&]:right-0 [.mp.r_&]:left-auto"
+    class="absolute top-[calc(100%_+_6px)] left-0 z-41 flex w-78 flex-col gap-2 rounded-[12px] border border-line bg-card p-3 shadow-[0_12px_32px_var(--sh-16)] group-data-dlg/dlg:fixed [.mp.r_&]:right-0 [.mp.r_&]:left-auto"
     role="dialog"
     :aria-label="t('kit.pickMonth')"
   >
@@ -92,7 +92,7 @@ const cells = computed(() => monthCells({ ...props, year: year.value }))
       class="flex items-center justify-between gap-2 border-t border-t-pale pt-2 text-12 text-ink-3"
     >
       <button
-        class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+        class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline group-data-dlg/dlg:h-10 group-data-dlg/dlg:px-4 group-data-dlg/dlg:py-0 group-data-dlg/dlg:text-14 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         @click="emit('go', now)"
       >
@@ -100,7 +100,7 @@ const cells = computed(() => monthCells({ ...props, year: year.value }))
       </button>
       <button
         v-if="clearable && model"
-        class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-medium whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+        class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-medium whitespace-nowrap text-ink-2 no-underline group-data-dlg/dlg:h-10 group-data-dlg/dlg:px-4 group-data-dlg/dlg:py-0 group-data-dlg/dlg:text-14 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         @click="emit('go', '')"
       >

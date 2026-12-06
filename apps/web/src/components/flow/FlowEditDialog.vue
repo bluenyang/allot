@@ -118,7 +118,8 @@ const {
       </div>
       <div
         data-testid="field"
-        class="fld flex min-w-0 flex-col gap-2"
+        data-fld
+        class="group/fld flex min-w-0 flex-col gap-2"
       >
         <span
           data-testid="field-label"

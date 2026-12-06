@@ -3,7 +3,7 @@
 // this month is shown). The month opens a year of 4×3 months: 지금 marks this month, a band under a month shows the
 // phase it belongs to (`band`), 바뀜 a month that changes something (`changed`). Any month, no end.
 // `sm`: the small one of a tool row ("2026. 11"); `field`: a month used as an input (may be empty: `placeholder`,
-// `clearable`; no bands; in `.fmp`). In a dialog the year floats over the dialog (fixed, kit.css `.dlg .mppop`).
+// `clearable`; no bands; in `.fmp`). In a dialog the year floats over the dialog (fixed, `group-data-dlg/dlg:fixed`).
 import { computed, nextTick, ref } from 'vue'
 
 import { lang, t } from '../../i18n'
@@ -77,7 +77,7 @@ function esc(e: KeyboardEvent) {
       @keydown="esc"
     >
       <span
-        class="inline-flex items-center gap-0.5 rounded-[10px] border border-line bg-card p-0.75 [.dlg_&]:h-11 [.dlg_&]:p-1 max-[760px]:[.phm_&]:min-w-0 max-[760px]:[.phm_&]:flex-1"
+        class="inline-flex items-center gap-0.5 rounded-[10px] border border-line bg-card p-0.75 group-data-dlg/dlg:h-11 group-data-dlg/dlg:p-1 max-[760px]:[.phm_&]:min-w-0 max-[760px]:[.phm_&]:flex-1"
         role="group"
         :aria-label="group ?? t('kit.month')"
       >
@@ -96,7 +96,7 @@ function esc(e: KeyboardEvent) {
         <button
           data-testid="mptrig"
           ref="trig"
-          class="mptrig inline-flex h-8.5 min-w-46.5 cursor-pointer items-center justify-start gap-1.75 rounded-[7px] border-0 bg-transparent px-2 py-0 text-14 font-semibold tracking-[-0.01em] text-ink tabular-nums hover:bg-hover-2 aria-[expanded=true]:bg-hover-2 [.dlg_&]:min-w-37.5 [.dlg_&]:text-15 [.mp.sm_&]:h-7 [.mp.sm_&]:min-w-26 [.mp.sm_&]:text-13 max-[760px]:[.phm_&]:min-w-0 max-[760px]:[.phm_&]:flex-1"
+          class="mptrig inline-flex h-8.5 min-w-46.5 cursor-pointer items-center justify-start gap-1.75 rounded-[7px] border-0 bg-transparent px-2 py-0 text-14 font-semibold tracking-[-0.01em] text-ink tabular-nums group-data-dlg/dlg:min-w-37.5 group-data-dlg/dlg:text-15 hover:bg-hover-2 aria-[expanded=true]:bg-hover-2 [.mp.sm_&]:h-7 [.mp.sm_&]:min-w-26 [.mp.sm_&]:text-13 max-[760px]:[.phm_&]:min-w-0 max-[760px]:[.phm_&]:flex-1"
           type="button"
           :data-value="model ?? ''"
           aria-haspopup="dialog"

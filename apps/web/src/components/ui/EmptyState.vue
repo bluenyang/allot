@@ -22,7 +22,7 @@ defineProps<{ title: string; hint?: string; big?: boolean; icon?: IconName }>()
     <b class="text-17 text-ink">{{ title }}</b
     ><span
       v-if="hint"
-      class="text-12 text-ink-3 [.dlg_&]:text-13"
+      class="text-12 text-ink-3 group-data-dlg/dlg:text-13"
       >{{ hint }}</span
     >
   </div>
@@ -33,7 +33,7 @@ defineProps<{ title: string; hint?: string; big?: boolean; icon?: IconName }>()
     <b class="block text-ink">{{ title }}</b
     ><span
       v-if="hint"
-      class="text-12 text-ink-3 [.dlg_&]:text-13"
+      class="text-12 text-ink-3 group-data-dlg/dlg:text-13"
       >{{ hint }}</span
     >
   </div>

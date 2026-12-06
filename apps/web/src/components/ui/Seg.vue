@@ -12,7 +12,7 @@ const model = defineModel<K>({ required: true })
 <template>
   <div
     data-testid="seg"
-    class="inline-flex [scrollbar-width:none] gap-0.5 rounded-[10px] bg-soft p-0.75 [.dlg_&]:flex [.dlg_&]:w-full"
+    class="inline-flex [scrollbar-width:none] gap-0.5 rounded-[10px] bg-soft p-0.75 group-data-dlg/dlg:flex group-data-dlg/dlg:w-full"
     role="group"
     :aria-label="labelledby ? undefined : label"
     :aria-labelledby="labelledby"
@@ -22,7 +22,7 @@ const model = defineModel<K>({ required: true })
       :key="x.id"
       type="button"
       :class="[
-        'inline-flex h-8.5 items-center gap-1.5 rounded-[7px] border-0 px-3 py-0 text-14 disabled:cursor-not-allowed disabled:opacity-45 [.dlg_&]:h-10 [.dlg_&]:min-w-0 [.dlg_&]:flex-[1_1_0] [.dlg_&]:justify-center [.dlg_&]:px-2 [.ltool_&]:flex-none [.ltool_&]:whitespace-nowrap',
+        'inline-flex h-8.5 items-center gap-1.5 rounded-[7px] border-0 px-3 py-0 text-14 group-data-dlg/dlg:h-10 group-data-dlg/dlg:min-w-0 group-data-dlg/dlg:flex-[1_1_0] group-data-dlg/dlg:justify-center group-data-dlg/dlg:px-2 disabled:cursor-not-allowed disabled:opacity-45 [.ltool_&]:flex-none [.ltool_&]:whitespace-nowrap',
         x.id === model
           ? 'bg-card font-bold text-ink shadow-[0_1px_3px_var(--sh-12)]'
           : 'bg-transparent font-medium text-ink-3 hover:text-ink',

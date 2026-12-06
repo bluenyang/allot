@@ -29,7 +29,8 @@ const {
   <div
     data-testid="field"
     v-if="mode === 'amount'"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -54,7 +55,8 @@ const {
   <div
     data-testid="field"
     v-else
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -86,7 +88,8 @@ const {
   <div
     data-testid="field"
     v-if="mode === 'amount' && phaseList.length"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"

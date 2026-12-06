@@ -29,7 +29,7 @@ function press(id: K) {
       type="button"
       role="radio"
       :class="[
-        'inline-flex h-8 items-center gap-1.5 rounded-[16px] border px-3 py-0 text-13 [.dlg_&]:h-9.5 [.dlg_&]:px-3.5 [.dlg_&]:text-14 max-[760px]:[.hchips_&]:flex-none',
+        'inline-flex h-8 items-center gap-1.5 rounded-[16px] border px-3 py-0 text-13 group-data-dlg/dlg:h-9.5 group-data-dlg/dlg:px-3.5 group-data-dlg/dlg:text-14 max-[760px]:[.hchips_&]:flex-none',
         x.id === model
           ? 'border-brand bg-brand-soft font-semibold text-brand'
           : 'border-line-2 bg-card font-medium text-label hover:border-brand hover:text-brand',

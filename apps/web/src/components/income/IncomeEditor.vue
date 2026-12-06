@@ -95,7 +95,8 @@ async function confirmDelete() {
     /></Field>
     <div
       data-testid="field"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
     >
       <span
         data-testid="field-label"
@@ -114,7 +115,8 @@ async function confirmDelete() {
          the day's hint runs under both, so neither the day nor anything under it (the amount, the save button) moves -->
     <div
       data-testid="field"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
     >
       <div
         class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[repeat(2,_minmax(0,_1fr))]"

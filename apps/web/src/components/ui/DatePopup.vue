@@ -166,13 +166,13 @@ function key(e: KeyboardEvent) {
       data-testid="mpfoot"
       class="flex items-center justify-between gap-2 border-t border-t-pale pt-2 text-12 text-ink-3"
       ><button
-        class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [.dlg_&]:h-10 [.dlg_&]:px-4 [.dlg_&]:py-0 [.dlg_&]:text-14"
+        class="sm inline-flex h-8.5 items-center justify-center gap-1.5 rounded-[8px] border border-transparent bg-transparent px-1.5! px-3 py-0 py-0! text-13 font-bold! font-medium whitespace-nowrap text-brand! text-ink-2 no-underline group-data-dlg/dlg:h-10 group-data-dlg/dlg:px-4 group-data-dlg/dlg:py-0 group-data-dlg/dlg:text-14 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         @click="emit('pick', today)"
       >
         {{ t('kit.today') }}</button
       ><span
-        class="text-12 text-ink-3 [.dlg_&]:text-13 [.dlg_.fld_&]:m-0 [.dlg_.fld_&]:leading-[1.45]"
+        class="text-12 text-ink-3 group-data-dlg/dlg:text-13 group-data-fld/fld:group-data-dlg/dlg:m-0 group-data-fld/fld:group-data-dlg/dlg:leading-[1.45]"
         >{{ t('kit.anyDate') }}</span
       ></span
     >

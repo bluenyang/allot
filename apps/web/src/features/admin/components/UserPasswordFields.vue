@@ -32,7 +32,8 @@ const e = defineModel<UserFormState>({ required: true })
   <div
     data-testid="field"
     v-else-if="!u"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <div class="setline flex flex-wrap items-center gap-2">
       <span class="min-w-0 grow">{{ t('admin.noPwBox') }}</span
@@ -68,7 +69,8 @@ const e = defineModel<UserFormState>({ required: true })
   <div
     data-testid="field"
     v-if="made && e.typePw && e.password === made"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"

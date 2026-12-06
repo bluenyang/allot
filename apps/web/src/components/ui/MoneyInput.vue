@@ -41,7 +41,7 @@ function input(e: Event) {
       :class="ADDON + ' border-r'"
       >{{ prefix }}</span
     ><input
-      class="h-full min-w-0 flex-1 border-0 bg-transparent px-2.5 py-0 text-right text-15 font-semibold text-ink tabular-nums outline-none [.dlg_&]:text-17"
+      class="h-full min-w-0 flex-1 border-0 bg-transparent px-2.5 py-0 text-right text-15 font-semibold text-ink tabular-nums outline-none group-data-dlg/dlg:text-17"
       :id="id"
       type="text"
       :inputmode="decimal ? 'decimal' : 'numeric'"

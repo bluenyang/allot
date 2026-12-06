@@ -15,7 +15,10 @@ const { trendBars, trendLabel, trendChange } = useHomeCtx()
     :desc="t('dashboard.trendAux')"
     data-testid="home-trend"
   >
-    <div class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!">
+    <div
+      data-sec
+      class="group/sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
+    >
       <MiniBars
         :bars="trendBars"
         :label="trendLabel"

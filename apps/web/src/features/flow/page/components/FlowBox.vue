@@ -127,7 +127,8 @@ const {
 
     <div
       v-if="boxFoot"
-      class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
+      data-sec
+      class="group/sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
     >
       <KvList
         box

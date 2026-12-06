@@ -50,7 +50,10 @@ const { accCols, accRows, accountOf, unlinked, cardCols, cardRows, cardOf } = us
         >
       </span>
     </template>
-    <div class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!">
+    <div
+      data-sec
+      class="group/sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
+    >
       <DataTable
         v-if="accRows.length"
         :columns="accCols"
@@ -155,7 +158,10 @@ const { accCols, accRows, accountOf, unlinked, cardCols, cardRows, cardOf } = us
         >{{ t('fa.setup.addCard') }}</Button
       ></template
     >
-    <div class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!">
+    <div
+      data-sec
+      class="group/sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
+    >
       <DataTable
         v-if="cardRows.length"
         :columns="cardCols"

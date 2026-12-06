@@ -24,9 +24,9 @@ const props = defineProps<{
 }>()
 defineEmits<{ click: [e: MouseEvent] }>()
 // One class per meaning: the kind picks the colours (plain ink 3, pri brand, danger red on hover, on filled brand), `sm`
-// 32px, `head` the page head's bordered square. In a dialog (`[.dlg_&]`) the button is 40px.
+// 32px, `head` the page head's bordered square. In a dialog (`group-data-dlg/dlg`) the button is 40px.
 const BASE =
-  'inline-grid flex-none cursor-pointer place-items-center rounded-full border-0 p-0 [transition:background-color_0.12s_ease,color_0.12s_ease] [.dlg_&]:size-10 [.racts_&]:aria-disabled:cursor-default [.racts_&]:aria-disabled:opacity-38 [.racts_&]:aria-disabled:hover:bg-transparent [.racts_&]:aria-disabled:hover:text-ink-3 [.toast_&]:text-line-2 [.toast_&]:hover:bg-label [.toast_&]:hover:text-on-label'
+  'inline-grid flex-none cursor-pointer place-items-center rounded-full border-0 p-0 [transition:background-color_0.12s_ease,color_0.12s_ease] group-data-dlg/dlg:size-10 [.racts_&]:aria-disabled:cursor-default [.racts_&]:aria-disabled:opacity-38 [.racts_&]:aria-disabled:hover:bg-transparent [.racts_&]:aria-disabled:hover:text-ink-3 [.toast_&]:text-line-2 [.toast_&]:hover:bg-label [.toast_&]:hover:text-on-label'
 const KIND = {
   plain:
     'bg-transparent text-ink-3 hover:bg-ibh hover:text-ink active:bg-iba aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',

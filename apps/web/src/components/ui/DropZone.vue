@@ -27,7 +27,7 @@ const take = (l: FileList | null | undefined) => {
     /><b class="text-15 text-ink">{{ title }}</b
     ><span
       v-if="hint"
-      class="text-12 text-ink-3 [.dlg_&]:text-13"
+      class="text-12 text-ink-3 group-data-dlg/dlg:text-13"
       >{{ hint }}</span
     >
     <input

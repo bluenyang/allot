@@ -31,13 +31,17 @@ const share = (v: number) =>
           to="/living"
           :name="t('shell.pages.living')" /></span
     ></template>
-    <div class="sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!">
+    <div
+      data-sec
+      class="group/sec flex flex-col gap-2 border-b border-b-pale px-3.5 py-2.5 [border-bottom:0]!"
+    >
       <Note v-if="!livingNow.rows.length">{{ t('payroll.livingEmpty') }}</Note>
       <div
         data-testid="field"
         v-for="l in livingNow.rows"
         :key="l.item.id"
-        class="fld flex min-w-0 flex-col gap-1! gap-1.5"
+        data-fld
+        class="group/fld flex min-w-0 flex-col gap-1! gap-1.5"
       >
         <span class="flex flex-nowrap! flex-wrap items-center gap-2.5"
           ><span class="min-w-0 grow wrap-anywhere">{{ l.item.name }}</span

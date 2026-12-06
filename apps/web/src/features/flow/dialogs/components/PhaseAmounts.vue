@@ -24,7 +24,8 @@ const addOpen = defineModel<boolean>('addOpen', { default: false })
 <template>
   <div
     data-testid="field"
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
   >
     <span
       data-testid="field-label"
@@ -53,7 +54,8 @@ const addOpen = defineModel<boolean>('addOpen', { default: false })
     </div>
     <div
       v-if="hidden.length"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
       data-testid="phase-add"
     >
       <Button
@@ -85,7 +87,8 @@ const addOpen = defineModel<boolean>('addOpen', { default: false })
       data-testid="field"
       v-for="tg in itemSumTargets"
       :key="tg.id"
-      class="fld flex min-w-0 flex-col gap-2"
+      data-fld
+      class="group/fld flex min-w-0 flex-col gap-2"
     >
       <span
         data-testid="field-label"

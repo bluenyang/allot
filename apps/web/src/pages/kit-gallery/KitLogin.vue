@@ -32,7 +32,8 @@ const pw = ref('password')
           </p>
           <div
             data-testid="field"
-            class="fld flex min-w-0 flex-col gap-1.5"
+            data-fld
+            class="group/fld flex min-w-0 flex-col gap-1.5"
           >
             <label
               data-testid="field-label"
@@ -49,7 +50,8 @@ const pw = ref('password')
           </div>
           <div
             data-testid="field"
-            class="fld flex min-w-0 flex-col gap-1.5"
+            data-fld
+            class="group/fld flex min-w-0 flex-col gap-1.5"
           >
             <label
               data-testid="field-label"

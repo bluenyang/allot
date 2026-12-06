@@ -28,12 +28,13 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
 <template>
   <div
     data-testid="field"
-    class="fld flex min-w-0 flex-col gap-1.5 [.adlg_&]:gap-2 [.dlg_&]:gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-1.5 group-data-dlg/dlg:gap-2 [.adlg_&]:gap-2"
   >
     <label
       v-if="!asButton"
       data-testid="field-label"
-      class="m-0 block text-12 font-semibold text-label [.dlg_&]:text-13 [.lbody_&]:text-13"
+      class="m-0 block text-12 font-semibold text-label group-data-dlg/dlg:text-13 [.lbody_&]:text-13"
       :for="id"
       :id="lid"
       >{{ label }}
@@ -52,7 +53,7 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
     <span
       v-else
       data-testid="field-label"
-      class="m-0 block text-12 font-semibold text-label [.dlg_&]:text-13 [.lbody_&]:text-13"
+      class="m-0 block text-12 font-semibold text-label group-data-dlg/dlg:text-13 [.lbody_&]:text-13"
       :id="lid"
       >{{ label }}
       <span
@@ -82,7 +83,7 @@ const asHelp = computed(() => !!props.hint && !props.hintTone && props.hint.leng
       :class="hintTone ? hintTone : undefined"
       v-else-if="hint"
       :id="hid"
-      class="text-12 text-ink-3 [.dlg_&]:m-0 [.dlg_&]:text-13 [.dlg_&]:leading-[1.45] [.pc2-l_&]:text-13"
+      class="text-12 text-ink-3 group-data-dlg/dlg:m-0 group-data-dlg/dlg:text-13 group-data-dlg/dlg:leading-[1.45] [.pc2-l_&]:text-13"
       ><slot name="hint">{{ hint }}</slot></span
     >
   </div>

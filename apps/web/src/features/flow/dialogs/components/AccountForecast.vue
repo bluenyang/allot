@@ -38,7 +38,8 @@ const projRows = computed(() =>
 
 <template>
   <div
-    class="fld flex min-w-0 flex-col gap-2"
+    data-fld
+    class="group/fld flex min-w-0 flex-col gap-2"
     data-testid="account-forecast"
   >
     <b

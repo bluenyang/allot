@@ -77,15 +77,19 @@ function lkey(e: KeyboardEvent) {
 
 <template>
   <span
-    class="relative inline-flex min-w-0"
-    :class="['dd', { 'full flex! w-full': full, sm }]"
+    data-dd
+    class="group/dd relative inline-flex min-w-0"
+    :class="{ 'flex! w-full': full }"
+    :data-full="full ? '' : undefined"
+    :data-sm="sm ? '' : undefined"
     :style="width ? { '--ddw': width } : undefined"
   >
     <button
       data-testid="ddtrig"
       :id="id"
       ref="trig"
-      class="ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand [.dd.full_&]:h-10 [.dd.full_&]:w-full [.dd.full_&]:min-w-0 [.dd.full_&]:rounded-[7px] [.dd.full_&]:px-2.5 [.dd.full_&]:py-0 [.dd.full_&]:text-14 [.dd.sm_&]:h-7.5! [.dd.sm_&]:min-w-[var(--ddw,_76px)]! [.dd.sm_&]:rounded-[7px] [.dd.sm_&]:pt-0! [.dd.sm_&]:pr-1.5! [.dd.sm_&]:pb-0! [.dd.sm_&]:pl-2! [.dd.sm_&]:text-12! [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:h-11 [.dlg_.dd.full_&]:h-11 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:px-3 [.dlg_.dd.full_&]:px-3 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:py-0 [.dlg_.dd.full_&]:py-0 [.dlg_.dd.full_&]:[.dlg_.dd.full_&]:text-15 [.dlg_.dd.full_&]:text-15"
+      data-ddtrig
+      class="group/ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink group-data-full/dd:h-10 group-data-full/dd:w-full group-data-full/dd:min-w-0 group-data-full/dd:rounded-[7px] group-data-full/dd:px-2.5 group-data-full/dd:py-0 group-data-full/dd:text-14 group-data-full/dd:group-data-dlg/dlg:group-data-full/dd:group-data-dlg/dlg:h-11 group-data-full/dd:group-data-dlg/dlg:h-11 group-data-full/dd:group-data-dlg/dlg:group-data-full/dd:group-data-dlg/dlg:px-3 group-data-full/dd:group-data-dlg/dlg:px-3 group-data-full/dd:group-data-dlg/dlg:group-data-full/dd:group-data-dlg/dlg:py-0 group-data-full/dd:group-data-dlg/dlg:py-0 group-data-full/dd:group-data-dlg/dlg:group-data-full/dd:group-data-dlg/dlg:text-15 group-data-full/dd:group-data-dlg/dlg:text-15 group-data-sm/dd:h-7.5! group-data-sm/dd:min-w-[var(--ddw,_76px)]! group-data-sm/dd:rounded-[7px] group-data-sm/dd:pt-0! group-data-sm/dd:pr-1.5! group-data-sm/dd:pb-0! group-data-sm/dd:pl-2! group-data-sm/dd:text-12! hover:border-brand aria-[expanded=true]:border-brand"
       type="button"
       aria-haspopup="listbox"
       :data-value="cur[0]"
@@ -97,14 +101,14 @@ function lkey(e: KeyboardEvent) {
     >
       <span
         v-if="!full && !sm"
-        class="font-medium text-ink-3 [.srow_.dd_&]:hidden"
+        class="font-medium text-ink-3 group-data-dd/dd:group-data-srow/srow:hidden"
         >{{ title }}</span
       ><b
-        class="min-w-0 flex-1 overflow-hidden text-left font-bold text-ellipsis [.dd.full_.ddtrig_&]:font-medium [.dd.sm_.ddtrig_&]:font-semibold!"
+        class="min-w-0 flex-1 overflow-hidden text-left font-bold text-ellipsis group-data-ddtrig/ddtrig:group-data-full/dd:font-medium group-data-ddtrig/ddtrig:group-data-sm/dd:font-semibold!"
         :id="vid"
         >{{ cur[1] }}</b
       ><Icon
-        class="h-4 w-4 text-ink-3 [transition:transform_0.12s_ease] [.dd.sm_.ddtrig_&]:h-3.5 [.dd.sm_.ddtrig_&]:w-3.5 [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
+        class="h-4 w-4 text-ink-3 [transition:transform_0.12s_ease] group-aria-expanded/ddtrig:[transform:rotate(180deg)] group-data-ddtrig/ddtrig:group-data-sm/dd:h-3.5 group-data-ddtrig/ddtrig:group-data-sm/dd:w-3.5"
         name="chev-d"
       />
     </button>

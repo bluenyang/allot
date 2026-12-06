@@ -116,11 +116,15 @@ function key(e: KeyboardEvent) {
 
 <template>
   <span :style="width ? { '--ddw': width } : undefined"
-    ><span class="dd dds relative inline-flex min-w-0">
+    ><span
+      data-dd
+      class="group/dd relative inline-flex min-w-0"
+    >
       <button
         data-testid="ddtrig"
         ref="trig"
-        class="ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand"
+        data-ddtrig
+        class="group/ddtrig inline-flex h-8.5 min-w-[var(--ddw,_148px)] cursor-pointer items-center justify-between gap-1.5 rounded-[8px] border border-line-2 bg-card pt-0 pr-2 pb-0 pl-2.5 text-13 whitespace-nowrap text-ink hover:border-brand aria-[expanded=true]:border-brand"
         type="button"
         :aria-label="`${title}: ${cur[1]}`"
         aria-haspopup="listbox"
@@ -130,7 +134,7 @@ function key(e: KeyboardEvent) {
       >
         <b class="min-w-0 flex-1 overflow-hidden text-left font-bold text-ellipsis">{{ cur[1] }}</b
         ><Icon
-          class="h-4 w-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
+          class="h-4 w-4 text-ink-3 [transition:transform_0.12s_ease] group-aria-expanded/ddtrig:[transform:rotate(180deg)]"
           name="chev-d"
         />
       </button>
