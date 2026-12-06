@@ -11,6 +11,10 @@
 // shows the chosen item: 지금 (its last balance record) and the five months from the month shown, dashed, with its goal
 // as a line; without a record it says so. Second tab: 저축 만기 일정 (its 만기 후 opens the editor's second step), 투자
 // 월별 기록. Every value is the screen before's; only the month is the one shown (view.ym) instead of always this month.
+// What the items get (이달 보냄 and its trend, the next month, 올해 넣은 돈, each item's amount, 합계, the CSV) is the money
+// flow's figure (`groupSent`, spec 021 R-2, R-5; review PR #81 F-2): what really reaches each item's account. Where the
+// flow agrees with the menu's own figure (`groupAt`) nothing changes; where another target sends to an item's account, or
+// the menu has no target, the item shows what the flow sends, marked 흐름. The split checks stay the menu's own.
 import { computed, ref, watch } from 'vue'
 
 import type { Account, BudgetGroup, SplitMode } from '../../data/types'
@@ -50,6 +54,7 @@ import { fmtDate, fmtMoney } from '../../lib/display'
 import { manLegend, monthLong, monthShort } from '../../lib/format'
 import { offDays } from '../../lib/holidays-lazy'
 import { rateText } from '../../lib/labels'
+import { groupSent } from '../../lib/money-flow'
 import { monthDatesOf, thisYm } from '../../lib/month'
 import { localToday } from '../../lib/now'
 import { saveItem, saveSettings, store } from '../../lib/store'
@@ -107,6 +112,9 @@ const g = computed(() =>
   ),
 )
 const items = computed(() => g.value.rows.map((r) => r.account))
+/** what really reaches each item's account this month (the flow's figure), beside the menu's own */
+const reach = computed(() => groupSent(store, props.group, ym.value))
+const reachOf = (id: string) => reach.value.rows.find((r) => r.account.id === id)
 const phase = computed(() => phaseAt(store.phases, ym.value))
 const numbers = computed(() => phaseNumbers(store.phases))
 const target = computed(() => g.value.target)
@@ -241,18 +249,8 @@ async function createTarget() {
 }
 
 // ---------- the tiles ----------
-const nextMonth = computed(() =>
-  groupAt(
-    props.group,
-    store.accounts,
-    store.phases,
-    store.targets,
-    store.settings,
-    nextYm.value,
-    store.monthAdjusts,
-  ),
-)
-const sending = computed(() => g.value.rows.filter((r) => r.amount > 0).length)
+const nextMonth = computed(() => groupSent(store, props.group, nextYm.value))
+const sending = computed(() => reach.value.rows.filter((r) => r.amount > 0).length)
 const goalEvents = computed<GoalEvent[]>(() =>
   saving
     ? items.value.flatMap((a) => {
@@ -272,7 +270,7 @@ const goalEvents = computed<GoalEvent[]>(() =>
     : [],
 )
 const tiles = computed<ViewTile[]>(() => {
-  const sum = g.value.sum
+  const sum = reach.value.sum
   const n = nextMonth.value
   const sent: ViewTile = {
     k: 'month',
@@ -283,15 +281,7 @@ const tiles = computed<ViewTile[]>(() => {
     trend: trendOf(
       monthsAround(ym.value, 2).map((x) => ({
         ym: x,
-        v: groupAt(
-          props.group,
-          store.accounts,
-          store.phases,
-          store.targets,
-          store.settings,
-          x,
-          store.monthAdjusts,
-        ).sum,
+        v: groupSent(store, props.group, x).sum,
       })),
       nowYm,
       `(${t('mf.expected')})`,
@@ -404,17 +394,7 @@ const tiles = computed<ViewTile[]>(() => {
       k: 'year',
       tone: 'out',
       label: v('tileYear'),
-      value: fmtMoney(
-        yearSent(
-          props.group,
-          store.accounts,
-          store.phases,
-          store.targets,
-          store.settings,
-          ym.value,
-          store.monthAdjusts,
-        ),
-      ),
+      value: fmtMoney(yearSent(store, props.group, ym.value)),
       sub: v('yearSub', { m: Number(ym.value.slice(5)) }),
     },
     !ratio.value
@@ -476,18 +456,27 @@ const rows = computed<ViewRow[]>(() =>
     ].filter(Boolean)
     const base = baseAmount(a, phase.value)
     const end = endOf(a)
+    // the flow sends this account something else than the menu's own figure: that is what it gets (F-2)
+    const s = reachOf(a.id)
+    const flowSays = !!s && s.amount !== s.own
     const row: ViewRow = {
       id: a.id,
       name: a.name,
       tags,
       acct: accountLine(a) || '—',
       end: end === null ? '—' : fmtMoney(end),
-      amount: ratio.value ? fmtMoney(amount) : fmtMoney(base.amount),
+      amount: flowSays
+        ? fmtMoney(s.amount)
+        : ratio.value
+          ? fmtMoney(amount)
+          : fmtMoney(base.amount),
       amountSub: ratio.value
-        ? `${pctOf(a.ratio ?? 0)}%`
-        : base.phased && phase.value
-          ? t('budget.phaseAmount', { n: numbers.value[phase.value.id] ?? 0 })
-          : t('budget.monthly'),
+        ? `${pctOf(a.ratio ?? 0)}%${flowSays ? ` · ${t('mf.title')}` : ''}`
+        : flowSays
+          ? t('mf.title')
+          : base.phased && phase.value
+            ? t('budget.phaseAmount', { n: numbers.value[phase.value.id] ?? 0 })
+            : t('budget.monthly'),
     }
     if (saving) {
       row.sub =
@@ -582,7 +571,7 @@ const sumLine = computed(() =>
         sum: fmtMoney(g.value.sum),
         total: fmtMoney(g.value.total),
       })
-    : t('budget.sumItems', { n: rows.value.length, amount: fmtMoney(g.value.sum) }),
+    : t('budget.sumItems', { n: rows.value.length, amount: fmtMoney(reach.value.sum) }),
 )
 const total = computed(() => {
   const s = sumStatus(g.value, phase.value)
@@ -607,7 +596,7 @@ const total = computed(() => {
                   : s.code === 'ratioOver'
                     ? [t('budget.status.ratioOver', { pct: s.pct, over: s.over }), 'bad']
                     : [t('budget.status.living'), 'muted']
-  return { amount: fmtMoney(g.value.sum), msg, tone }
+  return { amount: fmtMoney(reach.value.sum), msg, tone }
 })
 
 // ---------- the chosen item and the aside ----------
@@ -622,7 +611,7 @@ watch(
 const detail = computed<ViewDetail | null>(() => {
   const a = items.value.find((x) => x.id === selected.value)
   if (!a) return null
-  const amount = g.value.rows.find((r) => r.account.id === a.id)?.amount ?? 0
+  const amount = reachOf(a.id)?.amount ?? 0
   const rec = lastBalance(store.balances, a.id)
   const p = proj.value.get(a.id)
   const tip = (label: string, value: number) => `${label} · ${fmtMoney(value)}`
@@ -732,7 +721,7 @@ function exportCsv() {
     end: H('end'),
     note: H('note'),
   }
-  const list = g.value.rows.map((r) => ({
+  const list = reach.value.rows.map((r) => ({
     account: r.account,
     amount: r.amount,
     balance: lastBalance(store.balances, r.account.id)?.amount ?? null,

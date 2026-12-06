@@ -408,6 +408,18 @@
     - spec: "023"
     - file: "src/lib/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
+  title: "review PR #81 F-2: a Savings item fed by a target of another label shows what the flow sends it (spec 021 R-2, R-5)"
+  reason: "spec 021 (money flow) spec.md R-2, R-5 (the 저축·투자 menus read the flow's figure) -> guards money-flow.groupSent / sentTo and budget-page.yearSent"
+  valid_while:
+    - spec: "021"
+    - file: "src/lib/money-flow.ts"
+- file: tests/unit/money-flow.test.ts
+  title: "review PR #81 F-2: where the flow and the menu agree, the menus’ figures are the menu’s own, every month"
+  reason: "spec 021 (money flow) spec.md R-5 and the review brief (no figure changes where the two agree) -> guards money-flow.groupSent against calc.groupAt"
+  valid_while:
+    - spec: "021"
+    - file: "src/lib/money-flow.ts"
+- file: tests/unit/money-flow.test.ts
   title: "the user’s case: an income into another account goes on to the pay account (R-1); the left over to its target"
   reason: "spec 021 (money flow) spec.md:15,17 -> guards money-flow.moneyFlow"
   valid_while:

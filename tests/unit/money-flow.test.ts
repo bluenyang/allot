@@ -20,8 +20,15 @@ import type {
   Settings,
   Subscription,
 } from '../../src/data/types'
-import { monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
-import { accountKinds, accountsOfKind, moneyFlow, type MoneyFlow } from '../../src/lib/money-flow'
+import { yearSent } from '../../src/lib/budget-page'
+import { groupAt, monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
+import {
+  accountKinds,
+  accountsOfKind,
+  groupSent,
+  moneyFlow,
+  type MoneyFlow,
+} from '../../src/lib/money-flow'
 import { MONTHS, state } from './fixtures/actuals-month'
 
 const near = (a: number, b: number, msg: string) =>
@@ -368,6 +375,85 @@ test('spec 023 R-1: an account’s kind is its own use; savings and investment r
     ).salary,
     'pay',
   )
+})
+
+const menuOf = (st: AccountState, group: 'saving' | 'invest', ym: string) =>
+  groupAt(group, st.accounts, st.phases, st.targets, st.settings, ym, st.monthAdjusts).rows.map(
+    (r) => [r.account.id, r.amount],
+  )
+const sentOf = (st: AccountState, group: 'saving' | 'invest', ym: string) =>
+  groupSent(st, group, ym).rows.map((r) => [r.account.id, r.amount])
+
+test('review PR #81 F-2: a Savings item fed by a target of another label shows what the flow sends it (spec 021 R-2, R-5)', () => {
+  // the 고정 target t-trip sends ₩200,000 to an account that is a Savings item with no amount of its own
+  const st = user({
+    accounts: ACCS.map((a) => (a.id === 'trip' ? { ...a, use: 'saving' as const } : a)),
+  })
+  const f = moneyFlow(st, '2026-11')
+  // the menu's own figure: ₩0 for it; the flow's account card: ₩200,000 from the target (and a regular transfer, which
+  // is no money the distribution sends)
+  assert.deepEqual(menuOf(st, 'saving', '2026-11'), [
+    ['save', 500_000],
+    ['trip', 0],
+  ])
+  assert.deepEqual(
+    f.accounts.find((a) => a.id === 'ac:trip')!.in.map((l) => [l.kind, l.amount]),
+    [
+      ['target', 200_000],
+      ['transfer', 30_000],
+    ],
+  )
+  // the menu reads the flow: what reaches each item's account, the menu's own figure beside it
+  const g = groupSent(st, 'saving', '2026-11', f)
+  assert.deepEqual(
+    g.rows.map((r) => [r.account.id, r.amount, r.own]),
+    [
+      ['save', 500_000, 500_000],
+      ['trip', 200_000, 0],
+    ],
+  )
+  assert.equal(g.sum, 700_000)
+  // the year so far adds up the same figure month by month (January to November, the phase from 2026-01)
+  assert.equal(yearSent(st, 'saving', '2026-11'), 11 * 700_000)
+  // with no 저축 target the menu sends its items nothing: the flow says ₩0 where the menu's own figure says ₩500,000
+  const none = user({ targets: T.filter((t) => t.id !== 't-save') })
+  assert.deepEqual(menuOf(none, 'saving', '2026-11'), [['save', 500_000]])
+  assert.deepEqual(sentOf(none, 'saving', '2026-11'), [['save', 0]])
+})
+
+test('review PR #81 F-2: where the flow and the menu agree, the menus’ figures are the menu’s own, every month', () => {
+  for (const [name, st] of [
+    ['actuals-month', state()],
+    ['user', user()],
+    // an item that is the pay account: its money stays there, and it still counts
+    [
+      'pay item',
+      user({
+        accounts: ACCS.map((a) =>
+          a.id === 'salary' ? { ...a, use: 'saving' as const, amount: 100_000 } : a,
+        ),
+      }),
+    ],
+  ] as const)
+    for (const ym of MONTHS)
+      for (const group of ['saving', 'invest'] as const) {
+        assert.deepEqual(sentOf(st, group, ym), menuOf(st, group, ym), `${name} ${group} ${ym}`)
+        assert.equal(
+          groupSent(st, group, ym).sum,
+          groupAt(group, st.accounts, st.phases, st.targets, st.settings, ym, st.monthAdjusts).sum,
+          `${name} ${group} ${ym} sum`,
+        )
+      }
+  // the pay item really is an item there, at ₩100,000
+  const pay = user({
+    accounts: ACCS.map((a) =>
+      a.id === 'salary' ? { ...a, use: 'saving' as const, amount: 100_000 } : a,
+    ),
+  })
+  assert.deepEqual(sentOf(pay, 'saving', '2026-11'), [
+    ['salary', 100_000],
+    ['save', 500_000],
+  ])
 })
 
 test('the user’s case: an income into another account goes on to the pay account (R-1); the left over to its target', () => {

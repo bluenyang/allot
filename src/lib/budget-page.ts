@@ -2,14 +2,7 @@
 // a list, the percent ↔ ratio of an item, the chips that fill a free-text field, the "언제부터" choice and
 // the preview of a total change. No store, no messages: the pages turn the codes into text.
 // Tested without a database (tests/unit/budget-page.test.ts).
-import type {
-  Account,
-  AllocationTarget,
-  BudgetGroup,
-  MonthAdjust,
-  Phase,
-  Settings,
-} from '../data/types'
+import type { Account, AllocationTarget, BudgetGroup, MonthAdjust, Phase } from '../data/types'
 import {
   addYm,
   groupAt,
@@ -20,6 +13,7 @@ import {
   type GroupMonth,
   type MonthState,
 } from './calc'
+import { groupSent } from './money-flow'
 
 // ---------- the status line under the list (S-3) ----------
 export type SumStatus =
@@ -338,19 +332,14 @@ export function monthPlans(
 }
 
 // ---------- KPIs (S-1 범위 밖: what the data gives) ----------
-/** What a menu planned to send from January of `ym`'s year up to and including `ym` (with the month adjustments, S-14). */
-export function yearSent(
-  group: BudgetGroup,
-  accounts: Account[],
-  phases: Phase[],
-  targets: AllocationTarget[],
-  s: Pick<Settings, 'savingSplit' | 'investSplit'>,
-  ym: string,
-  adjusts: MonthAdjust[] = [],
-): number {
+/**
+ * What a menu planned to send its items from January of `ym`'s year up to and including `ym`: each month what reaches the
+ * items' accounts (`groupSent`, the flow's figure — spec 021 R-5, review PR #81 F-2; with the month adjustments, S-14).
+ */
+export function yearSent(state: MonthState, group: BudgetGroup, ym: string): number {
   let total = 0
   for (let m = `${ym.slice(0, 4)}-01`; m <= ym; m = addYm(m, 1))
-    total += groupAt(group, accounts, phases, targets, s, m, adjusts).sum
+    total += groupSent(state, group, m).sum
   return total
 }
 
