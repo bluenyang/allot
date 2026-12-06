@@ -384,7 +384,7 @@ function pickBasis(v: MonthBasis) {
               >{{ g('dateFormat') }}</span
             ><Seg
               v-model="dateFormat"
-              class="font-['IBM_Plex_Mono',_monospace] flex-wrap!"
+              class="flex-wrap! font-['IBM_Plex_Mono',_monospace]"
               :items="DATES"
               labelledby="g-date"
             /><span class="text-12 text-ink-3">{{ g('dateFormatDesc') }}</span>

@@ -188,7 +188,7 @@ async function save() {
     @close="emit('close')"
   >
     <SettingsRow
-      class="py-3! px-0!"
+      class="px-0! py-3!"
       :title="t('admin.turnOnLabel', { name: TITLE(pv.id) })"
       ><Switch
         v-model="e.enabled"
@@ -227,7 +227,7 @@ async function save() {
           /></span>
         </div>
         <SettingsRow
-          class="py-3! px-0!"
+          class="px-0! py-3!"
           :title="t('security.lockout')"
           :desc="t('security.lockoutHint')"
           ><Switch
@@ -375,7 +375,7 @@ async function save() {
           :disabled="locked('clientSecret')"
       /></Field>
       <SettingsRow
-        class="py-3! px-0!"
+        class="px-0! py-3!"
         v-if="pv.secretSet && !locked('clientSecret')"
         :title="t('admin.dropSecret')"
         ><Switch

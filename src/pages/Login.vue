@@ -132,7 +132,7 @@ async function social(id: string) {
             :disabled="busy"
           >
             <Icon
-              class="w-4 h-4"
+              class="h-4 w-4"
               name="login"
             />{{ busy ? t('login.submitting') : t('login.submit') }}
           </button>

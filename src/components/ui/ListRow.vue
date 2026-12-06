@@ -106,7 +106,7 @@ const recTip = computed(() =>
         ><Mark :mark="mark"
       /></span>
       <span
-        class="flex min-w-28 [flex:0_0_auto] flex-col items-end gap-0.25 max-[760px]:min-w-0 [.irp+&]:w-35 [.irp+&]:min-w-0 [.irp+&]:[flex:0_0_140px] max-[760px]:[.irp+&]:w-37.5 max-[760px]:[.irp+&]:[flex:0_0_150px] [.dsys_.is-phone_.irm+&]:[flex:0_0_150px] [.dsys_.is-phone_.irm+&]:w-37.5 [.dsys_.is-phone_.irp+&]:[flex:0_0_150px] [.dsys_.is-phone_.irp+&]:w-37.5"
+        class="flex min-w-28 [flex:0_0_auto] flex-col items-end gap-0.25 max-[760px]:min-w-0 [.dsys_.is-phone_.irm+&]:w-37.5 [.dsys_.is-phone_.irm+&]:[flex:0_0_150px] [.dsys_.is-phone_.irp+&]:w-37.5 [.dsys_.is-phone_.irp+&]:[flex:0_0_150px] [.irp+&]:w-35 [.irp+&]:min-w-0 [.irp+&]:[flex:0_0_140px] max-[760px]:[.irp+&]:w-37.5 max-[760px]:[.irp+&]:[flex:0_0_150px]"
         ><b
           class="text-20 leading-[1.2] font-extrabold tracking-[-0.02em] text-ink tabular-nums max-[760px]:text-18 [.ir.off_&]:text-off"
           >{{ amount }}</b

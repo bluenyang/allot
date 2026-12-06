@@ -130,7 +130,7 @@ function key(e: KeyboardEvent) {
       >
         <b class="min-w-0 flex-1 overflow-hidden text-left font-bold text-ellipsis">{{ cur[1] }}</b
         ><Icon
-          class="w-4 h-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
+          class="h-4 w-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
           name="chev-d"
         />
       </button>
@@ -147,7 +147,7 @@ function key(e: KeyboardEvent) {
           <span
             class="flex h-9.5 flex-none items-center gap-1.5 rounded-[9px] border border-line-2 bg-card px-2.5 py-0 focus-within:border-brand focus-within:shadow-[0_0_0_1px_var(--brand)]"
             ><Icon
-              class="w-4 h-4 text-ink-3"
+              class="h-4 w-4 text-ink-3"
               name="search" /><input
               class="h-full min-w-0 flex-1 border-0 bg-transparent text-14 text-ink outline-none"
               ref="qin"
@@ -191,7 +191,7 @@ function key(e: KeyboardEvent) {
               <span>{{ x[1] }}</span
               ><small class="ml-auto text-12 font-medium text-ink-3">{{ x[2] }}</small
               ><Icon
-                class="w-4 h-4"
+                class="h-4 w-4"
                 v-if="x[0] === cur[0]"
                 name="check"
               />

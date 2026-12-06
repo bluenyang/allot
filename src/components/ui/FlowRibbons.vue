@@ -151,7 +151,7 @@ const ground = (n: FlowNode) => (n.dashed || n.warn ? 'bg-warn-soft' : 'bg-card'
       >
     </div>
     <div
-      class="[.dsys_&]:relative [.dsys_&]:w-172.5 [.dsys_&]:h-97 [.dsys_&]:my-0 [.dsys_&]:mx-auto"
+      class="[.dsys_&]:relative [.dsys_&]:mx-auto [.dsys_&]:my-0 [.dsys_&]:h-97 [.dsys_&]:w-172.5"
       :style="{
         position: 'relative',
         width: `${width}px`,

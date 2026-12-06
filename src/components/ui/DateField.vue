@@ -109,7 +109,7 @@ function key(e: KeyboardEvent) {
       @click="toggle"
     >
       <Icon
-        class="first:text-brand first:w-4 first:h-4 last:text-ink-3! last:w-4 last:h-4"
+        class="first:h-4 first:w-4 first:text-brand last:h-4 last:w-4 last:text-ink-3!"
         name="calendar"
         :size="16"
       /><b
@@ -117,7 +117,7 @@ function key(e: KeyboardEvent) {
         class="min-w-0 flex-1 overflow-hidden font-medium text-ellipsis whitespace-nowrap tabular-nums"
         >{{ label }}</b
       ><Icon
-        class="first:text-brand first:w-4 first:h-4 last:text-ink-3! last:w-4 last:h-4"
+        class="first:h-4 first:w-4 first:text-brand last:h-4 last:w-4 last:text-ink-3!"
         name="chev-d"
         :size="16"
       />

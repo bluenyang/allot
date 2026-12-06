@@ -1042,7 +1042,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
             @click="sec = s[0]"
           >
             <Icon
-              class="w-4.25 h-4.25"
+              class="h-4.25 w-4.25"
               :name="s[2]"
             />{{ s[1] }}
           </button>
@@ -1202,7 +1202,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                       class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                       :style="{ background: x.pale, color: x.ink }"
                       ><Icon
-                        class="w-3.25 h-3.25"
+                        class="h-3.25 w-3.25"
                         :name="x.ic"
                       />{{ x.k }}</span
                     ><i
@@ -1220,7 +1220,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                         class="inline-flex h-5.5 items-center gap-1 rounded-[11px] px-1.75 py-0 text-12 font-bold whitespace-nowrap"
                         :style="{ background: `#${x.dp}`, color: `#${x.di}` }"
                         ><Icon
-                          class="w-3.25 h-3.25"
+                          class="h-3.25 w-3.25"
                           :name="x.ic"
                         />{{ x.k }}</span
                       ><i
@@ -1541,7 +1541,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     :aria-label="`${x.n} ${x.l}`"
                   >
                     <Icon
-                      class="w-5.5 h-5.5 text-ink"
+                      class="h-5.5 w-5.5 text-ink"
                       :name="x.n"
                     /><code
                       class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
@@ -1565,7 +1565,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     :aria-label="x.n"
                   >
                     <Icon
-                      class="w-5.5 h-5.5 text-ink"
+                      class="h-5.5 w-5.5 text-ink"
                       :name="x.n"
                     /><code
                       class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
@@ -1583,7 +1583,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     :aria-label="x.n"
                   >
                     <Icon
-                      class="w-5.5 h-5.5 text-ink"
+                      class="h-5.5 w-5.5 text-ink"
                       :name="x.n"
                     /><code
                       class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"
@@ -1607,7 +1607,7 @@ const kmode = ref<'light' | 'dark' | 'system'>('system')
                     :aria-label="`${x.n} ${x.l}`"
                   >
                     <Icon
-                      class="w-5.5 h-5.5 text-ink"
+                      class="h-5.5 w-5.5 text-ink"
                       :name="x.n"
                     /><code
                       class="max-w-full font-['IBM_Plex_Mono',_monospace] text-11 wrap-anywhere text-ink-2"

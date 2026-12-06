@@ -75,7 +75,7 @@ function pkey(e: KeyboardEvent) {
         class="min-w-0 flex-1 overflow-hidden text-left font-['IBM_Plex_Mono',_monospace] font-bold text-ellipsis"
         >{{ model }}</b
       ><Icon
-        class="w-4 h-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
+        class="h-4 w-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
         name="chev-d"
       />
     </button>

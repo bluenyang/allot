@@ -101,7 +101,7 @@ function esc(e: KeyboardEvent) {
 
 <template>
   <component
-    class="max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:[flex:1_1_auto] max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:min-w-0 max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:flex"
+    class="max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:flex max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:min-w-0 max-[760px]:[&:is(span)]:[&:has(.mp)]:[.phm>&]:[flex:1_1_auto]"
     :is="field ? 'div' : 'span'"
     :class="{ 'flex flex-wrap items-center gap-1.5': field }"
     ><span

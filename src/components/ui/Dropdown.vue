@@ -104,7 +104,7 @@ function lkey(e: KeyboardEvent) {
         :id="vid"
         >{{ cur[1] }}</b
       ><Icon
-        class="w-4 h-4 text-ink-3 [transition:transform_0.12s_ease] [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)] [.dd.sm_.ddtrig_&]:w-3.5 [.dd.sm_.ddtrig_&]:h-3.5"
+        class="h-4 w-4 text-ink-3 [transition:transform_0.12s_ease] [.dd.sm_.ddtrig_&]:h-3.5 [.dd.sm_.ddtrig_&]:w-3.5 [.ddtrig[aria-expanded='true']_&]:[transform:rotate(180deg)]"
         name="chev-d"
       />
     </button>
@@ -143,7 +143,7 @@ function lkey(e: KeyboardEvent) {
         >
           <span>{{ o[1] }}</span
           ><Icon
-            class="w-4 h-4"
+            class="h-4 w-4"
             v-if="o[0] === cur[0]"
             name="check"
           />

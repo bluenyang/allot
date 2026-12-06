@@ -34,29 +34,29 @@ const vfg = computed(() =>
 
 <template>
   <div
-    class="kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-3 py-2.5 max-[760px]:px-2.5 max-[760px]:py-1.5 [.wk_&]:min-w-0 [.wk.n4_&]:block max-[760px]:[.wk.n4_&]:flex [.dsys_.is-phone_.wk.n4_&]:py-1.5 [.dsys_.is-phone_.wk.n4_&]:px-2.5 [.wk.n4_&]:py-2.5 [.wk.n4_&]:px-3"
+    class="kp relative flex flex-wrap items-center gap-2.5 gap-y-1.5 rounded-[10px] bg-tile px-3 py-2.5 max-[760px]:px-2.5 max-[760px]:py-1.5 [.dsys_.is-phone_.wk.n4_&]:px-2.5 [.dsys_.is-phone_.wk.n4_&]:py-1.5 [.wk_&]:min-w-0 [.wk.n4_&]:block [.wk.n4_&]:px-3 [.wk.n4_&]:py-2.5 max-[760px]:[.wk.n4_&]:flex"
   >
     <span
       :class="[soft(tone), ink(tone)]"
-      class="ki grid h-9 w-9 flex-none place-items-center rounded-full max-[760px]:h-7.5 max-[760px]:w-7.5 [.wk.n4_&]:absolute [.wk.n4_&]:top-2 [.wk.n4_&]:left-2.5 [.wk.n4_&]:h-6 [.wk.n4_&]:w-6 max-[760px]:[.wk.n4_&]:static [.dsys_.is-phone_.wk.n4_&]:w-7.5 [.dsys_.is-phone_.wk.n4_&]:h-7.5 [.dsys_.is-phone_.wk.n4_&]:static"
+      class="ki grid h-9 w-9 flex-none place-items-center rounded-full max-[760px]:h-7.5 max-[760px]:w-7.5 [.dsys_.is-phone_.wk.n4_&]:static [.dsys_.is-phone_.wk.n4_&]:h-7.5 [.dsys_.is-phone_.wk.n4_&]:w-7.5 [.wk.n4_&]:absolute [.wk.n4_&]:top-2 [.wk.n4_&]:left-2.5 [.wk.n4_&]:h-6 [.wk.n4_&]:w-6 max-[760px]:[.wk.n4_&]:static"
       ><Icon
-        class="[.wk.n4_.ki_&]:w-3.5 [.wk.n4_.ki_&]:h-3.5"
+        class="[.wk.n4_.ki_&]:h-3.5 [.wk.n4_.ki_&]:w-3.5"
         :name="icon"
     /></span>
     <span
-      class="kt flex min-w-min [flex:1_1_0] flex-col max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0 [.wk_&]:min-w-0 [.wk_&]:flex-1 max-[760px]:[.wk_&]:flex-wrap max-[760px]:[.wk_&]:gap-x-2 [.dsys_.is-phone_&]:gap-2 [.dsys_.is-phone_.kp:has(.kparts)_&]:flex-wrap [.dsys_.is-phone_.kp:has(.kparts)_&]:gap-y-0 [.dsys_.is-phone_.wk_&]:flex-row [.dsys_.is-phone_.wk_&]:justify-between [.dsys_.is-phone_.wk_&]:items-center [.dsys_.is-phone_.wk_&]:flex-wrap [.dsys_.is-phone_.wk_&]:gap-x-2"
+      class="kt flex min-w-min [flex:1_1_0] flex-col max-[760px]:flex-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-2 [.dsys_.is-phone_&]:gap-2 [.dsys_.is-phone_.kp:has(.kparts)_&]:flex-wrap [.dsys_.is-phone_.kp:has(.kparts)_&]:gap-y-0 [.dsys_.is-phone_.wk_&]:flex-row [.dsys_.is-phone_.wk_&]:flex-wrap [.dsys_.is-phone_.wk_&]:items-center [.dsys_.is-phone_.wk_&]:justify-between [.dsys_.is-phone_.wk_&]:gap-x-2 max-[760px]:[.kp:has(.kparts)_&]:flex-wrap max-[760px]:[.kp:has(.kparts)_&]:gap-y-0 [.wk_&]:min-w-0 [.wk_&]:flex-1 max-[760px]:[.wk_&]:flex-wrap max-[760px]:[.wk_&]:gap-x-2"
     >
       <small
-        class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.kp:has(.kl)_.kt_&]:pr-11.5 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:block [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5] [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.wk.n4_.kt_&]:pl-0 [.dsys_.is-phone_.wk.n4_.kt_&]:leading-[1.5] [.dsys_.is-phone_.wk.n4_.kt_&]:min-h-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0"
+        class="overflow-visible! text-12 font-semibold wrap-anywhere [text-overflow:clip]! whitespace-normal! text-ink-3 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.dsys_.is-phone_.wk.n4_.kt_&]:min-h-0 [.dsys_.is-phone_.wk.n4_.kt_&]:pl-0 [.dsys_.is-phone_.wk.n4_.kt_&]:leading-[1.5] [.kp:has(.kl)_.kt_&]:pr-11.5 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:block [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
         >{{ label }}</small
       ><b
         :class="vfg"
-        class="overflow-visible! text-20 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums max-[760px]:[.kpis_&]:text-16! max-[760px]:[.wk_.kt_&]:text-16 [.wk.n4_.kt_&]:text-19 [.dsys_.is-phone_.kpis_&]:text-16! [.dsys_.is-phone_.wk_.kt_&]:text-16"
+        class="overflow-visible! text-20 leading-[1.25] font-extrabold tracking-[-0.02em] [text-overflow:clip]! whitespace-nowrap! tabular-nums [.dsys_.is-phone_.kpis_&]:text-16! [.dsys_.is-phone_.wk_.kt_&]:text-16 max-[760px]:[.kpis_&]:text-16! max-[760px]:[.wk_.kt_&]:text-16 [.wk.n4_.kt_&]:text-19"
         >{{ value }}</b
       >
       <small
         v-if="parts"
-        class="kparts flex! flex-col overflow-visible! text-11! leading-[1.35] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-nowrap! text-ink-3 tabular-nums max-[760px]:[flex:1_1_100%] max-[760px]:flex-row! max-[760px]:gap-2.5 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.kp:has(.kl)_.kt_&]:pr-0 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5] [.dsys_.is-phone_&]:flex-row! [.dsys_.is-phone_&]:[flex:1_1_100%] [.dsys_.is-phone_&]:gap-2.5 [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.wk.n4_.kt_&]:leading-[1.5] [.dsys_.is-phone_.wk.n4_.kt_&]:pl-0 [.dsys_.is-phone_.wk.n4_.kt_&]:min-h-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0"
+        class="kparts flex! flex-col overflow-visible! text-11! leading-[1.35] font-semibold wrap-anywhere [text-overflow:clip]! whitespace-nowrap! text-ink-3 tabular-nums max-[760px]:[flex:1_1_100%] max-[760px]:flex-row! max-[760px]:gap-2.5 max-[760px]:first:[flex:0_0_auto] max-[760px]:first:break-keep [.dsys_.is-phone_&]:[flex:1_1_100%] [.dsys_.is-phone_&]:flex-row! [.dsys_.is-phone_&]:gap-2.5 [.dsys_.is-phone_.kp:has(.kl)_.kt_&]:pr-0 [.dsys_.is-phone_.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.dsys_.is-phone_.wk.n4_.kt_&]:min-h-0 [.dsys_.is-phone_.wk.n4_.kt_&]:pl-0 [.dsys_.is-phone_.wk.n4_.kt_&]:leading-[1.5] [.kp:has(.kl)_.kt_&]:pr-0 max-[760px]:[.kp:has(.kl)_.kt_&]:pr-0 [.kp:has(>_.kbtn)_.kt_&]:first:pr-7.5 max-[760px]:[.kp:has(>_.kbtn)_.kt_&]:first:pr-0 [.wk.n4_.kt_&]:min-h-6 [.wk.n4_.kt_&]:pl-7.5 [.wk.n4_.kt_&]:leading-6 max-[760px]:[.wk.n4_.kt_&]:min-h-0 max-[760px]:[.wk.n4_.kt_&]:pl-0 max-[760px]:[.wk.n4_.kt_&]:leading-[1.5]"
         ><span class="overflow-visible! wrap-anywhere [text-overflow:clip]! whitespace-normal!">{{
           parts[0]
         }}</span

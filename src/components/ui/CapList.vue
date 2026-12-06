@@ -42,7 +42,7 @@ const shown = computed(() => props.rows.slice(0, props.max ?? 5))
         :is="level === 3 ? 'h3' : 'h2'"
         :class="
           level === 3
-            ? '[.sec_&]:m-0 [.sec_&]:text-12 [.sec_&]:font-semibold [.sec_&]:text-ink-3 [.dlg_.sec_&]:text-14 [.dlg_.sec_&]:text-label [.fpanel_.sec_&]:text-13 [.fpanel_.sec_&]:text-label'
+            ? '[.dlg_.sec_&]:text-14 [.dlg_.sec_&]:text-label [.fpanel_.sec_&]:text-13 [.fpanel_.sec_&]:text-label [.sec_&]:m-0 [.sec_&]:text-12 [.sec_&]:font-semibold [.sec_&]:text-ink-3'
             : '[.scard_&]:m-0 [.scard_&]:text-15 [.scard_&]:font-bold'
         "
         >{{ title }}</component

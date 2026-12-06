@@ -45,7 +45,7 @@ function toDefault() {
       @click="open = !open"
     >
       <Icon
-        class="w-4 h-4"
+        class="h-4 w-4"
         name="pencil"
       />{{ t('kit.iconChange') }}
     </button>
@@ -72,7 +72,7 @@ function toDefault() {
       "
     >
       <Icon
-        class="w-5 h-5"
+        class="h-5 w-5"
         :name="c[0]"
       />
     </button>
