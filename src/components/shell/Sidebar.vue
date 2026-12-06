@@ -11,6 +11,8 @@ import { SIDE } from '../../lib/sidebar'
 import { vTip } from '../../lib/tooltip'
 import Count from '../ui/Count.vue'
 import Icon from '../ui/Icon.vue'
+import IconButton from '../ui/IconButton.vue'
+import Kbd from '../ui/Kbd.vue'
 import Logo from '../ui/Logo.vue'
 import ThemeSwitch from '../ui/ThemeSwitch.vue'
 import { GROUPS, ICON, SOON, pageName, pathOf, type ShellUser } from './menu'
@@ -23,10 +25,17 @@ const props = defineProps<{
   width: number
   frame?: boolean
 }>()
-const emit = defineEmits<{ fold: []; width: [px: number, done: boolean]; logout: [] }>()
+const emit = defineEmits<{
+  fold: []
+  width: [px: number, done: boolean]
+  logout: []
+  search: []
+}>()
 const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true })
 const soonLabel = (id: string) => `${pageName(id)} · ${t('shell.soon')}`
 const lower = computed(() => ['settings', ...(props.user?.admin ? ['admin'] : [])])
+/** The key hint fits in the search box only when the sidebar is wide enough. */
+const roomy = computed(() => props.width >= 248)
 const initial = computed(() => (props.user?.name || '?').slice(0, 1))
 const height = computed(() =>
   props.frame ? {} : { position: 'sticky' as const, top: 0, height: '100vh' },
@@ -92,6 +101,27 @@ watch(() => props.folded, up)
         @click="emit('fold')"
       >
         <Icon name="m-fold" />
+      </button>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button
+        v-tip="t('shell.searchOpen')"
+        class="flex h-9.5 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-ctl border border-line bg-field px-3 py-0 text-left text-14 text-ink-3 hover:bg-hover hover:text-ink-2"
+        type="button"
+        aria-haspopup="dialog"
+        :aria-label="t('shell.searchOpen')"
+        @click="emit('search')"
+      >
+        <Icon
+          name="search"
+          :size="16"
+        /><span class="min-w-0 flex-1 truncate">{{ t('shell.searchPlaceholder') }}</span
+        ><span
+          v-if="roomy"
+          class="flex flex-none gap-0.75"
+          aria-hidden="true"
+          ><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span
+        >
       </button>
     </div>
     <nav
@@ -264,6 +294,12 @@ watch(() => props.folded, up)
       </template>
     </nav>
     <div class="mt-auto flex w-11 flex-col items-center gap-1 border-t border-t-line pt-2.5">
+      <IconButton
+        icon="search"
+        aria-haspopup="dialog"
+        :label="t('shell.searchOpen')"
+        @click="emit('search')"
+      />
       <RouterLink
         class="relative flex h-10 min-h-10 w-11 items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink no-underline hover:bg-hover"
         v-for="id in lower"

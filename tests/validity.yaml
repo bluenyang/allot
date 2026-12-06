@@ -990,3 +990,9 @@
     - spec: "020"
     - file: "src/components/spend/SubEditor.vue"
     - file: "src/components/spend/SpendEditor.vue"
+- file: tests/e2e/shell-restored.spec.ts
+  title: "(spec 013 S-19) search: Ctrl+K opens it, a marked row is found by part of its name and Enter opens its page; the sidebar box opens it too, and a query that matches nothing says so"
+  reason: "spec 013 S-19 (app search) kept by spec 022 (a feature the design does not draw is kept) + the user, 2026-12-06: 살려 -> guards shell/SearchDialog.vue"
+  valid_while:
+    - spec: "022"
+    - file: "src/components/shell/SearchDialog.vue"

@@ -9,6 +9,7 @@ import BottomNav from './components/shell/BottomNav.vue'
 import { pageName, type ShellUser } from './components/shell/menu'
 import MoreSheet from './components/shell/MoreSheet.vue'
 import PhoneHead from './components/shell/PhoneHead.vue'
+import SearchDialog from './components/shell/SearchDialog.vue'
 import Sidebar from './components/shell/Sidebar.vue'
 import Button from './components/ui/Button.vue'
 import Note from './components/ui/Note.vue'
@@ -61,6 +62,19 @@ const pageKey = computed(() =>
 /** What waits on 대기 중인 변경: AI proposals and goal cards. */
 const pendingN = computed(() => store.pendingProposals + goalCount.value)
 
+// 검색 (spec 013 S-19): the sidebar's box, the phone head's button, and Ctrl/⌘+K from anywhere.
+const searchOpen = ref(false)
+const onSearchKey = (e: KeyboardEvent) => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    // not over an open editor or confirmation: leaving its page from the search would drop what is typed there
+    if (!searchOpen.value && document.querySelector('[role="dialog"],[role="alertdialog"]')) return
+    searchOpen.value = true
+  }
+}
+onMounted(() => window.addEventListener('keydown', onSearchKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onSearchKey))
+
 const moreOpen = ref(false)
 const moreBack = () =>
   document.querySelector<HTMLElement>('[data-nav="bottom"] button[aria-haspopup]')?.focus()
@@ -72,6 +86,7 @@ watch(
   () => route.fullPath,
   () => {
     moreOpen.value = false
+    searchOpen.value = false
   },
 )
 const wide = window.matchMedia('(min-width: 761px)')
@@ -116,11 +131,13 @@ const toastAction = () => {
       @fold="toggleSide"
       @width="setSideWidth"
       @logout="logout"
+      @search="searchOpen = true"
     />
     <div class="flex min-w-0 flex-1 flex-col">
       <PhoneHead
         v-model:theme="theme"
         :title="pageName(page)"
+        @search="searchOpen = true"
       />
       <!-- a failed save: the screen has gone back to the saved values; this says why, until it is closed (store.ts `save`) -->
       <div
@@ -170,6 +187,11 @@ const toastAction = () => {
       @logout="logout"
     />
   </div>
+  <SearchDialog
+    v-if="searchOpen && !route.meta.bare"
+    :admin="!!user?.admin"
+    @close="searchOpen = false"
+  />
   <Toast
     v-if="toast.message"
     :text="toast.message"

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // 휴대폰 머리 (spec 022 R-3): the screen name and the three theme icons. The screen's own line and month button sit just
 // under it in the screen's PageHead. Phone only.
+import { t } from '../../i18n'
+import IconButton from '../ui/IconButton.vue'
 import ThemeSwitch from '../ui/ThemeSwitch.vue'
 
 defineProps<{ title: string }>()
+defineEmits<{ search: [] }>()
 const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true })
 </script>
 
@@ -14,7 +17,13 @@ const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true
     >
       {{ title }}
     </h1>
-    <slot /><ThemeSwitch
+    <slot /><IconButton
+      icon="search"
+      aria-haspopup="dialog"
+      :label="t('shell.searchOpen')"
+      :tip="t('shell.search')"
+      @click="$emit('search')"
+    /><ThemeSwitch
       v-model="theme"
       compact
     />
