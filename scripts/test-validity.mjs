@@ -69,7 +69,11 @@ function testFiles() {
           .sort()
           .map((f) => `${dir}/${f}`)
       : []
-  return [...list('tests/unit', '.test.ts'), ...list('tests/e2e', '.spec.ts')]
+  return [
+    ...list('tests/unit', '.test.ts'),
+    ...list('packages/core/tests', '.test.ts'),
+    ...list('tests/e2e', '.spec.ts'),
+  ]
 }
 
 /** null when the condition holds, else why it does not. */

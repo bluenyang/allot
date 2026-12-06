@@ -89,73 +89,73 @@
   valid_while:
     - spec: "020"
     - file: "apps/api/src/ops.ts"
-- file: tests/unit/budget-calc.test.ts
+- file: packages/core/tests/budget-calc.test.ts
   title: "projection: from the last record, transfers in on the transfer day, the buffer bill out and refills in (S-6, S-8)"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/budget-calc.test.ts
+- file: packages/core/tests/budget-calc.test.ts
   title: "review 1 F-4: without the menu target nothing is sent to its items, so the forecast adds nothing"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/budget-calc.test.ts
+- file: packages/core/tests/budget-calc.test.ts
   title: "review 1 F-9: a savings total linked to an account is not counted there; a remainder account pays its card bill once, on the bill's date"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/budget-calc.test.ts
+- file: packages/core/tests/budget-calc.test.ts
   title: "review 3 F-1: a remainder account that pays a card ends where the real balance does, for every date of the record"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/budget-calc.test.ts
+- file: packages/core/tests/budget-calc.test.ts
   title: "review 3 F-4: the yearly contribution does not count the card money that passes through a paying account"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount assertions"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/budget-calc.test.ts
+- file: packages/core/tests/budget-calc.test.ts
   title: "review 2 F-2: a remainder account still counts its buffer use: the bill out and the refills back in"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/budget-calc.test.ts
+- file: packages/core/tests/budget-calc.test.ts
   title: "review rc2-1 F-2: an amount-split adjustment is spread over the items, so itemSent, projections, limits and goals follow it"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount assertions"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/budget-calc.test.ts
+- file: packages/core/tests/budget-calc.test.ts
   title: "review PR #81 R-1: an account with no group that its targets make a Savings item keeps every figure (spec 023 R-3)"
   reason: "spec 023 (one account kind) spec.md R-3 (no figure moves) -> guards calc.accountFromGroup, the mapping of migration 0068 and the seed"
   valid_while:
     - spec: "023"
     - file: "apps/api/drizzle/0068_account_use_from_group.sql"
-- file: tests/unit/card-usage.test.ts
+- file: packages/core/tests/card-usage.test.ts
   title: "projection: the bill of a buffer use leaves the account on the bill date of the card's usage period"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/flow.test.ts
+- file: packages/core/tests/flow.test.ts
   title: "V-3: in = sent + spend + rest, and rest is the distribution's remainder"
   reason: "spec 021 (money flow) spec.md:11,23 -> guards calc.flowAt / monthMoney"
   valid_while:
     - spec: "021"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/flow.test.ts
+- file: packages/core/tests/flow.test.ts
   title: "a short month: the remainder is negative, its ribbon empty, the left over part 0"
   reason: "spec 021 (money flow) spec.md:11,23 -> guards calc.flowAt / monthMoney"
   valid_while:
     - spec: "021"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/flow.test.ts
+- file: packages/core/tests/flow.test.ts
   title: "the month's spendings paid from the subscription account are added on the subscriptions node (S-14)"
   reason: "spec 020 (expected/confirmed) spec.md:27; spec 021 (money flow) spec.md:23 -> guards calc.flowAt / monthMoney"
   valid_while:
@@ -359,19 +359,19 @@
   valid_while:
     - rule: "AGENTS.md: scripts/guard-review.mjs"
     - file: "scripts/guard-review.mjs"
-- file: tests/unit/income-calc.test.ts
+- file: packages/core/tests/income-calc.test.ts
   title: "the difference goes to the remainder only: the other targets do not move"
   reason: "spec 020 (expected/confirmed) spec.md:27 -> guards calc.monthMoney"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/income-calc.test.ts
+- file: packages/core/tests/income-calc.test.ts
   title: "an income not yet received counts at its expected amount"
   reason: "spec 020 (expected/confirmed) spec.md:27 -> guards calc.monthMoney"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/income-calc.test.ts
+- file: packages/core/tests/income-calc.test.ts
   title: "the what-if pay of the allocation page still wins over the incomes"
   reason: "spec 020 (expected/confirmed) spec.md:27 -> guards calc.monthMoney"
   valid_while:
@@ -443,13 +443,13 @@
   valid_while:
     - spec: "021"
     - file: "apps/api/src/mcp/views.ts"
-- file: tests/unit/spending-calc.test.ts
+- file: packages/core/tests/spending-calc.test.ts
   title: "spendingIn: calendar month, split by account and kind, merged and cancelled-left leave out"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.spendingIn"
   valid_while:
     - spec: "020"
     - file: "packages/core/src/calc.ts"
-- file: tests/unit/spending-calc.test.ts
+- file: packages/core/tests/spending-calc.test.ts
   title: "spendingIn: a cancelled spending keeps its paid rounds and drops its left ones"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.spendingIn"
   valid_while:

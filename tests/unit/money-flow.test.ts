@@ -30,7 +30,7 @@ import {
   type MoneyFlow,
 } from '@allot/core/money-flow'
 
-import { MONTHS, state } from './fixtures/actuals-month'
+import { MONTHS, state } from '../../packages/core/tests/fixtures/actuals-month'
 
 const near = (a: number, b: number, msg: string) =>
   assert.ok(Math.abs(a - b) < 0.01, `${msg}: ${a} ≠ ${b}`)
