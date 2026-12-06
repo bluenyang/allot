@@ -739,174 +739,174 @@
   valid_while:
     - spec: "022"
     - file: "apps/web/src/App.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-1-views-general.spec.ts
   title: "(S-1, V-6) the 구독 tab keeps the four views and the summary of the old page"
   reason: "spec 022 (design apply) spec.md:68,78 -> guards spend/SubsTab.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SubsTab.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-1-views-general.spec.ts
   title: "(S-5) the reflection card: a salary-account one-off comes off the remainder; a subscription-account one-off adds to the transfer"
   reason: "spec 022 (design apply) spec.md:68; spec 020 (expected/confirmed) spec.md:33 -> guards Spend.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Spend.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-1-views-general.spec.ts
   title: "(S-5) a negative remainder says 모자라요, keeps other amounts, and links to the pay split; without the spending the month is as before"
   reason: "spec 022 (design apply) spec.md:68; spec 020 (expected/confirmed) spec.md:33 -> guards Spend.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Spend.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-1-views-general.spec.ts
   title: "(S-5) two subscription-account spendings with the same name count as two items"
   reason: "spec 022 (design apply) spec.md:68; spec 020 (expected/confirmed) spec.md:33 -> guards Spend.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Spend.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-1-views-general.spec.ts
   title: "(S-6, S-7) the 일반 tab: rows, states, 반영 text, filters, counts and the three cards come from the saved spendings"
   reason: "spec 022 (design apply) spec.md:68; spec 020 (expected/confirmed) spec.md:33 -> guards spend/GeneralTab.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/GeneralTab.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-2-subscription-tab.spec.ts
   title: "(review 3) the 구독 tab keeps its view and filter across a tab switch and Back"
   reason: "spec 022 (design apply) spec.md:68,78 -> guards Spend.vue / SubsTab.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Spend.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-2-subscription-tab.spec.ts
   title: "(review 4) the ${what} closes when the 구독 tab is left with Back; the view and filter are kept"
   reason: "spec 022 (design apply) spec.md:68,78 -> guards Spend.vue editors"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Spend.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-2-subscription-tab.spec.ts
   title: "USD + VAT, yearly, a memo; 회사 지원; 해지; read back from the server and from the editor"
   reason: "spec 022 (design apply) spec.md:77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards spend/SubEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SubEditor.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-2-subscription-tab.spec.ts
   title: "an undated plan change is saved and reads back as 날짜 미정"
   reason: "spec 022 (design apply) spec.md:77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards spend/PlanChangeEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/PlanChangeEditor.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-3-installments.spec.ts
   title: "(S-4, S-6, S-7, V-6) the 할부 tab: list, filters, detail numbers, rounds table, KPIs; a round edited, marked paid, an early payoff, a cancel and turning it back on"
   reason: "spec 022 (design apply) spec.md:68 -> guards spend/InstTab.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/InstTab.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-3-installments.spec.ts
   title: "(V-7) the 할부 tab and its round editor at 390px: stacked, no sideways scroll"
   reason: "spec 022 (design apply) spec.md:61,68 -> guards spend/InstTab.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/InstTab.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-4-add.spec.ts
   title: "(S-2, S-4, W-7) 지출 추가: a card lump sum is billed on the billing day of the next month; the steps, the rounds and the saved values"
   reason: "spec 022 (design apply) spec.md:68,77 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-4-add.spec.ts
   title: "(S-4, W-7) 할부 추가: a card installment with a fee shows 6 rounds with the odd 20 won on the last, and saves them"
   reason: "spec 022 (design apply) spec.md:68,77 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-4-add.spec.ts
   title: '(S-4, W-7) 나눠 내기: every 2 weeks from a date, and "날짜 직접 정하기" with one date input per round'
   reason: "spec 022 (design apply) spec.md:68,77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-4-add.spec.ts
   title: "(S-3, V-6, W-7) USD from the subscription account: KRW at the rate with the buffer, kept with its rate; the month card and the transfer move"
   reason: "spec 022 (design apply) spec.md:68,77 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-4-add.spec.ts
   title: "(spec 013 S-8) 버퍼 사용 can be chosen; it asks for a card with a paying account"
   reason: "spec 022 (design apply) spec.md:68,78 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-5-edit.spec.ts
   title: "(S-4, S-6, W-7) 수정: no change keeps the rounds as they were, edited flags and paid marks included; a change asks before the rounds are worked out again"
   reason: "spec 022 (design apply) spec.md:77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-5-edit.spec.ts
   title: "(S-6, W-7) 일반 수정: mark the single round 냄, then delete inside the editor after a confirmation"
   reason: "spec 022 (design apply) spec.md:68,78 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-5-edit.spec.ts
   title: "(V-6 preservation) 기록 추가 still saves 확인할 것 and 일정 (with a month range) and still goes on to the subscription editor"
   reason: "spec 022 (design apply) spec.md:77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards Home.vue editors"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Home.vue"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-5-edit.spec.ts
   title: "(review 7, S-3) a USD installment keeps the rate and the buffer it was saved with: a changed buffer moves no total, KPI or difference"
   reason: "spec 022 (design apply) spec.md:68,77 -> guards spend/InstTab.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/InstTab.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-5-edit.spec.ts
   title: "(review 7, S-4) the per-round amount is not the odd last round: 1,001 won in 2 rounds is 500 + 501; with the first rounds edited the next plain one is used"
   reason: "spec 022 (design apply) spec.md:68 -> guards spend/InstTab.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/InstTab.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-5-edit.spec.ts
   title: "(S-4, A-25, review 8, W-7) a first date set a year on: the later billing dates still move off a holiday of that year"
   reason: "spec 022 (design apply) spec.md:68,77 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-6-cancel-convert.spec.ts
   title: "(S-5, S-6, review 13, W-7) a lump sum is cancelled and resumed from its editor: 취소 on the tab, out of the month card and the method card"
   reason: "spec 022 (design apply) spec.md:68,78 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-6-cancel-convert.spec.ts
   title: "(S-5, S-6, A-38, review 14, W-7) cancelling a paid lump means refunded: the round is left, it stays so when the amount changes, 냄 counts it again"
   reason: "spec 022 (design apply) spec.md:68,78 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-6-cancel-convert.spec.ts
   title: "(S-4, A-39, review 15, W-7) an installment with a paid round made a lump sum asks first; cancelling the question saves nothing; confirming follows the rule"
   reason: "spec 022 (design apply) spec.md:68,77 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-6-cancel-convert.spec.ts
   title: "(S-4, A-40, review 16, W-7) six rounds with the last paid made a 3-payment split: the warning says the paid round is removed, and it is"
   reason: "spec 022 (design apply) spec.md:68,77 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-6-cancel-convert.spec.ts
   title: "(S-4, A-41, review 17, W-7) three rounds with the first paid made six: the confirm names the paid round, the saved first round stays paid"
   reason: "spec 022 (design apply) spec.md:68,77 -> guards spend/SpendEditor.vue"
   valid_while:
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
-- file: tests/e2e/spending.spec.ts
+- file: tests/e2e/spending-6-cancel-convert.spec.ts
   title: "(spec 011 S-4) the 할부 detail: each round of the rounds table is one table row on one line (the global .row grid stays off it)"
   reason: "spec 022 (design apply) spec.md:68 -> guards spend/InstTab.vue"
   valid_while:
