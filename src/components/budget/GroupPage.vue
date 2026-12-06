@@ -11,10 +11,11 @@
 // shows the chosen item: 지금 (its last balance record) and the five months from the month shown, dashed, with its goal
 // as a line; without a record it says so. Second tab: 저축 만기 일정 (its 만기 후 opens the editor's second step), 투자
 // 월별 기록. Every value is the screen before's; only the month is the one shown (view.ym) instead of always this month.
-// What the items get (이달 보냄 and its trend, the next month, 올해 넣은 돈, each item's amount, 합계, the CSV) is the money
-// flow's figure (`groupSent`, spec 021 R-2, R-5; review PR #81 F-2): what really reaches each item's account. Where the
-// flow agrees with the menu's own figure (`groupAt`) nothing changes; where another target sends to an item's account, or
-// the menu has no target, the item shows what the flow sends, marked 흐름. The split checks stay the menu's own.
+// What the items get (이달 보냄 and its trend, the next month, 올해 넣은 돈, each item's amount, the aside, the CSV) is the
+// money flow's figure (`groupSent`, spec 021 R-2, R-5; review PR #81 F-2): what really reaches each item's account. Where
+// the flow agrees with the menu's own figure (`groupAt`) nothing changes; where another target sends to an item's account,
+// or the menu has no target, the item shows what the flow sends, marked 흐름. The list's summary (sum line, 합계 and its
+// status) is the split of the menu target's amount and stays the menu's own (review PR #81 RR-1).
 import { computed, ref, watch } from 'vue'
 
 import type { Account, BudgetGroup, SplitMode } from '../../data/types'
@@ -564,6 +565,8 @@ function investGoal(a: Account): ViewRow['goal'] {
     warn: !!tone,
   }
 }
+// The list's summary — the sum line (항목 n개 · 합 / 비율 합 · 합 / total), 합계 and its status — is the split of the
+// menu target's amount over the items: one figure, the menu's own (`groupAt`), never the flow's (review PR #81 RR-1).
 const sumLine = computed(() =>
   ratio.value
     ? t('budget.sumRatio', {
@@ -571,7 +574,7 @@ const sumLine = computed(() =>
         sum: fmtMoney(g.value.sum),
         total: fmtMoney(g.value.total),
       })
-    : t('budget.sumItems', { n: rows.value.length, amount: fmtMoney(reach.value.sum) }),
+    : t('budget.sumItems', { n: rows.value.length, amount: fmtMoney(g.value.sum) }),
 )
 const total = computed(() => {
   const s = sumStatus(g.value, phase.value)
@@ -596,7 +599,7 @@ const total = computed(() => {
                   : s.code === 'ratioOver'
                     ? [t('budget.status.ratioOver', { pct: s.pct, over: s.over }), 'bad']
                     : [t('budget.status.living'), 'muted']
-  return { amount: fmtMoney(reach.value.sum), msg, tone }
+  return { amount: fmtMoney(g.value.sum), msg, tone }
 })
 
 // ---------- the chosen item and the aside ----------
