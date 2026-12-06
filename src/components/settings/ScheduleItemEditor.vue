@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { DayShift, ScheduleItem } from '@allot/core/data/types'
 // 기준 일정 추가·수정 (spec 013 S-22, A-36; spec 018 S-1; spec 022: the kit's large dialog): a monthly date of the user's
 // own — name, day (1–31), money in or out, its own weekend and holiday rule, account (optional), note (optional). No
 // amount. useEditor; the API decides what is valid and its message is shown. Delete is asked first.
 import { computed, ref, watch } from 'vue'
 
-import type { DayShift, ScheduleItem } from '../../data/types'
 import { t } from '../../i18n'
 import { store } from '../../lib/store'
 import { useEditor } from '../../lib/useEditor'

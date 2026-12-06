@@ -36,7 +36,7 @@ import type {
   SplitMode,
   Subscription,
   TargetAmountMode,
-} from '../data/types'
+} from './data/types'
 
 export const DAY = 86_400_000
 

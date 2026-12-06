@@ -1,6 +1,7 @@
-import type { Phase } from '../../data/types'
+import { phaseNumbers } from '@allot/core/calc'
+import type { Phase } from '@allot/core/data/types'
+
 import { t } from '../../i18n'
-import { phaseNumbers } from '../../lib/calc'
 // The month picker's band under each month on 생활 · 저축 · 투자 (as 현황's and 수입's): the phase the month belongs to,
 // its number on the month it starts.
 import type { MonthBand } from '../ui/MonthPicker.vue'

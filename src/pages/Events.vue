@@ -1,4 +1,16 @@
 <script setup lang="ts">
+import { parseDate, ymd, ymOf } from '@allot/core/calc'
+import type {
+  AccountTransfer,
+  Debt,
+  EventState,
+  IncomeExtra,
+  IncomeItem,
+  PlanEvent,
+  ScheduleItem,
+} from '@allot/core/data/types'
+import { inMonth, whenShort, whenYears } from '@allot/core/event-when'
+import { moneyFlow } from '@allot/core/money-flow'
 // 일정 (spec 010 S-9; spec 022 R-4: the design's 일정 board). The head: the name, a line, the month, CSV and 일정 추가.
 // Three views as tabs, as the screen before (master Timeline.vue): 달력, 타임라인 (the month plans) and 부채.
 // 달력: the month grid (kit CalendarGrid; the events of calendar-events.ts — what comes in with what was received, the
@@ -31,17 +43,7 @@ import PageHead from '../components/ui/PageHead.vue'
 import Switch from '../components/ui/Switch.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import type { Tone } from '../components/ui/tone'
-import type {
-  AccountTransfer,
-  Debt,
-  EventState,
-  IncomeExtra,
-  IncomeItem,
-  PlanEvent,
-  ScheduleItem,
-} from '../data/types'
 import { lang, t, type MessageKey } from '../i18n'
-import { parseDate, ymd, ymOf } from '../lib/calc'
 import {
   calendarCsvRows,
   calendarEvents,
@@ -53,11 +55,9 @@ import {
 } from '../lib/calendar-events'
 import { downloadCsv } from '../lib/csv'
 import { fmtMoney } from '../lib/display'
-import { inMonth, whenShort, whenYears } from '../lib/event-when'
 import { monthLong, monthShort, weekdayShort } from '../lib/format'
 import { homeFigures } from '../lib/home'
 import { debtMethodLabel, eventKindLabel, rateText } from '../lib/labels'
-import { moneyFlow } from '../lib/money-flow'
 import { localToday } from '../lib/now'
 import { saveItem, store } from '../lib/store'
 

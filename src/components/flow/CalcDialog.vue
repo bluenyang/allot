@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import { groupAt, livingAt, monthMoney } from '@allot/core/calc'
+import type { AllocationKind } from '@allot/core/data/types'
 // 계산 보기 (spec 013 S-14, spec 019 S-12; 0.1.10 rebuild in the kit's large dialog, a port of the old 돈의 흐름 `viewBody`):
 // how a computed amount is found — the formula, where it is set — and the go button: to the menu that sets it
 // (생활 · 구독 · 저축 · 투자), or, for the left over and a 기타 target, the take-home dialog (`pay`).
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-import type { AllocationKind } from '../../data/types'
 import { t } from '../../i18n'
-import { groupAt, livingAt, monthMoney } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { store } from '../../lib/store'
 import Button from '../ui/Button.vue'

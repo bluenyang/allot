@@ -1,8 +1,3 @@
-// Pure helpers of the Living, Savings and Investment pages (spec 013 S-1..S-4, S-7): the status line under
-// a list, the percent ↔ ratio of an item, the chips that fill a free-text field, the "언제부터" choice and
-// the preview of a total change. No store, no messages: the pages turn the codes into text.
-// Tested without a database (tests/unit/budget-page.test.ts).
-import type { Account, AllocationTarget, BudgetGroup, MonthAdjust, Phase } from '../data/types'
 import {
   addYm,
   groupAt,
@@ -13,6 +8,11 @@ import {
   type GroupMonth,
   type MonthState,
 } from './calc'
+// Pure helpers of the Living, Savings and Investment pages (spec 013 S-1..S-4, S-7): the status line under
+// a list, the percent ↔ ratio of an item, the chips that fill a free-text field, the "언제부터" choice and
+// the preview of a total change. No store, no messages: the pages turn the codes into text.
+// Tested without a database (tests/unit/budget-page.test.ts).
+import type { Account, AllocationTarget, BudgetGroup, MonthAdjust, Phase } from './data/types'
 import { groupSent } from './money-flow'
 
 // ---------- the status line under the list (S-3) ----------

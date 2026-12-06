@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { addYm, barKeyOf, incomeAt, parseDate, phaseNumbers, ymd, ymOf } from '@allot/core/calc'
+import type { EventKind } from '@allot/core/data/types'
+import { whenParts, whenShort } from '@allot/core/event-when'
+import { moneyFlow } from '@allot/core/money-flow'
 // 현황 (spec 019 S-13, S-14; spec 022 R-4: the design canvas's layout). The head: the date and what happens today, the
 // month, CSV and 기록 추가; under it the basis, the phase and the month's dates. The four numbers 들어옴 · 보냄 · 빠짐 · 여유,
 // the bar of where the money goes (a line at 들어옴, the part past it hatched), this month's automatic transfers and where
@@ -48,19 +52,15 @@ import Tabs from '../components/ui/Tabs.vue'
 import TextButton from '../components/ui/TextButton.vue'
 import TextInput from '../components/ui/TextInput.vue'
 import { HUE, mark, NONE, type Tone } from '../components/ui/tone'
-import type { EventKind } from '../data/types'
 import { t, lang, type MessageKey } from '../i18n'
 import { effectOf, expectedOf, recordOf, type ActualOf } from '../lib/actuals'
-import { addYm, barKeyOf, incomeAt, parseDate, phaseNumbers, ymd, ymOf } from '../lib/calc'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { vEll } from '../lib/ell'
-import { whenParts, whenShort } from '../lib/event-when'
 import { accName, barName } from '../lib/flow-look'
 import { monthLong, monthShort, weekdayShort } from '../lib/format'
 import { homeFigures } from '../lib/home'
 import { homeTodos, type DuePay } from '../lib/home-lists'
 import { DEFAULT_EVENT_KIND, EVENT_KINDS, eventKindLabel, roundSuffix } from '../lib/labels'
-import { moneyFlow } from '../lib/money-flow'
 import { monthDatesOf, periodLabel, ymOfDay } from '../lib/month'
 import { localToday } from '../lib/now'
 import {

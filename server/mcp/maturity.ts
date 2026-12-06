@@ -1,7 +1,7 @@
-import type { Account } from '../../src/data/types'
 // The maturity of a savings product (spec 013 S-15), as the MCP tools read it: the same rule the screens use
 // (`maturityOf` in src/lib/calc.ts), with the month named `month` as the tools have always answered.
-import { maturityOf as calcMaturityOf } from '../../src/lib/calc'
+import { maturityOf as calcMaturityOf } from '@allot/core/calc'
+import type { Account } from '@allot/core/data/types'
 
 export interface Maturity {
   /** the month it matures (YYYY-MM) */

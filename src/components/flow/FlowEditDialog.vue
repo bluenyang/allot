@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import {
+  adjustable,
+  adjustOf,
+  adjustPreview,
+  adjustStart,
+  phaseScope,
+  withTotal,
+} from '@allot/core/budget-page'
+import { addYm, modeOf, phaseNumbers, sendKind, splitOf, ymLabel } from '@allot/core/calc'
 // 분배 고치기 (spec 022 R-4, the design's "{name} 고치기" with 적용 범위): one target of the pay split, its amount and where
 // the change goes — 이 달만 (a month adjustment of that month, `month-adjusts`, with its reason, as AdjustDialog), 이 구간
 // (the amount of that month's phase, every other field of the phase as it was; the month's adjustment, which would hide
@@ -9,15 +18,6 @@
 import { computed, ref, watch } from 'vue'
 
 import { t, type MessageKey } from '../../i18n'
-import {
-  adjustable,
-  adjustOf,
-  adjustPreview,
-  adjustStart,
-  phaseScope,
-  withTotal,
-} from '../../lib/budget-page'
-import { addYm, modeOf, phaseNumbers, sendKind, splitOf, ymLabel } from '../../lib/calc'
 import { wonText } from '../../lib/format'
 import { monthDatesOf } from '../../lib/month'
 import { deleteItem, saveItem, sessionScope, store } from '../../lib/store'

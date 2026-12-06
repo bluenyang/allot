@@ -4,10 +4,10 @@
 // API reads them and the revert writes them back through the same rules.
 import { randomUUID } from 'node:crypto'
 
+import { roundsProblem } from '@allot/core/spending-rules'
 import { and, desc, eq, getTableName, gte, inArray, lt, or, sql, type SQL } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 
-import { roundsProblem } from '../src/lib/spending-rules'
 import type { Db } from './db/client'
 import { hasIdentity, OWNED, type OwnedTable } from './db/owned'
 import * as t from './db/schema'

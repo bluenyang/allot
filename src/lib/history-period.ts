@@ -1,7 +1,7 @@
 // The period filter of 변경 내역 (spec 013 S-18): what `GET /api/changes?since=&until=` gets. `since` is inclusive,
 // `until` exclusive, both ISO times at the start of a day in the user's time zone (spec 013 S-22, review rc3-1 F-4;
 // Asia/Seoul when it is not set, as before). Pure; no UI.
-import { addYm, DEFAULT_TIMEZONE, isTimeZone } from './calc'
+import { addYm, DEFAULT_TIMEZONE, isTimeZone } from '@allot/core/calc'
 
 export type PeriodKind = 'month' | 'months3' | 'all' | 'custom'
 export const PERIOD_KINDS: PeriodKind[] = ['month', 'months3', 'all', 'custom']

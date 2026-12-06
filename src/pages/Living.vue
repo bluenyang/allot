@@ -1,4 +1,16 @@
 <script setup lang="ts">
+import { accountLine, baseAmount, monthPlans, shareOf } from '@allot/core/budget-page'
+import {
+  addYm,
+  bufferGauge,
+  livingAt,
+  livingSplitAt,
+  nextTransferYm,
+  phaseAt,
+  phaseNumbers,
+  ymd,
+} from '@allot/core/calc'
+import type { LivingItem } from '@allot/core/data/types'
 // 생활 (spec 013 S-1, S-2, S-4, S-15; spec 022 R-4: no board of its own — the 저축 / 투자 boards' layout, BudgetView). The
 // living items; their sum in a month (`livingAt`: an item counts from its `from` month, a phase amount replaces its
 // monthly amount) is the value of the pay split's living target. Tiles: the month's living costs (next month's under
@@ -19,20 +31,8 @@ import BudgetView, {
 } from '../components/budget/BudgetView.vue'
 import HistoryTable from '../components/budget/HistoryTable.vue'
 import LivingItemEditor from '../components/budget/LivingItemEditor.vue'
-import type { LivingItem } from '../data/types'
 import { t } from '../i18n'
-import { accountLine, baseAmount, monthPlans, shareOf } from '../lib/budget-page'
 import { livingCsvRows } from '../lib/budget-view'
-import {
-  addYm,
-  bufferGauge,
-  livingAt,
-  livingSplitAt,
-  nextTransferYm,
-  phaseAt,
-  phaseNumbers,
-  ymd,
-} from '../lib/calc'
 import { downloadCsv } from '../lib/csv'
 import { fmtDate, fmtMoney } from '../lib/display'
 import { manLegend, monthLong, monthShort } from '../lib/format'

@@ -1,10 +1,4 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-
-import type { Category, Plan, PlanChange, Subscription } from '../../data/types'
-import type { MessageKey } from '../../i18n'
-import { t } from '../../i18n'
-import type { ActualOf } from '../../lib/actuals'
 import {
   addYm,
   changesIn,
@@ -17,7 +11,13 @@ import {
   ymd,
   ymRange,
   type SubActual,
-} from '../../lib/calc'
+} from '@allot/core/calc'
+import type { Category, Plan, PlanChange, Subscription } from '@allot/core/data/types'
+import { computed, ref } from 'vue'
+
+import type { MessageKey } from '../../i18n'
+import { t } from '../../i18n'
+import type { ActualOf } from '../../lib/actuals'
 import { downloadCsv, wonCell, type CsvCell } from '../../lib/csv'
 import { chargeLabel, fxAmount } from '../../lib/currency'
 import { fmtDate, fmtMoney } from '../../lib/display'

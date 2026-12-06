@@ -1,3 +1,12 @@
+import {
+  addYm,
+  modeOf,
+  phaseAt,
+  sendKind,
+  targetRuns,
+  type MonthState,
+  type TargetRun,
+} from '@allot/core/calc'
 // 보내는 통장 바꾸기 (spec 019 S-16; rc2-7b, PM: "must not lose data"): the changes that move a fixed target's money to
 // another sending account, and a regular transfer's back to the pay account, as one list of operations (one change set,
 // one revert, `saveBatch`). Pure: it reads a store-shaped state and returns the operations and what to tell the user;
@@ -10,16 +19,8 @@
 //   month, with the transfer's amount in every phase of those months (each phase must cover them: a month with no phase
 //   has nowhere to keep a fixed target's amount);
 // - a regular transfer → another account: only its sending account changes.
-import type { AccountTransfer, AllocationTarget, Phase, Settings } from '../data/types'
-import {
-  addYm,
-  modeOf,
-  phaseAt,
-  sendKind,
-  targetRuns,
-  type MonthState,
-  type TargetRun,
-} from './calc'
+import type { AccountTransfer, AllocationTarget, Phase, Settings } from '@allot/core/data/types'
+
 import type { BatchOp } from './store'
 
 export interface ChangePlan {

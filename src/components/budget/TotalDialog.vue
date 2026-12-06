@@ -1,15 +1,4 @@
 <script setup lang="ts">
-// 총액 수정 (spec 013 S-3, S-14; spec 022 R-4 in the kit's large dialog — a port of BudgetAdjustEditor's `total` mode): the
-// Savings / Investment target in one month. "이번 달만" writes that month's adjustment (one row, `month-adjusts`) with its
-// reason; "구간 N 끝까지" writes the amount of that month's phase with every other field of the phase as it was (offered
-// only with a phase and in the ratio split: `phaseScope`), first when offered and no adjustment exists, and takes away the
-// month's adjustment, which would hide the new amount. "조정 되돌리기" deletes the month's adjustment. The remainder
-// before → after and each item's new amount are worked out on a copy of the state (`adjustPreview`). An emptied amount
-// means 0; anything else goes to the API as typed and its message is shown.
-import { computed, ref } from 'vue'
-
-import type { AllocationTarget } from '../../data/types'
-import { t, type MessageKey } from '../../i18n'
 import {
   adjustOf,
   adjustPreview,
@@ -20,8 +9,19 @@ import {
   withTotal,
   withoutAdjust,
   type AdjustScope,
-} from '../../lib/budget-page'
-import { groupAt, phaseNumbers, ymLabel } from '../../lib/calc'
+} from '@allot/core/budget-page'
+import { groupAt, phaseNumbers, ymLabel } from '@allot/core/calc'
+import type { AllocationTarget } from '@allot/core/data/types'
+// 총액 수정 (spec 013 S-3, S-14; spec 022 R-4 in the kit's large dialog — a port of BudgetAdjustEditor's `total` mode): the
+// Savings / Investment target in one month. "이번 달만" writes that month's adjustment (one row, `month-adjusts`) with its
+// reason; "구간 N 끝까지" writes the amount of that month's phase with every other field of the phase as it was (offered
+// only with a phase and in the ratio split: `phaseScope`), first when offered and no adjustment exists, and takes away the
+// month's adjustment, which would hide the new amount. "조정 되돌리기" deletes the month's adjustment. The remainder
+// before → after and each item's new amount are worked out on a copy of the state (`adjustPreview`). An emptied amount
+// means 0; anything else goes to the API as typed and its message is shown.
+import { computed, ref } from 'vue'
+
+import { t, type MessageKey } from '../../i18n'
 import { wonText } from '../../lib/format'
 import { deleteItem, saveItem, sessionScope, store } from '../../lib/store'
 import Button from '../ui/Button.vue'

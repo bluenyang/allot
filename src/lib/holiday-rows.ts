@@ -1,7 +1,7 @@
 // The holiday-set editor's rows (spec 007 S-9, review 1 R7): one row per rule, with the fields the
 // screen edits. A row keeps the rule it came from, so fields the screen does not show (EXDATE, the
 // substitute's `since`, an RDATE next to an RRULE) survive an edit.
-import type { HolidayRule } from '../data/types'
+import type { HolidayRule } from '@allot/core/data/types'
 
 export type SubChoice = '' | 'SU' | 'SA' | 'SA,SU'
 export interface RuleRow {

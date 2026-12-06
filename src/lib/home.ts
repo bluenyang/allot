@@ -1,4 +1,12 @@
-import type { Tone } from '../components/ui/tone'
+import {
+  barKeyOf,
+  BAR_KEYS,
+  sendKind,
+  targetTone,
+  type BarKey,
+  type CardBill,
+  type Outgo,
+} from '@allot/core/calc'
 // 현황 (spec 019 S-13, S-14): the four numbers of the month and the meaning of each allocation kind, worked out from
 // `monthMoney` only — nothing here computes money of its own. 들어옴 − 보냄 − 빠짐 = 여유:
 //   in   = what comes in this month (income.total)
@@ -10,16 +18,9 @@ import type { Tone } from '../components/ui/tone'
 //   rest = the remainder (dist.remainder), so in − send − out = rest
 //   left = 보내고 남음 = in − send = rest + out
 // Pure: no store, no clock.
-import type { Account, AllocationKind, AllocationTarget, Spending } from '../data/types'
-import {
-  barKeyOf,
-  BAR_KEYS,
-  sendKind,
-  targetTone,
-  type BarKey,
-  type CardBill,
-  type Outgo,
-} from './calc'
+import type { Account, AllocationKind, AllocationTarget, Spending } from '@allot/core/data/types'
+
+import type { Tone } from '../components/ui/tone'
 import { drawName, targetDefault } from './icon-pick'
 
 export interface HomeMoney {

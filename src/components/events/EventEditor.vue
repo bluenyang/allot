@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import { ymOf } from '@allot/core/calc'
+import type { EventState, PlanEvent } from '@allot/core/data/types'
+import { WHEN_RE, composeWhen, whenParts, type WhenMode } from '@allot/core/event-when'
 // 월 계획 추가·수정 (spec 010 S-9, EV-31, D-7; spec 022 R-4: the kit's large dialog): one field per row — 내용, 시기,
 // 분류 chips, 상태. The 시기 takes what it took before: one month or a range inside a year (`2027-01~02`; the end may be
 // before the start), and a range into a later year (`2026-11~2027-02`, spec 013 S-18); a stored value that fits none
 // shows as text and saves as it is. useEditor; delete asks first.
 import { computed, ref, watch } from 'vue'
 
-import type { EventState, PlanEvent } from '../../data/types'
 import { t } from '../../i18n'
-import { ymOf } from '../../lib/calc'
-import { WHEN_RE, composeWhen, whenParts, type WhenMode } from '../../lib/event-when'
 import { DEFAULT_EVENT_KIND, EVENT_KINDS, eventKindLabel } from '../../lib/labels'
 import { localToday } from '../../lib/now'
 import { useEditor } from '../../lib/useEditor'

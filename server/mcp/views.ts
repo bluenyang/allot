@@ -1,33 +1,3 @@
-import type {
-  ActualAmount,
-  Account,
-  AccountTransfer,
-  AllocationTarget,
-  Balance,
-  BudgetGroup,
-  Card,
-  CheckItem,
-  Debt,
-  ForeignCurrency,
-  HolidaySet,
-  IncomeExtra,
-  IncomeItem,
-  IncomeReceipt,
-  Living,
-  LivingItem,
-  MonthAdjust,
-  OutgoCard,
-  OutgoItemRef,
-  Phase,
-  PlanChange,
-  PlanEvent,
-  RemainderSplit,
-  ScheduleItem,
-  Settings,
-  Spending,
-  SubStatus,
-  Subscription,
-} from '../../src/data/types'
 // What the MCP tools say about a user's data (spec 008 S-6, S-7): pure functions over the rows that
 // readState() returns, computed with the same code the screens use (src/lib/calc.ts, holidays.ts),
 // so the AI and the screen see the same numbers. No database here: the unit tests run without one.
@@ -88,13 +58,44 @@ import {
   maturityAlerts,
   maturityAmount,
   modeOf,
-} from '../../src/lib/calc'
-import { whenSpan } from '../../src/lib/event-when'
-import { enabledSets, holidaysIn } from '../../src/lib/holidays'
-import { accountKinds, moneyFlow } from '../../src/lib/money-flow'
-import { buildNotices, type Notice } from '../../src/lib/notices'
-import { scheduleItemsOf } from '../../src/lib/schedule-items'
-import { search, type SearchKind } from '../../src/lib/search'
+} from '@allot/core/calc'
+import type {
+  ActualAmount,
+  Account,
+  AccountTransfer,
+  AllocationTarget,
+  Balance,
+  BudgetGroup,
+  Card,
+  CheckItem,
+  Debt,
+  ForeignCurrency,
+  HolidaySet,
+  IncomeExtra,
+  IncomeItem,
+  IncomeReceipt,
+  Living,
+  LivingItem,
+  MonthAdjust,
+  OutgoCard,
+  OutgoItemRef,
+  Phase,
+  PlanChange,
+  PlanEvent,
+  RemainderSplit,
+  ScheduleItem,
+  Settings,
+  Spending,
+  SubStatus,
+  Subscription,
+} from '@allot/core/data/types'
+import { whenSpan } from '@allot/core/event-when'
+import { enabledSets, holidaysIn } from '@allot/core/holidays'
+import { accountKinds, moneyFlow } from '@allot/core/money-flow'
+import { buildNotices, type Notice } from '@allot/core/notices'
+import { scheduleItemsOf } from '@allot/core/schedule-items'
+import { search, type SearchKind } from '@allot/core/search'
+
 import { maturityOf } from './maturity'
 
 /** The part of GET /api/state the tools read. */

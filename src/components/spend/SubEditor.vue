@@ -1,11 +1,5 @@
 <script setup lang="ts">
-// 구독 추가·수정 (spec 010 S-7; spec 022 R-5: the kit's large dialog, the same two steps and fields), 기본 정보 and 결제.
-// Edit mode ends step 2 with 해지로 바꾸기 and 구독 삭제 (asks first). Every change goes through the API (useEditor). The
-// amount takes everything a number field took (S-10). Step 1 also asks how it is paid (spec 018 S-8): 없음, a card or an
-// account — apart from the payment path of step 2. A plan change in force at the page's month is named, with a button
-// to edit it (`editChange`).
-import { computed, ref, watch } from 'vue'
-
+import { chargeKrw, monthlyKrw, num, planAt, ymd, ymLabel } from '@allot/core/calc'
 import type {
   Category,
   Currency,
@@ -14,9 +8,15 @@ import type {
   PlanChange,
   SubStatus,
   Subscription,
-} from '../../data/types'
+} from '@allot/core/data/types'
+// 구독 추가·수정 (spec 010 S-7; spec 022 R-5: the kit's large dialog, the same two steps and fields), 기본 정보 and 결제.
+// Edit mode ends step 2 with 해지로 바꾸기 and 구독 삭제 (asks first). Every change goes through the API (useEditor). The
+// amount takes everything a number field took (S-10). Step 1 also asks how it is paid (spec 018 S-8): 없음, a card or an
+// account — apart from the payment path of step 2. A plan change in force at the page's month is named, with a button
+// to edit it (`editChange`).
+import { computed, ref, watch } from 'vue'
+
 import { t } from '../../i18n'
-import { chargeKrw, monthlyKrw, num, planAt, ymd, ymLabel } from '../../lib/calc'
 import { currencyCodes, fxAmount, rateFor, rateNum } from '../../lib/currency'
 import { wonText } from '../../lib/format'
 import { CATEGORY_IDS, catLabel, cycleLabel, pathLabel, statusLabel } from '../../lib/labels'

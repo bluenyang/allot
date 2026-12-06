@@ -1,3 +1,6 @@
+import { todayIn } from '@allot/core/calc'
+import { SEARCH_KINDS } from '@allot/core/search'
+import { ROUND_MAX } from '@allot/core/spending-rules'
 // The MCP server of one request: built per request and bound to the user the key belongs to
 // (stateless; spec 008 S-5, S-6). Twelve read-only tools for every key (get_budget and list_accounts: spec 013
 // S-10; search and list_notifications: S-19, S-20; get_income: spec 014 S-10) and, for a key with the write scope, four more that propose changes and apply them after confirmation
@@ -7,9 +10,6 @@
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 
-import { todayIn } from '../../src/lib/calc'
-import { SEARCH_KINDS } from '../../src/lib/search'
-import { ROUND_MAX } from '../../src/lib/spending-rules'
 import { listSets } from '../changes'
 import { asUser } from '../db/scope'
 import { issueText } from '../messages'

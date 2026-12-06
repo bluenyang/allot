@@ -370,7 +370,7 @@ test('riskFiles: the session gate, the MCP endpoint, the write rules and the dep
     'server/validation.ts',
     'server/auth.ts',
     'drizzle/0001.sql',
-    'src/lib/calc.ts',
+    'packages/core/src/calc.ts',
     'package.json',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',

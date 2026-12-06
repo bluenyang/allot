@@ -1,4 +1,27 @@
 <script setup lang="ts">
+import { targetsOf, transfersOf } from '@allot/core/accounts'
+import {
+  chipOf,
+  chipValue,
+  fromChoice,
+  fromOf,
+  percentOfRatio,
+  ratioAmount,
+  ratioOfPercent,
+  type Chip,
+  type ChipPick,
+  type FromChoice,
+} from '@allot/core/budget-page'
+import {
+  ACCOUNT_USES,
+  addYm,
+  groupAt,
+  groupOf,
+  phaseNumbers,
+  splitOf,
+  ymLabel,
+} from '@allot/core/calc'
+import type { Account, AccountUse, BudgetGroup } from '@allot/core/data/types'
 // 통장 추가·수정 — the one account dialog (spec 023 R-2, D-3): the money flow's AccountEditor and the Savings / Investment
 // BudgetItemEditor merged, every field of both kept. The whole stored row goes back, so a field the dialog does not show
 // for the chosen kind keeps its value.
@@ -14,30 +37,7 @@
 // what is valid and its message is shown; delete asks first and says what goes with the account.
 import { computed, ref, watch } from 'vue'
 
-import type { Account, AccountUse, BudgetGroup } from '../../data/types'
 import { t, type MessageKey } from '../../i18n'
-import { targetsOf, transfersOf } from '../../lib/accounts'
-import {
-  chipOf,
-  chipValue,
-  fromChoice,
-  fromOf,
-  percentOfRatio,
-  ratioAmount,
-  ratioOfPercent,
-  type Chip,
-  type ChipPick,
-  type FromChoice,
-} from '../../lib/budget-page'
-import {
-  ACCOUNT_USES,
-  addYm,
-  groupAt,
-  groupOf,
-  phaseNumbers,
-  splitOf,
-  ymLabel,
-} from '../../lib/calc'
 import { wonText } from '../../lib/format'
 import { accountDefault, knownIcon } from '../../lib/icon-pick'
 import { thisYm } from '../../lib/month'

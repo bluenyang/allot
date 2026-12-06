@@ -370,7 +370,7 @@ async function authMode() {
 }
 
 async function isolationMode() {
-  const calc0 = await import('../../src/lib/calc.ts')
+  const calc0 = await import('@allot/core/calc.ts')
   const stamp = Date.now()
   const users = {}
   const mk = async (tag, existing) => {
@@ -645,7 +645,7 @@ async function isolationMode() {
 }
 
 async function toolsMode() {
-  const calc = await import('../../src/lib/calc.ts')
+  const calc = await import('@allot/core/calc.ts')
   const key = await insertKey(aId)
   const list = await mcp(A, key)
   const tools = list.json?.result?.tools ?? []
@@ -976,7 +976,7 @@ async function toolsMode() {
   } else skip('list_changes period against the API (fewer than two sets)')
 
   // ── spec 013 S-19: search is the header search's matching (src/lib/search.ts) on the same state ──
-  const srch = await import('../../src/lib/search.ts')
+  const srch = await import('@allot/core/search.ts')
   const named = [...state.subscriptions, ...state.accounts, ...(state.spendings ?? [])].find(
     (x) => x.name.length >= 2,
   )
@@ -1619,7 +1619,7 @@ async function writeMode() {
     ...over,
   })
   const spendIds = []
-  const mjs = await import('../../src/lib/calc.ts')
+  const mjs = await import('@allot/core/calc.ts')
   const sp0 = JSON.stringify(await wState())
   const spCount = async () =>
     Number((await sqlW`select count(*)::int as n from spending where user_id = ${wId}`)[0].n)

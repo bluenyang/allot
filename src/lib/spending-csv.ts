@@ -1,4 +1,5 @@
-import type { Spending, SpendingRound } from '../data/types'
+import type { Spending, SpendingRound } from '@allot/core/data/types'
+
 // The 지출 일반·할부 CSV (spec 013 S-17): the spendings a tab shows, one row per round — 지출, 분류, 산 날, 방식,
 // 결제 수단, 회차, 날짜, 금액, 상태 — with the headers in the screen language. Built from the state in the browser.
 import { t, type MessageKey } from '../i18n'

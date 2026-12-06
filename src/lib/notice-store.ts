@@ -1,13 +1,13 @@
+import { needsHolidays, ymd } from '@allot/core/calc'
+import { buildNotices, keptMarks, unreadCount } from '@allot/core/notices'
 // The bell's list and read marks (spec 013 S-20), read from the store. The list is buildNotices() over the state; the
 // read marks are the account's (spec 016 S-1, src/lib/notice-marks.ts), so every browser and device shows the same.
 // Shared by every bell (the phone bar's and the header's).
 import { computed } from 'vue'
 
-import { needsHolidays, ymd } from './calc'
 import { goalCards, maturityCards, maturityKey } from './goals'
 import { offDays } from './holidays-lazy'
 import { marks, saveMarks } from './notice-marks'
-import { buildNotices, keptMarks, unreadCount } from './notices'
 import { localToday } from './now'
 import { store } from './store'
 

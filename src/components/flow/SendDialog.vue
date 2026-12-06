@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { phaseAt, phaseNumbers } from '@allot/core/calc'
+import type { AllocationTarget, DayShift } from '@allot/core/data/types'
 // 새로 보내기 (spec 019 S-15; 0.1.10 rebuild in the kit's large dialog): money sent every month from an account of 자금 흐름.
 // From the pay account ('pay': 급여 통장, or the account the salary comes into) it is an allocation target: a fixed target
 // to the account it goes to, in the mode 고정 금액 (its amount goes into the phase of the month looked at, in one change set
@@ -7,9 +9,7 @@
 // valid; the checks here only say what is missing before a request (as before). A past start month is said in the foot.
 import { computed, ref, watch } from 'vue'
 
-import type { AllocationTarget, DayShift } from '../../data/types'
 import { t } from '../../i18n'
-import { phaseAt, phaseNumbers } from '../../lib/calc'
 import { startsInPast, thisYm } from '../../lib/month'
 import { newTargetOps } from '../../lib/send-change'
 import { saveBatch, saveItem, store } from '../../lib/store'

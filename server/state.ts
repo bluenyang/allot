@@ -1,10 +1,10 @@
+import { DEFAULT_PREFERENCES, DEFAULT_SETTINGS } from '@allot/core/data/defaults'
 // Everything a user's screens show, read in one go (spec 008 S-7). GET /api/state sends it as it is,
 // and the MCP tools (server/mcp/) compute from the same rows, so the screen and the AI see the same numbers.
 // Call it inside asUser(uid, …): the queries run one after another on that transaction.
 import { asc, eq } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 
-import { DEFAULT_PREFERENCES, DEFAULT_SETTINGS } from '../src/data/defaults'
 import type { Db } from './db/client'
 import * as t from './db/schema'
 

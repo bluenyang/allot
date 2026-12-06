@@ -5,9 +5,9 @@
 // fingerprint of the data, and every rule again.
 import { randomUUID } from 'node:crypto'
 
+import { addYm, todayIn } from '@allot/core/calc'
 import { and, count, desc, eq, getTableName, gt, inArray, lt, lte, ne, or } from 'drizzle-orm'
 
-import { addYm, todayIn } from '../src/lib/calc'
 import type { Collected } from './changes'
 import { Conflict, lockAll, NotFound, Recorder, revert, RuleBroken } from './changes'
 import * as a from './db/auth-schema'

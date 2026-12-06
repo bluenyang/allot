@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { flowAt } from '@allot/core/calc'
 // 통장 연결 (spec 013 S-5, spec 019 S-30/S-34; 0.1.10 rebuild in the kit's large dialog): every target with a drawn select of
 // the account its money goes to, and the target's amount this month after its name. '연결 안 함' and the account the
 // salary comes into are listed but cannot be chosen (each says why); a target that has one of them keeps it until another
@@ -7,7 +8,6 @@
 import { computed, ref } from 'vue'
 
 import { t } from '../../i18n'
-import { flowAt } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import { thisYm } from '../../lib/month'
 import { saveItem, sessionScope, store } from '../../lib/store'

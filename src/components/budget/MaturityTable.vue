@@ -1,13 +1,4 @@
 <script setup lang="ts">
-// 만기 일정 (spec 013 S-15; spec 022 R-4 in the kit's table): the Savings items whose term reads "N개월" or "YYYY-MM까지"
-// and that have a `from` month (`maturityOf`), by maturity month: 받을 돈 (before tax, no interest) = the projected
-// balance before the maturity month when the item has a balance record, else what the plan sends it until then
-// (`maturityAmount`); 만기 후 = the account's `afterMaturity` (its "정해 두기" / 고치기 opens the item editor's second
-// step). Items without a readable term are not listed; the line under the table names them.
-import { computed } from 'vue'
-
-import type { Account } from '../../data/types'
-import { t } from '../../i18n'
 import {
   addYm,
   lastBalance,
@@ -15,7 +6,16 @@ import {
   maturityOf,
   needsHolidays,
   ymLabel,
-} from '../../lib/calc'
+} from '@allot/core/calc'
+import type { Account } from '@allot/core/data/types'
+// 만기 일정 (spec 013 S-15; spec 022 R-4 in the kit's table): the Savings items whose term reads "N개월" or "YYYY-MM까지"
+// and that have a `from` month (`maturityOf`), by maturity month: 받을 돈 (before tax, no interest) = the projected
+// balance before the maturity month when the item has a balance record, else what the plan sends it until then
+// (`maturityAmount`); 만기 후 = the account's `afterMaturity` (its "정해 두기" / 고치기 opens the item editor's second
+// step). Items without a readable term are not listed; the line under the table names them.
+import { computed } from 'vue'
+
+import { t } from '../../i18n'
 import { fmtMoney } from '../../lib/display'
 import { offDays } from '../../lib/holidays-lazy'
 import { store } from '../../lib/store'

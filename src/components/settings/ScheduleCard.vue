@@ -1,17 +1,17 @@
 <script setup lang="ts">
+import { addYm, monthCtx, monthDatesIn, needsHolidays, ymd, ymOf, ymOfDate } from '@allot/core/calc'
+import type { DayShift, ScheduleItem, Settings } from '@allot/core/data/types'
+import { scheduleItemsOf } from '@allot/core/schedule-items'
 // 설정 › 일반 › 기준 일정 (spec 010 S-11, spec 018 S-1/S-4, spec 013 S-22; spec 022: a card of the design). The pay,
 // transfer and billing days (1–31) each with its weekend and holiday rule and this month's date, then the user's own
 // monthly dates (their rule on the row, 고치기 opens ScheduleItemEditor, 추가). Edited as a copy: 저장 sends the three days
 // and the rows whose rule changed, 취소 drops them. Under a pay basis a change of the days is asked first (`ask`).
 import { computed, ref, watch } from 'vue'
 
-import type { DayShift, ScheduleItem, Settings } from '../../data/types'
 import { t, type MessageKey } from '../../i18n'
-import { addYm, monthCtx, monthDatesIn, needsHolidays, ymd, ymOf, ymOfDate } from '../../lib/calc'
 import { holidayList } from '../../lib/holidays-lazy'
 import { monthChange } from '../../lib/month'
 import { localToday } from '../../lib/now'
-import { scheduleItemsOf } from '../../lib/schedule-items'
 import { saveItem, saveSettings, status, store } from '../../lib/store'
 import Button from '../ui/Button.vue'
 import HelpButton from '../ui/HelpButton.vue'

@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import { DEFAULT_TIMEZONE, monthCtx, upcomingPayments, ymOf, type MonthCtx } from '@allot/core/calc'
+import type {
+  ForeignCurrency,
+  MonthBasis,
+  MonthNaming,
+  Preferences,
+  Settings,
+} from '@allot/core/data/types'
 // 설정 › 일반 (spec 010 S-11, spec 022 R-4: the design's cards). Every section of the screen before, each its own card:
 // 화면 (language with "browser", time zone), 표시 형식 (date, unit, negative, with the live preview of the coming
 // payments), 통화 (KRW fixed, USD and the listed currencies with rate, buffer, auto or manual, uses; 지금 갱신, add,
@@ -7,16 +15,8 @@
 // save starts, spec 010 A-20/A-21).
 import { computed, ref } from 'vue'
 
-import type {
-  ForeignCurrency,
-  MonthBasis,
-  MonthNaming,
-  Preferences,
-  Settings,
-} from '../../data/types'
 import { applyPreference, lang, t, te, type Lang, type MessageKey } from '../../i18n'
 import { api } from '../../lib/api'
-import { DEFAULT_TIMEZONE, monthCtx, upcomingPayments, ymOf, type MonthCtx } from '../../lib/calc'
 import { currencyUses, rateNum } from '../../lib/currency'
 import { dateText, money, moneyClass } from '../../lib/format'
 import { monthLine } from '../../lib/month'

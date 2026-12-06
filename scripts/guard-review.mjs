@@ -525,7 +525,7 @@ export const RISK_PATHS = [
   // proposal shows before it is confirmed, and the shell parser both guards depend on (review 2 R2-1, R2-2)
   /^server\/(?:index|providers|preview)\.ts$/,
   /^scripts\/shell-words\.mjs$/,
-  /^src\/lib\/calc\.ts$/,
+  /^packages\/core\/src\/calc\.ts$/,
   /^\.github\//,
   /^Dockerfile$/,
   /^docker\//,
@@ -811,10 +811,10 @@ function selfTest() {
       'drizzle/0001.sql',
       'src/pages/A.vue',
       'server/auth.ts',
-      'src/lib/calc.ts',
+      'packages/core/src/calc.ts',
       'docs/x.md',
     ]),
-    ['drizzle/0001.sql', 'server/auth.ts', 'src/lib/calc.ts'],
+    ['drizzle/0001.sql', 'server/auth.ts', 'packages/core/src/calc.ts'],
   )
   t(
     'risk paths, review 1 F-4/F-5',

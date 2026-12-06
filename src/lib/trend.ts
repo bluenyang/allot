@@ -1,6 +1,7 @@
 // 작은 추이 (KPI tiles, 2026-12-06): a tile's months as one spark line under its number — the values, a label and a
 // tooltip with each month, and from which point the months are expected (after this month). Shown only; no sum here.
-import { addYm, ymRange } from './calc'
+import { addYm, ymRange } from '@allot/core/calc'
+
 import { fmtMoney } from './display'
 import { monthShort } from './format'
 

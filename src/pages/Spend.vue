@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { monthActuals, monthMoney, ymd } from '@allot/core/calc'
+import type { PlanChange, Spending, Subscription } from '@allot/core/data/types'
 // 지출 (spec 011 S-1, S-5, S-7; spec 022 R-4: the design canvas's layout). The head: the month, what it holds (일반 · 할부 ·
 // 구독 · 확인할 것), CSV of the tab shown and the tab's add button. The month card: 이달 빠짐 (the month's lines, at what was
 // really paid once confirmed) by 일반 · 할부 · 구독, and the bar 확인됨 / 아직 예상. The tabs 일반 · 할부 · 구독 (their
@@ -28,10 +30,8 @@ import PanelRow from '../components/ui/PanelRow.vue'
 import Pill from '../components/ui/Pill.vue'
 import Tabs from '../components/ui/Tabs.vue'
 import { mark } from '../components/ui/tone'
-import type { PlanChange, Spending, Subscription } from '../data/types'
 import { t } from '../i18n'
 import { expectedOf } from '../lib/actuals'
-import { monthActuals, monthMoney, ymd } from '../lib/calc'
 import { fmtMoney } from '../lib/display'
 import { vEll } from '../lib/ell'
 import { monthLong, monthShort } from '../lib/format'

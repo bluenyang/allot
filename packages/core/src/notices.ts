@@ -1,4 +1,3 @@
-import type { PayBy, SpendHow } from '../data/types'
 // Notifications (spec 013 S-20): what the bell lists, computed from the state (nothing is stored on the server and
 // nothing is pushed or mailed). Pure: the bell (src/components/NoticeBell.vue, read marks in this browser) and the MCP
 // tool `list_notifications` build the same list with the same calc functions the pages use.
@@ -17,6 +16,7 @@ import {
   ymOfDate,
   type AccountState,
 } from './calc'
+import type { PayBy, SpendHow } from './data/types'
 
 export type NoticeGroup = 'pending' | 'pay' | 'budget'
 

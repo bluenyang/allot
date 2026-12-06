@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { addYm, ymd } from '@allot/core/calc'
+
 import { lang, t } from '../../i18n'
-import { addYm, ymd } from '../../lib/calc'
 import { holidayEvents } from '../../lib/calendar-events'
 import { localToday } from '../../lib/now'
 import { store } from '../../lib/store'

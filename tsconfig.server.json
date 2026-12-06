@@ -14,9 +14,6 @@
   },
   "include": [
     "server/**/*.ts",
-    "src/lib/calc.ts",
-    "src/data/types.ts",
-    "src/data/defaults.ts",
     "drizzle.config.ts",
     "vite.config.ts",
     "playwright.config.ts",

@@ -10,67 +10,67 @@
   reason: "spec 020 (expected/confirmed) spec.md:27,61 -> guards calc"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "a lump-sum card spending's actual moves the left over of the month that counts it; the transfer stays (R-2, D-3)"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.spendingIn"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "an installment round's actual moves only its month's left over (R-2)"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.spendingIn"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "a lump sum reads its 'spend' row, else a 'round' row of round 1 (D-1)"
   reason: "spec 020 (expected/confirmed) spec.md:57 -> guards calc.roundActual"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "a subscription's actual moves only the account it leaves: not the transfer, not the left over (R-2, D-3)"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "a subscription charged from the salary account (no transfer fills it): its difference is the left over's (Q-7)"
   reason: "spec 020 (expected/confirmed) spec.md:27 -> guards calc.monthMoney"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "a card subscription's actual leaves the card's paying account on the bill date (D-3)"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "a spending paid from the subscription account: the transfer sends the round's amount, the account pays the actual (D-3)"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "a paid round is confirmed at its round amount; an actual takes its place (D-4)"
   reason: "spec 020 (expected/confirmed) spec.md:63 -> guards calc.roundLine"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "the month line by line: subscriptions, rounds and incomes, with what the actuals move (R-3)"
   reason: "spec 020 (expected/confirmed) spec.md:30 -> guards calc.monthActuals"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "a line: expected, actual, difference, confirmed (R-3)"
   reason: "spec 020 (expected/confirmed) spec.md:30 -> guards calc.actualLine / incomeActualLine"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/actuals.test.ts
   title: "the request body: no new limit — amount 0 or more, any date or none, the source kept (Q-2, R-1)"
   reason: "spec 020 (expected/confirmed) spec.md:24,57 -> guards server/validation.ts"
@@ -94,43 +94,43 @@
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/budget-calc.test.ts
   title: "review 1 F-4: without the menu target nothing is sent to its items, so the forecast adds nothing"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/budget-calc.test.ts
   title: "review 1 F-9: a savings total linked to an account is not counted there; a remainder account pays its card bill once, on the bill's date"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/budget-calc.test.ts
   title: "review 3 F-1: a remainder account that pays a card ends where the real balance does, for every date of the record"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/budget-calc.test.ts
   title: "review 3 F-4: the yearly contribution does not count the card money that passes through a paying account"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount assertions"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/budget-calc.test.ts
   title: "review 2 F-2: a remainder account still counts its buffer use: the bill out and the refills back in"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/budget-calc.test.ts
   title: "review rc2-1 F-2: an amount-split adjustment is spread over the items, so itemSent, projections, limits and goals follow it"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount assertions"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/budget-calc.test.ts
   title: "review PR #81 R-1: an account with no group that its targets make a Savings item keeps every figure (spec 023 R-3)"
   reason: "spec 023 (one account kind) spec.md R-3 (no figure moves) -> guards calc.accountFromGroup, the mapping of migration 0068 and the seed"
@@ -142,25 +142,25 @@
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.projectAccount"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/flow.test.ts
   title: "V-3: in = sent + spend + rest, and rest is the distribution's remainder"
   reason: "spec 021 (money flow) spec.md:11,23 -> guards calc.flowAt / monthMoney"
   valid_while:
     - spec: "021"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/flow.test.ts
   title: "a short month: the remainder is negative, its ribbon empty, the left over part 0"
   reason: "spec 021 (money flow) spec.md:11,23 -> guards calc.flowAt / monthMoney"
   valid_while:
     - spec: "021"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/flow.test.ts
   title: "the month's spendings paid from the subscription account are added on the subscriptions node (S-14)"
   reason: "spec 020 (expected/confirmed) spec.md:27; spec 021 (money flow) spec.md:23 -> guards calc.flowAt / monthMoney"
   valid_while:
     - spec: "021"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/guard-env.test.ts
   title: "every compose variant keeps its old refusal, wherever it is written"
   reason: "AGENTS.md red line on env files (scripts/guard-env.mjs) -> guards scripts/guard-env.mjs"
@@ -364,79 +364,79 @@
   reason: "spec 020 (expected/confirmed) spec.md:27 -> guards calc.monthMoney"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/income-calc.test.ts
   title: "an income not yet received counts at its expected amount"
   reason: "spec 020 (expected/confirmed) spec.md:27 -> guards calc.monthMoney"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/income-calc.test.ts
   title: "the what-if pay of the allocation page still wins over the incomes"
   reason: "spec 020 (expected/confirmed) spec.md:27 -> guards calc.monthMoney"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/money-flow.test.ts
   title: "the fixture month (actuals-month): every amount and the left over are the calculation’s"
   reason: "spec 021 (money flow) spec.md:23 -> guards money-flow.moneyFlow"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "the fixture month: a card’s items are in its bill on the paying account, dated the billing day"
   reason: "spec 021 (money flow) spec.md:19 -> guards money-flow.moneyFlow"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "the user’s case: the outgo card full of card subscriptions shows them as in the card’s bill, never ₩0"
   reason: "spec 021 (money flow) spec.md:19 -> guards money-flow.moneyFlow"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "the user’s case: 나가는 만큼 is the outgo cards, the currency margin and the round-up, each a line"
   reason: "spec 021 (money flow) spec.md:21 -> guards money-flow.moneyFlow"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "spec 023 R-1: an account’s kind is its own use; savings and investment read it, the targets do not decide it"
   reason: "spec 023 (one account kind) spec.md R-1 -> guards money-flow.accountKinds / accountsOfKind"
   valid_while:
     - spec: "023"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "review PR #81 F-2: a Savings item fed by a target of another label shows what the flow sends it (spec 021 R-2, R-5)"
   reason: "spec 021 (money flow) spec.md R-2, R-5 (the 저축·투자 menus read the flow's figure) -> guards money-flow.groupSent / sentTo and budget-page.yearSent"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "review PR #81 F-2: where the flow and the menu agree, the menus’ figures are the menu’s own, every month"
   reason: "spec 021 (money flow) spec.md R-5 and the review brief (no figure changes where the two agree) -> guards money-flow.groupSent against calc.groupAt"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "the user’s case: an income into another account goes on to the pay account (R-1); the left over to its target"
   reason: "spec 021 (money flow) spec.md:15,17 -> guards money-flow.moneyFlow"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "the 여유 전부 target’s account keeps its line at ₩0 when the left over is short: its card and pencil stay (S-32)"
   reason: "spec 021 (money flow) spec.md:17 -> guards money-flow.moneyFlow"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "a take-home tried on the screen moves only the pay account and the left over"
   reason: "spec 021 (money flow) spec.md:23 -> guards money-flow.moneyFlow"
   valid_while:
     - spec: "021"
-    - file: "src/lib/money-flow.ts"
+    - file: "packages/core/src/money-flow.ts"
 - file: tests/unit/money-flow.test.ts
   title: "get_overview carries the same money flow (R-5): the pay account’s left is the left over"
   reason: "spec 021 (money flow) spec.md:23 -> guards server/mcp/views.ts, overview"
@@ -448,13 +448,13 @@
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.spendingIn"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/unit/spending-calc.test.ts
   title: "spendingIn: a cancelled spending keeps its paid rounds and drops its left ones"
   reason: "spec 020 (expected/confirmed) spec.md:61 -> guards calc.spendingIn"
   valid_while:
     - spec: "020"
-    - file: "src/lib/calc.ts"
+    - file: "packages/core/src/calc.ts"
 - file: tests/e2e/api-keys.spec.ts
   title: "keys: an answer that comes after the screen was left does not bring the key text back (A-21)"
   reason: "spec 022 (design apply) spec.md:71 -> guards Settings.vue"

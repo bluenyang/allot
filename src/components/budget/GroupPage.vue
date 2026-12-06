@@ -1,4 +1,35 @@
 <script setup lang="ts">
+import {
+  accountLine,
+  adjustOf,
+  adjustStart,
+  baseAmount,
+  limitTone,
+  monthPlans,
+  pctOf,
+  shareOf,
+  sumStatus,
+  yearSent,
+  type LimitTone,
+} from '@allot/core/budget-page'
+import {
+  addYm,
+  goalMonth,
+  groupAt,
+  groupValue,
+  lastBalance,
+  maturityAmount,
+  maturityOf,
+  monthsBetween,
+  nextTransferYm,
+  phaseAt,
+  phaseNumbers,
+  projectAccount,
+  yearContribution,
+  ymd,
+} from '@allot/core/calc'
+import type { Account, BudgetGroup, SplitMode } from '@allot/core/data/types'
+import { groupSent } from '@allot/core/money-flow'
 // 저축 · 투자 (spec 013 S-1, S-3, S-4, S-14, S-15; spec 022 R-4: the design's 저축 / 투자 boards, BudgetView). The menu's
 // items are the bank accounts whose `group` is this menu; `groupAt` gives the month shown (amount split = each item's
 // monthly or phase amount; ratio split = the phase's total for the menu's target × the item's ratio, to 1,000). The split
@@ -18,44 +49,13 @@
 // status) is the split of the menu target's amount and stays the menu's own (review PR #81 RR-1).
 import { computed, ref, watch } from 'vue'
 
-import type { Account, BudgetGroup, SplitMode } from '../../data/types'
 import { t, type MessageKey } from '../../i18n'
-import {
-  accountLine,
-  adjustOf,
-  adjustStart,
-  baseAmount,
-  limitTone,
-  monthPlans,
-  pctOf,
-  shareOf,
-  sumStatus,
-  yearSent,
-  type LimitTone,
-} from '../../lib/budget-page'
 import { groupCsvRows, nearestEvent, weightsNow, type GoalEvent } from '../../lib/budget-view'
-import {
-  addYm,
-  goalMonth,
-  groupAt,
-  groupValue,
-  lastBalance,
-  maturityAmount,
-  maturityOf,
-  monthsBetween,
-  nextTransferYm,
-  phaseAt,
-  phaseNumbers,
-  projectAccount,
-  yearContribution,
-  ymd,
-} from '../../lib/calc'
 import { downloadCsv } from '../../lib/csv'
 import { fmtDate, fmtMoney } from '../../lib/display'
 import { manLegend, monthLong, monthShort } from '../../lib/format'
 import { offDays } from '../../lib/holidays-lazy'
 import { rateText } from '../../lib/labels'
-import { groupSent } from '../../lib/money-flow'
 import { monthDatesOf, thisYm } from '../../lib/month'
 import { localToday } from '../../lib/now'
 import { saveItem, saveSettings, store } from '../../lib/store'

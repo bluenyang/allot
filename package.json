@@ -12,7 +12,7 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "typecheck": "vue-tsc --noEmit && tsc -p tsconfig.server.json",
+    "typecheck": "vue-tsc --noEmit && tsc -p tsconfig.server.json && pnpm --filter @allot/core typecheck",
     "review:mark": "node scripts/guard-review.mjs --mark",
     "prepare": "node scripts/prepare.mjs",
     "db:generate": "drizzle-kit generate",
@@ -26,7 +26,7 @@
     "check:logs": "node scripts/check-logs.mjs",
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "test:validity": "node scripts/test-validity.mjs",
-    "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node26 --packages=external --outfile=dist-server/index.mjs"
+    "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node26 --packages=external --alias:@allot/core=./packages/core/src --outfile=dist-server/index.mjs"
   },
   "dependencies": {
     "@better-auth/api-key": "1.7.27",
@@ -52,6 +52,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@allot/core": "workspace:*",
     "@playwright/test": "1.65.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.6",

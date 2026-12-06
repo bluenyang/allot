@@ -3,7 +3,7 @@
 // would fall short is darkened (light) or lightened (dark) until it passes. Dark colours come from
 // the canvas `lift` formula (spec 010 S-2). derive() is pure; the
 // defaults it gives equal the tokens in styles/tokens.css (tests/unit/theme.test.ts checks that).
-import type { Preferences } from '../data/types'
+import type { Preferences } from '@allot/core/data/types'
 
 export const DEFAULT_PRIMARY = '#14705A'
 export const DEFAULT_ACCENT = '#E0670E'

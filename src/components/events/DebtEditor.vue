@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import type { Debt } from '@allot/core/data/types'
 // 부채 추가·수정 (spec 010 S-9, EV-33..36, D-7; spec 022 R-4: the kit's large dialog with two steps): 기본 정보 and 상환.
 // The 금리 is any text (a plain number is shown as a percentage, other text as typed; empty is allowed); the 원금 takes
 // everything a number field took (0, pasted digits, decimals; S-10); 상환 방식 is one of three or any text under 기타
 // (pressing the chosen one again clears it: Chips `clearable`); 계획 is a two-line text. useEditor; delete asks first.
 import { computed, ref, watch } from 'vue'
 
-import type { Debt } from '../../data/types'
 import { t } from '../../i18n'
 import { DEBT_METHODS, debtMethodLabel, isDebtMethod } from '../../lib/labels'
 import { useEditor } from '../../lib/useEditor'

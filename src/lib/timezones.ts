@@ -1,6 +1,6 @@
 // The time zone picker of 설정 › 일반 (spec 013 S-22): every IANA zone the browser knows, each with its UTC offset now.
 // Pure (no store, no DOM): the unit tests pass the list and the moment.
-import { DEFAULT_TIMEZONE } from './calc'
+import { DEFAULT_TIMEZONE } from '@allot/core/calc'
 
 /** The UTC offset of `tz` at `at`, as 'UTC+09:00' ('UTC+00:00' for UTC itself); null for a zone this runtime does not know. */
 export function utcOffset(tz: string, at: Date = new Date()): string | null {

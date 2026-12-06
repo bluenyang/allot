@@ -1,7 +1,8 @@
 // Holiday names for the screen (spec 008 S-9). The holiday code keeps the stored (Korean) names as
 // data; the built-in set and its substitute holidays are shown in English when the screen is English.
 // A name the user typed in their own set is shown as it is.
-import { KR_NAME, KR_NAME_EN, KR_NAMES_EN } from '../data/holidays-kr'
+import { KR_NAME, KR_NAME_EN, KR_NAMES_EN } from '@allot/core/data/holidays-kr'
+
 import { lang, t } from '../i18n'
 
 const SUBSTITUTE = /^대체공휴일\((.+)\)$/

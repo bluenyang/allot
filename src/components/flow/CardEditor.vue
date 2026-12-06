@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { addYm, cardBillDate, needsHolidays, usagePeriod, ymd } from '@allot/core/calc'
+import type { Card } from '@allot/core/data/types'
 // 카드 추가·수정 (spec 013 S-13, spec 018 S-2/S-4; 0.1.10 rebuild in the kit's large dialog): name*, last 4 digits, the
 // paying account (its bill leaves that account; none allowed), the billing day (empty = the settings' billing day), the
 // first day of the usage period (empty = none) with the line of today's period and its bill, memo. useEditor; the API
@@ -9,9 +11,7 @@
 // saved or deleted. A save is asked only for a card the editor would send: what the fields lack (the name) is said first.
 import { computed, ref, watch } from 'vue'
 
-import type { Card } from '../../data/types'
 import { t } from '../../i18n'
-import { addYm, cardBillDate, needsHolidays, usagePeriod, ymd } from '../../lib/calc'
 import { offDays } from '../../lib/holidays-lazy'
 import { monthChange } from '../../lib/month'
 import { localToday } from '../../lib/now'

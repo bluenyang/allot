@@ -7,7 +7,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { DEFAULT_SETTINGS } from '../../src/data/defaults'
+import { yearSent } from '@allot/core/budget-page'
+import { groupAt, monthMoney, projectAccount, type AccountState } from '@allot/core/calc'
+import { DEFAULT_SETTINGS } from '@allot/core/data/defaults'
 import type {
   Account,
   AccountTransfer,
@@ -19,16 +21,15 @@ import type {
   Phase,
   Settings,
   Subscription,
-} from '../../src/data/types'
-import { yearSent } from '../../src/lib/budget-page'
-import { groupAt, monthMoney, projectAccount, type AccountState } from '../../src/lib/calc'
+} from '@allot/core/data/types'
 import {
   accountKinds,
   accountsOfKind,
   groupSent,
   moneyFlow,
   type MoneyFlow,
-} from '../../src/lib/money-flow'
+} from '@allot/core/money-flow'
+
 import { MONTHS, state } from './fixtures/actuals-month'
 
 const near = (a: number, b: number, msg: string) =>

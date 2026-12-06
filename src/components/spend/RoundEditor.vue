@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import { ymd } from '@allot/core/calc'
+import type { Spending, SpendingRound } from '@allot/core/data/types'
 // 회차 수정 (spec 011 S-4, S-6; spec 022 R-5: the kit's dialog, the same fields): one round of an installment or split
 // spending — billing date, amount, state. A round is part of its spending, so saving it is saving the whole spending (the
 // rounds travel in the body). A changed date or amount marks the round `edited` (it is never worked out again, S-4); the
 // state alone does not (냄 is the user's own mark). Whatever the server refuses is shown under the form.
 import { computed, ref, watch } from 'vue'
 
-import type { Spending, SpendingRound } from '../../data/types'
 import { t } from '../../i18n'
-import { ymd } from '../../lib/calc'
 import { monthLong } from '../../lib/format'
 import { roundYmOf } from '../../lib/month'
 import { localToday } from '../../lib/now'

@@ -1,8 +1,9 @@
+import type { BarKey, Flow, FlowNode } from '@allot/core/calc'
+
 import type { Tone } from '../components/ui/tone'
 // How a card of 돈의 흐름 looks (spec 019 S-11): its name, icon and meaning colour. The map, the phone list and the
 // info box read the same, so a card is named alike everywhere.
 import { t } from '../i18n'
-import type { BarKey, Flow, FlowNode } from './calc'
 import { drawName, knownIcon, targetIconOf, transferIcon } from './icon-pick'
 import { store } from './store'
 

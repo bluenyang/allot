@@ -233,6 +233,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@allot/core':
+        specifier: workspace:*
+        version: link:packages/core
       '@playwright/test':
         specifier: 1.65.0
         version: 1.65.0
@@ -278,6 +281,26 @@ importers:
       vue-tsc:
         specifier: 3.3.14
         version: 3.3.14(typescript@6.0.3)
+
+  apps/api: {}
+
+  apps/web: {}
+
+  packages/core:
+    dependencies:
+      rrule-temporal:
+        specifier: 2.2.9
+        version: 2.2.9
+      temporal-polyfill:
+        specifier: 1.0.8
+        version: 1.0.8
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.6
+        version: 26.6.6
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
 packages:
 

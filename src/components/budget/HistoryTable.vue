@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import type { MonthPlan } from '@allot/core/budget-page'
+import { ymLabel } from '@allot/core/calc'
 // 월별 기록 (spec 013 S-15; spec 022 R-4 in the kit's table): the last six months and the month shown, newest first —
 // the planned amount (the menu target's value that month, `monthPlans`), and the spent / sent amount and the difference
 // as "—": they come with statements and transactions. It only draws.
 import { computed } from 'vue'
 
 import { t } from '../../i18n'
-import type { MonthPlan } from '../../lib/budget-page'
-import { ymLabel } from '../../lib/calc'
 import { fmtMoney } from '../../lib/display'
 import DataTable from '../ui/DataTable.vue'
 import HelpButton from '../ui/HelpButton.vue'

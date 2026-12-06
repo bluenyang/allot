@@ -1,7 +1,7 @@
 // The rules a spending's rounds must keep as a whole (spec 011 S-2, S-4, S-6). One function, used by the
 // server's zod schema and by the revert check (server/changes.ts), so a saved spending and a reverted one
 // obey the same rules. Pure: no imports from the server.
-import type { RoundState, SpendHow } from '../data/types'
+import type { RoundState, SpendHow } from './data/types'
 
 /** The largest KRW amount one round can hold (a PostgreSQL integer). */
 export const ROUND_MAX = 2_147_483_647

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { AccountTransfer, DayShift } from '@allot/core/data/types'
 // 정기 이체 추가·수정 (spec 019 S-8, S-9, S-24, W-7; 0.1.10 rebuild in the kit's large dialog): money moved every month
 // from one of the user's accounts to another — name*, icon (none = the receiving account's), the account it leaves and
 // the one it goes to, amount, day (1–31; a month without it uses its last day) and its own weekend and holiday rule,
@@ -7,7 +8,6 @@
 // A transfer whose money moves from a month before this one says so in the foot before saving (never refused).
 import { computed, ref, watch } from 'vue'
 
-import type { AccountTransfer, DayShift } from '../../data/types'
 import { t } from '../../i18n'
 import { knownIcon, transferDefault } from '../../lib/icon-pick'
 import { startsInPast, thisYm } from '../../lib/month'
