@@ -1,0 +1,206 @@
+import { barKeyOf } from '@allot/core/calc'
+import { moneyFlow } from '@allot/core/money-flow'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import type { LocationQueryRaw } from 'vue-router'
+
+import { mark, type Tone } from '../../components/ui/tone'
+import { t } from '../../i18n'
+import { fmtMoney } from '../../lib/display'
+import { barName } from '../../lib/flow-look'
+import { monthShort } from '../../lib/format'
+import { homeFigures } from '../../lib/home'
+import { store } from '../../lib/store'
+import { monthsAround, trendOf } from '../../lib/trend'
+import { signed } from './homeUi'
+import type { HomeBase } from './useHomeBase'
+
+export type Box = 'inc' | 'send' | 'out' | 'rest'
+
+/** The four numbers and the bar: the tiles with their trends, the bar of where the money goes, the automatic transfers. */
+export function useHomeTiles(base: HomeBase) {
+  const { route, router, h, fig, dates, ym, thisYm, month, d22 } = base
+  const BOXES: ReadonlySet<Box> = new Set<Box>(['inc', 'send', 'out', 'rest'])
+  const box = computed<Box | ''>(() =>
+    BOXES.has(route.query.box as Box) ? (route.query.box as Box) : '',
+  )
+  const boxTo = (k: Box) => {
+    const q: LocationQueryRaw = { ...route.query }
+    if (box.value === k) delete q.box
+    else q.box = k
+    return { query: q }
+  }
+  const closeBox = () => {
+    const q: LocationQueryRaw = { ...route.query }
+    delete q.box
+    void router.replace({ query: q })
+  }
+  const openBox = (k: Box) => {
+    void router.replace({ query: { ...route.query, box: k } })
+  }
+  /** 빠짐's line: the month's spendings by kind (구독 · 할부 · 일반 · 생활), as the design writes it. */
+  const outKinds = computed(() => {
+    const c = { sub: 0, inst: 0, one: 0, living: 0 }
+    for (const o of h.outs.value) {
+      if (o.spending.how === 'installment') c.inst++
+      else c.one++
+    }
+    for (const o of h.payOuts.value) {
+      if (o.kind === 'sub') c.sub++
+      else c.living++
+    }
+    const parts = [
+      [c.sub, 'kindSub'],
+      [c.inst, 'kindInst'],
+      [c.one, 'kindOne'],
+      [c.living, 'kindLiving'],
+    ] as const
+    return (
+      parts
+        .filter(([n]) => n > 0)
+        .map(([n, k]) => d22(k, { n }))
+        .join(' · ') || d22('noOut')
+    )
+  })
+  const tiles = computed(() => {
+    const f = fig.value
+    const waiting = h.salary.value.received === null
+    const diff = h.income.value.diff
+    const state = waiting
+      ? d22('inExpected')
+      : diff === 0
+        ? t('dashboard.home.kpi.asExpected')
+        : t('dashboard.home.vsExpected', { amount: signed(diff) })
+    const more = (k: Box) => ({ label: t('dashboard.detailsLink'), to: boxTo(k) })
+    return [
+      {
+        k: 'inc' as const,
+        tone: 'in' as Tone,
+        label: t('dashboard.home.kpi.in'),
+        value: fmtMoney(f.in),
+        sub: d22('inSub', { day: Number(dates.value.pay.date.slice(8)), state }),
+        link: more('inc'),
+        warn: '',
+      },
+      {
+        k: 'send' as const,
+        tone: 'out' as Tone,
+        label: t('dashboard.home.kpi.send'),
+        value: fmtMoney(f.send),
+        sub: d22('sendSub', {
+          n: h.sends.value.length,
+          day: Number(dates.value.transfer.date.slice(8)),
+        }),
+        link: more('send'),
+        warn: '',
+      },
+      {
+        k: 'out' as const,
+        tone: 'spend' as Tone,
+        label: t('dashboard.home.kpi.out'),
+        value: fmtMoney(f.out),
+        sub: outKinds.value,
+        link: more('out'),
+        warn: '',
+      },
+      {
+        k: 'rest' as const,
+        tone: 'rest' as Tone,
+        label: t('dashboard.home.kpi.rest'),
+        value: fmtMoney(f.rest),
+        sub: {
+          text: d22('restSub'),
+          tip: [
+            t('dashboard.home.kpi.left', { amount: fmtMoney(f.left) }),
+            t('dashboard.home.kpi.spent', { amount: f.out ? `−${fmtMoney(f.out)}` : fmtMoney(0) }),
+          ].join('\n'),
+        },
+        link: more('rest'),
+        warn: f.short ? d22('shortChip') : '',
+      },
+    ]
+  })
+  // each tile's last six months as a spark line under its number (2026-12-06, finance dashboards' KPI card)
+  const series = computed(() =>
+    monthsAround(ym.value, 5).map((m) => ({ ym: m, f: homeFigures(moneyFlow(store, m).money) })),
+  )
+  const trendFor = (k: Box) => {
+    const key = k === 'inc' ? 'in' : k
+    return trendOf(
+      series.value.map(({ ym: m, f }) => ({ ym: m, v: f[key] })),
+      thisYm,
+      `(${t('mf.expected')})`,
+    )
+  }
+  /**
+   * The bar of where the money goes, in the meaning colours only (user, 2026-12-03: too many colours): 보냄 · 빠짐, then
+   * 여유 (or the part past 들어옴, hatched). The labels inside 보냄 (생활 · 구독 · 저축 · 투자 · 기타) are in its tooltip.
+   */
+  const bar = computed(() => {
+    const f = fig.value
+    const kinds = new Map<string, number>()
+    for (const o of h.sends.value) {
+      const k = barName(barKeyOf(o.kind))
+      kinds.set(k, (kinds.get(k) ?? 0) + o.amount)
+    }
+    const tip = [...kinds]
+      .filter(([, v]) => v > 0)
+      .map(([k, v]) => `${k} ${fmtMoney(v)}`)
+      .join('\n')
+    return [
+      { label: t('dashboard.home.kpi.send'), value: f.send, color: mark('out'), tip },
+      { label: t('dashboard.home.kpi.out'), value: f.out, color: mark('spend') },
+    ]
+  })
+  const barLabel = computed(() =>
+    t('dashboard.home.barLabel', {
+      month: monthShort(month.value),
+      list: [...bar.value, { label: t('dashboard.home.kpi.rest'), value: fig.value.rest }]
+        .map((p) => `${p.label} ${fmtMoney(p.value)}`)
+        .join(', '),
+    }),
+  )
+  const barHint = computed(() => {
+    const outSum = fig.value.send + fig.value.out
+    return outSum > fig.value.in
+      ? d22('whereHintOut', { amount: fmtMoney(outSum) })
+      : d22('whereHintIn', { amount: fmtMoney(fig.value.in) })
+  })
+  /** This month's automatic transfers: each target but 여유, on the transfer day (or a regular transfer's own day). */
+  const autoRows = computed(() =>
+    h.sends.value.map((o) => ({
+      ...o,
+      day: d22('dayN', {
+        n: Number(
+          (o.key.startsWith('po-')
+            ? (h.flow.value.plan.payOut.items.find((i) => `po-${i.id}` === o.key)?.date ??
+              dates.value.transfer.date)
+            : dates.value.transfer.date
+          ).slice(8),
+        ),
+      }),
+      kindText: `${barName(barKeyOf(o.kind))} · ${o.sub}`,
+    })),
+  )
+
+  // phone: the chosen number opens as a bottom sheet (kit `.fpanel.sheet`)
+  const phoneMq = window.matchMedia('(max-width: 760px)')
+  const phone = ref(phoneMq.matches)
+  const onMq = () => {
+    phone.value = phoneMq.matches
+  }
+  phoneMq.addEventListener('change', onMq)
+  onBeforeUnmount(() => phoneMq.removeEventListener('change', onMq))
+  return {
+    box,
+    boxTo,
+    closeBox,
+    openBox,
+    tiles,
+    trendFor,
+    bar,
+    barLabel,
+    barHint,
+    autoRows,
+    phone,
+  }
+}
