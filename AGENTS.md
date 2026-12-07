@@ -11,7 +11,7 @@
 
 Allot — a self-hosted web app for personal money management: splitting the monthly salary across accounts, tracking subscriptions and payments, and scheduling plan changes. Vue front end, Hono API, PostgreSQL, Better Auth. Open source; it holds personal financial data, so security and privacy come before features.
 
-- Versions and their scope: `docs/ROADMAP.md`. How a version's work is done: its spec under `.agents/spec/`. What a release changed: `CHANGELOG.md`. The design system: `DESIGN.md`.
+- Versions, plans and their scope live in `docs/ROADMAP.md` and the specs under `.agents/spec/`, never in this file. What a release changed: `CHANGELOG.md`. The design system: `DESIGN.md`.
 - A pnpm workspace of three packages: `packages/core` (`@allot/core`: the pure calculation and the shared types), `apps/web` (`@allot/web`: Vue), `apps/api` (`@allot/api`: Hono, the database, Better Auth, MCP). `apps/* → @allot/core`, never the reverse; `apps/web` and `apps/api` never import each other; oxlint `no-restricted-imports` keeps core free of Vue, Node built-ins, the database and the apps.
 - Login and access features are Better Auth plugins on `apps/api/src/auth.ts`.
 - No real data in the repository: there is no data file in `apps/` or `packages/`; a seed data file lives only in the gitignored `.loctx/` and the database.
@@ -19,7 +19,7 @@ Allot — a self-hosted web app for personal money management: splitting the mon
 ## Stack and commands
 
 - Vue 3.5 + Vite 8 + TypeScript 6 + Tailwind CSS 4 (styles only through its classes; CSS files by kind in `apps/web/src/styles/`) · Hono 4 on Node · Drizzle ORM + postgres.js · PostgreSQL 16 · Better Auth 1.7 · zod 4 · Playwright. Node 26 in Docker, ≥ 24 on the host.
-- **pnpm** only (`packageManager` in `package.json`); never npm or yarn, no `package-lock.json`. Dependencies pinned to exact versions (`pnpm add -E [--filter @allot/<web|api|core>]`; workspace-wide tools in the root `devDependencies`); the lockfile changes in the same commit as `package.json` and `pnpm install --frozen-lockfile` must pass. Build scripts run only for packages set to `true` under `allowBuilds` in `pnpm-workspace.yaml`. `minimumReleaseAge` rejects versions under a day old: take the newest that passes, never add `minimumReleaseAgeExclude`.
+- **pnpm** only (`packageManager` in `package.json`); never npm or yarn, no `package-lock.json`. Dependencies pinned to exact versions (`pnpm add -E [--filter @allot/<web|api|core>]`; workspace-wide tools in the root `devDependencies`); the lockfile changes in the same commit as `package.json` and `pnpm install --frozen-lockfile` must pass. Build scripts run only for packages set to `true` under `allowBuilds` in `pnpm-workspace.yaml`; add a package there only when it needs one. `minimumReleaseAge` rejects versions under a day old: take the newest that passes, never add `minimumReleaseAgeExclude`.
 
 | Command | What |
 |---|---|
@@ -40,7 +40,7 @@ Gates run before every commit and push through **lefthook** (`lefthook.yml` → 
 Order of a change: work on the branch → test on **:15174** → stage **:15173** for the user → release.
 This machine's servers, ports, data and backups (local, gitignored): @.loctx/machine.local.md
 
-- **:15174 — the throwaway test server.** Every E2E, API check and screen check runs here, never on :15173. Container `allot-rc` on the dev compose network, read-only, its own database `allot_rc` (non-superuser role) and a seeded test account; it runs the branch built as `allot:test` or a released image and may be wiped freely. One check uses it at a time. Take it down when the work is released: `bash scripts/test-server/down.sh`.
+- **:15174 — the throwaway test server.** Every E2E, API check and screen check runs here, never on :15173. Container `allot-rc` on the dev compose network, read-only, its own database `allot_rc` (non-superuser role) and a seeded test account; it runs the branch built as `allot:test` or a released image and may be wiped freely. One check uses it at a time: a delegated role is told it is the only one on :15174, and a second check waits. Take it down when the work is released: `bash scripts/test-server/down.sh`.
 - **:15173 — the staging stack the user looks at** (`docker/compose.dev.yaml`). No test run and no test data ever go against it. It serves a **built snapshot of one commit**, never the working tree, and is updated only with `bash scripts/test-server/stage.sh [<commit>]` from the main checkout (it archives and builds the commit into `.loctx/staging/<sha>/`, backs up the database and recreates api and web). Never `up --build` it by hand. Stage the work when it is done so the user can check.
 - `docker/compose.yaml` is the production example and uses `docker/.env`, the user's real values: never create or read that file, never start it locally.
 - **A release is done only when** the published image passed its check on :15174, :15173 is staged to the release commit, :15174 is down, and the release's GitHub page is in the state the user asked for (rc: draft prerelease; stable: published). Report it done after all four, each with its log.
