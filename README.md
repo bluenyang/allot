@@ -17,7 +17,7 @@ Allot은 **직접 서버에 띄워 쓰는 개인 재무 앱**이다. 통장 잔�
 - **AI 연결** — MCP로 연결한 AI 앱이 데이터를 읽고 변경을 **제안**한다. 제안은 **대기 중인 변경**에서 내가 확인하기 전까지 아무것도 바꾸지 않는다.
 - 한국어·영어 화면, 라이트·다크, 휴대폰 화면, CSV 내보내기, 검색과 알림.
 
-## 설치
+## 운영 배포
 
 필요한 것: Docker, PostgreSQL 16, 그리고 공개 주소라면 HTTPS를 끝내 주는 리버스 프록시(예시 compose는 Traefik을 쓴다).
 
@@ -53,7 +53,7 @@ CREATE ROLE allot LOGIN PASSWORD '<password>' NOSUPERUSER NOBYPASSRLS NOCREATERO
 CREATE DATABASE allot OWNER allot;
 ```
 
-### 마스터 키
+### 암호화 키
 
 외부 로그인 토큰과 관리 화면에서 넣은 client secret은 사용자마다의 데이터 키로 암호화되고, 데이터 키는 `ALLOT_MASTER_KEY`로 포장된다. 키는 **DB 백업과 다른 곳에** 보관한다. 금액·이름 같은 데이터는 암호화 대상이 아니라 키를 잃어도 남는다.
 
@@ -83,7 +83,10 @@ Allot은 MCP 서버다(`https://<your-host>/mcp`). AI 앱이 내 수입·흐름�
 
 - **OAuth**: 관리 › 로그인 방식에서 "외부 앱이 OAuth로 연결하게 허용"을 켠다(서버 주소가 https여야 한다). 앱에 주소만 넣으면 Allot 로그인·동의 화면이 열린다.
 - **API 키**: 설정 › AI·연동에서 만든다(이름·만료일·권한).
-- 앱별 방법(claude.ai, Claude Code, ChatGPT, Codex, Gemini CLI 등)과 복사할 명령은 앱 안의 **설정 › AI·연동 › 앱 연결**에 있다. 이 저장소는 Claude Code 플러그인 마켓플레이스이기도 하다(`/plugin marketplace add bluenyang/allot`). 도구 목록은 로그인 뒤 `/api/docs`에서 본다.
+
+### 앱별 방법
+
+- claude.ai, Claude Code, ChatGPT, Codex, Gemini CLI 등 앱마다의 단계와 복사할 명령은 앱 안의 **설정 › AI·연동 › 앱 연결**에 있다. 이 저장소는 Claude Code 플러그인 마켓플레이스이기도 하다(`/plugin marketplace add bluenyang/allot`). 도구 목록은 로그인 뒤 `/api/docs`에서 본다.
 
 ## 더 보기
 
