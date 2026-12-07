@@ -2,7 +2,7 @@
 id: "024"
 slug: monorepo-structure
 version: 0.1.10
-status: in-progress
+status: done
 intents: []
 ---
 # 모노레포로 나누고, 파일은 성격과 도메인대로
