@@ -16,14 +16,15 @@ look is its tokens, never a CSS colour in a screen.
    carries the name.
 5. **Icon buttons** have an `aria-label`, the drawn tooltip (never the browser `title`) and a round hover ground.
 6. **Drawn pickers**: no native `select`, `date` or `month` input (`Dropdown`, `MonthPicker`, `DateField`).
-7. **No side box.** The body is a card grid (2–3 columns wide, 1 on a phone); details open in a big dialog, a bottom
-   sheet on a phone.
+7. **The info box shows, the dialog edits.** The box on the right (`InfoPanel`, a bottom sheet on a phone) holds
+   the at-a-glance lists and the details of the chosen row and never a form; every form opens in a big dialog. The
+   screen's subject is visible on arrival in a ~1500×800 window.
 8. **Short copy.** Card titles are short nouns; an explanation goes in the `?` help bubble next to the title, not in a
    sentence on the card. Lines that state a number or a state stay.
 9. **Cut with "…" only when out of room**, and then the whole text in the tooltip (`Ell.vue`); never a break inside a
    word (`word-break: keep-all` on titles).
-10. **Number tiles are buttons**: name above, large amount, one line below, a `>` mark; a link to another screen is one
-    `↗` icon button named "○○ 열기".
+10. **Number tiles are buttons**: name above, large amount, one line below, a `>` mark. A link to another screen is
+    the one `OpenLink` button — "전체보기 ↗", named "○○ 열기" — and a list with such a link shows only a few rows.
 11. **No lost inputs**: a redrawn input accepts and stores every value the old one did, and an E2E saves an old value
     and reads it back.
 12. **Same role, same shape** on every page: one tab style, one dialog, one list row.
