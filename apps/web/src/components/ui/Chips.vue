@@ -18,7 +18,7 @@ function press(id: K) {
 
 <template>
   <div
-    class="flex flex-wrap gap-1.5 max-[760px]:data-hchips:-mx-4 max-[760px]:data-hchips:flex-nowrap max-[760px]:data-hchips:overflow-x-auto max-[760px]:data-hchips:px-4 max-[760px]:data-hchips:pt-0 max-[760px]:data-hchips:pb-0.5"
+    class="flex flex-wrap gap-1.5 max-[760px]:data-hchips:-mx-4 max-[760px]:data-hchips:scroll-px-4 max-[760px]:data-hchips:flex-nowrap max-[760px]:data-hchips:overflow-x-auto max-[760px]:data-hchips:px-4 max-[760px]:data-hchips:pt-0 max-[760px]:data-hchips:pb-0.5"
     role="radiogroup"
     :aria-label="labelledby ? undefined : label"
     :aria-labelledby="labelledby"

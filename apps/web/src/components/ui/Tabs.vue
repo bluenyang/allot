@@ -51,7 +51,7 @@ async function key(e: KeyboardEvent, i: number) {
         v-for="(x, i) in items"
         :key="x.id"
         :class="[
-          '-mb-px inline-flex items-center gap-2 rounded-none border-0 border-b-2 bg-transparent py-0 whitespace-nowrap',
+          '-mb-px inline-flex items-center gap-2 rounded-none border-0 border-b-2 bg-transparent py-0 whitespace-nowrap focus-visible:outline-offset-[-3px]',
           sub ? 'h-9 px-3 text-13' : 'h-11 px-3.5 text-14',
           x.id === model
             ? 'border-b-brand font-bold text-brand'
