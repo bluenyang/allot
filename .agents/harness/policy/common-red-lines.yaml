@@ -20,7 +20,7 @@ rules:
     # each command alone or with arguments becomes a deny rule; reins adds pushes to the default branch and tag pushes (--tags, --follow-tags, refs/tags/)
     commands: ['gh pr merge', 'npm publish', 'pnpm publish', 'yarn publish', 'yarn npm publish', 'bun publish', 'gh release create', 'gh workflow run']
   - id: C7
-    text: Reversing a recorded decision (knowledge/) without the user.
+    text: Reversing a recorded decision (in a spec, a plan or AGENTS.md) without the user.
   - id: C8
     text: Raising again a proposal the user rejected.
   - id: C9
