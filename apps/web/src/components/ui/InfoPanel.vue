@@ -27,33 +27,31 @@ defineProps<{
   >
     <div
       v-if="amount !== undefined"
-      class="flex items-start justify-between gap-2.5 border-b border-line pt-4 pr-3 pb-3 pl-4"
+      class="flex flex-col gap-1 border-b border-line pt-4 pr-3 pb-3 pl-4"
     >
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <small
-          v-if="kind"
-          class="text-12 text-ink-3"
-          >{{ kind }}</small
-        >
-        <h2 class="m-0 text-19 font-bold wrap-anywhere break-keep">
-          {{ title
+      <!-- the kind beside the actions; the name, the amount and its line below on the box's whole width, so a wide
+           action row never squeezes them -->
+      <div class="flex min-h-8 items-start justify-between gap-2.5">
+        <small class="flex min-w-0 flex-1 items-center self-center text-12 text-ink-3"
+          >{{ kind
           }}<HelpButton
             v-if="help"
+            class="-my-1.5"
             :text="help"
-          />
-        </h2>
-        <b
-          class="text-22 font-bold whitespace-nowrap tabular-nums"
-          :class="amountColor ?? 'text-ink'"
-          >{{ amount }}</b
-        >
-        <small
-          v-if="sub"
-          class="text-12 text-ink-3"
-          >{{ sub }}</small
-        >
+        /></small>
+        <slot name="actions" />
       </div>
-      <slot name="actions" />
+      <h2 class="m-0 text-19 font-bold wrap-anywhere break-keep">{{ title }}</h2>
+      <b
+        class="text-22 font-bold whitespace-nowrap tabular-nums"
+        :class="amountColor ?? 'text-ink'"
+        >{{ amount }}</b
+      >
+      <small
+        v-if="sub"
+        class="text-12 text-ink-3"
+        >{{ sub }}</small
+      >
     </div>
     <div
       v-else

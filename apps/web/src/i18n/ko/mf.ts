@@ -40,7 +40,8 @@ export const mfKo = {
     billOf: '{name} 대금',
     line: {
       poolOut: '{pay}에서 함께 나눔',
-      poolIn: '{name} · 다른 통장으로 들어와 여기서 나눔',
+      // the line under it says the account it comes through ("○○에서")
+      poolIn: '{name}',
       try: '실수령 바꿔 봄 (저장 안 함)',
       card: '카드 대금 몫',
       rest: '여유 전부',
