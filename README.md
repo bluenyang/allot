@@ -35,7 +35,7 @@ docker compose -f docker/compose.dev.yaml exec api pnpm db:admin   # 관리자 �
 ```
 
 - 서비스: `web`(빌드한 화면, 15173을 LAN에 공개), `api`, `db`(PostgreSQL 16), `dex`(테스트용 OIDC, 사용자는 `docker/dex/config.yaml`). 밖으로 열리는 포트는 15173 하나다.
-- `stage.sh`는 작업 트리가 아니라 커밋 하나를 `git archive`로 꺼내 `~/.local/share/allot/staging/<sha>/`에서 빌드하고, DB를 `.loctx/backup/`에 백업한 뒤 api·web을 다시 띄운다. 체크아웃을 고쳐도 :15173은 그대로다.
+- `stage.sh`는 작업 트리가 아니라 커밋 하나를 `git archive`로 꺼내 `~/.local/share/allot/staging/<sha>/`에서 빌드하고, DB를 백업한 뒤 api·web을 다시 띄운다. 체크아웃을 고쳐도 :15173은 그대로다.
 - `BETTER_AUTH_URL`은 이 컴퓨터의 LAN 주소(`http://<IP>:15173`)로 둔다. Dex의 issuer가 그 주소 + `/dex`라서 `localhost`면 api가 Dex에 닿지 못한다.
 - `pnpm db:seed [파일]`은 데이터 파일(로컬 전용)을 id 기준으로 upsert하고 로그인 계정을 만든다. `--replace-admin <예전 이메일>`로 관리자 이메일을 바꾼다.
 - 호스트에서 직접 돌리려면 `pnpm dev`(Vite, `/api`는 localhost:3000으로)와 `pnpm dev:api`(`DATABASE_URL` 등 env 필요).
