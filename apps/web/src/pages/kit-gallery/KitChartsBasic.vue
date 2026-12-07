@@ -7,6 +7,7 @@ import Kpi from '../../components/ui/Kpi.vue'
 import KpiRow from '../../components/ui/KpiRow.vue'
 import MonthPicker from '../../components/ui/MonthPicker.vue'
 import RatioBar from '../../components/ui/RatioBar.vue'
+import StatTile from '../../components/ui/StatTile.vue'
 import { mark as markColour } from '../../components/ui/tone'
 import { KPIS3, RATIO } from './data/kit-charts-basic'
 import { NOW, band, KPIS4, dbars } from './data/shared'
@@ -73,6 +74,51 @@ import { ym } from './state'
           :lines="k.lines"
           :link="'link' in k ? k.link : undefined"
       /></KpiRow>
+    </div>
+  </Card>
+  <Card
+    title="숫자 칸의 작은 그림"
+    help="달 추이가 없는 칸도 비어 보이지 않게: 진행 막대(meter, 전체 중 얼마 · 잴 것이 없으면 점선 빈 막대와 '아직 없음'), 작은 막대(bars, 항목·달마다 하나 · 말풍선)."
+  >
+    <div
+      class="grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-3.5 px-4.5 py-4 max-[760px]:grid-cols-[1fr]"
+    >
+      <StatTile
+        tone="bal"
+        label="항목 수"
+        value="4개"
+        sub="구간별 금액이 있는 항목 0개"
+        :bars="{
+          label: '항목별 금액',
+          values: [
+            { v: 300000, tip: '식비 ₩300,000' },
+            { v: 200000, tip: '교통 ₩200,000' },
+            { v: 150000, tip: '용돈 ₩150,000' },
+            { v: 100000, tip: '통신 ₩100,000' },
+          ],
+        }"
+      />
+      <StatTile
+        tone="bal"
+        label="생활비 통장 버퍼"
+        value="₩300,000"
+        sub="버퍼 사용 중 ₩90,000 · 남은 버퍼 ₩210,000"
+        :meter="{ value: 90000, max: 300000, label: '버퍼 사용 30%', caption: '30%' }"
+      />
+      <StatTile
+        tone="out"
+        label="다음 이체"
+        value="2026-12-26"
+        sub="생활비 ₩750,000"
+        :meter="{ value: 12, max: 30, label: '다음 이체까지 18일', caption: 'D-18' }"
+      />
+      <StatTile
+        tone="rest"
+        label="목표까지"
+        value="목표 없음"
+        sub="상품에 목표 금액을 정하면 보여요"
+        :meter="{ value: 0, max: 0, label: '목표 없음' }"
+      />
     </div>
   </Card>
   <Card
