@@ -18,8 +18,8 @@ AGENTS.md is read by every agent at the start of every session, and by everyone 
 | a procedure (how to plan, review, release) | a skill under `.agents/skills/` |
 | the current work, progress, what is done and what is next | the roadmap: `docs/ROADMAP.md` when settled, `.loctx/intent/` and `.loctx/ROADMAP.local.md` for ideas |
 | a plan for one version | that version's spec and plans under `.agents/spec/` |
-| a decision and its reason | a knowledge candidate for `.agents/knowledge/` — proposed, written when the user accepts it |
-| a decision made once, for one piece of work | that work's spec or plan, or `.loctx/history/<version>.md` |
+| a decision and its reason | a one-line rule in the project sections of AGENTS.md — proposed, written when the user accepts it |
+| a decision made once, for one piece of work | that work's spec or plan, or its pull request's completion report |
 | personal notes, this machine's settings | `.loctx/` |
 | how to contribute | `CONTRIBUTING.md` |
 | a long explanation of the design | a document under `docs/`, linked from AGENTS.md in one line |
