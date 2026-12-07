@@ -1032,3 +1032,22 @@
   valid_while:
     - spec: "022"
     - file: "apps/web/src/lib/store.ts"
+- file: tests/e2e/shell-header.spec.ts
+  title: "(spec 025 R-1–R-4) the header holds search, notices, the account and sign-out; the sidebar no longer does, and the header stays at the top while the page scrolls"
+  reason: "spec 025 R-1–R-4 (the fixed header; the user, 2026-12-07: 알림, 검색, 계정 관련은 고정 헤더를 두고 헤더에) -> guards shell/TopBar.vue and Sidebar.vue"
+  valid_while:
+    - spec: "025"
+    - file: "apps/web/src/components/shell/TopBar.vue"
+- file: tests/e2e/shell-header.spec.ts
+  title: "(spec 025 R-3) the account menu by keyboard: 로그인·보안 goes to the settings tab, 관리 to the admin screen; a user who is not an admin has no 관리"
+  reason: "spec 025 R-3, D-1 (the account menu: 로그인·보안, 관리 for an admin only, no sign-out inside) -> guards shell/AccountMenu.vue and ui/Menu.vue"
+  valid_while:
+    - spec: "025"
+    - file: "apps/web/src/components/shell/AccountMenu.vue"
+    - file: "apps/web/src/components/ui/Menu.vue"
+- file: tests/e2e/shell-header.spec.ts
+  title: "(spec 025 R-5, R-6) the workspace switcher sits at the bottom of the sidebar and cannot be pressed, open or folded"
+  reason: "spec 025 R-5, R-6 (a disabled workspace switcher until 0.1.11; the user, 2026-12-07: Workspace 전환기를 비활성화인 채로) -> guards shell/WorkspaceSwitcher.vue"
+  valid_while:
+    - spec: "025"
+    - file: "apps/web/src/components/shell/WorkspaceSwitcher.vue"
