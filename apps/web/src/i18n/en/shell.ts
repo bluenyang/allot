@@ -52,6 +52,12 @@ export const shellEn = {
     roleAdmin: 'Admin',
     roleUser: 'User',
     logout: 'Sign out',
+    // the fixed header and the workspace switcher (spec 025)
+    header: 'Top bar',
+    accountMenu: 'Account menu',
+    workspace: 'Workspace',
+    workspaceName: 'My workspace',
+    workspaceKind: 'Personal',
     sideWidth: 'Sidebar width',
     sideWidthHint: 'Drag to resize · double-click for the default width',
     prevMonth: 'Previous month',

@@ -5,6 +5,7 @@ import BottomNav from '../../components/shell/BottomNav.vue'
 import MoreSheet from '../../components/shell/MoreSheet.vue'
 import PhoneHead from '../../components/shell/PhoneHead.vue'
 import Sidebar from '../../components/shell/Sidebar.vue'
+import TopBar from '../../components/shell/TopBar.vue'
 import Button from '../../components/ui/Button.vue'
 import Card from '../../components/ui/Card.vue'
 import Kpi from '../../components/ui/Kpi.vue'
@@ -23,7 +24,7 @@ const more = ref(false)
 <template>
   <Card
     title="사이드바 (펼침 · 접힘)"
-    desc="펼침 272px (끌어서 200–360, 두 번 누르면 272), 접힘 64px (아이콘 + 말풍선). 접기 버튼은 늘 같은 자리."
+    desc="펼침 272px (끌어서 200–360, 두 번 누르면 272), 접힘 64px (아이콘 + 말풍선). 로고 줄은 헤더와 같은 56px. 맨 아래 워크스페이스 전환기는 준비 중 (누를 수 없음)."
   >
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
       <div class="flex flex-wrap items-center items-stretch! gap-2.5 gap-4!">
@@ -34,19 +35,17 @@ const more = ref(false)
             v-model:theme="gTheme"
             page="flow"
             :pending="5"
-            :user="USER"
             :folded="sbFold"
             :width="sbW"
             frame
             @fold="sbFold = !sbFold"
             @width="(w) => (sbW = w)"
-            @logout="() => {}"
           />
           <div
             class="flex min-w-0 flex-1 items-center justify-center p-4 text-center text-12 text-ink-3"
           >
             펼친 사이드바: 무리 이름 (개요 · 예산 · 관리), 고른 메뉴 = 옅은 초록, 대기 중인 변경
-            개수는 경고 색
+            개수는 경고 색. 검색·알림·계정은 헤더에
           </div>
         </div>
         <div
@@ -56,12 +55,10 @@ const more = ref(false)
             v-model:theme="gTheme"
             page="flow"
             :pending="5"
-            :user="USER"
             :folded="sbFold2"
             :width="272"
             frame
             @fold="sbFold2 = !sbFold2"
-            @logout="() => {}"
           />
           <div
             class="flex min-w-0 flex-1 items-center justify-center p-4 text-center text-12 text-ink-3"
@@ -69,6 +66,26 @@ const more = ref(false)
             접힌 사이드바: 아이콘만, 이름은 말풍선 (올림·Tab)
           </div>
         </div>
+      </div>
+    </div>
+  </Card>
+  <Card
+    title="고정 헤더 (데스크톱)"
+    desc="내용 칸 위, 내려도 맨 위. 왼쪽 검색 (Ctrl+K), 오른쪽 알림 · 계정 메뉴 · 로그아웃. 계정 메뉴: 이름 · 이메일 · 역할, 로그인·보안, 관리 (관리자만)."
+  >
+    <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
+      <div class="overflow-hidden rounded-[10px] border border-line-2 bg-page">
+        <TopBar
+          :user="USER"
+          frame
+        />
+      </div>
+      <div class="h-72 rounded-[10px] border border-line-2 bg-page">
+        <TopBar
+          :user="USER"
+          menu-shown
+          frame
+        />
       </div>
     </div>
   </Card>
@@ -123,8 +140,7 @@ const more = ref(false)
           />
         </div>
         <p class="m-0 min-w-50 flex-1 text-12 leading-[1.5] text-ink-3">
-          데스크톱 머리 (.dhead): 위치 (예산 / 지출). 휴대폰 머리 (.mbar): 로고 + 화면 이름 + 주
-          버튼 하나. 사이드바·데스크톱 머리는 휴대폰에서 숨김.
+          휴대폰 머리 (.mbar): 화면 이름 + 검색 · 알림 · 테마. 사이드바·고정 헤더는 휴대폰에서 숨김.
         </p>
       </div>
     </div>
