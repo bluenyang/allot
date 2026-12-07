@@ -97,6 +97,8 @@ export const subscriptionsKo = {
     yearlyTotal: '연 환산 합계',
     unverifiedCount: '영수증 미확인',
     appliedFx: '적용 환율',
+    verifiedShare: '영수증 확인 {n}/{m}개',
+    usdShare: '외화 구독 {n}/{m}개',
     activeN: '활성 {n}',
     yearlyN: '연간 결제 {n}건',
     needCheck: '확인 필요',

@@ -5,14 +5,33 @@
 // ground, the amount in the warning colour and a chip (⚠ + `warn` text) under the amount. A line with a `tip` keeps its
 // longer sentence in the drawn tooltip.
 // `trend` (2026-12-06, Tremor's KPI card): the tile's months as a spark area across its full width under the number, in
-// the tile's colour (src/lib/trend.ts).
+// the tile's colour (src/lib/trend.ts). A tile without months gets a small drawing instead, so no tile looks empty (rc.3,
+// the user 2026-12-08: "작은 그림을 두거나 뭘가 채워 넣어라"): `meter`, a progress bar with its caption (a value of its
+// whole: a buffer used, a goal reached, the days to a transfer), an empty dashed track when there is nothing to measure;
+// `bars`, one small bar per part (an item, a month), each with its tooltip.
+import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
+import { t } from '../../i18n'
 import { vTip } from '../../lib/tooltip'
 import type { Trend } from '../../lib/trend'
 import Icon from './Icon.vue'
 import SparkArea from './SparkArea.vue'
 import { TONE_CLASS, markText, type Tone } from './tone'
+
+export interface TileMeter {
+  value: number
+  /** the whole; 0 or less = nothing to measure (an empty dashed track) */
+  max: number
+  /** what the bar says, for a screen reader and the tooltip */
+  label: string
+  /** the short words at the bar's right end (a percent, D-18) */
+  caption?: string
+}
+export interface TileBars {
+  values: readonly { v: number; tip: string }[]
+  label: string
+}
 
 const props = defineProps<{
   tone: Tone
@@ -22,8 +41,16 @@ const props = defineProps<{
   warn?: string
   link?: { label: string; to: RouteLocationRaw }
   trend?: Trend
+  meter?: TileMeter
+  bars?: TileBars
 }>()
 const tag = props.link ? RouterLink : 'div'
+const fill = computed(() =>
+  props.meter && props.meter.max > 0
+    ? `${Math.min(100, Math.max(0, (props.meter.value / props.meter.max) * 100))}%`
+    : '0%',
+)
+const barMax = computed(() => Math.max(0, ...(props.bars?.values.map((b) => b.v) ?? [])))
 </script>
 
 <template>
@@ -92,5 +119,41 @@ const tag = props.link ? RouterLink : 'div'
       :from="trend.from"
       :color="markText(warn ? 'warn' : tone)"
     />
+    <span
+      v-else-if="meter"
+      v-tip="meter.label"
+      class="mt-auto flex flex-col gap-1 pt-2"
+      role="img"
+      :aria-label="meter.label"
+      data-testid="tile-meter"
+    >
+      <span
+        class="relative block h-2 overflow-hidden rounded-full"
+        :class="meter.max > 0 ? 'bg-soft' : 'border border-dashed border-line-2'"
+        ><span
+          v-if="meter.max > 0"
+          class="absolute inset-y-0 left-0 rounded-full"
+          :class="TONE_CLASS[warn ? 'warn' : tone].mark"
+          :style="{ width: fill }"
+      /></span>
+      <span class="self-end text-11 font-semibold text-ink-3 tabular-nums">{{
+        meter.max > 0 ? meter.caption : t('kit.tileNoData')
+      }}</span>
+    </span>
+    <span
+      v-else-if="bars"
+      class="mt-auto flex h-11 items-end gap-1 pt-2"
+      role="img"
+      :aria-label="bars.label"
+      data-testid="tile-bars"
+    >
+      <span
+        v-for="(b, i) in bars.values"
+        :key="i"
+        v-tip="b.tip"
+        class="min-w-1 flex-1 rounded-t-[3px] opacity-80"
+        :class="TONE_CLASS[tone].mark"
+        :style="{ height: `${barMax > 0 ? Math.max(6, (b.v / barMax) * 100) : 6}%` }"
+    /></span>
   </component>
 </template>

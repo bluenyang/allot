@@ -21,6 +21,7 @@ import { offDays } from '../../lib/holidays-lazy'
 import { monthDatesOf, thisYm } from '../../lib/month'
 import { localToday } from '../../lib/now'
 import { store } from '../../lib/store'
+import { amountBars, daysMeter, partMeter } from '../../lib/tile-draw'
 import { monthsAround, trendOf } from '../../lib/trend'
 import { view } from '../../lib/view'
 import {
@@ -124,6 +125,13 @@ export function useLivingPage() {
         sub: m('kpiCountSub', {
           n: store.livingItems.filter((x) => Object.keys(x.amounts ?? {}).length).length,
         }),
+        // each item's amount this month, the largest first
+        bars: amountBars(
+          [...lv.value.rows]
+            .sort((x, y) => y.amount - x.amount)
+            .map((r) => ({ name: r.item.name, v: r.amount })),
+          m('kpiCount'),
+        ),
       },
       g
         ? {
@@ -133,6 +141,12 @@ export function useLivingPage() {
             value: fmtMoney(g.buffer),
             sub: m('kpiBufferSub', { used: fmtMoney(g.used), left: fmtMoney(g.left) }),
             warn: g.left < 0 ? v('bufferShort') : undefined,
+            // how much of the buffer is in use
+            meter: partMeter(
+              g.used,
+              g.buffer,
+              m('kpiBufferSub', { used: fmtMoney(g.used), left: fmtMoney(g.left) }),
+            ),
           }
         : {
             k: 'buffer',
@@ -140,6 +154,7 @@ export function useLivingPage() {
             label: m('kpiBuffer'),
             value: t('budget.notLinked'),
             sub: m('kpiBufferNone'),
+            meter: partMeter(0, 0, m('kpiBufferNone')),
           },
       {
         k: 'next',
@@ -147,6 +162,12 @@ export function useLivingPage() {
         label: v('tileNext'),
         value: fmtDate(nextDate.value),
         sub: v('nextSub', { amount: fmtMoney(next) }),
+        // the days from the last transfer to the next
+        meter: daysMeter(
+          monthDatesOf(addYm(nextYm.value, -1)).transfer.date,
+          nextDate.value,
+          localToday(),
+        ),
       },
     ]
   })

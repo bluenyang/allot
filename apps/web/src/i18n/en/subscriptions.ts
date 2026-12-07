@@ -99,6 +99,8 @@ export const subscriptionsEn = {
     yearlyTotal: 'Yearly total',
     unverifiedCount: 'Receipts to check',
     appliedFx: 'Applied rate',
+    verifiedShare: '{n} of {m} receipts checked',
+    usdShare: '{n} of {m} in a foreign currency',
     activeN: 'Active {n}',
     yearlyN: '{n} yearly',
     needCheck: 'Check',
