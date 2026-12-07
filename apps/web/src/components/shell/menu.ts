@@ -74,6 +74,8 @@ export const API_DOCS = '/api/docs'
 export const pageName = (id: string) => t(`shell.pages.${id}` as MessageKey)
 export interface ShellUser {
   name: string
+  /** shown under the name in the account menu when it is not the name (spec 025 D-3) */
+  email: string
   role: string
   admin: boolean
 }

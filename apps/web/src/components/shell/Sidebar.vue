@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// 사이드바 (spec 022 R-3). Open: the logo and the fold button, the menu by group (the chosen entry on the pale brand
-// ground, the pending count in the warning colours, an entry without a feature greyed with a 준비 중 badge), the theme
-// switch, settings and admin, the user with sign-out, and the grip on the edge (drag 200–360, ←/→ 16px, Home/End,
-// double-click for 272). Folded (64px): icons only, their names as drawn tooltips, a warning dot on 대기 중인 변경.
+// 사이드바 (spec 022 R-3, spec 025 R-4). Open: the logo and the fold button on a 56px row lined up with the header, the
+// menu by group (the chosen entry on the pale brand ground, the pending count in the warning colours, an entry without a
+// feature greyed with a 준비 중 badge), the theme switch, settings, the workspace switcher at the very bottom, and the
+// grip on the edge (drag 200–360, ←/→ 16px, Home/End, double-click for 272). Folded (64px): icons only, their names as
+// drawn tooltips, a warning dot on 대기 중인 변경. Search, notices, admin and the user are in the header (TopBar.vue).
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -12,17 +13,14 @@ import { SIDE } from '../../lib/sidebar'
 import { vTip } from '../../lib/tooltip'
 import Count from '../ui/Count.vue'
 import Icon from '../ui/Icon.vue'
-import IconButton from '../ui/IconButton.vue'
-import Kbd from '../ui/Kbd.vue'
 import Logo from '../ui/Logo.vue'
 import ThemeSwitch from '../ui/ThemeSwitch.vue'
-import { GROUPS, ICON, SOON, pageName, pathOf, type ShellUser } from './menu'
-import NoticeBell from './NoticeBell.vue'
+import { GROUPS, ICON, SOON, pageName, pathOf } from './menu'
+import WorkspaceSwitcher from './WorkspaceSwitcher.vue'
 
 const props = defineProps<{
   page: string
   pending: number
-  user: ShellUser | null
   folded: boolean
   width: number
   frame?: boolean
@@ -30,16 +28,9 @@ const props = defineProps<{
 const emit = defineEmits<{
   fold: []
   width: [px: number, done: boolean]
-  logout: []
-  search: []
-  notices: []
 }>()
 const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true })
 const soonLabel = (id: string) => `${pageName(id)} · ${t('shell.soon')}`
-const lower = computed(() => ['settings', ...(props.user?.admin ? ['admin'] : [])])
-/** The key hint fits in the search box only when the sidebar is wide enough. */
-const roomy = computed(() => props.width >= 248)
-const initial = computed(() => (props.user?.name || '?').slice(0, 1))
 const height = computed(() =>
   props.frame ? {} : { position: 'sticky' as const, top: 0, height: '100vh' },
 )
@@ -86,13 +77,15 @@ watch(() => props.folded, up)
 <template>
   <aside
     data-testid="side"
-    class="group/side relative flex max-w-full flex-none flex-col gap-4.5 border-r border-line bg-card px-3.5 py-5.5 max-[760px]:hidden!"
+    class="group/side relative flex max-w-full flex-none flex-col gap-4.5 border-r border-line bg-card px-3.5 pt-0 pb-4 max-[760px]:hidden!"
     v-if="!folded"
     :class="{ '[cursor:col-resize] select-none': dragging }"
     :data-dragging="dragging || undefined"
     :style="{ width: `${width}px`, ...height }"
   >
-    <div class="brand flex items-center gap-2.5 pt-0.5 pr-1 pb-0 pl-2.5">
+    <div
+      class="brand -mx-3.5 flex h-14 flex-none items-center gap-2.5 border-b border-line pr-4.5 pl-6"
+    >
       <Logo word />
       <button
         v-tip="t('shell.foldClose')"
@@ -104,28 +97,6 @@ watch(() => props.folded, up)
       >
         <Icon name="m-fold" />
       </button>
-    </div>
-    <div class="flex items-center gap-1.5">
-      <button
-        v-tip="t('shell.searchOpen')"
-        class="flex h-9.5 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-ctl border border-line bg-field px-3 py-0 text-left text-14 text-ink-3 hover:bg-hover hover:text-ink-2"
-        type="button"
-        aria-haspopup="dialog"
-        :aria-label="t('shell.searchOpen')"
-        @click="emit('search')"
-      >
-        <Icon
-          name="search"
-          :size="16"
-        /><span class="min-w-0 flex-1 truncate">{{ t('shell.searchPlaceholder') }}</span
-        ><span
-          v-if="roomy"
-          class="flex flex-none gap-0.75"
-          aria-hidden="true"
-          ><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span
-        >
-      </button>
-      <NoticeBell @click="emit('notices')" />
     </div>
     <nav
       :aria-label="t('shell.menu')"
@@ -179,37 +150,12 @@ watch(() => props.folded, up)
       />
       <RouterLink
         class="flex min-h-9.5 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink no-underline hover:bg-hover"
-        v-for="id in lower"
-        :key="id"
-        :class="[{ 'on bg-nav-on font-bold! text-brand!': page === id }]"
-        :to="pathOf(id)"
-        :aria-current="page === id ? 'page' : undefined"
-        ><Icon :name="ICON[id]!" /><span>{{ pageName(id) }}</span></RouterLink
+        :class="[{ 'on bg-nav-on font-bold! text-brand!': page === 'settings' }]"
+        :to="pathOf('settings')"
+        :aria-current="page === 'settings' ? 'page' : undefined"
+        ><Icon :name="ICON.settings!" /><span>{{ pageName('settings') }}</span></RouterLink
       >
-      <div class="who flex items-center gap-2.5 px-2.5 pt-2.5 pb-0">
-        <span
-          aria-hidden="true"
-          class="grid h-8 w-8 flex-none place-items-center rounded-full bg-soft text-13 font-semibold text-label"
-          >{{ initial }}</span
-        >
-        <span class="flex min-w-0 flex-col"
-          ><b class="overflow-hidden text-13 text-ellipsis whitespace-nowrap">{{ user?.name }}</b
-          ><small class="text-12 text-ink-3">{{ user?.role }}</small></span
-        >
-        <button
-          v-tip="t('shell.logout')"
-          class="ml-auto grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent! p-0 text-ink-3 no-underline hover:bg-warn-box hover:text-warn-ink"
-          type="button"
-          :aria-label="t('shell.logout')"
-          @click="emit('logout')"
-        >
-          <Icon
-            name="logout"
-            :size="17"
-            :stroke="1.9"
-          />
-        </button>
-      </div>
+      <WorkspaceSwitcher class="mt-2.5" />
     </div>
     <div
       v-tip="t('shell.sideWidthHint')"
@@ -238,11 +184,7 @@ watch(() => props.folded, up)
     v-else
     :page="page"
     :pending="pending"
-    :lower="lower"
-    :initial="initial"
     :height="height"
     @fold="emit('fold')"
-    @search="emit('search')"
-    @notices="emit('notices')"
   />
 </template>

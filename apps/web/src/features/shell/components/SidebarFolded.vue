@@ -3,22 +3,20 @@ import type { StyleValue } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { GROUPS, ICON, SOON, pageName, pathOf } from '../../../components/shell/menu'
-import NoticeBell from '../../../components/shell/NoticeBell.vue'
+import WorkspaceSwitcher from '../../../components/shell/WorkspaceSwitcher.vue'
 import Icon from '../../../components/ui/Icon.vue'
-import IconButton from '../../../components/ui/IconButton.vue'
 import Logo from '../../../components/ui/Logo.vue'
 import { t } from '../../../i18n'
 import { vTip } from '../../../lib/tooltip'
 
 // The folded sidebar (64px): icons only, their names as drawn tooltips, a warning dot on 대기 중인 변경 (spec 022 R-3).
+// As the open one (spec 025 R-6): the logo on a 56px row lined up with the header, settings and the workspace tile below.
 defineProps<{
   page: string
   pending: number
-  lower: string[]
-  initial: string
   height: StyleValue
 }>()
-const emit = defineEmits<{ fold: []; search: []; notices: [] }>()
+const emit = defineEmits<{ fold: [] }>()
 const soonLabel = (id: string) => `${pageName(id)} · ${t('shell.soon')}`
 const pendingLabel = (id: string, pending: number) =>
   id === 'pending' && pending ? `${pageName(id)} ${pending}` : pageName(id)
@@ -27,12 +25,14 @@ const pendingLabel = (id: string, pending: number) =>
 <template>
   <aside
     data-testid="side"
-    class="relative flex w-16 flex-none flex-col items-center gap-3 border-r border-line bg-card px-0 py-4.5 max-[760px]:hidden!"
+    class="relative flex w-16 flex-none flex-col items-center gap-3 border-r border-line bg-card px-0 pt-0 pb-4.5 max-[760px]:hidden!"
     :aria-label="t('shell.menu')"
     :style="height"
   >
-    <div class="flex w-11 flex-col items-center gap-2 border-b border-b-line pb-2.5">
+    <div class="flex h-14 w-full flex-none items-center justify-center border-b border-line">
       <Logo />
+    </div>
+    <div class="flex w-11 flex-col items-center border-b border-b-line pb-2.5">
       <button
         v-tip="t('shell.foldOpen')"
         class="ml-0 inline-grid h-8 w-8 flex-none place-items-center rounded-[7px] border-0 bg-transparent p-0 text-ink-3 hover:bg-pale hover:text-ink max-[760px]:hidden!"
@@ -87,29 +87,19 @@ const pendingLabel = (id: string, pending: number) =>
       </template>
     </nav>
     <div class="mt-auto flex w-11 flex-col items-center gap-1 border-t border-t-line pt-2.5">
-      <IconButton
-        icon="search"
-        aria-haspopup="dialog"
-        :label="t('shell.searchOpen')"
-        @click="emit('search')"
-      />
-      <NoticeBell @click="emit('notices')" />
       <RouterLink
+        v-tip="pageName('settings')"
         class="relative flex h-10 min-h-10 w-11 items-center justify-center gap-0 rounded-ctl p-0 text-14 font-medium text-ink no-underline hover:bg-hover"
-        v-for="id in lower"
-        :key="id"
-        v-tip="pageName(id)"
-        :class="[{ 'on bg-nav-on font-bold! text-brand!': page === id }]"
-        :to="pathOf(id)"
-        :aria-current="page === id ? 'page' : undefined"
-        :aria-label="pageName(id)"
-        ><Icon :name="ICON[id]!"
+        :class="[{ 'on bg-nav-on font-bold! text-brand!': page === 'settings' }]"
+        :to="pathOf('settings')"
+        :aria-current="page === 'settings' ? 'page' : undefined"
+        :aria-label="pageName('settings')"
+        ><Icon :name="ICON.settings!"
       /></RouterLink>
-      <span
-        aria-hidden="true"
-        class="grid h-8 w-8 place-items-center rounded-full bg-soft text-13 font-semibold text-label"
-        >{{ initial }}</span
-      >
+      <WorkspaceSwitcher
+        class="mt-1.5"
+        folded
+      />
     </div>
   </aside>
 </template>

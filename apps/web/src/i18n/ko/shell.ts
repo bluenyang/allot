@@ -50,6 +50,12 @@ export const shellKo = {
     roleAdmin: '관리자',
     roleUser: '사용자',
     logout: '로그아웃',
+    // the fixed header and the workspace switcher (spec 025)
+    header: '머리 막대',
+    accountMenu: '계정 메뉴',
+    workspace: '워크스페이스',
+    workspaceName: '내 워크스페이스',
+    workspaceKind: '개인',
     sideWidth: '사이드바 너비',
     sideWidthHint: '끌어서 너비 조정 · 두 번 클릭하면 기본 너비',
     prevMonth: '이전 달',

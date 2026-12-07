@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// The shell (spec 022 R-3): the sidebar (open or folded, src/components/shell/Sidebar.vue) with the theme switch, and on
-// a phone the head bar (name and theme), the bottom bar and the 더보기 sheet. Each screen owns its head (PageHead). The width and folding are this browser's
+// The shell (spec 022 R-3): the sidebar (open or folded, src/components/shell/Sidebar.vue) with the theme switch, the fixed
+// header over the content column with search, notices, the account and sign-out (spec 025, TopBar.vue), and on a phone
+// the head bar (name and theme), the bottom bar and the 더보기 sheet. Each screen owns its head (PageHead). The width and folding are this browser's
 // (src/lib/sidebar.ts). A route with `meta.bare` (the kit gallery) shows without the shell.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
@@ -12,6 +13,7 @@ import NoticeDialog from './components/shell/NoticeDialog.vue'
 import PhoneHead from './components/shell/PhoneHead.vue'
 import SearchDialog from './components/shell/SearchDialog.vue'
 import Sidebar from './components/shell/Sidebar.vue'
+import TopBar from './components/shell/TopBar.vue'
 import Button from './components/ui/Button.vue'
 import Note from './components/ui/Note.vue'
 import Toast from './components/ui/Toast.vue'
@@ -42,6 +44,7 @@ const user = computed<ShellUser | null>(() =>
   me.value
     ? {
         name: me.value.name || me.value.email,
+        email: me.value.email,
         role: me.value.role === 'admin' ? t('shell.roleAdmin') : t('shell.roleUser'),
         admin: me.value.role === 'admin',
       }
@@ -63,9 +66,9 @@ const pageKey = computed(() =>
 /** What waits on 대기 중인 변경: AI proposals and goal cards. */
 const pendingN = computed(() => store.pendingProposals + goalCount.value)
 
-// 검색 (spec 013 S-19): the sidebar's box, the phone head's button, and Ctrl/⌘+K from anywhere.
+// 검색 (spec 013 S-19): the header's box, the phone head's button, and Ctrl/⌘+K from anywhere.
 const searchOpen = ref(false)
-// 알림 (spec 013 S-20): the bell of the sidebar and of the phone head opens the list of what needs the user.
+// 알림 (spec 013 S-20): the bell of the header and of the phone head opens the list of what needs the user.
 const noticesOpen = ref(false)
 const onSearchKey = (e: KeyboardEvent) => {
   if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
@@ -140,16 +143,18 @@ const toastAction = () => {
       v-model:theme="theme"
       :page="page"
       :pending="pendingN"
-      :user="user"
       :folded="sideFolded"
       :width="sideWidth"
       @fold="toggleSide"
       @width="setSideWidth"
-      @logout="logout"
-      @search="searchOpen = true"
-      @notices="noticesOpen = true"
     />
     <div class="flex min-w-0 flex-1 flex-col">
+      <TopBar
+        :user="user"
+        @search="searchOpen = true"
+        @notices="noticesOpen = true"
+        @logout="logout"
+      />
       <PhoneHead
         v-model:theme="theme"
         :title="pageName(page)"
