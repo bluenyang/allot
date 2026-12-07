@@ -16,7 +16,7 @@
 ## Layout
 
 - `.agents/` — committed: `spec/<NNN>_<slug>/` (`spec.md`, `plan.md` or `plan-<n>.md`), `harness/` (settings, gates, templates; `roles/` in the full profile), `skills/`, `audit/<version>.md` (the audits a person asks for). `intent/` and the audits up to 0.3 are records of the old flow: reference material, not current rules.
-- `.loctx/` — this machine only (gitignored): `intent/`, `ROADMAP.local.md`, `history/<version>.md`, `reports/`, `context/`, `bindings.local.yaml`, `delegation.local.md`.
+- `.loctx/` — this machine only (gitignored): `intent/`, `reports/`, `context/`, `bindings.local.yaml`, `delegation.local.md`.
 - `docs/ROADMAP.md` — the public roadmap.
 <!-- reins:end layout -->
 
