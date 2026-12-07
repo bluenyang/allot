@@ -16,18 +16,18 @@ changed in a release is in [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Released
 
-| Version | Date | What it brought |
-|---|---|---|
-| 0.1.0 | 2026-11-11 | PostgreSQL storage, sign-in, every item editable, Docker dev server, the name Allot, allocation as data, the release image |
-| 0.1.1 | 2026-11-12 | Security foundation: rows per user, row-level security, change sets with revert, HTTPS in the production example |
-| 0.1.2 | 2026-11-16 | Sign-in with OIDC, GitHub, Google and password (each on or off), sign-up rules, admin menu; first redesign, weekend and holiday rules, schedule calendar |
-| 0.1.3 | 2026-11-17 | MCP read tools with API keys; UI language |
-| 0.1.4 | 2026-11-21 | MCP write tools with preview and revert; redesign of every screen and a design system |
-| 0.1.5 | 2026-11-22 | One-off spending: lump sum, split payment, installments, in KRW or USD; the Spending menu |
-| 0.1.6 | 2026-11-23 | Routing with history URLs; old addresses keep working |
-| 0.1.7 | 2026-11-23 | Living, Savings and Investment screens; accounts with balances, targets, limits and buffers; paying from a buffer; search, notifications, CSV export and the other "coming soon" features (fix.1: 2026-11-24) |
-| 0.1.8 | 2026-11-25 | At-a-glance screens; incomes as a list with expected and actual amounts |
-| 0.1.9 | 2026-11-26 | AI connection: MCP over OAuth at `/mcp`, plugins and skills for Claude, ChatGPT and Gemini, the in-app connection guide; notice marks kept on the account; adding a password to an external sign-in |
+| Release | What it brought |
+|---|---|
+| 0.1.0 released 2026-11-11 | PostgreSQL storage, sign-in, every item editable, Docker dev server, the name Allot, allocation as data, the release image |
+| 0.1.1 released 2026-11-12 | Security foundation: rows per user, row-level security, change sets with revert, HTTPS in the production example |
+| 0.1.2 released 2026-11-16 | Sign-in with OIDC, GitHub, Google and password (each on or off), sign-up rules, admin menu; first redesign, weekend and holiday rules, schedule calendar |
+| 0.1.3 released 2026-11-17 | MCP read tools with API keys; UI language |
+| 0.1.4 released 2026-11-21 | MCP write tools with preview and revert; redesign of every screen and a design system |
+| 0.1.5 released 2026-11-22 | One-off spending: lump sum, split payment, installments, in KRW or USD; the Spending menu |
+| 0.1.6 released 2026-11-23 | Routing with history URLs; old addresses keep working |
+| 0.1.7 released 2026-11-23 | Living, Savings and Investment screens; accounts with balances, targets, limits and buffers; paying from a buffer; search, notifications, CSV export and the other "coming soon" features (0.1.7-fix.1 released 2026-11-24) |
+| 0.1.8 released 2026-11-25 | At-a-glance screens; incomes as a list with expected and actual amounts |
+| 0.1.9 released 2026-11-26 | AI connection: MCP over OAuth at `/mcp`, plugins and skills for Claude, ChatGPT and Gemini, the in-app connection guide; notice marks kept on the account; adding a password to an external sign-in |
 
 ## 0.1.10 — in work
 
@@ -35,8 +35,8 @@ Fixes found in real use, the month's basis, and every screen redesigned.
 
 | Stage | Scope |
 |---|---|
-| rc.1 (released 2026-11-27) | The calculation: a weekend and holiday rule per date, a card's usage period, the month's basis (calendar month, a card's period, or pay day to pay day), the month a card bill counts in, the plan in force on the charge date, a subscription's way of paying (none, card or account) |
-| rc.2 (released 2026-12-02) | The design foundation, Overview, Money flow (income, allotment and outgo), regular transfers between accounts, the salary's account |
+| 0.1.10-rc.1 released 2026-11-27 | The calculation: a weekend and holiday rule per date, a card's usage period, the month's basis (calendar month, a card's period, or pay day to pay day), the month a card bill counts in, the plan in force on the charge date, a subscription's way of paying (none, card or account) |
+| 0.1.10-rc.2 released 2026-12-02 | The design foundation, Overview, Money flow (income, allotment and outgo), regular transfers between accounts, the salary's account |
 | rc.3 (next) | Expected and confirmed amounts with Spending and Income; a buffer purchase read as one payment and its refills; dates of charges from abroad in the user's time zone; whether a card-paying account will cover its next bill; a colour per account and outgo card on Money flow; every screen rebuilt on the new design with Tailwind; lint and format; the code split into a pnpm monorepo; a fixed header for search, notices and the account, and a disabled workspace switcher in the sidebar |
 | rc.4 | Living, Savings, Investment, Schedule, Pending changes and History; a proposal's preview ids kept when it is applied; a proposal goes stale only when what it depends on changed; a notice when an account's balance record is old |
 | rc.5 | Settings, Admin, sign-in, OAuth consent, the AI connection guide; a temporary password changed at the next sign-in; email patterns in the sign-up rule; the documents |
