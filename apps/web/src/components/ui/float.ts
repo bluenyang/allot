@@ -1,9 +1,10 @@
 // Where a popover goes (board _dd / _dp / _cpick `pref`): just under its trigger, above it when there is more room
-// there, kept 8px inside the screen. It floats (position: fixed), so it never pushes the fields around it.
+// there, kept 8px inside the screen. It floats (position: fixed), so it never pushes the fields around it. `end`: its
+// right edge on the trigger's (a menu at the right end of a bar).
 export function place(
   pop: HTMLElement,
   trigger: HTMLElement,
-  o: { minWidth?: number; maxHeight?: [number, number]; gap?: number } = {},
+  o: { minWidth?: number; maxHeight?: [number, number]; gap?: number; end?: boolean } = {},
 ) {
   const r = trigger.getBoundingClientRect()
   const vw = document.documentElement.clientWidth
@@ -18,7 +19,8 @@ export function place(
   const h = pop.offsetHeight
   const w = pop.offsetWidth
   const top = h > below && above > below ? Math.max(8, r.top - gap - h) : r.bottom + gap
-  pop.style.left = `${Math.round(Math.max(8, Math.min(r.left, vw - 8 - w)))}px`
+  const left = o.end ? r.right - w : r.left
+  pop.style.left = `${Math.round(Math.max(8, Math.min(left, vw - 8 - w)))}px`
   pop.style.top = `${Math.round(top)}px`
 }
 
