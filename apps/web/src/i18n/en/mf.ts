@@ -39,7 +39,8 @@ export const mfEn: MfMessages = {
     billOf: '{name} bill',
     line: {
       poolOut: 'Split together in {pay}',
-      poolIn: '{name} · comes into another account and is split here',
+      // the line under it says the account it comes through
+      poolIn: '{name}',
       try: 'Take-home tried (not saved)',
       card: 'Card bill share',
       rest: 'All the left over',

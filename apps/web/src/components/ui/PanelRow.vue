@@ -8,8 +8,9 @@ import type { MarkView } from './mark'
 import Mark from './Mark.vue'
 
 /** `receiptOff`: the row cannot take an actual amount here (faint receipt button); `plain`: a list with no marks at all
- *  (no empty mark and button places). The name and its line end in … when they run out of room, the whole text in the
- *  tooltip (spec 022 rule 9). */
+ *  (no empty mark and button places). The name ends in … when it runs out of room, the whole text in the tooltip (spec
+ *  022 rule 9); its line takes two lines before it is cut (`v-ell="2"`), so its date and account show (rc.3: the side
+ *  boxes' text was cut). */
 defineProps<{
   name: string
   sub?: string
@@ -41,8 +42,8 @@ defineEmits<{ receipt: [] }>()
         >{{ name }}</span
       ><small
         v-if="sub"
-        v-ell
-        class="block max-w-full min-w-0 overflow-hidden text-12 text-ellipsis whitespace-nowrap text-ink-3"
+        v-ell="2"
+        class="[display:-webkit-box] max-w-full min-w-0 overflow-hidden text-12 wrap-anywhere break-keep whitespace-normal text-ink-3 [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2]"
         >{{ sub }}</small
       ></span
     >
