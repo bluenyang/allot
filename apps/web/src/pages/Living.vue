@@ -15,6 +15,7 @@ import { computed, ref } from 'vue'
 import BudgetView from '../components/budget/BudgetView.vue'
 import HistoryTable from '../components/budget/HistoryTable.vue'
 import LivingItemEditor from '../components/budget/LivingItemEditor.vue'
+import HelpButton from '../components/ui/HelpButton.vue'
 import { useLivingPage } from '../features/living/useLivingPage'
 import { t } from '../i18n'
 import { fmtMoney } from '../lib/display'
@@ -90,10 +91,9 @@ const plans = computed(() => monthPlans(store, 'living', ym.value))
     @csv="exportCsv"
   >
     <template #split>
-      <b class="flex flex-wrap items-center gap-1.5 text-15 text-15! font-bold wrap-anywhere">{{
-        t('budget.itemsTotal')
-      }}</b>
-      <span class="text-12 text-ink-3">{{ m('splitHint') }}</span>
+      <b class="flex flex-wrap items-center gap-1.5 text-15 text-15! font-bold wrap-anywhere"
+        >{{ t('budget.itemsTotal') }}<HelpButton :text="m('splitHint')"
+      /></b>
     </template>
     <template #tab>
       <HistoryTable

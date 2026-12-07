@@ -21,6 +21,7 @@ const { targetOf, neededName, editOutgo, forecast } = useFlow()
   <PanelSection
     v-if="pickedAccount.needed"
     :title="t('mf.neededTitle', { name: targetOf(pickedAccount.needed.targetId)?.name ?? '' })"
+    :help="t('flow.modeHint.outgo')"
     data-testid="needed"
   >
     <template #right
@@ -39,7 +40,6 @@ const { targetOf, neededName, editOutgo, forecast } = useFlow()
         :amount="fmtMoney(l.amount)"
       />
     </div>
-    <span class="text-12 text-ink-3">{{ t('flow.modeHint.outgo') }}</span>
   </PanelSection>
 
   <PanelSection

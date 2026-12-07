@@ -84,7 +84,7 @@ const { goalBusy, goalError, keep, stop } = useGoalActions()
   >
     <PageHead
       :title="t('pending.title')"
-      :desc="t('pending.headDesc')"
+      :help="t('pending.headDesc')"
       :secondary="{ label: t('pending.manageKeys'), to: '/settings/ai' }"
     />
     <Note

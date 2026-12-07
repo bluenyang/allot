@@ -57,9 +57,8 @@ const { fxRows, curName, usesText, whyText, modeText, rateText, anyAuto, refresh
         data-testid="field-label"
         id="g-cur"
         class="m-0 block text-12 font-semibold text-label"
-        >{{ g('baseCurrency') }}</span
-      ><ReadValue aria-labelledby="g-cur">{{ c('baseFixed') }}</ReadValue
-      ><span class="text-12 text-ink-3">{{ c('baseNote') }}</span>
+        >{{ g('baseCurrency') }}<HelpButton :text="c('baseNote')" /></span
+      ><ReadValue aria-labelledby="g-cur">{{ c('baseFixed') }}</ReadValue>
     </div>
     <div
       data-testid="field"

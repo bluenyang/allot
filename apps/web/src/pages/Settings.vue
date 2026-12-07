@@ -13,6 +13,7 @@ import GeneralTab from '../components/settings/GeneralTab.vue'
 import SecurityTab from '../components/settings/SecurityTab.vue'
 import Button from '../components/ui/Button.vue'
 import ChoiceCards from '../components/ui/ChoiceCards.vue'
+import HelpButton from '../components/ui/HelpButton.vue'
 import PageHead from '../components/ui/PageHead.vue'
 import SectionNav, { type SectionItem } from '../components/ui/SectionNav.vue'
 import { t } from '../i18n'
@@ -195,14 +196,13 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
                 data-testid="field-label"
                 id="set-mode"
                 class="m-0 block text-12 font-semibold text-label"
-                >{{ t('settings.general.theme') }}</span
-              >
+                >{{ t('settings.general.theme') }}<HelpButton :text="t('settings.d22.modeHint')"
+              /></span>
               <ChoiceCards
                 v-model="mode"
                 :items="MODES"
                 labelledby="set-mode"
               />
-              <span class="text-12 text-ink-3">{{ t('settings.d22.modeHint') }}</span>
             </div>
           </section>
         </div>

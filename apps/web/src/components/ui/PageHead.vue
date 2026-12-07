@@ -4,10 +4,12 @@
 // button (`csv`: the bordered 42×42 icon button), a secondary button (`secondary`: outline, 120px, text only) and the one main
 // button (`add`: brand, 120px; `soon`: drawn but not there yet). A page passes data, never its own buttons, so no page
 // can restyle the head. On a phone the shell's head shows the name: the line, then the month and CSV on one row, then
-// the buttons on the next, left-aligned.
+// the buttons on the next, left-aligned. `help`: what the screen is for, as the ? tooltip after the name, never a
+// sentence under it (the line under the name holds the screen's figures only).
 import type { RouteLocationRaw } from 'vue-router'
 
 import Button from './Button.vue'
+import HelpButton from './HelpButton.vue'
 import IconButton from './IconButton.vue'
 import type { IconName } from './icons'
 import SoonButton from './SoonButton.vue'
@@ -23,6 +25,7 @@ export interface HeadAction {
 defineProps<{
   title: string
   desc?: string
+  help?: string
   csv?: { label: string; testid?: string }
   add?: HeadAction | false | null
   secondary?: HeadAction | false | null
@@ -34,7 +37,12 @@ defineEmits<{ csv: []; add: []; secondary: [] }>()
   <header class="flex flex-wrap items-center justify-between gap-3.5 max-[760px]:gap-2.5">
     <div class="flex min-w-0 flex-col gap-1">
       <h1 class="m-0 text-26 leading-[1.25] font-bold tracking-[-0.02em] max-[760px]:hidden">
-        {{ title }}
+        {{ title
+        }}<HelpButton
+          v-if="help"
+          class="align-[-3px]!"
+          :text="help"
+        />
       </h1>
       <p
         v-if="desc || $slots.desc"

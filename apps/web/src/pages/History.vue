@@ -44,7 +44,7 @@ const exportCsv = () => exportHistoryCsv(filters.shown.value, text, today)
   >
     <PageHead
       :title="t('history.title')"
-      :desc="t('history.headDesc')"
+      :help="t('history.headDesc')"
       :csv="{ label: t('history.csv'), testid: 'history-csv' }"
       :secondary="{ label: t('history.pendingLink'), to: '/pending' }"
       @csv="exportCsv"

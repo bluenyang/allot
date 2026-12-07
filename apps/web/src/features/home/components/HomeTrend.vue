@@ -12,7 +12,7 @@ const { trendBars, trendLabel, trendChange } = useHomeCtx()
 <template>
   <Card
     :title="t('dashboard.trend')"
-    :desc="t('dashboard.trendAux')"
+    :help="t('dashboard.trendAux')"
     data-testid="home-trend"
   >
     <div

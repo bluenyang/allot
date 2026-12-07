@@ -160,10 +160,8 @@ async function disconnect() {
         <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
             class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
-            >{{ t('settings.d22.tokenLife') }}</b
-          ><small class="text-12 wrap-anywhere text-ink-3">{{
-            t('settings.d22.tokenLifeNow')
-          }}</small></span
+            >{{ t('settings.d22.tokenLife')
+            }}<HelpButton :text="t('settings.d22.tokenLifeNow')" /></b></span
         ><SoonButton sm>{{ t('settings.d22.change') }}</SoonButton>
       </div>
       <div
@@ -173,10 +171,8 @@ async function disconnect() {
         <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
           ><b
             class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
-            >{{ t('settings.d22.redirects') }}</b
-          ><small class="text-12 wrap-anywhere text-ink-3">{{
-            t('settings.d22.redirectsNow')
-          }}</small></span
+            >{{ t('settings.d22.redirects')
+            }}<HelpButton :text="t('settings.d22.redirectsNow')" /></b></span
         ><SoonButton
           sm
           icon="plus"

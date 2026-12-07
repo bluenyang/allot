@@ -29,6 +29,7 @@ import { t } from '../../i18n'
 import { store } from '../../lib/store'
 import AccountDialog from '../account/AccountDialog.vue'
 import Button from '../ui/Button.vue'
+import HelpButton from '../ui/HelpButton.vue'
 import Note from '../ui/Note.vue'
 import OpenLink from '../ui/OpenLink.vue'
 import Seg from '../ui/Seg.vue'
@@ -156,7 +157,7 @@ const plans = computed(() => (saving ? [] : monthPlans(store, 'invest', ym.value
         data-testid="budget-split"
         @update:model-value="setSplit"
       />
-      <span class="text-12 text-ink-3">{{ m(ratio ? 'ratioHint' : 'amountHint') }}</span>
+      <HelpButton :text="m(ratio ? 'ratioHint' : 'amountHint')" />
     </template>
     <template #tab>
       <MaturityTable
