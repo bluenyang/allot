@@ -67,13 +67,13 @@ const {
             data-testid="field-label"
             id="g-unit"
             class="m-0 block text-12 font-semibold text-label"
-            >{{ g('amountUnit') }}</span
+            >{{ g('amountUnit') }}<HelpButton :text="g('amountUnitDesc')" /></span
           ><Seg
             class="flex-wrap!"
             v-model="amountUnit"
             :items="UNITS"
             labelledby="g-unit"
-          /><span class="text-12 text-ink-3">{{ g('amountUnitDesc') }}</span>
+          />
         </div>
         <div
           data-testid="field"
@@ -84,13 +84,13 @@ const {
             data-testid="field-label"
             id="g-neg"
             class="m-0 block text-12 font-semibold text-label"
-            >{{ g('negative') }}</span
+            >{{ g('negative') }}<HelpButton :text="g('negativeDesc')" /></span
           ><Seg
             class="flex-wrap!"
             v-model="negative"
             :items="NEGS"
             labelledby="g-neg"
-          /><span class="text-12 text-ink-3">{{ g('negativeDesc') }}</span>
+          />
         </div>
       </div>
       <div

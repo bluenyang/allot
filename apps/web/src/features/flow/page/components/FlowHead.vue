@@ -36,7 +36,7 @@ const {
 <template>
   <PageHead
     :title="t('flow.title')"
-    :desc="t('mf.headDesc')"
+    :help="t('mf.headDesc')"
     :csv="{ label: t('mf.csvLabel', { month: monthName }), testid: 'flow-csv' }"
     :add="{ label: t('mf.editSplit'), icon: 'pencil', testid: 'flow-edit' }"
     @csv="exportCsv"

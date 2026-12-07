@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HelpButton from '../../../components/ui/HelpButton.vue'
 import Pill from '../../../components/ui/Pill.vue'
 import SoonButton from '../../../components/ui/SoonButton.vue'
 import { t } from '../../../i18n'
@@ -22,10 +23,8 @@ import { t } from '../../../i18n'
       <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
         ><b
           class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
-          >{{ t('settings.d22.twoFactorApp') }}</b
-        ><small class="text-12 wrap-anywhere text-ink-3">{{
-          t('settings.d22.twoFactorDesc')
-        }}</small></span
+          >{{ t('settings.d22.twoFactorApp')
+          }}<HelpButton :text="t('settings.d22.twoFactorDesc')" /></b></span
       ><SoonButton sm>{{ t('settings.d22.turnOn') }}</SoonButton>
     </div>
   </section>

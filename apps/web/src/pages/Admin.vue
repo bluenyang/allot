@@ -165,7 +165,7 @@ async function providerDone(msg: string) {
   >
     <PageHead
       :title="t('admin.title')"
-      :desc="t('admin.desc')"
+      :help="t('admin.desc')"
       :add="
         tab === 'users'
           ? { label: t('admin.newAccountBtn'), icon: 'user-plus', testid: 'admin-new-user' }

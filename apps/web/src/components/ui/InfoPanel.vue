@@ -2,7 +2,10 @@
 // 정보 상자 (board 목록 · 상자 > .fpanel, 360px): on the right of a screen, it only shows the details of the chosen row
 // (no forms: editing is the row's pencil → a big dialog). Title, sections, and a foot line with a link.
 // The design's "고른 카드 내역" head (spec 022 R-4, 자금 흐름): with `amount`, the head shows a small `kind` line, the
-// title larger, the amount in `amountColor` and a `sub` line; the actions (고치기) stay on its right.
+// title larger, the amount in `amountColor` and a `sub` line; the actions (고치기) stay on its right. `help`: what the box
+// is, as the ? tooltip after the title, never a sentence in the box.
+import HelpButton from './HelpButton.vue'
+
 defineProps<{
   title: string
   label?: string
@@ -10,6 +13,7 @@ defineProps<{
   amount?: string
   amountColor?: string
   sub?: string
+  help?: string
 }>()
 </script>
 
@@ -31,7 +35,13 @@ defineProps<{
           class="text-12 text-ink-3"
           >{{ kind }}</small
         >
-        <h2 class="m-0 text-19 font-bold wrap-anywhere break-keep">{{ title }}</h2>
+        <h2 class="m-0 text-19 font-bold wrap-anywhere break-keep">
+          {{ title
+          }}<HelpButton
+            v-if="help"
+            :text="help"
+          />
+        </h2>
         <b
           class="text-22 font-bold whitespace-nowrap tabular-nums"
           :class="amountColor ?? 'text-ink'"
@@ -49,7 +59,13 @@ defineProps<{
       v-else
       class="flex items-start gap-2.5 border-b border-line pt-3.5 pr-3 pb-3 pl-4"
     >
-      <h2 class="m-0 grow py-1 text-16">{{ title }}</h2>
+      <h2 class="m-0 grow py-1 text-16">
+        {{ title
+        }}<HelpButton
+          v-if="help"
+          :text="help"
+        />
+      </h2>
       <slot name="actions" />
     </div>
     <slot />

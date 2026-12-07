@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DayShift } from '@allot/core/data/types'
 
+import HelpButton from '../../../components/ui/HelpButton.vue'
 import Seg from '../../../components/ui/Seg.vue'
 import { t } from '../../../i18n'
 import { g } from '../text'
@@ -20,8 +21,9 @@ const shift = defineModel<DayShift>('shift', { required: true })
 <template>
   <li class="flex flex-col gap-2.5 border-t border-t-line px-0 py-3.5">
     <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-      <b class="text-14 font-semibold wrap-anywhere">{{ g(s.name) }}</b
-      ><small class="min-w-0 grow text-12 text-ink-3">{{ g(s.use) }}</small>
+      <b class="min-w-0 grow text-14 font-semibold wrap-anywhere"
+        >{{ g(s.name) }}<HelpButton :text="g(s.use)"
+      /></b>
       <span
         v-if="shifted"
         class="text-12 text-ink-3"

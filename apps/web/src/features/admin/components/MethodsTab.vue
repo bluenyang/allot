@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import Button from '../../../components/ui/Button.vue'
+import HelpButton from '../../../components/ui/HelpButton.vue'
 import IconTile from '../../../components/ui/IconTile.vue'
 import Note from '../../../components/ui/Note.vue'
 import Pill from '../../../components/ui/Pill.vue'
@@ -99,9 +100,8 @@ const oauthPill = computed(() => oauthPillOf(props.oauth))
       <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
         ><b
           class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
-          >{{ t('oauth.admin.label') }}</b
-        ><small class="text-12 wrap-anywhere text-ink-3">{{ t('oauth.admin.desc') }}</small></span
-      >
+          >{{ t('oauth.admin.label') }}<HelpButton :text="t('oauth.admin.desc')" /></b
+      ></span>
       <Switch
         v-model="oauthOn"
         :label="t('oauth.admin.label')"

@@ -36,9 +36,8 @@ const noExpiry = defineModel<boolean>('noExpiry', { required: true })
       <span class="flex min-w-0 [flex:1_1_180px] flex-col gap-0.5"
         ><b
           class="flex flex-wrap items-center gap-1.5 text-14 font-semibold wrap-anywhere break-keep"
-          >{{ t('admin.noExpiryLabel') }}</b
-        ><small class="text-12 wrap-anywhere text-ink-3">{{ t('admin.noExpiryDesc') }}</small></span
-      >
+          >{{ t('admin.noExpiryLabel') }}<HelpButton :text="t('admin.noExpiryDesc')" /></b
+      ></span>
       <Switch
         v-model="noExpiry"
         :label="t('admin.noExpiryLabel')"

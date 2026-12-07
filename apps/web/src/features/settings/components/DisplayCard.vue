@@ -51,15 +51,14 @@ const { langChoice, LANGS, tz, tzOptions } = useScreenPrefs()
         <span
           data-testid="field-label"
           class="m-0 block text-12 font-semibold text-label"
-          >{{ g('timezone') }}</span
-        >
+          >{{ g('timezone') }}<HelpButton :text="t('schedule.tzHint')"
+        /></span>
         <Combobox
           v-model="tz"
           :options="tzOptions"
           :title="g('timezone')"
           data-testid="set-tz"
         />
-        <span class="text-12 text-ink-3">{{ t('schedule.tzHint') }}</span>
       </div>
     </div>
   </section>

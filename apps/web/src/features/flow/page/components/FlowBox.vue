@@ -43,6 +43,7 @@ const {
     class="[flex:1_1_280px]!"
     :title="boxTitle"
     :label="t('mf.boxLabel')"
+    :help="t('mf.boxFoot')"
     :kind="boxHead?.kind"
     :amount="boxHead?.amount"
     :amount-color="boxHead?.color"
@@ -137,8 +138,5 @@ const {
         data-testid="box-foot"
       />
     </div>
-    <template #foot
-      ><span class="[flex:1_1_100%] text-12 text-ink-3">{{ t('mf.boxFoot') }}</span></template
-    >
   </InfoPanel>
 </template>

@@ -48,7 +48,7 @@ const {
       class="group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
       <h2 class="m-0 text-15 font-bold">
-        {{ g('schedule') }}<HelpButton :text="g('scheduleDesc')" />
+        {{ g('schedule') }}<HelpButton :text="`${g('scheduleDesc')} ${g('logged')}`" />
       </h2>
       <Button
         sm
@@ -81,8 +81,7 @@ const {
       />
     </ul>
     <div class="flex flex-wrap items-center gap-2 border-t border-t-line pt-3">
-      <span class="min-w-0 grow text-12 text-ink-3">{{ g('logged') }}</span
-      ><span
+      <span class="min-w-0 grow" /><span
         v-if="smsg"
         class="text-12 text-ink-3"
         :class="{ 'text-warn-ink!': smsg !== g('saved') }"

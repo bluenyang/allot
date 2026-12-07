@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import Button from '../../../components/ui/Button.vue'
 import EmptyState from '../../../components/ui/EmptyState.vue'
+import HelpButton from '../../../components/ui/HelpButton.vue'
 import Note from '../../../components/ui/Note.vue'
 import ProposalCard from '../../../components/ui/ProposalCard.vue'
 import TextButton from '../../../components/ui/TextButton.vue'
@@ -28,7 +29,9 @@ const cards = computed(() => listFor('waiting'))
     :aria-label="t('dashboard.tabAi')"
     class="flex flex-col gap-3"
   >
-    <Note>{{ t('dashboard.aiIntro') }}</Note>
+    <p class="m-0 flex items-center text-13 font-semibold text-ink-2">
+      {{ t('shell.pendingN', { n: cards.length }) }}<HelpButton :text="t('dashboard.aiIntro')" />
+    </p>
     <Note
       v-if="proposals.error"
       warn
