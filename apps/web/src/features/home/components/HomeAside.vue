@@ -2,6 +2,7 @@
 import Button from '../../../components/ui/Button.vue'
 import CapList from '../../../components/ui/CapList.vue'
 import LedgerRow from '../../../components/ui/LedgerRow.vue'
+import OpenLink from '../../../components/ui/OpenLink.vue'
 import RowActions from '../../../components/ui/RowActions.vue'
 import { t } from '../../../i18n'
 import { vEll } from '../../../lib/ell'
@@ -76,8 +77,14 @@ const { todos, soon, payMark, openPay, schedRows, bare } = useHomeCtx()
         data-sch
         class="group/sch flex flex-wrap items-baseline justify-between gap-2"
       >
-        <h2 class="m-0 text-15 font-bold">{{ t('dashboard.home.soon') }}</h2>
-        <span class="text-12 text-ink-3">{{ t('dashboard.home.soonAux') }}</span>
+        <h2 class="m-0 text-15 font-bold">
+          {{ t('dashboard.home.soon') }}
+          <span class="text-12 font-normal text-ink-3">{{ t('dashboard.home.soonAux') }}</span>
+        </h2>
+        <OpenLink
+          to="/spend/subs"
+          :name="t('dashboard.home.soon')"
+        />
       </div>
       <div>
         <LedgerRow

@@ -15,7 +15,6 @@ import HomeBox from '../features/home/components/HomeBox.vue'
 import HomeCheckDialogs from '../features/home/components/HomeCheckDialogs.vue'
 import HomeChecks from '../features/home/components/HomeChecks.vue'
 import HomeHead from '../features/home/components/HomeHead.vue'
-import HomeNext from '../features/home/components/HomeNext.vue'
 import HomePending from '../features/home/components/HomePending.vue'
 import HomeSplit from '../features/home/components/HomeSplit.vue'
 import HomeSummary from '../features/home/components/HomeSummary.vue'
@@ -50,7 +49,6 @@ const { today, box, tab, tabs, act, actualOf, effectLine, actBusy, saveAct, clea
           />
 
           <HomePending v-if="tab === 'pending'" />
-          <HomeNext v-if="tab === 'next'" />
           <HomeChecks v-if="tab === 'checks'" />
           <HomeTrend v-if="tab === 'trend'" />
         </div>

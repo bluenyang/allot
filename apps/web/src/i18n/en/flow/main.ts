@@ -81,7 +81,7 @@ export const flowMainEn = {
       "This month's card spending and buffer refills paid with the cards of {name}, already off the left over above.",
     accountHintBy:
       "This month's card spending and buffer refills paid with the cards of {name}; {target} sends them.",
-    who: 'Where it comes from',
+    who: 'From account',
     charged: 'charged {date}',
   },
   subsBox: { title: 'Subscriptions paid straight from this account', by: '{name} sends it' },
@@ -112,9 +112,9 @@ export const flowMainEn = {
   close: 'Close',
   edit: 'Edit',
   editOf: 'Edit {name}',
-  received: 'Receives',
+  received: 'In',
   fromPay: 'From {from} · day {day} every month',
-  outgoing: 'Goes out',
+  outgoing: 'Out',
   none: 'None',
   leftHere: 'Stays',
   leftActualMore:

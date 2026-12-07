@@ -81,7 +81,7 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   // the fields have names, not property names
   await expect(det).toContainText('다음 결제일')
   await expect(det).not.toContainText('nextDate')
-  await expect(det.getByText('그래서 달라지는 이체·분배')).toBeVisible()
+  await expect(det.getByText('이체·분배 영향')).toBeVisible()
   // values are worded: the cycle, the VAT, the receipt state
   await expect(det).toContainText('월간')
   await expect(det).toContainText('0%')

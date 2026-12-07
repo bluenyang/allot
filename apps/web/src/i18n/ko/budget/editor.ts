@@ -114,7 +114,7 @@ export const budgetEditorKo = {
     revertText: '이 달의 조정을 지우고 {amount}로 돌아가요.',
   },
   maturity: {
-    title: '다가오는 만기',
+    title: '만기 예정',
     hint: '만기 금액을 어디로 옮길지 정해 두세요',
     colWhen: '만기',
     colName: '상품',
@@ -133,7 +133,7 @@ export const budgetEditorKo = {
     unread: '읽지 못한 상품 {n}개는 여기 없어요: {names}',
   },
   history: {
-    titleLiving: '월별 예산과 실제 사용',
+    titleLiving: '월별 예산·실사용',
     titleInvest: '월별 이체 기록',
     hint: '실제 금액은 명세서·거래 가져오기(0.1.9)부터 채워져요',
     colMonth: '월',

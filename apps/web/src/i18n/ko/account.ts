@@ -26,7 +26,7 @@ export const accountKo = {
     role: '역할',
     methods: '로그인 방식',
     unlink: '해제',
-    changePw: '비밀번호 바꾸기',
+    changePw: '비밀번호 변경',
     currentPw: '지금 비밀번호',
     newPwAgain: '새 비밀번호 확인',
     newPw: '새 비밀번호',

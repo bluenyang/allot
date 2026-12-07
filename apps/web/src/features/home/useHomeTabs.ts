@@ -10,12 +10,13 @@ import { store, subName } from '../../lib/store'
 import { blockOf, eventSlot } from './homePays'
 import type { HomeBase } from './useHomeBase'
 
-export type Tab = 'next' | 'pending' | 'checks' | 'trend'
+export type Tab = 'pending' | 'checks' | 'trend'
 
-/** The tabs under the cards (예정 / AI 제안 / 확인할 것 / 고정 지출 추이) and what 예정 and the schedule list. */
+/** The tabs under the cards (AI 제안 / 확인할 것 / 고정 지출 추이; 예정 went, the user 2026-12-08: it repeated the side's
+ *  결제 예정, which links to the whole list) and what the schedule lists. */
 export function useHomeTabs(base: HomeBase) {
   const { ym, h, dates, today, d22 } = base
-  const tab = ref<Tab>('next')
+  const tab = ref<Tab>('pending')
   const horizon = computed(() => addYm(ym.value, 9))
   // a change belongs to the month whose period holds its date
   const nextChanges = computed(() =>
@@ -84,18 +85,17 @@ export function useHomeTabs(base: HomeBase) {
     return rows.sort((a, b) => (a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : 0)).slice(0, 5)
   })
   const tabs = computed(() => [
-    {
-      id: 'next' as const,
-      label: t('dashboard.tabNext'),
-      count: h.pays.value.length + nextChanges.value.length + nextEvents.value.length,
-    },
     { id: 'pending' as const, label: t('dashboard.tabAi'), count: store.pendingProposals },
     { id: 'checks' as const, label: t('dashboard.checks'), count: openChecks.value },
     { id: 'trend' as const, label: t('dashboard.trend') },
   ])
-  watch(tab, (v) => {
-    if (v === 'pending') void loadProposals()
-  })
+  watch(
+    tab,
+    (v) => {
+      if (v === 'pending') void loadProposals()
+    },
+    { immediate: true },
+  )
   onActivated(() => {
     if (tab.value === 'pending') void loadProposals()
   })
