@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update the staging stack on :15173 (docker/compose.dev.yaml, the user's real data) to a BUILT snapshot of one commit,
+# Update the staging stack on :15173 (docker/compose.dev.yaml; no test runs or test data go there) to a BUILT snapshot of one commit,
 # run with node — not the working tree (retro 0.1.7, user: "빌드해서 노드로 올려두는 식으로"). Nothing here writes test data.
 #
 #   bash scripts/test-server/stage.sh [<commit>]        (default: origin/master after a fetch)

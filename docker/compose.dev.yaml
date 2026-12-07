@@ -1,4 +1,4 @@
-# The staging stack on :15173 (the user's real data): a BUILT snapshot of one commit, run with node — not the
+# The staging stack on :15173 (no test runs or test data against it): a BUILT snapshot of one commit, run with node — not the
 # working tree (retro 0.1.7, user: "빌드해서 노드로 올려두는 식으로"). `scripts/test-server/stage.sh [<commit>]` checks the
 # commit out with `git archive` into .loctx/staging/<sha>/, builds it inside the dev image (vite build, build:server;
 # the web app ends in apps/web/dist, the bundled api in apps/api/dist-server),
