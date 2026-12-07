@@ -101,7 +101,7 @@ export const digits = (s: string) => {
   const n = Number(s.replace(/[^\d]/g, ''))
   return /[−-]/.test(s.split('₩')[0] ?? '') ? -n : n
 }
-// spec 022 R-4: the month's reflection card is the aside's "이 돈이 나가는 곳": three rows, in the same order as the card's
+// spec 022 R-4: the month's reflection card is the aside's 지출처 card: three rows, in the same order as the card's
 // three columns before (여유에서 빠지는 돈 · 구독 이체에 더하는 돈 · N월 여유), each a kit PanelRow (.mkrow: name, line, amount)
 export const card = (page: Page) => page.getByTestId('spend-goes')
 // the first and the last row carry their own testid (strip-out, spend-rest) in place of mkrow: the three in page order

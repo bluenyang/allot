@@ -34,7 +34,7 @@ export const spendingMoreEn = {
     checkMissing: '{name}: no actual amount yet',
     checkMissingSub: '{date} · expected {est}',
     noChecks: 'Nothing to check.',
-    goesTitle: 'Where it goes',
+    goesTitle: 'Destinations',
     goesHelp:
       "General and installment spending comes off the month's left over; what is paid from the subscription account adds to its transfer. When the left over is short, no other amount is changed for you: adjust it in the pay split.",
     seeFlow: 'See it in Flow',

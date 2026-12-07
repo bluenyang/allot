@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HelpButton from '../../../components/ui/HelpButton.vue'
 import OverBar from '../../../components/ui/OverBar.vue'
 import StatTile from '../../../components/ui/StatTile.vue'
 import { t } from '../../../i18n'
@@ -37,8 +38,13 @@ const { tiles, trendFor, fig, bar, barLabel, barHint, d22 } = useHomeCtx()
       data-sch
       class="group/sch flex flex-wrap items-baseline justify-between gap-2"
     >
-      <h2 class="m-0 text-15 font-bold">{{ d22('whereTitle') }}</h2>
-      <span class="text-12 text-ink-3 tabular-nums">{{ barHint }}</span>
+      <h2 class="m-0 text-15 font-bold">
+        {{ d22('whereTitle')
+        }}<HelpButton
+          v-if="barHint"
+          :text="barHint"
+        />
+      </h2>
     </div>
     <OverBar
       v-if="fig.in > 0 || fig.send + fig.out > 0"

@@ -248,7 +248,7 @@ export const settingsEn = {
       keySub: 'For scripts and shortcuts that cannot use OAuth. Send it as a Bearer header.',
       keyMade: 'made {date}',
       keyUsed: 'last used {at}',
-      cfgTitle: 'Settings for the app',
+      cfgTitle: 'App settings',
       cfgHow: 'How it connects',
       copyCfg: 'Copy settings',
       cfgWhat: 'Settings',

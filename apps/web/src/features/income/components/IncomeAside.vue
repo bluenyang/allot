@@ -86,7 +86,7 @@ const { monthName, salaryName, salaryKv, left, income, days, tab, openRow, ym, n
           ><PanelRow
             :data-income="r.line!.key"
             :name="r.name"
-            :sub="`${mdd(r.date)} · ${r.accountId ? accountName(r.accountId) : t('income.box.toLeft')}`"
+            :sub="r.accountId ? `${mdd(r.date)} · ${accountName(r.accountId)}` : mdd(r.date)"
             :dot="mark('in')"
             :amount="r.mark.main"
             :mark="r.mark"

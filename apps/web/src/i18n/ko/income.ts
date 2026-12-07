@@ -132,10 +132,9 @@ export const incomeKo = {
     },
     box: {
       title: '{month} 들어오는 돈',
-      days: '들어오는 날',
+      days: '입금 일정',
       daysAll: '받은 돈',
       count: '{n}건',
-      toLeft: '여유에 더해요',
       leftTitle: '여유로 가는 차이',
       seeHome: '현황 보기',
       leftHint: '{month} 여유 {amount} · 들어옴 − 보냄 − 이 달 지출',
