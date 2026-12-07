@@ -40,4 +40,4 @@ tell what it is for, ask the person before you change or revert it.
 - The same work failed twice; check output is empty or doubtful; a pass has no raw output behind it.
 - An irreversible action (force push to the default branch or a tag, deleting a tag, data or production
   changes) or a red line (`.agents/harness/policy/common-red-lines.yaml`): ask the person.
-- When the person interrupts, write the resume point in `.loctx/history/<version>.md`.
+- When the person interrupts, write the resume point in `.loctx/context/handoff-<topic>.md`.
