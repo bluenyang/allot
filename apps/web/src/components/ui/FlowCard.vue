@@ -18,7 +18,7 @@ const emit = defineEmits<{ pick: [] }>()
       ground(n),
       {
         'cursor-default!': !pick,
-        'focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2': pick,
+        'focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-[-2px]': pick,
         'items-start! rounded-[12px]!': n.kind !== undefined,
       },
     ]"

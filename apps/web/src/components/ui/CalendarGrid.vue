@@ -118,7 +118,7 @@ const DOT: Record<CalChipTone, string> = {
           class="grid grid-cols-[repeat(7,_minmax(0,_1fr))] gap-1.5 max-[760px]:gap-0.5"
         >
           <button
-            class="box-border flex min-h-26 cursor-pointer flex-col items-stretch gap-1 rounded-[10px] border border-line bg-card p-1.5 text-left text-ink hover:border-line-2 focus-visible:[outline:2px_solid_var(--ink)] focus-visible:outline-offset-2 max-[760px]:min-h-13 max-[760px]:items-center max-[760px]:gap-1 max-[760px]:border-transparent max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:py-1"
+            class="box-border flex min-h-26 cursor-pointer flex-col items-stretch gap-1 rounded-[10px] border border-line bg-card p-1.5 text-left text-ink hover:border-line-2 focus-visible:[outline:2px_solid_var(--ink)] focus-visible:outline-offset-[-2px] max-[760px]:min-h-13 max-[760px]:items-center max-[760px]:gap-1 max-[760px]:border-transparent max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:py-1"
             v-for="d in wk"
             :key="d.date"
             type="button"
