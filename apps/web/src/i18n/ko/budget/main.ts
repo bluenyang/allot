@@ -145,6 +145,7 @@ export const budgetMainKo = {
     limitOver: '넘어요',
     kpiLimitSub: '연 납입 한도를 정한 계좌 {n}개 · 올해 예정과 기록 기준',
     kpiLimitNone: '한도 없음',
+    kpiNoRecord: '잔액을 한 번 적으면 보여요',
     kpiLimitNoneSub: '연 납입 한도를 정한 계좌가 없어요',
     kpiNext: '다음 이체',
     kpiNextSub: '{amount} · 계좌 {n}개',

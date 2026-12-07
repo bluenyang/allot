@@ -148,6 +148,7 @@ export const budgetMainEn = {
     limitOver: 'Over',
     kpiLimitSub: '{n} accounts with an annual limit · planned and recorded this year',
     kpiLimitNone: 'No limits',
+    kpiNoRecord: 'Write down a balance once to see it',
     kpiLimitNoneSub: 'No account has an annual limit',
     kpiNext: 'Next transfer',
     kpiNextSub: '{amount} · {n} accounts',

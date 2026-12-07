@@ -10,12 +10,20 @@ import { fieldName, incomeOf, tableName, worded } from '../../lib/proposals'
 import { store, subName } from '../../lib/store'
 import { HIDDEN, OP, WAS, type Change, type ChangeSet } from './types'
 
-const show = (v: unknown) =>
+/** A stored value as text; an object (a plan change's 바뀌는 값) as "이름 값 · 이름 값" in words, never as JSON. */
+const show = (v: unknown, table?: string): string =>
   v === null || v === undefined || v === ''
     ? '—'
-    : typeof v === 'object'
-      ? JSON.stringify(v)
-      : String(v)
+    : Array.isArray(v)
+      ? v.map((x) => show(x, table)).join(', ')
+      : typeof v === 'object'
+        ? Object.entries(v as Record<string, unknown>)
+            .map(
+              ([k, x]) =>
+                `${fieldName(k, table)} ${worded(k, x, v as Record<string, unknown>, table)}`,
+            )
+            .join(' · ')
+        : String(v)
 const locale = () => (lang.value === 'en' ? 'en-US' : 'ko-KR')
 const zone = () => {
   const tz = store.preferences.timezone
@@ -148,7 +156,7 @@ export function useHistoryText(sets: Ref<ChangeSet[]>) {
                   typeof v === 'string' &&
                   v
                 ? linkName('bank_account', v)
-                : show(v)
+                : show(v, table)
   /** A money field reads with its sign (the line's from → to); other fields as the detail shows them. */
   const lineValue = (k: string, v: unknown, row: Record<string, unknown> | null, table: string) =>
     (AMOUNT_FIELDS as readonly string[]).includes(k) && typeof v === 'number'
