@@ -38,6 +38,7 @@ Gates run before every commit and push through **lefthook** (`lefthook.yml` → 
 ## The two local servers
 
 Order of a change: work on the branch → test on **:15174** → stage **:15173** for the user → release.
+This machine's servers, ports, data and backups (local, gitignored): @.loctx/machine.local.md
 
 - **:15174 — the throwaway test server.** Every E2E, API check and screen check runs here, never on :15173. Container `allot-rc` on the dev compose network, read-only, its own database `allot_rc` (non-superuser role) and a seeded test account; it runs the branch built as `allot:test` or a released image and may be wiped freely. One check uses it at a time. Take it down when the work is released: `bash scripts/test-server/down.sh`.
 - **:15173 — the staging stack the user looks at** (`docker/compose.dev.yaml`). No test run and no test data ever go against it. It serves a **built snapshot of one commit**, never the working tree, and is updated only with `bash scripts/test-server/stage.sh [<commit>]` from the main checkout (it archives and builds the commit into `.loctx/staging/<sha>/`, backs up the database and recreates api and web). Never `up --build` it by hand. Stage the work when it is done so the user can check.
