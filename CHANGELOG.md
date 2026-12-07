@@ -134,7 +134,7 @@ Same code as 0.1.5-rc.1. Migrations 0025–0027.
 
 ## 0.1.4 — 2026-11-21
 
-Same code as 0.1.4-rc.3: MCP write through proposals and the redesign of every screen.
+Same code as 0.1.4-rc.3: MCP write through proposals and the redesign of every screen. Migrations 0023–0024.
 
 ## 0.1.4-rc.3 — 2026-11-20
 
@@ -158,7 +158,7 @@ Same code as 0.1.4-rc.3: MCP write through proposals and the redesign of every s
 
 ## 0.1.3 — 2026-11-17
 
-Same code as 0.1.3-rc.1.
+Same code as 0.1.3-rc.1. Migrations 0021–0022.
 
 ## 0.1.3-rc.1 — 2026-11-16
 
@@ -170,7 +170,7 @@ Same code as 0.1.3-rc.1.
 ## 0.1.2 — 2026-11-16
 
 Same code as 0.1.2-rc.3: login methods and the admin screen, the first redesign, display settings, holiday rule sets
-and the calendar. Migrations 0018–0020. **`ALLOT_MASTER_KEY` is required from this version.**
+and the calendar. Migrations 0013–0020. **`ALLOT_MASTER_KEY` is required from this version.**
 
 ## 0.1.2-rc.3 — 2026-11-16
 
@@ -194,7 +194,8 @@ and the calendar. Migrations 0018–0020. **`ALLOT_MASTER_KEY` is required from 
 
 ## 0.1.1 — 2026-11-12
 
-Same code as 0.1.1-rc.1, plus the env-file guard for agents.
+Same code as 0.1.1-rc.1, plus the env-file guard for agents. Migrations 0005–0012 (every row gets an owner; 0006
+refuses when the existing data cannot be assigned to one account).
 
 ## 0.1.1-rc.1 — 2026-11-11
 
