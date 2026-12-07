@@ -2,7 +2,7 @@
 id: "025"
 slug: fixed-header
 version: 0.1.10
-status: draft
+status: in-progress
 intents: [2026-12-07_fixed-header]
 ---
 # 고정 헤더 — 검색·알림·계정은 머리로, 사이드바는 메뉴만
