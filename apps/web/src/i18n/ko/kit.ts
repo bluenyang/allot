@@ -6,6 +6,10 @@ export const kitKo = {
     seeAll: '전체보기',
     optional: '(선택)',
     help: '도움말',
+    // a KPI tile's small drawing (StatTile `meter` · `bars`, rc.3: a tile never looks empty)
+    tileNoData: '아직 없음',
+    tileDays: 'D-{n}',
+    tileDaysLabel: '다음 이체까지 {n}일',
     close: '닫기',
     closeToast: '알림 닫기',
     undo: '되돌리기',

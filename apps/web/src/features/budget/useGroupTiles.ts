@@ -7,8 +7,9 @@ import { computed } from 'vue'
 import { t } from '../../i18n'
 import { nearestEvent, type GoalEvent } from '../../lib/budget-view'
 import { fmtDate, fmtMoney } from '../../lib/display'
-import { monthLong } from '../../lib/format'
+import { monthLong, monthShort } from '../../lib/format'
 import { store } from '../../lib/store'
+import { amountBars, partMeter } from '../../lib/tile-draw'
 import { monthsAround, trendOf } from '../../lib/trend'
 import type { GroupData } from './useGroupData'
 import { type ViewTile } from './viewTypes'
@@ -131,6 +132,7 @@ export function useGroupTiles(d: GroupData) {
               label: v('tileEnd', { month: monthName.value }),
               value: '—',
               sub: m('kpiNoRecord'),
+              meter: partMeter(0, 0, m('kpiNoRecord')),
             },
         goals.length
           ? {
@@ -139,6 +141,12 @@ export function useGroupTiles(d: GroupData) {
               label: m('kpiGoal'),
               value: fmtMoney(goals.reduce((s, a) => s + Math.max(0, a.goal! - at(a, 0)), 0)),
               sub: m('kpiGoalSub', { n: goals.length }),
+              // how far the goals are reached this month
+              meter: partMeter(
+                goals.reduce((s, a) => s + Math.min(a.goal!, Math.max(0, at(a, 0))), 0),
+                goals.reduce((s, a) => s + a.goal!, 0),
+                m('kpiGoalSub', { n: goals.length }),
+              ),
             }
           : {
               k: 'goal',
@@ -146,6 +154,7 @@ export function useGroupTiles(d: GroupData) {
               label: m('kpiGoal'),
               value: m('kpiGoalNone'),
               sub: m('kpiGoalNoneSub'),
+              meter: partMeter(0, 0, m('kpiGoalNoneSub')),
             },
         near
           ? {
@@ -157,8 +166,25 @@ export function useGroupTiles(d: GroupData) {
                 name: nearName,
                 amount: fmtMoney(near.amount),
               }),
+              // that account's balance this month against the amount it reaches
+              meter: (() => {
+                const a = list.find((x) => x.id === near.id)
+                const now = a ? Math.max(0, at(a, 0)) : 0
+                return partMeter(
+                  Math.min(now, near.amount),
+                  near.amount,
+                  `${nearName} ${fmtMoney(now)} / ${fmtMoney(near.amount)}`,
+                )
+              })(),
             }
-          : { k: 'near', tone: 'bal', label: v('tileNear'), value: '—', sub: v('nearNone') },
+          : {
+              k: 'near',
+              tone: 'bal',
+              label: v('tileNear'),
+              value: '—',
+              sub: v('nearNone'),
+              meter: partMeter(0, 0, v('nearNone')),
+            },
       ]
     }
     const differs = n.sum !== sum
@@ -187,9 +213,24 @@ export function useGroupTiles(d: GroupData) {
         label: v('tileYear'),
         value: fmtMoney(yearSent(store, group, ym.value)),
         sub: v('yearSub', { m: Number(ym.value.slice(5)) }),
+        // what each month of this year sent, January to this month
+        bars: amountBars(
+          Array.from({ length: Number(ym.value.slice(5)) }, (_, i) => {
+            const x = `${ym.value.slice(0, 4)}-${String(i + 1).padStart(2, '0')}`
+            return { name: monthShort(i + 1), v: groupSent(store, group, x).sum }
+          }),
+          v('tileYear'),
+        ),
       },
       !ratio.value
-        ? { k: 'weight', tone: 'bal', label: v('tileWeight'), value: '—', sub: v('weightAmount') }
+        ? {
+            k: 'weight',
+            tone: 'bal',
+            label: v('tileWeight'),
+            value: '—',
+            sub: v('weightAmount'),
+            meter: partMeter(0, 0, v('weightAmount')),
+          }
         : w.missing.length
           ? {
               k: 'weight',
@@ -197,6 +238,7 @@ export function useGroupTiles(d: GroupData) {
               label: v('tileWeight'),
               value: '—',
               sub: v('weightMissing', { n: w.missing.length }),
+              meter: partMeter(0, 0, v('weightMissing', { n: w.missing.length })),
             }
           : w.gap
             ? {
@@ -210,6 +252,14 @@ export function useGroupTiles(d: GroupData) {
                   w.gap.pp === 0
                     ? v('gapNone')
                     : v(w.gap.pp > 0 ? 'gapMore' : 'gapLess', { name: gapName }),
+                // how close the weights are: 100% = on target, less as the largest gap grows
+                meter: partMeter(
+                  Math.max(0, 100 - Math.abs(w.gap.pp)),
+                  100,
+                  w.gap.pp === 0
+                    ? v('gapNone')
+                    : v(w.gap.pp > 0 ? 'gapMore' : 'gapLess', { name: gapName }),
+                ),
               }
             : {
                 k: 'weight',
@@ -217,6 +267,7 @@ export function useGroupTiles(d: GroupData) {
                 label: v('tileWeight'),
                 value: '—',
                 sub: v('weightNone'),
+                meter: partMeter(0, 0, v('weightNone')),
               },
       limited.length
         ? {
@@ -226,6 +277,12 @@ export function useGroupTiles(d: GroupData) {
             value: m(worst === 'over' ? 'limitOver' : worst === 'near' ? 'limitNear' : 'limitOk'),
             sub: { text: m('kpiLimitSub', { n: limited.length }), tip: limitTip },
             warn: worst === 'over' ? m('limitOver') : undefined,
+            // this year's payments against the limits
+            meter: partMeter(
+              limited.reduce((s, a) => s + (paid.value.get(a.id) ?? 0), 0),
+              limited.reduce((s, a) => s + a.annualLimit!, 0),
+              limitTip,
+            ),
           }
         : {
             k: 'limit',
@@ -233,6 +290,7 @@ export function useGroupTiles(d: GroupData) {
             label: m('kpiLimit'),
             value: m('kpiLimitNone'),
             sub: m('kpiLimitNoneSub'),
+            meter: partMeter(0, 0, m('kpiLimitNoneSub')),
           },
     ]
   })

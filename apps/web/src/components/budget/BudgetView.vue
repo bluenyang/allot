@@ -94,6 +94,8 @@ const ink = (tone: StatusTone) =>
         :warn="k.warn"
         :link="k.link"
         :trend="k.trend"
+        :meter="k.meter"
+        :bars="k.bars"
       />
     </section>
 

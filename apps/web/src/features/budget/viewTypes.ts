@@ -1,6 +1,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 
 import type { MiniBar } from '../../components/ui/MiniBars.vue'
+import type { TileBars, TileMeter } from '../../components/ui/StatTile.vue'
 import type { Tone } from '../../components/ui/tone'
 import type { Trend } from '../../lib/trend'
 
@@ -13,6 +14,8 @@ export interface ViewTile {
   warn?: string
   link?: { label: string; to: RouteLocationRaw }
   trend?: Trend
+  meter?: TileMeter
+  bars?: TileBars
 }
 export interface ViewCell {
   label: string

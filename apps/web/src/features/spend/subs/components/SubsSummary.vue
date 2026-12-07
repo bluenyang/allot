@@ -5,6 +5,7 @@ import StatTile from '../../../../components/ui/StatTile.vue'
 import { t } from '../../../../i18n'
 import { fmtMoney } from '../../../../lib/display'
 import { store } from '../../../../lib/store'
+import { amountBars, partMeter } from '../../../../lib/tile-draw'
 import { firstLine, mon } from '../subsRow'
 import type { SubsRows } from '../useSubsRows'
 
@@ -38,18 +39,43 @@ const { active, unverified, usdCount, yearlyCount, monthlyTotal, nextTotal, tota
               : '')
           : ''
       "
+      :meter="
+        partMeter(
+          active.length - unverified.length,
+          active.length,
+          t('subscriptions.verifiedShare', {
+            n: active.length - unverified.length,
+            m: active.length,
+          }),
+        )
+      "
     />
     <StatTile
       tone="spend"
       :label="t('subscriptions.appliedFx')"
       :value="`₩${num(store.settings.fxRate)}`"
       :sub="`${t('subscriptions.buffer', { pct: store.settings.fxBuffer })} · ${t('subscriptions.usdN', { n: usdCount })}`"
+      :meter="
+        partMeter(
+          usdCount,
+          active.length,
+          t('subscriptions.usdShare', { n: usdCount, m: active.length }),
+        )
+      "
     />
     <StatTile
       tone="spend"
       :label="t('subscriptions.yearlyTotal')"
       :value="fmtMoney(monthlyTotal * 12)"
       :sub="`× 12 · ${t('subscriptions.yearlyN', { n: yearlyCount })}`"
+      :bars="
+        amountBars(
+          [...active]
+            .sort((a, b) => b.monthly - a.monthly)
+            .map((r) => ({ name: firstLine(r.p.name), v: r.monthly })),
+          t('subscriptions.yearlyTotal'),
+        )
+      "
     />
   </section>
 </template>
