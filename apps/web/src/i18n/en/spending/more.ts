@@ -16,7 +16,7 @@ export const spendingMoreEn = {
   // spec 022 R-4: the page in the design's layout (worker B)
   d22: {
     headN: 'One-off {general} · Installments {inst} · Subscriptions {subs}',
-    headChecks: 'To check {n}',
+    headChecks: 'Check items {n}',
     csv: 'Export {tab} as CSV',
     monthOut: 'Out this month',
     splitN: '{kind} · {n}',
@@ -27,8 +27,8 @@ export const spendingMoreEn = {
     noteInst: 'Installments to pay in {month}',
     noteSubs:
       "Monthly total · charged this month {now} + yearly subscriptions' monthly share {yearly}",
-    asideLabel: 'What to check and where this money goes',
-    checks: 'To check',
+    asideLabel: 'Check items and where this money goes',
+    checks: 'Check items',
     checkDiff: '{name}: the actual amount differs from the expected one',
     checkDiffSub: 'Expected {est} · actual {act} ({diff})',
     checkMissing: '{name}: no actual amount yet',

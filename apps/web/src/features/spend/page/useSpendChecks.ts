@@ -3,7 +3,7 @@ import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
 import type { SpendCheck } from '../../../lib/spend-checks'
 
-/** The actual-amount dialog of the page and the 확인할 것 list's way into it. */
+/** The actual-amount dialog of the page and the 확인 항목 list's way into it. */
 export function useSpendChecks() {
   const A = useActual()
   const openAct = (of: ActOpen['of'], name: string, when?: string) => A.open(of, name, when)

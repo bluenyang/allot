@@ -12,7 +12,7 @@ import type { HomeBase } from './useHomeBase'
 
 export type Tab = 'pending' | 'checks' | 'trend'
 
-/** The tabs under the cards (AI 제안 / 확인할 것 / 고정 지출 추이; 예정 went, the user 2026-12-08: it repeated the side's
+/** The tabs under the cards (AI 제안 / 확인 항목 / 고정 지출 추이; 예정 went, the user 2026-12-08: it repeated the side's
  *  결제 예정, which links to the whole list) and what the schedule lists. */
 export function useHomeTabs(base: HomeBase) {
   const { ym, h, dates, today, d22 } = base

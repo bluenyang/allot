@@ -852,7 +852,7 @@
     - spec: "022"
     - file: "apps/web/src/components/spend/SpendEditor.vue"
 - file: tests/e2e/spending-5-edit.spec.ts
-  title: "(V-6 preservation) 기록 추가 still saves 확인할 것 and 일정 (with a month range) and still goes on to the subscription editor"
+  title: "(V-6 preservation) 기록 추가 still saves 확인 항목 and 일정 (with a month range) and still goes on to the subscription editor"
   reason: "spec 022 (design apply) spec.md:77; AGENTS.md convention: an old input is saved and read back by an E2E -> guards Home.vue editors"
   valid_while:
     - spec: "022"
