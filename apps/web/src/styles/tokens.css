@@ -58,6 +58,10 @@
   --rest: #7a4c9f;
   --rest-ink: #7a4c9f;
   --rest-bg: #f1eaf7;
+  /* 저축: what is left in the accounts kept for saving and investing (the month's bar, the user 2026-12-09) */
+  --keep: #0c8a8f;
+  --keep-ink: #08747a;
+  --keep-bg: #e2f4f4;
   --warn: #d0700f;
   --warn-ink: #a85508;
   --warn-bg: #fdf0e1;
@@ -159,6 +163,9 @@
     --rest: #b892da;
     --rest-ink: #b892da;
     --rest-bg: #251c2f;
+    --keep: #3cc2c8;
+    --keep-ink: #5fd0d5;
+    --keep-bg: #0f2c2e;
     --warn: #f39a45;
     --warn-ink: #f5a95e;
     --warn-bg: #33230f;
@@ -242,6 +249,9 @@
   --rest: #b892da;
   --rest-ink: #b892da;
   --rest-bg: #251c2f;
+  --keep: #3cc2c8;
+  --keep-ink: #5fd0d5;
+  --keep-bg: #0f2c2e;
   --warn: #f39a45;
   --warn-ink: #f5a95e;
   --warn-bg: #33230f;

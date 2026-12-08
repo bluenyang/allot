@@ -13,7 +13,7 @@
 
 /* Tailwind's names for the tokens of tokens.css (spec 022 R-1). `@theme inline` makes a utility read var(--token) itself,
    so the light / dark switch in tokens.css reaches every utility; nothing here holds a value of its own.
-   One class per meaning: income (들어옴), send (보냄), spend (지출, --out), rest (여유), warn (경고), bal (잔액), the
+   One class per meaning: income (들어옴), send (보냄), spend (지출, --out), rest (여유), keep (저축: what stays in the saving and investing accounts), warn (경고), bal (잔액), the
    neutral kinds living / saving / invest, and neutral. For each meaning: `bg-income` / `border-income` the mark (bar, ribbon,
    dot), `text-income-ink` the text (the same value as the mark for income, spend, rest, warn; a touch deeper for send),
    `bg-income-soft` the pale ground. `text-income` is the mark colour as text where a bar and its label share one colour. */
@@ -80,6 +80,9 @@
   --color-rest: var(--rest);
   --color-rest-ink: var(--rest-ink);
   --color-rest-soft: var(--rest-bg);
+  --color-keep: var(--keep);
+  --color-keep-ink: var(--keep-ink);
+  --color-keep-soft: var(--keep-bg);
   --color-warn: var(--warn);
   --color-warn-ink: var(--warn-ink);
   --color-warn-soft: var(--warn-bg);
