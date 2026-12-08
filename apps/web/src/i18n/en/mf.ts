@@ -75,6 +75,7 @@ export const mfEn: MfMessages = {
     actualWas: 'Actual {amount}',
     noPayAccount: 'Card with no paying account',
     movedTitle: 'Items counted in another card',
+    movedTag: 'In another card',
     movedTo: 'In {name}',
     movedNote:
       'An item paid with a credit card is in that card’s bill. Each amount is counted once.',
