@@ -86,6 +86,7 @@ export function useFlowRibbons(page: FlowPage) {
       return {
         ...(c.rows ? { rows: c.rows } : {}),
         ...(c.tag ? { tag: c.tag } : {}),
+        ...(c.rows && c.type !== 'acc' && c.sub ? { when: c.sub } : {}),
         type: t(`mf.ck.${c.type === 'acc' ? 'acc' : c.type === 'in' ? 'in' : 'out'}`),
         key: c.id,
         x: r.x,

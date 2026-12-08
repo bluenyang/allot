@@ -101,6 +101,19 @@ const emit = defineEmits<{ pick: [] }>()
         class="overflow-hidden text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3"
         >{{ n.sub }}</small
       >
+      <!-- a card of rows with a date (an income, a spending): the date as before, at the right; an income's state after it -->
+      <span
+        v-if="n.rows && n.when"
+        class="flex min-w-0 items-center justify-end gap-1.5"
+        ><small
+          v-if="n.tag"
+          class="flex-none rounded-[8px] border border-dashed border-line-2 px-1.5 py-0 text-11 leading-4 font-semibold text-ink-3"
+          >{{ n.tag }}</small
+        ><small
+          class="overflow-hidden text-12 font-semibold text-ellipsis whitespace-nowrap text-ink-3"
+          >{{ n.when }}</small
+        ></span
+      >
     </span>
     <span
       v-else
