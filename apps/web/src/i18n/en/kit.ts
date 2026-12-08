@@ -4,6 +4,8 @@ import type { Messages } from '../ko'
 export const kitEn = {
   kit: {
     openOf: 'Open {name}',
+    moreCols: '{n} more columns',
+    moreRight: 'More',
     seeAll: 'See all',
     optional: '(optional)',
     help: 'Help',

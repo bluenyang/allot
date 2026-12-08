@@ -3,6 +3,8 @@ export const kitKo = {
   // the design-system kit's own words (src/components/ui, NextSystem board)
   kit: {
     openOf: '{name} 열기',
+    moreCols: '열 {n}개 더',
+    moreRight: '더 보기',
     seeAll: '전체보기',
     optional: '(선택)',
     help: '도움말',
