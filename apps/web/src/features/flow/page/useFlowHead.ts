@@ -1,12 +1,11 @@
 import { phaseAt, phaseNumbers, ymLabel } from '@allot/core/calc'
-import { whereParts } from '@allot/core/money-flow'
 import { computed } from 'vue'
 
 import type { MonthBand } from '../../../components/ui/MonthPicker.vue'
 import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
-import { keptIds } from '../../../lib/home'
 import { periodLabel } from '../../../lib/month'
+import { monthBar } from '../../../lib/month-bar'
 import { store } from '../../../lib/store'
 import type { FlowCore } from './useFlowCore'
 
@@ -42,22 +41,20 @@ export function useFlowHead(core: FlowCore) {
       ).length,
   )
   /**
-   * The bar of where the month's money ends up, the same as 현황's (user, 2026-12-08): 지출 · 저축 · 여유 (`whereParts`,
-   * by what is left in each account as the map's cards show it, user 2026-12-09: 저축 in the saving and investing
-   * accounts, 여유 in the others).
+   * The bar of where the month's money ends up, the same as 현황's: one builder (`monthBar`, src/lib/month-bar.ts) and one
+   * part (OverBar) — 지출 · 저축 · 여유 by what is left in each account, 여유 past 들어옴 hatched (design review
+   * 2026-12-09: the flow page dropped a 여유 below zero and drew a short month as a whole one).
    */
-  const bar = computed(() => {
-    const w = whereParts(f.value, fig.value.in, keptIds(f.value, store.accounts))
-    return [
-      { label: t('flow.cat.spend'), value: w.spend, color: 'bg-spend/70' },
-      { label: t('flow.cat.saving'), value: w.save, color: 'bg-keep/70' },
-      { label: t('flow.cat.rest'), value: Math.max(w.rest, 0), color: 'bg-rest/70' },
-    ].filter((p) => p.value > 0)
-  })
+  const mb = computed(() => monthBar(f.value, fig.value.in))
+  const bar = computed(() => mb.value.parts)
+  const barRest = computed(() => mb.value.rest)
+  const barRestTip = computed(() => mb.value.restTip)
   const barLabel = computed(() =>
     t('mf.barLabel', {
       month: monthName.value,
-      list: bar.value.map((p) => `${p.label} ${fmtMoney(p.value)}`).join(', ') || '—',
+      list: [...bar.value, { label: t('flow.cat.rest'), value: barRest.value }]
+        .map((p) => `${p.label} ${fmtMoney(p.value)}`)
+        .join(', '),
     }),
   )
   const phaseRows = computed(() =>
@@ -101,6 +98,8 @@ export function useFlowHead(core: FlowCore) {
     band,
     sentCount,
     bar,
+    barRest,
+    barRestTip,
     barLabel,
     phaseRows,
     phaseOptions,

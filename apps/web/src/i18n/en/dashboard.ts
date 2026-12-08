@@ -73,8 +73,10 @@ export const dashboardEn = {
         sendSub: '{n} accounts · split on the {day}',
         shortChip: 'Short',
         whereTitle: 'Money flow',
-        whereHintOut: 'Whole bar = going out {amount} · line = in',
-        whereHintIn: 'Whole bar = in {amount}',
+        whereHintOut:
+          'Whole bar = going out {amount} · line = in · saved = left in the saving and investing accounts · left over = left in the others',
+        whereHintIn:
+          'Whole bar = in {amount} · saved = left in the saving and investing accounts · left over = left in the others',
         over: 'Over',
         autoTitle: 'Automatic transfers this month',
         autoLink: 'See in cash flow',
