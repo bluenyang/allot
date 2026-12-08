@@ -94,8 +94,9 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       const inAmt = a.inSum
       const leftAmt = a.left - restSent
       // fixed colours on every card (user, 2026-12-08; the ribbons keep the colour of where the money came from):
-      // 들어옴 the income's; 이체 (sent on to other accounts) 보냄's; 나감 (paid out to spending cards) 빠짐's — each row
-      // only when the account has it; 남음 — 들어옴 − 이체 − 나감, the account's 여유 — 여유's (below zero, the warning's).
+      // 들어옴 the income's; 이체 (sent on to other accounts) 보냄's; 나감 (paid out to spending cards) 빠짐's — all four
+      // rows on every account, ₩0 included (user, 2026-12-09); 남음 — 들어옴 − 이체 − 나감, the account's 여유 —
+      // 여유's (below zero, the warning's).
       const spent = x.links
         .filter((l) => l.from === a.id && outgoIds.has(l.to))
         .reduce((s, l) => s + l.amount, 0)
@@ -103,12 +104,8 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       const leftInk = leftAmt < 0 ? 'text-warn-ink' : ink('rest')
       const rows = [
         { label: L('들어옴', 'In'), value: fmtMoney(inAmt), color: ink('in') },
-        ...(sent > 0
-          ? [{ label: L('이체', 'Sent'), value: fmtMoney(sent), color: ink('out') }]
-          : []),
-        ...(spent > 0
-          ? [{ label: L('나감', 'Out'), value: fmtMoney(spent), color: ink('spend') }]
-          : []),
+        { label: L('이체', 'Sent'), value: fmtMoney(sent), color: ink('out') },
+        { label: L('나감', 'Out'), value: fmtMoney(spent), color: ink('spend') },
         { label: L('남음', 'Left'), value: fmtMoney(leftAmt), color: leftInk },
       ]
       out.push({
