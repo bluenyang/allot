@@ -70,7 +70,7 @@ export const dashboardKo = {
         inGot: '받음',
         sendSub: '통장 {n}곳 · {day}일 분배',
         shortChip: '모자람',
-        whereTitle: '이번 달 배분',
+        whereTitle: '자금 흐름',
         whereHintOut: '막대 전체 = 나가는 돈 {amount} · 세로선 = 들어옴',
         whereHintIn: '막대 전체 = 들어옴 {amount}',
         over: '넘친 만큼',
