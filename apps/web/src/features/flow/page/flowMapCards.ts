@@ -93,19 +93,13 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         : 0
       const inAmt = a.inSum
       const leftAmt = a.left - restSent
-      // the meaning colours: 들어옴 in the colour of where it came from (income, the 여유, money sent); 남음 in plain ink,
-      // but the pay account's, which is the 여유
-      const restIn = x.links.some((l) => l.kind === 'rest' && l.to === a.id && l.from !== a.id)
-      const inInk = a.pay ? ink('in') : restIn ? ink('rest') : ink('out')
-      const leftInk = leftAmt < 0 ? 'text-warn-ink' : a.pay ? ink('rest') : 'text-ink'
+      // fixed colours on every card (user, 2026-12-08; the ribbons keep the colour of where the money came from): 들어옴
+      // the income's, 남음 the balance's, but the pay account's, which is the 여유 (what is left first); below zero, the
+      // warning's. Both rows the same size, under the card's name.
+      const leftInk = leftAmt < 0 ? 'text-warn-ink' : a.pay ? ink('rest') : ink('bal')
       const rows = [
-        { label: ko.value ? '들어옴' : 'In', value: fmtMoney(inAmt), color: inInk },
-        {
-          label: ko.value ? '남음' : 'Left',
-          value: fmtMoney(leftAmt),
-          color: leftInk,
-          strong: true,
-        },
+        { label: L('들어옴', 'In'), value: fmtMoney(inAmt), color: ink('in') },
+        { label: L('남음', 'Left'), value: fmtMoney(leftAmt), color: leftInk },
       ]
       out.push({
         rows,
