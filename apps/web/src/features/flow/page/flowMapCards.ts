@@ -12,6 +12,8 @@ import type { FlowNames } from './useFlowNames'
 
 export interface MapCard {
   tag?: string
+  /** a card's date line under its rows, when it is not `sub` (a spending's: D-day and its date) */
+  when?: string
   rows?: { label: string; value: string; color?: string; strong?: boolean }[]
   id: string
   col: number
@@ -29,7 +31,12 @@ export interface MapCard {
 
 /** The map's cards (incomes, accounts, outgo cards, a target with no account) and the ribbons between them. */
 export function useFlowMapCards(core: FlowCore, names: FlowNames) {
-  const { f, payCard, ko, unlinked } = core
+  const { f, payCard, ko, unlinked, today } = core
+  /** days from today to a date: 'D-3', '오늘'; nothing once it has passed */
+  const dday = (date: string) => {
+    const n = Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000)
+    return n < 0 ? '' : n === 0 ? t('shell.noticeToday') : t('shell.noticeDday', { n })
+  }
   const { accountOf, accTitle, accKind, outgoTitle } = names
   /** The map's ribbons: an income into its account, money between accounts, an account into its outgo cards (the pooling of an income goes back to the pay account and is said in the box, not drawn). */
   const mapLinks = computed(() => f.value.links.filter((l) => l.kind !== 'pool' && l.amount > 0))
@@ -123,7 +130,28 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       if (!o.amount && !o.moved.length) continue
       const c = col.get(o.account) ?? 1
       out.push({
-        rows: [{ label: L('빠짐', 'Out'), value: fmtMoney(o.amount), color: ink('spend') }],
+        // what fills a spending card (user, 2026-12-08): how many items it holds, whether their real amounts are all
+        // written (확인됨) or not yet (예상), and the days left to its date
+        rows: [
+          { label: L('빠짐', 'Out'), value: fmtMoney(o.amount), color: ink('spend') },
+          ...(o.items.length
+            ? [
+                {
+                  label: L('항목', 'Items'),
+                  value: L(`${o.items.length}건`, `${o.items.length}`),
+                  color: 'text-ink-2',
+                },
+              ]
+            : []),
+        ],
+        ...(o.items.length
+          ? {
+              tag: o.items.every((i) => i.actual !== undefined)
+                ? t('ui.mark.ok')
+                : t('ui.mark.est'),
+            }
+          : {}),
+        when: [dday(o.date), dateLabel(o.date, x.period)].filter(Boolean).join(' · '),
         id: o.id,
         col: c + 1,
         source: o.account,
