@@ -2,7 +2,9 @@
 // 넘침 막대 (spec 022 R-1, R-4: "들어온 돈이 어디로 가나"): what goes out (보냄 · 빠짐) and what is left (여유) as one bar
 // whose whole is the larger of 들어옴 and what goes out. A vertical line marks 들어옴; when more goes out than came in, the
 // part past the line is drawn in the warning hatch (넘친 만큼) instead of 여유. Every part has its tooltip (amount and share
-// of 들어옴), the legend below gives each share; no text inside the bar.
+// of 들어옴), the legend below gives each amount and share; no text inside the bar. `rest`, when given, is the left-over
+// part as the caller counts it (현황 and 자금 흐름: what is left in the accounts, `whereParts`); a part below zero draws
+// nothing and reads with its sign, in the warning ink, in the legend (design review 2026-12-09).
 import { computed } from 'vue'
 
 import { shareText } from '../../lib/format'
@@ -14,6 +16,10 @@ const props = defineProps<{
   income: number
   /** the parts that go out, in order */
   parts: readonly { label: string; value: number; color: string; tip?: string }[]
+  /** the left-over part, when the caller counts it (else 들어옴 less the parts) */
+  rest?: number
+  /** a line under the left-over part's tooltip */
+  restTip?: string
   /** names for the left-over part and the over part, and for the income line */
   restLabel: string
   overLabel: string
@@ -25,8 +31,8 @@ const props = defineProps<{
 const OBSEG =
   'block h-full min-w-0.75 outline-none first:rounded-[6px_0_0_6px] last:rounded-[0_6px_6px_0] only:rounded-[6px] focus-visible:shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--ink)]'
 const out = computed(() => props.parts.reduce((a, p) => a + Math.max(0, p.value), 0))
-const rest = computed(() => props.income - out.value)
-const whole = computed(() => Math.max(props.income, out.value) || 1)
+const rest = computed(() => props.rest ?? props.income - out.value)
+const whole = computed(() => Math.max(props.income, out.value + Math.max(rest.value, 0)) || 1)
 const pctOfIn = (n: number) => (props.income > 0 ? shareText(n, props.income) : '—')
 const segs = computed(() => {
   const s = props.parts
@@ -42,7 +48,7 @@ const segs = computed(() => {
       key: 'rest',
       flex: rest.value,
       bg: props.restColor,
-      tip: `${props.restLabel} ${won(rest.value)} · ${pctOfIn(rest.value)}`,
+      tip: `${props.restLabel} ${won(rest.value)} · ${pctOfIn(rest.value)}${props.restTip ? `\n${props.restTip}` : ''}`,
     })
   return s
 })
@@ -54,13 +60,15 @@ const legend = computed(() => [
     key: p.label,
     label: p.label,
     bg: p.color,
-    pct: pctOfIn(p.value),
-    warn: false,
+    amt: won(p.value),
+    pct: p.value < 0 ? `−${pctOfIn(-p.value)}` : pctOfIn(p.value),
+    warn: p.value < 0,
   })),
   {
     key: 'rest',
     label: props.restLabel,
     bg: props.restColor,
+    amt: won(rest.value),
     pct:
       props.income > 0
         ? (rest.value < 0 ? '−' : '') + shareText(Math.abs(rest.value), props.income)
@@ -123,7 +131,8 @@ const legend = computed(() => [
           class="size-2.5 flex-none rounded-[3px]"
           :class="g.bg"
         />{{ g.label }}
-        <b :class="['tabular-nums', g.warn ? 'text-warn-ink' : 'text-ink']">{{ g.pct }}</b></span
+        <b :class="['tabular-nums', g.warn ? 'text-warn-ink' : 'text-ink']">{{ g.amt }}</b>
+        <span class="text-ink-3 tabular-nums">{{ g.pct }}</span></span
       >
       <span
         v-if="over"

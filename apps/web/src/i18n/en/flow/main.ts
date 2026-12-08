@@ -16,6 +16,7 @@ export const flowMainEn = {
   kOut: 'Sent · {n}',
   kRest: 'Left over',
   kLeft: 'Left after sending {amount}',
+  kRestSub: 'In − sent − spent',
   kSpend: "This month's spending {amount}",
   bar: 'Split ratio',
   barTip: '{name} {amount}',
@@ -173,6 +174,7 @@ export const flowMainEn = {
   | 'kOut'
   | 'kRest'
   | 'kLeft'
+  | 'kRestSub'
   | 'kSpend'
   | 'bar'
   | 'barTip'

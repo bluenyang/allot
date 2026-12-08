@@ -5,7 +5,7 @@ import StatTile from '../../../components/ui/StatTile.vue'
 import { t } from '../../../i18n'
 import { useHomeCtx } from '../useHomeCtx'
 
-const { tiles, trendFor, fig, bar, barLabel, barHint, d22 } = useHomeCtx()
+const { tiles, trendFor, fig, bar, barRest, barRestTip, barLabel, barHint, d22 } = useHomeCtx()
 </script>
 
 <template>
@@ -50,6 +50,8 @@ const { tiles, trendFor, fig, bar, barLabel, barHint, d22 } = useHomeCtx()
       v-if="fig.in > 0 || fig.send + fig.out > 0"
       :income="fig.in"
       :parts="bar"
+      :rest="barRest"
+      :rest-tip="barRestTip"
       :rest-label="t('dashboard.home.kpi.rest')"
       :over-label="d22('over')"
       :income-label="t('dashboard.home.kpi.in')"

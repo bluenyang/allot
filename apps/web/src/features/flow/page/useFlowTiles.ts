@@ -46,8 +46,10 @@ export function useFlowTiles(core: FlowCore, head: FlowHead) {
       tone: 'rest' as Tone,
       label: t('flow.kRest'),
       value: fmtMoney(fig.value.rest),
+      // the same words as 현황's 여유 (design review 2026-12-09: the KPI's 여유 is 들어옴 − 보냄 − 빠짐, the bar's is what
+      // is left in the accounts; each says which)
       sub: {
-        text: t('flow.kLeft', { amount: fmtMoney(fig.value.left) }),
+        text: t('flow.kRestSub'),
         tip: [
           t('flow.kLeft', { amount: fmtMoney(fig.value.left) }),
           t('flow.kSpend', { amount: fig.value.out ? `−${fmtMoney(fig.value.out)}` : fmtMoney(0) }),

@@ -3,13 +3,14 @@ import Button from '../../../../components/ui/Button.vue'
 import FlowMini from '../../../../components/ui/FlowMini.vue'
 import FlowRibbons from '../../../../components/ui/FlowRibbons.vue'
 import HelpButton from '../../../../components/ui/HelpButton.vue'
-import RatioBar from '../../../../components/ui/RatioBar.vue'
+import OverBar from '../../../../components/ui/OverBar.vue'
 import { mark } from '../../../../components/ui/tone'
 import { t } from '../../../../i18n'
 import { useFlow } from '../flowKey'
 import { useFlowRibbons } from '../useFlowRibbons'
 
-const { pick, bar, barLabel, miniMaps, select, targetEdit, phone } = useFlow()
+const { pick, bar, barRest, barRestTip, barLabel, fig, miniMaps, select, targetEdit, phone } =
+  useFlow()
 const { mapEl, layout, ribbonScale, ribbonNodes, mapCols, ribbonLinks, mapAria, chain } =
   useFlowRibbons(useFlow())
 </script>
@@ -90,9 +91,17 @@ const { mapEl, layout, ribbonScale, ribbonNodes, mapCols, ribbonLinks, mapAria, 
         @pick="select"
       />
     </div>
-    <RatioBar
-      v-if="bar.length"
+    <!-- the month's bar, the same part and numbers as 현황's (src/lib/month-bar.ts) -->
+    <OverBar
+      v-if="fig.in > 0 || fig.send + fig.out > 0"
+      :income="fig.in"
       :parts="bar"
+      :rest="barRest"
+      :rest-tip="barRestTip"
+      :rest-label="t('flow.cat.rest')"
+      :over-label="t('dashboard.home.d22.over')"
+      :income-label="t('dashboard.home.kpi.in')"
+      rest-color="bg-rest/70"
       :label="barLabel"
       data-testid="flow-bar"
     />

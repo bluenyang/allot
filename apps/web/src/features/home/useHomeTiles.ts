@@ -1,5 +1,5 @@
 import { barKeyOf } from '@allot/core/calc'
-import { moneyFlow, whereParts } from '@allot/core/money-flow'
+import { moneyFlow } from '@allot/core/money-flow'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import type { LocationQueryRaw } from 'vue-router'
 
@@ -8,7 +8,8 @@ import { t } from '../../i18n'
 import { fmtMoney } from '../../lib/display'
 import { barName } from '../../lib/flow-look'
 import { monthShort } from '../../lib/format'
-import { homeFigures, keptIds } from '../../lib/home'
+import { homeFigures } from '../../lib/home'
+import { monthBar } from '../../lib/month-bar'
 import { store } from '../../lib/store'
 import { monthsAround, trendOf } from '../../lib/trend'
 import { signed } from './homeUi'
@@ -135,15 +136,13 @@ export function useHomeTiles(base: HomeBase) {
    * The bar of where the month's money ends up (user, 2026-12-08: 지출 · 저축 · 여유, the same bar as 자금 흐름; user,
    * 2026-12-09: by what is left in each account, as the flow map's cards show it): 지출 (what the accounts paid out),
    * 저축 (what is left in the saving and investing accounts), then 여유 (what is left in the others; or the part past
-   * 들어옴, hatched). `whereParts` (@allot/core/money-flow).
+   * 들어옴, hatched). `monthBar` (src/lib/month-bar.ts), the same builder as 자금 흐름's.
    */
-  const where = computed(() =>
-    whereParts(h.flow.value, fig.value.in, keptIds(h.flow.value, store.accounts)),
-  )
-  const bar = computed(() => [
-    { label: t('flow.cat.spend'), value: where.value.spend, color: 'bg-spend/70' },
-    { label: t('flow.cat.saving'), value: where.value.save, color: 'bg-keep/70' },
-  ])
+  const mb = computed(() => monthBar(h.flow.value, fig.value.in))
+  const where = computed(() => mb.value.where)
+  const bar = computed(() => mb.value.parts)
+  const barRest = computed(() => mb.value.rest)
+  const barRestTip = computed(() => mb.value.restTip)
   const barLabel = computed(() =>
     t('dashboard.home.barLabel', {
       month: monthShort(month.value),
@@ -152,9 +151,10 @@ export function useHomeTiles(base: HomeBase) {
         .join(', '),
     }),
   )
+  // the bar's own whole (design review 2026-12-09): what it draws going out is 지출 and 저축, past 들어옴 when 여유 is short
   const barHint = computed(() => {
-    const outSum = fig.value.send + fig.value.out
-    return outSum > fig.value.in
+    const outSum = where.value.spend + Math.max(where.value.save, 0)
+    return where.value.rest < 0
       ? d22('whereHintOut', { amount: fmtMoney(outSum) })
       : d22('whereHintIn', { amount: fmtMoney(fig.value.in) })
   })
@@ -193,6 +193,8 @@ export function useHomeTiles(base: HomeBase) {
     bar,
     barLabel,
     barHint,
+    barRest,
+    barRestTip,
     autoRows,
     phone,
   }

@@ -71,8 +71,10 @@ export const dashboardKo = {
         sendSub: '통장 {n}곳 · {day}일 분배',
         shortChip: '모자람',
         whereTitle: '자금 흐름',
-        whereHintOut: '막대 전체 = 나가는 돈 {amount} · 세로선 = 들어옴',
-        whereHintIn: '막대 전체 = 들어옴 {amount}',
+        whereHintOut:
+          '막대 전체 = 나가는 돈 {amount} · 세로선 = 들어옴 · 저축 = 저축·투자 통장에 남은 금액 · 여유 = 그 밖의 통장에 남은 금액',
+        whereHintIn:
+          '막대 전체 = 들어옴 {amount} · 저축 = 저축·투자 통장에 남은 금액 · 여유 = 그 밖의 통장에 남은 금액',
         over: '넘친 만큼',
         autoTitle: '이번 달 자동이체',
         autoLink: '흐름에서 보기',

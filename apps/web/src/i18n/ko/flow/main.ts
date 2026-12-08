@@ -14,6 +14,7 @@ export const flowMainKo = {
   kOut: '보냄 · {n}곳',
   kRest: '여유',
   kLeft: '분배 후 잔액 {amount}',
+  kRestSub: '들어옴 − 보냄 − 빠짐',
   kSpend: '이 달 지출 {amount}',
   bar: '나눔 비율',
   barTip: '{name} {amount}',

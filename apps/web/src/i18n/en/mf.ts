@@ -10,7 +10,12 @@ export const mfEn: MfMessages = {
     kSendLine: 'Transfer day {date}',
     mapTitle: 'Flow map',
     mapDesc:
-      'Income → accounts → outgo cards. A ribbon is as thick as its amount. Pick a card to see it on the right.',
+      'Income → accounts → outgo cards. A ribbon is as thick as its amount. Pick a card to see it on the right. The bar below: spent · saved (left in the saving and investing accounts) · left over (left in the other accounts).',
+    barTip: {
+      spend: 'Paid out from the accounts to spending',
+      save: 'Left in the saving and investing accounts',
+      rest: 'Left in the other accounts',
+    },
     mapAria: 'Flow of {month}: {n} incomes, {m} accounts, {k} outgo cards',
     legend: { in: 'In', send: 'Sent', out: 'Spent', rest: 'Left over', short: 'Short' },
     monthBox: '{month}',
