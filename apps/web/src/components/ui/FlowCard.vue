@@ -1,7 +1,10 @@
 <script setup lang="ts">
 // One card of the flow ribbons (see FlowRibbons.vue for what each field of a node means). A card with rows or a kind
 // shows its own icon (the one picked for the account; an income's, a spending's) at the top right, its type (통장 ·
-// 지출) as the icon's tooltip (user, 2026-12-08).
+// 지출) as the icon's tooltip (user, 2026-12-08). A picked card of rows is named by its name and described by its rows and
+// its date line, the words on screen (design review 2026-12-09: its label had kept the one amount of before).
+import { useId } from 'vue'
+
 import { vTip } from '../../lib/tooltip'
 import { amountPx, edge, ground, type FlowNode } from './flow-ribbons'
 import Icon from './Icon.vue'
@@ -9,6 +12,7 @@ import IconTile from './IconTile.vue'
 
 defineProps<{ n: FlowNode; pick?: boolean; selected?: string | null }>()
 const emit = defineEmits<{ pick: [] }>()
+const dId = useId()
 </script>
 
 <template>
@@ -27,7 +31,8 @@ const emit = defineEmits<{ pick: [] }>()
     :type="pick ? 'button' : undefined"
     :data-node="n.key"
     :aria-pressed="pick ? (selected === n.key ? 'true' : 'false') : undefined"
-    :aria-label="pick ? (n.aria ?? `${n.name} ${n.amount}`) : undefined"
+    :aria-label="pick ? (n.rows ? n.name : (n.aria ?? `${n.name} ${n.amount}`)) : undefined"
+    :aria-describedby="pick && n.rows ? (n.when ? `${dId}-r ${dId}-w` : `${dId}-r`) : undefined"
     :style="{
       left: `${n.x}px`,
       top: `${n.y}px`,
@@ -79,6 +84,7 @@ const emit = defineEmits<{ pick: [] }>()
       >
       <span
         v-if="n.rows"
+        :id="`${dId}-r`"
         class="mt-0.5 flex flex-col gap-0.25"
         :class="{ 'flex-1': !n.when }"
         ><span
@@ -116,6 +122,7 @@ const emit = defineEmits<{ pick: [] }>()
       <!-- a card of rows with a date (an income, a spending): the date as before, at the right; an income's state after it -->
       <span
         v-if="n.rows && n.when"
+        :id="`${dId}-w`"
         class="mt-auto flex min-w-0 items-center justify-end gap-1.5"
         ><small
           v-if="n.tag"
