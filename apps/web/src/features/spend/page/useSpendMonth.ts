@@ -14,7 +14,7 @@ export function useSpendMonth(kind: Ref<Kind>, ym: Ref<string>, today: string) {
   const monthNo = computed(() => Number(ym.value.slice(5, 7)))
   const monthName = computed(() => monthLong(monthNo.value))
 
-  // ---------- the month's lines (monthActuals): the card, the tab sums and 확인할 것 ----------
+  // ---------- the month's lines (monthActuals): the card, the tab sums and 확인 항목 ----------
   const lines = computed(() => monthActuals(store, ym.value))
   const sum = computed(() => spendSummary(lines.value))
   const checks = computed(() => spendChecks(lines.value, today))

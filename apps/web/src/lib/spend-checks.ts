@@ -1,4 +1,4 @@
-// The 지출 page's month figures (spec 022 R-4, R-7; the design's "이달 빠짐" card and "확인할 것" list), read from the
+// The 지출 page's month figures (spec 022 R-4, R-7; the design's "이달 빠짐" card and "확인 항목" list), read from the
 // month's lines (`monthActuals`): every subscription charged in the month's period and every spending round the month
 // counts, each with its expected amount and what was really paid. Pure: no store, no sums of the calc redone — a line
 // counts by what it is (확인됨: the actual, else the expected amount).
@@ -53,7 +53,7 @@ export function spendSummary(m: SpendLines): SpendSummary {
 }
 
 /**
- * One thing to check on the month's spendings (확인할 것): a confirmed line whose actual amount differs from the expected
+ * One thing to check on the month's spendings (확인 항목): a confirmed line whose actual amount differs from the expected
  * one (`diff`), or a line whose date has passed (on or before `today`) with nothing written down for it (`missing`).
  * A line with no expected amount is never missing. `date` is the charge's (a subscription's first charge in the period)
  * or the round's date.

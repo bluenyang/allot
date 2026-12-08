@@ -74,7 +74,7 @@ export const accountEn = {
     lead: 'Choose what to record first.',
     foot: 'Saving records it in the change history.',
     kindLabel: 'Record type',
-    todo: 'To check',
+    todo: 'Check item',
     todoHint: 'Something to check later',
     event: 'Schedule',
     eventHint: 'A date such as a maturity, tax or review',

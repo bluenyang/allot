@@ -72,7 +72,7 @@ export const accountKo = {
     lead: '무엇을 기록할지 먼저 고르세요.',
     foot: '저장하면 변경 내역에 남아요.',
     kindLabel: '기록 종류',
-    todo: '확인할 것',
+    todo: '확인 항목',
     todoHint: '나중에 확인할 일',
     event: '일정',
     eventHint: '만기, 세금, 점검 같은 날짜',

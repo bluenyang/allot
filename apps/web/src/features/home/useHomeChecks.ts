@@ -5,7 +5,7 @@ import { saveItem, type store } from '../../lib/store'
 import { showToast } from '../../lib/toast'
 import { useEditor } from '../../lib/useEditor'
 
-/** 확인할 것: the editor of one check and the question before it is deleted. */
+/** 확인 항목: the editor of one check and the question before it is deleted. */
 export function useHomeChecks() {
   const chkEd = useEditor(
     'checks',

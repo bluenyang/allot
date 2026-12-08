@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ymd } from '@allot/core/calc'
 // 지출 (spec 011 S-1, S-5, S-7; spec 022 R-4: the design canvas's layout). The head: the month, what it holds (일반 · 할부 ·
-// 구독 · 확인할 것), CSV of the tab shown and the tab's add button. The month card: 이달 빠짐 (the month's lines, at what was
+// 구독 · 확인 항목), CSV of the tab shown and the tab's add button. The month card: 이달 빠짐 (the month's lines, at what was
 // really paid once confirmed) by 일반 · 할부 · 구독, and the bar 확인됨 / 아직 예상. The tabs 일반 · 할부 · 구독 (their
 // addresses /spend/general|inst|subs) with the tab's sum; each tab keeps every list, filter, view and editor of the screen
-// before (src/components/spend/*). Beside them: 확인할 것 (an actual that differs, a past charge or round with nothing
+// before (src/components/spend/*). Beside them: 확인 항목 (an actual that differs, a past charge or round with nothing
 // written down: `spendChecks`) and where this money goes (여유에서 · 구독 이체에 · 여유, as the screen before showed it).
 // "/spend/<tab>?add" opens the tab's add editor (spec 012 S-3). Actual amounts go through the kit's ActualDialog.
 // The month's numbers, the editors and the actual-amount flow are in `features/spend/page/`.

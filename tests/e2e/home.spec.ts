@@ -76,7 +76,7 @@ test('기록 추가: a check item is saved, edited away with the question; an ev
   await dlg.getByLabel('내용').fill(`${MARK} check`)
   await dlg.getByRole('button', { name: '저장', exact: true }).click()
   await expect(dlg).toBeHidden()
-  await page.getByRole('tab', { name: /^확인할 것/ }).click()
+  await page.getByRole('tab', { name: /^확인 항목/ }).click()
   const row = page.getByRole('listitem').filter({ hasText: `${MARK} check` })
   await expect(row).toBeVisible()
   // done on, from the server
@@ -84,7 +84,7 @@ test('기록 추가: a check item is saved, edited away with the question; an ev
   await expect(row.getByRole('switch')).toHaveAttribute('aria-checked', 'true')
   await row.getByRole('button', { name: `${MARK} check 수정` }).click()
   await page
-    .getByRole('dialog', { name: '확인할 것 수정' })
+    .getByRole('dialog', { name: '확인 항목 수정' })
     .getByRole('button', { name: '삭제' })
     .click()
   await page

@@ -2,7 +2,7 @@
 // 현황 (spec 019 S-13, S-14; spec 022 R-4: the design canvas's layout). The head: the date and what happens today, the
 // month, CSV and 기록 추가; under it the basis, the phase and the month's dates. The four numbers 들어옴 · 보냄 · 빠짐 · 여유,
 // the bar of where the money goes (a line at 들어옴, the part past it hatched), this month's automatic transfers and where
-// 여유 goes (or, when it is short, the ways to cover it). Under them the tabs 예정 / AI 제안 / 확인할 것 / 고정 지출 추이 (kept
+// 여유 goes (or, when it is short, the ways to cover it). Under them the tabs 예정 / AI 제안 / 확인 항목 / 고정 지출 추이 (kept
 // from the screen before, spec 022 R-4). Beside them the aside (할 일, 곧 나가는 돈, 다가오는 일정), which shows what makes a
 // number when its "자세히" is chosen (`?box=`; on a phone as a bottom sheet). Every input opens in a dialog. The numbers
 // are monthMoney's (src/features/home/useHome.ts); the sections are in src/features/home/components/, the state they

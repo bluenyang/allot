@@ -14,7 +14,7 @@ export const spendingMoreKo = {
   // spec 022 R-4: the page in the design's layout (worker B)
   d22: {
     headN: '일반 {general} · 할부 {inst} · 구독 {subs}',
-    headChecks: '확인할 것 {n}',
+    headChecks: '확인 항목 {n}',
     csv: '{tab} CSV로 내보내기',
     monthOut: '이달 빠짐',
     splitN: '{kind} {n}건',
@@ -24,13 +24,13 @@ export const spendingMoreKo = {
     noteGeneral: '{month} 일반 지출',
     noteInst: '{month}에 낼 할부',
     noteSubs: '월 환산 합계 · 이달 결제 {now} + 연간 구독 월 몫 {yearly}',
-    asideLabel: '확인할 것과 이 돈이 나가는 곳',
-    checks: '확인할 것',
+    asideLabel: '확인 항목과 이 돈이 나가는 곳',
+    checks: '확인 항목',
     checkDiff: '{name} 실제 금액이 예상과 달라요',
     checkDiffSub: '예상 {est} · 실제 {act} ({diff})',
     checkMissing: '{name} 실제 금액이 없어요',
     checkMissingSub: '{date} · 예상 {est}',
-    noChecks: '확인할 것이 없어요.',
+    noChecks: '확인 항목이 없어요.',
     goesTitle: '지출처',
     goesHelp:
       '일반·할부는 그 달 여유에서 빠지고, 구독 통장으로 내는 것은 구독 이체에 더해요. 여유가 모자라도 다른 금액은 자동으로 바꾸지 않아요. 월급 분배에서 조정해요.',

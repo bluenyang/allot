@@ -168,7 +168,7 @@ test('(S-6, W-7) 일반 수정: mark the single round 냄, then delete inside th
   }
 })
 
-test('(V-6 preservation) 기록 추가 still saves 확인할 것 and 일정 (with a month range) and still goes on to the subscription editor', async ({
+test('(V-6 preservation) 기록 추가 still saves 확인 항목 and 일정 (with a month range) and still goes on to the subscription editor', async ({
   page,
   request,
 }) => {
@@ -184,11 +184,11 @@ test('(V-6 preservation) 기록 추가 still saves 확인할 것 and 일정 (wit
     await go(page, 'home')
     await page.getByRole('button', { name: '기록 추가', exact: true }).click()
     const m = sheet(page, '기록 추가')
-    // 확인할 것 is the first kind and saves its text with done = false
+    // 확인 항목 is the first kind and saves its text with done = false
     await m.getByRole('textbox', { name: /^내용/ }).fill(text)
     await saveSheet(page, '기록 추가')
     const todo = (await st()).checks.find((c) => c.text === text)
-    expect(todo, '확인할 것 saved').toMatchObject({ text, done: false })
+    expect(todo, '확인 항목 saved').toMatchObject({ text, done: false })
     // 일정: the 시기 is text, a month range stays a month range, the 종류 defaults to what it was
     await page.getByRole('button', { name: '기록 추가', exact: true }).click()
     await m.getByRole('radio', { name: /^일정/ }).click()
