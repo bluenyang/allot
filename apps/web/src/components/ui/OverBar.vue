@@ -55,6 +55,9 @@ const segs = computed(() => {
 /** Where the income line sits, as a share of the whole (100% when nothing spills over). */
 const mark = computed(() => `${Math.min(100, (props.income / whole.value) * 100).toFixed(2)}%`)
 const over = computed(() => (rest.value < 0 ? -rest.value : 0))
+/** a legend swatch in the part's full colour, though the bar is drawn lighter (`bg-spend/70` → `bg-spend`): the swatch is
+ *  small and must still read against the card (design review 2026-12-09) */
+const solid = (c: string) => c.replace(/\/\d+$/, '')
 const legend = computed(() => [
   ...props.parts.map((p) => ({
     key: p.label,
@@ -94,7 +97,7 @@ const legend = computed(() => [
         />
       </template>
       <div
-        class="flex h-4.5 gap-0.5"
+        class="flex h-4.5 gap-1"
         role="group"
         :aria-label="label"
       >
@@ -129,7 +132,7 @@ const legend = computed(() => [
         class="inline-flex items-center gap-1.5 whitespace-nowrap"
         ><i
           class="size-2.5 flex-none rounded-[3px]"
-          :class="g.bg"
+          :class="solid(g.bg)"
         />{{ g.label }}
         <b :class="['tabular-nums', g.warn ? 'text-warn-ink' : 'text-ink']">{{ g.amt }}</b>
         <span class="text-ink-3 tabular-nums">{{ g.pct }}</span></span
