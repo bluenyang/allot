@@ -1,12 +1,23 @@
 // The meaning colours of the kit (board 색 > 뜻 색): one colour per meaning, everywhere. A part takes a tone and reads
 // three tokens of tokens.css: the mark (bar, ribbon, dot), the ink (text, icon) and the pale ground.
 // Tone names are the app's (src/lib uses them); the tokens are the board's (--in, --send, --out, …).
-export type Tone = 'in' | 'out' | 'spend' | 'rest' | 'warn' | 'living' | 'saving' | 'invest' | 'bal'
+export type Tone =
+  | 'in'
+  | 'out'
+  | 'spend'
+  | 'rest'
+  | 'keep'
+  | 'warn'
+  | 'living'
+  | 'saving'
+  | 'invest'
+  | 'bal'
 export const TONES: readonly Tone[] = [
   'in',
   'out',
   'spend',
   'rest',
+  'keep',
   'warn',
   'living',
   'saving',
@@ -69,6 +80,16 @@ export const TONE_CLASS: Record<Tone, ToneClasses> = {
     stroke: 'stroke-rest',
     border: 'border-rest',
     chip: 'bg-rest-soft text-rest-ink',
+  },
+  keep: {
+    ink: 'text-keep-ink',
+    soft: 'bg-keep-soft',
+    mark: 'bg-keep',
+    markText: 'text-keep',
+    fill: 'fill-keep',
+    stroke: 'stroke-keep',
+    border: 'border-keep',
+    chip: 'bg-keep-soft text-keep-ink',
   },
   warn: {
     ink: 'text-warn-ink',
