@@ -45,8 +45,9 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
   `--c-none` are neutrals; `--c-spend` points at `--out`. Spending (빠짐, 지출) is red and 경고 is orange, so spending
   never reads as another meaning (the user, 2026-12-08); a button that deletes (지우기) keeps the red of `--danger`. An
   overflow (여유 below zero) is the warning colour hatched (`--over`).
-- **The month's bar** (현황 · 자금 흐름, the same bar): 지출 `--out` · 저축 `--send` · 여유 `--rest` — where the money ends
-  up: 지출 is 빠짐 and what the accounts the pay account sends to pay out; 저축 is what stays in them.
+- **The month's bar** (현황 · 자금 흐름, the same bar): 지출 `--out` · 저축 `--send` · 여유 `--rest`, each at 70 % so the
+  bar is softer than the marks — where the money ends up: 지출 is 빠짐 and what the accounts the pay account sends to pay
+  out; 저축 is what stays in them.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.
 - **Type**: `--f-ui` Pretendard Variable (served by the app, `fonts.css`; no font CDN), `--f-mono` IBM Plex Mono for
   codes and dates. Body 14px / 1.5 / −0.005em. Page title 26 · 700 (`PageHead`), card title 15 · 600, amounts large and

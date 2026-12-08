@@ -53,7 +53,7 @@ const { tiles, trendFor, fig, bar, barLabel, barHint, d22 } = useHomeCtx()
       :rest-label="t('dashboard.home.kpi.rest')"
       :over-label="d22('over')"
       :income-label="t('dashboard.home.kpi.in')"
-      rest-color="bg-rest"
+      rest-color="bg-rest/70"
       :label="barLabel"
     />
     <p
