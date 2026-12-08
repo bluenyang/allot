@@ -42,8 +42,9 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
 - **Brand**: `--brand`, `--brand-h`, `--brand-bg`, `--on-brand` (and the `--primary-*` aliases).
 - **Meanings**, each a mark, an ink and a pale ground (`--x`, `--x-ink`, `--x-bg`): 들어옴 `--in`, 보냄 `--send`, 빠짐
   `--out`, 여유 `--rest`, 경고 `--warn`, 잔액 `--bal`. The category tokens `--c-living`, `--c-save`, `--c-invest`,
-  `--c-none` are neutrals; `--c-spend` points at `--out`. An overflow (여유 below zero) is the warning colour hatched
-  (`--over`).
+  `--c-none` are neutrals; `--c-spend` points at `--out`. Spending (빠짐, 지출) is red, a lighter red than 경고, so
+  spending never reads as another meaning (the user, 2026-12-08). An overflow (여유 below zero) is the warning colour
+  hatched (`--over`).
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.
 - **Type**: `--f-ui` Pretendard Variable (served by the app, `fonts.css`; no font CDN), `--f-mono` IBM Plex Mono for
   codes and dates. Body 14px / 1.5 / −0.005em. Page title 26 · 700 (`PageHead`), card title 15 · 600, amounts large and
