@@ -1051,3 +1051,8 @@
   valid_while:
     - spec: "025"
     - file: "apps/web/src/components/shell/WorkspaceSwitcher.vue"
+- file: packages/core/tests/flow.test.ts
+  title: "the month bar: 지출 holds what a receiving account pays out, 저축 what stays, and they add up to 들어옴"
+  reason: "the user, 2026-12-08: 현황 and 자금 흐름 share one bar, 지출 · 저축 · 여유 (DESIGN.md, the month's bar) -> guards money-flow.whereParts"
+  valid_while:
+    - file: "packages/core/src/flow/where.ts"

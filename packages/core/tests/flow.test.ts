@@ -152,3 +152,37 @@ test("the month's spendings paid from the subscription account are added on the 
   )
   assert.equal(f.totals.spend, 0) // not off the left over: it is in the subscription transfer
 })
+
+// The month's bar (현황 · 자금 흐름, the user 2026-12-08): 지출 = 빠짐 + what the accounts the pay account sends to pay
+// out (up to what they got from it), 저축 = the rest of 보냄, 여유 = the remainder; the three add up to what came in.
+test('the month bar: 지출 holds what a receiving account pays out, 저축 what stays, and they add up to 들어옴', async () => {
+  const { whereParts } = await import('../src/money-flow.ts')
+  const flow = {
+    pay: 'ac:pay',
+    accounts: [
+      { id: 'ac:pay', pay: true, out: [] },
+      // got 500,000 and pays out 450,000: 450,000 spent, 50,000 kept
+      { id: 'ac:living', pay: false, out: [{ kind: 'outgo', amount: 450_000 }] },
+      // got 100,000 and pays out 300,000: only what it got from the pay account counts
+      { id: 'ac:subs', pay: false, out: [{ kind: 'outgo', amount: 300_000 }] },
+      // got 300,000 and pays nothing out: all kept
+      { id: 'ac:box', pay: false, out: [] },
+      // the 여유 account: its money is 여유, not 보냄
+      { id: 'ac:spare', pay: false, out: [{ kind: 'outgo', amount: 99_000 }] },
+    ],
+    links: [
+      { from: 'ac:pay', to: 'ac:living', kind: 'target', amount: 500_000 },
+      { from: 'ac:pay', to: 'ac:subs', kind: 'target', amount: 100_000 },
+      { from: 'ac:pay', to: 'ac:box', kind: 'group', amount: 300_000 },
+      { from: 'ac:pay', to: 'ac:spare', kind: 'rest', amount: 1_900_000 },
+    ],
+  }
+  const fig = { send: 900_000, out: 200_000, rest: 1_900_000 }
+  const w = whereParts(flow, fig)
+  assert.deepEqual(w, {
+    spend: 200_000 + 450_000 + 100_000,
+    save: 900_000 - 550_000,
+    rest: 1_900_000,
+  })
+  assert.equal(w.spend + w.save + w.rest, 3_000_000)
+})

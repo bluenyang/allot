@@ -1,4 +1,5 @@
 import { phaseAt, phaseNumbers, ymLabel } from '@allot/core/calc'
+import { whereParts } from '@allot/core/money-flow'
 import { computed } from 'vue'
 
 import type { MonthBand } from '../../../components/ui/MonthPicker.vue'
@@ -13,7 +14,7 @@ const NO_PHASE = '-'
 
 /** The head of the screen: the phase the month is in, the 구간 dropdown, the bar of where the money goes. */
 export function useFlowHead(core: FlowCore) {
-  const { ym, f, fig, payCard, ko, monthName, pick } = core
+  const { ym, f, fig, payCard, monthName, pick } = core
   const numbers = computed(() => phaseNumbers(store.phases))
   const phase = computed(() => phaseAt(store.phases, ym.value))
   const phaseText = computed(() =>
@@ -40,39 +41,18 @@ export function useFlowHead(core: FlowCore) {
         (l) => (l.kind === 'target' || l.kind === 'group' || l.kind === 'transfer') && l.amount > 0,
       ).length,
   )
-  /** The bar of where the money goes, in the four amounts' colours only (as 현황): 보냄 · 빠짐 · 여유. */
-  // mock 2026-12-06: 보냄 split into what the receiving accounts spend this month (outgo cards) and what they keep or pass on
-  const sentSpent = computed(() => {
-    const x = f.value
-    let spent = 0
-    for (const a of x.accounts) {
-      if (a.pay) continue
-      const fromPay = x.links
-        .filter((l) => l.to === a.id && l.from === x.pay && l.kind !== 'rest')
-        .reduce((s, l) => s + l.amount, 0)
-      if (!fromPay) continue
-      const outgo = a.out.filter((l) => l.kind === 'outgo').reduce((s, l) => s + l.amount, 0)
-      spent += Math.min(fromPay, outgo)
-    }
-    return Math.min(spent, fig.value.send)
+  /**
+   * The bar of where the month's money ends up, the same as 현황's (user, 2026-12-08): 지출 · 저축 · 여유 (`whereParts`,
+   * src/lib/home.ts). The 보내서 씀 / 보내서 둠 split it replaces was a name nobody asked for.
+   */
+  const bar = computed(() => {
+    const w = whereParts(f.value, fig.value)
+    return [
+      { label: t('flow.cat.spend'), value: w.spend, color: mark('spend') },
+      { label: t('flow.cat.saving'), value: w.save, color: mark('out') },
+      { label: t('flow.cat.rest'), value: Math.max(w.rest, 0), color: mark('rest') },
+    ].filter((p) => p.value > 0)
   })
-  const bar = computed(() =>
-    [
-      { label: ko.value ? '보내서 씀' : 'Sent, spent', value: sentSpent.value, color: mark('out') },
-      {
-        label: ko.value ? '보내서 둠' : 'Sent, kept',
-        value: fig.value.send - sentSpent.value,
-        color: mark('out'),
-        dashed: true,
-      },
-      { label: t('dashboard.home.kpi.out'), value: fig.value.out, color: mark('spend') },
-      {
-        label: t('dashboard.home.kpi.rest'),
-        value: Math.max(fig.value.rest, 0),
-        color: mark('rest'),
-      },
-    ].filter((p) => p.value > 0),
-  )
   const barLabel = computed(() =>
     t('mf.barLabel', {
       month: monthName.value,

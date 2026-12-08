@@ -1,5 +1,5 @@
 import { barKeyOf } from '@allot/core/calc'
-import { moneyFlow } from '@allot/core/money-flow'
+import { moneyFlow, whereParts } from '@allot/core/money-flow'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import type { LocationQueryRaw } from 'vue-router'
 
@@ -132,25 +132,15 @@ export function useHomeTiles(base: HomeBase) {
     )
   }
   /**
-   * The bar of where the money goes, in the meaning colours only (user, 2026-12-03: too many colours): 보냄 · 빠짐, then
-   * 여유 (or the part past 들어옴, hatched). The labels inside 보냄 (생활 · 구독 · 저축 · 투자 · 기타) are in its tooltip.
+   * The bar of where the month's money ends up (user, 2026-12-08: 지출 · 저축 · 여유, the same bar as 자금 흐름; spending
+   * in its own colour): 지출 (빠짐 and what the accounts the pay account sends to pay out), 저축 (what stays in them),
+   * then 여유 (or the part past 들어옴, hatched). `whereParts` (@allot/core/money-flow).
    */
-  const bar = computed(() => {
-    const f = fig.value
-    const kinds = new Map<string, number>()
-    for (const o of h.sends.value) {
-      const k = barName(barKeyOf(o.kind))
-      kinds.set(k, (kinds.get(k) ?? 0) + o.amount)
-    }
-    const tip = [...kinds]
-      .filter(([, v]) => v > 0)
-      .map(([k, v]) => `${k} ${fmtMoney(v)}`)
-      .join('\n')
-    return [
-      { label: t('dashboard.home.kpi.send'), value: f.send, color: mark('out'), tip },
-      { label: t('dashboard.home.kpi.out'), value: f.out, color: mark('spend') },
-    ]
-  })
+  const where = computed(() => whereParts(h.flow.value, fig.value))
+  const bar = computed(() => [
+    { label: t('flow.cat.spend'), value: where.value.spend, color: mark('spend') },
+    { label: t('flow.cat.saving'), value: where.value.save, color: mark('out') },
+  ])
   const barLabel = computed(() =>
     t('dashboard.home.barLabel', {
       month: monthShort(month.value),
