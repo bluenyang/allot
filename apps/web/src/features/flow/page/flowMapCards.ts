@@ -1,3 +1,5 @@
+import { groupOf } from '@allot/core/calc'
+import { accountLeft } from '@allot/core/money-flow'
 import { computed } from 'vue'
 
 import { kitIcon } from '../../../components/home/useHome'
@@ -85,23 +87,19 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
     for (const a of accs) {
       const acc = accountOf(a)
       const source = mapLinks.value.find((l) => l.to === a.id)?.from
-      // mock 2026-12-06: what came in and what is really left (the pay account: less the 여유 sent on to another account)
-      const restSent = a.pay
-        ? x.links
-            .filter((l) => l.kind === 'rest' && l.from === a.id && l.to !== a.id)
-            .reduce((s, l) => s + l.amount, 0)
-        : 0
+      // what came in and what is left (`accountLeft`, the same as the month's bar adds up)
       const inAmt = a.inSum
-      const leftAmt = a.left - restSent
+      const leftAmt = accountLeft(x, a)
+      const kept = groupOf(acc) !== null
       // fixed colours on every card (user, 2026-12-08; the ribbons keep the colour of where the money came from):
       // 들어옴 the income's; 이체 (sent on to other accounts) 보냄's; 나감 (paid out to spending cards) 빠짐's — all four
-      // rows on every account, ₩0 included (user, 2026-12-09); 남음 — 들어옴 − 이체 − 나감, the account's 여유 —
-      // 여유's (below zero, the warning's).
+      // rows on every account, ₩0 included (user, 2026-12-09); 남음 — 들어옴 − 이체 − 나감 — in the month bar's colour
+      // for it: 저축's in a saving or investing account, 여유's in the others (below zero, the warning's).
       const spent = x.links
         .filter((l) => l.from === a.id && outgoIds.has(l.to))
         .reduce((s, l) => s + l.amount, 0)
       const sent = inAmt - spent - leftAmt
-      const leftInk = leftAmt < 0 ? 'text-warn-ink' : ink('rest')
+      const leftInk = leftAmt < 0 ? 'text-warn-ink' : kept ? ink('keep') : ink('rest')
       const rows = [
         { label: L('들어옴', 'In'), value: fmtMoney(inAmt), color: ink('in') },
         { label: L('이체', 'Sent'), value: fmtMoney(sent), color: ink('out') },

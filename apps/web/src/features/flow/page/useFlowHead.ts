@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import type { MonthBand } from '../../../components/ui/MonthPicker.vue'
 import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
+import { keptIds } from '../../../lib/home'
 import { periodLabel } from '../../../lib/month'
 import { store } from '../../../lib/store'
 import type { FlowCore } from './useFlowCore'
@@ -42,13 +43,14 @@ export function useFlowHead(core: FlowCore) {
   )
   /**
    * The bar of where the month's money ends up, the same as 현황's (user, 2026-12-08): 지출 · 저축 · 여유 (`whereParts`,
-   * src/lib/home.ts). The 보내서 씀 / 보내서 둠 split it replaces was a name nobody asked for.
+   * by what is left in each account as the map's cards show it, user 2026-12-09: 저축 in the saving and investing
+   * accounts, 여유 in the others).
    */
   const bar = computed(() => {
-    const w = whereParts(f.value, fig.value)
+    const w = whereParts(f.value, fig.value.in, keptIds(f.value, store.accounts))
     return [
       { label: t('flow.cat.spend'), value: w.spend, color: 'bg-spend/70' },
-      { label: t('flow.cat.saving'), value: w.save, color: 'bg-send/70' },
+      { label: t('flow.cat.saving'), value: w.save, color: 'bg-keep/70' },
       { label: t('flow.cat.rest'), value: Math.max(w.rest, 0), color: 'bg-rest/70' },
     ].filter((p) => p.value > 0)
   })

@@ -8,7 +8,7 @@ import { t } from '../../i18n'
 import { fmtMoney } from '../../lib/display'
 import { barName } from '../../lib/flow-look'
 import { monthShort } from '../../lib/format'
-import { homeFigures } from '../../lib/home'
+import { homeFigures, keptIds } from '../../lib/home'
 import { store } from '../../lib/store'
 import { monthsAround, trendOf } from '../../lib/trend'
 import { signed } from './homeUi'
@@ -132,19 +132,22 @@ export function useHomeTiles(base: HomeBase) {
     )
   }
   /**
-   * The bar of where the month's money ends up (user, 2026-12-08: 지출 · 저축 · 여유, the same bar as 자금 흐름; spending
-   * in its own colour): 지출 (빠짐 and what the accounts the pay account sends to pay out), 저축 (what stays in them),
-   * then 여유 (or the part past 들어옴, hatched). `whereParts` (@allot/core/money-flow).
+   * The bar of where the month's money ends up (user, 2026-12-08: 지출 · 저축 · 여유, the same bar as 자금 흐름; user,
+   * 2026-12-09: by what is left in each account, as the flow map's cards show it): 지출 (what the accounts paid out),
+   * 저축 (what is left in the saving and investing accounts), then 여유 (what is left in the others; or the part past
+   * 들어옴, hatched). `whereParts` (@allot/core/money-flow).
    */
-  const where = computed(() => whereParts(h.flow.value, fig.value))
+  const where = computed(() =>
+    whereParts(h.flow.value, fig.value.in, keptIds(h.flow.value, store.accounts)),
+  )
   const bar = computed(() => [
     { label: t('flow.cat.spend'), value: where.value.spend, color: 'bg-spend/70' },
-    { label: t('flow.cat.saving'), value: where.value.save, color: 'bg-send/70' },
+    { label: t('flow.cat.saving'), value: where.value.save, color: 'bg-keep/70' },
   ])
   const barLabel = computed(() =>
     t('dashboard.home.barLabel', {
       month: monthShort(month.value),
-      list: [...bar.value, { label: t('dashboard.home.kpi.rest'), value: fig.value.rest }]
+      list: [...bar.value, { label: t('dashboard.home.kpi.rest'), value: where.value.rest }]
         .map((p) => `${p.label} ${fmtMoney(p.value)}`)
         .join(', '),
     }),
