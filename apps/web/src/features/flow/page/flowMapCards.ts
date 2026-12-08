@@ -85,10 +85,10 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         : 0
       const inAmt = a.inSum
       const leftAmt = a.left - restSent
-      // fixed colours on every card, the month bar's (user, 2026-12-08; the ribbons keep the colour of where the money
-      // came from): 들어옴 the income's; 남음 저축's (what stays in an account), but the pay account's, which is the 여유
-      // (what is left first), 여유's; below zero, the warning's. Both rows the same size, under the card's name.
-      const leftInk = leftAmt < 0 ? 'text-warn-ink' : a.pay ? ink('rest') : ink('out')
+      // fixed colours on every card (user, 2026-12-08; the ribbons keep the colour of where the money came from): 들어옴
+      // the income's; 남음 — 들어옴 − 보냄 − 빠짐, the account's 여유 — 여유's on every account; below zero, the warning's.
+      // Both rows the same size, under the card's name.
+      const leftInk = leftAmt < 0 ? 'text-warn-ink' : ink('rest')
       const rows = [
         { label: L('들어옴', 'In'), value: fmtMoney(inAmt), color: ink('in') },
         { label: L('남음', 'Left'), value: fmtMoney(leftAmt), color: leftInk },
