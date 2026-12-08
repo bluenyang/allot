@@ -41,7 +41,10 @@ const { today, box, tab, tabs, act, actualOf, effectLine, actBusy, saveAct, clea
         <HomeSummary />
         <HomeSplit />
 
-        <div class="flex flex-col gap-3">
+        <div
+          id="home-tabs"
+          class="flex scroll-mt-20 flex-col gap-3"
+        >
           <Tabs
             v-model="tab"
             :items="tabs"

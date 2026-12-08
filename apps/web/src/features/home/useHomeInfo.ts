@@ -1,4 +1,4 @@
-import { computed, type ComputedRef, type Ref } from 'vue'
+import { computed, nextTick, type ComputedRef, type Ref } from 'vue'
 
 import { markOf, type MarkView } from '../../components/ui/mark'
 import { t, type MessageKey } from '../../i18n'
@@ -27,6 +27,14 @@ export function useHomeInfo(
 ) {
   const { h, ym, thisYm, fig, dates } = base
   const { box, openBox, tab, openChecks, openSalary, markFor } = d
+  /** 할 일's 보기 for a list under the tabs: picks the tab and brings the tabs into view (the user, 2026-12-08: the button
+   * changed only the tab, below the fold, so it looked dead). */
+  const showTab = (x: Tab) => {
+    tab.value = x
+    void nextTick(() =>
+      document.getElementById('home-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    )
+  }
   const todos = computed(() =>
     homeTodos({
       salaryWaiting: h.salary.value.received === null,
@@ -50,9 +58,7 @@ export function useHomeInfo(
           title: t('dashboard.home.todo.ai', { n: store.pendingProposals }),
           reason: t('dashboard.home.todo.aiSub'),
           btn: t('dashboard.home.todo.see'),
-          go: () => {
-            tab.value = 'pending'
-          },
+          go: () => showTab('pending'),
         }
       if (k === 'checks')
         return {
@@ -60,9 +66,7 @@ export function useHomeInfo(
           title: t('dashboard.home.todo.checks', { n: openChecks.value }),
           reason: store.checks.find((c) => !c.done)!.text,
           btn: t('dashboard.home.todo.see'),
-          go: () => {
-            tab.value = 'checks'
-          },
+          go: () => showTab('checks'),
         }
       return {
         key: k,
