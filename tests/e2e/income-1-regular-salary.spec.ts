@@ -228,7 +228,7 @@ test("the salary's actual amount: 확인됨 with the difference and the 여유 m
     await expect(salary).toContainText(won(pay + 17_345))
     expect(await leftOver(page)).toBe(left0 + 17_345)
 
-    // one of the two removed alone ("이 금액 지우기"); the last one left reads "아직 안 들어옴" and puts the line back to 예상
+    // one of the two removed alone ("이 금액 지우기"); the last one left reads "미입금" and puts the line back to 예상
     await salary.getByRole('button', { name: '월급 실제 금액 고치기' }).click()
     await dialog(page, listTitle).getByRole('button', { name: '₩5,000 고치기' }).click()
     d = dialog(page, '실제 금액 고치기 · 월급')
@@ -241,7 +241,7 @@ test("the salary's actual amount: 확인됨 with the difference and the 여유 m
       .click()
     d = dialog(page, '실제 금액 고치기 · 월급')
     await expect(d.getByLabel('메모')).toHaveValue(MARK)
-    await d.getByRole('button', { name: '아직 안 들어옴' }).click()
+    await d.getByRole('button', { name: '미입금' }).click()
     await expect(d).toBeHidden()
     await expect(dialog(page, listTitle)).toHaveCount(0)
     expect(await made()).toHaveLength(0)

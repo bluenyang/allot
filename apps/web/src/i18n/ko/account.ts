@@ -48,7 +48,7 @@ export const accountKo = {
       out: '보냄',
       rest: '여유',
       spend: '빠짐',
-      restParts: '보내고 남음 {a} · 이 달 지출 {b}',
+      restParts: '분배 후 잔액 {a} · 이 달 지출 {b}',
       living: '생활',
       saving: '저축',
       invest: '투자',

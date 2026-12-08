@@ -68,7 +68,7 @@ const mpick = ref<string | null>(null)
   <!-- worker B (지출): 확인 막대 · 회차 띠 -->
   <Card
     title="확인 막대 · 회차 띠"
-    desc="확인 막대: 한 달 금액 중 확인됨(채움)과 아직 예상(옅은 바탕 + 점선). 회차 띠: 회차마다 한 칸, 낸 회차 채움 · 다음 회차 테두리 · 남은 회차 옅게, 한 줄에 12칸까지 (넘으면 다음 줄). 칸마다 말풍선."
+    desc="확인 막대: 한 달 금액 중 확인됨(채움)과 예상(옅은 바탕 + 점선). 회차 띠: 회차마다 한 칸, 낸 회차 채움 · 다음 회차 테두리 · 남은 회차 옅게, 한 줄에 12칸까지 (넘으면 다음 줄). 칸마다 말풍선."
   >
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
       <div class="flex flex-wrap items-center items-start! gap-2.5">
@@ -77,9 +77,9 @@ const mpick = ref<string | null>(null)
           <ConfirmBar
             :confirmed="214650"
             :expected="174300"
-            label="이달 빠짐, 확인됨 ₩214,650, 아직 예상 ₩174,300"
+            label="이달 빠짐, 확인됨 ₩214,650, 예상 ₩174,300"
             confirmed-label="확인됨"
-            expected-label="아직 예상"
+            expected-label="예상"
           />
         </div>
       </div>

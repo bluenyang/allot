@@ -19,12 +19,12 @@ export const ko = {
   phaseOverlap: "'{label} {name}' 구간({from}~{to})과 겹쳐요.",
   oneLiving: "'생활' 이름표 대상은 하나만 둘 수 있어요.",
   oneSubscriptions: "'구독' 이름표 대상은 하나만 둘 수 있어요.",
-  oneRemainder: "'여유 전부' 대상은 하나만 둘 수 있어요.",
+  oneRemainder: "'여유 전액' 대상은 하나만 둘 수 있어요.",
   targetOnPayAccount:
     '월급 받는 통장은 분배 대상의 연결 통장이 될 수 없어요. 월급은 이미 그 통장에 들어와요.',
   targetNeedsAccount: '분배 대상은 통장에 연결해야 해요. 받을 통장을 골라 주세요.',
   // budget core (spec 013)
-  amountsTargetsOnly: '구간 금액은 여유 전부 대상에는 넣을 수 없어요.',
+  amountsTargetsOnly: '구간 금액은 여유 전액 대상에는 넣을 수 없어요.',
   last4Format: '끝 4자리는 숫자 4개로 적거나 비워 두세요.',
   ratioDecimals: '비율은 소수 넷째 자리(0.01%)까지 적을 수 있어요.',
   groupOnly: '매달 금액·비율·구간별 금액은 저축·투자 항목인 통장에만 둘 수 있어요.',
@@ -62,8 +62,8 @@ export const ko = {
   changeLater: '이후에 바뀐 항목이 있어 되돌릴 수 없어요.',
   changeChild: '이후에 연결된 항목이 생겨서 되돌릴 수 없어요.',
   revertOverlap: "되돌리면 '{a}' 구간과 '{b}' 구간이 겹쳐요.",
-  revertAmounts: '되돌리면 여유 전부 대상에 구간 금액이 생겨요.',
-  revertAdjusts: '되돌리면 여유 전부 대상에 이번 달만 조정이 생겨요.',
+  revertAmounts: '되돌리면 여유 전액 대상에 구간 금액이 생겨요.',
+  revertAdjusts: '되돌리면 여유 전액 대상에 이번 달만 조정이 생겨요.',
   revertSpending: '되돌리면 "{name}"의 회차가 회차 수와 맞지 않게 돼요.',
   // proposals from an AI key (spec 009)
   proposalNotFound: '제안을 찾을 수 없어요.',

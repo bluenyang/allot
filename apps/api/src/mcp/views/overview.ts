@@ -42,7 +42,7 @@ export function overview(d: Data, ym: string) {
   const ctx = basisOf(d, ym)
   // One-off spendings are in the month's transfer and remainder (spec 011 S-5).
   const { dist, transfer: xfer, spend, income } = monthMoney(d, ym, { ctx })
-  // the split is the user's setting: it applies with or without a 여유 전부 target (rc2-15c, review rc2-r10 F-1)
+  // the split is the user's setting: it applies with or without a 여유 전액 target (rc2-15c, review rc2-r10 F-1)
   const split = splitRemainder(dist.remainder, d.remainderSplit)
   return {
     month: ym,
@@ -79,7 +79,7 @@ export function overview(d: Data, ym: string) {
             to: dist.phase.to,
           }
         : null,
-      // a 나가는 만큼 target that sends its account's card money (spec 019 S-26): its amount in parts
+      // a 지출 연동 target that sends its account's card money (spec 019 S-26): its amount in parts
       rows: dist.rows.map((r) => ({
         targetId: r.key,
         name: r.name,
@@ -90,7 +90,7 @@ export function overview(d: Data, ym: string) {
       remainderKrw: krw(dist.remainder),
       /** one-off spendings (salary, card) taken off the remainder that month, included in remainderKrw */
       spendingKrw: krw(spend.remainder),
-      /** of spendingKrw, the card bills and refills that 나가는 만큼 targets send to their accounts (spec 019 S-26: in those rows' amountKrw, not off the remainder twice) */
+      /** of spendingKrw, the card bills and refills that 지출 연동 targets send to their accounts (spec 019 S-26: in those rows' amountKrw, not off the remainder twice) */
       ...(dist.alongCard ? { carriedCardKrw: krw(dist.alongCard) } : {}),
       /** what leaves the pay account and no target sends — its regular transfers out, the subscriptions paid from it or with a card it pays (spec 019 S-31), and the living items of outgo cards on it or on an income card (S-35): taken off remainderKrw */
       ...(dist.payOut ? { payAccountOutKrw: krw(dist.payOut) } : {}),
@@ -138,7 +138,7 @@ export function overview(d: Data, ym: string) {
  * The month's money flow (spec 021, `moneyFlow`): what each account gets and sends (its kind from the targets that
  * send to it; the pay account's leftKrw is the left over), the outgo cards — every outgo item in exactly one, a credit
  * card's items in that card's bill on its paying account, an item put in another card listed there as `moved` with
- * the card it is counted in — and each 나가는 만큼 target's lines (outgo cards, transfers, currency margin, round-up).
+ * the card it is counted in — and each 지출 연동 target's lines (outgo cards, transfers, currency margin, round-up).
  * Display only: every amount is the distribution's.
  */
 function flowView(d: Data, ym: string, ctx: MonthCtx) {

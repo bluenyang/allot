@@ -57,8 +57,8 @@ test('월급 받은 금액: the dialog saves the actual amount and puts it back 
   const gone = page.waitForResponse(
     (r) => r.request().method() === 'DELETE' && r.url().includes('/api/income-receipts'),
   )
-  // the salary's revert reads 아직 안 들어옴, as before the rebuild
-  await page.getByRole('dialog').getByRole('button', { name: '아직 안 들어옴' }).click()
+  // the salary's revert reads 미입금, as before the rebuild
+  await page.getByRole('dialog').getByRole('button', { name: '미입금' }).click()
   expect((await gone).ok()).toBe(true)
   await expect(salary.getByText('예상')).toBeVisible()
 })

@@ -5,7 +5,7 @@ export const payrollKo = {
       living: '생활',
       subscriptions: '구독',
       fixed: '기타',
-      remainder: '여유 전부',
+      remainder: '여유 전액',
       saving: '저축',
       invest: '투자',
     },
@@ -19,7 +19,7 @@ export const payrollKo = {
     },
     kindExists: '{kind} (이미 있음)',
     onePerKind:
-      '생활·구독 이름표와 여유 전부는 하나씩만 둘 수 있어요. 저축·투자는 통장마다 둘 수 있어요.',
+      '생활·구독 이름표와 여유 전액은 하나씩만 둘 수 있어요. 저축·투자는 통장마다 둘 수 있어요.',
     colAccount: '연결 통장',
     accountNone: '연결 안 함',
     accountNoneOff: '연결 안 함 · 분배 대상은 통장에 연결해야 해요',
@@ -109,7 +109,7 @@ export const payrollKo = {
     total: '합계',
     totalEq: '들어올 돈과 같아요',
     simFoot:
-      '‘조정’으로 이번 달만 바꾸거나 구간 끝까지 바꿀 수 있어요. 나가는 만큼은 카드 지출·채우기를 빼고 조정한 금액이 대신해요. 조정하면 그만큼 여유가 바뀌어요.',
+      '‘조정’으로 이번 달만 바꾸거나 구간 끝까지 바꿀 수 있어요. 지출 연동은 카드 지출·채우기를 빼고 조정한 금액이 대신해요. 조정하면 그만큼 여유가 바뀌어요.',
     adjust: '조정',
     adjustOf: '{name} 조정',
     adjusted: '조정됨 · 이번 달만',
@@ -162,7 +162,7 @@ export const payrollKo = {
     flowSent: '보낸 합계 {sent}',
     flowRestOf: '{name} (여유)',
     flowNone:
-      "여유는 어디로도 자동으로 보내지 않아요. 따로 모으려면 '버퍼' 같은 분배 대상을 만들고 종류를 '여유 전부'로 고르세요.",
+      "여유는 어디로도 자동으로 보내지 않아요. 따로 모으려면 '버퍼' 같은 분배 대상을 만들고 종류를 '여유 전액'으로 고르세요.",
     accounts: '통장',
     addAccountBtn: '+ 통장 추가',
     account: '통장',

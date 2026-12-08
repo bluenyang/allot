@@ -10,7 +10,7 @@ export const KPIS3 = [
     tone: 'warn',
     label: '여유',
     value: won(-278250),
-    parts: [`보내고 남음 ${won(-20000)}`, `이 달 지출 ${won(-258250)}`] as const,
+    parts: [`분배 후 잔액 ${won(-20000)}`, `이 달 지출 ${won(-258250)}`] as const,
   },
 ] as const
 
