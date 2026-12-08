@@ -18,6 +18,32 @@ const RIBBON: Record<string, Tone> = { income: 'in', outgo: 'spend' }
  *  (an account's 이체 · 나감) adds one row's height to all of them */
 const BASE_H = 82
 const ROW_H = 18
+/** the narrowest a card may be, and the widest it grows to when the map has room */
+const MIN_W = 176
+const MAX_W = 220
+
+/** A text's width in the app's font (a canvas measures it; without one, an estimate). */
+let ctx2d: CanvasRenderingContext2D | null | undefined
+function textW(text: string, px: number, weight: number): number {
+  if (ctx2d === undefined)
+    ctx2d =
+      typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null
+  if (!ctx2d) return text.length * px * 0.62
+  const family = getComputedStyle(document.body).fontFamily || 'sans-serif'
+  ctx2d.font = `${weight} ${px}px ${family}`
+  return ctx2d.measureText(text).width
+}
+/**
+ * The width a card needs so that no amount and no date is cut (design review 2026-12-09): its widest row (the label at
+ * 11px, a gap, the amount at 13px bold) or its date line (the state pill, a gap, the date at 12px), plus its padding.
+ * The FlowCard sizes; the name may still end in an ellipsis, with the whole name in its tooltip.
+ */
+function cardNeed(c: MapCard): number {
+  const rows = (c.rows ?? []).map((r) => textW(r.label, 11, 600) + 6 + textW(r.value, 13, 700))
+  const when = c.type !== 'acc' && c.rows ? (c.when ?? c.sub) : ''
+  const date = when ? (c.tag ? textW(c.tag, 11, 600) + 14 + 6 : 0) + textW(when, 12, 600) : 0
+  return Math.ceil(Math.max(0, ...rows, date) + 24 + 4)
+}
 /** an amount's colour on a card: what comes in, what is sent, what leaves (spec 022 R-4) */
 const AMOUNT_INK: Record<MapCard['type'], string> = {
   in: ink('in'),
@@ -56,6 +82,7 @@ export function useFlowRibbons(page: FlowPage) {
   const nodeH = computed(
     () => BASE_H + ROW_H * Math.max(0, ...mapCards.value.map((c) => (c.rows?.length ?? 1) - 2)),
   )
+  const minW = computed(() => Math.max(MIN_W, ...mapCards.value.map(cardNeed)))
   const layout = computed(() =>
     layoutMap(
       mapCards.value.map((c) => ({
@@ -68,8 +95,8 @@ export function useFlowRibbons(page: FlowPage) {
         width: mapW.value,
         nodeH: nodeH.value,
         payH: nodeH.value,
-        minW: 176,
-        maxW: 220,
+        minW: minW.value,
+        maxW: Math.max(MAX_W, minW.value),
         gapX: 64,
         maxRibbon: 48,
       },
