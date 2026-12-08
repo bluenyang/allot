@@ -72,7 +72,7 @@ export const dashboardEn = {
         inGot: 'received',
         sendSub: '{n} accounts · split on the {day}',
         shortChip: 'Short',
-        whereTitle: 'Split this month',
+        whereTitle: 'Money flow',
         whereHintOut: 'Whole bar = going out {amount} · line = in',
         whereHintIn: 'Whole bar = in {amount}',
         over: 'Over',
