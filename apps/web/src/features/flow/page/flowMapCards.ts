@@ -129,7 +129,9 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         // written (확인됨) or not yet (예상), and the days left to its date
         rows: [
           { label: L('빠짐', 'Out'), value: fmtMoney(o.amount), color: ink('spend') },
-          ...(o.items.length
+          // 항목 counts the card's own items; a card whose items are all counted in another card (a card's bill) shows
+          // 항목 0건 and says so, not an empty card (design review 2026-12-09)
+          ...(o.items.length || o.moved.length
             ? [
                 {
                   label: L('항목', 'Items'),
@@ -145,7 +147,9 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
                 ? t('ui.mark.ok')
                 : t('ui.mark.est'),
             }
-          : {}),
+          : o.moved.length
+            ? { tag: t('mf.movedTag') }
+            : {}),
         when: [dday(o.date), dateLabel(o.date, x.period)].filter(Boolean).join(' · '),
         id: o.id,
         col: c + 1,

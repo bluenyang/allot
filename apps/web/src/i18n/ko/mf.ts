@@ -76,6 +76,7 @@ export const mfKo = {
     actualWas: '실제 {amount}',
     noPayAccount: '결제 통장이 없는 카드',
     movedTitle: '다른 카드에 들어 있는 항목',
+    movedTag: '다른 카드 반영',
     movedTo: '{name}에 들어 있어요',
     movedNote: '신용카드로 내는 항목은 그 카드의 대금에 들어가요. 금액은 한 번만 세요.',
     ownMoney: '{name}의 제 돈에서 나가요 (보내 주는 대상이 없어요).',
