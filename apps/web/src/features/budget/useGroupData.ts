@@ -8,7 +8,7 @@ import {
   phaseAt,
   phaseNumbers,
   projectAccount,
-  yearContribution,
+  monthlyDeposits,
   ymd,
 } from '@allot/core/calc'
 import { type Account, type BudgetGroup } from '@allot/core/data/types'
@@ -105,11 +105,17 @@ export function useGroupData(group: BudgetGroup) {
       ),
   )
   const endOf = (a: Account) => proj.value.get(a.id)?.[0]?.end ?? null
-  const paid = computed(
+  /** what goes into each item in each month of the year shown (`monthlyDeposits`: the planned money, regular
+   * transfers in and recorded deposits); `paid` is its year, the tile '올해 넣은 돈' its months up to the one shown */
+  const deposits = computed(
     () =>
       new Map(
-        items.value.map((a) => [a.id, yearContribution(a, store, off.value, year.value)] as const),
+        items.value.map((a) => [a.id, monthlyDeposits(a, store, off.value, year.value)] as const),
       ),
+  )
+  const paid = computed(
+    () =>
+      new Map([...deposits.value].map(([id, by]) => [id, by.reduce((s, x) => s + x, 0)] as const)),
   )
   /** The month each Savings goal is reached (`goalMonth` looks up to 50 years ahead: once per change, not per use). */
   const goalYm = computed(
@@ -155,6 +161,7 @@ export function useGroupData(group: BudgetGroup) {
     band,
     proj,
     endOf,
+    deposits,
     paid,
     goalYm,
     weights,

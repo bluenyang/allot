@@ -16,6 +16,7 @@ import {
   monthMoney,
   planRounds,
   projectAccount,
+  monthlyDeposits,
   yearContribution,
   type AccountState,
 } from '../src/calc.ts'
@@ -391,6 +392,13 @@ test('review 3 F-4: the yearly contribution does not count the card money that p
     phases: [{ id: 'p', label: '', name: 'P', from: '2026-01', to: null, amounts: { tf: 50_000 } }],
   })
   assert.equal(yearContribution(payer, linked, none, 2027), 12 * 50_000)
+  // month by month (the 투자 · 저축 tile '올해 넣은 돈', the user 2026-12-08): the same money, a regular transfer in included
+  const tr = { id: 't', name: 'F', fromAccountId: 'x', toAccountId: 'payer', amount: 30_000 }
+  const tf = { ...tr, day: 27, fromYm: '2027-04', stopYm: null, shift: 'none' as const }
+  const fed = { ...linked, transfers: [tf] }
+  const by = monthlyDeposits(payer, fed, none, 2027)
+  assert.deepEqual(by, [...Array(3).fill(50_000), ...Array(9).fill(80_000)])
+  assert.equal(yearContribution(payer, fed, none, 2027), 3 * 50_000 + 9 * 80_000)
   // goals are untouched: the projection's balance is what it is (the card money is in the account at the month's end)
   assert.equal(goalMonth(payer, st, none), '2026-12')
 })
