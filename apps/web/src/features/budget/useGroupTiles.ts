@@ -143,7 +143,9 @@ export function useGroupTiles(d: GroupData) {
         goals.length
           ? {
               k: 'goal',
-              tone: 'rest',
+              // a neutral, not 여유's colour: what the goals still need is not money left over (design review
+              // 2026-12-09)
+              tone: 'bal',
               label: m('kpiGoal'),
               value: fmtMoney(goals.reduce((s, a) => s + Math.max(0, a.goal! - at(a, 0)), 0)),
               sub: m('kpiGoalSub', { n: goals.length }),
@@ -156,7 +158,9 @@ export function useGroupTiles(d: GroupData) {
             }
           : {
               k: 'goal',
-              tone: 'rest',
+              // a neutral, not 여유's colour: what the goals still need is not money left over (design review
+              // 2026-12-09)
+              tone: 'bal',
               label: m('kpiGoal'),
               value: m('kpiGoalNone'),
               sub: m('kpiGoalNoneSub'),
