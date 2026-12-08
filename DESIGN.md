@@ -48,6 +48,10 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
 - **The month's bar** (현황 · 자금 흐름, the same bar): 지출 `--out` · 저축 `--send` · 여유 `--rest`, each at 70 % so the
   bar is softer than the marks — where the money ends up: 지출 is 빠짐 and what the accounts the pay account sends to pay
   out; 저축 is what stays in them.
+- **The flow map's cards** (자금 흐름): an account card reads 들어옴 · 이체 · 나감 · 남음 — 이체 (`--send`) what it sends
+  on to other accounts, 나감 (`--out`) what it sends to spending cards, 남음 (`--rest`) what is left, the account's 여유;
+  a spending card reads 빠짐 (`--out`): the money leaves the assets there. 나감 and 빠짐 are two words on purpose (the
+  user, 2026-12-08): an account sends money out to be spent, a spending card is where it is spent.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.
 - **Type**: `--f-ui` Pretendard Variable (served by the app, `fonts.css`; no font CDN), `--f-mono` IBM Plex Mono for
   codes and dates. Body 14px / 1.5 / −0.005em. Page title 26 · 700 (`PageHead`), card title 15 · 600, amounts large and
