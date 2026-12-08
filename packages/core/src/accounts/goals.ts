@@ -22,23 +22,39 @@ export function yearContribution(
   off: ReadonlySet<string>,
   year: number,
 ): number {
-  let total = 0
+  return monthlyDeposits(acc, st, off, year).reduce((a, x) => a + x, 0)
+}
+
+/**
+ * `yearContribution` month by month: what goes into the account in each calendar month of `year` (index 0 = January),
+ * by the same rule. The 투자 · 저축 tile '올해 넣은 돈' and its monthly bars read it, so the tile, the rows, the aside and
+ * the yearly limit count the same money — a regular transfer into the account included (the user, 2026-12-08).
+ */
+export function monthlyDeposits(
+  acc: Account,
+  st: AccountState,
+  off: ReadonlySet<string>,
+  year: number,
+): number[] {
+  const by = Array.from({ length: 12 }, () => 0)
+  const add = (date: string, amount: number) => {
+    if (date.slice(0, 4) === String(year)) by[Number(date.slice(5, 7)) - 1]! += amount
+  }
   const ctx = ctxOf(st, off)
   if (ctx.basis === 'calendar') {
     for (let m = 1; m <= 12; m++) {
       const ym = `${year}-${String(m).padStart(2, '0')}`
       for (const mv of movesIn(acc, st, ym, off, ctx))
-        if (mv.amount > 0 && !mv.through) total += mv.amount
+        if (mv.amount > 0 && !mv.through) by[m - 1]! += mv.amount
     }
   } else {
     for (let ym = `${year - 1}-12`; ym <= `${year + 1}-01`; ym = addYm(ym, 1)) {
       for (const mv of movesIn(acc, st, ym, off, ctx))
-        if (mv.amount > 0 && !mv.through && mv.date.slice(0, 4) === String(year)) total += mv.amount
+        if (mv.amount > 0 && !mv.through) add(mv.date, mv.amount)
     }
   }
-  for (const r of st.balances)
-    if (r.accountId === acc.id && r.date.slice(0, 4) === String(year)) total += r.deposit ?? 0
-  return total
+  for (const r of st.balances) if (r.accountId === acc.id) add(r.date, r.deposit ?? 0)
+  return by
 }
 
 export interface BufferGauge {

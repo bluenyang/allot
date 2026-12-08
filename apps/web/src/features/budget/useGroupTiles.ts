@@ -1,4 +1,4 @@
-import { limitTone, yearSent, type LimitTone } from '@allot/core/budget-page'
+import { limitTone, type LimitTone } from '@allot/core/budget-page'
 import { addYm, lastBalance, maturityAmount, maturityOf } from '@allot/core/calc'
 import { type Account } from '@allot/core/data/types'
 import { groupSent } from '@allot/core/money-flow'
@@ -33,12 +33,18 @@ export function useGroupTiles(d: GroupData) {
     off,
     proj,
     paid,
+    deposits,
     goalYm,
     weights,
     has,
   } = d
   // ---------- the tiles ----------
   const nextMonth = computed(() => groupSent(store, group, nextYm.value))
+  /** 올해 넣은 돈 (the user, 2026-12-08: the tile said 360만 where the rows said 720만, the tile counting only what the
+   * targets send): what went into the items in month index `i`, and from January to month `upTo`, as the rows count it */
+  const monthIn = (i: number) => [...deposits.value.values()].reduce((s, by) => s + (by[i] ?? 0), 0)
+  const yearTo = (upTo: number) =>
+    Array.from({ length: upTo }, (_, i) => monthIn(i)).reduce((s, x) => s + x, 0)
   const sending = computed(() => reach.value.rows.filter((r) => r.amount > 0).length)
   const goalEvents = computed<GoalEvent[]>(() =>
     saving
@@ -211,14 +217,14 @@ export function useGroupTiles(d: GroupData) {
         k: 'year',
         tone: 'out',
         label: v('tileYear'),
-        value: fmtMoney(yearSent(store, group, ym.value)),
+        value: fmtMoney(yearTo(Number(ym.value.slice(5)))),
         sub: v('yearSub', { m: Number(ym.value.slice(5)) }),
-        // what each month of this year sent, January to this month
+        // what went into the items each month of this year, January to this month (the rows' and the limit's money)
         bars: amountBars(
-          Array.from({ length: Number(ym.value.slice(5)) }, (_, i) => {
-            const x = `${ym.value.slice(0, 4)}-${String(i + 1).padStart(2, '0')}`
-            return { name: monthShort(i + 1), v: groupSent(store, group, x).sum }
-          }),
+          Array.from({ length: Number(ym.value.slice(5)) }, (_, i) => ({
+            name: monthShort(i + 1),
+            v: monthIn(i),
+          })),
           v('tileYear'),
         ),
       },
