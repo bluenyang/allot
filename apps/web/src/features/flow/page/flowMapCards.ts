@@ -33,25 +33,17 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
   const { accountOf, accTitle, accKind, outgoTitle } = names
   /** The map's ribbons: an income into its account, money between accounts, an account into its outgo cards (the pooling of an income goes back to the pay account and is said in the box, not drawn). */
   const mapLinks = computed(() => f.value.links.filter((l) => l.kind !== 'pool' && l.amount > 0))
-  /** Every card of the map reads the same (user, 2026-12-08): two rows, a label and a value, the amount in its meaning's
-   *  fixed colour (들어옴 the income's, 빠짐 the spending's) and the date in its own words ('25일', '다음 달 15일'). */
+  /** Every card of the map reads the same (user, 2026-12-08): its amount as a labelled row in its meaning's fixed colour
+   *  (들어옴 the income's, 빠짐 the spending's); an income's and a spending's date stays as it was, under it at the right. */
   const L = (koText: string, enText: string) => (ko.value ? koText : enText)
-  const dateRow = (date: string | undefined, state?: string) => ({
-    label: L('날짜', 'Date'),
-    value: [dateLabel(date, f.value.period), state].filter(Boolean).join(' · '),
-    color: 'text-ink-2',
-  })
   const mapCards = computed<MapCard[]>(() => {
     const x = f.value
     const out: MapCard[] = []
     for (const i of x.incomes) {
       if (!i.amount) continue
-      const state = i.extra ? undefined : i.received !== null ? t('mf.received') : t('mf.expected')
       out.push({
-        rows: [
-          { label: L('들어옴', 'In'), value: fmtMoney(i.amount), color: ink('in') },
-          dateRow(i.date, state),
-        ],
+        ...(i.extra ? {} : { tag: i.received !== null ? t('mf.received') : t('mf.expected') }),
+        rows: [{ label: L('들어옴', 'In'), value: fmtMoney(i.amount), color: ink('in') }],
         id: i.id,
         col: 0,
         name: i.name ?? t('flow.salary'),
@@ -120,10 +112,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       if (!o.amount && !o.moved.length) continue
       const c = col.get(o.account) ?? 1
       out.push({
-        rows: [
-          { label: L('빠짐', 'Out'), value: fmtMoney(o.amount), color: ink('spend') },
-          dateRow(o.date),
-        ],
+        rows: [{ label: L('빠짐', 'Out'), value: fmtMoney(o.amount), color: ink('spend') }],
         id: o.id,
         col: c + 1,
         source: o.account,

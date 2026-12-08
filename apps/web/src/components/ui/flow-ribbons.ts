@@ -26,6 +26,8 @@ export interface FlowNode {
   type?: string
   /** an account card (mock 2026-12-06): what came in and what is left, each a row, in place of the one amount */
   rows?: readonly { label: string; value: string; color?: string; strong?: boolean }[]
+  /** with `rows`: the card's date under them, at the right (an income, a spending) */
+  when?: string
 }
 export interface FlowLink {
   key: string
