@@ -93,6 +93,9 @@ export const dayOf = (date?: string) => (date ? Number(date.slice(8, 10)) : 0)
  * The date a card of the map moves on, as the map says it (spec 019 S-27): 'n일' inside the month looked at, '다음 달 n일'
  * after its last day, '지난달 n일' before its first (the dates of the month: `Flow.period`). Only the data's date.
  */
+/** A map card's date, the same short form on every card whatever its month (user, 2026-12-08): '12/25', '1/15'. */
+export const mdLabel = (date: string | undefined): string =>
+  date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}` : ''
 export function dateLabel(
   date: string | undefined,
   period: { start: string; end: string },
