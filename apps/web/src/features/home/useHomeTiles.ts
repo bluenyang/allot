@@ -3,7 +3,7 @@ import { moneyFlow, whereParts } from '@allot/core/money-flow'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import type { LocationQueryRaw } from 'vue-router'
 
-import { mark, type Tone } from '../../components/ui/tone'
+import { type Tone } from '../../components/ui/tone'
 import { t } from '../../i18n'
 import { fmtMoney } from '../../lib/display'
 import { barName } from '../../lib/flow-look'
@@ -138,8 +138,8 @@ export function useHomeTiles(base: HomeBase) {
    */
   const where = computed(() => whereParts(h.flow.value, fig.value))
   const bar = computed(() => [
-    { label: t('flow.cat.spend'), value: where.value.spend, color: mark('spend') },
-    { label: t('flow.cat.saving'), value: where.value.save, color: mark('out') },
+    { label: t('flow.cat.spend'), value: where.value.spend, color: 'bg-spend/70' },
+    { label: t('flow.cat.saving'), value: where.value.save, color: 'bg-send/70' },
   ])
   const barLabel = computed(() =>
     t('dashboard.home.barLabel', {

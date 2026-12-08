@@ -3,7 +3,6 @@ import { whereParts } from '@allot/core/money-flow'
 import { computed } from 'vue'
 
 import type { MonthBand } from '../../../components/ui/MonthPicker.vue'
-import { mark } from '../../../components/ui/tone'
 import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
 import { periodLabel } from '../../../lib/month'
@@ -48,9 +47,9 @@ export function useFlowHead(core: FlowCore) {
   const bar = computed(() => {
     const w = whereParts(f.value, fig.value)
     return [
-      { label: t('flow.cat.spend'), value: w.spend, color: mark('spend') },
-      { label: t('flow.cat.saving'), value: w.save, color: mark('out') },
-      { label: t('flow.cat.rest'), value: Math.max(w.rest, 0), color: mark('rest') },
+      { label: t('flow.cat.spend'), value: w.spend, color: 'bg-spend/70' },
+      { label: t('flow.cat.saving'), value: w.save, color: 'bg-send/70' },
+      { label: t('flow.cat.rest'), value: Math.max(w.rest, 0), color: 'bg-rest/70' },
     ].filter((p) => p.value > 0)
   })
   const barLabel = computed(() =>
