@@ -1,5 +1,7 @@
 <script setup lang="ts">
-// One card of the flow ribbons (see FlowRibbons.vue for what each field of a node means).
+// One card of the flow ribbons (see FlowRibbons.vue for what each field of a node means). A card with rows or a kind
+// shows its own icon (the one picked for the account; an income's, a spending's) at the top right, its type (통장 ·
+// 지출) as the icon's tooltip (user, 2026-12-08).
 import { vTip } from '../../lib/tooltip'
 import { amountPx, edge, ground, type FlowNode } from './flow-ribbons'
 import Icon from './Icon.vue'
@@ -42,7 +44,7 @@ const emit = defineEmits<{ pick: [] }>()
     />
     <span
       v-if="n.kind !== undefined"
-      class="flex min-w-0 flex-1 flex-col gap-0.75"
+      class="flex min-w-0 flex-1 flex-col gap-0.75 self-stretch"
     >
       <span
         v-if="n.warn"
@@ -60,8 +62,17 @@ const emit = defineEmits<{ pick: [] }>()
           v-tip="n.name"
           class="min-w-0 [flex:1_1_auto] overflow-hidden text-14 font-bold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-ink"
           >{{ n.name }}</span
+        ><span
+          v-if="n.icon"
+          v-tip="n.type ?? null"
+          class="ml-auto grid size-6 flex-none place-items-center rounded-[7px] bg-neutral-soft text-neutral-ink"
+          :aria-label="n.type"
+          data-node-icon
+          ><Icon
+            :name="n.icon"
+            :size="14" /></span
         ><small
-          v-if="n.type"
+          v-else-if="n.type"
           class="ml-auto flex-none text-11 leading-4.5 font-semibold text-ink-3"
           >{{ n.type }}</small
         ></span
@@ -69,8 +80,9 @@ const emit = defineEmits<{ pick: [] }>()
       <span
         v-if="n.rows"
         class="mt-0.5 flex flex-col gap-0.25"
+        :class="{ 'flex-1': !n.when }"
         ><span
-          class="group/frow flex min-w-0 items-baseline justify-between gap-1.5"
+          class="group/frow flex min-w-0 items-baseline justify-between gap-1.5 last:mt-auto"
           v-for="r in n.rows"
           :key="r.label"
           :data-st="r.strong || undefined"
@@ -104,7 +116,7 @@ const emit = defineEmits<{ pick: [] }>()
       <!-- a card of rows with a date (an income, a spending): the date as before, at the right; an income's state after it -->
       <span
         v-if="n.rows && n.when"
-        class="flex min-w-0 items-center justify-end gap-1.5"
+        class="mt-auto flex min-w-0 items-center justify-end gap-1.5"
         ><small
           v-if="n.tag"
           class="flex-none rounded-[8px] border border-dashed border-line-2 px-1.5 py-0 text-11 leading-4 font-semibold text-ink-3"

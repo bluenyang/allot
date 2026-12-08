@@ -12,8 +12,10 @@ import type { MapCard } from './flowMapCards'
 import type { FlowPage } from './useFlowPage'
 
 const RIBBON: Record<string, Tone> = { income: 'in', outgo: 'spend', rest: 'rest' }
-/** every card the same height (the user's rule): three lines — an account's name, 들어옴, 남음; the others' name, amount, date */
-const NODE_H = 82
+/** every card the same height (the user's rule): the name and two rows (82px); each more row of the map's longest card
+ *  (an account's 이체 · 나감) adds one row's height to all of them */
+const BASE_H = 82
+const ROW_H = 18
 /** an amount's colour on a card: what comes in, what is sent, what leaves (spec 022 R-4) */
 const AMOUNT_INK: Record<MapCard['type'], string> = {
   in: ink('in'),
@@ -49,6 +51,9 @@ export function useFlowRibbons(page: FlowPage) {
   onBeforeUnmount(() => {
     ro?.disconnect()
   })
+  const nodeH = computed(
+    () => BASE_H + ROW_H * Math.max(0, ...mapCards.value.map((c) => (c.rows?.length ?? 1) - 2)),
+  )
   const layout = computed(() =>
     layoutMap(
       mapCards.value.map((c) => ({
@@ -59,8 +64,8 @@ export function useFlowRibbons(page: FlowPage) {
       mapLinks.value,
       {
         width: mapW.value,
-        nodeH: NODE_H,
-        payH: NODE_H,
+        nodeH: nodeH.value,
+        payH: nodeH.value,
         minW: 176,
         maxW: 220,
         gapX: 64,
@@ -76,7 +81,7 @@ export function useFlowRibbons(page: FlowPage) {
         mapLinks.value.filter((l) => l.from === c.id).reduce((a, l) => a + l.amount, 0),
         mapLinks.value.filter((l) => l.to === c.id).reduce((a, l) => a + l.amount, 0),
       ])
-        if (sum > 0) s = Math.min(s, (NODE_H - 20) / sum)
+        if (sum > 0) s = Math.min(s, (nodeH.value - 20) / sum)
     return s
   })
   const ribbonNodes = computed<RibbonNode[]>(() =>
