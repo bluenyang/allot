@@ -94,7 +94,7 @@ export const KPIS4 = [
     tone: 'warn',
     label: '= 여유',
     value: won(-278250),
-    lines: [`보내고 남음 ${won(-20000)}`, `이 달 지출 ${won(-258250)}`],
+    lines: [`분배 후 잔액 ${won(-20000)}`, `이 달 지출 ${won(-258250)}`],
     link: { label: '조정 →', to: '/flow' },
   },
 ] as const

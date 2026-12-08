@@ -70,7 +70,7 @@ export const commonKo = {
     note: '메모',
     needAmount: '금액을 적어 주세요',
     revert: '예상으로 되돌리기',
-    notYet: '아직 안 들어옴',
+    notYet: '미입금',
     removeOne: '이 금액 지우기',
     revertHint: '지우면 다시 예상 금액으로 계산해요. 변경 내역에서 되돌릴 수 있어요',
     write: '실제 금액 넣기',

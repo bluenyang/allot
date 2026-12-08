@@ -108,7 +108,7 @@ export const TREE: TreeRow[] = [
 export const RATIO_DASH = [
   { label: '확인됨', value: 2100000, color: markColour('in') },
   {
-    label: '아직 예상',
+    label: '예상',
     value: 1250000,
     color: markColour('in'),
     dashed: true,

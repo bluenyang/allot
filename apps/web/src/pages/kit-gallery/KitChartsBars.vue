@@ -91,7 +91,7 @@ import { fpick, fhi } from './state'
     <div class="flex min-w-0 flex-col gap-3.5 px-4.5 py-4">
       <RatioBar
         :parts="RATIO_DASH"
-        label="11월 들어올 돈: 확인됨과 아직 예상"
+        label="11월 들어올 돈: 확인됨과 예상"
       />
       <div class="max-w-130">
         <DiffBars
