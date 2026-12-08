@@ -1,5 +1,5 @@
 import { groupOf } from '@allot/core/calc'
-import { accountLeft } from '@allot/core/money-flow'
+import { accountIn, accountLeft } from '@allot/core/money-flow'
 import { computed } from 'vue'
 
 import { kitIcon } from '../../../components/home/useHome'
@@ -87,8 +87,8 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
     for (const a of accs) {
       const acc = accountOf(a)
       const source = mapLinks.value.find((l) => l.to === a.id)?.from
-      // what came in and what is left (`accountLeft`, the same as the month's bar adds up)
-      const inAmt = a.inSum
+      // what came in and what is left (`accountIn`, `accountLeft`: the same as the month's bar adds up)
+      const inAmt = accountIn(a)
       const leftAmt = accountLeft(x, a)
       const kept = groupOf(acc) !== null
       // fixed colours on every card (user, 2026-12-08; the ribbons keep the colour of where the money came from):
