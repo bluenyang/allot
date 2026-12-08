@@ -79,6 +79,7 @@ export const flowMainKo = {
   noAccount: '통장 미정',
   mapAria: '{name}에 {amount}이 들어와 {n}곳으로 나뉘어요',
   ribbon: '{from} → {to} {amount}',
+  ribbonRest: '{from} → {to} {amount} · 여유 전액',
   listLabel: '흐름 목록',
   now: '지금',
   thisMonth: '이번 달',

@@ -11,7 +11,9 @@ import { layoutMap } from '../../../lib/sankey'
 import type { MapCard } from './flowMapCards'
 import type { FlowPage } from './useFlowPage'
 
-const RIBBON: Record<string, Tone> = { income: 'in', outgo: 'spend', rest: 'rest' }
+/** a ribbon's colour by what it moves: an income in, money to a spending card out, every move between accounts 보냄's —
+ *  the 여유 sent on included, which the account card counts in 이체 (design review 2026-12-09; its tooltip says 여유 전액) */
+const RIBBON: Record<string, Tone> = { income: 'in', outgo: 'spend' }
 /** every card the same height (the user's rule): the name and two rows (82px); each more row of the map's longest card
  *  (an account's 이체 · 나감) adds one row's height to all of them */
 const BASE_H = 82
@@ -143,7 +145,7 @@ export function useFlowRibbons(page: FlowPage) {
       to: l.to,
       value: l.amount,
       color: mark(RIBBON[l.kind] ?? 'out'),
-      tip: t('flow.ribbon', {
+      tip: t(l.kind === 'rest' ? 'flow.ribbonRest' : 'flow.ribbon', {
         from: titleOf(l.from),
         to: titleOf(l.to),
         amount: fmtMoney(l.amount),
