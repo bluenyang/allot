@@ -160,13 +160,13 @@ test('the month bar: 저축 is what is left in the saving and investing accounts
   const flow = {
     accounts: [
       // the pay account: its 여유 is 700,000, all of it sent on to the spare account
-      { id: 'ac:pay', pay: true, left: 700_000 },
-      { id: 'ac:living', pay: false, left: 0 },
-      { id: 'ac:subs', pay: false, left: 100 },
+      { id: 'ac:pay', pay: true, left: 700_000, in: [] },
+      { id: 'ac:living', pay: false, left: 0, in: [] },
+      { id: 'ac:subs', pay: false, left: 100, in: [] },
       // the spare account got the 여유 and sent 500,000 of it on to the savings account
-      { id: 'ac:spare', pay: false, left: 200_000 },
-      { id: 'ac:save', pay: false, left: 900_000 },
-      { id: 'ac:invest', pay: false, left: 400_000 },
+      { id: 'ac:spare', pay: false, left: 200_000, in: [] },
+      { id: 'ac:save', pay: false, left: 900_000, in: [] },
+      { id: 'ac:invest', pay: false, left: 400_000, in: [] },
     ],
     links: [
       { from: 'ac:pay', to: 'ac:spare', kind: 'rest', amount: 700_000 },
@@ -179,4 +179,21 @@ test('the month bar: 저축 is what is left in the saving and investing accounts
   // the 500,000 of 여유 moved to the savings account is 저축 now; the 100 left in the subscription account is 여유
   assert.deepEqual(w, { spend: 3_000_000 - 1_300_000 - 200_100, save: 1_300_000, rest: 200_100 })
   assert.equal(w.spend + w.save + w.rest, 3_000_000)
+  // a transfer back into the pay account (left out of its inSum and its left, the flow's `apart`): the account that sent
+  // it loses it, the pay account keeps it, so it is never 지출 (design review 2026-12-09)
+  const back = {
+    ...flow,
+    accounts: flow.accounts.map((a) =>
+      a.id === 'ac:pay'
+        ? { ...a, in: [{ amount: 50_000, apart: true }] }
+        : a.id === 'ac:invest'
+          ? { ...a, left: 350_000 }
+          : a,
+    ),
+  }
+  assert.deepEqual(whereParts(back, 3_000_000, new Set(['ac:save', 'ac:invest'])), {
+    ...w,
+    save: 1_250_000,
+    rest: 250_100,
+  })
 })
