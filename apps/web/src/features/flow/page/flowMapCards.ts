@@ -5,7 +5,7 @@ import type { IconName } from '../../../components/ui/icons'
 import { ink, type Tone } from '../../../components/ui/tone'
 import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
-import { dateLabel, mdLabel } from '../../../lib/flow-look'
+import { dateLabel } from '../../../lib/flow-look'
 import { accountIcon } from '../../../lib/icon-pick'
 import type { FlowCore } from './useFlowCore'
 import type { FlowNames } from './useFlowNames'
@@ -34,11 +34,11 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
   /** The map's ribbons: an income into its account, money between accounts, an account into its outgo cards (the pooling of an income goes back to the pay account and is said in the box, not drawn). */
   const mapLinks = computed(() => f.value.links.filter((l) => l.kind !== 'pool' && l.amount > 0))
   /** Every card of the map reads the same (user, 2026-12-08): two rows, a label and a value, the amount in its meaning's
-   *  fixed colour (들어옴 the income's, 빠짐 the spending's) and the date in one short form ('12/25'). */
+   *  fixed colour (들어옴 the income's, 빠짐 the spending's) and the date in its own words ('25일', '다음 달 15일'). */
   const L = (koText: string, enText: string) => (ko.value ? koText : enText)
   const dateRow = (date: string | undefined, state?: string) => ({
     label: L('날짜', 'Date'),
-    value: [mdLabel(date), state].filter(Boolean).join(' · '),
+    value: [dateLabel(date, f.value.period), state].filter(Boolean).join(' · '),
     color: 'text-ink-2',
   })
   const mapCards = computed<MapCard[]>(() => {
@@ -93,10 +93,10 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         : 0
       const inAmt = a.inSum
       const leftAmt = a.left - restSent
-      // fixed colours on every card (user, 2026-12-08; the ribbons keep the colour of where the money came from): 들어옴
-      // the income's, 남음 the balance's, but the pay account's, which is the 여유 (what is left first); below zero, the
-      // warning's. Both rows the same size, under the card's name.
-      const leftInk = leftAmt < 0 ? 'text-warn-ink' : a.pay ? ink('rest') : ink('bal')
+      // fixed colours on every card, the month bar's (user, 2026-12-08; the ribbons keep the colour of where the money
+      // came from): 들어옴 the income's; 남음 저축's (what stays in an account), but the pay account's, which is the 여유
+      // (what is left first), 여유's; below zero, the warning's. Both rows the same size, under the card's name.
+      const leftInk = leftAmt < 0 ? 'text-warn-ink' : a.pay ? ink('rest') : ink('out')
       const rows = [
         { label: L('들어옴', 'In'), value: fmtMoney(inAmt), color: ink('in') },
         { label: L('남음', 'Left'), value: fmtMoney(leftAmt), color: leftInk },
