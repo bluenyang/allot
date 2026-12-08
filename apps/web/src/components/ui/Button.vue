@@ -34,8 +34,8 @@ const KIND = {
   pri: 'border-brand bg-brand font-semibold text-on-brand',
   ghost: 'border-transparent bg-transparent font-medium text-ink-2',
   brand: 'border-transparent bg-transparent font-bold text-brand',
-  bad: 'border-warn-line bg-card font-medium text-warn-ink hover:bg-warn-box',
-  danger: 'border-warn-ink bg-warn-ink font-semibold text-on-danger',
+  bad: 'border-danger-line bg-card font-medium text-danger hover:bg-danger-soft',
+  danger: 'border-danger bg-danger font-semibold text-on-danger',
 }
 const cls = computed(() => [
   BASE,

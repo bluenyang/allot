@@ -90,7 +90,7 @@ const moreLabel = computed(() =>
       <Icon name="m-more" />{{ t('shell.tabs.more')
       }}<span
         v-if="pending"
-        class="absolute top-0.25 right-[calc(50%_-_20px)] grid h-4 min-w-4 place-items-center rounded-[8px] bg-warn px-1 py-0 text-10 text-on-warn tabular-nums"
+        class="absolute top-0.25 right-[calc(50%_-_20px)] grid h-4 min-w-4 place-items-center rounded-[8px] bg-warn-ink px-1 py-0 text-10 text-on-warn tabular-nums"
         aria-hidden="true"
         >{{ pending }}</span
       >

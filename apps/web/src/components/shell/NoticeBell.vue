@@ -19,7 +19,7 @@ defineEmits<{ click: [] }>()
     />
     <span
       v-if="unread"
-      class="pointer-events-none absolute -top-0.5 -right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full border-2 border-card bg-warn px-1 text-11 leading-none font-bold text-on-warn tabular-nums"
+      class="pointer-events-none absolute -top-0.5 -right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full border-2 border-card bg-warn-ink px-1 text-11 leading-none font-bold text-on-warn tabular-nums"
       aria-hidden="true"
       >{{ unread > 99 ? '99+' : unread }}</span
     >

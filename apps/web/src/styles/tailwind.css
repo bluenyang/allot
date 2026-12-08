@@ -83,6 +83,9 @@
   --color-warn: var(--warn);
   --color-warn-ink: var(--warn-ink);
   --color-warn-soft: var(--warn-bg);
+  --color-danger: var(--danger);
+  --color-danger-line: var(--danger-line);
+  --color-danger-soft: var(--danger-bg);
   --color-bal: var(--bal);
   --color-bal-ink: var(--bal-ink);
   --color-bal-soft: var(--bal-bg);
