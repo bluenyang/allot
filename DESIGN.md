@@ -41,15 +41,18 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
   tooltip and toast; `--scrim` behind a dialog.
 - **Brand**: `--brand`, `--brand-h`, `--brand-bg`, `--on-brand` (and the `--primary-*` aliases).
 - **Meanings**, each a mark, an ink and a pale ground (`--x`, `--x-ink`, `--x-bg`): 들어옴 `--in`, 보냄 `--send`, 빠짐
-  `--out`, 여유 `--rest`, 경고 `--warn`, 잔액 `--bal`. The category tokens `--c-living`, `--c-save`, `--c-invest`,
+  `--out`, 여유 `--rest`, 저축 `--keep` (teal: what stays in the saving and investing accounts, the user 2026-12-09),
+  경고 `--warn`, 잔액 `--bal`. The category tokens `--c-living`, `--c-save`, `--c-invest`,
   `--c-none` are neutrals; `--c-spend` points at `--out`. Spending (빠짐, 지출) is red and 경고 is orange, so spending
   never reads as another meaning (the user, 2026-12-08); a button that deletes (지우기) keeps the red of `--danger`. An
   overflow (여유 below zero) is the warning colour hatched (`--over`).
-- **The month's bar** (현황 · 자금 흐름, the same bar): 지출 `--out` · 저축 `--send` · 여유 `--rest`, each at 70 % so the
-  bar is softer than the marks — where the money ends up: 지출 is 빠짐 and what the accounts the pay account sends to pay
-  out; 저축 is what stays in them.
+- **The month's bar** (현황 · 자금 흐름, the same bar): 지출 `--out` · 저축 `--keep` · 여유 `--rest`, each at 70 % so the
+  bar is softer than the marks — where the money ends up, by what is left in each account as the flow map's cards show
+  it (the user, 2026-12-09): 저축 is what is left in the accounts whose use is saving or invest, 여유 what is left in the
+  others, 지출 the rest of 들어옴; so the bar adds up to the cards' 남음.
 - **The flow map's cards** (자금 흐름): an account card reads 들어옴 · 이체 · 나감 · 남음 — 이체 (`--send`) what it sends
-  on to other accounts, 나감 (`--out`) what it sends to spending cards, 남음 (`--rest`) what is left, the account's 여유;
+  on to other accounts, 나감 (`--out`) what it sends to spending cards, 남음 what is left — `--keep` in a saving or
+  investing account, `--rest` in the others, as the month's bar counts it;
   a spending card reads 빠짐 (`--out`): the money leaves the assets there. 나감 and 빠짐 are two words on purpose (the
   user, 2026-12-08): an account sends money out to be spent, a spending card is where it is spent.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.

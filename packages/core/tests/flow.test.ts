@@ -155,34 +155,28 @@ test("the month's spendings paid from the subscription account are added on the 
 
 // The month's bar (현황 · 자금 흐름, the user 2026-12-08): 지출 = 빠짐 + what the accounts the pay account sends to pay
 // out (up to what they got from it), 저축 = the rest of 보냄, 여유 = the remainder; the three add up to what came in.
-test('the month bar: 지출 holds what a receiving account pays out, 저축 what stays, and they add up to 들어옴', async () => {
-  const { whereParts } = await import('../src/money-flow.ts')
+test('the month bar: 저축 is what is left in the saving and investing accounts, 여유 in the others, 지출 the rest of 들어옴', async () => {
+  const { accountLeft, whereParts } = await import('../src/money-flow.ts')
   const flow = {
-    pay: 'ac:pay',
     accounts: [
-      { id: 'ac:pay', pay: true, out: [] },
-      // got 500,000 and pays out 450,000: 450,000 spent, 50,000 kept
-      { id: 'ac:living', pay: false, out: [{ kind: 'outgo', amount: 450_000 }] },
-      // got 100,000 and pays out 300,000: only what it got from the pay account counts
-      { id: 'ac:subs', pay: false, out: [{ kind: 'outgo', amount: 300_000 }] },
-      // got 300,000 and pays nothing out: all kept
-      { id: 'ac:box', pay: false, out: [] },
-      // the 여유 account: its money is 여유, not 보냄
-      { id: 'ac:spare', pay: false, out: [{ kind: 'outgo', amount: 99_000 }] },
+      // the pay account: its 여유 is 700,000, all of it sent on to the spare account
+      { id: 'ac:pay', pay: true, left: 700_000 },
+      { id: 'ac:living', pay: false, left: 0 },
+      { id: 'ac:subs', pay: false, left: 100 },
+      // the spare account got the 여유 and sent 500,000 of it on to the savings account
+      { id: 'ac:spare', pay: false, left: 200_000 },
+      { id: 'ac:save', pay: false, left: 900_000 },
+      { id: 'ac:invest', pay: false, left: 400_000 },
     ],
     links: [
-      { from: 'ac:pay', to: 'ac:living', kind: 'target', amount: 500_000 },
-      { from: 'ac:pay', to: 'ac:subs', kind: 'target', amount: 100_000 },
-      { from: 'ac:pay', to: 'ac:box', kind: 'group', amount: 300_000 },
-      { from: 'ac:pay', to: 'ac:spare', kind: 'rest', amount: 1_900_000 },
+      { from: 'ac:pay', to: 'ac:spare', kind: 'rest', amount: 700_000 },
+      { from: 'ac:spare', to: 'ac:save', kind: 'transfer', amount: 500_000 },
     ],
   }
-  const fig = { send: 900_000, out: 200_000, rest: 1_900_000 }
-  const w = whereParts(flow, fig)
-  assert.deepEqual(w, {
-    spend: 200_000 + 450_000 + 100_000,
-    save: 900_000 - 550_000,
-    rest: 1_900_000,
-  })
+  // the pay account's 남음 is what its 여유 leaves after the 여유 it sends on
+  assert.equal(accountLeft(flow, flow.accounts[0]!), 0)
+  const w = whereParts(flow, 3_000_000, new Set(['ac:save', 'ac:invest']))
+  // the 500,000 of 여유 moved to the savings account is 저축 now; the 100 left in the subscription account is 여유
+  assert.deepEqual(w, { spend: 3_000_000 - 1_300_000 - 200_100, save: 1_300_000, rest: 200_100 })
   assert.equal(w.spend + w.save + w.rest, 3_000_000)
 })

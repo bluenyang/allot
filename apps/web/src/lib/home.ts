@@ -1,6 +1,7 @@
 import {
   barKeyOf,
   BAR_KEYS,
+  groupOf,
   sendKind,
   targetTone,
   type BarKey,
@@ -151,3 +152,17 @@ export function homeBar(m: HomeMoney): BarPart[] {
     if (r.kind !== 'remainder' && r.amount > 0) v[barKeyOf(r.kind)] += r.amount
   return BAR_KEYS.map((key) => ({ key, value: v[key] })).filter((p) => p.value > 0)
 }
+
+/**
+ * The flow's accounts kept for saving and investing (their use is saving or invest, as the 저축 · 투자 menus read it):
+ * what is left in them is 저축 on the month's bar, what is left in any other is 여유 (`whereParts`, user 2026-12-09).
+ */
+export const keptIds = (
+  flow: { accounts: readonly { id: string; accountId: string | null }[] },
+  accounts: readonly { id: string; use?: Account['use'] }[],
+): ReadonlySet<string> =>
+  new Set(
+    flow.accounts
+      .filter((a) => groupOf(accounts.find((x) => x.id === a.accountId)) !== null)
+      .map((a) => a.id),
+  )
