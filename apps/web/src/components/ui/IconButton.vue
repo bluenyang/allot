@@ -32,7 +32,7 @@ const KIND = {
     'bg-transparent text-ink-3 hover:bg-ibh hover:text-ink active:bg-iba aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
   pri: 'bg-transparent text-brand hover:bg-brand-soft hover:text-brand-h active:bg-iba group-data-racts/racts:text-ink-3 group-data-racts/racts:hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
   danger:
-    'bg-transparent text-ink-3 hover:bg-warn-soft hover:text-warn-ink active:bg-iba group-data-racts/racts:hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
+    'bg-transparent text-ink-3 hover:bg-danger-soft hover:text-danger active:bg-iba group-data-racts/racts:hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-brand aria-pressed:hover:bg-brand-soft aria-pressed:hover:text-brand aria-expanded:bg-brand-soft aria-expanded:text-brand aria-expanded:hover:bg-brand-soft aria-expanded:hover:text-brand',
   on: 'bg-brand text-on-brand hover:bg-brand-h group-data-racts/racts:text-ink-3 group-data-racts/racts:hover:text-ink',
 }
 const cls = computed(() =>

@@ -42,9 +42,9 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
 - **Brand**: `--brand`, `--brand-h`, `--brand-bg`, `--on-brand` (and the `--primary-*` aliases).
 - **Meanings**, each a mark, an ink and a pale ground (`--x`, `--x-ink`, `--x-bg`): 들어옴 `--in`, 보냄 `--send`, 빠짐
   `--out`, 여유 `--rest`, 경고 `--warn`, 잔액 `--bal`. The category tokens `--c-living`, `--c-save`, `--c-invest`,
-  `--c-none` are neutrals; `--c-spend` points at `--out`. Spending (빠짐, 지출) is red, a lighter red than 경고, so
-  spending never reads as another meaning (the user, 2026-12-08). An overflow (여유 below zero) is the warning colour
-  hatched (`--over`).
+  `--c-none` are neutrals; `--c-spend` points at `--out`. Spending (빠짐, 지출) is red and 경고 is orange, so spending
+  never reads as another meaning (the user, 2026-12-08); a button that deletes (지우기) keeps the red of `--danger`. An
+  overflow (여유 below zero) is the warning colour hatched (`--over`).
 - **The month's bar** (현황 · 자금 흐름, the same bar): 지출 `--out` · 저축 `--send` · 여유 `--rest` — where the money ends
   up: 지출 is 빠짐 and what the accounts the pay account sends to pay out; 저축 is what stays in them.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.
