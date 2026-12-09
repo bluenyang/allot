@@ -4,7 +4,7 @@ What each version brings. Only what the user has settled is listed; ideas stay i
 `.loctx/ROADMAP.local.md`. Why and how a version's work is done is in its spec (`.agents/spec/`), what
 changed in a release is in [`CHANGELOG.md`](../CHANGELOG.md).
 
-**Now:** 0.1.9 is the latest stable release (2026-11-26). 0.1.10 is in work: rc.1 and rc.2 are out, rc.3 is next.
+**Now:** 0.2.0 is the latest stable release (2026-12-09). 0.2.1 is next.
 
 ## Direction
 
@@ -28,26 +28,16 @@ changed in a release is in [`CHANGELOG.md`](../CHANGELOG.md).
 | 0.1.7 released 2026-11-23 | Living, Savings and Investment screens; accounts with balances, targets, limits and buffers; paying from a buffer; search, notifications, CSV export and the other "coming soon" features (0.1.7-fix.1 released 2026-11-24) |
 | 0.1.8 released 2026-11-25 | At-a-glance screens; incomes as a list with expected and actual amounts |
 | 0.1.9 released 2026-11-26 | AI connection: MCP over OAuth at `/mcp`, plugins and skills for Claude, ChatGPT and Gemini, the in-app connection guide; notice marks kept on the account; adding a password to an external sign-in |
-
-## 0.1.10 — in work
-
-Fixes found in real use, the month's basis, and every screen redesigned.
-
-| Stage | Scope |
-|---|---|
-| 0.1.10-rc.1 released 2026-11-27 | The calculation: a weekend and holiday rule per date, a card's usage period, the month's basis (calendar month, a card's period, or pay day to pay day), the month a card bill counts in, the plan in force on the charge date, a subscription's way of paying (none, card or account) |
-| 0.1.10-rc.2 released 2026-12-02 | The design foundation, Overview, Money flow (income, allotment and outgo), regular transfers between accounts, the salary's account |
-| rc.3 (next) | Expected and confirmed amounts with Spending and Income; a buffer purchase read as one payment and its refills; dates of charges from abroad in the user's time zone; whether a card-paying account will cover its next bill; a colour per account and outgo card on Money flow; every screen rebuilt on the new design with Tailwind; lint and format; the code split into a pnpm monorepo; a fixed header for search, notices and the account, and a disabled workspace switcher in the sidebar |
-| rc.4 | Living, Savings, Investment, Schedule, Pending changes and History; a proposal's preview ids kept when it is applied; a proposal goes stale only when what it depends on changed; a notice when an account's balance record is old |
-| rc.5 | Settings, Admin, sign-in, OAuth consent, the AI connection guide; a temporary password changed at the next sign-in; email patterns in the sign-up rule; the documents |
+| 0.2.0 released 2026-12-09 | Worked on as 0.1.10 (rc.1 2026-11-27, rc.2 2026-12-02); released as 0.2.0 for the size of the change (the user, 2026-12-09). A weekend and holiday rule per date, a card's usage period, the month's basis, the plan in force on the charge date, a subscription's way of paying; Money flow (income, allotment and outgo) with regular transfers and the salary's account; expected and confirmed amounts with Spending and Income; dates of charges from abroad in the user's time zone; every screen rebuilt on the new design with Tailwind, one use per account, a fixed header for search, notices and the account; lint and format; the code split into a pnpm monorepo |
 
 ## Planned
 
 | Version | Scope |
 |---|---|
-| 0.1.11 | Transactions: file import and card statements from Gmail, matched against expected payments; the actual salary drives the month. Statement analysis and the in-app AI assistant on the user's own LLM key. Workspaces |
-| 0.1.12 | Payslip deductions, take-home pay from gross pay, month-end close |
-| 0.1.13 | Mobile app (Capacitor): payment notifications on Android; on iOS what Shortcuts and the share sheet allow |
+| 0.2.1 | What 0.1.10's rc.3 to rc.5 had planned and 0.2.0 left out: a buffer purchase read as one payment and its refills; whether a card-paying account will cover its next bill; a colour per account and outgo card on Money flow; a proposal's preview ids kept when it is applied; a proposal goes stale only when what it depends on changed; a notice when an account's balance record is old; a temporary password changed at the next sign-in; email patterns in the sign-up rule; the documents |
+| 0.3.0 | Transactions: file import and card statements from Gmail, matched against expected payments; the actual salary drives the month. Statement analysis and the in-app AI assistant on the user's own LLM key. Workspaces |
+| 0.4.0 | Payslip deductions, take-home pay from gross pay, month-end close |
+| 0.5.0 | Mobile app (Capacitor): payment notifications on Android; on iOS what Shortcuts and the share sheet allow |
 
 ## Later
 
