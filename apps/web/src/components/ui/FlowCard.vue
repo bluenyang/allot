@@ -32,7 +32,11 @@ const dId = useId()
     :data-node="n.key"
     :aria-pressed="pick ? (selected === n.key ? 'true' : 'false') : undefined"
     :aria-label="pick ? (n.rows ? n.name : (n.aria ?? `${n.name} ${n.amount}`)) : undefined"
-    :aria-describedby="pick && n.rows ? (n.when ? `${dId}-r ${dId}-w` : `${dId}-r`) : undefined"
+    :aria-describedby="
+      pick && n.rows
+        ? [n.warn ? `${dId}-s` : '', `${dId}-r`, n.when ? `${dId}-w` : ''].filter(Boolean).join(' ')
+        : undefined
+    "
     :style="{
       left: `${n.x}px`,
       top: `${n.y}px`,
@@ -54,6 +58,7 @@ const dId = useId()
       <!-- short: the warning's ground, border and amount say it; the word only for a screen reader (user, 2026-12-10) -->
       <span
         v-if="n.warn"
+        :id="`${dId}-s`"
         class="sr-only"
         >{{ n.warn }}</span
       >
