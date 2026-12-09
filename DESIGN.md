@@ -57,7 +57,9 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
   investing account, `--rest` in the others, as the month's bar counts it. What a target keeps in the pay account is
   sent nowhere: it is in the pay account's 남음, not its 이체, and on the bar 저축 for a saving or investing target,
   여유 for another (the user, 2026-12-09); when the pay account's own 여유 is below zero, its 남음 reads in `--warn`
-  though the money kept may hold it above zero (the bar draws the shortfall);
+  though the money kept may hold it above zero (the bar draws the shortfall), and the card has the warning's border
+  and ground but no 모자람 line: the colour says it, and the word made the card read as if the account's balance were
+  short (the user, 2026-12-10; the word stays for a screen reader);
   a spending card reads 빠짐 (`--out`): the money leaves the assets there. 나감 and 빠짐 are two words on purpose (the
   user, 2026-12-08): an account sends money out to be spent, a spending card is where it is spent.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.

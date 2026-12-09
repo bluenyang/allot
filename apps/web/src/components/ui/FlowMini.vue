@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 휴대폰 두 단계 흐름도 (spec 022 D-3, the design's MFlow 분배 / 여유와 지출): one stage of the money flow on a phone. The
-// head card on top (a kind line, the name, the amount; `warn`: the warning ground and a badge), then a bar on the left as
+// head card on top (a kind line, the name, the amount; `warn`: the warning ground, its word only for a screen reader), then a bar on the left as
 // tall as the money that leaves it, and one ribbon per item to its card on the right, as thick as its amount (all in the
 // stage's `color`). The cards are buttons that pick (`selected`: a 2px brand border, aria-pressed); the picked card's
 // ribbon (or every ribbon while the head is picked) is drawn strong. A card stands at least 56px high, taller for a
@@ -8,7 +8,6 @@
 import { computed } from 'vue'
 
 import { vTip } from '../../lib/tooltip'
-import Icon from './Icon.vue'
 import { asText } from './tone'
 
 export interface MiniCard {
@@ -92,11 +91,8 @@ const hot = (key: string) => props.selected === key || props.selected === props.
       <span class="flex flex-col items-end gap-0.5">
         <span
           v-if="head.warn"
-          class="inline-flex items-center gap-0.75 text-12 font-bold whitespace-nowrap text-warn-ink"
-          ><Icon
-            name="alert"
-            :size="13"
-          />{{ head.warn }}</span
+          class="sr-only"
+          >{{ head.warn }}</span
         >
         <b
           class="text-17 font-bold whitespace-nowrap tabular-nums"

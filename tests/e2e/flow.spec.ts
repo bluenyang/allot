@@ -11,6 +11,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 import { MARK as RUN } from './helpers'
+import { lump, withSpendings } from './spending-helpers'
 
 const TEST_SERVER = 'http://127.0.0.1:15174'
 if ((process.env.BASE ?? '') !== TEST_SERVER)
@@ -296,5 +297,30 @@ test.describe.serial('자금 흐름', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(o).toBeLessThanOrEqual(0)
+  })
+  test('a short pay account card keeps its four rows inside it, with no 모자람 line on screen', async ({
+    page,
+    request,
+  }) => {
+    const payId = (await state(request)).settings.payAccountId
+    if (!payId) throw new Error('the test account has no pay account')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await withSpendings(request, [lump(`${MARK}-short`, 900_000_000, 'salary')], async () => {
+      await open(page)
+      const c = node(page, `ac:${payId}`)
+      await expect(c).toHaveClass(/border-warn/)
+      // the word is for a screen reader only: no alert icon and no line of its own
+      await expect(c.locator(':not([data-node-icon]) > svg[data-ic]')).toHaveCount(0)
+      await expect(c.locator('.sr-only')).toHaveText('모자람')
+      const rows = c.locator('[id$="-r"] > span')
+      await expect(rows).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*−₩/])
+      const cb = (await c.boundingBox())!
+      for (const r of await rows.all()) {
+        const rb = (await r.boundingBox())!
+        expect(rb.y + rb.height, `${await r.innerText()} inside the card`).toBeLessThanOrEqual(
+          cb.y + cb.height,
+        )
+      }
+    })
   })
 })

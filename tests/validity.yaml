@@ -589,6 +589,12 @@
   valid_while:
     - spec: "022"
     - file: "apps/web/src/pages/Flow.vue"
+- file: tests/e2e/flow.spec.ts
+  title: "a short pay account card keeps its four rows inside it, with no 모자람 line on screen"
+  reason: "the user, 2026-12-10: the 모자람 line pushed the fourth row out of the card and read as a short balance -> guards FlowCard.vue"
+  valid_while:
+    - rule: "DESIGN.md: but no 모자람 line"
+    - file: "apps/web/src/components/ui/FlowCard.vue"
 - file: tests/e2e/history.spec.ts
   title: "history (A-18): a filter that matches nothing in the loaded page does not claim there is nothing while older changes exist"
   reason: "spec 022 (design apply) spec.md:70 -> guards History.vue"
