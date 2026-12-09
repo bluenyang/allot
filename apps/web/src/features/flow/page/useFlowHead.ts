@@ -45,7 +45,9 @@ export function useFlowHead(core: FlowCore) {
    * part (OverBar) — 지출 · 저축 · 여유 by what is left in each account, 여유 past 들어옴 hatched (design review
    * 2026-12-09: the flow page dropped a 여유 below zero and drew a short month as a whole one).
    */
-  const mb = computed(() => monthBar(f.value, fig.value.in))
+  /** 들어옴 of the bar: the flow's own, so a take-home tried on this screen (`payTry`) moves it with the cards (review #88 I-1) */
+  const barIn = computed(() => f.value.totals.in)
+  const mb = computed(() => monthBar(f.value, barIn.value))
   const bar = computed(() => mb.value.parts)
   const barRest = computed(() => mb.value.rest)
   const barRestTip = computed(() => mb.value.restTip)
@@ -98,6 +100,7 @@ export function useFlowHead(core: FlowCore) {
     band,
     sentCount,
     bar,
+    barIn,
     barRest,
     barRestTip,
     barLabel,
