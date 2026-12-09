@@ -156,7 +156,7 @@ test("the month's spendings paid from the subscription account are added on the 
 // The month's bar (현황 · 자금 흐름, the user 2026-12-09): by what is left in each account — 저축 in the saving and
 // investing accounts, 여유 in the others, a short account past 들어옴, 지출 the rest.
 test('the month bar: 저축 is what is left in the saving and investing accounts, 여유 in the others, 지출 the rest of 들어옴', async () => {
-  const { accountLeft, whereParts } = await import('../src/money-flow.ts')
+  const { accountLeft, accountShort, whereParts } = await import('../src/money-flow.ts')
   const save = new Set(['ac:save', 'ac:invest'])
   const none = new Set<string>()
   const flow = {
@@ -236,6 +236,11 @@ test('the month bar: 저축 is what is left in the saving and investing accounts
     ],
   }
   assert.equal(accountLeft(kept, kept.accounts[0]!), 600_000)
+  assert.equal(accountShort(kept, kept.accounts[0]!), false)
+  // short with money kept (review #88 R-1): 남음 stays what the account holds, and it reads as short
+  const shortKept = { ...kept, accounts: [{ ...kept.accounts[0]!, left: -100_000 }] }
+  assert.equal(accountLeft(shortKept, shortKept.accounts[0]!), 400_000)
+  assert.equal(accountShort(shortKept, shortKept.accounts[0]!), true)
   assert.deepEqual(whereParts(kept, 1_000_000, none, new Set(['t:save'])), {
     spend: 400_000,
     save: 300_000,
