@@ -9,8 +9,19 @@ import { t } from '../../../../i18n'
 import { useFlow } from '../flowKey'
 import { useFlowRibbons } from '../useFlowRibbons'
 
-const { pick, bar, barRest, barRestTip, barLabel, fig, miniMaps, select, targetEdit, phone } =
-  useFlow()
+const {
+  pick,
+  bar,
+  barIn,
+  barRest,
+  barRestTip,
+  barLabel,
+  fig,
+  miniMaps,
+  select,
+  targetEdit,
+  phone,
+} = useFlow()
 const { mapEl, layout, ribbonScale, ribbonNodes, mapCols, ribbonLinks, mapAria, chain } =
   useFlowRibbons(useFlow())
 </script>
@@ -93,8 +104,8 @@ const { mapEl, layout, ribbonScale, ribbonNodes, mapCols, ribbonLinks, mapAria, 
     </div>
     <!-- the month's bar, the same part and numbers as 현황's (src/lib/month-bar.ts) -->
     <OverBar
-      v-if="fig.in > 0 || fig.send + fig.out > 0"
-      :income="fig.in"
+      v-if="barIn > 0 || fig.send + fig.out > 0"
+      :income="barIn"
       :parts="bar"
       :rest="barRest"
       :rest-tip="barRestTip"
