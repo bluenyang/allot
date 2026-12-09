@@ -62,7 +62,8 @@ test('pending: the list, the badge and the preview; confirming applies it and th
   expect(made.confirm).toBe('ui')
 
   await page.goto('/pending')
-  await expect(page.getByRole('heading', { name: '대기 중인 변경', exact: true })).toBeVisible()
+  // the page title (its ? help sits after the name, inside the heading)
+  await expect(page.locator('main h1').first()).toHaveText('대기 중인 변경')
   const card = page.locator(`[data-proposal="${made.proposalId as string}"]`)
   await expect(card).toBeVisible()
   // the source chip is the key's name; the title is the AI's own note; the status pill says it waits
