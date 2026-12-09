@@ -153,10 +153,11 @@ test("the month's spendings paid from the subscription account are added on the 
   assert.equal(f.totals.spend, 0) // not off the left over: it is in the subscription transfer
 })
 
-// The month's bar (현황 · 자금 흐름, the user 2026-12-08): 지출 = 빠짐 + what the accounts the pay account sends to pay
-// out (up to what they got from it), 저축 = the rest of 보냄, 여유 = the remainder; the three add up to what came in.
+// The month's bar (현황 · 자금 흐름, the user 2026-12-09): by what is left in each account — 저축 in the saving and
+// investing accounts, 여유 in the others, a short account past 들어옴, 지출 the rest.
 test('the month bar: 저축 is what is left in the saving and investing accounts, 여유 in the others, 지출 the rest of 들어옴', async () => {
   const { accountLeft, whereParts } = await import('../src/money-flow.ts')
+  const save = new Set(['ac:save', 'ac:invest'])
   const flow = {
     accounts: [
       // the pay account: its 여유 is 700,000, all of it sent on to the spare account
@@ -175,9 +176,14 @@ test('the month bar: 저축 is what is left in the saving and investing accounts
   }
   // the pay account's 남음 is what its 여유 leaves after the 여유 it sends on
   assert.equal(accountLeft(flow, flow.accounts[0]!), 0)
-  const w = whereParts(flow, 3_000_000, new Set(['ac:save', 'ac:invest']))
+  const w = whereParts(flow, 3_000_000, save)
   // the 500,000 of 여유 moved to the savings account is 저축 now; the 100 left in the subscription account is 여유
-  assert.deepEqual(w, { spend: 3_000_000 - 1_300_000 - 200_100, save: 1_300_000, rest: 200_100 })
+  assert.deepEqual(w, {
+    spend: 3_000_000 - 1_300_000 - 200_100,
+    save: 1_300_000,
+    rest: 200_100,
+    short: 0,
+  })
   assert.equal(w.spend + w.save + w.rest, 3_000_000)
   // a transfer back into the pay account (left out of its inSum and its left, the flow's `apart`): the account that sent
   // it loses it, the pay account keeps it, so it is never 지출 (design review 2026-12-09)
@@ -191,9 +197,23 @@ test('the month bar: 저축 is what is left in the saving and investing accounts
           : a,
     ),
   }
-  assert.deepEqual(whereParts(back, 3_000_000, new Set(['ac:save', 'ac:invest'])), {
+  assert.deepEqual(whereParts(back, 3_000_000, save), {
     ...w,
     save: 1_250_000,
     rest: 250_100,
   })
+  // a short month (review #88 I-2): the pay account 300,000 below zero is not netted against the 200,100 the others
+  // hold; it is drawn past 들어옴, and 지출 is all that was paid out
+  const short = {
+    links: [],
+    accounts: flow.accounts.map((a) => (a.pay ? { ...a, left: -300_000 } : a)),
+  }
+  const s = whereParts(short, 3_000_000, save)
+  assert.deepEqual(s, {
+    spend: 3_000_000 - 1_500_100 + 300_000,
+    save: 1_300_000,
+    rest: 200_100,
+    short: 300_000,
+  })
+  assert.equal(s.spend + s.save + s.rest, 3_000_000 + s.short)
 })

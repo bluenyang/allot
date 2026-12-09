@@ -143,19 +143,24 @@ export function useHomeTiles(base: HomeBase) {
   const bar = computed(() => mb.value.parts)
   const barRest = computed(() => mb.value.rest)
   const barRestTip = computed(() => mb.value.restTip)
+  const barShort = computed(() => mb.value.short)
   const barLabel = computed(() =>
     t('dashboard.home.barLabel', {
       month: monthShort(month.value),
-      list: [...bar.value, { label: t('dashboard.home.kpi.rest'), value: where.value.rest }]
+      list: [
+        ...bar.value,
+        { label: t('dashboard.home.kpi.rest'), value: where.value.rest },
+        ...(barShort.value > 0 ? [{ label: d22('over'), value: barShort.value }] : []),
+      ]
         .map((p) => `${p.label} ${fmtMoney(p.value)}`)
         .join(', '),
     }),
   )
-  // the bar's own whole (design review 2026-12-09): what it draws going out is 지출 and 저축, past 들어옴 when 여유 is short
+  // the bar's own whole (design review 2026-12-09): 지출 + 저축 + 여유, past 들어옴 by what the month is short (review #88 I-2)
   const barHint = computed(() => {
-    const outSum = where.value.spend + Math.max(where.value.save, 0)
-    return where.value.rest < 0
-      ? d22('whereHintOut', { amount: fmtMoney(outSum) })
+    const w = where.value
+    return w.short > 0
+      ? d22('whereHintOut', { amount: fmtMoney(w.spend + w.save + w.rest) })
       : d22('whereHintIn', { amount: fmtMoney(fig.value.in) })
   })
   /** This month's automatic transfers: each target but 여유, on the transfer day (or a regular transfer's own day). */

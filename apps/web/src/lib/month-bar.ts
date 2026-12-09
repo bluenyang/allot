@@ -24,6 +24,8 @@ export function monthBar(
       { label: t('flow.cat.saving'), value: w.save, color: 'bg-keep/70', tip: t('mf.barTip.save') },
     ],
     rest: w.rest,
+    /** what the month is short by: drawn past 들어옴 (review #88 I-2) */
+    short: w.short,
     restTip: t('mf.barTip.rest'),
   }
 }

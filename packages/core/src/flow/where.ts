@@ -38,13 +38,16 @@ export function accountLeft(flow: FlowLinks, a: FlowAccount): number {
  * user, 2026-12-09: by what is left in each account, as the flow map's cards show it):
  *   save  = what is left in the accounts kept for saving and investing (`saveIds`: their use is saving or invest)
  *   rest  = what is left in every other account (the pay account's 여유 included)
- *   spend = the rest of 들어옴 (`income`): what the accounts paid out to spending
- * so spend + save + rest = 들어옴. Pure: reads the month's flow (`moneyFlow`).
+ *   short = what an account is left below zero (review #88 I-2, the user 2026-12-09: a short month is never netted
+ *           against what other accounts hold; the bar draws it past 들어옴)
+ *   spend = 들어옴 (`income`) less what is left: what the accounts paid out to spending
+ * so spend + save + rest = 들어옴 + short. Pure: reads the month's flow (`moneyFlow`).
  */
 export interface WhereParts {
   spend: number
   save: number
   rest: number
+  short: number
 }
 export function whereParts(
   flow: FlowLinks & { accounts: readonly FlowAccount[] },
@@ -53,10 +56,12 @@ export function whereParts(
 ): WhereParts {
   let save = 0
   let rest = 0
+  let short = 0
   for (const a of flow.accounts) {
-    const left = accountLeft(flow, a)
-    if (saveIds.has(a.id)) save += left
-    else rest += left
+    const own = accountLeft(flow, a)
+    if (own < 0) short -= own
+    else if (saveIds.has(a.id)) save += own
+    else rest += own
   }
-  return { spend: income - save - rest, save, rest }
+  return { spend: income - save - rest + short, save, rest, short }
 }

@@ -1053,6 +1053,6 @@
     - file: "apps/web/src/components/shell/WorkspaceSwitcher.vue"
 - file: packages/core/tests/flow.test.ts
   title: "the month bar: 저축 is what is left in the saving and investing accounts, 여유 in the others, 지출 the rest of 들어옴"
-  reason: "the user, 2026-12-08/09: 현황 and 자금 흐름 share one bar, 지출 · 저축 · 여유, split by what is left in each account as the flow map shows it (DESIGN.md, the month's bar) -> guards money-flow.whereParts and accountLeft"
+  reason: "the user, 2026-12-08/09: 현황 and 자금 흐름 share one bar, 지출 · 저축 · 여유, split by what is left in each account as the flow map shows it, a short account past 들어옴 never netted, what a target keeps in the pay account in its 남음 (DESIGN.md, the month's bar; review #88 I-2, I-3) -> guards money-flow.whereParts and accountLeft"
   valid_while:
     - file: "packages/core/src/flow/where.ts"

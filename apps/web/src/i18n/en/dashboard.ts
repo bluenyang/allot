@@ -74,7 +74,7 @@ export const dashboardEn = {
         shortChip: 'Short',
         whereTitle: 'Money flow',
         whereHintOut:
-          'Whole bar = going out {amount} · line = in · saved = left in the saving and investing accounts · left over = left in the others',
+          'Whole bar = spent + saved + left over {amount} · line = in · over = what the month is short · saved = left in the saving and investing accounts · left over = left in the others',
         whereHintIn:
           'Whole bar = in {amount} · saved = left in the saving and investing accounts · left over = left in the others',
         over: 'Over',

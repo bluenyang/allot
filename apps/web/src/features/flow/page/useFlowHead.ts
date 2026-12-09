@@ -54,7 +54,13 @@ export function useFlowHead(core: FlowCore) {
   const barLabel = computed(() =>
     t('mf.barLabel', {
       month: monthName.value,
-      list: [...bar.value, { label: t('flow.cat.rest'), value: barRest.value }]
+      list: [
+        ...bar.value,
+        { label: t('flow.cat.rest'), value: barRest.value },
+        ...(mb.value.short > 0
+          ? [{ label: t('dashboard.home.d22.over'), value: mb.value.short }]
+          : []),
+      ]
         .map((p) => `${p.label} ${fmtMoney(p.value)}`)
         .join(', '),
     }),
