@@ -112,7 +112,7 @@ import { fpick, fhi } from './state'
           :items="[
             {
               k: '이달 여유',
-              v: `−${won(20000)} 모자람`,
+              v: `−${won(20000)}`,
               color: 'text-warn-ink',
               strong: true,
             },

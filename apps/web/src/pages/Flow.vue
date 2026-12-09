@@ -5,7 +5,7 @@
 // + 보내기, + 구간) and the three numbers 들어옴 · 보냄 · 여유 (kept from the screen before). The map card: the legend,
 // the column titles, income cards → account cards → outgo cards in as many columns as the chains need, ribbons as
 // thick as their amounts, the cards in the design's look (kind line, name, amount; the pay account in the warning look
-// with 모자람 when short). On a phone: the design's two-stage maps (분배: what comes in → the accounts; then each account
+// when short, without a 모자람 line). On a phone: the design's two-stage maps (분배: what comes in → the accounts; then each account
 // that sends on, the pay account first as 여유와 지출, kit FlowMini). A picked card shows "고른 카드 내역" in the box on
 // the right (a bottom sheet on a phone): its kind, name, amount, 고치기, what comes in, what goes out, what is left —
 // for an outgo card its items, for a 나가는 만큼 amount its lines. The box only shows; every change is a visible button

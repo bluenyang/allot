@@ -104,7 +104,7 @@ export const TREE: TreeRow[] = [
 ]
 
 // worker A (spec 022 R-4): a dashed part (money not in yet), a month with nothing written, key/value lines, the design's
-// flow cards with column titles and the 모자람 badge, the phone's two-stage flow
+// flow cards with column titles and the short (모자람) look, the phone's two-stage flow
 export const RATIO_DASH = [
   { label: '확인됨', value: 2100000, color: markColour('in') },
   {
