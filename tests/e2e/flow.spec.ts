@@ -312,6 +312,7 @@ test.describe.serial('자금 흐름', () => {
       // the word is for a screen reader only: no alert icon and no line of its own
       await expect(c.locator(':not([data-node-icon]) > svg[data-ic]')).toHaveCount(0)
       await expect(c.locator('.sr-only')).toHaveText('모자람')
+      await expect(c).toHaveAccessibleDescription(/^모자람 /)
       const rows = c.locator('[id$="-r"] > span')
       await expect(rows).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*−₩/])
       const cb = (await c.boundingBox())!
