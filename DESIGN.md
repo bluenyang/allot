@@ -49,7 +49,9 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
 - **The month's bar** (현황 · 자금 흐름, the same bar): 지출 `--out` · 저축 `--keep` · 여유 `--rest`, each at 70 % so the
   bar is softer than the marks — where the money ends up, by what is left in each account as the flow map's cards show
   it (the user, 2026-12-09): 저축 is what is left in the accounts whose use is saving or invest, 여유 what is left in the
-  others, 지출 the rest of 들어옴; so the bar adds up to the cards' 남음.
+  others, 지출 the rest of 들어옴; so the bar adds up to the cards' 남음. An account left below zero is what the month is
+  short by: it is drawn hatched past the 들어옴 line, never netted against what other accounts hold (the user,
+  2026-12-09).
 - **The flow map's cards** (자금 흐름): an account card reads 들어옴 · 이체 · 나감 · 남음 — 이체 (`--send`) what it sends
   on to other accounts, 나감 (`--out`) what it sends to spending cards, 남음 what is left — `--keep` in a saving or
   investing account, `--rest` in the others, as the month's bar counts it;

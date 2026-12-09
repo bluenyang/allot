@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 넘침 막대 (spec 022 R-1, R-4: "들어온 돈이 어디로 가나"): what goes out (보냄 · 빠짐) and what is left (여유) as one bar
-// whose whole is the larger of 들어옴 and what goes out. A vertical line marks 들어옴; when more goes out than came in, the
-// part past the line is drawn in the warning hatch (넘친 만큼) instead of 여유. Every part has its tooltip (amount and share
+// whose whole is the larger of 들어옴 and what the parts add up to. A vertical line marks 들어옴; whatever goes past it is
+// drawn in the warning hatch (넘친 만큼). Every part has its tooltip (amount and share
 // of 들어옴), the legend below gives each amount and share; no text inside the bar. `rest`, when given, is the left-over
 // part as the caller counts it (현황 and 자금 흐름: what is left in the accounts, `whereParts`); a part below zero draws
 // nothing and reads with its sign, in the warning ink, in the legend (design review 2026-12-09).
@@ -34,27 +34,39 @@ const out = computed(() => props.parts.reduce((a, p) => a + Math.max(0, p.value)
 const rest = computed(() => props.rest ?? props.income - out.value)
 const whole = computed(() => Math.max(props.income, out.value + Math.max(rest.value, 0)) || 1)
 const pctOfIn = (n: number) => (props.income > 0 ? shareText(n, props.income) : '—')
-const segs = computed(() => {
-  const s = props.parts
+/** the parts in order, then 여유: what fits under 들어옴 is drawn in the part's colour, what goes past it is the over part
+ *  (넘친 만큼), so the line always marks 들어옴 and the bar's whole is what the parts add up to (review #88 I-2, N-3) */
+const drawn = computed(() => {
+  const items = props.parts
     .filter((p) => p.value > 0)
     .map((p) => ({
       key: p.label,
-      flex: p.value,
+      value: p.value,
       bg: p.color,
       tip: `${p.label} ${won(p.value)} · ${pctOfIn(p.value)}${p.tip ? `\n${p.tip}` : ''}`,
     }))
   if (rest.value > 0)
-    s.push({
+    items.push({
       key: 'rest',
-      flex: rest.value,
+      value: rest.value,
       bg: props.restColor,
       tip: `${props.restLabel} ${won(rest.value)} · ${pctOfIn(rest.value)}${props.restTip ? `\n${props.restTip}` : ''}`,
     })
-  return s
+  let room = props.income > 0 ? props.income : Infinity
+  let over = 0
+  const segs = []
+  for (const g of items) {
+    const fit = Math.min(g.value, room)
+    room -= fit
+    over += g.value - fit
+    if (fit > 0) segs.push({ key: g.key, flex: fit, bg: g.bg, tip: g.tip })
+  }
+  return { segs, over }
 })
+const segs = computed(() => drawn.value.segs)
 /** Where the income line sits, as a share of the whole (100% when nothing spills over). */
 const mark = computed(() => `${Math.min(100, (props.income / whole.value) * 100).toFixed(2)}%`)
-const over = computed(() => (rest.value < 0 ? -rest.value : 0))
+const over = computed(() => drawn.value.over)
 /** a legend swatch in the part's full colour, though the bar is drawn lighter (`bg-spend/70` → `bg-spend`): the swatch is
  *  small and must still read against the card (design review 2026-12-09) */
 const solid = (c: string) => c.replace(/\/\d+$/, '')
