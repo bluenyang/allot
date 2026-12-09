@@ -221,11 +221,13 @@ export function useGroupTiles(d: GroupData) {
         k: 'year',
         tone: 'out',
         label: v('tileYear'),
-        value: fmtMoney(yearTo(Number(ym.value.slice(5)))),
-        sub: v('yearSub', { m: Number(ym.value.slice(5)) }),
-        // what went into the items each month of this year, January to this month (the rows' and the limit's money)
+        // the whole year, January to December, as the rows' 올해 and the detail count it (review #88 I-4, the user
+        // 2026-12-09)
+        value: fmtMoney(yearTo(12)),
+        sub: v('yearSub', { m: 12 }),
+        // what goes into the items each month of this year (the rows' and the limit's money)
         bars: amountBars(
-          Array.from({ length: Number(ym.value.slice(5)) }, (_, i) => ({
+          Array.from({ length: 12 }, (_, i) => ({
             name: monthShort(i + 1),
             v: monthIn(i),
           })),
