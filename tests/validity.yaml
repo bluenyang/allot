@@ -970,6 +970,12 @@
     - spec: "022"
     - file: "apps/web/src/components/spend/SubEditor.vue"
 - file: tests/e2e/subscriptions.spec.ts
+  title: "a help bubble opened by Tab from the amount field stays open when the field scrolls its text back"
+  reason: "PR #88 E2E: the amount field scrolls its own text when it loses the focus, and tooltip.ts hid every bubble on any scroll, so Tab to the ? button showed a bubble that vanished (the A-11 check failed once) -> guards lib/tooltip.ts's scroll rule"
+  valid_while:
+    - file: "apps/web/src/lib/tooltip.ts"
+    - file: "apps/web/src/components/spend/SubEditor.vue"
+- file: tests/e2e/subscriptions.spec.ts
   title: "(A-13) a help bubble left open behind the delete confirmation does not take its Escape"
   reason: "spec 022 (design apply) spec.md:68 -> guards spend/SubEditor.vue"
   valid_while:

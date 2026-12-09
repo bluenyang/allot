@@ -60,11 +60,16 @@ function onKey(e: KeyboardEvent) {
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('keydown', onKey, true)
-  // a scroll moves the target away from the bubble: hide it rather than leave it floating
+  // a scroll moves the target away from the bubble: hide it rather than leave it floating. Only a scroll of the page or
+  // of a box that holds the target moves it; a field's own text scroll (a field scrolls its text back when it loses the
+  // focus) does not, and hid the bubble Tab had just opened on the next button (E2E A-11, PR #88)
   document.addEventListener(
     'scroll',
-    () => {
-      if (tip.text) hideTip()
+    (e) => {
+      if (!tip.text) return
+      const box = e.target
+      if (box === document || (box instanceof Node && !!tip.target && box.contains(tip.target)))
+        hideTip()
     },
     true,
   )

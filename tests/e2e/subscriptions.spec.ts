@@ -412,6 +412,31 @@ test('(A-11) Escape closes the open help bubble (hover with focus elsewhere, or 
   await expect(s).toBeHidden()
 })
 
+test('a help bubble opened by Tab from the amount field stays open when the field scrolls its text back', async ({
+  page,
+}) => {
+  await go(page, 'subs', '목록')
+  await page.getByRole('button', { name: '구독 추가' }).click()
+  const s = sheet(page, '구독 추가')
+  await s.getByLabel('서비스 이름').fill(`${MARK}-tab`)
+  await s.getByRole('button', { name: '다음' }).click()
+  await s.getByRole('button', { name: 'USD', exact: true }).click()
+  const tips = s.getByRole('button', { name: '도움말', exact: true })
+  const bub = page.getByRole('tooltip')
+  // the field left behind scrolls its own text a few ms after the Tab: that must not hide the bubble
+  await s.locator('#e-amount').focus()
+  await page.keyboard.press('Tab')
+  await expect(tips.nth(0)).toBeFocused()
+  await expect(bub).toBeVisible()
+  await page.waitForTimeout(300)
+  await expect(bub).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(bub).toBeHidden()
+  await expect(s).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(s).toBeHidden()
+})
+
 test('(A-13) a help bubble left open behind the delete confirmation does not take its Escape', async ({
   page,
   request,
