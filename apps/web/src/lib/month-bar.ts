@@ -11,7 +11,11 @@ export function monthBar(
   flow: Parameters<typeof whereParts>[0] & Parameters<typeof keptIds>[0],
   income: number,
 ) {
-  const w = whereParts(flow, income, keptIds(flow, store.accounts))
+  // what a saving or investing target keeps in its account is 저축 (review #88 I-3)
+  const saveTargets = new Set(
+    store.targets.filter((x) => x.kind === 'saving' || x.kind === 'invest').map((x) => x.id),
+  )
+  const w = whereParts(flow, income, keptIds(flow, store.accounts), saveTargets)
   return {
     where: w,
     parts: [
