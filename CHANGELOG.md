@@ -14,7 +14,8 @@ up first; going back to an earlier version needs that backup.
   payment or a buffer use can take its actual amount, date, source and memo; an income takes its received amount as
   before. The screens mark each amount 예상 or 확인됨 with the difference; clearing it makes it expected again. API
   `actuals`; the MCP read tools give expected, actual and difference, `propose_changes` takes `actuals`.
-- **A charge from abroad** is dated the day it is in your time zone.
+- **A charge from abroad**: the spending and subscription editors and the MCP tools say its date goes in as the day in
+  your time zone.
 - **One use per account** (생활 · 구독 · 저축 · 투자 · 기타) that every screen reads, set in one account dialog
   from 흐름, Savings or Investment. The API takes `use`; `group` is still accepted.
 - **Every screen on the new design**: 현황, 수입, 흐름, 생활 · 저축 · 투자, 지출, 일정, 대기 중인 변경, 변경 내역,
@@ -24,11 +25,12 @@ up first; going back to an earlier version needs that backup.
   switcher that is not active yet.
 - **흐름's map**: an account card reads 들어옴 · 이체 · 나감 · 남음 with its own icon; a spending card reads 빠짐,
   its items, 예상 or 확인됨, the days left and its date; the map shows when more columns are past its edge.
-- **The month's bar** on 현황 and 흐름: 지출 · 저축 · 여유 by what is left in each account — 저축 in the saving and
-  investing accounts, 여유 in the others; a month that is short is drawn past 들어옴. 저축 has a colour of its own;
-  warnings are orange, deleting stays red.
-- Words: the target modes read 여유 전액 and 지출 연동; 확인할 것 is 확인 항목; 올해 넣은 돈 counts the whole year as
-  its rows do.
+- **The month's bar** on 현황 and 흐름: 지출 · 저축 · 여유 by what is left in each account — 저축 in the saving and investing
+  accounts and what a saving or investing target keeps in the pay account, 여유 in the others; a month that is short is
+  drawn past 들어옴. 저축 has a colour of its own; warnings are orange, deleting stays red.
+- 현황's 예정 tab is gone: subscriptions are under 지출 › 구독 (the side box 결제 예정 opens it) and dates under 일정.
+- Words: the target modes read 여유 전액 and 지출 연동 on the screens, in the API's messages, the MCP tools and the
+  spending-plan skill; 확인할 것 is 확인 항목; 올해 넣은 돈 counts the whole year as its rows do.
 - For developers: a pnpm monorepo (`packages/core`, `apps/web`, `apps/api`), Tailwind CSS 4, oxlint and oxfmt.
 
 ## 0.1.10-rc.2 — 2026-12-02
@@ -67,7 +69,8 @@ usage period; the month basis; a subscription's card or account). Settle pending
 - **Each subscription charge uses the plan in force on its date**; the list's next payment is the real next charge.
 - **How a subscription is paid** (none, a card or an account) and the balance projection that follows it; transfers to
   the paying accounts (대금 계좌 이체) listed per account.
-- MCP: `period`, `projectionMonths`, `shift`, `usageFrom`, `payouts`, `countsIn`, `nextCharge`, `cardId` / `accountId`.
+- MCP: `period`, `projectionMonths`, `shift`, `usageFrom`, `payouts`, `countsIn`, `nextCharge`, `cardId` /
+  `accountId`.
 
 ## 0.1.9 — 2026-11-26
 
@@ -78,7 +81,8 @@ connection guide. Migrations 0039–0043.
 
 - **Connect an app** (Settings › AI & integrations): the steps for Claude Code, claude.ai, ChatGPT, Codex, Gemini CLI,
   Antigravity and a plain API key, with this server's address filled into the commands and copy buttons.
-- Skills as ZIP downloads for claude.ai (`GET /api/skills/<name>.zip`); the MCP server states its title and description.
+- Skills as ZIP downloads for claude.ai (`GET /api/skills/<name>.zip`); the MCP server states its title and
+  description.
 
 ## 0.1.9-rc.2 — 2026-11-26
 
@@ -137,7 +141,8 @@ ones. Migrations 0028–0036.
 
 ## 0.1.7-rc.1 — 2026-11-23
 
-- **Living** (`/living`), **Savings** (`/saving`) and **Investment** (`/invest`) menus; items split by amount or ratio.
+- **Living** (`/living`), **Savings** (`/saving`) and **Investment** (`/invest`) menus; items split by amount or
+  ratio.
 - **Accounts** with balance records and a 12-month projection, **goals**, **yearly limits**, **cards** with a paying
   account and billing day; **buffer use** as the fourth way to pay a card purchase (refilled over 1–60 months).
 - MCP `get_budget` and `list_accounts`; `propose_changes` takes living items, accounts, balance records, cards.
@@ -154,7 +159,8 @@ Same code as 0.1.5-rc.1. Migrations 0025–0027.
 ## 0.1.5-rc.1 — 2026-11-22
 
 - **Spending menu** (지출) with the tabs 일반, 할부 and 구독 (the former Subscriptions menu).
-- **One-off spending** in KRW or USD: a lump sum, card installments or split payments, saved with its rounds; rounds can
+- **One-off spending** in KRW or USD: a lump sum, card installments or split payments, saved with its rounds; rounds
+  can
   be edited, marked paid, merged by early payoff; a spending can be cancelled and resumed. A round counts in the month
   of its date; from the salary account or a card it comes off the remainder, from the subscription account it joins
   that month's transfer. MCP `list_spendings`; `propose_changes` takes spendings.
@@ -190,7 +196,8 @@ Same code as 0.1.3-rc.1. Migrations 0021–0022.
 ## 0.1.3-rc.1 — 2026-11-16
 
 - **MCP read endpoint** `POST /api/mcp` with six read tools, run as the key's owner under row-level security.
-- **API keys** (Settings › AI & integrations): hashed, shown once, with an expiry (1–365 days) and revocation; an admin
+- **API keys** (Settings › AI & integrations): hashed, shown once, with an expiry (1–365 days) and revocation; an
+  admin
   switch (or `ALLOT_API_KEY_NO_EXPIRY`) for keys without expiry; abuse limits on the endpoint.
 - **Interface language**: Korean and English, chosen in Settings › General or following the browser.
 
@@ -238,6 +245,7 @@ The first stable release, after the release candidates rc.1–rc.3.
   applies migrations on start; a manual release workflow (version → tag → gates → image → draft Release).
 - PostgreSQL storage for every item through the Hono API; sign-in with Better Auth (one account, sign-up closed);
   editors for every item; the Docker development stack; Playwright E2E and an API check.
-- **Allocation is data**: allocation targets (living total, subscription transfer, fixed per phase, remainder), amounts
+- **Allocation is data**: allocation targets (living total, subscription transfer, fixed per phase, remainder),
+  amounts
   per phase and a remainder split, edited on screen.
 - The product is named **Allot**; the palette passes a WCAG contrast check (`tests/contrast.mjs`).
