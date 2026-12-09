@@ -22,7 +22,7 @@ export function useFlowBoxHead(
   data: FlowBoxData,
 ) {
   const router = useRouter()
-  const { f, fig, monthName, shortName } = core
+  const { f, fig, monthName } = core
   const { accKind, targetOf, accountOf } = names
   const { pickedAccount, pickedOutgo, pickedIncome } = picked
   const { accEdit, cardEdit, editOpen, editTarget, editOutgo, remainderTarget } = dialogs
@@ -107,7 +107,7 @@ export function useFlowBoxHead(
         items: [
           {
             k: t('mf.footRest'),
-            v: a.left < 0 ? `${fmtMoney(a.left)} ${shortName.value}` : fmtMoney(a.left),
+            v: fmtMoney(a.left),
             color: a.left < 0 ? ink('warn') : ink('rest'),
             strong: true,
           },

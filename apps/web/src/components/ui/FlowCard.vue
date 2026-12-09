@@ -51,16 +51,11 @@ const dId = useId()
       v-if="n.kind !== undefined"
       class="flex min-w-0 flex-1 flex-col gap-0.75 self-stretch"
     >
+      <!-- short: the warning's ground, border and amount say it; the word only for a screen reader (user, 2026-12-10) -->
       <span
         v-if="n.warn"
-        class="flex items-center justify-between gap-1.5"
-        ><span
-          class="inline-flex items-center gap-0.75 text-12 font-bold whitespace-nowrap text-warn-ink"
-          ><Icon
-            name="alert"
-            :size="12"
-          />{{ n.warn }}</span
-        ></span
+        class="sr-only"
+        >{{ n.warn }}</span
       >
       <span class="flex min-w-0 items-start gap-1.5"
         ><span
