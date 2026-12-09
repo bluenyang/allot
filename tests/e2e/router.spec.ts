@@ -5,7 +5,9 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { menu, section, sheet } from './helpers'
 
-const ALL_SUBS = '구독 열기' // spec 019 S-13, spec 022: on 현황's 예정 tab the link to all subscriptions is an OpenLink (was '구독 전체 →')
+// spec 019 S-13, spec 022: the link to all subscriptions is an OpenLink; 현황's 예정 tab is gone (the user, 2026-12-08), so
+// it is the side box 결제 예정's (was '구독 열기' on the 예정 tab, '구독 전체 →' before)
+const ALL_SUBS = '결제 예정 열기'
 const HOME = '현황' // spec 019 S-13: 현황's title (the month moved into its month field; was /^\d{4}년 \d{1,2}월$/)
 const h1 = (page: Page) => page.locator('main h1').first()
 const tab = (page: Page, name: string | RegExp) => page.getByRole('tab', { name })
@@ -40,7 +42,6 @@ test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward g
   await section(page, 'AI·연동').click()
   await expect.poll(() => pathOf(page)).toBe('/settings/ai')
   await page.goto('/')
-  await tab(page, /예정/).click()
   await page.getByRole('link', { name: ALL_SUBS }).first().click()
   await expect.poll(() => pathOf(page)).toBe('/spend/subs')
   // Back and Forward inside the app (no page load: the router's own popstate and scrollBehavior), each
