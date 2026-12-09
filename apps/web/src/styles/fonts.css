@@ -1,0 +1,17 @@
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* Bundled fonts (spec 007 S-1, spec 019 S-2): no request to a font CDN, and `font-display: swap` shows the system font
+   until a face has loaded. UI: Pretendard, the variable woff2 (weights 45-920, SIL OFL 1.1) from the `pretendard`
+   package, served by this app; its licence goes into the build next to it (src/fonts.ts). Codes and dates: IBM Plex Mono. */
+@font-face {
+  font-family: 'Pretendard';
+  src:
+    url('../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2')
+      format('woff2-variations'),
+    url('../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2')
+      format('woff2');
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}

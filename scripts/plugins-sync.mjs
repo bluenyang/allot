@@ -12,5 +12,7 @@ for (const p of PLUGINS) {
   rmSync(to, { recursive: true, force: true })
   cpSync(join(ROOT, 'skills'), to, { recursive: true })
   copyFileSync(join(ROOT, 'LICENSE'), join(ROOT, 'plugins', p, 'LICENSE'))
-  console.log(`plugins/${p}/skills ← skills/ (${readdirSync(to).length} skills), plugins/${p}/LICENSE ← LICENSE`)
+  console.log(
+    `plugins/${p}/skills ← skills/ (${readdirSync(to).length} skills), plugins/${p}/LICENSE ← LICENSE`,
+  )
 }

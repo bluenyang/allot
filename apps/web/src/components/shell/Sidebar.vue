@@ -1,0 +1,190 @@
+<script setup lang="ts">
+// 사이드바 (spec 022 R-3, spec 025 R-4). Open: the logo and the fold button on a 56px row lined up with the header, the
+// menu by group (the chosen entry on the pale brand ground, the pending count in the warning colours, an entry without a
+// feature greyed with a 준비 중 badge), the theme switch, settings, the workspace switcher at the very bottom, and the
+// grip on the edge (drag 200–360, ←/→ 16px, Home/End, double-click for 272). Folded (64px): icons only, their names as
+// drawn tooltips, a warning dot on 대기 중인 변경. Search, notices, admin and the user are in the header (TopBar.vue).
+import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
+
+import SidebarFolded from '../../features/shell/components/SidebarFolded.vue'
+import { t } from '../../i18n'
+import { SIDE } from '../../lib/sidebar'
+import { vTip } from '../../lib/tooltip'
+import Count from '../ui/Count.vue'
+import Icon from '../ui/Icon.vue'
+import Logo from '../ui/Logo.vue'
+import ThemeSwitch from '../ui/ThemeSwitch.vue'
+import { GROUPS, ICON, SOON, pageName, pathOf } from './menu'
+import WorkspaceSwitcher from './WorkspaceSwitcher.vue'
+
+const props = defineProps<{
+  page: string
+  pending: number
+  folded: boolean
+  width: number
+  frame?: boolean
+}>()
+const emit = defineEmits<{
+  fold: []
+  width: [px: number, done: boolean]
+}>()
+const theme = defineModel<'light' | 'dark' | 'system'>('theme', { required: true })
+const soonLabel = (id: string) => `${pageName(id)} · ${t('shell.soon')}`
+const height = computed(() =>
+  props.frame ? {} : { position: 'sticky' as const, top: 0, height: '100vh' },
+)
+
+const dragging = ref(false)
+let x0 = 0
+let w0 = 0
+function down(e: PointerEvent) {
+  if (e.button !== 0) return
+  e.preventDefault()
+  ;(e.currentTarget as HTMLElement).focus({ preventScroll: true })
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  x0 = e.clientX
+  w0 = props.width
+  dragging.value = true
+}
+const clamp = (n: number) => Math.min(SIDE.max, Math.max(SIDE.min, Math.round(n)))
+function move(e: PointerEvent) {
+  if (dragging.value) emit('width', clamp(w0 + e.clientX - x0), false)
+}
+function up() {
+  if (dragging.value) {
+    dragging.value = false
+    emit('width', props.width, true)
+  }
+}
+function key(e: KeyboardEvent) {
+  const n = (
+    {
+      ArrowLeft: props.width - 16,
+      ArrowRight: props.width + 16,
+      Home: SIDE.min,
+      End: SIDE.max,
+    } as Record<string, number>
+  )[e.key]
+  if (n !== undefined) {
+    e.preventDefault()
+    emit('width', clamp(n), true)
+  }
+}
+watch(() => props.folded, up)
+</script>
+
+<template>
+  <aside
+    data-testid="side"
+    class="group/side relative flex max-w-full flex-none flex-col gap-4.5 border-r border-line bg-card px-3.5 pt-0 pb-4 max-[760px]:hidden!"
+    v-if="!folded"
+    :class="{ '[cursor:col-resize] select-none': dragging }"
+    :data-dragging="dragging || undefined"
+    :style="{ width: `${width}px`, ...height }"
+  >
+    <div
+      class="brand -mx-3.5 flex h-14 flex-none items-center gap-2.5 border-b border-line pr-4.5 pl-6"
+    >
+      <Logo word />
+      <button
+        v-tip="t('shell.foldClose')"
+        class="ml-auto inline-grid h-8 w-8 flex-none place-items-center rounded-[7px] border-0 bg-transparent p-0 text-ink-3 hover:bg-pale hover:text-ink max-[760px]:hidden!"
+        type="button"
+        :aria-label="t('shell.foldClose')"
+        aria-expanded="true"
+        @click="emit('fold')"
+      >
+        <Icon name="m-fold" />
+      </button>
+    </div>
+    <nav
+      :aria-label="t('shell.menu')"
+      class="flex min-h-0 [flex:1_1_auto] flex-col gap-4.5 overflow-y-auto"
+    >
+      <div
+        v-for="g in GROUPS"
+        :key="g.id"
+        class="flex flex-col gap-0.5"
+      >
+        <span class="px-3 pt-0 pb-1.5 text-11 font-semibold text-ink-3">{{ t(g.id) }}</span>
+        <template
+          v-for="id in g.items"
+          :key="id"
+        >
+          <span
+            v-if="SOON.includes(id)"
+            class="flex min-h-9.5 cursor-default items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink-3 no-underline hover:bg-transparent"
+            aria-disabled="true"
+            :aria-label="soonLabel(id)"
+            ><Icon :name="ICON[id]!" /><span>{{ pageName(id) }}</span
+            ><span
+              class="ml-auto rounded-full bg-soft px-1.75 py-0.25 text-11 font-semibold whitespace-nowrap text-ink-3"
+              aria-hidden="true"
+              >{{ t('shell.soon') }}</span
+            ></span
+          >
+          <RouterLink
+            class="flex min-h-9.5 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink no-underline hover:bg-hover"
+            v-else
+            :class="[{ 'on bg-nav-on font-bold! text-brand!': page === id }]"
+            :to="pathOf(id)"
+            :aria-current="page === id ? 'page' : undefined"
+          >
+            <Icon :name="ICON[id]!" /><span
+              :style="id === 'pending' ? { flexGrow: 1 } : undefined"
+              >{{ pageName(id) }}</span
+            ><Count
+              v-if="id === 'pending' && pending"
+              :n="pending"
+              warn
+            />
+          </RouterLink>
+        </template>
+      </div>
+    </nav>
+    <div class="lower mt-auto flex flex-col gap-0.5 border-t border-t-line pt-3">
+      <ThemeSwitch
+        v-model="theme"
+        class="mb-2!"
+      />
+      <RouterLink
+        class="flex min-h-9.5 items-center gap-2.5 rounded-ctl px-3 py-0 text-14 font-medium text-ink no-underline hover:bg-hover"
+        :class="[{ 'on bg-nav-on font-bold! text-brand!': page === 'settings' }]"
+        :to="pathOf('settings')"
+        :aria-current="page === 'settings' ? 'page' : undefined"
+        ><Icon :name="ICON.settings!" /><span>{{ pageName('settings') }}</span></RouterLink
+      >
+      <WorkspaceSwitcher class="mt-2.5" />
+    </div>
+    <div
+      v-tip="t('shell.sideWidthHint')"
+      class="group/grip absolute top-0 -right-1.5 bottom-0 z-5 w-3 [cursor:col-resize] [touch-action:none] after:absolute after:top-0 after:bottom-0 after:left-1.25 after:w-0.5 after:bg-transparent group-data-dragging/side:after:bg-brand hover:after:bg-brand focus-visible:outline-none focus-visible:after:bg-brand max-[760px]:hidden!"
+      role="separator"
+      aria-orientation="vertical"
+      :aria-label="t('shell.sideWidth')"
+      tabindex="0"
+      :aria-valuemin="SIDE.min"
+      :aria-valuemax="SIDE.max"
+      :aria-valuenow="width"
+      @pointerdown="down"
+      @pointermove="move"
+      @pointerup="up"
+      @pointercancel="up"
+      @keydown="key"
+      @dblclick="emit('width', SIDE.default, true)"
+    >
+      <span
+        class="absolute top-90 left-[50%] h-11 w-2.5 [transform:translateX(-50%)] rounded-[5px] border border-line-2 bg-card shadow-[0_1px_3px_rgba(0,_0,_0,_0.08)] group-hover/grip:border-brand group-focus-visible/grip:border-brand group-data-dragging/side:border-brand after:absolute after:top-3.25 after:left-0.75 after:h-4 after:w-0.5 after:bg-neutral"
+        aria-hidden="true"
+      />
+    </div>
+  </aside>
+  <SidebarFolded
+    v-else
+    :page="page"
+    :pending="pending"
+    :height="height"
+    @fold="emit('fold')"
+  />
+</template>

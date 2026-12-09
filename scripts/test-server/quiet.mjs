@@ -5,7 +5,10 @@
 import { spawnSync } from 'node:child_process'
 
 const [cmd, ...args] = process.argv.slice(2)
-if (!cmd) { console.error('usage: node quiet.mjs <command...>'); process.exit(2) }
+if (!cmd) {
+  console.error('usage: node quiet.mjs <command...>')
+  process.exit(2)
+}
 const r = spawnSync(cmd, args, { stdio: 'ignore' })
 const status = r.error || r.status === null ? 1 : r.status
 console.log(`${cmd} … exit=${status}`)

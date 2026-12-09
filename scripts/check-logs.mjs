@@ -20,21 +20,40 @@ export function checkLog(text) {
   const add = (i, problem) => problems.push({ line: i + 1, problem })
   let blocks = 0
   let cur = null
-  const finish = (i) => {
+  const finish = (_i) => {
     if (!cur) return
     const need = ['rev', 'cmd', 'exit']
-    for (const k of need) if (cur[k].length !== 1) add(cur.start, `${cur.name}: expected exactly one ${k === 'cmd' ? '"$ " command line' : k === 'rev' ? 'rev line' : 'exit= line'}, found ${cur[k].length}`)
-    if (need.every((k) => cur[k].length === 1) && !(cur.rev[0] < cur.cmd[0] && cur.cmd[0] < cur.exit[0])) add(cur.start, `${cur.name}: rev, command and exit= are out of order`)
-    if (cur.cmd.length >= 1 && hasPipe(lines[cur.cmd[0]].slice(2))) add(cur.cmd[0], `${cur.name}: command line contains a pipe "|"`)
+    for (const k of need)
+      if (cur[k].length !== 1)
+        add(
+          cur.start,
+          `${cur.name}: expected exactly one ${k === 'cmd' ? '"$ " command line' : k === 'rev' ? 'rev line' : 'exit= line'}, found ${cur[k].length}`,
+        )
+    if (
+      need.every((k) => cur[k].length === 1) &&
+      !(cur.rev[0] < cur.cmd[0] && cur.cmd[0] < cur.exit[0])
+    )
+      add(cur.start, `${cur.name}: rev, command and exit= are out of order`)
+    if (cur.cmd.length >= 1 && hasPipe(lines[cur.cmd[0]].slice(2)))
+      add(cur.cmd[0], `${cur.name}: command line contains a pipe "|"`)
     if (!cur.ended) add(cur.start, `${cur.name}: block cut short (no "=== end")`)
     cur = null
   }
   lines.forEach((l, i) => {
     if (l.startsWith('>')) return
     const m = /^=== (step|cleanup): (.*)$/.exec(l)
-    if (m) { finish(i); blocks++; cur = { name: l, start: i, rev: [], cmd: [], exit: [], ended: false }; return }
+    if (m) {
+      finish(i)
+      blocks++
+      cur = { name: l, start: i, rev: [], cmd: [], exit: [], ended: false }
+      return
+    }
     if (!cur) return
-    if (l === '=== end') { cur.ended = true; finish(i); return }
+    if (l === '=== end') {
+      cur.ended = true
+      finish(i)
+      return
+    }
     if (l.startsWith('rev ')) cur.rev.push(i)
     else if (l.startsWith('$ ')) cur.cmd.push(i)
     else if (/^exit=\d+$/.test(l)) cur.exit.push(i)
@@ -50,8 +69,10 @@ export function summarize(text) {
   let exit = null
   for (const l of text.split('\n')) {
     if (l.startsWith('>')) continue
-    if (l.startsWith('rev ')) { const r = l.slice(4).trim(); if (!revs.includes(r)) revs.push(r) }
-    else if (/^exit=\d+$/.test(l)) exit = l.slice(5)
+    if (l.startsWith('rev ')) {
+      const r = l.slice(4).trim()
+      if (!revs.includes(r)) revs.push(r)
+    } else if (/^exit=\d+$/.test(l)) exit = l.slice(5)
   }
   return { revs, exit }
 }
@@ -65,17 +86,29 @@ function collect(path, out) {
 function main(argv) {
   const showRevs = argv.includes('--revs')
   const args = argv.filter((a) => a !== '--revs')
-  if (args.length === 0) { console.error('usage: node scripts/check-logs.mjs [--revs] <file|dir>...'); return 2 }
+  if (args.length === 0) {
+    console.error('usage: node scripts/check-logs.mjs [--revs] <file|dir>...')
+    return 2
+  }
   const out = { files: [], explicit: new Set(args.filter((a) => !statSync(a).isDirectory())) }
   for (const a of args) collect(a, out)
   let bad = 0
   for (const f of out.files) {
     const text = readFileSync(f, 'utf8')
-    for (const p of checkLog(text)) { bad++; console.log(`${f}:${p.line}: ${p.problem}`) }
-    if (showRevs) { const { revs, exit } = summarize(text); console.log(`${f} rev=${revs.join(',')} exit=${exit ?? 'none'}`) }
+    for (const p of checkLog(text)) {
+      bad++
+      console.log(`${f}:${p.line}: ${p.problem}`)
+    }
+    if (showRevs) {
+      const { revs, exit } = summarize(text)
+      console.log(`${f} rev=${revs.join(',')} exit=${exit ?? 'none'}`)
+    }
   }
   console.log(`${out.files.length} log(s) checked, ${bad} problem(s)`)
-  if (out.files.length === 0) { console.log('no .log file found: nothing was checked'); return 1 }
+  if (out.files.length === 0) {
+    console.log('no .log file found: nothing was checked')
+    return 1
+  }
   return bad === 0 ? 0 : 1
 }
 

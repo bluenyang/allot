@@ -8,7 +8,7 @@
 #
 # It starts postgres:16 (127.0.0.1 only), creates a role that is not a superuser and its database (row-level
 # security applies, as on allot-rc), runs the migrations and creates the admin (`pnpm db:admin`), starts the API of
-# this working tree with tsx on port 15184 (server/index.ts listens on every interface, so the run is reachable from the
+# this working tree with tsx on port 15184 (apps/api/src/index.ts listens on every interface, so the run is reachable from the
 # LAN while it lasts: fake data, a random account; BASE is 127.0.0.1), waits for /healthz, runs the command with BASE, DATABASE_URL, ADMIN_EMAIL and
 # ADMIN_PASSWORD set (after scripts/test-server/seed.mjs puts its fake rows in), and removes the database container and the API at the end, also on a failure. Every
 # password and key is random for this run and passed by name only: no value is printed or logged. Nothing touches
@@ -47,8 +47,10 @@ cleanup "remove postgres" docker rm -f "$DB"
 step "role and database" node "$HERE/disposable-db.mjs"
 # the superuser password is for the two steps above only: the API and the checks get the app role alone (review 1, notes)
 unset POSTGRES_PASSWORD PG_SUPER_URL APP_PW
+# the api runs from apps/api (drizzle/ is there); the skills folders stay at the repository root
+export SKILLS_DIR="$ROOT/skills"
 step "migrations and admin" pnpm -s db:admin
-step "start api" node "$HERE/spawn.mjs" "$PIDS" "$APILOG" pnpm exec tsx server/index.ts
+step "start api" node "$HERE/spawn.mjs" "$PIDS" "$APILOG" pnpm --filter @allot/api exec tsx src/index.ts
 cleanup "stop api" node "$HERE/spawn.mjs" --stop "$PIDS"
 step "api answers" node "$HERE/wait.mjs" "$BASE/healthz"
 step "seed" node "$HERE/seed.mjs"

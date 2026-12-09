@@ -10,7 +10,12 @@
 import { createServer } from 'node:http'
 
 const PORT = Number(process.env.PORT ?? 8080)
-const rates = new Map([['USD', 1388.5], ['EUR', 1512.34], ['JPY', 9.05], ['GBP', 1777.77]])
+const rates = new Map([
+  ['USD', 1388.5],
+  ['EUR', 1512.34],
+  ['JPY', 9.05],
+  ['GBP', 1777.77],
+])
 let seen = []
 
 const send = (res, status, body) => {
@@ -27,10 +32,18 @@ createServer((req, res) => {
     seen.push({ at: new Date().toISOString(), from, to })
     const rate = rates.get(from)
     if (to !== 'KRW' || rate === undefined) return send(res, 404, { message: 'not found' })
-    return send(res, 200, { amount: 1, base: from, date: new Date().toISOString().slice(0, 10), rates: { KRW: rate } })
+    return send(res, 200, {
+      amount: 1,
+      base: from,
+      date: new Date().toISOString().slice(0, 10),
+      rates: { KRW: rate },
+    })
   }
   if (url.pathname === '/_log' && req.method === 'GET') return send(res, 200, seen)
-  if (url.pathname === '/_log' && req.method === 'DELETE') { seen = []; return send(res, 200, seen) }
+  if (url.pathname === '/_log' && req.method === 'DELETE') {
+    seen = []
+    return send(res, 200, seen)
+  }
   if (url.pathname === '/_rate' && req.method === 'PUT') {
     const code = (url.searchParams.get('code') ?? '').toUpperCase()
     const r = url.searchParams.get('rate')

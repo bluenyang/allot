@@ -1,0 +1,11 @@
+// App tables, grouped by domain in ./schema/. Better Auth's tables live in ./auth-schema.ts.
+export * from './schema/common'
+export * from './schema/settings'
+export * from './schema/plan'
+export * from './schema/accounts'
+export * from './schema/income'
+export * from './schema/spending'
+export * from './schema/actual'
+export * from './schema/allocation'
+export * from './schema/audit'
+export * from './schema/server'

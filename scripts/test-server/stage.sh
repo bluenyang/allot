@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update the staging stack on :15173 (docker/compose.dev.yaml, the user's real data) to a BUILT snapshot of one commit,
+# Update the staging stack on :15173 (docker/compose.dev.yaml; no test runs or test data go there) to a BUILT snapshot of one commit,
 # run with node — not the working tree (retro 0.1.7, user: "빌드해서 노드로 올려두는 식으로"). Nothing here writes test data.
 #
 #   bash scripts/test-server/stage.sh [<commit>]        (default: origin/master after a fetch)
@@ -42,7 +42,7 @@ if [ -n "$PREV" ] && [ "$PREV" != "$SHA" ]; then
     step "the new commit is not after the staged one (set STAGE_BACK=1 to go back on purpose)" /usr/bin/false
   fi
 fi
-if [ ! -f "$SNAP/dist-server/index.mjs" ] || [ ! -f "$SNAP/dist/index.html" ]; then
+if [ ! -f "$SNAP/apps/api/dist-server/index.mjs" ] || [ ! -f "$SNAP/apps/web/dist/index.html" ]; then
   step "clear a half-built snapshot" rm -rf "$SNAP" "$ST/$SHA.tar"
   step "archive the commit" git -C "$ROOT" archive -o "$ST/$SHA.tar" "$SHA"
   step "unpack" mkdir "$SNAP"
@@ -50,7 +50,7 @@ if [ ! -f "$SNAP/dist-server/index.mjs" ] || [ ! -f "$SNAP/dist/index.html" ]; t
   step "remove the archive" rm "$ST/$SHA.tar"
   step "build in the dev image" docker run --rm -v "$SNAP:/w" -v allot-stage-pnpm-store:/pnpm-store -w /w allot-dev-api sh -c "pnpm config set store-dir /pnpm-store --location project && pnpm install --frozen-lockfile --ignore-scripts && pnpm build && pnpm build:server && chown -R $(id -u):$(id -g) /w"
 fi
-step "snapshot is built" /usr/bin/test -f "$SNAP/dist-server/index.mjs" -a -f "$SNAP/dist/index.html"
+step "snapshot is built" /usr/bin/test -f "$SNAP/apps/api/dist-server/index.mjs" -a -f "$SNAP/apps/web/dist/index.html"
 step "back up the database" node "$HERE/backup.mjs" "$LOCTX/backup/allot-dev-before-stage-${SHA:0:7}-$STAMP.sql"
 # keep the five newest staging backups (retro 0.1.7, user: "최근 5개만 남기기"); .loctx is synced by Syncthing
 for old in $(ls -1t "$LOCTX"/backup/allot-dev-*.sql 2>/dev/null | tail -n +6); do

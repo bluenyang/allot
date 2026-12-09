@@ -12,8 +12,8 @@ If `references/procedure.md` sits next to this file, read it for the step-by-ste
 
 ## What to do
 1. Look before you ask. Read what touches the idea: the code, `docs/ROADMAP.md`, `.loctx/ROADMAP.local.md`,
-   the other notes in `.loctx/intent/`, the specs in `.agents/spec/`, `.agents/knowledge/`, and the decisions
-   in history (`grep -l 'decisions:.*<keyword>' .loctx/history/* .agents/knowledge/*`).
+   the other notes in `.loctx/intent/`, the specs in `.agents/spec/`, and the decisions recorded in
+   the earlier specs' approvals and in `git log`.
 2. Say what you found. If the idea does not hold up — it is already there, it conflicts with a recorded
    decision, a smaller change gets the same result, it costs more than it brings — say so with the evidence
    and offer another option. Do not raise again a proposal the person already rejected.
