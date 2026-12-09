@@ -54,7 +54,9 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
   2026-12-09).
 - **The flow map's cards** (자금 흐름): an account card reads 들어옴 · 이체 · 나감 · 남음 — 이체 (`--send`) what it sends
   on to other accounts, 나감 (`--out`) what it sends to spending cards, 남음 what is left — `--keep` in a saving or
-  investing account, `--rest` in the others, as the month's bar counts it;
+  investing account, `--rest` in the others, as the month's bar counts it. What a target keeps in the pay account is
+  sent nowhere: it is in the pay account's 남음, not its 이체, and on the bar 저축 for a saving or investing target,
+  여유 for another (the user, 2026-12-09);
   a spending card reads 빠짐 (`--out`): the money leaves the assets there. 나감 and 빠짐 are two words on purpose (the
   user, 2026-12-08): an account sends money out to be spent, a spending card is where it is spent.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.
