@@ -7,8 +7,8 @@
 // most, broken between words, and has the drawn tooltip with the whole name; `sub` is a small second line (a kind, a
 // date); `dashed` a card that needs something (the warning border); `bad` an amount below zero (warning ink).
 // The design's card (spec 022 R-4, 자금 흐름): a node with a `kind` line (통장 · 생활, 지출 · 구독) shows no icon tile — the
-// kind small on top, the name, the amount in `amountColor`; `warn` (모자람) gives it the warning ground and border and a
-// badge with the alert icon. `cols` puts column titles (수입 · 통장 · 지출) above the map at their x.
+// kind small on top, the name, the amount in `amountColor`; `warn` (모자람) gives it the warning ground and border, the
+// word only for a screen reader. `cols` puts column titles (수입 · 통장 · 지출) above the map at their x.
 // A map wider than its box scrolls sideways; the hidden side fades, and a button counts the columns past the right
 // edge and brings them in (user, 2026-12-08: the columns of a transfer chain were out of sight with no sign of them).
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
