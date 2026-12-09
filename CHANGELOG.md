@@ -4,6 +4,33 @@ What each release changed for the user, newest first. Images are `ghcr.io/blueny
 hyphen (rc, fix) is a prerelease and does not move `latest`. Migrations run when the server starts: back up the
 database before an upgrade that names one.
 
+## 0.2.0 — 2026-12-09
+
+Worked on as 0.1.10 and released as 0.2.0 for the size of the change: everything in 0.1.10-rc.1 and rc.2 below, and
+what follows. Migrations 0065–0069; 0069 drops the accounts' `group` column after 0067–0068 move it into `use`: back
+up first; going back to an earlier version needs that backup.
+
+- **Expected and confirmed amounts**: each subscription charge, one-off spending and round of an installment, a split
+  payment or a buffer use can take its actual amount, date, source and memo; an income takes its received amount as
+  before. The screens mark each amount 예상 or 확인됨 with the difference; clearing it makes it expected again. API
+  `actuals`; the MCP read tools give expected, actual and difference, `propose_changes` takes `actuals`.
+- **A charge from abroad** is dated the day it is in your time zone.
+- **One use per account** (생활 · 구독 · 저축 · 투자 · 기타) that every screen reads, set in one account dialog
+  from 흐름, Savings or Investment. The API takes `use`; `group` is still accepted.
+- **Every screen on the new design**: 현황, 수입, 흐름, 생활 · 저축 · 투자, 지출, 일정, 대기 중인 변경, 변경 내역,
+  설정, 관리, sign-in and the OAuth consent screen. Number tiles with a small chart; card titles are nouns and their
+  explanations are the ? help; one 전체보기 link to another screen; CSV on the pages that list money.
+- **A fixed header** with search, notices and the account menu; the sidebar keeps the menus and shows a workspace
+  switcher that is not active yet.
+- **흐름's map**: an account card reads 들어옴 · 이체 · 나감 · 남음 with its own icon; a spending card reads 빠짐,
+  its items, 예상 or 확인됨, the days left and its date; the map shows when more columns are past its edge.
+- **The month's bar** on 현황 and 흐름: 지출 · 저축 · 여유 by what is left in each account — 저축 in the saving and
+  investing accounts, 여유 in the others; a month that is short is drawn past 들어옴. 저축 has a colour of its own;
+  warnings are orange, deleting stays red.
+- Words: the target modes read 여유 전액 and 지출 연동; 확인할 것 is 확인 항목; 올해 넣은 돈 counts the whole year as
+  its rows do.
+- For developers: a pnpm monorepo (`packages/core`, `apps/web`, `apps/api`), Tailwind CSS 4, oxlint and oxfmt.
+
 ## 0.1.10-rc.2 — 2026-12-02
 
 The new design's foundation, 현황 and 돈의 흐름 redrawn, and the allocation reshaped. Migrations 0050–0064 rewrite and
