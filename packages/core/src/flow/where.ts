@@ -37,6 +37,13 @@ export function accountLeft(flow: FlowLinks, a: FlowAccount): number {
   return ownLeft(flow, a) + accountKept(a)
 }
 
+/**
+ * Whether the account is short: what is left without what its targets keep (`ownLeft`) is below zero, though the money
+ * kept may leave its 남음 above it. The card shows its 남음 in the warning colour then, as the bar draws the shortfall
+ * (review #88 R-1, the user 2026-12-09).
+ */
+export const accountShort = (flow: FlowLinks, a: FlowAccount): boolean => ownLeft(flow, a) < 0
+
 /** `accountLeft` without what targets keep in the account: below zero, the month is short by that much */
 function ownLeft(flow: FlowLinks, a: FlowAccount): number {
   const apartIn = a.in.filter((l) => l.apart).reduce((s, l) => s + l.amount, 0)

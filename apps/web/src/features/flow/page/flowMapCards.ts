@@ -1,5 +1,5 @@
 import { groupOf } from '@allot/core/calc'
-import { accountIn, accountLeft } from '@allot/core/money-flow'
+import { accountIn, accountLeft, accountShort } from '@allot/core/money-flow'
 import { computed } from 'vue'
 
 import { kitIcon } from '../../../components/home/useHome'
@@ -99,7 +99,9 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         .filter((l) => l.from === a.id && outgoIds.has(l.to))
         .reduce((s, l) => s + l.amount, 0)
       const sent = inAmt - spent - leftAmt
-      const leftInk = leftAmt < 0 ? 'text-warn-ink' : kept ? ink('keep') : ink('rest')
+      // short (its own 여유 below zero, the kept money aside): the warning's colour, as the bar draws the shortfall
+      const leftInk =
+        leftAmt < 0 || accountShort(x, a) ? 'text-warn-ink' : kept ? ink('keep') : ink('rest')
       const rows = [
         { label: L('들어옴', 'In'), value: fmtMoney(inAmt), color: ink('in') },
         { label: L('이체', 'Sent'), value: fmtMoney(sent), color: ink('out') },
