@@ -82,13 +82,14 @@ const dId = useId()
           >{{ n.type }}</small
         ></span
       >
+      <!-- the rows from the top: a card of four rows beside one of five (a 잔액 row, spec 026) keeps its rows together -->
       <span
         v-if="n.rows"
         :id="`${dId}-r`"
         class="mt-0.5 flex flex-col gap-0.25"
         :class="{ 'flex-1': !n.when }"
         ><span
-          class="group/frow flex min-w-0 items-baseline justify-between gap-1.5 last:mt-auto"
+          class="group/frow flex min-w-0 items-baseline justify-between gap-1.5"
           v-for="r in n.rows"
           :key="r.label"
           :data-st="r.strong || undefined"
