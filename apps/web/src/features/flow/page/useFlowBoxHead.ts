@@ -133,7 +133,7 @@ export function useFlowBoxHead(
       // spec 026 R-5: the month's end balance as the card counts it, below zero too (the bar only stops at 0)
       const end = endLine()
       return {
-        warn: !!end && (endBalance.value.get(a.id) ?? 0) < 0,
+        warn: false,
         items: [end ?? { k: t('flow.leftHere'), v: fmtMoney(a.left) }],
       }
     }

@@ -128,7 +128,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
           rx="5"
           class="fill-current"
           :class="asText(color)"
-          :style="{ fillOpacity: head.warn ? 0.35 : 1 }"
+          :style="{ fillOpacity: head.warn || head.badge ? 0.35 : 1 }"
         />
         <path
           v-for="r in rows.cards"
