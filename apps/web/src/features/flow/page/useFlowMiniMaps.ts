@@ -61,7 +61,9 @@ export function useFlowMiniMaps(core: FlowCore, names: FlowNames, map: FlowMapCa
       const c = cardOf(a.id)!
       const links = mapLinks.value.filter((l) => l.from === a.id && !(a.pay && cardById(l.to)))
       const allOut = links.every((l) => outgoById(l.to))
-      const warn = a.pay && a.left < 0
+      // spec 026 R-3: the balance at the month's end below zero, the deep warning (before the pay account's short month)
+      const deep = !!c.deep
+      const warn = !deep && a.pay && a.left < 0
       return {
         key: a.id,
         label: a.pay ? t('mf.miniRest') : c.name,
@@ -71,7 +73,11 @@ export function useFlowMiniMaps(core: FlowCore, names: FlowNames, map: FlowMapCa
           name: c.name,
           amount: fmtMoney(c.amount),
           value: c.amount,
-          ...(warn ? { warn: shortName.value } : { amountColor: ink('out') }),
+          ...(deep
+            ? { deep: true, warn: t('mf.deepSr') }
+            : warn
+              ? { warn: shortName.value }
+              : { amountColor: ink('out') }),
         } as MiniCard,
         items: links.map((l) => item(l.to, l.amount)).filter((m): m is MiniCard => !!m),
       }

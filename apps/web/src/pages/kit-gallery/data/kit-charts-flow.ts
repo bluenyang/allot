@@ -10,6 +10,7 @@ export const KNODES: FlowNode[] = NODES.filter((n) => n.key !== 'payL' && n.key 
     big: false,
     amountColor: n.key === 'pay' ? markColour('spend') : markColour('out'),
     ...(n.key === 'sal' ? { warn: '모자람', amount: `−${won(20000)}` } : {}),
+    ...(n.key === 'emg' ? { deep: true, warn: '잔액 부족', amount: `−${won(50000)}` } : {}),
   }),
 )
 

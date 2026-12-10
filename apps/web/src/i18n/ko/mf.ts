@@ -91,6 +91,8 @@ export const mfKo = {
     phaseTip: '이 구간의 계획대로 매달 나가요',
     phaseNone: '이 달은 구간 밖이에요',
     short: '모자람',
+    // spec 026 R-3: an account whose balance at the month's end is below zero (what a screen reader hears)
+    deepSr: '잔액 부족',
     boxLabel: '고른 카드 내역',
     ck: { in: '수입', acc: '통장', out: '지출', rest: '여유' },
     incomesN: '수입 {n}건',

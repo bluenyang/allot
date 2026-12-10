@@ -91,6 +91,8 @@ export const mfEn: MfMessages = {
     phaseTip: 'Goes out each month as this phase plans',
     phaseNone: 'This month is outside any phase',
     short: 'Short',
+    // spec 026 R-3: an account whose balance at the month's end is below zero (what a screen reader hears)
+    deepSr: 'Balance below zero',
     boxLabel: 'The picked card',
     ck: { in: 'Income', acc: 'Account', out: 'Spending', rest: 'Left over' },
     incomesN: '{n} incomes',

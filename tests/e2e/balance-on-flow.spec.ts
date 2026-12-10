@@ -1,0 +1,193 @@
+// spec 026 (0.2.1): the flow map knows each account's balance at the month's end. A balance record may be below zero
+// (R-1); a card whose balance at the month's end is below zero has the deep warning and a 잔액 row (R-2, R-3), the
+// short month alone stays the plain warning (R-4), and the box's month-end line is the card's number (R-5).
+// Every row made here is removed in `finally` (the balance records by id, the account with its transfer).
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+
+import { MARK as RUN, fillDate, fld, saveSheet, sheet } from './helpers'
+import { lump, withSpendings } from './spending-helpers'
+
+const MARK = `${RUN}-bal`
+type Bal = { id: string; accountId: string; date: string; amount: number; note?: string }
+type State = {
+  settings: { payAccountId: string | null }
+  accounts: { id: string; name: string }[]
+  balances: Bal[]
+}
+async function api(
+  request: APIRequestContext,
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  data?: unknown,
+) {
+  const base = test.info().project.use.baseURL!
+  const r = await request.fetch(path, { method, data, headers: { origin: base } })
+  return { status: r.status(), json: await r.json().catch(() => null) }
+}
+const state = async (request: APIRequestContext) =>
+  (await api(request, 'GET', '/api/state')).json as State
+const thisYm = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' }).slice(0, 7)
+const lastDay = (ym: string) => {
+  const d = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0)).getUTCDate()
+  return `${ym}-${String(d).padStart(2, '0')}`
+}
+const node = (page: Page, key: string) =>
+  page.locator(`[data-testid=flow-map] [data-node="${key}"]`)
+const rowsOf = (card: ReturnType<typeof node>) => card.locator('[id$="-r"] > span')
+async function payId(request: APIRequestContext) {
+  const id = (await state(request)).settings.payAccountId
+  if (!id) throw new Error('the test account has no pay account')
+  return id
+}
+/** A balance record made through the API for the check, always deleted again. */
+async function withBalance(
+  request: APIRequestContext,
+  body: { accountId: string; date: string; amount: number },
+  run: () => Promise<void>,
+) {
+  const r = await api(request, 'POST', '/api/balances', { ...body, deposit: null, note: MARK })
+  expect(r.status, 'POST balance').toBe(201)
+  try {
+    await run()
+  } finally {
+    await api(request, 'DELETE', `/api/balances/${(r.json as Bal).id}`)
+  }
+}
+async function openFlow(page: Page) {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/flow')
+  await expect(page.getByTestId('flow')).toBeVisible()
+}
+async function rowsInside(card: ReturnType<typeof node>) {
+  const cb = (await card.boundingBox())!
+  for (const r of await rowsOf(card).all()) {
+    const rb = (await r.boundingBox())!
+    expect(rb.y + rb.height, `${await r.innerText()} inside the card`).toBeLessThanOrEqual(
+      cb.y + cb.height,
+    )
+  }
+}
+
+test('(spec 026 R-1) the balance dialog saves a balance below zero and one above, and reads each back', async ({
+  page,
+  request,
+}) => {
+  const pay = await payId(request)
+  const before = new Set((await state(request)).balances.map((b) => b.id))
+  const date = `${thisYm()}-01`
+  try {
+    await openFlow(page)
+    await node(page, `ac:${pay}`).click()
+    await page.getByTestId('flow-box').getByRole('button', { name: '통장 보기' }).click()
+    const name = (await state(request)).accounts.find((a) => a.id === pay)!.name
+    const acc = sheet(page, name)
+    await expect(acc).toBeVisible()
+    for (const [typed, want] of [
+      ['-150,000', -150_000],
+      ['250000', 250_000],
+    ] as const) {
+      await acc.getByTestId('add-balance').click()
+      const d = sheet(page, '잔액 기록 추가')
+      await fillDate(fld(d, '날짜'), date)
+      await d.getByLabel('잔액', { exact: true }).fill(typed)
+      await saveSheet(page, '잔액 기록 추가')
+      const made = (await state(request)).balances.filter((b) => !before.has(b.id))
+      expect(
+        made.map((b) => b.amount),
+        `${typed} is stored`,
+      ).toContain(want)
+      for (const b of made) before.add(b.id)
+    }
+    await expect(acc.getByTestId('balance-table')).toContainText('−₩150,000')
+    await expect(acc.getByTestId('balance-table')).toContainText('₩250,000')
+  } finally {
+    for (const b of (await state(request)).balances.filter(
+      (x) => x.accountId === pay && x.date === date && [-150_000, 250_000].includes(x.amount),
+    ))
+      await api(request, 'DELETE', `/api/balances/${b.id}`)
+  }
+})
+
+test('(spec 026 R-3, R-5) a balance below zero at the month’s end: the deep look, a 잔액 row inside the card, 잔액 부족 for a screen reader; the box says the same number', async ({
+  page,
+  request,
+}) => {
+  const pay = await payId(request)
+  await withBalance(
+    request,
+    { accountId: pay, date: lastDay(thisYm()), amount: -900_000_000 },
+    async () => {
+      await openFlow(page)
+      const c = node(page, `ac:${pay}`)
+      await expect(c).toHaveClass(/border-warn-ink/)
+      await expect(c).toHaveClass(/bg-warn-line/)
+      await expect(rowsOf(c)).toHaveText([
+        /^들어옴/,
+        /^이체/,
+        /^나감/,
+        /^남음/,
+        /^잔액\s*−₩900,000,000$/,
+      ])
+      await rowsInside(c)
+      await expect(c).toHaveAccessibleDescription(/^잔액 부족 /)
+      await c.click()
+      await expect(page.getByTestId('box-foot')).toContainText('−₩900,000,000')
+    },
+  )
+})
+
+test('(spec 026 R-2) an account with no balance record counts from 0: a month that sends out more than comes in is the deep warning', async ({
+  page,
+  request,
+}) => {
+  const pay = await payId(request)
+  const a = await api(request, 'POST', '/api/accounts', {
+    name: `${MARK}-none`,
+    role: '',
+    inflow: '',
+    outflow: '',
+  })
+  expect(a.status, 'POST account').toBe(201)
+  const id = (a.json as { id: string }).id
+  try {
+    const tr = await api(request, 'POST', '/api/transfers', {
+      name: `${MARK}-out`,
+      fromAccountId: id,
+      toAccountId: pay,
+      amount: 500_000,
+      day: 1,
+      fromYm: thisYm(),
+      stopYm: null,
+      shift: 'none',
+      note: '',
+    })
+    expect(tr.status, 'POST transfer').toBe(201)
+    await openFlow(page)
+    const c = node(page, `ac:${id}`)
+    await expect(c).toHaveClass(/border-warn-ink/)
+    await expect(rowsOf(c).last()).toHaveText(/^잔액\s*−₩500,000$/)
+  } finally {
+    await api(request, 'DELETE', `/api/accounts/${id}`)
+  }
+})
+
+test('(spec 026 R-4) a short month with the balance at or above zero stays the plain warning, with no 잔액 row', async ({
+  page,
+  request,
+}) => {
+  const pay = await payId(request)
+  await withBalance(
+    request,
+    { accountId: pay, date: lastDay(thisYm()), amount: 900_000_000 },
+    async () => {
+      await withSpendings(request, [lump(`${MARK}-short`, 900_000_000, 'salary')], async () => {
+        await openFlow(page)
+        const c = node(page, `ac:${pay}`)
+        await expect(c).toHaveClass(/border-warn(?!-)/)
+        await expect(c).not.toHaveClass(/border-warn-ink/)
+        await expect(rowsOf(c)).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*−₩/])
+        await expect(c).toHaveAccessibleDescription(/^모자람 /)
+      })
+    },
+  )
+})
