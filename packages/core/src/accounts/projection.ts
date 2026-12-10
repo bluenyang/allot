@@ -56,6 +56,24 @@ export function projectAccount(
   return out
 }
 
+/**
+ * The balance of `acc` at the end of month `ym` (spec 026 R-2, D-2): from the last record written in that month's period
+ * or before, counted as `projectAccount` counts it (so the account sheet's forecast and this agree from the record on);
+ * with no such record (none at all, or only ones written after the month), from 0 at the month's start plus every
+ * movement of the month (the user, 2026-12-10: "잔액 기록이 없음 = 잔고를 0으로 봄"). A later record does not reach back.
+ */
+export function monthEndBalance(
+  acc: Account,
+  st: AccountState,
+  off: ReadonlySet<string>,
+  ym: string,
+): number {
+  const ctx = ctxOf(st, off)
+  const upTo = st.balances.filter((b) => b.accountId === acc.id && ymOfDate(b.date, ctx) <= ym)
+  if (upTo.length) return projectAccount(acc, { ...st, balances: upTo }, off, ym, 1)?.[0]?.end ?? 0
+  return movesIn(acc, st, ym, off, ctx).reduce((s, mv) => s + mv.amount, 0)
+}
+
 /** The first month the projected balance reaches the goal (S-7): the record's month if it already does; null if not within 50 years or without a goal or a record. */
 export function goalMonth(acc: Account, st: AccountState, off: ReadonlySet<string>): string | null {
   const rec = lastBalance(st.balances, acc.id)
