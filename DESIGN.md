@@ -52,19 +52,19 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
   others, 지출 the rest of 들어옴; so the bar adds up to the cards' 남음. An account left below zero is what the month is
   short by: it is drawn hatched past the 들어옴 line, never netted against what other accounts hold (the user,
   2026-12-09).
-- **The flow map's cards** (자금 흐름): an account card reads 들어옴 · 이체 · 나감 · 남음 — 이체 (`--send`) what it sends
-  on to other accounts, 나감 (`--out`) what it sends to spending cards, 남음 what is left — `--keep` in a saving or
-  investing account, `--rest` in the others, as the month's bar counts it. What a target keeps in the pay account is
-  sent nowhere: it is in the pay account's 남음, not its 이체, and on the bar 저축 for a saving or investing target,
-  여유 for another (the user, 2026-12-09); when the pay account's own 여유 is below zero, its 남음 reads in `--warn`
-  though the money kept may hold it above zero (the bar draws the shortfall), and the card has the warning's border
-  and ground but no 모자람 line: the colour says it, and the word made the card read as if the account's balance were
-  short (the user, 2026-12-10; the word stays for a screen reader);
-  **two steps of warning** (spec 026, the user 2026-12-10): a card whose own 여유 is below zero is the warning above
-  (`--warn` border, `--warn-bg` ground: the month takes more than it brings); a card whose balance at the month's end is
-  below zero — from its last balance record, from 0 without one — is the deep warning: a 2px `--warn-ink` border
-  on the warning's ground (`--warn-bg`; a darker ground took the rows below 4.5:1, review 2026-12-10) and a 잔액 row
-  under 남음 in `--warn-ink`. Red stays spending's; there is no other colour for it;
+- **The flow map's cards** (자금 흐름; the user's mock, 2026-12-10): an account card reads 들어옴 · 이체 · 나감, each with
+  its meaning's dot and the amount in ink (grey at ₩0) — 이체 (`--send`) what it sends on to other accounts, 나감
+  (`--out`) what it sends to spending cards — then, each under a line and bigger, 남음 and 잔액. 남음 is what is left:
+  `--keep` in a saving or investing account, `--rest` in the others, as the month's bar counts it. What a target keeps
+  in the pay account is sent nowhere: it is in the pay account's 남음, not its 이체, and on the bar 저축 for a saving or
+  investing target, 여유 for another (the user, 2026-12-09). 잔액 is the balance at the month's end (spec 026: from the
+  last balance record, from 0 without one), in ink. Two words beside a label, never a line of their own (a 모자람 line
+  had pushed the last row out of the card and read as if the balance were short; so there is no 모자람 line, the user
+  2026-12-10): 주의 (`--warn-bg` ground, `--warn-ink` text; 남음 in `--warn-ink`) when the account's own 여유 is below
+  zero, though the money kept may hold it above zero (the bar draws the shortfall); 경고 (`--danger-bg`, `--danger`; 잔액
+  in `--danger`) when the balance is below zero. The card itself keeps its plain border and ground. Red is spending's
+  and, for a balance below zero, danger's (the user chose it, 2026-12-10): the dot of 나감 is the spending mark, the 경고
+  amount the deeper `--danger`;
   a spending card reads 빠짐 (`--out`): the money leaves the assets there. 나감 and 빠짐 are two words on purpose (the
   user, 2026-12-08): an account sends money out to be spent, a spending card is where it is spent.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.

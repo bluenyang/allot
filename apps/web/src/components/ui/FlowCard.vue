@@ -89,11 +89,32 @@ const dId = useId()
         class="mt-0.5 flex flex-col gap-0.25"
         :class="{ 'flex-1': !n.when }"
         ><span
-          class="group/frow flex min-w-0 items-baseline justify-between gap-1.5"
+          class="group/frow flex min-w-0 items-center justify-between gap-1.5"
+          :class="{ 'mt-1 border-t border-line pt-1.5': r.split }"
           v-for="r in n.rows"
           :key="r.label"
           :data-st="r.strong || undefined"
-          ><small class="text-11 font-semibold whitespace-nowrap text-ink-3">{{ r.label }}</small
+          :data-row="r.label"
+          ><span class="flex min-w-0 items-center gap-1.5"
+            ><i
+              v-if="r.dot"
+              class="size-1.5 flex-none rounded-full"
+              :class="r.dot"
+              aria-hidden="true"
+            /><small
+              class="text-11 font-semibold whitespace-nowrap text-ink-3 group-data-st/frow:text-13 group-data-st/frow:font-bold group-data-st/frow:text-ink"
+              >{{ r.label }}</small
+            ><small
+              v-if="r.badge"
+              data-badge
+              class="inline-flex h-4.5 flex-none items-center rounded-[9px] px-1.5 text-11 font-bold whitespace-nowrap"
+              :class="
+                r.badge.tone === 'danger'
+                  ? 'bg-danger-soft text-danger'
+                  : 'bg-warn-soft text-warn-ink'
+              "
+              >{{ r.badge.text }}</small
+            ></span
           ><b
             :class="r.color ? r.color : undefined"
             class="text-13 font-bold whitespace-nowrap tabular-nums group-data-st/frow:text-15 group-data-st/frow:font-extrabold"

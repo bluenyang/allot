@@ -19,17 +19,29 @@ export interface FlowNode {
   aria?: string
   kind?: string
   warn?: string
-  /** the balance at the month's end below zero (spec 026 D-3): a 2px border in the warning's deep ink on the warning's ground; `warn` holds its word */
-  deep?: boolean
   amountColor?: string
   /** a short state after the amount (an income: 예상 / 받음) */
   tag?: string
   /** what the card is (수입 · 통장 · 지출), small at its top right */
   type?: string
   /** an account card (mock 2026-12-06): what came in and what is left, each a row, in place of the one amount */
-  rows?: readonly { label: string; value: string; color?: string; strong?: boolean }[]
+  rows?: readonly FlowRow[]
   /** with `rows`: the card's date under them, at the right (an income, a spending) */
   when?: string
+}
+/**
+ * One row of a card (the user's mock, 2026-12-10): a dot in its meaning's mark before the label, the amount in ink (grey
+ * at ₩0); `strong` a bigger row (남음, 잔액) with a line above it when `split`; `badge` a small word beside the label —
+ * 주의 (the warning) for a month that takes more than it brings, 경고 (danger) for a balance below zero.
+ */
+export interface FlowRow {
+  label: string
+  value: string
+  color?: string
+  strong?: boolean
+  dot?: string
+  split?: boolean
+  badge?: { text: string; tone: 'warn' | 'danger' }
 }
 export interface FlowLink {
   key: string
@@ -79,19 +91,15 @@ export const amountPx = (n: FlowNode) =>
       ),
     ),
   )
-/** a card's border: picked (2px, the brand), dashed or short (the warning), below zero (2px, the warning's deep ink), a
- *  kind card (a hairline), the rest */
+/** a card's border: picked (2px, the brand), dashed or short (the warning), a kind card (a hairline), the rest */
 export const edge = (n: FlowNode, pick: boolean | undefined, selected: string | null | undefined) =>
   pick && selected === n.key
     ? 'border-2 border-brand px-2.75! py-2.25!'
     : n.dashed
       ? 'border border-dashed border-warn'
-      : n.deep
-        ? 'border-2 border-warn-ink px-2.75! py-2.25!'
-        : n.warn
-          ? 'border border-warn'
-          : n.kind !== undefined
-            ? 'border border-line'
-            : 'border border-line-2'
-/** a card's ground: the warning's for a dashed, short or below-zero card (spec 026: the text keeps its contrast) */
-export const ground = (n: FlowNode) => (n.dashed || n.warn || n.deep ? 'bg-warn-soft' : 'bg-card')
+      : n.warn
+        ? 'border border-warn'
+        : n.kind !== undefined
+          ? 'border border-line'
+          : 'border border-line-2'
+export const ground = (n: FlowNode) => (n.dashed || n.warn ? 'bg-warn-soft' : 'bg-card')

@@ -9,8 +9,31 @@ export const KNODES: FlowNode[] = NODES.filter((n) => n.key !== 'payL' && n.key 
     kind: n.key === 'sal' ? '통장 · 여유' : n.key === 'pay' ? '지출 · 구독' : '통장 · 저축',
     big: false,
     amountColor: n.key === 'pay' ? markColour('spend') : markColour('out'),
-    ...(n.key === 'sal' ? { warn: '모자람', amount: `−${won(20000)}` } : {}),
-    ...(n.key === 'emg' ? { deep: true, warn: '잔액 부족', amount: `−${won(50000)}` } : {}),
+    ...(n.key === 'sal'
+      ? {
+          rows: [
+            { label: '들어옴', value: won(3200000), dot: markColour('in'), color: 'text-ink' },
+            { label: '이체', value: won(3220000), dot: markColour('out'), color: 'text-ink' },
+            { label: '나감', value: '₩0', dot: markColour('spend'), color: 'text-ink-3' },
+            {
+              label: '남음',
+              value: `−${won(20000)}`,
+              strong: true,
+              split: true,
+              color: 'text-warn-ink',
+              badge: { text: '주의', tone: 'warn' as const },
+            },
+            {
+              label: '잔액',
+              value: `−${won(50000)}`,
+              strong: true,
+              split: true,
+              color: 'text-danger',
+              badge: { text: '경고', tone: 'danger' as const },
+            },
+          ],
+        }
+      : {}),
   }),
 )
 
@@ -57,7 +80,8 @@ export const MHEAD2 = {
   name: '급여 통장',
   amount: `−${won(20000)}`,
   value: 0,
-  warn: '모자람',
+  badge: { text: '주의', tone: 'warn' as const },
+  amountColor: 'text-warn-ink',
 }
 
 export const MITEMS2 = [

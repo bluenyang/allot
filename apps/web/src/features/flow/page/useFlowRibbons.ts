@@ -14,10 +14,17 @@ import type { FlowPage } from './useFlowPage'
 /** a ribbon's colour by what it moves: an income in, money to a spending card out, every move between accounts 보냄's —
  *  the 여유 sent on included, which the account card counts in 이체 (design review 2026-12-09; its tooltip says 여유 전액) */
 const RIBBON: Record<string, Tone> = { income: 'in', outgo: 'spend' }
-/** every card the same height (the user's rule): the name and two rows (82px); each more row of the map's longest card
- *  (an account's 이체 · 나감) adds one row's height to all of them */
+/** every card the same height (the user's rule): the name and two rows (82px); what the map's tallest card has more
+ *  (an account's 이체 · 나감, its 남음 and 잔액 bigger and each under a line) adds that much to all of them */
 const BASE_H = 82
 const ROW_H = 18
+const STRONG_H = 22
+const SPLIT_H = 10
+const rowsH = (c: MapCard) =>
+  (c.rows ?? [{ label: '', value: '' }]).reduce(
+    (h, r) => h + (r.strong ? STRONG_H : ROW_H) + (r.split ? SPLIT_H : 0),
+    0,
+  )
 /** the narrowest a card may be, and the widest it grows to when the map has room */
 const MIN_W = 176
 const MAX_W = 220
@@ -34,12 +41,20 @@ function textW(text: string, px: number, weight: number): number {
   return ctx2d.measureText(text).width
 }
 /**
- * The width a card needs so that no amount and no date is cut (design review 2026-12-09): its widest row (the label at
- * 11px, a gap, the amount at 13px bold) or its date line (the state pill, a gap, the date at 12px), plus its padding.
+ * The width a card needs so that no amount and no date is cut (design review 2026-12-09): its widest row (its dot, the
+ * label at 11px — 13px on a strong row —, its badge, a gap, the amount at 13px bold — 15px on a strong row —) or its date
+ * line (the state pill, a gap, the date at 12px), plus its padding.
  * The FlowCard sizes; the name may still end in an ellipsis, with the whole name in its tooltip.
  */
 function cardNeed(c: MapCard): number {
-  const rows = (c.rows ?? []).map((r) => textW(r.label, 11, 600) + 6 + textW(r.value, 13, 700))
+  const rows = (c.rows ?? []).map(
+    (r) =>
+      (r.dot ? 12 : 0) +
+      (r.strong ? textW(r.label, 13, 700) : textW(r.label, 11, 600)) +
+      (r.badge ? textW(r.badge.text, 11, 700) + 12 + 6 : 0) +
+      6 +
+      (r.strong ? textW(r.value, 15, 800) : textW(r.value, 13, 700)),
+  )
   const when = c.type !== 'acc' && c.rows ? (c.when ?? c.sub) : ''
   const date = when ? (c.tag ? textW(c.tag, 11, 600) + 14 + 6 : 0) + textW(when, 12, 600) : 0
   return Math.ceil(Math.max(0, ...rows, date) + 24 + 4)
@@ -54,7 +69,7 @@ const AMOUNT_INK: Record<MapCard['type'], string> = {
 
 /** The ribbon map: the width of its box, the layout of the cards, the nodes and ribbons drawn. */
 export function useFlowRibbons(page: FlowPage) {
-  const { f, pick, monthName, mapCards, mapLinks, shortName, titleOf } = page
+  const { f, pick, monthName, mapCards, mapLinks, titleOf } = page
   const mapEl = ref<HTMLElement | null>(null)
   const mapW = ref(720)
   let ro: ResizeObserver | undefined
@@ -80,7 +95,7 @@ export function useFlowRibbons(page: FlowPage) {
     ro?.disconnect()
   })
   const nodeH = computed(
-    () => BASE_H + ROW_H * Math.max(0, ...mapCards.value.map((c) => (c.rows?.length ?? 1) - 2)),
+    () => BASE_H + Math.max(0, ...mapCards.value.map((c) => rowsH(c) - 2 * ROW_H)),
   )
   const minW = computed(() => Math.max(MIN_W, ...mapCards.value.map(cardNeed)))
   const layout = computed(() =>
@@ -116,9 +131,8 @@ export function useFlowRibbons(page: FlowPage) {
   const ribbonNodes = computed<RibbonNode[]>(() =>
     layout.value.rects.map((r) => {
       const c = mapCards.value.find((x) => x.id === r.id)!
-      // spec 026 D-3: the balance below zero (deep) comes before the pay account's short month (warn); either word is for a
-      // screen reader only
-      const warn = !c.deep && c.id === f.value.pay && c.amount < 0
+      // an account card says short (주의) and below zero (경고) in its rows' badges (the user's mock, 2026-12-10): no
+      // warning border or ground of its own
       return {
         ...(c.rows ? { rows: c.rows } : {}),
         ...(c.tag ? { tag: c.tag } : {}),
@@ -137,14 +151,8 @@ export function useFlowRibbons(page: FlowPage) {
         icon: c.icon,
         tone: c.tone === 'none' ? undefined : c.tone,
         ...(c.dashed ? { dashed: true } : {}),
-        ...(c.deep
-          ? { deep: true, warn: t('mf.deepSr') }
-          : warn
-            ? { warn: shortName.value }
-            : c.amount < 0
-              ? { bad: true }
-              : {}),
-        aria: `${c.kind}, ${c.name}, ${c.sub}, ${fmtMoney(c.amount)}${c.deep ? `, ${t('mf.deepSr')}` : warn ? `, ${shortName.value}` : ''}`,
+        ...(c.type !== 'acc' && c.amount < 0 ? { bad: true } : {}),
+        aria: `${c.kind}, ${c.name}, ${c.sub}, ${fmtMoney(c.amount)}`,
       }
     }),
   )

@@ -111,7 +111,7 @@ export function useFlowBoxHead(
       return {
         k: t('mf.footEnd', { month: monthName.value }),
         v: fmtMoney(bal),
-        ...(bal < 0 ? { color: 'text-warn-ink' } : {}),
+        ...(bal < 0 ? { color: 'text-danger' } : {}),
       }
     }
     if (a?.pay) {

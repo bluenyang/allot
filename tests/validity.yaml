@@ -590,10 +590,10 @@
     - spec: "022"
     - file: "apps/web/src/pages/Flow.vue"
 - file: tests/e2e/flow.spec.ts
-  title: "a short pay account card keeps its four rows inside it, with no 모자람 line on screen"
+  title: "a short pay account card keeps every row inside it and says 주의 beside 남음, with no 모자람 line"
   reason: "the user, 2026-12-10: the 모자람 line pushed the fourth row out of the card and read as a short balance -> guards FlowCard.vue"
   valid_while:
-    - rule: "DESIGN.md: but no 모자람 line"
+    - rule: "DESIGN.md: so there is no 모자람 line"
     - file: "apps/web/src/components/ui/FlowCard.vue"
 - file: tests/e2e/history.spec.ts
   title: "history (A-18): a filter that matches nothing in the loaded page does not claim there is nothing while older changes exist"
@@ -1111,19 +1111,19 @@
     - spec: "026"
     - file: "apps/web/src/features/flow/dialogs/components/BalanceDialogs.vue"
 - file: tests/e2e/balance-on-flow.spec.ts
-  title: "(spec 026 R-3, R-5) a balance below zero at the month’s end: the deep look, a 잔액 row inside the card, 잔액 부족 for a screen reader; the box says the same number"
+  title: "(spec 026 R-3, R-5) a balance below zero at the month’s end: 잔액 in red with 경고 beside it, every row inside the plain card; the box says the same number"
   reason: "spec 026 R-3, R-5: the deep warning and the box's month-end line -> guards flowMapCards.ts"
   valid_while:
     - spec: "026"
     - file: "apps/web/src/features/flow/page/flowMapCards.ts"
 - file: tests/e2e/balance-on-flow.spec.ts
-  title: "(spec 026 R-2) an account with no balance record counts from 0: a month that sends out more than comes in is the deep warning"
+  title: "(spec 026 R-2) an account with no balance record counts from 0: a month that sends out more than comes in reads 잔액 경고"
   reason: "spec 026 R-2: an account without a record counts from 0 -> guards useFlowBalance.ts"
   valid_while:
     - spec: "026"
     - file: "apps/web/src/features/flow/page/useFlowBalance.ts"
 - file: tests/e2e/balance-on-flow.spec.ts
-  title: "(spec 026 R-4) a short month with the balance at or above zero stays the plain warning, with no 잔액 row"
+  title: "(spec 026 R-4) a short month whose balance holds: 남음 says 주의, 잔액 has no badge, the card keeps its plain look"
   reason: "spec 026 R-4: the plain warning stays when the balance holds -> guards flowMapCards.ts"
   valid_while:
     - spec: "026"
