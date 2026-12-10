@@ -4,7 +4,7 @@ What each release changed for the user, newest first. Images are `ghcr.io/blueny
 hyphen (rc, fix) is a prerelease and does not move `latest`. Migrations run when the server starts: back up the
 database before an upgrade that names one.
 
-## 0.2.0-fix.1 — 2026-12-10
+## 0.2.0-fix.1 — 2026-12-11
 
 Fixes for 0.2.0 and the balance on Money flow. Migration 0070 drops the rule that a balance record is 0 or more: back
 up first; going back to 0.2.0 needs the records below zero deleted first (or that backup).
