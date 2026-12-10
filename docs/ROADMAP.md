@@ -4,7 +4,7 @@ What each version brings. Only what the user has settled is listed; ideas stay i
 `.loctx/ROADMAP.local.md`. Why and how a version's work is done is in its spec (`.agents/spec/`), what
 changed in a release is in [`CHANGELOG.md`](../CHANGELOG.md).
 
-**Now:** 0.2.0 is the latest stable release (2026-12-09). 0.2.1 is next.
+**Now:** 0.2.0 is the latest stable release (2026-12-09), with 0.2.0-fix.1 (2026-12-10) on top. 0.2.1 is next.
 
 ## Direction
 
@@ -28,13 +28,13 @@ changed in a release is in [`CHANGELOG.md`](../CHANGELOG.md).
 | 0.1.7 released 2026-11-23 | Living, Savings and Investment screens; accounts with balances, targets, limits and buffers; paying from a buffer; search, notifications, CSV export and the other "coming soon" features (0.1.7-fix.1 released 2026-11-24) |
 | 0.1.8 released 2026-11-25 | At-a-glance screens; incomes as a list with expected and actual amounts |
 | 0.1.9 released 2026-11-26 | AI connection: MCP over OAuth at `/mcp`, plugins and skills for Claude, ChatGPT and Gemini, the in-app connection guide; notice marks kept on the account; adding a password to an external sign-in |
-| 0.2.0 released 2026-12-09 | Worked on as 0.1.10 (rc.1 2026-11-27, rc.2 2026-12-02); released as 0.2.0 for the size of the change (the user, 2026-12-09). A weekend and holiday rule per date, a card's usage period, the month's basis, the month a card bill counts in, the plan in force on the charge date, a subscription's way of paying; Money flow (income, allotment and outgo) with regular transfers and the salary's account; expected and confirmed amounts with Spending and Income; dates of charges from abroad in the user's time zone; every screen rebuilt on the new design with Tailwind, one use per account, a fixed header for search, notices and the account, and a disabled workspace switcher in the sidebar; lint and format; the code split into a pnpm monorepo |
+| 0.2.0 released 2026-12-09 | Worked on as 0.1.10 (rc.1 2026-11-27, rc.2 2026-12-02); released as 0.2.0 for the size of the change (the user, 2026-12-09). A weekend and holiday rule per date, a card's usage period, the month's basis, the month a card bill counts in, the plan in force on the charge date, a subscription's way of paying; Money flow (income, allotment and outgo) with regular transfers and the salary's account; expected and confirmed amounts with Spending and Income; dates of charges from abroad in the user's time zone; every screen rebuilt on the new design with Tailwind, one use per account, a fixed header for search, notices and the account, and a disabled workspace switcher in the sidebar; lint and format; the code split into a pnpm monorepo (0.2.0-fix.1 released 2026-12-10: the amount field beside the currency choice, a balance record below zero, Money flow's account cards with their balance at the month's end and 주의 / 경고 instead of the 모자람 line — spec 026) |
 
 ## Planned
 
 | Version | Scope |
 |---|---|
-| 0.2.1 | What 0.1.10's rc.3 to rc.5 had planned and 0.2.0 left out: a buffer purchase read as one payment and its refills; whether a card-paying account will cover its next bill; a colour per account and outgo card on Money flow; a proposal's preview ids kept when it is applied; a proposal goes stale only when what it depends on changed; a notice when an account's balance record is old; a temporary password changed at the next sign-in; email patterns in the sign-up rule; a short account card on Money flow without its 모자람 line; the amount field beside the currency choice in the spending, subscription and plan-change editors; a balance record below zero and, on Money flow, each account card with its balance at the month's end and 주의 / 경고 badges (spec 026); the documents |
+| 0.2.1 | What 0.1.10's rc.3 to rc.5 had planned and 0.2.0 left out: a buffer purchase read as one payment and its refills; whether a card-paying account will cover its next bill; a colour per account and outgo card on Money flow; a proposal's preview ids kept when it is applied; a proposal goes stale only when what it depends on changed; a notice when an account's balance record is old; a temporary password changed at the next sign-in; email patterns in the sign-up rule; the documents |
 | 0.3.0 | Transactions: file import and card statements from Gmail, matched against expected payments; the actual salary drives the month. Statement analysis and the in-app AI assistant on the user's own LLM key. Workspaces |
 | 0.4.0 | Payslip deductions, take-home pay from gross pay, month-end close |
 | 0.5.0 | Mobile app (Capacitor): payment notifications on Android; on iOS what Shortcuts and the share sheet allow |
