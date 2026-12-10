@@ -7,6 +7,7 @@ import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
 import { dateLabel } from '../../../lib/flow-look'
 import { store } from '../../../lib/store'
+import type { FlowMapCards } from './flowMapCards'
 import type { FlowBoxData } from './useFlowBoxData'
 import type { FlowCore } from './useFlowCore'
 import type { FlowDialogs } from './useFlowDialogs'
@@ -20,6 +21,7 @@ export function useFlowBoxHead(
   picked: FlowPicked,
   dialogs: FlowDialogs,
   data: FlowBoxData,
+  map: FlowMapCards,
 ) {
   const router = useRouter()
   const { f, fig, monthName } = core
@@ -27,6 +29,7 @@ export function useFlowBoxHead(
   const { pickedAccount, pickedOutgo, pickedIncome } = picked
   const { accEdit, cardEdit, editOpen, editTarget, editOutgo, remainderTarget } = dialogs
   const { forecast } = data
+  const { endBalance } = map
   // ---------- the box's head (the design's "고른 카드 내역"): kind, name, amount, a line, 고치기; its foot line ----------
   const boxHead = computed(() => {
     const a = pickedAccount.value
@@ -114,12 +117,18 @@ export function useFlowBoxHead(
         ],
       }
     if (a) {
+      // spec 026 R-5: the month's end balance as the card counts it, below zero too (the bar only stops at 0)
       const end = forecast.value?.bars.find((b) => b.current)
+      const bal = endBalance.value.get(a.id) ?? 0
       return {
-        warn: false,
+        warn: !!end && bal < 0,
         items: [
           end
-            ? { k: t('mf.footEnd', { month: monthName.value }), v: fmtMoney(end.value) }
+            ? {
+                k: t('mf.footEnd', { month: monthName.value }),
+                v: fmtMoney(bal),
+                ...(bal < 0 ? { color: 'text-warn-ink' } : {}),
+              }
             : { k: t('flow.leftHere'), v: fmtMoney(a.left) },
         ],
       }

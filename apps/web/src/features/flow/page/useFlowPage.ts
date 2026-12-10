@@ -25,7 +25,7 @@ export function useFlowPage() {
   const picked = useFlowPicked(core, names)
   const dialogs = useFlowDialogs(names)
   const data = useFlowBoxData(core, names, head, picked)
-  const box = useFlowBoxHead(core, names, picked, dialogs, data)
+  const box = useFlowBoxHead(core, names, picked, dialogs, data, map)
   const csv = useFlowCsv(core, names, map)
   return {
     ...core,
