@@ -104,7 +104,18 @@ export function useFlowBoxHead(
   })
   const boxFoot = computed(() => {
     const a = pickedAccount.value
-    if (a?.pay)
+    // spec 026 R-5: an account with a balance record also says its balance at the month's end, the card's number
+    const endLine = () => {
+      if (!a || !forecast.value?.bars.some((b) => b.current)) return null
+      const bal = endBalance.value.get(a.id) ?? 0
+      return {
+        k: t('mf.footEnd', { month: monthName.value }),
+        v: fmtMoney(bal),
+        ...(bal < 0 ? { color: 'text-warn-ink' } : {}),
+      }
+    }
+    if (a?.pay) {
+      const end = endLine()
       return {
         warn: a.left < 0,
         items: [
@@ -114,23 +125,16 @@ export function useFlowBoxHead(
             color: a.left < 0 ? ink('warn') : ink('rest'),
             strong: true,
           },
+          ...(end ? [end] : []),
         ],
       }
+    }
     if (a) {
       // spec 026 R-5: the month's end balance as the card counts it, below zero too (the bar only stops at 0)
-      const end = forecast.value?.bars.find((b) => b.current)
-      const bal = endBalance.value.get(a.id) ?? 0
+      const end = endLine()
       return {
-        warn: !!end && bal < 0,
-        items: [
-          end
-            ? {
-                k: t('mf.footEnd', { month: monthName.value }),
-                v: fmtMoney(bal),
-                ...(bal < 0 ? { color: 'text-warn-ink' } : {}),
-              }
-            : { k: t('flow.leftHere'), v: fmtMoney(a.left) },
-        ],
+        warn: !!end && (endBalance.value.get(a.id) ?? 0) < 0,
+        items: [end ?? { k: t('flow.leftHere'), v: fmtMoney(a.left) }],
       }
     }
     if (pickedOutgo.value)
