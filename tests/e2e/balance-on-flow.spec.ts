@@ -74,6 +74,7 @@ test('(spec 026 R-1) the balance dialog saves a balance below zero and one above
 }) => {
   const pay = await payId(request)
   const before = new Set((await state(request)).balances.map((b) => b.id))
+  const mine: string[] = []
   const date = `${thisYm()}-01`
   try {
     await openFlow(page)
@@ -96,15 +97,15 @@ test('(spec 026 R-1) the balance dialog saves a balance below zero and one above
         made.map((b) => b.amount),
         `${typed} is stored`,
       ).toContain(want)
-      for (const b of made) before.add(b.id)
+      for (const b of made) {
+        before.add(b.id)
+        mine.push(b.id)
+      }
     }
     await expect(acc.getByTestId('balance-table')).toContainText('−₩150,000')
     await expect(acc.getByTestId('balance-table')).toContainText('₩250,000')
   } finally {
-    for (const b of (await state(request)).balances.filter(
-      (x) => x.accountId === pay && x.date === date && [-150_000, 250_000].includes(x.amount),
-    ))
-      await api(request, 'DELETE', `/api/balances/${b.id}`)
+    for (const id of mine) await api(request, 'DELETE', `/api/balances/${id}`)
   }
 })
 
