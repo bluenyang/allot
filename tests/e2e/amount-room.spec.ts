@@ -41,15 +41,29 @@ test('the amount field beside the currency choice has room to type in: 지출 �
   request,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const roomy = async (s: ReturnType<typeof sheet>, amount: string, currency: string) => {
+  const roomy = async (
+    s: ReturnType<typeof sheet>,
+    amount: string,
+    currency: string,
+    min = 160,
+  ) => {
     const box = (await s.locator(amount).boundingBox())!
-    expect(box.width, `${amount} is wide enough to type in`).toBeGreaterThan(160)
+    expect(box.width, `${amount} is wide enough to type in`).toBeGreaterThan(min)
     const seg = s.getByRole('group', { name: currency })
     for (const b of await seg.getByRole('button').all())
       expect(
         await b.evaluate((el) => el.scrollWidth <= el.clientWidth),
         `${await b.innerText()} is not cut`,
       ).toBe(true)
+    for (const b of await seg.getByRole('button').all())
+      expect(
+        await b.evaluate((el) => {
+          const r = document.createRange()
+          r.selectNodeContents(el)
+          return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size
+        }),
+        `${await b.innerText()} stays on one line`,
+      ).toBe(1)
     const sb = (await seg.boundingBox())!
     expect(sb.x + sb.width, 'the choice ends before the amount').toBeLessThanOrEqual(box.x)
   }
@@ -79,4 +93,7 @@ test('the amount field beside the currency choice has room to type in: 지출 �
   await choose(ch.getByLabel('대상 구독'), { label: sub.name })
   await ch.getByRole('button', { name: '다음' }).click()
   await roomy(ch, '#c-amt', '통화')
+  // a phone: the sheet is narrower, the row still holds both
+  await page.setViewportSize({ width: 390, height: 844 })
+  await roomy(ch, '#c-amt', '통화', 120)
 })
