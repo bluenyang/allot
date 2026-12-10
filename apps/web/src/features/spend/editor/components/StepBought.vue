@@ -60,7 +60,6 @@ const { today } = f
     >
     <div class="flex flex-nowrap! flex-wrap items-center gap-2.5">
       <CurrencyPick
-        class="flex! w-full!"
         v-model="curModel"
         :options="currencyOpts"
         :label="t('spending.ed.currency')"

@@ -1068,3 +1068,9 @@
   reason: "the user, 2026-12-08/09: 현황 and 자금 흐름 share one bar, 지출 · 저축 · 여유, split by what is left in each account as the flow map shows it, a short account past 들어옴 never netted, what a target keeps in the pay account in its 남음 (DESIGN.md, the month's bar; review #88 I-2, I-3) -> guards money-flow.whereParts and accountLeft"
   valid_while:
     - file: "packages/core/src/flow/where.ts"
+- file: tests/e2e/amount-room.spec.ts
+  title: "the amount field beside the currency choice has room to type in: 지출 추가, 구독 추가, 플랜 전환 예약"
+  reason: "the user, 2026-12-10: the currency choice took the whole row in a dialog and left the amount field no width -> guards spend/CurrencyPick.vue"
+  valid_while:
+    - rule: "apps/web/src/components/spend/CurrencyPick.vue: Beside the amount it keeps its own width"
+    - file: "apps/web/src/components/spend/CurrencyPick.vue"
