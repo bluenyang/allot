@@ -19,6 +19,8 @@ export interface FlowNode {
   aria?: string
   kind?: string
   warn?: string
+  /** the balance at the month's end below zero (spec 026 D-3): the warning's deep border and ground; `warn` holds its word */
+  deep?: boolean
   amountColor?: string
   /** a short state after the amount (an income: 예상 / 받음) */
   tag?: string
@@ -77,15 +79,19 @@ export const amountPx = (n: FlowNode) =>
       ),
     ),
   )
-/** a card's border: picked (2px, the brand), dashed or short (the warning), a kind card (a hairline), the rest */
+/** a card's border: picked (2px, the brand), dashed or short (the warning), below zero (the warning's deep ink), a kind
+ *  card (a hairline), the rest */
 export const edge = (n: FlowNode, pick: boolean | undefined, selected: string | null | undefined) =>
   pick && selected === n.key
     ? 'border-2 border-brand px-2.75! py-2.25!'
     : n.dashed
       ? 'border border-dashed border-warn'
-      : n.warn
-        ? 'border border-warn'
-        : n.kind !== undefined
-          ? 'border border-line'
-          : 'border border-line-2'
-export const ground = (n: FlowNode) => (n.dashed || n.warn ? 'bg-warn-soft' : 'bg-card')
+      : n.deep
+        ? 'border border-warn-ink'
+        : n.warn
+          ? 'border border-warn'
+          : n.kind !== undefined
+            ? 'border border-line'
+            : 'border border-line-2'
+export const ground = (n: FlowNode) =>
+  n.deep ? 'bg-warn-line' : n.dashed || n.warn ? 'bg-warn-soft' : 'bg-card'

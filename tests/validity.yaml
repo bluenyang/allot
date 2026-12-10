@@ -1104,3 +1104,27 @@
   valid_while:
     - spec: "026"
     - file: "packages/core/src/accounts/projection.ts"
+- file: tests/e2e/balance-on-flow.spec.ts
+  title: "(spec 026 R-1) the balance dialog saves a balance below zero and one above, and reads each back"
+  reason: "spec 026 R-1: a balance below zero is taken where it was refused; old values still saved and read back (AGENTS.md input parity) -> guards BalanceDialogs.vue"
+  valid_while:
+    - spec: "026"
+    - file: "apps/web/src/features/flow/dialogs/components/BalanceDialogs.vue"
+- file: tests/e2e/balance-on-flow.spec.ts
+  title: "(spec 026 R-3, R-5) a balance below zero at the month’s end: the deep look, a 잔액 row inside the card, 잔액 부족 for a screen reader; the box says the same number"
+  reason: "spec 026 R-3, R-5: the deep warning and the box's month-end line -> guards flowMapCards.ts"
+  valid_while:
+    - spec: "026"
+    - file: "apps/web/src/features/flow/page/flowMapCards.ts"
+- file: tests/e2e/balance-on-flow.spec.ts
+  title: "(spec 026 R-2) an account with no balance record counts from 0: a month that sends out more than comes in is the deep warning"
+  reason: "spec 026 R-2: an account without a record counts from 0 -> guards useFlowBalance.ts"
+  valid_while:
+    - spec: "026"
+    - file: "apps/web/src/features/flow/page/useFlowBalance.ts"
+- file: tests/e2e/balance-on-flow.spec.ts
+  title: "(spec 026 R-4) a short month with the balance at or above zero stays the plain warning, with no 잔액 row"
+  reason: "spec 026 R-4: the plain warning stays when the balance holds -> guards flowMapCards.ts"
+  valid_while:
+    - spec: "026"
+    - file: "apps/web/src/features/flow/page/flowMapCards.ts"

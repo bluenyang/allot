@@ -9,6 +9,7 @@ import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
 import { dateLabel } from '../../../lib/flow-look'
 import { accountIcon } from '../../../lib/icon-pick'
+import { useFlowBalance } from './useFlowBalance'
 import type { FlowCore } from './useFlowCore'
 import type { FlowNames } from './useFlowNames'
 
@@ -26,6 +27,8 @@ export interface MapCard {
   icon: IconName
   tone: Tone | 'none'
   dashed?: boolean
+  /** an account whose balance at the month's end is below zero (spec 026 R-3): the deep warning and a 잔액 row */
+  deep?: boolean
   depth: number
   type: 'in' | 'acc' | 'out' | 'tg'
   kind: string
@@ -40,6 +43,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
     return n < 0 ? '' : n === 0 ? t('shell.noticeToday') : t('shell.noticeDday', { n })
   }
   const { accountOf, accTitle, accKind, outgoTitle } = names
+  const { endBalance } = useFlowBalance(core)
   /** The map's ribbons: an income into its account, money between accounts, an account into its outgo cards (the pooling of an income goes back to the pay account and is said in the box, not drawn). */
   const mapLinks = computed(() => f.value.links.filter((l) => l.kind !== 'pool' && l.amount > 0))
   /** Every card of the map reads the same (user, 2026-12-08): its amount as a labelled row in its meaning's fixed colour
@@ -108,8 +112,15 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         { label: L('나감', 'Out'), value: fmtMoney(spent), color: ink('spend') },
         { label: L('남음', 'Left'), value: fmtMoney(leftAmt), color: leftInk },
       ]
+      // spec 026 R-3, D-4: the balance at the month's end below zero — the deep warning and its row under 남음; at zero or
+      // above, the card is as before (R-4)
+      const bal = endBalance.value.get(a.id) ?? 0
+      const deep = bal < 0
+      if (deep)
+        rows.push({ label: L('잔액', 'Balance'), value: fmtMoney(bal), color: 'text-warn-ink' })
       out.push({
         rows,
+        ...(deep ? { deep: true } : {}),
         id: a.id,
         col: col.get(a.id)!,
         ...(source ? { source } : {}),
@@ -193,6 +204,6 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       })
     return out
   })
-  return { mapLinks, mapCards }
+  return { mapLinks, mapCards, endBalance }
 }
 export type FlowMapCards = ReturnType<typeof useFlowMapCards>

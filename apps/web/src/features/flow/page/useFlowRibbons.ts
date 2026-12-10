@@ -116,7 +116,9 @@ export function useFlowRibbons(page: FlowPage) {
   const ribbonNodes = computed<RibbonNode[]>(() =>
     layout.value.rects.map((r) => {
       const c = mapCards.value.find((x) => x.id === r.id)!
-      const warn = c.id === f.value.pay && c.amount < 0
+      // spec 026 D-3: the balance below zero (deep) comes before the pay account's short month (warn); either word is for a
+      // screen reader only
+      const warn = !c.deep && c.id === f.value.pay && c.amount < 0
       return {
         ...(c.rows ? { rows: c.rows } : {}),
         ...(c.tag ? { tag: c.tag } : {}),
@@ -135,8 +137,14 @@ export function useFlowRibbons(page: FlowPage) {
         icon: c.icon,
         tone: c.tone === 'none' ? undefined : c.tone,
         ...(c.dashed ? { dashed: true } : {}),
-        ...(warn ? { warn: shortName.value } : c.amount < 0 ? { bad: true } : {}),
-        aria: `${c.kind}, ${c.name}, ${c.sub}, ${fmtMoney(c.amount)}${warn ? `, ${shortName.value}` : ''}`,
+        ...(c.deep
+          ? { deep: true, warn: t('mf.deepSr') }
+          : warn
+            ? { warn: shortName.value }
+            : c.amount < 0
+              ? { bad: true }
+              : {}),
+        aria: `${c.kind}, ${c.name}, ${c.sub}, ${fmtMoney(c.amount)}${c.deep ? `, ${t('mf.deepSr')}` : warn ? `, ${shortName.value}` : ''}`,
       }
     }),
   )
