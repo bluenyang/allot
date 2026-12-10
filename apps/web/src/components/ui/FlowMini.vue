@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 휴대폰 두 단계 흐름도 (spec 022 D-3, the design's MFlow 분배 / 여유와 지출): one stage of the money flow on a phone. The
-// head card on top (a kind line, the name, the amount; `warn`: the warning ground, its word only for a screen reader), then a bar on the left as
+// head card on top (a kind line, the name, the amount, a badge before it: 주의 or 경고), then a bar on the left as
 // tall as the money that leaves it, and one ribbon per item to its card on the right, as thick as its amount (all in the
 // stage's `color`). The cards are buttons that pick (`selected`: a 2px brand border, aria-pressed); the picked card's
 // ribbon (or every ribbon while the head is picked) is drawn strong. A card stands at least 56px high, taller for a
@@ -17,8 +17,8 @@ export interface MiniCard {
   amount: string
   value: number
   warn?: string
-  /** the balance at the month's end below zero (spec 026 D-3): a 2px border in the warning's deep ink on the warning's ground */
-  deep?: boolean
+  /** the head's badge before its amount (the user's mock, 2026-12-10): 주의 (the warning) or 경고 (danger) */
+  badge?: { text: string; tone: 'warn' | 'danger' }
   amountColor?: string
   dashed?: boolean
   tip?: string
@@ -76,8 +76,6 @@ const hot = (key: string) => props.selected === key || props.selected === props.
       :class="[
         {
           'on border-2! border-brand! shadow-[0_0_0_4px_var(--brand-bg)]': selected === head.key,
-          'warn border! border-warn! bg-warn-soft!': !!head.warn && !head.deep,
-          'border-2! border-warn-ink! bg-warn-soft!': !!head.deep,
         },
       ]"
       :aria-pressed="selected === head.key ? 'true' : 'false'"
@@ -91,15 +89,21 @@ const hot = (key: string) => props.selected === key || props.selected === props.
           >{{ head.kind }}</small
         ><b class="text-15 font-bold wrap-anywhere break-keep">{{ head.name }}</b></span
       >
-      <span class="flex flex-col items-end gap-0.5">
-        <span
-          v-if="head.warn"
-          class="sr-only"
-          >{{ head.warn }}</span
+      <span class="flex items-center gap-1.5">
+        <small
+          v-if="head.badge"
+          data-badge
+          class="inline-flex h-4.5 flex-none items-center rounded-[9px] px-1.5 text-11 font-bold whitespace-nowrap"
+          :class="
+            head.badge.tone === 'danger'
+              ? 'bg-danger-soft text-danger'
+              : 'bg-warn-soft text-warn-ink'
+          "
+          >{{ head.badge.text }}</small
         >
         <b
           class="text-17 font-bold whitespace-nowrap tabular-nums"
-          :class="head.warn ? 'text-warn-ink' : (head.amountColor ?? 'text-ink')"
+          :class="head.amountColor ?? 'text-ink'"
           >{{ head.amount }}</b
         >
       </span>

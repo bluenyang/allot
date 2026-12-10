@@ -11,7 +11,7 @@ import type { FlowNames } from './useFlowNames'
 /** The phone's two-stage maps (the design's MFlow): 분배 — what comes in to the accounts it is sent to; then each account
  *  that sends on (the pay account first, as 여유와 지출) to its cards. Every card of the map is in one of them. */
 export function useFlowMiniMaps(core: FlowCore, names: FlowNames, map: FlowMapCards) {
-  const { f, shortName } = core
+  const { f } = core
   const { cardById, outgoById } = names
   const { mapCards, mapLinks } = map
   const miniMaps = computed(() => {
@@ -61,9 +61,12 @@ export function useFlowMiniMaps(core: FlowCore, names: FlowNames, map: FlowMapCa
       const c = cardOf(a.id)!
       const links = mapLinks.value.filter((l) => l.from === a.id && !(a.pay && cardById(l.to)))
       const allOut = links.every((l) => outgoById(l.to))
-      // spec 026 R-3: the balance at the month's end below zero, the deep warning (before the pay account's short month)
-      const deep = !!c.deep
-      const warn = !deep && a.pay && a.left < 0
+      // the badge the map card's rows carry (the user's mock, 2026-12-10): 경고 when the balance at the month's end is below
+      // zero, else 주의 when the pay account's month is short
+      const rows = c.rows ?? []
+      const badge =
+        rows.find((r) => r.badge?.tone === 'danger')?.badge ??
+        (a.pay ? rows.find((r) => r.badge?.tone === 'warn')?.badge : undefined)
       return {
         key: a.id,
         label: a.pay ? t('mf.miniRest') : c.name,
@@ -73,11 +76,12 @@ export function useFlowMiniMaps(core: FlowCore, names: FlowNames, map: FlowMapCa
           name: c.name,
           amount: fmtMoney(c.amount),
           value: c.amount,
-          ...(deep
-            ? { deep: true, warn: t('mf.deepSr') }
-            : warn
-              ? { warn: shortName.value }
-              : { amountColor: ink('out') }),
+          ...(badge
+            ? {
+                badge,
+                amountColor: badge.tone === 'danger' ? 'text-danger' : 'text-warn-ink',
+              }
+            : { amountColor: ink('out') }),
         } as MiniCard,
         items: links.map((l) => item(l.to, l.amount)).filter((m): m is MiniCard => !!m),
       }

@@ -109,7 +109,7 @@ test('(spec 026 R-1) the balance dialog saves a balance below zero and one above
   }
 })
 
-test('(spec 026 R-3, R-5) a balance below zero at the month’s end: the deep look, a 잔액 row inside the card, 잔액 부족 for a screen reader; the box says the same number', async ({
+test('(spec 026 R-3, R-5) a balance below zero at the month’s end: 잔액 in red with 경고 beside it, every row inside the plain card; the box says the same number', async ({
   page,
   request,
 }) => {
@@ -120,25 +120,22 @@ test('(spec 026 R-3, R-5) a balance below zero at the month’s end: the deep lo
     async () => {
       await openFlow(page)
       const c = node(page, `ac:${pay}`)
-      await expect(c).toHaveClass(/border-warn-ink/)
-      await expect(c).toHaveClass(/border-2/)
-      await expect(c).toHaveClass(/bg-warn-soft/)
-      await expect(rowsOf(c)).toHaveText([
-        /^들어옴/,
-        /^이체/,
-        /^나감/,
-        /^남음/,
-        /^잔액\s*−₩900,000,000$/,
-      ])
+      // the user's mock (2026-12-10): the card keeps its plain look; the badge and the red say it
+      await expect(c).not.toHaveClass(/border-warn|bg-warn-soft/)
+      const bal = c.locator('[data-row="잔액"]')
+      await expect(bal).toHaveText(/^잔액\s*경고\s*−₩900,000,000$/)
+      await expect(bal.locator('b')).toHaveClass(/text-danger/)
+      await expect(bal.locator('[data-badge]')).toHaveClass(/bg-danger-soft/)
+      await expect(rowsOf(c)).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음/, /^잔액/])
       await rowsInside(c)
-      await expect(c).toHaveAccessibleDescription(/^잔액 부족 /)
+      await expect(c).toHaveAccessibleDescription(/잔액 경고 −₩900,000,000/)
       await c.click()
       await expect(page.getByTestId('box-foot')).toContainText('−₩900,000,000')
     },
   )
 })
 
-test('(spec 026 R-2) an account with no balance record counts from 0: a month that sends out more than comes in is the deep warning', async ({
+test('(spec 026 R-2) an account with no balance record counts from 0: a month that sends out more than comes in reads 잔액 경고', async ({
   page,
   request,
 }) => {
@@ -166,14 +163,13 @@ test('(spec 026 R-2) an account with no balance record counts from 0: a month th
     expect(tr.status, 'POST transfer').toBe(201)
     await openFlow(page)
     const c = node(page, `ac:${id}`)
-    await expect(c).toHaveClass(/border-warn-ink/)
-    await expect(rowsOf(c).last()).toHaveText(/^잔액\s*−₩500,000$/)
+    await expect(c.locator('[data-row="잔액"]')).toHaveText(/^잔액\s*경고\s*−₩500,000$/)
   } finally {
     await api(request, 'DELETE', `/api/accounts/${id}`)
   }
 })
 
-test('(spec 026 R-4) a short month with the balance at or above zero stays the plain warning, with no 잔액 row', async ({
+test('(spec 026 R-4) a short month whose balance holds: 남음 says 주의, 잔액 has no badge, the card keeps its plain look', async ({
   page,
   request,
 }) => {
@@ -185,10 +181,12 @@ test('(spec 026 R-4) a short month with the balance at or above zero stays the p
       await withSpendings(request, [lump(`${MARK}-short`, 900_000_000, 'salary')], async () => {
         await openFlow(page)
         const c = node(page, `ac:${pay}`)
-        await expect(c).toHaveClass(/border-warn(?!-)/)
-        await expect(c).not.toHaveClass(/border-warn-ink/)
-        await expect(rowsOf(c)).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*−₩/])
-        await expect(c).toHaveAccessibleDescription(/^모자람 /)
+        await expect(c).not.toHaveClass(/border-warn|bg-warn-soft/)
+        const left = c.locator('[data-row="남음"]')
+        await expect(left).toHaveText(/^남음\s*주의\s*−₩/)
+        await expect(left.locator('[data-badge]')).toHaveClass(/bg-warn-soft/)
+        await expect(c.locator('[data-row="잔액"] [data-badge]')).toHaveCount(0)
+        await expect(c.locator('[data-row="잔액"] b')).not.toHaveClass(/text-danger/)
       })
     },
   )

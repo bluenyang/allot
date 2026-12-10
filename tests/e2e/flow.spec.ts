@@ -298,7 +298,7 @@ test.describe.serial('자금 흐름', () => {
     )
     expect(o).toBeLessThanOrEqual(0)
   })
-  test('a short pay account card keeps its four rows inside it, with no 모자람 line on screen', async ({
+  test('a short pay account card keeps every row inside it and says 주의 beside 남음, with no 모자람 line', async ({
     page,
     request,
   }) => {
@@ -321,13 +321,12 @@ test.describe.serial('자금 흐름', () => {
       await withSpendings(request, [lump(`${MARK}-short`, 900_000_000, 'salary')], async () => {
         await open(page)
         const c = node(page, `ac:${payId}`)
-        await expect(c).toHaveClass(/border-warn(?!-)/)
-        // the word is for a screen reader only: no alert icon and no line of its own
+        // the user's mock (2026-12-10): no alert icon, no line of its own; a 주의 badge beside 남음, the card plain
         await expect(c.locator(':not([data-node-icon]) > svg[data-ic]')).toHaveCount(0)
-        await expect(c.locator('.sr-only')).toHaveText('모자람')
-        await expect(c).toHaveAccessibleDescription(/^모자람 /)
+        await expect(c).not.toHaveClass(/border-warn|bg-warn-soft/)
         const rows = c.locator('[id$="-r"] > span')
-        await expect(rows).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*−₩/])
+        await expect(rows).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*주의\s*−₩/, /^잔액/])
+        await expect(c).toHaveAccessibleDescription(/남음 주의 −₩/)
         const cb = (await c.boundingBox())!
         for (const r of await rows.all()) {
           const rb = (await r.boundingBox())!

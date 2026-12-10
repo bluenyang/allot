@@ -3,8 +3,9 @@ import { accountIn, accountLeft, accountShort } from '@allot/core/money-flow'
 import { computed } from 'vue'
 
 import { kitIcon } from '../../../components/home/useHome'
+import type { FlowRow } from '../../../components/ui/flow-ribbons'
 import type { IconName } from '../../../components/ui/icons'
-import { ink, type Tone } from '../../../components/ui/tone'
+import { ink, mark, type Tone } from '../../../components/ui/tone'
 import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
 import { dateLabel } from '../../../lib/flow-look'
@@ -17,7 +18,7 @@ export interface MapCard {
   tag?: string
   /** a card's date line under its rows, when it is not `sub` (a spending's: D-day and its date) */
   when?: string
-  rows?: { label: string; value: string; color?: string; strong?: boolean }[]
+  rows?: FlowRow[]
   id: string
   col: number
   source?: string
@@ -27,8 +28,6 @@ export interface MapCard {
   icon: IconName
   tone: Tone | 'none'
   dashed?: boolean
-  /** an account whose balance at the month's end is below zero (spec 026 R-3): the deep warning and a 잔액 row */
-  deep?: boolean
   depth: number
   type: 'in' | 'acc' | 'out' | 'tg'
   kind: string
@@ -49,6 +48,13 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
   /** Every card of the map reads the same (user, 2026-12-08): its amount as a labelled row in its meaning's fixed colour
    *  (들어옴 the income's, 빠짐 the spending's); an income's and a spending's date stays as it was, under it at the right. */
   const L = (koText: string, enText: string) => (ko.value ? koText : enText)
+  /** a money row (the user's mock, 2026-12-10): its meaning's dot, the amount in ink, grey at ₩0 */
+  const moneyRow = (label: string, amount: number, tone: Tone): FlowRow => ({
+    label,
+    value: fmtMoney(amount),
+    dot: mark(tone),
+    color: amount === 0 ? 'text-ink-3' : 'text-ink',
+  })
   const mapCards = computed<MapCard[]>(() => {
     const x = f.value
     const out: MapCard[] = []
@@ -57,7 +63,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       if (!i.amount) continue
       out.push({
         ...(i.extra ? {} : { tag: i.received !== null ? t('mf.received') : t('mf.expected') }),
-        rows: [{ label: L('들어옴', 'In'), value: fmtMoney(i.amount), color: ink('in') }],
+        rows: [moneyRow(L('들어옴', 'In'), i.amount, 'in')],
         id: i.id,
         col: 0,
         name: i.name ?? t('flow.salary'),
@@ -95,32 +101,47 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       const inAmt = accountIn(a)
       const leftAmt = accountLeft(x, a)
       const kept = groupOf(acc) !== null
-      // fixed colours on every card (user, 2026-12-08; the ribbons keep the colour of where the money came from):
-      // 들어옴 the income's; 이체 (sent on to other accounts) 보냄's; 나감 (paid out to spending cards) 빠짐's — all four
-      // rows on every account, ₩0 included (user, 2026-12-09); 남음 — 들어옴 − 이체 − 나감 — in the month bar's colour
-      // for it: 저축's in a saving or investing account, 여유's in the others (below zero, the warning's).
+      // every account card (the user's mock, 2026-12-10; ₩0 included, 2026-12-09): 들어옴 · 이체 · 나감, each with its
+      // meaning's dot (들어옴 the income's, 이체 보냄's, 나감 빠짐's); then, under a line, 남음 — 들어옴 − 이체 − 나감 — in the
+      // month bar's colour for it (저축's in a saving or investing account, 여유's in the others, grey at ₩0) and 잔액, the
+      // balance at the month's end (spec 026 R-2).
       const spent = x.links
         .filter((l) => l.from === a.id && outgoIds.has(l.to))
         .reduce((s, l) => s + l.amount, 0)
       const sent = inAmt - spent - leftAmt
-      // short (its own 여유 below zero, the kept money aside): the warning's colour, as the bar draws the shortfall
-      const leftInk =
-        leftAmt < 0 || accountShort(x, a) ? 'text-warn-ink' : kept ? ink('keep') : ink('rest')
-      const rows = [
-        { label: L('들어옴', 'In'), value: fmtMoney(inAmt), color: ink('in') },
-        { label: L('이체', 'Sent'), value: fmtMoney(sent), color: ink('out') },
-        { label: L('나감', 'Out'), value: fmtMoney(spent), color: ink('spend') },
-        { label: L('남음', 'Left'), value: fmtMoney(leftAmt), color: leftInk },
-      ]
-      // spec 026 R-3, D-4: the balance at the month's end below zero — the deep warning and its row under 남음; at zero or
-      // above, the card is as before (R-4)
+      // short (its own 여유 below zero, the kept money aside): 주의 and the warning's ink, as the bar draws the shortfall;
+      // a balance below zero: 경고 and the danger's red (spec 026 R-3; the user chose red, 2026-12-10)
+      const short = leftAmt < 0 || accountShort(x, a)
       const bal = endBalance.value.get(a.id) ?? 0
-      const deep = bal < 0
-      if (deep)
-        rows.push({ label: L('잔액', 'Balance'), value: fmtMoney(bal), color: 'text-warn-ink' })
+      const rows: FlowRow[] = [
+        moneyRow(L('들어옴', 'In'), inAmt, 'in'),
+        moneyRow(L('이체', 'Sent'), sent, 'out'),
+        moneyRow(L('나감', 'Out'), spent, 'spend'),
+        {
+          label: L('남음', 'Left'),
+          value: fmtMoney(leftAmt),
+          strong: true,
+          split: true,
+          color: short
+            ? 'text-warn-ink'
+            : leftAmt === 0
+              ? 'text-ink-3'
+              : kept
+                ? ink('keep')
+                : ink('rest'),
+          ...(short ? { badge: { text: L('주의', 'Watch'), tone: 'warn' as const } } : {}),
+        },
+        {
+          label: L('잔액', 'Balance'),
+          value: fmtMoney(bal),
+          strong: true,
+          split: true,
+          color: bal < 0 ? 'text-danger' : 'text-ink',
+          ...(bal < 0 ? { badge: { text: L('경고', 'Alert'), tone: 'danger' as const } } : {}),
+        },
+      ]
       out.push({
         rows,
-        ...(deep ? { deep: true } : {}),
         id: a.id,
         col: col.get(a.id)!,
         ...(source ? { source } : {}),
@@ -141,7 +162,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         // what fills a spending card (user, 2026-12-08): how many items it holds, whether their real amounts are all
         // written (확인됨) or not yet (예상), and the days left to its date
         rows: [
-          { label: L('빠짐', 'Out'), value: fmtMoney(o.amount), color: ink('spend') },
+          moneyRow(L('빠짐', 'Out'), o.amount, 'spend'),
           // 항목 counts the card's own items; a card whose items are all counted in another card (a card's bill) shows
           // 항목 0건 and says so, not an empty card (design review 2026-12-09)
           ...(o.items.length || o.moved.length
