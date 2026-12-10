@@ -62,8 +62,9 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
   short (the user, 2026-12-10; the word stays for a screen reader);
   **two steps of warning** (spec 026, the user 2026-12-10): a card whose own 여유 is below zero is the warning above
   (`--warn` border, `--warn-bg` ground: the month takes more than it brings); a card whose balance at the month's end is
-  below zero — from its last balance record, from 0 without one — is the deep warning: `--warn-ink` border,
-  `--warn-line` ground and a 잔액 row under 남음 in `--warn-ink`. Red stays spending's; there is no other colour for it;
+  below zero — from its last balance record, from 0 without one — is the deep warning: a 2px `--warn-ink` border
+  on the warning's ground (`--warn-bg`; a darker ground took the rows below 4.5:1, review 2026-12-10) and a 잔액 row
+  under 남음 in `--warn-ink`. Red stays spending's; there is no other colour for it;
   a spending card reads 빠짐 (`--out`): the money leaves the assets there. 나감 and 빠짐 are two words on purpose (the
   user, 2026-12-08): an account sends money out to be spent, a spending card is where it is spent.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.
