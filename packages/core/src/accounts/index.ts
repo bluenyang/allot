@@ -10,6 +10,6 @@ export {
   yearContribution,
 } from './goals.ts'
 export { coverInto, monthPlan } from './moves.ts'
-export { goalMonth, lastBalance, projectAccount } from './projection.ts'
+export { goalMonth, lastBalance, monthEndBalance, projectAccount } from './projection.ts'
 export { maturityAlerts, maturityAmount, maturityOf, monthsBetween } from './maturity.ts'
 export { transfersIn } from './transfers.ts'

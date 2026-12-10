@@ -1074,3 +1074,33 @@
   valid_while:
     - rule: "apps/web/src/components/spend/CurrencyPick.vue: Beside the amount it keeps its own width"
     - file: "apps/web/src/components/spend/CurrencyPick.vue"
+- file: packages/core/tests/month-end-balance.test.ts
+  title: "spec 026 D-2: without a record the month starts at 0 — in 200,000, out 500,000: −300,000"
+  reason: "spec 026 (balance on flow) R-2, D-2: the month-end balance the flow cards read -> guards accounts/projection.ts monthEndBalance"
+  valid_while:
+    - spec: "026"
+    - file: "packages/core/src/accounts/projection.ts"
+- file: packages/core/tests/month-end-balance.test.ts
+  title: "spec 026 D-2: with a record in the month, the same as the account sheet’s forecast"
+  reason: "spec 026 (balance on flow) R-2, D-2: the month-end balance the flow cards read -> guards accounts/projection.ts monthEndBalance"
+  valid_while:
+    - spec: "026"
+    - file: "packages/core/src/accounts/projection.ts"
+- file: packages/core/tests/month-end-balance.test.ts
+  title: "spec 026 D-2: a record written after the month does not reach back; the month counts from 0"
+  reason: "spec 026 (balance on flow) R-2, D-2: the month-end balance the flow cards read -> guards accounts/projection.ts monthEndBalance"
+  valid_while:
+    - spec: "026"
+    - file: "packages/core/src/accounts/projection.ts"
+- file: packages/core/tests/month-end-balance.test.ts
+  title: "spec 026 R-1: a record below zero counts on as it is"
+  reason: "spec 026 (balance on flow) R-2, D-2: the month-end balance the flow cards read -> guards accounts/projection.ts monthEndBalance"
+  valid_while:
+    - spec: "026"
+    - file: "packages/core/src/accounts/projection.ts"
+- file: packages/core/tests/month-end-balance.test.ts
+  title: "spec 026 D-2: of two records the last one up to the month counts; the account the transfer reaches gets it"
+  reason: "spec 026 (balance on flow) R-2, D-2: the month-end balance the flow cards read -> guards accounts/projection.ts monthEndBalance"
+  valid_while:
+    - spec: "026"
+    - file: "packages/core/src/accounts/projection.ts"
