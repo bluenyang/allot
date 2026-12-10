@@ -13,7 +13,11 @@ export const ym = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'monthFormat')
 export const INT_MAX = 2_147_483_647
 export const won = z.number().int().min(0).max(INT_MAX, 'amountTooBig')
 /** A balance, which may be below zero (an overdraft; spec 026 R-1): the integer column's range both ways. */
-export const signedWon = z.number().int().min(-INT_MAX, 'amountTooBig').max(INT_MAX, 'amountTooBig')
+export const signedWon = z
+  .number()
+  .int()
+  .min(-INT_MAX, 'amountTooSmall')
+  .max(INT_MAX, 'amountTooBig')
 export const day = z.number().int().min(1).max(31)
 export const text = z.string().trim()
 export const optText = z.string().trim().optional()
