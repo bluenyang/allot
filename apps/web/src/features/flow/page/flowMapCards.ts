@@ -45,10 +45,11 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
   const { endBalance } = useFlowBalance(core)
   /** The map's ribbons: an income into its account, money between accounts, an account into its outgo cards (the pooling of an income goes back to the pay account and is said in the box, not drawn). */
   const mapLinks = computed(() => f.value.links.filter((l) => l.kind !== 'pool' && l.amount > 0))
-  /** Every card of the map reads the same (user, 2026-12-08): its amount as a labelled row in its meaning's fixed colour
-   *  (들어옴 the income's, 빠짐 the spending's); an income's and a spending's date stays as it was, under it at the right. */
+  /** Every card of the map reads its amounts as labelled rows (user, 2026-12-08): an income's and a spending's in its
+   *  meaning's fixed colour (들어옴 the income's, 빠짐 the spending's), with its date under it at the right as before; an
+   *  account's as the user's mock of 2026-12-10 (`moneyRow`, then 남음 and 잔액). */
   const L = (koText: string, enText: string) => (ko.value ? koText : enText)
-  /** a money row (the user's mock, 2026-12-10): its meaning's dot, the amount in ink, grey at ₩0 */
+  /** an account card's money row (the user's mock, 2026-12-10): its meaning's dot, the amount in ink, grey at ₩0 */
   const moneyRow = (label: string, amount: number, tone: Tone): FlowRow => ({
     label,
     value: fmtMoney(amount),
@@ -63,7 +64,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       if (!i.amount) continue
       out.push({
         ...(i.extra ? {} : { tag: i.received !== null ? t('mf.received') : t('mf.expected') }),
-        rows: [moneyRow(L('들어옴', 'In'), i.amount, 'in')],
+        rows: [{ label: L('들어옴', 'In'), value: fmtMoney(i.amount), color: ink('in') }],
         id: i.id,
         col: 0,
         name: i.name ?? t('flow.salary'),
@@ -136,7 +137,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
           value: fmtMoney(bal),
           strong: true,
           split: true,
-          color: bal < 0 ? 'text-danger' : 'text-ink',
+          color: bal < 0 ? 'text-danger' : bal === 0 ? 'text-ink-3' : 'text-ink',
           ...(bal < 0 ? { badge: { text: L('경고', 'Alert'), tone: 'danger' as const } } : {}),
         },
       ]
@@ -162,7 +163,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         // what fills a spending card (user, 2026-12-08): how many items it holds, whether their real amounts are all
         // written (확인됨) or not yet (예상), and the days left to its date
         rows: [
-          moneyRow(L('빠짐', 'Out'), o.amount, 'spend'),
+          { label: L('빠짐', 'Out'), value: fmtMoney(o.amount), color: ink('spend') },
           // 항목 counts the card's own items; a card whose items are all counted in another card (a card's bill) shows
           // 항목 0건 and says so, not an empty card (design review 2026-12-09)
           ...(o.items.length || o.moved.length
