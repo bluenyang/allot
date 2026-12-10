@@ -85,6 +85,7 @@ export const bankAccount = pgTable(
 /**
  * A balance written down on a date (spec 013 S-6): the projection starts from the last one. `deposit` is money put in at
  * once that day (a maturity payout, …): the yearly contribution counts it (review 1 F-12, user: "잔액 기록에 '넣은 돈' 표시").
+ * The balance may be below zero (an overdraft; spec 026 R-1); the deposit may not.
  */
 export const accountBalance = pgTable(
   'account_balance',
@@ -107,7 +108,6 @@ export const accountBalance = pgTable(
       columns: [t.userId, t.accountId],
       foreignColumns: [bankAccount.userId, bankAccount.id],
     }).onDelete('cascade'),
-    check('account_balance_amount_nonneg', sql`${t.amount} >= 0`),
   ],
 )
 

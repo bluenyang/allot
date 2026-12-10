@@ -30,7 +30,7 @@ const bal = useEditor(
   (b) =>
     !/^\d{4}-\d{2}-\d{2}$/.test(b.date)
       ? t('accounts.balance.needDate')
-      : typeof b.amount !== 'number' || !(b.amount >= 0)
+      : typeof b.amount !== 'number' || !Number.isFinite(b.amount)
         ? t('accounts.balance.needAmount')
         : null,
 )

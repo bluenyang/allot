@@ -223,7 +223,8 @@ export async function createLivingCards(S) {
   )
   await refused('/api/balances', { ...bl, date: '2090-02-30' }, 'date 2090-02-30')
   await refused('/api/balances', { ...bl, date: '2090-02' }, "date '2090-02'")
-  await refused('/api/balances', { ...bl, amount: -1 }, 'amount -1')
+  // spec 026 R-1: a balance below zero is taken (tests/api/balance-signed.mjs); a fraction is still refused
+  await refused('/api/balances', { ...bl, amount: -1.5 }, 'amount -1.5')
   await refused(
     '/api/balances',
     { ...bl, accountId: 'no-such-account' },
