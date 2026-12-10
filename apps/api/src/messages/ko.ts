@@ -83,6 +83,7 @@ export const ko = {
   // validation (zod)
   dateInvalid: '없는 날짜예요.',
   amountTooBig: '금액이 너무 커요.',
+  amountTooSmall: '금액이 너무 작아요.',
   hexColor: '색은 #RRGGBB 형식이에요.',
   holidayNameReq: '공휴일 이름을 입력해 주세요.',
   ruleOrDate: '반복 규칙(RRULE)이나 날짜(RDATE) 중 하나는 있어야 해요.',

@@ -88,6 +88,7 @@ export const en: Record<MsgKey, string> = {
   proposalAccount: 'This account cannot be used right now.',
   dateInvalid: 'That date does not exist.',
   amountTooBig: 'The amount is too large.',
+  amountTooSmall: 'The amount is too small.',
   hexColor: 'Colors use the #RRGGBB format.',
   holidayNameReq: 'Enter a holiday name.',
   ruleOrDate: 'A holiday needs a recurrence rule (RRULE) or dates (RDATE).',
