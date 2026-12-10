@@ -89,7 +89,7 @@ test('(spec 026 R-1) the balance dialog saves a balance below zero and one above
       await acc.getByTestId('add-balance').click()
       const d = sheet(page, '잔액 기록 추가')
       await fillDate(fld(d, '날짜'), date)
-      await d.getByLabel('잔액', { exact: true }).fill(typed)
+      await d.getByRole('textbox', { name: /^잔액/ }).fill(typed)
       await saveSheet(page, '잔액 기록 추가')
       const made = (await state(request)).balances.filter((b) => !before.has(b.id))
       expect(

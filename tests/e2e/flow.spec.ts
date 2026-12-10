@@ -305,23 +305,39 @@ test.describe.serial('자금 흐름', () => {
     const payId = (await state(request)).settings.payAccountId
     if (!payId) throw new Error('the test account has no pay account')
     await page.setViewportSize({ width: 1440, height: 900 })
-    await withSpendings(request, [lump(`${MARK}-short`, 900_000_000, 'salary')], async () => {
-      await open(page)
-      const c = node(page, `ac:${payId}`)
-      await expect(c).toHaveClass(/border-warn/)
-      // the word is for a screen reader only: no alert icon and no line of its own
-      await expect(c.locator(':not([data-node-icon]) > svg[data-ic]')).toHaveCount(0)
-      await expect(c.locator('.sr-only')).toHaveText('모자람')
-      await expect(c).toHaveAccessibleDescription(/^모자람 /)
-      const rows = c.locator('[id$="-r"] > span')
-      await expect(rows).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*−₩/])
-      const cb = (await c.boundingBox())!
-      for (const r of await rows.all()) {
-        const rb = (await r.boundingBox())!
-        expect(rb.y + rb.height, `${await r.innerText()} inside the card`).toBeLessThanOrEqual(
-          cb.y + cb.height,
-        )
-      }
+    // spec 026: a balance that holds the short month at or above zero, so the card is the short month's (without a
+    // record it would count from 0 and be the deep warning, balance-on-flow.spec.ts)
+    const ym = thisYm()
+    const end = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0)).getUTCDate()
+    const bal = await api(request, 'POST', '/api/balances', {
+      accountId: payId,
+      date: `${ym}-${end}`,
+      amount: 900_000_000,
+      deposit: null,
+      note: MARK,
     })
+    expect(bal.status, 'POST balance').toBe(201)
+    try {
+      await withSpendings(request, [lump(`${MARK}-short`, 900_000_000, 'salary')], async () => {
+        await open(page)
+        const c = node(page, `ac:${payId}`)
+        await expect(c).toHaveClass(/border-warn(?!-)/)
+        // the word is for a screen reader only: no alert icon and no line of its own
+        await expect(c.locator(':not([data-node-icon]) > svg[data-ic]')).toHaveCount(0)
+        await expect(c.locator('.sr-only')).toHaveText('모자람')
+        await expect(c).toHaveAccessibleDescription(/^모자람 /)
+        const rows = c.locator('[id$="-r"] > span')
+        await expect(rows).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*−₩/])
+        const cb = (await c.boundingBox())!
+        for (const r of await rows.all()) {
+          const rb = (await r.boundingBox())!
+          expect(rb.y + rb.height, `${await r.innerText()} inside the card`).toBeLessThanOrEqual(
+            cb.y + cb.height,
+          )
+        }
+      })
+    } finally {
+      await api(request, 'DELETE', `/api/balances/${(bal.json as { id: string }).id}`)
+    }
   })
 })
