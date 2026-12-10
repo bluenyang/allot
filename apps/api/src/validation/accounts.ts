@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { type MsgKey } from '../messages'
-import { date, ym, INT_MAX, won, day, text, dayShift } from './common'
+import { date, ym, INT_MAX, won, signedWon, day, text, dayShift } from './common'
 import { short, memo, last4, ratio, phaseAmounts, icon } from './plan'
 
 // The fields up to 0.1.6 stay as they were (name, role, inflow, outflow); the rest are optional, so a
@@ -150,7 +150,7 @@ export const monthAdjust = z.object({
 export const balance = z.object({
   accountId: text.min(1),
   date,
-  amount: won,
+  amount: signedWon,
   deposit: won.nullable().optional(),
   note: memo,
 })

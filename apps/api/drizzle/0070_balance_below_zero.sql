@@ -1,0 +1,1 @@
+ALTER TABLE "account_balance" DROP CONSTRAINT "account_balance_amount_nonneg";
