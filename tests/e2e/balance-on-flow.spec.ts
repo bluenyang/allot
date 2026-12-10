@@ -121,7 +121,8 @@ test('(spec 026 R-3, R-5) a balance below zero at the month’s end: the deep lo
       await openFlow(page)
       const c = node(page, `ac:${pay}`)
       await expect(c).toHaveClass(/border-warn-ink/)
-      await expect(c).toHaveClass(/bg-warn-line/)
+      await expect(c).toHaveClass(/border-2/)
+      await expect(c).toHaveClass(/bg-warn-soft/)
       await expect(rowsOf(c)).toHaveText([
         /^들어옴/,
         /^이체/,

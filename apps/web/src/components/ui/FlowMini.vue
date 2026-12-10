@@ -17,7 +17,7 @@ export interface MiniCard {
   amount: string
   value: number
   warn?: string
-  /** the balance at the month's end below zero (spec 026 D-3): the warning's deep border and ground */
+  /** the balance at the month's end below zero (spec 026 D-3): a 2px border in the warning's deep ink on the warning's ground */
   deep?: boolean
   amountColor?: string
   dashed?: boolean
@@ -77,7 +77,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
         {
           'on border-2! border-brand! shadow-[0_0_0_4px_var(--brand-bg)]': selected === head.key,
           'warn border! border-warn! bg-warn-soft!': !!head.warn && !head.deep,
-          'border! border-warn-ink! bg-warn-line!': !!head.deep,
+          'border-2! border-warn-ink! bg-warn-soft!': !!head.deep,
         },
       ]"
       :aria-pressed="selected === head.key ? 'true' : 'false'"
