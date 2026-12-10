@@ -191,3 +191,22 @@ test('(spec 026 R-4) a short month whose balance holds: 남음 says 주의, 잔�
     },
   )
 })
+
+test('(spec 026 R-3) on a phone the account’s head card says 경고 before its amount when its balance is below zero', async ({
+  page,
+  request,
+}) => {
+  const pay = await payId(request)
+  await withBalance(
+    request,
+    { accountId: pay, date: lastDay(thisYm()), amount: -900_000_000 },
+    async () => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto('/flow')
+      await expect(page.getByTestId('flow')).toBeVisible()
+      const head = page.getByTestId('flow-mini').locator(`button[data-node="ac:${pay}"]`).first()
+      await expect(head.locator('[data-badge]')).toHaveText('경고')
+      await expect(head.locator('[data-badge]')).toHaveClass(/bg-danger-soft/)
+    },
+  )
+})

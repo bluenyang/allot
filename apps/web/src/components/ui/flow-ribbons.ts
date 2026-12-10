@@ -102,4 +102,5 @@ export const edge = (n: FlowNode, pick: boolean | undefined, selected: string | 
         : n.kind !== undefined
           ? 'border border-line'
           : 'border border-line-2'
+/** a card's ground: the warning's for a dashed or short card, else the card's */
 export const ground = (n: FlowNode) => (n.dashed || n.warn ? 'bg-warn-soft' : 'bg-card')
