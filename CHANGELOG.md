@@ -6,18 +6,21 @@ database before an upgrade that names one.
 
 ## 0.2.0-fix.1 — 2026-12-11
 
-Fixes for 0.2.0 and the balance on Money flow. Migration 0070 drops the rule that a balance record is 0 or more: back
-up first; going back to 0.2.0 needs the records below zero deleted first (or that backup).
+Fixes for 0.2.0 and each account's balance on 흐름. Migration 0070 drops the rule that a balance record is 0 or more:
+back up first. 0.2.0 still runs on that database; it only refuses to save a balance record below zero.
 
-- **The amount field is back** in 지출 추가, 구독 추가 and 플랜 전환 예약: the currency choice beside it had taken the
-  whole row and left the amount field about 20px wide. Each currency choice keeps its label on one line.
-- **A balance record may be below zero** (an overdraft): on the account's sheet, in the API (`/api/balances`, −2,147,483,647
-  to 2,147,483,647; the money put in at once stays 0 or more) and in the MCP tools.
-- **Money flow's account cards** read 들어옴 · 이체 · 나감 with their meaning's dot, then 남음 and 잔액 — the balance at
-  the month's end, from the last balance record (from 0 without one), the same as the account's forecast. A month that
+- **The amount field is back** in the spending, subscription and plan-change editors (지출 추가 · 수정, 구독 추가 ·
+  수정, 플랜 전환 예약): the currency choice beside it had taken the whole row and left the amount field about 20px
+  wide. Each currency choice keeps its label on one line.
+- **A balance record may be below zero** (an overdraft): on the account's sheet, in the API (`/api/balances`,
+  −2,147,483,647 to 2,147,483,647; the money put in at once stays 0 or more) and in the MCP tools.
+- **흐름's account cards** read 들어옴 · 이체 · 나감 with their meaning's dot, then 남음 and 잔액 — the balance at the
+  month's end, from the last balance record (from 0 without one), the same as the account's forecast. A month that
   takes more than it brings says 주의 beside 남음; a balance below zero says 경고 beside 잔액, in red. The 모자람 line
-  above the card's name is gone, and the card keeps its plain look. The phone's head card carries the same badge, and
-  the box's month-end balance shows a balance below zero as it is.
+  above the card's name is gone, and the card keeps its plain look. On a phone, an account's head card shows 경고
+  before its amount (the pay account's also 주의).
+- **The picked account's box**: the month-end balance shows a balance below zero as it is, and the pay account's box
+  shows it too, under 이달 여유 (which no longer ends in 모자람).
 
 ## 0.2.0 — 2026-12-09
 
