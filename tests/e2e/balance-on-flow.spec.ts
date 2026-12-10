@@ -93,14 +93,14 @@ test('(spec 026 R-1) the balance dialog saves a balance below zero and one above
       await d.getByRole('textbox', { name: /^잔액/ }).fill(typed)
       await saveSheet(page, '잔액 기록 추가')
       const made = (await state(request)).balances.filter((b) => !before.has(b.id))
-      expect(
-        made.map((b) => b.amount),
-        `${typed} is stored`,
-      ).toContain(want)
       for (const b of made) {
         before.add(b.id)
         mine.push(b.id)
       }
+      expect(
+        made.map((b) => b.amount),
+        `${typed} is stored`,
+      ).toContain(want)
     }
     await expect(acc.getByTestId('balance-table')).toContainText('−₩150,000')
     await expect(acc.getByTestId('balance-table')).toContainText('₩250,000')
