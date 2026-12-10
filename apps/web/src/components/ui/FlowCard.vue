@@ -55,7 +55,7 @@ const dId = useId()
       v-if="n.kind !== undefined"
       class="flex min-w-0 flex-1 flex-col gap-0.75 self-stretch"
     >
-      <!-- short: the warning's ground, border and amount say it; the word only for a screen reader (user, 2026-12-10) -->
+      <!-- a card in the warning look (not an account card: those say 주의 and 경고 in their rows) names it for a screen reader -->
       <span
         v-if="n.warn"
         :id="`${dId}-s`"
@@ -82,7 +82,7 @@ const dId = useId()
           >{{ n.type }}</small
         ></span
       >
-      <!-- the rows from the top: a card of four rows beside one of five (a 잔액 row, spec 026) keeps its rows together -->
+      <!-- the rows from the top: a card shorter than the map's tallest keeps its rows together -->
       <span
         v-if="n.rows"
         :id="`${dId}-r`"

@@ -1112,7 +1112,7 @@
     - file: "apps/web/src/features/flow/dialogs/components/BalanceDialogs.vue"
 - file: tests/e2e/balance-on-flow.spec.ts
   title: "(spec 026 R-3, R-5) a balance below zero at the month’s end: 잔액 in red with 경고 beside it, every row inside the plain card; the box says the same number"
-  reason: "spec 026 R-3, R-5: the deep warning and the box's month-end line -> guards flowMapCards.ts"
+  reason: "spec 026 R-3, R-5: 잔액 below zero in red with 경고, and the box's month-end line -> guards flowMapCards.ts"
   valid_while:
     - spec: "026"
     - file: "apps/web/src/features/flow/page/flowMapCards.ts"
@@ -1124,7 +1124,13 @@
     - file: "apps/web/src/features/flow/page/useFlowBalance.ts"
 - file: tests/e2e/balance-on-flow.spec.ts
   title: "(spec 026 R-4) a short month whose balance holds: 남음 says 주의, 잔액 has no badge, the card keeps its plain look"
-  reason: "spec 026 R-4: the plain warning stays when the balance holds -> guards flowMapCards.ts"
+  reason: "spec 026 R-4: 주의 on 남음 alone when the balance holds -> guards flowMapCards.ts"
   valid_while:
     - spec: "026"
     - file: "apps/web/src/features/flow/page/flowMapCards.ts"
+- file: tests/e2e/balance-on-flow.spec.ts
+  title: "(spec 026 R-3) on a phone the account’s head card says 경고 before its amount when its balance is below zero"
+  reason: "spec 026 R-3, D-3: the phone's head card carries the same badge as the map's card -> guards FlowMini.vue"
+  valid_while:
+    - spec: "026"
+    - file: "apps/web/src/components/ui/FlowMini.vue"
