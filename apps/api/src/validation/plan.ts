@@ -111,6 +111,11 @@ export const planEvent = z.object({
  * outside the kit's list is kept and drawn as the default icon; it is not refused.
  */
 export const icon = z.string().trim().min(1).max(40)
+/**
+ * The tag colour of an account or an outgo card on the flow map (spec 027 R-3, D-3): one of the eight names, nothing else
+ * (a new field: no input taken before is refused). The screens turn the name into the kit's own classes only.
+ */
+export const tagColor = z.enum(['rose', 'plum', 'sky', 'lime', 'yellow', 'olive', 'brown', 'slate'])
 
 /**
  * A screen's list of operations, applied as one change set (spec 019 S-15, S-16, `POST /api/batch`): 1..500 of them;

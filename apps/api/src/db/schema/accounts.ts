@@ -56,9 +56,15 @@ export const bankAccount = pgTable(
     afterMaturity: text('after_maturity').notNull().default(''),
     /** The icon the screens draw for it (spec 019 S-19): a kit icon name; null = the default of its kind. */
     icon: text('icon'),
+    /** Its tag colour on the flow map (spec 027 R-3, D-3): one of TAG_COLORS; null = none. */
+    color: text('color'),
   },
   (t) => [
     unique('bank_account_user_id_id').on(t.userId, t.id),
+    check(
+      'bank_account_color',
+      sql`${t.color} is null or ${t.color} in ('rose', 'plum', 'sky', 'lime', 'yellow', 'olive', 'brown', 'slate')`,
+    ),
     check(
       'bank_account_icon_len',
       sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`,
@@ -181,6 +187,8 @@ export const outgoCard = pgTable(
     kind: text('kind').$type<'regular' | 'general' | 'deposit'>().notNull(),
     name: text('name').notNull(),
     icon: text('icon'),
+    /** Its tag colour on the flow map (spec 027 R-3, D-3): one of TAG_COLORS; null = none. */
+    color: text('color'),
     sourceAccountId: text('source_account_id'),
     sourceIncome: text('source_income'),
     depositAccountId: text('deposit_account_id'),
@@ -190,6 +198,10 @@ export const outgoCard = pgTable(
     unique('outgo_card_user_id_id').on(t.userId, t.id),
     check('outgo_card_kind', sql`${t.kind} in ('regular', 'general', 'deposit')`),
     check('outgo_card_icon_len', sql`${t.icon} is null or char_length(${t.icon}) between 1 and 40`),
+    check(
+      'outgo_card_color',
+      sql`${t.color} is null or ${t.color} in ('rose', 'plum', 'sky', 'lime', 'yellow', 'olive', 'brown', 'slate')`,
+    ),
     check(
       'outgo_card_one_source',
       sql`(${t.sourceAccountId} is null) <> (${t.sourceIncome} is null)`,

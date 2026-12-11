@@ -10,6 +10,19 @@ export type BudgetGroup = 'saving' | 'invest'
 /** What an account is for (spec 023 R-1). The pay account shows as 'pay' whatever it holds. */
 export type AccountUse = 'living' | 'subs' | 'saving' | 'invest' | 'other'
 
+/** The tag colours of an account or an outgo card on the flow map (spec 027 R-3, D-3). */
+export const TAG_COLORS = [
+  'rose',
+  'plum',
+  'sky',
+  'lime',
+  'yellow',
+  'olive',
+  'brown',
+  'slate',
+] as const
+export type TagColor = (typeof TAG_COLORS)[number]
+
 export interface Account {
   id: string
   name: string
@@ -37,6 +50,8 @@ export interface Account {
   amounts?: Record<string, number>
   /** A kit icon name (spec 019 S-19); null or left out = the default of its kind. */
   icon?: string | null
+  /** Its tag colour on the flow map (spec 027 R-3); null or left out = none. */
+  color?: TagColor | null
 }
 
 /**
@@ -77,6 +92,8 @@ export interface OutgoCard {
   kind: 'regular' | 'general' | 'deposit'
   name: string
   icon?: string | null
+  /** Its tag colour on the flow map (spec 027 R-3); null or left out = none. */
+  color?: TagColor | null
   sourceAccountId?: string | null
   sourceIncome?: string | null
   depositAccountId?: string | null

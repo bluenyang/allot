@@ -118,6 +118,7 @@ function outgoCardView(d: Data, c: OutgoCard) {
     kind: c.kind,
     name: c.name,
     icon: c.icon ?? null,
+    color: c.color ?? null,
     source: c.sourceAccountId
       ? { accountId: c.sourceAccountId, account: accName(c.sourceAccountId) }
       : { income: c.sourceIncome ?? null, name: income },

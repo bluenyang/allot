@@ -135,6 +135,7 @@ export const pendingEn = {
       reason: 'Reason',
       afterMaturity: 'After maturity',
       icon: 'Icon',
+      color: 'Tag colour',
       amountMode: 'Amount mode',
       sendsCardBills: 'Also sends · card bills and refills',
       sendsTransfers: 'Also sends · regular transfers',

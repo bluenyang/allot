@@ -107,6 +107,7 @@ export function accountList(d: Data, now: Date, months = 12) {
         annualLimitKrw: limit,
         ...(a.note ? { note: a.note } : {}),
         icon: a.icon ?? null,
+        color: a.color ?? null,
         balances: recs.map((b) => ({
           id: b.id,
           date: b.date,
