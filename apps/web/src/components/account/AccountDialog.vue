@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { splitOf, ymLabel } from '@allot/core/calc'
+import type { Account } from '@allot/core/data/types'
 import { toRefs } from 'vue'
 
 import AccountStepAmount from '../../features/account/components/AccountStepAmount.vue'
@@ -24,7 +25,7 @@ import Note from '../ui/Note.vue'
 // as it did) — the dialog says so first. A stopped account (stopFrom) can be sent to again (다시 보내기). The API decides
 // what is valid and its message is shown; delete asks first and says what goes with the account.
 const props = defineProps<AccountDialogProps>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; saved: [row: Account] }>()
 
 const form = useAccountForm(props, emit)
 const { ed, edit, step, title, steps, startGroup, isNew, askDel, delAmount, delTransfers } =
