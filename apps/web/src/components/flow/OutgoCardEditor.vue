@@ -22,6 +22,7 @@ import IconPicker from '../ui/IconPicker.vue'
 import Note from '../ui/Note.vue'
 import ReadValue from '../ui/ReadValue.vue'
 import Seg from '../ui/Seg.vue'
+import TagColorPicker from '../ui/TagColorPicker.vue'
 import TextInput from '../ui/TextInput.vue'
 
 const props = defineProps<{
@@ -82,6 +83,18 @@ const {
         can-def
         :note="t('fa.oc.iconNote')"
         @def="edit.icon = null"
+      />
+    </Field>
+    <Field
+      class="gap-2!"
+      :label="t('tagColor.label')"
+      :hint="t('tagColor.hint')"
+      as-button
+    >
+      <TagColorPicker
+        :model-value="edit.color ?? null"
+        :label="t('tagColor.label')"
+        @update:model-value="edit.color = $event"
       />
     </Field>
     <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5 max-[760px]:grid-cols-[1fr]">

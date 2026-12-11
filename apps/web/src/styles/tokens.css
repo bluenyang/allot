@@ -71,6 +71,23 @@
   --danger-bg: #fbe7e5;
   --bal: #5b6170;
   --bal-ink: #3a3f4a;
+  /* spec 027 R-3: tag colours of an account or outgo card on the flow map — not meaning colours */
+  --tag-rose: #c2346b;
+  --tag-rose-bg: #fbe8f0;
+  --tag-plum: #9a3fa8;
+  --tag-plum-bg: #f5e9f8;
+  --tag-sky: #1f7fb0;
+  --tag-sky-bg: #e3f2fa;
+  --tag-lime: #4d7f12;
+  --tag-lime-bg: #ecf5df;
+  --tag-yellow: #8a6d00;
+  --tag-yellow-bg: #faf3d6;
+  --tag-olive: #66661c;
+  --tag-olive-bg: #f1f1df;
+  --tag-brown: #8a5a2b;
+  --tag-brown-bg: #f5ece3;
+  --tag-slate: #4f6378;
+  --tag-slate-bg: #e9eef3;
   --bal-bg: #f0f1f4;
   /* 넘친 만큼: 경고색 빗금 */
   --over: repeating-linear-gradient(135deg, var(--warn) 0 4px, var(--warn-bg) 4px 8px);
@@ -174,6 +191,23 @@
     --danger-bg: #351816;
     --bal: #9aa1ae;
     --bal-ink: #bcc1ca;
+    /* spec 027 R-3: tag colours of an account or outgo card on the flow map — not meaning colours */
+    --tag-rose: #f07aa6;
+    --tag-rose-bg: #3a1a27;
+    --tag-plum: #d08be0;
+    --tag-plum-bg: #2f1c35;
+    --tag-sky: #6cc0ea;
+    --tag-sky-bg: #12293a;
+    --tag-lime: #9fd45a;
+    --tag-lime-bg: #1f2d10;
+    --tag-yellow: #e8c94a;
+    --tag-yellow-bg: #33290b;
+    --tag-olive: #c4c46a;
+    --tag-olive-bg: #2a2a12;
+    --tag-brown: #d0a070;
+    --tag-brown-bg: #30231a;
+    --tag-slate: #a8b8ca;
+    --tag-slate-bg: #1f2833;
     --bal-bg: #1f232b;
     --c-living: #9aa1ae;
     --c-living-ink: #bcc1ca;
@@ -260,6 +294,23 @@
   --danger-bg: #351816;
   --bal: #9aa1ae;
   --bal-ink: #bcc1ca;
+  /* spec 027 R-3: tag colours of an account or outgo card on the flow map — not meaning colours */
+  --tag-rose: #f07aa6;
+  --tag-rose-bg: #3a1a27;
+  --tag-plum: #d08be0;
+  --tag-plum-bg: #2f1c35;
+  --tag-sky: #6cc0ea;
+  --tag-sky-bg: #12293a;
+  --tag-lime: #9fd45a;
+  --tag-lime-bg: #1f2d10;
+  --tag-yellow: #e8c94a;
+  --tag-yellow-bg: #33290b;
+  --tag-olive: #c4c46a;
+  --tag-olive-bg: #2a2a12;
+  --tag-brown: #d0a070;
+  --tag-brown-bg: #30231a;
+  --tag-slate: #a8b8ca;
+  --tag-slate-bg: #1f2833;
   --bal-bg: #1f232b;
   --c-living: #9aa1ae;
   --c-living-ink: #bcc1ca;

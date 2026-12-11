@@ -50,4 +50,18 @@ export const iconsKo = {
       tag: '기타',
     },
   },
+  // spec 027 R-3: the tag colour of an account or an outgo card on the flow map
+  tagColor: {
+    label: '이름표 색',
+    none: '기본 (색 없음)',
+    hint: '흐름도에서 이 카드의 아이콘 칸과 윗변이 이 색이에요',
+    rose: '장미',
+    plum: '자두',
+    sky: '하늘',
+    lime: '연두',
+    yellow: '노랑',
+    olive: '올리브',
+    brown: '갈색',
+    slate: '청회색',
+  },
 } as const
