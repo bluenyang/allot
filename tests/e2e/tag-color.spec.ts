@@ -5,6 +5,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 import { MARK as RUN } from './helpers'
+import { lump } from './spending-helpers'
 
 const MARK = `${RUN}-tag`
 type Row = { id: string; name: string } & Record<string, unknown>
@@ -105,19 +106,22 @@ test('(spec 027 R-3) an outgo card draws its own icon and tag colour; saved unch
   page,
   request,
 }) => {
-  const acc = await mappedAccount(request, `${MARK}-src`)
+  // a card is on the map while it holds something: a one-off spending from the salary in this month
+  const spr = await api(request, 'POST', '/api/spendings', lump(`${MARK}-oc-sp`, 5000, 'salary'))
+  expect(spr.status, 'POST spending').toBe(201)
+  const spId = (spr.json as Row).id
   let id = ''
   try {
-    const sp = await api(request, 'POST', '/api/outgo-cards', {
+    const oc = await api(request, 'POST', '/api/outgo-cards', {
       kind: 'general',
       name: `${MARK}-oc`,
       icon: 'gift',
       color: 'plum',
-      sourceAccountId: acc,
-      items: [],
+      sourceIncome: 'salary',
+      items: [{ type: 'spending', id: spId }],
     })
-    expect(sp.status, 'POST outgo card').toBe(201)
-    id = (sp.json as Row).id
+    expect(oc.status, 'POST outgo card').toBe(201)
+    id = (oc.json as Row).id
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/flow')
     const c = node(page, `oc:${id}`)
@@ -132,7 +136,7 @@ test('(spec 027 R-3) an outgo card draws its own icon and tag colour; saved unch
     expect([row.icon, row.color, row.name]).toEqual(['gift', 'plum', `${MARK}-oc`])
   } finally {
     if (id) await api(request, 'DELETE', `/api/outgo-cards/${id}`)
-    await api(request, 'DELETE', `/api/accounts/${acc}`)
+    await api(request, 'DELETE', `/api/spendings/${spId}`)
   }
 })
 
