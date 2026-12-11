@@ -150,7 +150,8 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         id: a.id,
         col: col.get(a.id)!,
         ...(source ? { source } : {}),
-        name: accTitle(a),
+        // spec 027 R-4: the map card of an unset pay account says so (the sentences keep 급여 통장)
+        name: a.pay && !a.accountId ? t('flow.payNameUnset') : accTitle(a),
         sub: t(`mf.kind.${a.kind}`),
         amount: a.pay ? a.left : a.inSum || a.outSum,
         icon: kitIcon(acc ? accountIcon(acc) : 'landmark'),

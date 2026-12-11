@@ -47,7 +47,7 @@ export function useFlowCore() {
   const fig = computed(() => homeFigures(f.value.money))
   const payCard = computed(() => f.value.accounts.find((a) => a.pay)!)
   const payName = computed(() =>
-    f.value.payAccountId ? accName(f.value.payAccountId) : t('flow.payNameUnset'),
+    f.value.payAccountId ? accName(f.value.payAccountId) : t('flow.payName'),
   )
   const ko = computed(() => lang.value !== 'en')
   const shortName = computed(() => t('mf.short'))
