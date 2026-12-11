@@ -1158,3 +1158,22 @@
   valid_while:
     - spec: "027"
     - file: "apps/web/src/features/flow/page/components/BoxOutgo.vue"
+- file: tests/e2e/tag-color.spec.ts
+  title: "(spec 027 R-3) an account’s tag colour: picked in its dialog, on the map’s card and the phone’s, cleared with 기본"
+  reason: "spec 027 R-3: the tag colour picked, drawn and cleared -> guards TagColorPicker.vue"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/components/ui/TagColorPicker.vue"
+- file: tests/e2e/tag-color.spec.ts
+  title: "(spec 027 R-3) an outgo card draws its own icon and tag colour; saved unchanged in its editor, its icon and colour stay"
+  reason: "spec 027 R-3: an outgo card's own icon and colour on the map; saved unchanged keeps them -> guards flowMapCards.ts"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/features/flow/page/flowMapCards.ts"
+- file: tests/e2e/tag-color.spec.ts
+  title: "(spec 027 R-3, input parity) an account in the old shape (an icon, no colour) saved unchanged keeps its icon and gets no colour"
+  reason: "spec 027 R-3; AGENTS.md input parity: an old account saved and read back -> guards AccountStepBasic.vue"
+  valid_while:
+    - spec: "027"
+    - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
+    - file: "apps/web/src/features/account/components/AccountStepBasic.vue"
