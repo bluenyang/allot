@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { type MsgKey } from '../messages'
 import { date, ym, INT_MAX, won, signedWon, day, text, dayShift } from './common'
-import { short, memo, last4, ratio, phaseAmounts, icon } from './plan'
+import { short, memo, last4, ratio, phaseAmounts, icon, tagColor } from './plan'
 
 // The fields up to 0.1.6 stay as they were (name, role, inflow, outflow); the rest are optional, so a
 // client that sends only those keeps the stored values of the others (spec 013 S-11).
@@ -34,6 +34,8 @@ export const account = z
     note: memo,
     amounts: phaseAmounts.optional(),
     icon: icon.nullable().optional(),
+    // spec 027 R-3: the tag colour; left out = as `icon` is for this resource, null = none
+    color: tagColor.nullable().optional(),
   })
   .superRefine((x, ctx) => {
     // Only a Savings / Investment item carries a monthly amount, a ratio or phase amounts.
@@ -102,6 +104,8 @@ export const outgoCard = z
     kind: z.enum(['regular', 'general', 'deposit']),
     name: text.min(1, 'nameReq').max(60),
     icon: icon.nullable().optional(),
+    // spec 027 R-3: the tag colour; left out = as `icon` is for this resource, null = none
+    color: tagColor.nullable().optional(),
     sourceAccountId: text.min(1).nullable().optional(),
     sourceIncome: text.min(1).nullable().optional(),
     depositAccountId: text.min(1).nullable().optional(),

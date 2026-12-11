@@ -42,7 +42,9 @@ export type {
   OutgoCard,
   MonthAdjust,
   Balance,
+  TagColor,
 } from './models/accounts.ts'
+export { TAG_COLORS } from './models/accounts.ts'
 export type {
   IncomeItem,
   IncomeReceipt,

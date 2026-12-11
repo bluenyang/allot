@@ -241,6 +241,7 @@ export const RESOURCES = {
     toRow: ({ items: _i, ...x }) => ({
       ...x,
       icon: x.icon ?? null,
+      color: x.color ?? null,
       sourceAccountId: x.sourceAccountId ?? null,
       sourceIncome: x.sourceAccountId ? null : (x.sourceIncome ?? null),
       depositAccountId: x.kind === 'deposit' ? (x.depositAccountId ?? null) : null,

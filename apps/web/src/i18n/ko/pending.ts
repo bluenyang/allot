@@ -132,6 +132,7 @@ export const pendingKo = {
       reason: '이유',
       afterMaturity: '만기 후',
       icon: '아이콘',
+      color: '이름표 색',
       amountMode: '금액 방식',
       sendsCardBills: '함께 보낼 것 · 카드 대금·채우기',
       sendsTransfers: '함께 보낼 것 · 정기 이체',
