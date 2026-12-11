@@ -1134,3 +1134,27 @@
   valid_while:
     - spec: "026"
     - file: "apps/web/src/components/ui/FlowMini.vue"
+- file: tests/e2e/flow-link.spec.ts
+  title: "(spec 027 R-4) with no pay account the card reads 급여 통장 · 미지정, dashed; 통장 연결 makes a picked account the pay account"
+  reason: "spec 027 (flow leftovers) R-4, D-4: link or make an account from a card that has none -> guards BoxAccountActions.vue"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/features/flow/page/components/BoxAccountActions.vue"
+- file: tests/e2e/flow-link.spec.ts
+  title: "(spec 027 R-4, D-4) 통장 연결 → + 새 통장: the account made is the pay account as soon as it is saved"
+  reason: "spec 027 (flow leftovers) R-4, D-4: link or make an account from a card that has none -> guards useFlowDialogs.ts"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/features/flow/page/useFlowDialogs.ts"
+- file: tests/e2e/flow-link.spec.ts
+  title: "(spec 027 R-4) picking an account a target sends to as the pay account warns that the target loses its link"
+  reason: "spec 027 (flow leftovers) R-4, D-4: link or make an account from a card that has none -> guards AccountPickDialog.vue"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/components/flow/AccountPickDialog.vue"
+- file: tests/e2e/flow-link.spec.ts
+  title: "(spec 027 R-4) a spending paid with a card that has no paying account: 결제 통장 정하기 sets the card’s; with no card, 카드 고르기 opens the spending"
+  reason: "spec 027 (flow leftovers) R-4, D-4: link or make an account from a card that has none -> guards BoxOutgo.vue"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/features/flow/page/components/BoxOutgo.vue"
