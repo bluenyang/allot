@@ -3,6 +3,7 @@ import { computed, onActivated, onDeactivated, ref, watch, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { t } from '../../../i18n'
+import { store } from '../../../lib/store'
 import type { Kind } from './kinds'
 
 /** The three editors of the page (spending, subscription, plan change), their add button and the `?add` address. */
@@ -57,6 +58,19 @@ export function useSpendEditors(kind: Ref<Kind>) {
   }
   onActivated(checkAdd)
   watch(() => route.query, checkAdd, { immediate: true })
+  // "/spend/<tab>?edit=<id>" (spec 027 R-4: 흐름's 카드 고르기 for a spending paid by card with no card): that spending's
+  // editor; only `edit` is taken out of the address
+  function checkEdit() {
+    if (route.meta.page !== 'spend') return
+    const id = route.query.edit
+    if (typeof id !== 'string') return
+    const { edit: _edit, ...rest } = route.query
+    void router.replace({ path: route.path, query: rest })
+    const sp = store.spendings.find((s) => s.id === id)
+    if (sp) spendEd.value = { item: sp, start: sp.how === 'lump' ? 'general' : 'inst' }
+  }
+  onActivated(checkEdit)
+  watch(() => route.query, checkEdit, { immediate: true })
 
   return { spendEd, subEd, chEd, add, addLabel, editChange }
 }
