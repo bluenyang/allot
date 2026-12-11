@@ -3,7 +3,7 @@ spec: "027"
 plan: 1
 title: 통장 연결과 이름표 색
 from: R-3, R-4, D-3, D-4, D-5
-agreed: null
+agreed: "2026-12-12 — 사용자: \"진행\""
 ---
 # plan 1 — 통장 연결과 이름표 색 (PR 1)
 
