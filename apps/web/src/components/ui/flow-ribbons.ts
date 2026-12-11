@@ -1,4 +1,6 @@
 // Pure parts of the drawn flow ribbons: the card and ribbon types, the ribbon paths and the look of a card.
+import type { TagColor } from '@allot/core/data/types'
+
 import type { IconName } from './icons'
 import type { Tone } from './tone'
 
@@ -19,6 +21,8 @@ export interface FlowNode {
   aria?: string
   kind?: string
   warn?: string
+  /** spec 027 R-3: the tag colour of its account or outgo card — its icon tile and a 3px top edge */
+  color?: TagColor
   amountColor?: string
   /** a short state after the amount (an income: 예상 / 받음) */
   tag?: string

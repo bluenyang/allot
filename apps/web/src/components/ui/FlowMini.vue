@@ -5,9 +5,11 @@
 // stage's `color`). The cards are buttons that pick (`selected`: a 2px brand border, aria-pressed); the picked card's
 // ribbon (or every ribbon while the head is picked) is drawn strong. A card stands at least 56px high, taller for a
 // large amount; names wrap between words, never cut.
+import type { TagColor } from '@allot/core/data/types'
 import { computed } from 'vue'
 
 import { vTip } from '../../lib/tooltip'
+import { TAG_CLASS } from './tag-color'
 import { asText } from './tone'
 
 export interface MiniCard {
@@ -17,6 +19,8 @@ export interface MiniCard {
   amount: string
   value: number
   warn?: string
+  /** spec 027 R-3: the tag colour of its account or outgo card — a 3px top edge */
+  color?: TagColor
   /** the head's badge before its amount (the user's mock, 2026-12-10): 주의 (the warning) or 경고 (danger) */
   badge?: { text: string; tone: 'warn' | 'danger' }
   amountColor?: string
@@ -71,7 +75,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
     :aria-label="label"
   >
     <button
-      class="flex min-h-15 w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-line bg-card px-3 py-2 text-left text-ink focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2"
+      class="relative flex min-h-15 w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-line bg-card px-3 py-2 text-left text-ink focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-2"
       type="button"
       :class="[
         {
@@ -82,6 +86,13 @@ const hot = (key: string) => props.selected === key || props.selected === props.
       :data-node="head.key"
       @click="emit('pick', head.key)"
     >
+      <span
+        v-if="head.color"
+        class="pointer-events-none absolute inset-x-0 top-0 h-0.75 rounded-t-[11px]"
+        :class="TAG_CLASS[head.color].edge"
+        data-tag-edge
+        aria-hidden="true"
+      />
       <span class="flex min-w-0 flex-col items-start gap-0.5"
         ><small
           class="text-12 text-ink-3"
@@ -156,6 +167,13 @@ const hot = (key: string) => props.selected === key || props.selected === props.
         :style="{ top: `${r.y}px`, minHeight: `${r.h}px` }"
         @click="emit('pick', r.key)"
       >
+        <span
+          v-if="r.color"
+          class="pointer-events-none absolute inset-x-0 top-0 h-0.75 rounded-t-[11px]"
+          :class="TAG_CLASS[r.color].edge"
+          data-tag-edge
+          aria-hidden="true"
+        />
         <span class="flex min-w-0 flex-col items-start gap-0.5"
           ><b class="text-14 font-bold wrap-anywhere break-keep">{{ r.name }}</b
           ><small

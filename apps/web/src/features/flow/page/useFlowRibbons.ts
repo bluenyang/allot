@@ -151,6 +151,7 @@ export function useFlowRibbons(page: FlowPage) {
         icon: c.icon,
         tone: c.tone === 'none' ? undefined : c.tone,
         ...(c.dashed ? { dashed: true } : {}),
+        ...(c.color ? { color: c.color } : {}),
         ...(c.type !== 'acc' && c.amount < 0 ? { bad: true } : {}),
         aria: `${c.kind}, ${c.name}, ${c.sub}, ${fmtMoney(c.amount)}`,
       }

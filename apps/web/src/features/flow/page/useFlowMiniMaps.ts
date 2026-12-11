@@ -26,6 +26,7 @@ export function useFlowMiniMaps(core: FlowCore, names: FlowNames, map: FlowMapCa
         amount: fmtMoney(amount),
         value: amount,
         ...(c.dashed ? { dashed: true } : {}),
+        ...(c.color ? { color: c.color } : {}),
         ...(c.type === 'tg' ? { amountColor: ink('warn') } : {}),
       }
     }
@@ -76,6 +77,7 @@ export function useFlowMiniMaps(core: FlowCore, names: FlowNames, map: FlowMapCa
           name: c.name,
           amount: fmtMoney(c.amount),
           value: c.amount,
+          ...(c.color ? { color: c.color } : {}),
           ...(badge
             ? {
                 badge,
