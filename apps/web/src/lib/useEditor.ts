@@ -4,7 +4,8 @@ import { deleteItem, saveItem, type ListKey, type State } from './store'
 
 /**
  * Editing state for one list: open a copy, save it through the API, delete it.
- * The copy is edited, never the stored item, so "취소" leaves the data alone.
+ * The copy is edited, never the stored item, so "취소" leaves the data alone. `save(done)` hands the saved row (with its
+ * new id) to `done` before the editor closes (spec 027 D-4: a page links an account it just made).
  */
 export function useEditor<K extends ListKey>(
   key: K,
@@ -24,10 +25,11 @@ export function useEditor<K extends ListKey>(
     item.value = null
     error.value = ''
   }
-  async function run(fn: () => Promise<unknown>) {
+  async function run<T>(fn: () => Promise<T>, done?: (r: T) => void) {
     busy.value = true
     try {
-      await fn()
+      const r = await fn()
+      done?.(r)
       close()
     } catch (e) {
       error.value = (e as Error).message
@@ -35,12 +37,12 @@ export function useEditor<K extends ListKey>(
       busy.value = false
     }
   }
-  async function save() {
+  async function save(done?: (saved: Item) => void) {
     const x = item.value
     if (!x) return
     const problem = validate?.(x)
     if (problem) return (error.value = problem)
-    await run(() => saveItem(key, x))
+    await run(() => saveItem(key, x), done)
   }
   async function remove() {
     const x = item.value as { id: string } | null

@@ -32,7 +32,10 @@ export type AccountDialogProps = {
 
 // The state of the account dialog (see AccountDialog.vue): the editor, both steps' fields, save and delete.
 // Returned as a reactive object so a step component reads `form.name` with refs unwrapped.
-export function useAccountForm(props: AccountDialogProps, emit: (e: 'close') => void) {
+export function useAccountForm(
+  props: AccountDialogProps,
+  emit: { (e: 'close'): void; (e: 'saved', row: Account): void },
+) {
   const now = thisYm()
   const startUse: AccountUse = props.initial?.use ?? props.use ?? 'other'
   const startGroup = groupOf({ use: startUse })
@@ -221,7 +224,8 @@ export function useAccountForm(props: AccountDialogProps, emit: (e: 'close') => 
       x.ratio = null
       x.amounts = {}
     }
-    void ed.save()
+    // spec 027 D-4: the saved row (a new account's id with it) goes to the page before the dialog closes
+    void ed.save((row) => emit('saved', row))
   }
   /** 다시 보내기 (S-7): clear the stop month and save. */
   function resume() {
