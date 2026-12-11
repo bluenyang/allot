@@ -36,6 +36,7 @@ export const flowMainEn = {
   addTarget: 'Target',
   addTargetLabel: 'Add a split target',
   payName: 'Pay account',
+  payNameUnset: 'Pay account · not set',
   restOn: 'Left over {amount}',
   day: 'Day {n}',
   dayNext: 'Next month, day {n}',
@@ -187,6 +188,7 @@ export const flowMainEn = {
   | 'addTarget'
   | 'addTargetLabel'
   | 'payName'
+  | 'payNameUnset'
   | 'restOn'
   | 'day'
   | 'dayNext'
