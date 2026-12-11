@@ -8,6 +8,7 @@ import Field from '../../../components/ui/Field.vue'
 import HelpButton from '../../../components/ui/HelpButton.vue'
 import IconPicker from '../../../components/ui/IconPicker.vue'
 import Note from '../../../components/ui/Note.vue'
+import TagColorPicker from '../../../components/ui/TagColorPicker.vue'
 import TextInput from '../../../components/ui/TextInput.vue'
 import { t, type MessageKey } from '../../../i18n'
 import type { AccountForm } from '../useAccountForm'
@@ -108,6 +109,18 @@ const edit = computed(() => props.form.edit as Account)
       can-def
       :note="t('fa.acc.iconNote')"
       @def="edit.icon = null"
+    />
+  </Field>
+  <Field
+    class="gap-2!"
+    :label="t('tagColor.label')"
+    :hint="t('tagColor.hint')"
+    as-button
+  >
+    <TagColorPicker
+      :model-value="edit.color ?? null"
+      :label="t('tagColor.label')"
+      @update:model-value="edit.color = $event"
     />
   </Field>
   <div

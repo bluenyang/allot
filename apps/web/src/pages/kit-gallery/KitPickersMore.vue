@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { TagColor } from '@allot/core/data/types'
 import { ref } from 'vue'
 
 import Card from '../../components/ui/Card.vue'
@@ -9,6 +10,7 @@ import Field from '../../components/ui/Field.vue'
 import IconPicker from '../../components/ui/IconPicker.vue'
 import { type IconName } from '../../components/ui/icons'
 import MoneyInput from '../../components/ui/MoneyInput.vue'
+import TagColorPicker from '../../components/ui/TagColorPicker.vue'
 import { ACC, DD_OFF, CKL } from './data/kit-pickers-more'
 import { PRI } from './data/shared'
 import { ico } from './state'
@@ -20,6 +22,7 @@ const icoDef = ref<IconName | null>(null)
 const pctV = ref<number | null>(33.33)
 // 6b: 체크 목록 — ticked ids; a row with `why` cannot be ticked
 const ckl = ref<readonly string[]>(['music', 'cloud'])
+const tag = ref<TagColor | null>('sky')
 </script>
 
 <template>
@@ -38,6 +41,13 @@ const ckl = ref<readonly string[]>(['music', 'cloud'])
           :style="{ background: hex, color: '#FFFFFF' }"
           >미리보기</span
         ><span class="text-12 text-ink-3">테마 색에만 (뜻 색은 고르지 않음)</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="min-w-30 text-12 font-semibold text-ink-3">이름표 색</span
+        ><TagColorPicker
+          v-model="tag"
+          label="이름표 색"
+        /><span class="text-12 text-ink-3">통장 · 지출 카드의 흐름도 카드에만 (뜻 색이 아님)</span>
       </div>
       <div class="max-w-140">
         <Field

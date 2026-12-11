@@ -52,4 +52,18 @@ export const iconsEn = {
       tag: 'Other',
     },
   },
-} satisfies Pick<Messages, 'iconPick'>
+  // spec 027 R-3: the tag colour of an account or an outgo card on the flow map
+  tagColor: {
+    label: 'Tag colour',
+    none: 'Default (no colour)',
+    hint: 'On Flow, this card’s icon tile and top edge take this colour',
+    rose: 'Rose',
+    plum: 'Plum',
+    sky: 'Sky',
+    lime: 'Lime',
+    yellow: 'Yellow',
+    olive: 'Olive',
+    brown: 'Brown',
+    slate: 'Slate',
+  },
+} satisfies Pick<Messages, 'iconPick' | 'tagColor'>
