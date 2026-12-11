@@ -1,4 +1,5 @@
 import { groupOf } from '@allot/core/calc'
+import type { TagColor } from '@allot/core/data/types'
 import { accountIn, accountLeft, accountShort } from '@allot/core/money-flow'
 import { computed } from 'vue'
 
@@ -9,7 +10,8 @@ import { ink, mark, type Tone } from '../../../components/ui/tone'
 import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
 import { dateLabel } from '../../../lib/flow-look'
-import { accountIcon } from '../../../lib/icon-pick'
+import { accountIcon, knownIcon } from '../../../lib/icon-pick'
+import { store } from '../../../lib/store'
 import { useFlowBalance } from './useFlowBalance'
 import type { FlowCore } from './useFlowCore'
 import type { FlowNames } from './useFlowNames'
@@ -28,6 +30,8 @@ export interface MapCard {
   icon: IconName
   tone: Tone | 'none'
   dashed?: boolean
+  /** spec 027 R-3: the tag colour of its account or outgo card (the icon tile and the top edge) */
+  color?: TagColor
   depth: number
   type: 'in' | 'acc' | 'out' | 'tg'
   kind: string
@@ -150,6 +154,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         sub: t(`mf.kind.${a.kind}`),
         amount: a.pay ? a.left : a.inSum || a.outSum,
         icon: kitIcon(acc ? accountIcon(acc) : 'landmark'),
+        ...(acc?.color ? { color: acc.color } : {}),
         tone: 'none',
         // spec 027 R-4: the salary's account not set — a card that needs something (the dashed look)
         ...(a.pay && !a.accountId ? { dashed: true } : {}),
@@ -161,6 +166,9 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
     for (const o of x.outgo) {
       if (!o.amount && !o.moved.length) continue
       const c = col.get(o.account) ?? 1
+      // a user's outgo card: its own icon and tag colour (spec 027 R-3; the icon was not drawn before)
+      const own = o.outgoId ? store.outgoCards.find((r) => r.id === o.outgoId) : undefined
+      const ownIcon = knownIcon(own?.icon)
       out.push({
         // what fills a spending card (user, 2026-12-08): how many items it holds, whether their real amounts are all
         // written (확인됨) or not yet (예상), and the days left to its date
@@ -194,8 +202,10 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         name: outgoTitle(o),
         sub: dateLabel(o.date, x.period),
         amount: o.amount,
-        icon:
-          o.kind === 'bill'
+        ...(own?.color ? { color: own.color } : {}),
+        icon: ownIcon
+          ? kitIcon(ownIcon)
+          : o.kind === 'bill'
             ? 'card'
             : o.kind === 'subs'
               ? 'repeat'

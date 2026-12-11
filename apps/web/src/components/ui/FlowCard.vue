@@ -9,6 +9,7 @@ import { vTip } from '../../lib/tooltip'
 import { amountPx, edge, ground, type FlowNode } from './flow-ribbons'
 import Icon from './Icon.vue'
 import IconTile from './IconTile.vue'
+import { TAG_CLASS } from './tag-color'
 
 defineProps<{ n: FlowNode; pick?: boolean; selected?: string | null }>()
 const emit = defineEmits<{ pick: [] }>()
@@ -45,6 +46,14 @@ const dId = useId()
     }"
     @click="pick && emit('pick')"
   >
+    <!-- spec 027 R-3: the tag colour's top edge (the picked, dashed or warning border stays as it is) -->
+    <span
+      v-if="n.color"
+      class="pointer-events-none absolute inset-x-0 top-0 h-0.75 rounded-t-[11px]"
+      :class="TAG_CLASS[n.color].edge"
+      data-tag-edge
+      aria-hidden="true"
+    />
     <IconTile
       v-if="!n.big && n.icon && n.kind === undefined"
       :icon="n.icon"
@@ -70,7 +79,8 @@ const dId = useId()
         ><span
           v-if="n.icon"
           v-tip="n.type ?? null"
-          class="ml-auto grid size-6 flex-none place-items-center rounded-[7px] bg-neutral-soft text-neutral-ink"
+          class="ml-auto grid size-6 flex-none place-items-center rounded-[7px]"
+          :class="n.color ? TAG_CLASS[n.color].tile : 'bg-neutral-soft text-neutral-ink'"
           :aria-label="n.type"
           data-node-icon
           ><Icon
