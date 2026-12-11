@@ -37,12 +37,13 @@ export function useEditor<K extends ListKey>(
       busy.value = false
     }
   }
-  async function save(done?: (saved: Item) => void) {
+  async function save(done?: ((saved: Item) => void) | Event) {
     const x = item.value
     if (!x) return
     const problem = validate?.(x)
     if (problem) return (error.value = problem)
-    await run(() => saveItem(key, x), done)
+    // a template may bind `@click="save"`: the click event is not a callback
+    await run(() => saveItem(key, x), typeof done === 'function' ? done : undefined)
   }
   async function remove() {
     const x = item.value as { id: string } | null
