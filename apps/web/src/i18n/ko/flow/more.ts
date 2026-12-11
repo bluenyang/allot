@@ -156,5 +156,11 @@ export const flowMoreKo = {
     newHint: '이름과 은행만 적어요',
     save: '연결',
     isPay: '월급이 들어오는 통장이라 고를 수 없어요',
+    // spec 027 R-4: linking the account the salary comes into, and a card's paying account, from the map
+    payAction: '통장 연결',
+    payTitle: '월급 받는 통장 고르기',
+    payDesc: '월급이 들어오는 통장을 골라요. 분배는 이 통장에서 나가요.',
+    cardAction: '결제 통장 정하기',
+    pickCard: '카드 고르기',
   },
 } as const

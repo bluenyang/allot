@@ -34,6 +34,8 @@ export const flowMainKo = {
   addTarget: '분배 대상',
   addTargetLabel: '분배 대상 추가',
   payName: '급여 통장',
+  // spec 027 R-4: no account set as the one the salary comes into
+  payNameUnset: '급여 통장 · 미지정',
   restOn: '여유 {amount}',
   day: '{n}일',
   dayNext: '다음 달 {n}일',

@@ -165,6 +165,11 @@ export const flowMoreEn = {
     newHint: 'Only a name and a bank',
     save: 'Link',
     isPay: 'The salary comes in here, so it cannot be chosen',
+    payAction: 'Link an account',
+    payTitle: 'Choose the pay account',
+    payDesc: 'Choose the account the salary comes into. The split is sent from it.',
+    cardAction: 'Set the paying account',
+    pickCard: 'Choose a card',
   },
 } satisfies Pick<
   Messages['flow'],

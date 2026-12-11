@@ -22,6 +22,7 @@ const {
   outgoEdit,
   sourceOfAccount,
   remainderTarget,
+  linkFor,
 } = useFlow()
 </script>
 
@@ -31,6 +32,16 @@ const {
     data-testid="acc-actions"
   >
     <template v-if="pickedAccount.pay">
+      <!-- spec 027 R-4: no account set for the salary — link one, or make one -->
+      <Button
+        v-if="!pickedAccount.accountId"
+        sm
+        kind="pri"
+        icon="link"
+        data-testid="link-pay"
+        @click="linkFor = { kind: 'pay' }"
+        >{{ t('flow.link.payAction') }}</Button
+      >
       <Button
         sm
         kind="pri"

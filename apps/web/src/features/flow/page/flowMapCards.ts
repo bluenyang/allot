@@ -151,6 +151,8 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         amount: a.pay ? a.left : a.inSum || a.outSum,
         icon: kitIcon(acc ? accountIcon(acc) : 'landmark'),
         tone: 'none',
+        // spec 027 R-4: the salary's account not set — a card that needs something (the dashed look)
+        ...(a.pay && !a.accountId ? { dashed: true } : {}),
         depth: a.pay ? 0 : Math.min(2, col.get(a.id)! - 1),
         type: 'acc',
         kind: accKind(a),
