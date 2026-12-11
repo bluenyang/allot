@@ -65,6 +65,11 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
   in `--danger`) when the balance is below zero. The card itself keeps its plain border and ground. Red is spending's
   and, for a balance below zero, danger's (the user chose it, 2026-12-10): the dot of 나감 is the spending mark, the 경고
   amount the deeper `--danger`;
+  **tag colours** (spec 027, the user 2026-12-11: "전용 색 8개, 카드만"): an account or a user's outgo card may take one
+  of eight tag colours (rose, plum, sky, lime, yellow, olive, brown, slate; `--tag-*` and its pale `--tag-*-bg`). They
+  are not meaning colours: only that card's icon tile and a 3px top edge take one; its rows, its ribbons and the
+  warning looks keep the meaning colours. Each mark is 3:1 or more on the card and on its pale ground. Without an
+  account set for the salary, its card reads 급여 통장 · 미지정 in the dashed look (it needs 통장 연결);
   a spending card reads 빠짐 (`--out`): the money leaves the assets there. 나감 and 빠짐 are two words on purpose (the
   user, 2026-12-08): an account sends money out to be spent, a spending card is where it is spent.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.
