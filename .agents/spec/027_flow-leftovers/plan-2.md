@@ -3,7 +3,7 @@ spec: "027"
 plan: 2
 title: 버퍼 지출 표시와 다음 결제일
 from: R-1, R-2, D-1, D-2
-agreed: null
+agreed: "2026-12-12 — 사용자: \"진행\""
 ---
 # plan 2 — 버퍼 지출 표시와 다음 결제일 (PR 2, plan 1 뒤)
 

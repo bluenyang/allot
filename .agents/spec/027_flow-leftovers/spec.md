@@ -2,7 +2,7 @@
 id: "027"
 slug: flow-leftovers
 version: 0.2.1
-status: draft
+status: in-progress
 intents: [2026-12-10_link-unlinked-cards]
 ---
 # 흐름에 남은 것: 버퍼 지출, 다음 결제일, 카드 색, 통장 연결
