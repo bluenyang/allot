@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MfAccount, MfIncome, MfOutgo } from '@allot/core/money-flow'
+import { computed } from 'vue'
 
 import Button from '../../../../components/ui/Button.vue'
 import IconButton from '../../../../components/ui/IconButton.vue'
@@ -14,10 +15,29 @@ import { store } from '../../../../lib/store'
 import { useFlow } from '../flowKey'
 import { itemType } from '../useFlowNames'
 
-defineProps<{
+const props = defineProps<{
   pickedOutgo: MfOutgo
 }>()
-const { f, payName, titleOf, carrierOf, itemName, select, cardEdit, cardPay, editOutgo } = useFlow()
+const { f, payName, titleOf, carrierOf, itemName, select, cardEdit, cardPay, editOutgo, linkFor } =
+  useFlow()
+/**
+ * spec 027 R-4: the spendings here paid with a card that has no paying account — each such card once, to set its paying
+ * account; a spending paid by card with no card at all opens in the spending editor to pick one.
+ */
+const unpaid = computed(() => {
+  const cards = new Map<string, string>()
+  const noCard: { id: string; name: string; tab: 'general' | 'inst' }[] = []
+  for (const i of props.pickedOutgo.items) {
+    if (!i.noAccount) continue
+    const sp = store.spendings.find((s) => s.id === i.id)
+    if (!sp) continue
+    const card = sp.cardId ? store.cards.find((c) => c.id === sp.cardId) : undefined
+    if (card) cards.set(card.id, card.name)
+    else if (!noCard.some((x) => x.id === sp.id))
+      noCard.push({ id: sp.id, name: sp.name, tab: sp.how === 'lump' ? 'general' : 'inst' })
+  }
+  return { cards: [...cards].map(([id, name]) => ({ id, name })), noCard }
+})
 </script>
 
 <template>
@@ -70,6 +90,30 @@ const { f, payName, titleOf, carrierOf, itemName, select, cardEdit, cardPay, edi
       class="text-12 text-ink-3"
       >{{ t('flow.oc.none') }}</span
     >
+    <div
+      v-if="unpaid.cards.length || unpaid.noCard.length"
+      class="flex flex-wrap gap-2"
+      data-testid="unpaid-actions"
+    >
+      <Button
+        v-for="c in unpaid.cards"
+        :key="c.id"
+        sm
+        icon="link"
+        :data-card="c.id"
+        @click="linkFor = { kind: 'card', cardId: c.id }"
+        >{{ `${c.name} · ${t('flow.link.cardAction')}` }}</Button
+      >
+      <Button
+        v-for="s in unpaid.noCard"
+        :key="s.id"
+        sm
+        icon="card"
+        :to="`/spend/${s.tab}?edit=${s.id}`"
+        :data-spending="s.id"
+        >{{ `${s.name} · ${t('flow.link.pickCard')}` }}</Button
+      >
+    </div>
   </PanelSection>
   <!-- R-3: an item the user put here that is counted in another card: said, never ₩0 -->
   <PanelSection
