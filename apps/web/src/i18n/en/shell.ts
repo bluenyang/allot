@@ -120,6 +120,8 @@ export const shellEn = {
       limitBody: '{year}: {contribution} of {limit}',
       bufferTitle: 'The buffer of {name} is short',
       bufferBody: 'Buffer {buffer} · buffer uses {used} · {left} short',
+      billTitle: '{name} is short for the card bill of {date}',
+      billBody: 'Needs {need} · holds {have} · {short} short',
     },
     notReady: '{what}: not available yet.',
     apiDocs: 'API docs',

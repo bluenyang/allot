@@ -98,6 +98,15 @@ function text(n: Notice): { title: string; body: string } {
           left: fmtMoney(-n.left),
         }),
       }
+    case 'billShort':
+      return {
+        title: t('shell.notice.billTitle', { name: n.name, date: fmtDate(n.date) }),
+        body: t('shell.notice.billBody', {
+          need: fmtMoney(n.need),
+          have: fmtMoney(n.have),
+          short: fmtMoney(n.need - n.have),
+        }),
+      }
   }
 }
 function pick(n: Notice) {

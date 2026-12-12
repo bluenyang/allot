@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MfAccount, MfIncome, MfOutgo } from '@allot/core/money-flow'
+import { computed } from 'vue'
 
 import IconButton from '../../../../components/ui/IconButton.vue'
 import MiniBars from '../../../../components/ui/MiniBars.vue'
@@ -11,10 +12,16 @@ import { fmtDate, fmtMoney } from '../../../../lib/display'
 import { store } from '../../../../lib/store'
 import { useFlow } from '../flowKey'
 
-defineProps<{
+const props = defineProps<{
   pickedAccount: MfAccount
 }>()
-const { targetOf, neededName, editOutgo, forecast } = useFlow()
+const { targetOf, neededName, editOutgo, forecast, nextBills } = useFlow()
+/** spec 027 R-2: the next card bill of the account picked */
+const bill = computed(() =>
+  props.pickedAccount.accountId
+    ? (nextBills.value.get(props.pickedAccount.accountId) ?? null)
+    : null,
+)
 </script>
 
 <template>
@@ -64,6 +71,35 @@ const { targetOf, neededName, editOutgo, forecast } = useFlow()
         :label="t('flow.oc.edit', { name: store.outgoCards.find((c) => c.id === id)?.name ?? '' })"
         @click="editOutgo(id)"
       />
+    </div>
+  </PanelSection>
+
+  <PanelSection
+    v-if="bill"
+    :title="t('flow.nextBill')"
+    data-testid="next-bill"
+  >
+    <template #right
+      ><span class="text-12 text-ink-3 tabular-nums">{{ fmtDate(bill.date) }}</span></template
+    >
+    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-14">
+      <span
+        >{{ t('flow.nextBillNeed') }}
+        <b
+          class="tabular-nums"
+          data-need
+          >{{ fmtMoney(bill.need) }}</b
+        ></span
+      >
+      <span
+        >{{ t('flow.nextBillHave') }}
+        <b
+          class="tabular-nums"
+          :class="bill.have < bill.need ? 'text-warn-ink' : undefined"
+          data-have
+          >{{ fmtMoney(bill.have) }}</b
+        ></span
+      >
     </div>
   </PanelSection>
 

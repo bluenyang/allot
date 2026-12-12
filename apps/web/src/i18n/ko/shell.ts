@@ -117,6 +117,8 @@ export const shellKo = {
       limitBody: '{year}년 {contribution} / 한도 {limit}',
       bufferTitle: '{name} 버퍼가 모자라요',
       bufferBody: '버퍼 {buffer} · 버퍼 사용 {used} · {left} 모자람',
+      billTitle: '{name} {date} 카드 대금이 모자라요',
+      billBody: '필요 {need} · 있음 {have} · {short} 모자람',
     },
     notReady: '{what}: 준비 중이에요.',
     apiDocs: 'API 문서',

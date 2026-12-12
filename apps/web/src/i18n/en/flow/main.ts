@@ -125,6 +125,9 @@ export const flowMainEn = {
   leftActualLess:
     'What was really paid is {amount} less than expected, so that much more stays · the transfer stays the same',
   forecast: 'Balance forecast',
+  nextBill: 'Next card bill',
+  nextBillNeed: 'Needs',
+  nextBillHave: 'Holds',
   forecastLast: 'Last record {date} · {amount}',
   forecastNone: 'No balance record, so no forecast. Write a balance in the account view.',
   forecastAt: '{ym} forecast {amount}',
@@ -243,6 +246,9 @@ export const flowMainEn = {
   | 'leftActualMore'
   | 'leftActualLess'
   | 'forecast'
+  | 'nextBill'
+  | 'nextBillNeed'
+  | 'nextBillHave'
   | 'forecastLast'
   | 'forecastNone'
   | 'forecastAt'
