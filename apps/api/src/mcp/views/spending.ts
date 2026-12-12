@@ -1,13 +1,14 @@
 import {
-  monthActuals,
-  roundLine,
   addYm,
+  bufferBill,
   chargeKrw,
+  monthActuals,
   monthlyKrw,
   nextPayment,
   planAt,
   planOn,
   priced,
+  roundLine,
   roundYm,
   spendingIn,
   spendingKrw,
@@ -69,6 +70,18 @@ export function spendingList(d: Data, now: Date, filter: SpendFilter = {}) {
       payBy: sp.payBy,
       count: sp.count,
       ...(sp.interval ? { interval: sp.interval } : {}),
+      // spec 027 R-1: a buffer use is one card payment (its card's bill) and refills of the buffer (its rounds)
+      ...(sp.how === 'buffer'
+        ? (() => {
+            const card = sp.cardId ? (d.cards ?? []).find((c) => c.id === sp.cardId) : null
+            const bill = bufferBill(sp, card, d.settings, off)!
+            return {
+              cardId: sp.cardId ?? null,
+              refillFrom: sp.refillFrom ?? null,
+              cardPayment: { date: bill.date, amountKrw: krw(bill.amount) },
+            }
+          })()
+        : {}),
       cancelled: sp.cancelled,
       state,
       progress: {
