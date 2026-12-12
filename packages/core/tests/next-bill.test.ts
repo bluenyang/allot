@@ -108,7 +108,8 @@ test('spec 027 D-2: have counts from the last record before the bill, money in t
     none,
     '2026-12-01',
   )!
-  assert.ok(early.have >= 300_000, `the bill's money came in on 11-26 (have ${early.have})`)
+  // the remainder of November (3,000,000, the bill's money with it) came in on 11-26
+  assert.equal(early.have, 3_000_000)
   // a record written on the bill's day or later does not count for it
   assert.equal(
     nextBill(

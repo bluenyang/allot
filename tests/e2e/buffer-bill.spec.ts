@@ -101,6 +101,31 @@ test('(spec 027 R-1) the 할부 tab: a buffer use names its card payment; its ro
   })
 })
 
+test('(spec 027 R-1, D-1) a cancelled buffer use with nothing refilled names no card payment, as the calendar and 현황', async ({
+  page,
+  request,
+}) => {
+  const name = `${MARK}-cancel`
+  await withBufferUse(request, name, 12, async ({ spending }) => {
+    const sp = (
+      (await api(request, 'GET', '/api/state')).json as { spendings: Row[] }
+    ).spendings.find((s) => s.id === spending)!
+    const { id: _id, ...body } = sp
+    expect(
+      (await api(request, 'PUT', `/api/spendings/${spending}`, { ...body, cancelled: true }))
+        .status,
+    ).toBe(200)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/spend/inst')
+    await page
+      .getByRole('group', { name: '상태로 거르기' })
+      .getByRole('button', { name: '전체' })
+      .click()
+    await expect(listItem(page, name)).toBeVisible()
+    await expect(listItem(page, name)).not.toContainText('카드 결제')
+  })
+})
+
 test('(spec 027 R-2) an account that will hold less than its card’s next bill: a notice, and 다음 카드 결제 in its box', async ({
   page,
   request,
