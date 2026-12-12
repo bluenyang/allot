@@ -39,6 +39,7 @@ intent 019(새 디자인, 사용자 "이런식으로 전체 모두 리디자인"
 실제 금액을 API(`/api/actuals` 또는 D-1의 이름)와 제안(`propose_changes`)으로 넣고 고치고 지울 수 있다. 읽는 MCP 도구(`get_overview`, `get_income`, `list_subscriptions`, `list_spendings`)가 예상·실제·차이를 준다. 스킬 allot-receipt·allot-payday·allot-month-end가 '영수증 확인 체크' 대신 실제 금액을 제안하도록 고친다(세 플러그인 사본 포함).
 
 ### R-7 버퍼 사용 지출의 표시 (5)
+(2026-12-11: 이 요구와 R-9, R-10은 spec 027 R-1, R-2, R-3으로 옮겨 다시 정했다. 그쪽이 지금의 요구다.)
 버퍼 사용 지출을 할부가 아니라 "카드로 한 번 낸 뒤 버퍼를 채움"으로 읽히게 보인다: 한 번의 카드 결제(날짜·금액)와 채우기 회차들.
 
 ### R-8 해외 결제 날짜 (8)

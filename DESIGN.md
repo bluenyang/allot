@@ -70,6 +70,11 @@ The palette is fixed (no user colours): light is `:root`, dark is the same names
   are not meaning colours: only that card's icon tile and a 3px top edge take one; its rows, its ribbons and the
   warning looks keep the meaning colours. Each mark is 3:1 or more on the card and on its pale ground. Without an
   account set for the salary, its card reads 급여 통장 · 미지정 in the dashed look (it needs 통장 연결);
+  a **buffer use** (spec 027) reads as one card payment and refills, never as an installment: 카드 결제 {date} {amount}
+  beside its rounds, each round 채우기 k/n, the rounds table's date column 채우는 날; in the calendar and 현황 결제 예정 the
+  card payment is a line of its own (it takes no actual amount; its refills do) and in the flow's bill box a refill is
+  버퍼 채우기. An account that pays a card shows 다음 카드 결제 (date, 필요, 있음) in its box; 있음 below 필요 is in the
+  warning ink and sends a notice;
   a spending card reads 빠짐 (`--out`): the money leaves the assets there. 나감 and 빠짐 are two words on purpose (the
   user, 2026-12-08): an account sends money out to be spent, a spending card is where it is spent.
 - **Shape**: `--r-card` 14, `--r-ctl` 9, `--r-dlg` 18, `--r-sm` 7; chips are round. Shadows `--sh-05` … `--sh-25`.
