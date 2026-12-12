@@ -6,9 +6,8 @@ import { sendsToLinked } from '../distribution/targets.ts'
 import type { OutgoPlan } from '../distribution/types.ts'
 import { monthMoney } from '../money/month.ts'
 import type { AccountState, MonthState, Move } from '../money/state.ts'
-import { cardBillDate } from '../spending/billing.ts'
+import { bufferBill } from '../spending/buffer.ts'
 import { outgoOf, spendingIn } from '../spending/outgo.ts'
-import { liveRounds } from '../spending/rounds.ts'
 import { subCharges } from '../subscriptions/charges.ts'
 import { transfersIn } from './transfers.ts'
 
@@ -85,9 +84,8 @@ export function movesIn(
     if (sp.how !== 'buffer' || !sp.cardId) continue
     const card = st.cards.find((c) => c.id === sp.cardId)
     if (card?.accountId !== acc.id) continue
-    const bill = cardBillDate(sp.bought, card, s, off)
-    if (here(bill))
-      moves.push({ date: bill, amount: -liveRounds([sp]).reduce((a, x) => a + x.round.amount, 0) })
+    const bill = bufferBill(sp, card, s, off)!
+    if (here(bill.date)) moves.push({ date: bill.date, amount: -bill.amount })
   }
   moves.push(...subCharges(acc, st, ym, off, ctx))
   // a regular transfer between two accounts (spec 019 S-8): out of the one it leaves, into the other, on its date
