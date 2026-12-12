@@ -13,14 +13,15 @@ import type { FlowCore } from './useFlowCore'
  */
 export function useFlowBalance(core: FlowCore) {
   const { f, ym, today } = core
-  // the holidays from the first record (or the month looked at, or today) to two months past the later of the two
+  // the holidays from the first record (or the month looked at, or today) to the end of the month after next of the
+  // later of the two: the next card bill is looked for that far (nextBill)
   const off = computed(() => {
     if (!needsHolidays(store.settings, store.schedules)) return new Set<string>()
     const lo = [`${ym.value}-01`, today].sort()[0]!
     const first = store.balances.reduce((m, b) => (b.date < m ? b.date : m), lo)
     const end = [ym.value, today.slice(0, 7)].sort()[1]!
     return (
-      offDays(store.holidaySets, `${addYm(first.slice(0, 7), -2)}-01`, `${addYm(end, 2)}-01`) ??
+      offDays(store.holidaySets, `${addYm(first.slice(0, 7), -2)}-01`, `${addYm(end, 3)}-01`) ??
       new Set<string>()
     )
   })

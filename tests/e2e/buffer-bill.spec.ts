@@ -155,11 +155,7 @@ test('(spec 027 R-2) an account that will hold less than its card’s next bill:
   page,
   request,
 }) => {
-  // billed on the 1st: the buffer use's bill is the card's next bill whenever today is not the 1st
-  test.skip(
-    todayKst().endsWith('-01'),
-    'on the 1st the card’s next bill is today, not the buffer use’s',
-  )
+  // billed on the 1st: nothing else is billed to the new account, so the buffer use's payment is its next bill
   const name = `${MARK}-short`
   await withBufferUse(
     request,
@@ -188,10 +184,6 @@ test('(spec 027 R-2) with no balance record: no notice; the box shows what is ne
   page,
   request,
 }) => {
-  test.skip(
-    todayKst().endsWith('-01'),
-    'on the 1st the card’s next bill is today, not the buffer use’s',
-  )
   const name = `${MARK}-norec`
   await withBufferUse(request, name, 1, async ({ account }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
