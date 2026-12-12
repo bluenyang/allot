@@ -1231,3 +1231,15 @@
   valid_while:
     - spec: "027"
     - file: "packages/core/src/accounts/next-bill.ts"
+- file: tests/e2e/buffer-bill.spec.ts
+  title: "(spec 027 R-1) the 할부 tab: a buffer use names its card payment; its rounds are 채우기 k/n on 채우는 날"
+  reason: "spec 027 R-1: a buffer use reads as one card payment and refills -> guards installments/instData.ts"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/features/spend/installments/instData.ts"
+- file: tests/e2e/buffer-bill.spec.ts
+  title: "(spec 027 R-2) an account that will hold less than its card’s next bill: a notice, and 다음 카드 결제 in its box"
+  reason: "spec 027 R-2: the next card bill notice and box line -> guards BoxAccountMore.vue"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/features/flow/page/components/BoxAccountMore.vue"
