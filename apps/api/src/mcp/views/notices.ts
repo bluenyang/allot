@@ -45,6 +45,8 @@ export function noticeText(n: Notice): string {
       return `${n.name} has ${won(n.contribution)} of its ${won(n.limit)} yearly limit for ${n.year}${n.over ? ' (over the limit)' : ' (90% or more)'}.`
     case 'bufferShort':
       return `The buffer of ${n.name} (${won(n.buffer)}) is short: buffer uses took ${won(n.used)}, ${won(-n.left)} more than it holds.`
+    case 'billShort':
+      return `${n.name} will hold ${won(n.have)} on ${n.date}, when its cards' bills take ${won(n.need)}: ${won(n.need - n.have)} short (from its last balance record; with none, from 0 at that month's start).`
   }
 }
 

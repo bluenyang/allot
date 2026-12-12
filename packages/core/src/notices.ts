@@ -1,3 +1,4 @@
+import { nextBill } from './accounts/next-bill.ts'
 // Notifications (spec 013 S-20): what the bell lists, computed from the state (nothing is stored on the server and
 // nothing is pushed or mailed). Pure: the bell (src/components/NoticeBell.vue, read marks in this browser) and the MCP
 // tool `list_notifications` build the same list with the same calc functions the pages use.
@@ -69,6 +70,15 @@ export type Notice = Base &
         buffer: number
         used: number
         left: number
+      }
+    | {
+        /** spec 027 R-2: an account will not hold its cards' next bill */
+        kind: 'billShort'
+        accountId: string
+        name: string
+        date: string
+        need: number
+        have: number
       }
   )
 export type NoticeKind = Notice['kind']
@@ -228,6 +238,22 @@ export function buildNotices(
       buffer: g.buffer,
       used: g.used,
       left: g.left,
+    })
+  }
+  // spec 027 R-2: an account that will hold less than its cards' next bill takes on that day
+  for (const a of st.accounts) {
+    const b = nextBill(a, st, off, today)
+    if (!b || b.need <= 0 || b.have >= b.need) continue
+    out.push({
+      kind: 'billShort',
+      id: `bill:${a.id}:${b.date}`,
+      group: 'budget',
+      path: '/flow',
+      accountId: a.id,
+      name: a.name,
+      date: b.date,
+      need: b.need,
+      have: b.have,
     })
   }
   return out

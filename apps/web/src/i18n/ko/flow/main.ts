@@ -113,6 +113,10 @@ export const flowMainKo = {
   leftActualMore: '실제로 낸 금액이 예상보다 {amount} 많아 그만큼 덜 남아요 · 이체액은 그대로예요',
   leftActualLess: '실제로 낸 금액이 예상보다 {amount} 적어 그만큼 더 남아요 · 이체액은 그대로예요',
   forecast: '잔액 예상',
+  // spec 027 R-2: the next card bill of the account picked
+  nextBill: '다음 카드 결제',
+  nextBillNeed: '필요',
+  nextBillHave: '있음',
   forecastLast: '마지막 기록 {date} · {amount}',
   forecastNone: '잔액 기록이 없어서 예상할 수 없어요. 통장 보기에서 잔액을 적어요.',
   forecastAt: '{ym} 예상 {amount}',

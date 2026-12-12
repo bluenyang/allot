@@ -46,7 +46,7 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
     return n < 0 ? '' : n === 0 ? t('shell.noticeToday') : t('shell.noticeDday', { n })
   }
   const { accountOf, accTitle, accKind, outgoTitle } = names
-  const { endBalance } = useFlowBalance(core)
+  const { endBalance, nextBills } = useFlowBalance(core)
   /** The map's ribbons: an income into its account, money between accounts, an account into its outgo cards (the pooling of an income goes back to the pay account and is said in the box, not drawn). */
   const mapLinks = computed(() => f.value.links.filter((l) => l.kind !== 'pool' && l.amount > 0))
   /** Every card of the map reads its amounts as labelled rows (user, 2026-12-08): an income's and a spending's in its
@@ -239,6 +239,6 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
       })
     return out
   })
-  return { mapLinks, mapCards, endBalance }
+  return { mapLinks, mapCards, endBalance, nextBills }
 }
 export type FlowMapCards = ReturnType<typeof useFlowMapCards>
