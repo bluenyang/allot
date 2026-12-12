@@ -1,5 +1,6 @@
 import {
   addYm,
+  bufferBill,
   cardBillDate,
   cardBillYm,
   needsHolidays,
@@ -22,12 +23,15 @@ export const monOf = (m: string) => monthShort(Number(m.slice(5, 7)))
 export const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`
 export const ymText = (d: string) => ymLabel(ymOfDay(d)).replace('.', '. ')
 /** The card bill date of a buffer use (its note): the first billing date after the card's usage period, moved for holidays. */
-export function billOf(s: Spending, card: Card | null) {
+/** the holidays around the card bill of something bought on `s.bought` */
+function billOff(s: Spending, card: Card | null) {
   const ym = cardBillYm(s.bought, card, store.settings)
-  const off = !needsHolidays(store.settings, store.schedules)
+  return !needsHolidays(store.settings, store.schedules)
     ? new Set<string>()
     : (offDays(store.holidaySets, `${addYm(ym, -1)}-01`, `${addYm(ym, 2)}-01`) ?? new Set<string>())
-  return cardBillDate(s.bought, card, store.settings, off)
+}
+export function billOf(s: Spending, card: Card | null) {
+  return cardBillDate(s.bought, card, store.settings, billOff(s, card))
 }
 
 /** The KRW principal as it was fixed when the spending was saved: its own rate and buffer (S-3). */
@@ -54,7 +58,11 @@ export function roundLabel(sp: Spending, no: number) {
 export function bufferPayText(sp: Spending) {
   if (sp.how !== 'buffer') return ''
   const card = sp.cardId ? (store.cards.find((c) => c.id === sp.cardId) ?? null) : null
-  return t('spending.inst.bufferPay', { date: md(billOf(sp, card)), amount: fmtMoney(totalOf(sp)) })
+  // the same line the calendar, 현황 and the projection read (spec 027 D-1): its live rounds' sum, not the principal
+  const bill = bufferBill(sp, card, store.settings, billOff(sp, card))
+  return bill?.amount
+    ? t('spending.inst.bufferPay', { date: md(bill.date), amount: fmtMoney(bill.amount) })
+    : ''
 }
 
 /** A cancelled one's rounds left count nowhere: 남음 shows them as 0. */

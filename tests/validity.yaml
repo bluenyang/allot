@@ -1243,3 +1243,9 @@
   valid_while:
     - spec: "027"
     - file: "apps/web/src/features/flow/page/components/BoxAccountMore.vue"
+- file: tests/e2e/buffer-bill.spec.ts
+  title: "(spec 027 R-1, D-1) a cancelled buffer use with nothing refilled names no card payment, as the calendar and 현황"
+  reason: "spec 027 D-1 (review p2 I-1): the 할부 tab names the card payment every screen reads -> guards installments/instData.ts"
+  valid_while:
+    - spec: "027"
+    - file: "apps/web/src/features/spend/installments/instData.ts"
