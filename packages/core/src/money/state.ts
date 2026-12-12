@@ -36,6 +36,8 @@ export interface Move {
   date: string
   amount: number
   through?: true
+  /** spec 027 D-2: a card bill leaving the account — the card's id (its rounds, its subscriptions' charges, a buffer use) */
+  bill?: string
 }
 
 /**

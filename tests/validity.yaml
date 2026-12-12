@@ -1201,3 +1201,33 @@
   valid_while:
     - spec: "027"
     - file: "packages/core/src/spending/buffer.ts"
+- file: packages/core/tests/next-bill.test.ts
+  title: "spec 027 D-2: an account paying no card has no next bill"
+  reason: "spec 027 (flow leftovers) R-2, D-2: the next card bill of an account against its balance -> guards accounts/next-bill.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/accounts/next-bill.ts"
+- file: packages/core/tests/next-bill.test.ts
+  title: "spec 027 D-2: the next bill is the card’s billing day on or after today; need = the card bills that day"
+  reason: "spec 027 (flow leftovers) R-2, D-2: the next card bill of an account against its balance -> guards accounts/next-bill.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/accounts/next-bill.ts"
+- file: packages/core/tests/next-bill.test.ts
+  title: "spec 027 D-2: have counts from the last record before the bill, money in that day included, the bill not"
+  reason: "spec 027 (flow leftovers) R-2, D-2: the next card bill of an account against its balance -> guards accounts/next-bill.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/accounts/next-bill.ts"
+- file: packages/core/tests/next-bill.test.ts
+  title: "spec 027 D-2: with no record the bill’s month starts at 0 (spec 026’s rule)"
+  reason: "spec 027 (flow leftovers) R-2, D-2: the next card bill of an account against its balance -> guards accounts/next-bill.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/accounts/next-bill.ts"
+- file: packages/core/tests/next-bill.test.ts
+  title: "spec 027 D-2: the billing rule moves the date — a Saturday bill moves to the Friday before"
+  reason: "spec 027 (flow leftovers) R-2, D-2: the next card bill of an account against its balance -> guards accounts/next-bill.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/accounts/next-bill.ts"
