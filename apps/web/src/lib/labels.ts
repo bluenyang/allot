@@ -81,5 +81,9 @@ export const roundSuffix = (s: Pick<Spending, 'how' | 'count'>, r: Pick<Spending
   s.how === 'lump'
     ? ''
     : r.no <= s.count
-      ? t('spending.inst.roundOfLong', { no: r.no, n: s.count })
+      ? // spec 027 R-1: a buffer use's rounds are refills of the buffer
+        t(s.how === 'buffer' ? 'spending.inst.refillOf' : 'spending.inst.roundOfLong', {
+          no: r.no,
+          n: s.count,
+        })
       : t('spending.inst.payoffRound')

@@ -11,11 +11,18 @@ import { ymOfDay } from '../../lib/month'
 
 export const payName = (p: DuePay) => (p.kind === 'sub' ? p.sub.name : p.spending.name)
 export const paySub = (p: DuePay) =>
-  p.kind === 'sub' ? p.sub.plan || '—' : roundSuffix(p.spending, p.round) || t('dashboard.spendOne')
-export const payOf = (p: DuePay): ActualOf =>
+  p.kind === 'sub'
+    ? p.sub.plan || '—'
+    : p.kind === 'bufferPay'
+      ? t('spending.inst.cardPay')
+      : roundSuffix(p.spending, p.round) || t('dashboard.spendOne')
+/** the actual amount a line takes; a buffer use's card payment takes none (its refills do) */
+export const payOf = (p: DuePay): ActualOf | null =>
   p.kind === 'sub'
     ? { kind: 'sub', sub: p.sub, ym: ymOfDay(ymd(p.date)) }
-    : { kind: 'round', spending: p.spending, round: p.round }
+    : p.kind === 'round'
+      ? { kind: 'round', spending: p.spending, round: p.round }
+      : null
 /** An event's dot: neutral (a colour there would mean money in or out); one in progress darker. */
 export const evDot = (state: string) => (state === 'doing' ? HUE['none-ink'].mark : NONE.mark)
 /** The date block of an upcoming row: the month and the day. */

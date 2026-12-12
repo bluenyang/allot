@@ -1,6 +1,7 @@
 import { pctOf } from '@allot/core/budget-page'
 import {
   addYm,
+  bufferBill,
   cardBillsIn,
   leftoverAfterTransfer,
   modeOf,
@@ -8,9 +9,9 @@ import {
   paysAfter31,
   sendKind,
   splitRemainder,
+  type TargetOutgo,
   unallocated,
   upcomingPayments,
-  type TargetOutgo,
 } from '@allot/core/calc'
 import type { AllocationKind } from '@allot/core/data/types'
 import { moneyFlow } from '@allot/core/money-flow'
@@ -223,8 +224,24 @@ export function useHome(ym: Ref<string>, now: Date) {
   })
 
   // ---------- payments (예정 and 곧 나가는 돈) ----------
+  // spec 027 R-1: a buffer use's one card payment is due on its card's bill date, beside the refills
+  const bufferPays = computed(() =>
+    store.spendings.flatMap((sp) => {
+      const card = sp.cardId ? store.cards.find((c) => c.id === sp.cardId) : undefined
+      const bill = bufferBill(sp, card, store.settings, off.value)
+      return bill ? [{ spending: sp, date: bill.date, amount: bill.amount }] : []
+    }),
+  )
   const pays = computed(() =>
-    duePays(store.subscriptions, store.planChanges, pricedSettings(), store.spendings, now, 31),
+    duePays(
+      store.subscriptions,
+      store.planChanges,
+      pricedSettings(),
+      store.spendings,
+      now,
+      31,
+      bufferPays.value,
+    ),
   )
   const later = computed(() =>
     paysAfter31(store.subscriptions, store.planChanges, pricedSettings(), now),

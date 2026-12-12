@@ -89,6 +89,7 @@ export const flowMoreKo = {
       living: '생활 항목',
       spending: '지출',
       card: '카드 대금',
+      refill: '버퍼 채우기',
       transfer: '정기 이체',
       target: '분배',
     },

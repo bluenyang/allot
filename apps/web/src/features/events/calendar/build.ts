@@ -8,6 +8,7 @@ import {
   actualFor,
   addYm,
   billingDayOf,
+  bufferBill,
   groupOf,
   incomeAt,
   liveRounds,
@@ -277,6 +278,22 @@ export function calendarEvents(from: string, to: string, today?: string): CalEve
       ...(a ? { expected: round.amount } : {}),
       state: st,
       ref: { list: 'spendings', id: spending.id },
+    })
+  }
+  // spec 027 R-1: a buffer use's one card payment, on its card's bill date (its rounds above are the refills)
+  for (const sp of store.spendings ?? []) {
+    const card = sp.cardId ? store.cards.find((c) => c.id === sp.cardId) : undefined
+    const bill = bufferBill(sp, card, store.settings, off)
+    if (!bill || !bill.amount || bill.date < from || bill.date > last) continue
+    const name = `${sp.name} ${t('spending.inst.cardPay')}`
+    out.push({
+      date: bill.date,
+      title: `${name} ${fmtMoney(bill.amount)}`,
+      kind: 'spend',
+      name,
+      krw: bill.amount,
+      state: today && bill.date < today ? 'paid' : 'expected',
+      ref: { list: 'spendings', id: sp.id },
     })
   }
   for (const c of store.planChanges) {

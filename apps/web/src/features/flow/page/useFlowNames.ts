@@ -18,7 +18,8 @@ export const KIND_PATH: Partial<Record<AllocationKind, string>> = {
 }
 export const itemType = (type: string) =>
   t(
-    `flow.oc.part.${(type === 'refill' ? 'card' : type) as 'subscription' | 'living' | 'spending' | 'card'}`,
+    // spec 027 R-1: what a buffer use refills is no card bill
+    `flow.oc.part.${type as 'subscription' | 'living' | 'spending' | 'card' | 'refill'}`,
   )
 
 /** Names and lines of the cards on the screen: what an id is called, and how a line of the box reads. */
