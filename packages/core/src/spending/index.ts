@@ -3,6 +3,7 @@ export type { Outgo, OutgoState, PaidThrough, SpendingItem, SpendingMonth } from
 export type { Replan } from './replan.ts'
 export type { SpendDue, SpendInput } from './rounds.ts'
 export { billingDayOf, cardBillDate, cardBillYm, payDayFrom, usagePeriod } from './billing.ts'
+export { bufferBill } from './buffer.ts'
 export { cardBillDayIn, cardBillIn, cardBillsIn } from './cards.ts'
 export { liveRounds, payOffEarly, planRounds, spendingKrw, upcomingSpendRounds } from './rounds.ts'
 export { monthOutgo, outgoOf, spendingIn } from './outgo.ts'

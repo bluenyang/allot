@@ -4,6 +4,7 @@ import { distributionAt } from '../distribution/distribution.ts'
 import { outgoPlan } from '../distribution/outgo-plan.ts'
 import { incomeAt } from '../income/income.ts'
 import { cardBillDate, type BillCard } from '../spending/billing.ts'
+import { bufferBill } from '../spending/buffer.ts'
 import { spendingIn } from '../spending/outgo.ts'
 import { priced } from '../subscriptions/fx.ts'
 import { transferAt } from '../subscriptions/plans.ts'
@@ -70,7 +71,9 @@ export function spendState(
   const live = sp.rounds.filter((r) => r.state !== 'merged')
   if (live.length && live.every((r) => r.state === 'paid')) return 'paid'
   if (sp.payBy === 'card') {
-    const bill = live[0]?.date ?? cardBillDate(sp.bought, card, s, off)
+    // a buffer use is billed once, on its card's bill date (spec 027 D-1); its first round is its first refill
+    const bill =
+      bufferBill(sp, card, s, off)?.date ?? live[0]?.date ?? cardBillDate(sp.bought, card, s, off)
     if (todayYmd >= sp.bought && todayYmd < bill) return 'billing'
   }
   return 'planned'

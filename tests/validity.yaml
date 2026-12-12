@@ -1177,3 +1177,27 @@
     - spec: "027"
     - rule: "AGENTS.md: Add an E2E that saves such an old value and reads it back"
     - file: "apps/web/src/features/account/components/AccountStepBasic.vue"
+- file: packages/core/tests/buffer-bill.test.ts
+  title: "spec 027 D-1: a buffer use is one card payment — the card’s bill date for the day bought, the whole amount"
+  reason: "spec 027 (flow leftovers) R-1, D-1: a buffer use's one card payment -> guards spending/buffer.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/spending/buffer.ts"
+- file: packages/core/tests/buffer-bill.test.ts
+  title: "spec 027 D-1: the payment counts the live rounds — a refill already paid counts, a cancelled one’s left ones not"
+  reason: "spec 027 (flow leftovers) R-1, D-1: a buffer use's one card payment -> guards spending/buffer.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/spending/buffer.ts"
+- file: packages/core/tests/buffer-bill.test.ts
+  title: "spec 027 D-1: a spending that is not a buffer use has no buffer payment"
+  reason: "spec 027 (flow leftovers) R-1, D-1: a buffer use's one card payment -> guards spending/buffer.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/spending/buffer.ts"
+- file: packages/core/tests/buffer-bill.test.ts
+  title: 'spec 027 D-1: a buffer use is "billing" until its card payment, not until its first refill'
+  reason: "spec 027 (flow leftovers) R-1, D-1: a buffer use's one card payment -> guards spending/buffer.ts"
+  valid_while:
+    - spec: "027"
+    - file: "packages/core/src/spending/buffer.ts"
