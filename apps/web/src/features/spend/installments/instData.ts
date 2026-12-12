@@ -22,7 +22,6 @@ export const mon = (d: string) => monthShort(Number(ymOfDay(d).slice(5, 7)))
 export const monOf = (m: string) => monthShort(Number(m.slice(5, 7)))
 export const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`
 export const ymText = (d: string) => ymLabel(ymOfDay(d)).replace('.', '. ')
-/** The card bill date of a buffer use (its note): the first billing date after the card's usage period, moved for holidays. */
 /** the holidays around the card bill of something bought on `s.bought` */
 function billOff(s: Spending, card: Card | null) {
   const ym = cardBillYm(s.bought, card, store.settings)
@@ -30,6 +29,7 @@ function billOff(s: Spending, card: Card | null) {
     ? new Set<string>()
     : (offDays(store.holidaySets, `${addYm(ym, -1)}-01`, `${addYm(ym, 2)}-01`) ?? new Set<string>())
 }
+/** The card bill date of a buffer use (its note): the first billing date after the card's usage period, moved for holidays. */
 export function billOf(s: Spending, card: Card | null) {
   return cardBillDate(s.bought, card, store.settings, billOff(s, card))
 }

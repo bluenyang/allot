@@ -2,7 +2,7 @@
 // cardId, refillFrom), and list_notifications has billShort for an account that will hold less than its cards' next bill.
 //   BASE=… ADMIN_EMAIL=… ADMIN_PASSWORD=… node tests/api/buffer-mcp.mjs
 // A read key is made for the test account and deleted at the end, with every row made here. The card is billed on the
-// 1st, so the buffer use's bill is the card's next bill (on the 1st itself the notice check is skipped and said so).
+// 1st and nothing else is billed to the new account, so the buffer use's payment is its next bill.
 // Run it on the throwaway test server only. Exit code 0 only when every check passed.
 import { arm, cleanupStep, disarm, failures, ok, settle, threw } from './lib/check.mjs'
 
@@ -137,20 +137,16 @@ try {
   )
   ok(row?.cardPayment?.date > today, 'the card payment is after the day it was bought')
 
-  if (today.endsWith('-01'))
-    console.log('SKIP billShort: on the 1st the card’s next bill is today, not the buffer use’s')
-  else {
-    const ln = await tool(key, 'list_notifications', {})
-    ok(ln.status === 200 && !!ln.data, `list_notifications → ${ln.status}`)
-    const n = (ln.data?.notifications ?? ln.data?.items ?? []).find(
-      (x) => x.kind === 'billShort' && x.accountId === acc.json.id,
-    )
-    ok(!!n, `billShort for the account: ${JSON.stringify(n)}`)
-    ok(
-      n?.need === 600_000 && n?.have === 100_000 && n?.date === row?.cardPayment?.date,
-      'need, have and the date',
-    )
-  }
+  const ln = await tool(key, 'list_notifications', {})
+  ok(ln.status === 200 && !!ln.data, `list_notifications → ${ln.status}`)
+  const n = (ln.data?.notifications ?? ln.data?.items ?? []).find(
+    (x) => x.kind === 'billShort' && x.accountId === acc.json.id,
+  )
+  ok(!!n, `billShort for the account: ${JSON.stringify(n)}`)
+  ok(
+    n?.need === 600_000 && n?.have === 100_000 && n?.date === row?.cardPayment?.date,
+    'need, have and the date',
+  )
 } catch (e) {
   threw(e)
 } finally {

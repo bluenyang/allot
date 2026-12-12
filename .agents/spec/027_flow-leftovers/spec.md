@@ -60,7 +60,7 @@ intents: [2026-12-10_link-unlinked-cards]
   - 잔액 기록에서 센다. 대금일 이전에 적은 마지막 기록을 쓴다.
   - 기록이 없으면 그 달 초를 0으로 본다 (spec 026과 같은 규칙).
 - **보이는 곳**
-  - 흐름에서 그 통장을 고르면 상자에 "다음 결제 {날짜} · 필요 ₩… · 있음 ₩…" 줄이 늘 있다.
+  - 흐름에서 그 통장을 고르면, 그 기간에 청구가 있는 한 상자에 "다음 카드 결제 {날짜} · 필요 ₩… · 있음 ₩…" 줄이 있다.
   - 있음 < 필요이면 알림을 낸다 (종 알림, MCP `list_notifications`). 단, 대금일 이전의 잔액 기록이 있는 통장만이다. 기록이 없으면 상자에 필요만 보이고 "잔액을 적으면 있을 돈과 비교해요"라고 한다 (사용자, 2026-12-13: "기록 없으면 알림 빼기").
 
 ### R-3 통장과 지출 카드의 이름표 색
@@ -87,9 +87,9 @@ intents: [2026-12-10_link-unlinked-cards]
 
 **D-2 — 다음 결제일 (R-2).**
 - `movesIn`의 `Move`에 출처 표시 `bill?: cardId`를 단다. 카드 회차, 카드로 내는 구독, 버퍼 대금에 붙인다.
-- core `nextBill(acc, st, off, today)`은 `{ date, need, have } | null`을 돌려준다.
-  - `have`: spec 026의 `monthEndBalance`와 같은 기준이다. 대금일의 달 안에서, 그날 대금 이동 앞까지 센다.
-  - 카드의 다음 대금일은 `cardBillDate`의 날짜 규칙(카드 결제일, `billingShift`, 휴일)으로 오늘 이후 첫날을 찾는다.
+- core `nextBill(acc, st, off, today)`은 `{ date, need, have, recorded } | null`을 돌려준다.
+  - `date`: 그 통장 카드들의 `bill` 이동이 오늘 이후 처음 있는 날이다(저장된 날짜 그대로, 오늘부터 다음다음 달 끝까지). 그 안에 청구가 없으면 null이고, 상자 줄도 없다.
+  - `have`: spec 026의 `monthEndBalance`와 같은 기준이다. 대금일 전의 마지막 기록에서, 그날 대금 이동 앞까지 센다. 기록이 없으면 그 달 초 0에서 세고 `recorded`는 false다.
 - 알림 종류 `billShort`: id `bill:{accountId}:{date}`, 묶음 budget, 경로 `/flow`.
   - 화면의 종 알림, MCP `notificationList`, `noticeText`가 같은 알림을 낸다.
 
