@@ -75,7 +75,8 @@ export function movesIn(
     } else {
       // what the month counts comes in with its transfer (a card bill: the month of the pay date before it); the round leaves on its date
       if (o.ym === ym) cardIn += o.amount
-      if (dated) moves.push({ date: o.round.date, amount: -o.amount })
+      const bill = o.kind === 'card' ? o.spending.cardId : null
+      if (dated) moves.push({ date: o.round.date, amount: -o.amount, ...(bill ? { bill } : {}) })
     }
   }
   if (cardIn > 0 && !isPay) moves.push({ date: transfer, amount: cardIn, through: true })
@@ -85,7 +86,7 @@ export function movesIn(
     const card = st.cards.find((c) => c.id === sp.cardId)
     if (card?.accountId !== acc.id) continue
     const bill = bufferBill(sp, card, s, off)!
-    if (here(bill.date)) moves.push({ date: bill.date, amount: -bill.amount })
+    if (here(bill.date)) moves.push({ date: bill.date, amount: -bill.amount, bill: card.id })
   }
   moves.push(...subCharges(acc, st, ym, off, ctx))
   // a regular transfer between two accounts (spec 019 S-8): out of the one it leaves, into the other, on its date

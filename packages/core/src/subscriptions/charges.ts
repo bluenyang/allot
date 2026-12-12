@@ -51,7 +51,7 @@ export function subCharges(
       // (review 1 F-2, `subChargeActual`)
       const actual = subChargeActual(st, base, charged, ctx, s)
       const amount = actual ?? chargeKrw(planOn(base, st.planChanges, charged), s)
-      if (amount) moves.push({ date, amount: -amount })
+      if (amount) moves.push({ date, amount: -amount, ...(card ? { bill: card.id } : {}) })
     }
   }
   return moves

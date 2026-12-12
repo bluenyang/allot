@@ -11,5 +11,7 @@ export {
 } from './goals.ts'
 export { coverInto, monthPlan } from './moves.ts'
 export { goalMonth, lastBalance, monthEndBalance, projectAccount } from './projection.ts'
+export { nextBill } from './next-bill.ts'
+export type { NextBill } from './next-bill.ts'
 export { maturityAlerts, maturityAmount, maturityOf, monthsBetween } from './maturity.ts'
 export { transfersIn } from './transfers.ts'
