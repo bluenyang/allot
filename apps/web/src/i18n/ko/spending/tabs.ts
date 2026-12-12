@@ -126,7 +126,11 @@ export const spendingTabsKo = {
     },
     whereBuffer: '채우는 돈이 그 달 여유에서 빠져요 ({account} 이체에 더함)',
     col: { round: '회차', date: '청구일', amount: '금액', reflect: '반영', state: '상태' },
+    // spec 027 R-1: a buffer use is one card payment, then refills of the buffer
+    colRefill: '채우는 날',
     roundOf: '{no}/{n}',
+    refillOf: '채우기 {no}/{n}',
+    bufferPay: '카드 결제 {date} {amount}',
     roundName: '{no}회차',
     edited: ' · 고침',
     editedTitle: '직접 고친 금액',
@@ -142,7 +146,7 @@ export const spendingTabsKo = {
     noteRemainder: '끝전 {amount}은 마지막 회차가 받아요.',
     noteSplit: '나눠 내기는 회차마다 날짜와 금액을 직접 정할 수 있어요.',
     noteBuffer:
-      '카드값 {total}은 {date} {account} 버퍼에서 나가요. {month}부터 매달 {each}씩 {account} 이체를 늘려 버퍼를 다시 채워요. 이자 없는 할부와 같은 효과예요.',
+      '카드값 {total}은 {date} {account} 버퍼에서 한 번에 나가요. {month}부터 매달 {each}씩 {account} 이체를 늘려 버퍼를 다시 채워요.',
     noteDone: '모두 냈어요. 기록은 변경 내역과 함께 남아요.',
     noteCancelled: '취소한 할부예요. 남은 회차는 월별 반영에서 빠지고, 다시 켜면 돌아와요.',
     memo: '메모',

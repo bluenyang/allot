@@ -38,7 +38,7 @@ const ST_TONE: Record<string, 'in' | 'warn' | 'none'> = {
             class="border-b border-b-line px-3.5 py-2.5 text-left text-12 font-semibold whitespace-nowrap text-ink-3 first:pl-5 last:pr-5"
             scope="col"
           >
-            {{ t('spending.inst.col.date') }}
+            {{ t(det.s.how === 'buffer' ? 'spending.inst.colRefill' : 'spending.inst.col.date') }}
           </th>
           <th
             scope="col"

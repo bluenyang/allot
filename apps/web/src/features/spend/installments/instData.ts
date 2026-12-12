@@ -10,6 +10,7 @@ import type { Card, Spending, SpendingRound } from '@allot/core/data/types'
 import { computed } from 'vue'
 
 import { t } from '../../../i18n'
+import { fmtMoney } from '../../../lib/display'
 import { monthShort } from '../../../lib/format'
 import { offDays } from '../../../lib/holidays-lazy'
 import { roundYmOf, ymOfDay } from '../../../lib/month'
@@ -43,8 +44,17 @@ export const howText = (s: Spending) =>
   `${t(`spending.inst.howText.${s.how as 'installment'}`, { n: s.count })}${s.how === 'installment' ? ` · ${s.fee > 0 ? t('spending.inst.withFee') : t('spending.inst.free')}` : ''}`
 export function roundLabel(sp: Spending, no: number) {
   return no <= sp.count
-    ? t('spending.inst.roundOf', { no, n: sp.count })
+    ? t(sp.how === 'buffer' ? 'spending.inst.refillOf' : 'spending.inst.roundOf', {
+        no,
+        n: sp.count,
+      })
     : t('spending.inst.payoffRound')
+}
+/** spec 027 R-1: a buffer use's one card payment ("카드 결제 {date} {amount}"), or '' for another spending */
+export function bufferPayText(sp: Spending) {
+  if (sp.how !== 'buffer') return ''
+  const card = sp.cardId ? (store.cards.find((c) => c.id === sp.cardId) ?? null) : null
+  return t('spending.inst.bufferPay', { date: md(billOf(sp, card)), amount: fmtMoney(totalOf(sp)) })
 }
 
 /** A cancelled one's rounds left count nowhere: 남음 shows them as 0. */

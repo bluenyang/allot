@@ -49,6 +49,7 @@ export const spendingMoreKo = {
     legendNext: '{no}회 · {date}',
     none: '없음',
     stripLabel: '{name} 회차, {n}회 중 {done}회 냄',
+    stripLabelBuffer: '{name} 채우기, {n}회 중 {done}회 채움',
     showRounds: '회차 보기',
     hideRounds: '회차 접기',
     subOk: '확인됨 · 예상과 같아요',

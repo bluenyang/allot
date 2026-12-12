@@ -1,7 +1,16 @@
 import { markFor } from '../../../components/spend/useActual'
 import { t } from '../../../i18n'
 import { fmtMoney } from '../../../lib/display'
-import { howText, leftOf, md, payShort, roundLabel, ymText, type Item } from './instData'
+import {
+  bufferPayText,
+  howText,
+  leftOf,
+  md,
+  payShort,
+  roundLabel,
+  ymText,
+  type Item,
+} from './instData'
 
 /** A card in the list: the design's lines, the strip and its legend. */
 export const instCard = (i: Item) => {
@@ -61,6 +70,7 @@ export const instCard = (i: Item) => {
     mk: of ? markFor(of, i.s.name) : null,
     note: [
       howText(i.s),
+      bufferPayText(i.s),
       i.next
         ? t('spending.inst.next', { date: md(i.next.date) })
         : i.s.cancelled && i.left.length

@@ -5,7 +5,18 @@ import { t } from '../../../i18n'
 import { fmtDate, fmtMoney } from '../../../lib/display'
 import { roundYmOf, ymOfDay } from '../../../lib/month'
 import { store } from '../../../lib/store'
-import { billOf, howText, md, mon, monOf, roundLabel, totalOf, ymText, type Item } from './instData'
+import {
+  billOf,
+  bufferPayText,
+  howText,
+  md,
+  mon,
+  monOf,
+  roundLabel,
+  totalOf,
+  ymText,
+  type Item,
+} from './instData'
 
 /** The opened one's details: stats, how it is paid, the rounds and the notes. */
 export function instDetail(i: Item) {
@@ -161,7 +172,15 @@ export function instDetail(i: Item) {
       : t(x > 0 ? 'spending.inst.diffMore' : 'spending.inst.diffLess', {
           amount: fmtMoney(Math.abs(x)),
         }),
-    sub: `${howText(sp)} · ${t(sp.how === 'split' ? 'spending.inst.boughtSplit' : 'spending.inst.bought', { date: fmtDate(sp.bought) })}`,
+    sub: [
+      howText(sp),
+      bufferPayText(sp),
+      t(sp.how === 'split' ? 'spending.inst.boughtSplit' : 'spending.inst.bought', {
+        date: fmtDate(sp.bought),
+      }),
+    ]
+      .filter(Boolean)
+      .join(' · '),
   }
 }
 export type InstDetailData = ReturnType<typeof instDetail>
