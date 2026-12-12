@@ -151,6 +151,7 @@ export const spendingTabsEn = {
     roundOf: '{no}/{n}',
     refillOf: 'Refill {no}/{n}',
     bufferPay: 'Card payment {date} {amount}',
+    cardPay: 'card payment',
     roundName: 'Round {no}',
     edited: ' · edited',
     editedTitle: 'Amount edited by hand',

@@ -111,6 +111,7 @@ export const shellEn = {
       chargeTitle: '{name} is charged {dday}',
       chargeBody: '{date} · {amount}',
       roundTitle: '{name} round {round}/{of} {dday}',
+      refillTitle: '{name} refill {round}/{of} {dday}',
       roundBody: '{date} · {amount}',
       remainderTitle: 'Left over in {month} is short',
       remainderBody: '{amount} short · adjust it in Pay split',

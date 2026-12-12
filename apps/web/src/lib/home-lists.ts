@@ -29,6 +29,8 @@ export type DuePay =
       krw: number
       dday: number
     }
+  /** spec 027 R-1: a buffer use's one card payment (its rounds are the refills) */
+  | { kind: 'bufferPay'; key: string; date: Date; spending: Spending; krw: number; dday: number }
 
 /** What is due from `from` over `days` days: the charges and the rounds still to pay, the soonest first (spec 011 S-8). */
 export function duePays(
@@ -38,6 +40,7 @@ export function duePays(
   spendings: Spending[],
   from: Date,
   days: number,
+  bufferPays: readonly { spending: Spending; date: string; amount: number }[] = [],
 ): DuePay[] {
   const a: DuePay[] = upcomingPayments(subs, changes, s, from, days).map((p) => ({
     kind: 'sub',
@@ -56,8 +59,25 @@ export function duePays(
     krw: d.krw,
     dday: d.dday,
   }))
+  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate())
+  const c: DuePay[] = bufferPays.flatMap((x) => {
+    const date = new Date(`${x.date}T00:00:00`)
+    const dday = Math.round((date.getTime() - start.getTime()) / 86_400_000)
+    return dday >= 0 && dday <= days && x.amount
+      ? [
+          {
+            kind: 'bufferPay' as const,
+            key: `${x.spending.id}-bill`,
+            date,
+            spending: x.spending,
+            krw: x.amount,
+            dday,
+          },
+        ]
+      : []
+  })
   // a stable sort keeps the charges before the rounds of the same day, as the old list did
-  return [...a, ...b].sort((x, y) => x.date.getTime() - y.date.getTime())
+  return [...a, ...b, ...c].sort((x, y) => x.date.getTime() - y.date.getTime())
 }
 
 /** The subscription monthly sum (monthly charges + yearly ones per month) of `n` months from `ym`, with the plan changes. */

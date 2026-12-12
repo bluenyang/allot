@@ -101,6 +101,7 @@ const { todos, soon, payMark, openPay, schedRows, bare } = useHomeCtx()
           tone="spend"
         >
           <RowActions
+            v-if="p.kind !== 'bufferPay'"
             :items="[
               {
                 icon: 'receipt',

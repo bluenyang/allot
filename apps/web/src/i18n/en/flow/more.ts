@@ -92,6 +92,7 @@ export const flowMoreEn = {
       living: 'Living item',
       spending: 'Spending',
       card: 'Card bill',
+      refill: 'Buffer refill',
       transfer: 'Regular transfer',
       target: 'Allotment',
     },

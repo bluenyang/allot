@@ -32,9 +32,14 @@ export function useHomeActual(base: HomeBase, md: (s: string) => string) {
   /** The 예상 / 확인됨 mark of a line, with what is written for it. */
   const markFor = (x: ActualOf, name: string): MarkView =>
     markOf(expectedOf(x), actualOf(x), { name, income: x.kind === 'income' })
-  const payMark = (p: DuePay) => markFor(payOf(p), payName(p))
+  // a buffer use's card payment takes no actual amount (spec 027 R-1): its expected amount only
+  const payMark = (p: DuePay) => {
+    const of = payOf(p)
+    return of ? markFor(of, payName(p)) : markOf(p.krw, null, { name: payName(p), income: false })
+  }
   const openPay = (p: DuePay) => {
-    act.value = { of: payOf(p), name: payName(p), when: md(ymd(p.date)) }
+    const of = payOf(p)
+    if (of) act.value = { of, name: payName(p), when: md(ymd(p.date)) }
   }
   // 월급 받은 금액 (spec 020 R-5): the month's one receipt is changed in it, a new one written when there is none; with
   // several the income page's list holds them (it is where one of them is changed or another added)

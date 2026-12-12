@@ -131,6 +131,7 @@ export const spendingTabsKo = {
     roundOf: '{no}/{n}',
     refillOf: '채우기 {no}/{n}',
     bufferPay: '카드 결제 {date} {amount}',
+    cardPay: '카드 결제',
     roundName: '{no}회차',
     edited: ' · 고침',
     editedTitle: '직접 고친 금액',

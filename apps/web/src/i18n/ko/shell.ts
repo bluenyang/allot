@@ -108,6 +108,7 @@ export const shellKo = {
       chargeTitle: '{name} 결제 {dday}',
       chargeBody: '{date} · {amount}',
       roundTitle: '{name} {round}/{of}회차 {dday}',
+      refillTitle: '{name} 채우기 {round}/{of} {dday}',
       roundBody: '{date} · {amount}',
       remainderTitle: '{month} 여유가 모자라요',
       remainderBody: '{amount} 모자라요 · 월급 분배에서 조정해요',

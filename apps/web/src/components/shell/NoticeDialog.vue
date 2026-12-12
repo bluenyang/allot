@@ -62,7 +62,7 @@ function text(n: Notice): { title: string; body: string } {
       }
     case 'round':
       return {
-        title: t('shell.notice.roundTitle', {
+        title: t(n.how === 'buffer' ? 'shell.notice.refillTitle' : 'shell.notice.roundTitle', {
           name: n.name,
           round: n.round,
           of: n.of,
