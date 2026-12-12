@@ -52,6 +52,7 @@ export const spendingMoreEn = {
     legendNext: 'No. {no} · {date}',
     none: 'None',
     stripLabel: '{name} rounds, {done} of {n} paid',
+    stripLabelBuffer: '{name} refills, {done} of {n} done',
     showRounds: 'Show rounds',
     hideRounds: 'Hide rounds',
     subOk: 'Confirmed · as expected',

@@ -147,7 +147,10 @@ export const spendingTabsEn = {
       reflect: 'Counted',
       state: 'Status',
     },
+    colRefill: 'Refill date',
     roundOf: '{no}/{n}',
+    refillOf: 'Refill {no}/{n}',
+    bufferPay: 'Card payment {date} {amount}',
     roundName: 'Round {no}',
     edited: ' · edited',
     editedTitle: 'Amount edited by hand',
@@ -163,7 +166,7 @@ export const spendingTabsEn = {
     noteRemainder: 'The odd {amount} goes to the last round.',
     noteSplit: 'You can set the date and amount of each round of a split payment.',
     noteBuffer:
-      'The card bill of {total} leaves the {account} buffer on {date}. From {month}, the {account} transfer grows by {each} a month to fill the buffer again — like an interest-free installment.',
+      'The card bill of {total} leaves the {account} buffer at once on {date}. From {month}, the {account} transfer grows by {each} a month to fill the buffer again.',
     noteDone: 'All paid. The record stays with the history.',
     noteCancelled:
       'This one is cancelled. Its remaining rounds are left out of the month sums; turning it back on brings them back.',

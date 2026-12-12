@@ -60,7 +60,13 @@ const emit = defineEmits<{
     <RoundStrip
       :cells="c.cells"
       :legend="c.legend"
-      :label="t('spending.d22.stripLabel', { name: c.i.s.name, done: c.i.paidN, n: c.i.n })"
+      :label="
+        t(c.i.s.how === 'buffer' ? 'spending.d22.stripLabelBuffer' : 'spending.d22.stripLabel', {
+          name: c.i.s.name,
+          done: c.i.paidN,
+          n: c.i.n,
+        })
+      "
       :off="c.off"
     />
     <!-- rule 6: the row's actions are icons in one zone: 실제 금액, 회차 보기 (opens the rounds), 고치기 -->
