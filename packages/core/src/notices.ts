@@ -240,10 +240,11 @@ export function buildNotices(
       left: g.left,
     })
   }
-  // spec 027 R-2: an account that will hold less than its cards' next bill takes on that day
+  // spec 027 R-2: an account that will hold less than its cards' next bill takes on that day — only one with a balance
+  // record before it (without one it counts from 0 and would be short nearly every month; the user, 2026-12-13)
   for (const a of st.accounts) {
     const b = nextBill(a, st, off, today)
-    if (!b || b.need <= 0 || b.have >= b.need) continue
+    if (!b || !b.recorded || b.need <= 0 || b.have >= b.need) continue
     out.push({
       kind: 'billShort',
       id: `bill:${a.id}:${b.date}`,

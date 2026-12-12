@@ -117,6 +117,7 @@ export const flowMainKo = {
   nextBill: '다음 카드 결제',
   nextBillNeed: '필요',
   nextBillHave: '있음',
+  nextBillNoRecord: '잔액을 적으면 있을 돈과 비교해요',
   forecastLast: '마지막 기록 {date} · {amount}',
   forecastNone: '잔액 기록이 없어서 예상할 수 없어요. 통장 보기에서 잔액을 적어요.',
   forecastAt: '{ym} 예상 {amount}',
