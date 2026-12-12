@@ -91,7 +91,7 @@ const bill = computed(() =>
           >{{ fmtMoney(bill.need) }}</b
         ></span
       >
-      <span
+      <span v-if="bill.recorded"
         >{{ t('flow.nextBillHave') }}
         <b
           class="tabular-nums"
@@ -99,6 +99,12 @@ const bill = computed(() =>
           data-have
           >{{ fmtMoney(bill.have) }}</b
         ></span
+      >
+      <span
+        v-else
+        class="text-12 text-ink-3"
+        data-no-record
+        >{{ t('flow.nextBillNoRecord') }}</span
       >
     </div>
   </PanelSection>

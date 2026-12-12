@@ -77,17 +77,19 @@ test('spec 027 D-2: an account paying no card has no next bill', () => {
   assert.equal(nextBill(bills, state([], []), none, '2026-12-01'), null)
 })
 
-test('spec 027 D-2: the next bill is the card’s billing day on or after today; need = the card bills that day', () => {
+test('spec 027 D-2: the next bill is the earliest day on or after today a card bill leaves; need = those bills', () => {
   const b = nextBill(bills, state([]), none, '2026-12-01')!
   assert.equal(b.date, '2026-12-12')
   assert.equal(b.need, 300_000)
-  // on the bill's day itself it is still the next one; the day after, the next month's
+  // on the bill's day itself it is still the next one; after it nothing is billed to the account in the window
   assert.equal(nextBill(bills, state([]), none, '2026-12-12')!.date, '2026-12-12')
-  assert.deepEqual(nextBill(bills, state([]), none, '2026-12-13'), {
-    date: '2027-01-12',
-    need: 0,
-    have: nextBill(bills, state([]), none, '2026-12-13')!.have,
-  })
+  assert.equal(nextBill(bills, state([]), none, '2026-12-13'), null)
+})
+
+test('spec 027 D-2: a card with nothing billed does not hide another card’s bill (the user, 2026-12-13)', () => {
+  const c2: Card = { id: 'c2', name: 'Other', last4: '', accountId: 'bills', billingDay: 5 }
+  const b = nextBill(bills, state([], [CARD, c2]), none, '2026-12-01')!
+  assert.deepEqual([b.date, b.need], ['2026-12-12', 300_000])
 })
 
 test('spec 027 D-2: have counts from the last record before the bill, money in that day included, the bill not', () => {
@@ -122,12 +124,36 @@ test('spec 027 D-2: have counts from the last record before the bill, money in t
   )
 })
 
-test('spec 027 D-2: with no record the bill’s month starts at 0 (spec 026’s rule)', () => {
+test('spec 027 D-2: with no record the bill’s month starts at 0 (spec 026’s rule) and it is not recorded', () => {
   // December's own money comes on 12-26, after the bill: nothing before it in December
-  assert.equal(nextBill(bills, state([]), none, '2026-12-01')!.have, 0)
+  const b = nextBill(bills, state([]), none, '2026-12-01')!
+  assert.deepEqual([b.have, b.recorded], [0, false])
+  const r = nextBill(
+    bills,
+    state([{ id: 'b', accountId: 'bills', date: '2026-12-05', amount: 1 }]),
+    none,
+    '2026-12-01',
+  )!
+  assert.equal(r.recorded, true)
 })
 
-test('spec 027 D-2: the billing rule moves the date — a Saturday bill moves to the Friday before', () => {
-  const st = { ...state([]), settings: { ...S, billingShift: 'before' as const } }
-  assert.equal(nextBill(bills, st, none, '2026-12-01')!.date, '2026-12-11')
+test('spec 027 D-2: a buffer use’s payment is a bill on its card’s bill date, moved by the billing rule', () => {
+  const buf: Spending = {
+    ...tv,
+    id: 's2',
+    how: 'buffer',
+    count: 2,
+    bought: '2026-11-18',
+    refillFrom: '2026-12-25',
+    rounds: [
+      { no: 1, date: '2026-12-25', amount: 200_000, state: 'left', edited: false },
+      { no: 2, date: '2027-01-25', amount: 200_000, state: 'left', edited: false },
+    ],
+  }
+  // 12-12 is a Saturday: with the rule 'before' the payment (and so the bill) is on 12-11
+  const st = { ...state([]), spendings: [buf], settings: { ...S, billingShift: 'before' as const } }
+  assert.deepEqual(
+    (({ date, need }) => ({ date, need }))(nextBill(bills, st, none, '2026-12-01')!),
+    { date: '2026-12-11', need: 400_000 },
+  )
 })

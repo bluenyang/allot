@@ -128,6 +128,7 @@ export const flowMainEn = {
   nextBill: 'Next card bill',
   nextBillNeed: 'Needs',
   nextBillHave: 'Holds',
+  nextBillNoRecord: 'Write down a balance to compare what it will hold',
   forecastLast: 'Last record {date} · {amount}',
   forecastNone: 'No balance record, so no forecast. Write a balance in the account view.',
   forecastAt: '{ym} forecast {amount}',
@@ -249,6 +250,7 @@ export const flowMainEn = {
   | 'nextBill'
   | 'nextBillNeed'
   | 'nextBillHave'
+  | 'nextBillNoRecord'
   | 'forecastLast'
   | 'forecastNone'
   | 'forecastAt'

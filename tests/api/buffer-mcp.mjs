@@ -77,6 +77,15 @@ try {
   })
   ok(acc.status === 201, `an account with a buffer → ${acc.status}`)
   made.unshift(['/api/accounts', acc.json.id])
+  // a balance record before the bill: the notice is only for an account with one (the user, 2026-12-13)
+  const rec = await api('POST', '/api/balances', {
+    accountId: acc.json.id,
+    date: kst(),
+    amount: 100_000,
+    deposit: null,
+    note: '',
+  })
+  ok(rec.status === 201, `a balance record of 100,000 today → ${rec.status}`)
   const card = await api('POST', '/api/cards', {
     name: `${MARK}-card`,
     last4: '',
@@ -138,7 +147,7 @@ try {
     )
     ok(!!n, `billShort for the account: ${JSON.stringify(n)}`)
     ok(
-      n?.need === 600_000 && n?.have < n?.need && n?.date === row?.cardPayment?.date,
+      n?.need === 600_000 && n?.have === 100_000 && n?.date === row?.cardPayment?.date,
       'need, have and the date',
     )
   }

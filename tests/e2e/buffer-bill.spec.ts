@@ -1,7 +1,7 @@
 // spec 027 R-1, R-2 (0.2.1): a buffer use reads as one card payment and refills on the 할부 tab; an account that will
 // hold less than its cards' next bill sends a notice and its box says 다음 카드 결제 with 필요 and 있음. Every row made
 // here is removed in `finally`.
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 import { MARK as RUN } from './helpers'
 import { listItem, openInst, ymAdd } from './spending-helpers'
@@ -21,11 +21,26 @@ async function api(
 const todayKst = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Seoul' }).slice(0, 10)
 
 /** An account with a buffer, a card it pays (billed on the `billingDay`), and a buffer use bought today on that card. */
+/** The box of an account, in this month's map or the next one's (whichever holds its bill), at 다음 카드 결제. */
+async function openBox(page: Page, account: string) {
+  const today = todayKst().slice(0, 7)
+  for (const ym of [today, ymAdd(today, 1)]) {
+    await page.goto(`/flow?ym=${ym}`)
+    await expect(page.getByTestId('flow')).toBeVisible()
+    const c = page.locator(`[data-testid=flow-map] [data-node="ac:${account}"]`)
+    if (!(await c.count())) continue
+    await c.click()
+    return page.getByTestId('flow-box').getByTestId('next-bill')
+  }
+  throw new Error('the account is on the map of neither this month nor the next')
+}
+
 async function withBufferUse(
   request: APIRequestContext,
   name: string,
   billingDay: number,
   run: (ids: { account: string; card: string; spending: string }) => Promise<void>,
+  record?: number,
 ) {
   const made: [string, string][] = []
   try {
@@ -38,6 +53,16 @@ async function withBufferUse(
     })
     expect(a.status, 'POST account').toBe(201)
     made.unshift(['/api/accounts', (a.json as Row).id])
+    if (record !== undefined) {
+      const r = await api(request, 'POST', '/api/balances', {
+        accountId: (a.json as Row).id,
+        date: todayKst(),
+        amount: record,
+        deposit: null,
+        note: '',
+      })
+      expect(r.status, 'POST balance').toBe(201)
+    }
     const c = await api(request, 'POST', '/api/cards', {
       name: `${name}-card`,
       last4: '',
@@ -136,31 +161,50 @@ test('(spec 027 R-2) an account that will hold less than its card’s next bill:
     'on the 1st the card’s next bill is today, not the buffer use’s',
   )
   const name = `${MARK}-short`
+  await withBufferUse(
+    request,
+    name,
+    1,
+    async ({ account }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto('/')
+      await expect(page.getByTestId('home-summary')).toBeVisible()
+      await page.getByRole('button', { name: /^알림 · / }).click()
+      const pop = page.getByRole('dialog', { name: '알림' })
+      await expect(pop.getByRole('button').filter({ hasText: `${name}-acc` })).toContainText(
+        '카드 대금이 모자라요',
+      )
+      await page.keyboard.press('Escape')
+      const nb = await openBox(page, account)
+      await expect(nb.locator('[data-need]')).toHaveText('₩600,000')
+      await expect(nb.locator('[data-have]')).toHaveText('₩100,000')
+      await expect(nb.locator('[data-have]')).toHaveClass(/text-warn-ink/)
+    },
+    100_000,
+  )
+})
+
+test('(spec 027 R-2) with no balance record: no notice; the box shows what is needed and asks for a balance', async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    todayKst().endsWith('-01'),
+    'on the 1st the card’s next bill is today, not the buffer use’s',
+  )
+  const name = `${MARK}-norec`
   await withBufferUse(request, name, 1, async ({ account }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     await expect(page.getByTestId('home-summary')).toBeVisible()
     await page.getByRole('button', { name: /^알림 · / }).click()
     const pop = page.getByRole('dialog', { name: '알림' })
-    await expect(pop.getByRole('button').filter({ hasText: `${name}-acc` })).toContainText(
-      '카드 대금이 모자라요',
-    )
+    await expect(pop).toBeVisible()
+    await expect(pop.getByRole('button').filter({ hasText: `${name}-acc` })).toHaveCount(0)
     await page.keyboard.press('Escape')
-    // the box of that account, in the month whose map holds its bill
-    const today = todayKst().slice(0, 7)
-    let found = false
-    for (const ym of [today, ymAdd(today, 1)]) {
-      await page.goto(`/flow?ym=${ym}`)
-      await expect(page.getByTestId('flow')).toBeVisible()
-      const c = page.locator(`[data-testid=flow-map] [data-node="ac:${account}"]`)
-      if (!(await c.count())) continue
-      found = true
-      await c.click()
-      const nb = page.getByTestId('flow-box').getByTestId('next-bill')
-      await expect(nb.locator('[data-need]')).toHaveText('₩600,000')
-      await expect(nb.locator('[data-have]')).toHaveClass(/text-warn-ink/)
-      break
-    }
-    expect(found, 'the account is on the map of this month or the next').toBe(true)
+    const nb = await openBox(page, account)
+    await expect(nb.locator('[data-need]')).toHaveText('₩600,000')
+    await expect(nb.locator('[data-have]')).toHaveCount(0)
+    await expect(nb.locator('[data-no-record]')).toBeVisible()
   })
 })
