@@ -1,7 +1,7 @@
 # Throwaway test server scripts
 
 Helpers for the throwaway test server: container `allot-rc` on **:15174**, on the dev compose
-network, with its own database (`allot_rc`). Every E2E, API check and screen check runs there, never
+network, with its own database (`allot_rc`). Every E2E, API check and agent screen check runs there, never
 on :15173 (the staging stack). All scripts refuse any other server.
 
 Needs: the dev stack's database running (`docker/compose.dev.yaml`), and the test server's values in
