@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ymLabel } from '@allot/core/calc'
 import type { AccountTransfer } from '@allot/core/data/types'
-import { ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 
 // 통장 보기 (spec 013 S-5…S-8, spec 019 S-8; 0.1.10 rebuild in the kit's large dialog): the account's bank line, role and
 // the targets it receives, the stopped note, the buffer gauge, the balance records (date, balance, money put in at once,
@@ -9,6 +9,7 @@ import { ref } from 'vue'
 // account (a new one is the page's TransferEditor, `addTransfer`; an existing one opens here), and the next 12 months
 // forecast from the last record (projectAccount, holidays by offDays as before) with the goal and yearly-limit lines.
 // Editing the account itself is the page's AccountDialog (`edit`). State: features/flow/dialogs/useAccountSheet.ts.
+// `openBalance` (spec 029 D-1, `/flow?account=<id>`): open the balance editor for a new record at once, then say so.
 import AccountForecast from '../../features/flow/dialogs/components/AccountForecast.vue'
 import BalanceDialogs from '../../features/flow/dialogs/components/BalanceDialogs.vue'
 import { useAccountSheet } from '../../features/flow/dialogs/useAccountSheet'
@@ -24,8 +25,13 @@ import ListRow from '../ui/ListRow.vue'
 import Note from '../ui/Note.vue'
 import TransferEditor from './TransferEditor.vue'
 
-const props = defineProps<{ accountId: string }>()
-const emit = defineEmits<{ close: []; edit: []; addTransfer: [fromId: string] }>()
+const props = defineProps<{ accountId: string; openBalance?: boolean }>()
+const emit = defineEmits<{
+  close: []
+  edit: []
+  addTransfer: [fromId: string]
+  balanceOpened: []
+}>()
 
 const {
   acc,
@@ -48,6 +54,16 @@ const openBal = (id: string) => {
   const b = balances.value.find((x) => x.id === id)
   if (b) balDlg.value?.open(b)
 }
+watch(
+  () => props.openBalance,
+  (v) => {
+    if (!v) return
+    // after the mount: the editor's ref is set then
+    void nextTick(() => balDlg.value?.open())
+    emit('balanceOpened')
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

@@ -37,6 +37,7 @@ const {
   payOpen,
   accEdit,
   accView,
+  accBalance,
   cardEdit,
   xferEdit,
   sendFrom,
@@ -165,6 +166,8 @@ const linkPick = computed(() => {
   <AccountSheet
     v-if="accView"
     :account-id="accView"
+    :open-balance="accBalance === accView"
+    @balance-opened="accBalance = null"
     @close="accView = null"
     @edit="
       accEdit = store.accounts.find((a) => a.id === accView) ?? undefined;
