@@ -95,7 +95,7 @@ export const routes: RouteRecordRaw[] = [
   // the overview
   { path: '/statements', redirect: '/' },
   { path: '/assistant', redirect: '/' },
-  ...tabbed('settings', 'general|theme|ai|security', 'general'),
+  ...tabbed('settings', 'general|theme|ai|security|notify', 'general'),
   page('admin'),
   page('dev'),
   // spec 015 S-5: the OAuth sign-in and consent screens. src/Root.vue shows them in place of the app shell; the
