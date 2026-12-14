@@ -12,7 +12,7 @@ export const payrollEn = {
       invest: 'Investment',
     },
     kindHint: {
-      living: 'The sum of the living items. Add and change them in the Living menu.',
+      living: 'The sum of the living items. Add and change them in the Living costs menu.',
       subscriptions:
         'The subscription need, rounded up to the rounding unit. Calculated automatically.',
       fixed: 'The amount is set in each phase.',
@@ -38,7 +38,7 @@ export const payrollEn = {
     phaseTotal: '{name} total',
     phaseItemSum: 'Sum of the items',
     splitIn: 'Split in {menu} →',
-    menuLiving: 'Living',
+    menuLiving: 'Living costs',
     menuSubs: 'Subscriptions',
     menuSaving: 'Savings',
     menuInvest: 'Investing',
@@ -148,12 +148,12 @@ export const payrollEn = {
     fSubsOff: 'Subscription need {needed} → no rounding',
     fRest: 'Coming in {pay} − the other targets {others}',
     whereLiving:
-      'Add and change the items in the Living menu. This is their sum, so it is not changed here.',
+      'Add and change the items in the Living costs menu. This is their sum, so it is not changed here.',
     whereSubs:
       'Set by your subscriptions and the rounding unit. Change the unit in the pay settings.',
     whereRest:
       'What comes in minus the other targets. It changes when an income or a fixed amount does.',
-    openLiving: 'Go to Living',
+    openLiving: 'Go to Living costs',
     openSubs: 'Go to subscriptions',
     openPay: 'Edit take-home',
     splitEmpty: 'No split items yet.',

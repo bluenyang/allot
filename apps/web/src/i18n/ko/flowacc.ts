@@ -40,7 +40,7 @@ export const flowaccKo = {
     setup: {
       addAccount: '통장',
       addCard: '카드',
-      livingManage: '생활에서 관리',
+      livingManage: '생활 지출에서 관리',
     },
   },
 } as const

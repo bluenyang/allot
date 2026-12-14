@@ -140,7 +140,7 @@ export const dashboardEn = {
       whyLess:
         'You received {amount} less than expected, so less is left over. The transfers stay the same.',
       flowLink: 'Money flow →',
-      spendLink: 'Spending →',
+      spendLink: 'General spending →',
       eventsLink: 'Schedule →',
       monthly: 'monthly',
       restNoteShort: "Left over {amount} · this month's spending is more than the transfers leave",
@@ -206,7 +206,7 @@ export const dashboardEn = {
           "Spending paid from the subscription account is added to that month's subscription transfer",
         outFootSubs:
           '{amount} paid from the subscription account was added to the subscription transfer',
-        spend: 'Spending',
+        spend: 'General spending',
         placeTitle: 'Where it goes',
       },
     },
