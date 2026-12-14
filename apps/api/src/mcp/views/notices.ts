@@ -75,17 +75,15 @@ export function notificationList(
   const kept = new Set(marks.maturityKept)
   const st = accountState(d)
   const today = ymd(now)
-  // the holidays to load, by calendar months: from the earliest record or this January to the next January (the yearly
-  // contribution of a card or pay basis counts by date, so both ends of the year need their holidays)
+  // the holidays to load, by calendar months: from the earliest record, this January or the month before (whichever is
+  // first) to the next January (the yearly contribution of a card or pay basis counts by date, so both ends of the year
+  // need their holidays; the card bill notice of spec 029 D-3 moves the previous month's billing day too)
   const ym = ymOf(now)
   const firstRec = st.balances.map((b) => b.date.slice(0, 7)).sort()[0]
   const jan = `${ym.slice(0, 4)}-01`
   const nextJan = `${Number(ym.slice(0, 4)) + 1}-01`
-  const off = offDays(
-    d,
-    firstRec && firstRec < jan ? firstRec : jan,
-    addYm(ym, 3) > nextJan ? addYm(ym, 3) : nextJan,
-  )
+  const start = [firstRec, jan, addYm(ym, -1)].filter((x): x is string => !!x).sort()[0]!
+  const off = offDays(d, start, addYm(ym, 3) > nextJan ? addYm(ym, 3) : nextJan)
   const goals = goalAlerts(st, today, off)
   const due = maturityAlerts(st, today, off, (id, month) => kept.has(`${id}@${month}`))
   const list = buildNotices(st, today, off, {
