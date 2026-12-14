@@ -5,7 +5,13 @@ export const settingsKo = {
     tabsLabel: '설정 보기',
     title: '설정',
     desc: '계정마다 따로 저장돼요. 다른 사용자의 화면에는 영향이 없어요.',
-    tabs: { general: '일반', theme: '테마', ai: 'AI·연동', security: '로그인·보안' },
+    tabs: {
+      general: '일반',
+      theme: '테마',
+      ai: 'AI·연동',
+      security: '로그인·보안',
+      notify: '알림',
+    },
     general: {
       sectionDisplay: '화면',
       sectionDisplayDesc: '언어와 테마, 시간대예요. 누르면 바로 적용돼요.',
@@ -187,8 +193,16 @@ export const settingsKo = {
       previewFoot: '테마: {theme} · 외화 1개 사용 · 저장 전 미리보기예요.',
     },
     // spec 022 (worker F): the design's 설정 — section menu, cards and dialogs
+    notify: {
+      title: '잔액 기록',
+      stale: '잔액 기록 알림',
+      staleDesc:
+        '통장의 마지막 잔액 기록이 이 일수만큼 지나면 종에서 알려요. 카드값이 나간 다음 날에도 그 카드를 내는 통장의 잔액을 적으라고 알려요. 0이면 둘 다 꺼요.',
+      daysUnit: '일',
+      daysInvalid: '0 이상의 정수를 적어 주세요.',
+      saved: '잔액 기록 알림 일수를 저장했어요.',
+    },
     d22: {
-      notify: '알림',
       data: '데이터',
       newKey: '새 API 키',
       screen: '화면',

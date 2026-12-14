@@ -2,14 +2,15 @@
 import type { Preferences } from '@allot/core/data/types'
 // 설정 (spec 007 S-12, spec 010 S-11; spec 022 R-4: the design's layout). The head, then the section menu (a list in a
 // card beside the content on a desktop, a row that scrolls on a phone) and the section shown. The sections are the
-// addresses they were (/settings/general|theme|ai|security); the design's 알림 and 데이터 have no feature yet and are
-// in the menu, 준비 중. 테마 keeps only light · dark · system (spec 022 R-2: colours, corners and density are fixed by the
+// addresses they were (/settings/general|theme|ai|security), and 알림 (/settings/notify, spec 029 R-2: the balance record
+// notice); the design's 데이터 has no feature yet and is in the menu, 준비 중. 테마 keeps only light · dark · system (spec 022 R-2: colours, corners and density are fixed by the
 // design; their saved values stay in the database). On a phone the page opens with the account card (name, e-mail,
 // role, sign out), as before.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import AiTab from '../components/settings/AiTab.vue'
 import GeneralTab from '../components/settings/GeneralTab.vue'
+import NotifyTab from '../components/settings/NotifyTab.vue'
 import SecurityTab from '../components/settings/SecurityTab.vue'
 import Button from '../components/ui/Button.vue'
 import ChoiceCards from '../components/ui/ChoiceCards.vue'
@@ -24,10 +25,16 @@ import { savePreferences, sessionScope, store } from '../lib/store'
 import { showToast } from '../lib/toast'
 
 const props = defineProps<{ sub?: string }>()
-const TABS = ['general', 'theme', 'ai', 'security'] as const
+const TABS = ['general', 'theme', 'ai', 'security', 'notify'] as const
 type Tab = (typeof TABS)[number]
 const tab = computed<Tab>(() => (TABS.includes(props.sub as Tab) ? (props.sub as Tab) : 'general'))
-const ICONS = { general: 'sliders', theme: 'sun', ai: 'link', security: 'shield' } as const
+const ICONS = {
+  general: 'sliders',
+  theme: 'sun',
+  notify: 'bell',
+  ai: 'link',
+  security: 'shield',
+} as const
 const items = computed<SectionItem[]>(() => [
   ...TABS.map((id) => ({
     id,
@@ -35,7 +42,6 @@ const items = computed<SectionItem[]>(() => [
     icon: ICONS[id],
     to: `/settings/${id}`,
   })),
-  { id: 'notify', label: t('settings.d22.notify'), icon: 'bell', soon: true },
   { id: 'data', label: t('settings.d22.data'), icon: 'download', soon: true },
 ])
 const desc = computed(() => items.value.map((x) => x.label).join(' · '))
@@ -206,6 +212,7 @@ const ai = ref<InstanceType<typeof AiTab> | null>(null)
             </div>
           </section>
         </div>
+        <NotifyTab v-else-if="tab === 'notify'" />
         <AiTab
           v-else-if="tab === 'ai'"
           ref="ai"

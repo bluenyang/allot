@@ -12,6 +12,7 @@ export const settingsEn = {
       theme: 'Theme',
       ai: 'AI & integrations',
       security: 'Sign-in & security',
+      notify: 'Notifications',
     },
     general: {
       sectionDisplay: 'Display',
@@ -199,8 +200,16 @@ export const settingsEn = {
       previewFoot: 'Theme: {theme} · 1 foreign currency in use · A preview before saving.',
     },
     // spec 022 (worker F): the design's Settings — section menu, cards and dialogs
+    notify: {
+      title: 'Balance records',
+      stale: 'Balance record notice',
+      staleDesc:
+        "The bell tells you when an account's last balance record is this many days old. The day after a card's billing day it also asks for the balance of the account that pays the card. 0 turns both off.",
+      daysUnit: 'days',
+      daysInvalid: 'Enter a whole number, 0 or more.',
+      saved: 'Saved the balance record notice days.',
+    },
     d22: {
-      notify: 'Notifications',
       data: 'Data',
       newKey: 'New API key',
       screen: 'Screen',
