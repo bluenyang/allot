@@ -59,7 +59,7 @@ export const accountsKo = {
       gauge: '버퍼',
       gaugeText: '버퍼 {buffer} 중 {used} 사용 중 · 남은 버퍼 {left}',
       balances: '잔액 기록',
-      addBalance: '+ 잔액 기록',
+      addBalance: '잔액 기록',
       colDate: '날짜',
       colAmount: '잔액',
       colMemo: '메모',
