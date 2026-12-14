@@ -70,6 +70,11 @@ export const settings = pgTable(
      * before. Deleting that account puts it back to null first (server/ops.ts), so this never refuses an account's delete.
      */
     payAccountId: text('pay_account_id'),
+    /**
+     * Days after an account's last balance record before the bell asks for a new one (spec 029 R-1, R-2, D-2); 0 turns off
+     * both balance-record notices (R-1, R-3).
+     */
+    balanceStaleDays: integer('balance_stale_days').notNull().default(35),
   },
   (t) => [
     userScoped(t.userId),

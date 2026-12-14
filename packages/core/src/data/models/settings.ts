@@ -31,6 +31,11 @@ export interface Settings {
   /** Written by the server only: the last refresh (ISO time) and why the last try failed. */
   fxAutoAt?: string | null
   fxAutoError?: string | null
+  /**
+   * Days after an account's last balance record before the bell asks for a new one (spec 029 R-1, R-2); default 35,
+   * 0 = both balance-record notices off (R-1, R-3).
+   */
+  balanceStaleDays?: number
 }
 
 /** A foreign currency other than USD (spec 013 S-23): KRW per unit and the buffer % for subscriptions in it. */

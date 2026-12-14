@@ -44,6 +44,8 @@ export const settings = z.object({
   investSplit: z.enum(['amount', 'ratio']).optional(),
   // USD rate refreshed by the server (spec 013 S-23); left out = keep the saved value.
   fxAuto: z.boolean().optional(),
+  // Days until the balance-record notice (spec 029 R-2): 0 turns both balance notices off; left out = keep the saved value.
+  balanceStaleDays: z.number().int().min(0).max(INT_MAX).optional(),
 })
 
 /** A foreign currency other than USD (spec 013 S-23, S-26, A-35): rate above 0 like the USD one, buffer 0..100. */

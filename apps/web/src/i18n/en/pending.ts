@@ -117,6 +117,7 @@ export const pendingEn = {
       refillFrom: 'Refill start',
       savingSplit: 'Savings split',
       investSplit: 'Investment split',
+      balanceStaleDays: 'Balance record notice days',
       bought: 'Payment date',
       how: 'How you pay',
       payBy: 'Paid from',

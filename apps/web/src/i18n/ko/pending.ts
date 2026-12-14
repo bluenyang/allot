@@ -114,6 +114,7 @@ export const pendingKo = {
       refillFrom: '채우기 시작',
       savingSplit: '저축 나누는 방식',
       investSplit: '투자 나누는 방식',
+      balanceStaleDays: '잔액 기록 알림 일수',
       bought: '결제일',
       how: '내는 방식',
       payBy: '결제 수단',
