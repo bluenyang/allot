@@ -94,7 +94,7 @@ const {
       >
       <Button
         sm
-        icon="landmark"
+        icon="wallet"
         data-testid="add-account"
         @click="accEdit = null"
         >{{ t('flow.addAccountLabel') }}</Button
