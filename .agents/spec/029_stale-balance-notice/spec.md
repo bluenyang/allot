@@ -64,7 +64,7 @@ Allot의 잔액은 사용자가 적은 잔액 기록과 그 뒤의 예측이다.
 
 **D-3 알림 종류 `balanceAfterBill`.**
 - 모양은 `{ kind: 'balanceAfterBill', id: 'afterbill:<accountId>:<billDate>', group: 'budget', … }`다.
-- 대금일은 그 통장이 내는 카드마다, 이번 달력 달과 그 앞 달력 달의 대금일(`monthDay(달력 달, billingDayOf(card), shiftOf(settings, 'billing'), off)`, 주말·휴일 규칙으로 옮긴 날; `spending/cards.ts:31-34`)을 보고 오늘보다 앞의 가장 늦은 날을 고른다. 그 대금을 어느 달의 돈이 내는지(`cardBillDayIn`, `roundYm`)는 여기서 쓰지 않는다. 사용자의 말 "card's billing day"는 달력의 날이다. 그날 청구된 금액이 없어도 대금일이다. spec 027의 `nextBill`은 실제 대금이 있는 날만 본다는 점이 다르다.
+- 대금일은 그 통장이 내는 카드마다, 앞 달력 달, 이번 달력 달, 다음 달력 달의 대금일(`monthDay(달력 달, billingDayOf(card, settings), shiftOf(settings, 'billing'), off)`. 다음 달을 보는 것은 "앞당김" 규칙이 다음 달 대금일을 이번 달로 옮길 수 있어서다, 주말·휴일 규칙으로 옮긴 날; `spending/cards.ts:31-34`)을 보고 오늘보다 앞의 가장 늦은 날을 고른다. 그 대금을 어느 달의 돈이 내는지(`cardBillDayIn`, `roundYm`)는 여기서 쓰지 않는다. 사용자의 말 "card's billing day"는 달력의 날이다. 그날 청구된 금액이 없어도 대금일이다. spec 027의 `nextBill`은 실제 대금이 있는 날만 본다는 점이 다르다.
 - 알림은 대금일 다음 날부터, 그 통장에 대금일 당일이나 그 뒤의 기록이 생길 때까지 뜬다.
 - 같은 통장에 `balanceStale`도 있으면 둘이 함께 보이지 않고 `balanceAfterBill`만 보인다.
 
