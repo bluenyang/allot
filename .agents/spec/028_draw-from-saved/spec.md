@@ -138,7 +138,7 @@ intents: [2026-12-13_spending-from-several-accounts, 2026-12-13_one-off-transfer
 - `transfersIn`은 `once`를 `ymOfDate(on, ctx) === ym`인 달에만 `at = on`으로 낸다. 수입의 한 번 들어온 돈(`income/income.ts:95`)과 같다. 주말·휴일로 옮기지 않는다.
 - 마이그레이션은 둘이다. 번호는 plan이 정하고, 한 번 만든 이름은 다시 만들지 않는다.
   - 데이터 옮기기(`drizzle-kit generate --custom`): R-8의 대상과 변경 내역의 행을 고친다. 먼저 돈다.
-  - 스키마(`pnpm db:generate`): D-2, D-3의 칸. 그리고 `allocation_target`의 CHECK에서 `remainder`를 뺀다. `amount_mode`와 kind를 고치고, 한 사람에 하나뿐인 kind의 유일 색인(`schema/allocation.ts:79`)에서도 뺀다.
+  - 스키마(`pnpm db:generate`): D-2, D-3의 칸. 그리고 `remainder`를 세 곳에서 뺀다: `amount_mode`의 CHECK, pgEnum `allocation_kind`(`schema/common.ts:39`; PostgreSQL은 enum 값을 바로 뺄 수 없어 타입을 다시 만든다. 데이터 옮기기가 먼저 돌아야 하는 까닭이다), 한 사람에 하나뿐인 kind의 부분 유일 색인(`schema/allocation.ts:79`).
 
 **D-4 그 달의 돈: `monthMoney(state, ym, ctx)`** (core, 순수 함수 하나. 현황, 흐름, 막대, MCP가 모두 이것을 읽는다).
 - `income`: 그 달 수입의 합이다(`incomeAt`, 지금과 같다).
