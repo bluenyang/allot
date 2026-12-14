@@ -1345,3 +1345,9 @@
   valid_while:
     - spec: "029"
     - file: "apps/web/src/features/flow/page/useAccountQuery.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: 'spec 029 D-3: an "after" rule that moves last month’s billing day into this month keeps the bill before it (review I-1)'
+  reason: "spec 029 (stale balance notice) R-3, D-3: the latest bill before today when an after rule moves last month's into this one -> guards accounts/balance-notice.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"

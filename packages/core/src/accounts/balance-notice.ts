@@ -17,9 +17,10 @@ export const lastRecord = (accountId: string, balances: Balance[]): string | nul
 
 /**
  * The latest billing day strictly before `today` of the cards account `acc` pays (spec 029 D-3), or null when it pays
- * none. Each card's billing day (its own, else the settings') in the previous, this and the next calendar month of
- * `today`, moved by the billing rule; the next month is looked at because a "before" rule can move its day into this
- * month. Whether a bill was charged that day does not matter.
+ * none. Each card's billing day (its own, else the settings') in the two months before, this and the next calendar
+ * month of `today`, moved by the billing rule: a "before" rule can move the next month's day into this month, and an
+ * "after" rule the previous month's day into this one on or after today, so the latest bill before today is then two
+ * months back (review I-1). Whether a bill was charged that day does not matter.
  */
 export function lastBillDay(
   acc: Pick<Account, 'id'>,
@@ -34,7 +35,7 @@ export function lastBillDay(
   for (const card of cards) {
     if (card.accountId !== acc.id) continue
     const day = billingDayOf(card, s)
-    for (const k of [-1, 0, 1]) {
+    for (const k of [-2, -1, 0, 1]) {
       const at = monthDay(addYm(ym, k), day, shift, off).date
       if (at < today && (!last || at > last)) last = at
     }
