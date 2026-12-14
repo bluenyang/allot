@@ -87,21 +87,21 @@ const {
     <template #actions>
       <Button
         sm
-        icon="plus"
+        icon="layers"
         data-testid="add-phase-head"
         @click="phaseEdit = { initial: null }"
         >{{ t('flow.addPhase') }}</Button
       >
       <Button
         sm
-        icon="plus"
+        icon="landmark"
         data-testid="add-account"
         @click="accEdit = null"
         >{{ t('flow.addAccountLabel') }}</Button
       >
       <Button
         sm
-        icon="plus"
+        icon="send"
         data-testid="add-send"
         @click="sendFrom = 'pay'"
         >{{ t('flow.addSend') }}</Button
