@@ -45,7 +45,7 @@ export const accountsEn: AccountsMessages = {
       note: 'Note',
       use: 'Kind',
       useTip:
-        'The money flow, Savings, Investment and Home all read this. A split target only says which account its money goes to.',
+        'Money flow, Savings, Investing and Overview all read this. A split target only says which account its money goes to.',
       usePay: "The salary account shows as 'Salary' whatever its kind.",
       useItem:
         'Savings or Investment makes it an item of that menu: write what it gets each month and the product details.',
