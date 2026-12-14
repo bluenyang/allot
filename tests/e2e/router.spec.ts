@@ -11,7 +11,7 @@ const ALL_SUBS = '결제 예정 열기'
 const HOME = '현황' // spec 019 S-13: 현황's title (the month moved into its month field; was /^\d{4}년 \d{1,2}월$/)
 const h1 = (page: Page) => page.locator('main h1').first()
 const tab = (page: Page, name: string | RegExp) => page.getByRole('tab', { name })
-const FLOW = '흐름' // spec 022 R-3: 돈의 흐름 is named 흐름 (user 2026-12-04: 자금 흐름 → 흐름)
+const FLOW = '자금 흐름' // spec 022 R-3: 돈의 흐름 (user 2026-12-04: 자금 흐름 → 흐름; 2026-12-14: back to 자금 흐름)
 
 const pathOf = (page: Page) => {
   const u = new URL(page.url())
@@ -27,7 +27,7 @@ test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward g
   const side = page.locator('aside[data-testid="side"]')
   for (const [name, path] of [
     [FLOW, '/flow'],
-    ['지출', '/spend/general'],
+    ['일반 지출', '/spend/general'],
     ['일정', '/events'],
     ['변경 내역', '/history'],
     ['설정', '/settings/general'],
@@ -47,7 +47,7 @@ test('(S-4) menu, tabs and in-page links go to new addresses; Back and Forward g
   // Back and Forward inside the app (no page load: the router's own popstate and scrollBehavior), each
   // starting at the top, as every hash change did — also on a page that was left scrolled (review 2)
   await page.setViewportSize({ width: 1440, height: 400 }) // short, so the pages can scroll
-  await menu(page, '지출')
+  await menu(page, '일반 지출')
   await tab(page, /^구독/).click()
   await expect.poll(() => pathOf(page)).toBe('/spend/subs')
   const scrolled = async () => {
@@ -118,7 +118,7 @@ test.describe('phone', () => {
     }
     const more = page.getByRole('dialog', { name: '더보기' })
     for (const [label, path] of [
-      ['지출', '/spend/subs'],
+      ['일반 지출', '/spend/subs'],
       ['변경 내역', '/history'],
       ['설정', '/settings/general'],
     ] as const) {

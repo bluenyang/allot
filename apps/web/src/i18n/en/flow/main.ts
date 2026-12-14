@@ -2,7 +2,7 @@
 import type { Messages } from '../../ko'
 
 export const flowMainEn = {
-  title: 'Flow',
+  title: 'Money flow',
   month: 'Pick a month',
   phaseChip: 'Phase {n} {name}',
   phaseMark: 'Phase {n}',

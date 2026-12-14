@@ -61,7 +61,7 @@ export const budgetMainKo = {
     ratioOver: '비율 합계 {pct}% · {over}% 넘쳐요',
   },
   living: {
-    title: '생활',
+    title: '생활 지출',
     desc: '식비·교통비·용돈처럼 매달 쓰는 돈을 항목별로 정해요. 항목 합계가 월급 분배의 생활비가 돼요.',
     addLabel: '항목 추가',
     listTitle: '생활비 항목',
@@ -84,7 +84,7 @@ export const budgetMainKo = {
     kpiBufferNone: '생활비 대상에 통장을 연결하면 보여요',
   },
   saving: {
-    title: '저축',
+    title: '저금/저축',
     desc: '적금·비상금처럼 모으는 돈을 상품별로 관리해요. 상품마다 금액을 정하거나, 저축 총액을 비율로 나눌 수 있어요.',
     addLabel: '상품 추가',
     listTitle: '저축 상품',

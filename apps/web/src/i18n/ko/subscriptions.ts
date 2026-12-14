@@ -1,7 +1,7 @@
 // Korean messages: Subscriptions and the spending summary.
 export const subscriptionsKo = {
   spending: {
-    title: '지출',
+    title: '일반 지출',
     desc: '한 번 내는 지출, 나눠 내는 할부, 매달 나가는 구독을 한곳에서 관리해요. 결제 수단에 따라 그 달 여유나 구독 이체에 반영해요.',
     kindsLabel: '지출 종류',
     tabs: { general: '일반', inst: '할부', subs: '구독' },
