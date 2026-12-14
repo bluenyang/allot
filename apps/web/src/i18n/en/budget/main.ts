@@ -64,7 +64,7 @@ export const budgetMainEn = {
     ratioOver: 'Ratio total {pct}% · {over}% over',
   },
   living: {
-    title: 'Living',
+    title: 'Living costs',
     desc: 'Set the money you spend every month, such as food, transport and allowance, item by item. The items add up to the living cost of the pay split.',
     addLabel: 'Add item',
     listTitle: 'Living cost items',

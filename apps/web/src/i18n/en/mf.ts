@@ -3,7 +3,7 @@ import type { MfMessages } from '../ko/mf'
 
 export const mfEn: MfMessages = {
   mf: {
-    title: 'Flow',
+    title: 'Money flow',
     summaryLabel: '{month} cash flow summary',
     barLabel: 'Where the money goes in {month}: {list}',
     kInLine: '{n} received',

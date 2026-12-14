@@ -4,7 +4,7 @@ import type { Widen } from './widen'
 
 export const mfKo = {
   mf: {
-    title: '흐름',
+    title: '자금 흐름',
     summaryLabel: '{month} 흐름 요약',
     barLabel: '{month}에 돈이 가는 곳: {list}',
     kInLine: '입금 확인 {n}건',

@@ -1,6 +1,6 @@
 // Korean messages: the flow messages, part main.
 export const flowMainKo = {
-  title: '흐름',
+  title: '자금 흐름',
   month: '달 고르기',
   phaseChip: '{n}단계 {name}',
   phaseMark: '{n}단계',

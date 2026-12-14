@@ -24,7 +24,7 @@ test('(spec 025 R-1–R-4) the header holds search, notices, the account and sig
   await expect(head.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible()
 
   const s = side(page)
-  await expect(s.getByRole('link', { name: '흐름', exact: true })).toBeVisible()
+  await expect(s.getByRole('link', { name: '자금 흐름', exact: true })).toBeVisible()
   await expect(s.getByRole('link', { name: '설정', exact: true })).toBeVisible()
   await expect(s.getByRole('radiogroup', { name: '테마' })).toBeVisible()
   for (const name of ['검색 열기 (Ctrl+K)', '로그아웃'])

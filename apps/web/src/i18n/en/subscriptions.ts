@@ -3,7 +3,7 @@ import type { Messages } from '../ko'
 
 export const subscriptionsEn = {
   spending: {
-    title: 'Spending',
+    title: 'General spending',
     desc: "One-off spending, installments and subscriptions in one place. Depending on how you pay, each goes into the month's left over or the subscription transfer.",
     kindsLabel: 'Kinds of spending',
     tabs: { general: 'One-off', inst: 'Installments', subs: 'Subscriptions' },
