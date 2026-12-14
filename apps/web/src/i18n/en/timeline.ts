@@ -133,7 +133,7 @@ export const timelineEn = {
         spend: 'Spending',
         spendDesc: 'One-off · installments · on General spending',
         sub: 'Subscription',
-        subDesc: 'Charged monthly or yearly · on Spending › Subscriptions',
+        subDesc: 'Charged monthly or yearly · on General spending › Subscriptions',
         schedule: 'Own date',
         scheduleDesc: 'A day that comes every month, no amount',
         plan: 'Month plan',
