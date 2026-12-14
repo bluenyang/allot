@@ -131,7 +131,7 @@ export const timelineKo = {
         spend: '지출',
         spendDesc: '일시불 · 할부 · 일반 지출 화면에서',
         sub: '구독',
-        subDesc: '매달 또는 해마다 결제 · 지출 › 구독 화면에서',
+        subDesc: '매달 또는 해마다 결제 · 일반 지출 › 구독 화면에서',
         schedule: '기준 일정',
         scheduleDesc: '금액 없이 매달 돌아오는 날',
         plan: '월 계획',
