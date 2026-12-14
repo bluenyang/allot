@@ -61,7 +61,7 @@ export const accountsEn: AccountsMessages = {
       gauge: 'Buffer',
       gaugeText: 'Buffer {buffer}, {used} in use · {left} left',
       balances: 'Balance records',
-      addBalance: '+ Balance record',
+      addBalance: 'Balance record',
       colDate: 'Date',
       colAmount: 'Balance',
       colMemo: 'Note',
