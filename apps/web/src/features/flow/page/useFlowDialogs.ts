@@ -32,6 +32,8 @@ export function useFlowDialogs(names: FlowNames) {
   const payOpen = ref(false)
   const accEdit = ref<Account | null | undefined>(undefined)
   const accView = ref<string | null>(null)
+  /** spec 029 D-1: the account whose sheet opens with its balance editor (`/flow?account=<id>`), until the sheet opens it */
+  const accBalance = ref<string | null>(null)
   const cardEdit = ref<CardRow | null | undefined>(undefined)
   const xferEdit = ref<{ initial: AccountTransfer | null; fromId?: string } | null>(null)
   const sendFrom = ref<string | null>(null)
@@ -108,6 +110,7 @@ export function useFlowDialogs(names: FlowNames) {
     payOpen,
     accEdit,
     accView,
+    accBalance,
     cardEdit,
     xferEdit,
     sendFrom,

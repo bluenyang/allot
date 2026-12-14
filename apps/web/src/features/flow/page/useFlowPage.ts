@@ -1,4 +1,5 @@
 import { useFlowMapCards } from './flowMapCards'
+import { useAccountQuery } from './useAccountQuery'
 import { useFlowBoxData } from './useFlowBoxData'
 import { useFlowBoxHead } from './useFlowBoxHead'
 import { useFlowCore } from './useFlowCore'
@@ -24,6 +25,7 @@ export function useFlowPage() {
   const mini = useFlowMiniMaps(core, names, map)
   const picked = useFlowPicked(core, names)
   const dialogs = useFlowDialogs(names)
+  useAccountQuery(dialogs.accView, dialogs.accBalance)
   const data = useFlowBoxData(core, names, head, picked)
   const box = useFlowBoxHead(core, names, picked, dialogs, data, map)
   const csv = useFlowCsv(core, names, map)
