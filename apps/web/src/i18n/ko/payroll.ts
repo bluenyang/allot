@@ -181,7 +181,7 @@ export const payrollKo = {
     outflow: '나가는 돈',
     noAccounts: '아직 통장이 없어요.',
     livingTitle: '생활비 구성',
-    livingManage: '생활에서 관리 →',
+    livingManage: '생활 지출에서 관리 →',
     livingEmpty:
       '항목이 없으면 생활비 합계가 ₩0이에요. 생활에서 식비·교통비처럼 매달 쓰는 돈을 더해 주세요.',
     livingFoot: '항목은 생활에서 추가·수정해요. 여기서는 합계만 월급 분배에 쓰여요.',

@@ -129,7 +129,7 @@ export const timelineKo = {
         split: '월급 분배',
         splitDesc: '분배 대상과 구간 · 자금 흐름 화면에서',
         spend: '지출',
-        spendDesc: '일시불 · 할부 · 지출 화면에서',
+        spendDesc: '일시불 · 할부 · 일반 지출 화면에서',
         sub: '구독',
         subDesc: '매달 또는 해마다 결제 · 지출 › 구독 화면에서',
         schedule: '기준 일정',

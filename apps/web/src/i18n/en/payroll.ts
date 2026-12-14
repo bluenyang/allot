@@ -191,7 +191,7 @@ export const payrollEn = {
     outflow: 'Money out',
     noAccounts: 'No accounts yet.',
     livingTitle: 'Living costs',
-    livingManage: 'Manage in Living →',
+    livingManage: 'Manage in Living costs →',
     livingEmpty:
       'Without items the living total is ₩0. Add the money you spend every month, such as food and transport, in Living.',
     livingFoot:

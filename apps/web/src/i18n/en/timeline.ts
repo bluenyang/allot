@@ -131,7 +131,7 @@ export const timelineEn = {
         split: 'Pay split',
         splitDesc: 'Targets and phases · on Money flow',
         spend: 'Spending',
-        spendDesc: 'One-off · installments · on Spending',
+        spendDesc: 'One-off · installments · on General spending',
         sub: 'Subscription',
         subDesc: 'Charged monthly or yearly · on Spending › Subscriptions',
         schedule: 'Own date',
