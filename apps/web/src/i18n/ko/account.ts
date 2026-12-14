@@ -81,7 +81,7 @@ export const accountKo = {
     oneoff: '일회성 지출',
     oneoffHint: '일시불·할부·나눠 내기 · 세 단계로 입력',
     oneoffNote:
-      '일회성 지출은 항목이 많아 지출 화면에서 이어서 받아요. 다음을 누르면 지출 화면으로 가요.',
+      '일회성 지출은 항목이 많아 일반 지출 화면에서 이어서 받아요. 다음을 누르면 일반 지출 화면으로 가요.',
     content: '내용',
     contentPh: '예: 카드 명세서 대조',
     eventTitle: '제목',

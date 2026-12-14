@@ -83,7 +83,7 @@ export const accountEn = {
     oneoff: 'One-off expense',
     oneoffHint: 'Lump sum, installments, split · entered in three steps',
     oneoffNote:
-      'A one-off spending has many fields, so it continues on the spending screen. Next takes you there.',
+      'A one-off spending has many fields, so it continues on the General spending screen. Next takes you there.',
     content: 'Details',
     contentPh: 'e.g. Reconcile the card statement',
     eventTitle: 'Title',
