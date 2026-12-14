@@ -4,7 +4,7 @@
 // settings are put back.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
-import { MARK as RUN, saveSheet, sheet } from './helpers'
+import { MARK as RUN, menu, saveSheet, sheet } from './helpers'
 
 const MARK = `${RUN}-stale`
 type Row = { id: string; name: string } & Record<string, unknown>
@@ -121,7 +121,8 @@ test('(spec 029 R-1, D-1) an old balance record: a notice in the bell opens the 
     // 흐름 opened once before, so the notice comes back to a kept page (KeepAlive)
     await page.goto('/flow')
     await expect(page.getByTestId('flow')).toBeVisible()
-    await page.goto('/')
+    // to 현황 inside the open app (no page load), so 흐름 stays kept and the notice reactivates it
+    await menu(page, '현황')
     await expect(page.getByTestId('home-summary')).toBeVisible()
     const pop = await openBell(page)
     const item = pop.getByRole('button').filter({ hasText: `${name}-acc` })
