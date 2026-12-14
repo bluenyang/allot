@@ -123,7 +123,8 @@ export function useFlowMapCards(core: FlowCore, names: FlowNames) {
         moneyRow(L('이체', 'Sent'), sent, 'out'),
         moneyRow(L('나감', 'Out'), spent, 'spend'),
         {
-          label: L('남음', 'Left'),
+          // the user, 2026-12-14: 남음 → 이달 증감 (what the month adds to or takes from the account, ±)
+          label: L('이달 증감', 'Net change'),
           value: fmtMoney(leftAmt),
           strong: true,
           split: true,
