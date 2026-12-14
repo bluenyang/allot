@@ -325,8 +325,14 @@ test.describe.serial('자금 흐름', () => {
         await expect(c.locator(':not([data-node-icon]) > svg[data-ic]')).toHaveCount(0)
         await expect(c).not.toHaveClass(/border-warn|bg-warn-soft/)
         const rows = c.locator('[id$="-r"] > span')
-        await expect(rows).toHaveText([/^들어옴/, /^이체/, /^나감/, /^남음\s*주의\s*−₩/, /^잔액/])
-        await expect(c).toHaveAccessibleDescription(/남음 주의 −₩/)
+        await expect(rows).toHaveText([
+          /^들어옴/,
+          /^이체/,
+          /^나감/,
+          /^이달 증감\s*주의\s*−₩/,
+          /^잔액/,
+        ])
+        await expect(c).toHaveAccessibleDescription(/이달 증감 주의 −₩/)
         const cb = (await c.boundingBox())!
         for (const r of await rows.all()) {
           const rb = (await r.boundingBox())!
