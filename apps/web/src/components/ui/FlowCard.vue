@@ -27,6 +27,8 @@ const dId = useId()
         'cursor-default!': !pick,
         'focus-visible:[outline:2px_solid_var(--brand)] focus-visible:outline-offset-[-2px]': pick,
         'items-start! rounded-[12px]!': n.kind !== undefined,
+        // the tag colour's edge is clipped by the card, so it follows the border's inner curve whatever its width
+        'overflow-hidden': !!n.color,
       },
     ]"
     :type="pick ? 'button' : undefined"
@@ -46,10 +48,11 @@ const dId = useId()
     }"
     @click="pick && emit('pick')"
   >
-    <!-- spec 027 R-3: the tag colour's top edge (the picked, dashed or warning border stays as it is) -->
+    <!-- spec 027 R-3: the tag colour's top edge (the picked, dashed or warning border stays as it is); the card clips
+         it, so a thicker border (picked) keeps it inside -->
     <span
       v-if="n.color"
-      class="pointer-events-none absolute inset-x-0 top-0 h-0.75 rounded-t-[11px]"
+      class="pointer-events-none absolute inset-x-0 top-0 h-0.75"
       :class="TAG_CLASS[n.color].edge"
       data-tag-edge
       aria-hidden="true"
