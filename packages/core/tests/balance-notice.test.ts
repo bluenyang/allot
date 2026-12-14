@@ -224,6 +224,14 @@ test('spec 029 D-3: a "before" rule that moves next month’s billing day into t
   assert.equal(balanceOnes(st, '2026-12-31', off)[0]?.id, 'afterbill:a:2026-12-30')
 })
 
+test('spec 029 D-3: an "after" rule that moves last month’s billing day into this month keeps the bill before it (review I-1)', () => {
+  const a = acc('a')
+  // billing day 31 with "after": 2026-12-31 stays, 2027-01-31 (a Sunday) moves to 2027-02-01
+  const st = state([a], [rec('a', '2026-12-01')], [card('c', 'a', 31)], { billingShift: 'after' })
+  assert.equal(balanceOnes(st, '2027-02-01')[0]?.id, 'afterbill:a:2026-12-31')
+  assert.equal(balanceOnes(st, '2027-02-02')[0]?.id, 'afterbill:a:2027-02-01')
+})
+
 test('spec 029 D-3: the bill notice takes the place of the old-record one for the same account', () => {
   const a = acc('a')
   const list = balanceOnes(state([a], [rec('a', '2026-09-01')], [card('c', 'a', 10)]), '2026-12-14')
