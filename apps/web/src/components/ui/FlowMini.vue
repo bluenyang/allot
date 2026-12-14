@@ -80,6 +80,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
       :class="[
         {
           'on border-2! border-brand! shadow-[0_0_0_4px_var(--brand-bg)]': selected === head.key,
+          'overflow-hidden': !!head.color,
         },
       ]"
       :aria-pressed="selected === head.key ? 'true' : 'false'"
@@ -88,7 +89,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
     >
       <span
         v-if="head.color"
-        class="pointer-events-none absolute inset-x-0 top-0 h-0.75 rounded-t-[11px]"
+        class="pointer-events-none absolute inset-x-0 top-0 h-0.75"
         :class="TAG_CLASS[head.color].edge"
         data-tag-edge
         aria-hidden="true"
@@ -160,6 +161,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
           {
             'on border-2! border-brand! shadow-[0_0_0_4px_var(--brand-bg)]': selected === r.key,
             'border! border-dashed! border-warn! bg-warn-soft!': r.dashed,
+            'overflow-hidden': !!r.color,
           },
         ]"
         :data-node="r.key"
@@ -169,7 +171,7 @@ const hot = (key: string) => props.selected === key || props.selected === props.
       >
         <span
           v-if="r.color"
-          class="pointer-events-none absolute inset-x-0 top-0 h-0.75 rounded-t-[11px]"
+          class="pointer-events-none absolute inset-x-0 top-0 h-0.75"
           :class="TAG_CLASS[r.color].edge"
           data-tag-edge
           aria-hidden="true"
