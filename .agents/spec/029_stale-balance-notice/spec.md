@@ -2,7 +2,7 @@
 id: "029"
 slug: stale-balance-notice
 version: 0.2.1
-status: draft
+status: in-progress
 intents: []
 ---
 # 잔액 기록이 오래된 통장 알림
