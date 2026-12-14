@@ -193,9 +193,9 @@ export const payrollEn = {
     livingTitle: 'Living costs',
     livingManage: 'Manage in Living costs →',
     livingEmpty:
-      'Without items the living total is ₩0. Add the money you spend every month, such as food and transport, in Living.',
+      'Without items the living total is ₩0. Add the money you spend every month, such as food and transport, in Living costs.',
     livingFoot:
-      'Add and change the items in Living. Only their sum is used in the salary split here.',
+      'Add and change the items in Living costs. Only their sum is used in the salary split here.',
     settings: 'Pay settings',
     netPay: 'Monthly take-home pay',
     netPayHint: 'Enter the net amount on your pay slip as it is.',
