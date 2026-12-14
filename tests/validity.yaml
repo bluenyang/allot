@@ -1321,3 +1321,27 @@
   valid_while:
     - spec: "029"
     - file: "packages/core/src/accounts/balance-notice.ts"
+- file: tests/e2e/stale-balance.spec.ts
+  title: "(spec 029 R-2) 설정 › 알림: the balance record notice days are saved and read back; a bad value cannot be saved"
+  reason: "spec 029 R-2: the 알림 section saves the notice days -> guards NotifyTab.vue"
+  valid_while:
+    - spec: "029"
+    - file: "apps/web/src/components/settings/NotifyTab.vue"
+- file: tests/e2e/stale-balance.spec.ts
+  title: "(spec 029 R-1, D-1) an old balance record: a notice in the bell opens the account’s balance editor; today’s balance clears it"
+  reason: "spec 029 R-1, D-1: the old-record notice opens the balance editor and a record clears it -> guards useAccountQuery.ts and balance-notice.ts"
+  valid_while:
+    - spec: "029"
+    - file: "apps/web/src/features/flow/page/useAccountQuery.ts"
+- file: tests/e2e/stale-balance.spec.ts
+  title: "(spec 029 R-3, D-3) a card bill with no record since: the bell asks for the paying account’s balance"
+  reason: "spec 029 R-3, D-3: the notice the day after a card bill, in the bell -> guards balance-notice.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: tests/e2e/stale-balance.spec.ts
+  title: "(spec 029 D-1) /flow?account=<id> of an unknown id opens nothing and leaves 흐름 as it is"
+  reason: "spec 029 D-1: an unknown id in /flow?account= opens nothing -> guards useAccountQuery.ts"
+  valid_while:
+    - spec: "029"
+    - file: "apps/web/src/features/flow/page/useAccountQuery.ts"
