@@ -153,7 +153,7 @@ export const payrollKo = {
     splitNote:
       '마지막 항목을 뺀 나머지는 만 원 단위로 반올림하고, 마지막 항목이 남는 금액을 받아요.',
     shortLabel: '부족',
-    flowTitle: '흐름',
+    flowTitle: '자금 흐름',
     flowHint: '월급이 들어와서 나뉘는 순서',
     flowIn: '{day}일 · 월급이 급여 통장에 들어와요',
     flowPay: '이번 달 들어올 돈',

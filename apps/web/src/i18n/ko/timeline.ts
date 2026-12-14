@@ -127,7 +127,7 @@ export const timelineKo = {
         transfer: '정기 이체',
         transferDesc: '내 통장 사이 · 매달',
         split: '월급 분배',
-        splitDesc: '분배 대상과 구간 · 흐름 화면에서',
+        splitDesc: '분배 대상과 구간 · 자금 흐름 화면에서',
         spend: '지출',
         spendDesc: '일시불 · 할부 · 지출 화면에서',
         sub: '구독',

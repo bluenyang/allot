@@ -5,7 +5,7 @@ import type { Widen } from './widen'
 export const mfKo = {
   mf: {
     title: '자금 흐름',
-    summaryLabel: '{month} 흐름 요약',
+    summaryLabel: '{month} 자금 흐름 요약',
     barLabel: '{month}에 돈이 가는 곳: {list}',
     kInLine: '입금 확인 {n}건',
     kSendLine: '분배일 {date}',
@@ -17,7 +17,7 @@ export const mfKo = {
       save: '저축·투자 통장에 남은 금액',
       rest: '저축·투자 외 통장에 남은 금액',
     },
-    mapAria: '{month} 흐름: 수입 {n}개, 통장 {m}개, 지출 카드 {k}개',
+    mapAria: '{month} 자금 흐름: 수입 {n}개, 통장 {m}개, 지출 카드 {k}개',
     legend: { in: '들어옴', send: '보냄', out: '빠짐', rest: '여유', short: '모자람' },
     monthBox: '{month}',
     backToMonth: '이 달 전체',
@@ -84,7 +84,7 @@ export const mfKo = {
     goSubs: '구독 보기',
     // spec 022 R-4: the design's layout
     headDesc: '월급이 어느 통장으로, 다시 어디로 나가는지',
-    csvLabel: '{month} 흐름 CSV로 내보내기',
+    csvLabel: '{month} 자금 흐름 CSV로 내보내기',
     editSplit: '분배 고치기',
     seg: '구간',
     phaseNote: '보냄 {amount}',
@@ -111,7 +111,7 @@ export const mfKo = {
       date: '날짜',
       amount: '금액',
       card: '카드',
-      link: '흐름',
+      link: '자금 흐름',
       total: '합계',
       lk: {
         income: '수입',

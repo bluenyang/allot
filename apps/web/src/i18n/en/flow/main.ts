@@ -91,7 +91,7 @@ export const flowMainEn = {
   mapAria: '{amount} comes into {name} and is split {n} ways',
   ribbon: '{from} → {to} {amount}',
   ribbonRest: '{from} → {to} {amount} · all of the left over',
-  listLabel: 'Flow list',
+  listLabel: 'Money flow list',
   now: 'Now',
   thisMonth: 'This month',
   monthBox: '{ym}',

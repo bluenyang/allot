@@ -129,7 +129,7 @@ export const timelineEn = {
         transfer: 'Regular transfer',
         transferDesc: 'Between your accounts · monthly',
         split: 'Pay split',
-        splitDesc: 'Targets and phases · on Flow',
+        splitDesc: 'Targets and phases · on Money flow',
         spend: 'Spending',
         spendDesc: 'One-off · installments · on Spending',
         sub: 'Subscription',

@@ -4,10 +4,10 @@ import type { Widen } from './widen'
 
 export const flowdlgKo = {
   fd: {
-    title: '흐름의 분배·구간 창',
+    title: '자금 흐름의 분배·구간 창',
     target: {
       delHead: '분배 대상 삭제',
-      delText: '이 분배 대상을 흐름에서 지워요.',
+      delText: '이 분배 대상을 자금 흐름에서 지워요.',
     },
     phase: {
       delHead: '구간 삭제',

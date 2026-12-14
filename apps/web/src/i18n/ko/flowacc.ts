@@ -4,7 +4,7 @@ import type { Widen } from './widen'
 
 export const flowaccKo = {
   fa: {
-    title: '흐름의 통장·카드·이체 창',
+    title: '자금 흐름의 통장·카드·이체 창',
     keep: '그대로 두기',
     view: '보기',
     edit: '고치기',

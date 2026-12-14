@@ -164,7 +164,7 @@ export const payrollEn = {
     addSplitBtn: '+ Add left-over split',
     splitNote: 'All items except the last are rounded to ₩10,000; the last item gets what is left.',
     shortLabel: 'Shortfall',
-    flowTitle: 'Flow of money',
+    flowTitle: 'Money flow',
     flowHint: 'In the order the pay arrives and is split',
     flowIn: 'Day {day} · the pay arrives in the pay account',
     flowPay: 'Coming in this month',

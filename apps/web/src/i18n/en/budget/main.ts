@@ -39,9 +39,9 @@ export const budgetMainEn = {
   createTarget: 'Create the {cat} allotment',
   createTargetFirst: "Add an item first: the allotment is linked to an item's account.",
   perItemNote:
-    "{n} {cat} items get their money per account from Other-labelled allotments on Flow. To follow this menu's amounts, give those allotments the {cat} label.",
+    "{n} {cat} items get their money per account from Other-labelled allotments on Money flow. To follow this menu's amounts, give those allotments the {cat} label.",
   noTargetNote:
-    'Flow has no {cat} allotment. Once you create it, each item’s month amount goes to its account.',
+    'Money flow has no {cat} allotment. Once you create it, each item’s month amount goes to its account.',
   targetCreated: 'Target ‘{name}’ created',
   adjustedSub: 'Adjusted for this month only · was {amount}',
   tabHistory: 'By month',
@@ -54,7 +54,7 @@ export const budgetMainEn = {
     livingBy: '{amount} is sent by {name}',
     livingCard: '{amount} leaves from {card}',
     livingNoTarget: 'The pay split has no living cost target, so this is not in the pay split yet',
-    noTarget: 'Flow has no {cat} allotment, so these items are not allotted yet',
+    noTarget: 'Money flow has no {cat} allotment, so these items are not allotted yet',
     noPhase: 'No phase this month, so the total is 0 · create a phase in the pay split first',
     same: 'Matches the {cat} amount of the pay split',
     sameRatio: 'Ratio total 100% · matches the {cat} amount of the pay split',
