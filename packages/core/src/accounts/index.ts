@@ -15,3 +15,11 @@ export { nextBill } from './next-bill.ts'
 export type { NextBill } from './next-bill.ts'
 export { maturityAlerts, maturityAmount, maturityOf, monthsBetween } from './maturity.ts'
 export { transfersIn } from './transfers.ts'
+export {
+  BALANCE_STALE_DAYS,
+  balanceNotices,
+  lastBillDay,
+  lastRecord,
+  quietStopped,
+} from './balance-notice.ts'
+export type { BalanceNotice } from './balance-notice.ts'

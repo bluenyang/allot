@@ -3,7 +3,7 @@ import { ymLabel } from '@allot/core/calc'
 import type { Notice, NoticeGroup } from '@allot/core/notices'
 // 알림 (spec 013 S-20, spec 016, spec 022: drawn with the kit): what needs the user, from the state (src/lib/notices.ts):
 // AI proposals and goal cards waiting, the next charges and rounds, 여유 short, a yearly limit near or over, a buffer
-// short. A kind filter, 모두 읽음, and a read mark per notice that is kept on the account (src/lib/notice-store.ts, read
+// short, a card bill short, an old balance record or none since a card bill (spec 029). A kind filter, 모두 읽음, and a read mark per notice that is kept on the account (src/lib/notice-store.ts, read
 // again each time this opens: review rc.2-1 R1-1). Pressing a notice marks it read and goes to its page.
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -106,6 +106,16 @@ function text(n: Notice): { title: string; body: string } {
           have: fmtMoney(n.have),
           short: fmtMoney(n.need - n.have),
         }),
+      }
+    case 'balanceStale':
+      return {
+        title: t('shell.notice.staleTitle', { name: n.name, n: n.days }),
+        body: t('shell.notice.staleBody', { date: fmtDate(n.lastDate) }),
+      }
+    case 'balanceAfterBill':
+      return {
+        title: t('shell.notice.afterBillTitle', { name: n.name, date: fmtDate(n.billDate) }),
+        body: t('shell.notice.afterBillBody'),
       }
   }
 }

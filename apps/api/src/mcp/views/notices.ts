@@ -47,6 +47,10 @@ export function noticeText(n: Notice): string {
       return `The buffer of ${n.name} (${won(n.buffer)}) is short: buffer uses took ${won(n.used)}, ${won(-n.left)} more than it holds.`
     case 'billShort':
       return `${n.name} will hold ${won(n.have)} on ${n.date}, when its cards' bills take ${won(n.need)}: ${won(n.need - n.have)} short (from its last balance record).`
+    case 'balanceStale':
+      return `The last balance record of ${n.name} is from ${n.lastDate}, ${n.days} days ago: the user should record its balance (the setting balanceStaleDays decides when this shows; 0 = off).`
+    case 'balanceAfterBill':
+      return `A card bill left ${n.name} on ${n.billDate} and its last balance record is from ${n.lastDate}: the user should record its balance.`
   }
 }
 
@@ -54,7 +58,8 @@ export function noticeText(n: Notice): string {
  * list_notifications: what the bell lists on `now` (src/lib/notices.ts) — pending proposals (`proposals`, counted by the
  * caller), goal cards and maturity cards (a Savings item due this month or past that still sends, less those the user
  * answered "keep sending" — `marks.maturityKept`, spec 016 S-4), the charges and rounds of the next three days, this
- * month's remainder short, a yearly limit used 90% or more, a buffer short — each with a sentence and `read` (the
+ * month's remainder short, a yearly limit used 90% or more, a buffer short, a card bill short, a balance record that is
+ * old or none since a card bill (spec 029) — each with a sentence and `read` (the
  * account's read marks, as the app's bell shows them).
  */
 export function notificationList(
