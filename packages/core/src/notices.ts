@@ -1,10 +1,12 @@
+import { balanceNotices } from './accounts/balance-notice.ts'
 import { nextBill } from './accounts/next-bill.ts'
 // Notifications (spec 013 S-20): what the bell lists, computed from the state (nothing is stored on the server and
 // nothing is pushed or mailed). Pure: the bell (src/components/NoticeBell.vue, read marks in this browser) and the MCP
 // tool `list_notifications` build the same list with the same calc functions the pages use.
 //   pending   AI proposals, goal cards and maturity cards waiting on 대기 중인 변경
 //   pay       subscription charges and one-off spending rounds in the next `days` days (today included)
-//   budget    this month's remainder short, a yearly limit used 90% or more, a buffer short
+//   budget    this month's remainder short, a yearly limit used 90% or more, a buffer short, a card's next bill short,
+//             an old balance record or none since a card bill (spec 029)
 import {
   bufferGauge,
   ctxOf,
@@ -79,6 +81,22 @@ export type Notice = Base &
         date: string
         need: number
         have: number
+      }
+    | {
+        /** spec 029 R-1, D-1: the account's last balance record is `days` days old (the settings' balanceStaleDays or more) */
+        kind: 'balanceStale'
+        accountId: string
+        name: string
+        lastDate: string
+        days: number
+      }
+    | {
+        /** spec 029 R-3, D-3: a card bill left the account on `billDate` and no balance was recorded on or after it */
+        kind: 'balanceAfterBill'
+        accountId: string
+        name: string
+        billDate: string
+        lastDate: string
       }
   )
 export type NoticeKind = Notice['kind']
@@ -256,6 +274,15 @@ export function buildNotices(
       need: b.need,
       have: b.have,
     })
+  }
+  // spec 029 R-1, R-3: ask for a balance record — the path opens the account's balance editor on 흐름 (D-1)
+  for (const n of balanceNotices(st, today, off, daysBetween)) {
+    const path = `/flow?account=${encodeURIComponent(n.accountId)}`
+    out.push(
+      n.kind === 'balanceAfterBill'
+        ? { ...n, id: `afterbill:${n.accountId}:${n.billDate}`, group: 'budget', path }
+        : { ...n, id: `stale:${n.accountId}:${n.lastDate}`, group: 'budget', path },
+    )
   }
   return out
 }

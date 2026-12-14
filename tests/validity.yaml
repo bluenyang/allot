@@ -1261,3 +1261,63 @@
   valid_while:
     - spec: "027"
     - file: "packages/core/src/accounts/next-bill.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 R-1: a record 35 days old gives the notice, 34 days old does not (default 35)"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 R-2: the settings’ days decide, and 0 turns both notices off"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 R-1 (Q-1): an account with no record gives no notice, nor after a card bill"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 R-1: the latest record counts, and a record written today with an old date does not clear it"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 R-1: a stopped account paying no card or subscription is left out; one paying a card stays"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 R-3: the day after the billing day asks for a record; one on the billing day clears it"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 D-3: a card without its own billing day uses the settings’; a card with no paying account gives none"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 D-3: of two cards the latest billing day before today counts"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: 'spec 029 D-3: a "before" rule that moves next month’s billing day into this month counts (re-review 2 N-9)'
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
+- file: packages/core/tests/balance-notice.test.ts
+  title: "spec 029 D-3: the bill notice takes the place of the old-record one for the same account"
+  reason: "spec 029 (stale balance notice) R-1, R-2, R-3, D-1, D-3: when the bell asks for a balance record -> guards accounts/balance-notice.ts and its notices in notices.ts"
+  valid_while:
+    - spec: "029"
+    - file: "packages/core/src/accounts/balance-notice.ts"
