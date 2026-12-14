@@ -1,0 +1,1 @@
+ALTER TABLE "settings" ADD COLUMN "balance_stale_days" integer DEFAULT 35 NOT NULL;

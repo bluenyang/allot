@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fxAuto: false,
   fxAutoAt: null,
   fxAutoError: null,
+  balanceStaleDays: 35,
 }
 export const DEFAULT_LIVING: Living = { food: 0, transit: 0, allowance: 0 }
 /** Display settings before the first save (spec 007): the canvas defaults, light (S-16). */

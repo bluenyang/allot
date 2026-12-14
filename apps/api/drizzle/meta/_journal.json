@@ -505,6 +505,13 @@
       "when": 1797007890769,
       "tag": "0071_tag_color",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797238536495,
+      "tag": "0072_balance_stale_days",
+      "breakpoints": true
     }
   ]
 }
