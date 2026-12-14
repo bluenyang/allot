@@ -7,7 +7,7 @@ export const iconsEn = {
     change: 'Change',
     changeOf: 'Icon: {name} · change',
     grid: 'Choose an icon',
-    hint: 'Lists and Flow show this icon',
+    hint: 'Lists and the flow map show this icon',
     def: 'Use the default icon',
     defName: 'Default ({name})',
     names: {
@@ -56,7 +56,7 @@ export const iconsEn = {
   tagColor: {
     label: 'Tag colour',
     none: 'Default (no colour)',
-    hint: 'On Flow, this card’s icon tile and top edge take this colour',
+    hint: 'On the flow map, this card’s icon tile and top edge take this colour',
     rose: 'Rose',
     plum: 'Plum',
     sky: 'Sky',

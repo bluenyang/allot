@@ -143,7 +143,7 @@ export const budgetEditorKo = {
     colSent: '보낸 금액',
     colDiff: '차이',
     thisMonth: '이번 달',
-    noTarget: '흐름에 {cat} 분배 대상이 없어 항목 합을 보여요.',
+    noTarget: '자금 흐름에 {cat} 분배 대상이 없어 항목 합을 보여요.',
   },
   total: {
     title: '{cat} 총액 수정',

@@ -4,7 +4,7 @@ import type { MfMessages } from '../ko/mf'
 export const mfEn: MfMessages = {
   mf: {
     title: 'Money flow',
-    summaryLabel: '{month} cash flow summary',
+    summaryLabel: '{month} money flow summary',
     barLabel: 'Where the money goes in {month}: {list}',
     kInLine: '{n} received',
     kSendLine: 'Transfer day {date}',
@@ -16,7 +16,7 @@ export const mfEn: MfMessages = {
       save: 'Left in the saving and investing accounts',
       rest: 'Left in the other accounts',
     },
-    mapAria: 'Flow of {month}: {n} incomes, {m} accounts, {k} outgo cards',
+    mapAria: 'Money flow of {month}: {n} incomes, {m} accounts, {k} outgo cards',
     legend: { in: 'In', send: 'Sent', out: 'Spent', rest: 'Left over', short: 'Short' },
     monthBox: '{month}',
     backToMonth: 'Whole month',
@@ -84,7 +84,7 @@ export const mfEn: MfMessages = {
     goSubs: 'See subscriptions',
     // spec 022 R-4: the design's layout
     headDesc: 'Which account the pay goes to, and where it goes from there',
-    csvLabel: 'Export the {month} flow as CSV',
+    csvLabel: 'Export the {month} money flow as CSV',
     editSplit: 'Edit split',
     seg: 'Phase',
     phaseNote: 'Sent {amount}',
@@ -111,7 +111,7 @@ export const mfEn: MfMessages = {
       date: 'Date',
       amount: 'Amount',
       card: 'Card',
-      link: 'Flow',
+      link: 'Money flow',
       total: 'Total',
       lk: {
         income: 'Income',

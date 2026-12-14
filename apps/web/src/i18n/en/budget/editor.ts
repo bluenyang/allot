@@ -148,7 +148,7 @@ export const budgetEditorEn = {
     colSent: 'Sent',
     colDiff: 'Difference',
     thisMonth: 'This month',
-    noTarget: 'Flow has no {cat} allotment, so the items’ sum is shown.',
+    noTarget: 'Money flow has no {cat} allotment, so the items’ sum is shown.',
   },
   total: {
     title: 'Edit the {cat} total',

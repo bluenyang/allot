@@ -6,7 +6,7 @@ export const flowdlgEn: FlowdlgMessages = {
     title: 'fd',
     target: {
       delHead: 'Delete the target',
-      delText: 'This target is taken off the cash flow.',
+      delText: 'This target is taken off Money flow.',
     },
     phase: {
       delHead: 'Delete the phase',
