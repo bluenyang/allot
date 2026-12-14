@@ -16,10 +16,12 @@ import TextInput from '../ui/TextInput.vue'
 const saved = computed(() => store.settings.balanceStaleDays ?? BALANCE_STALE_DAYS)
 const days = ref(String(saved.value))
 watch(saved, (v) => (days.value = String(v)))
-/** the typed days, or null when they are not a whole number 0 or more */
+/** the largest value the settings column holds (the server refuses more, as every integer field) */
+const INT_MAX = 2_147_483_647
+/** the typed days, or null when they are not a whole number from 0 to INT_MAX */
 const typed = computed(() => {
   const s = days.value.trim()
-  return /^\d+$/.test(s) && Number.isSafeInteger(Number(s)) ? Number(s) : null
+  return /^\d+$/.test(s) && Number(s) <= INT_MAX ? Number(s) : null
 })
 const busy = ref(false)
 function save() {
