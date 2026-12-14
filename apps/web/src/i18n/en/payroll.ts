@@ -204,7 +204,7 @@ export const payrollEn = {
     payAccount: 'Account the salary comes into',
     payAccountNone: 'None picked',
     payAccountHint:
-      'When picked, its projected balance gets every income the distribution splits (the salary on the pay day, the other incomes on their own dates, each what was received if recorded), and sends the money for the other accounts on the transfer day. With none picked, the salary is in no projected balance.',
+      'When picked, its projected balance gets every income the distribution splits (the salary on the pay day, the other incomes on their own dates, each what was received if recorded), and sends the money for the other accounts on the transfer day. With none picked, the incomes it splits are in no projected balance (the flow map shows the pay account as unset).',
     payAccountUnlinks:
       'Saving unlinks {names} from this account: the salary already comes into it, so no target can send to it (one change set: one revert brings both back).',
     roundOff: 'Off',
